@@ -1,0 +1,681 @@
+\documentclass[12pt, a4paper]{article}
+
+% - Packages -
+\usepackage[margin=1.2in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{lmodern}
+
+% - Colors -
+\definecolor{wrightblack}{HTML}{0D0D0D}
+\definecolor{wrightgray}{HTML}{555555}
+\definecolor{wrightaccent}{HTML}{B5966D}
+
+% - Hyperlink styling -
+\hypersetup{
+    colorlinks=true,
+    linkcolor=wrightblack,
+    urlcolor=wrightaccent,
+    pdfauthor={Wright},
+    pdftitle={Wright — Product \& Vision Document}
+}
+
+% - Typography -
+\setstretch{1.4}
+\setlength{\parindent}{0pt}
+
+% - Section styling -
+\titleformat{\section}
+  {\large\bfseries\color{wrightblack}}
+  {\thesection.}{0.75em}{}[\vspace{-0.3em}\rule{\linewidth}{0.4pt}]
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{wrightblack}}
+  {}{0em}{}
+
+% - Header / Footer -
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[R]{\small\color{wrightgray}Wright - Confidential}
+\fancyfoot[C]{\small\color{wrightgray}\thepage}
+
+% ================================================================
+\begin{document}
+
+% - Title Page -
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+
+    {\fontsize{48}{52}\selectfont\bfseries\color{wrightblack} Wright}
+
+    \vspace{0.6cm}
+    {\large\color{wrightgray}\itshape You direct. We produce.}
+
+    \vspace{1.2cm}
+    \rule{0.4\linewidth}{0.4pt}
+
+    \vspace{1.2cm}
+    {\normalsize\color{wrightgray}
+        Product \& Vision Document\\[0.4em]
+        Version 0.1 - \today
+    }
+
+    \vfill
+
+    {\small\color{wrightgray}Confidential. Not for distribution.}
+\end{titlepage}
+
+% - Table of Contents -
+\tableofcontents
+\newpage
+
+% ================================================================
+\section{The Problem}
+
+The dominant experience of using AI generation tools as a professional designer is frustration.
+
+Not because the models are weak - they're increasingly powerful - but because there's a fundamental gap between what's in the designer's head and what comes out.
+
+That gap has three layers.
+
+% ----------------------
+\subsection{The Articulation Problem}
+
+A designer's vision lives in references, mood, texture, proportion, memory.\\
+It doesn't live in words.
+
+Today's tools require you to translate a visual idea into a text prompt - a lossy, imprecise process that almost never produces what you actually meant.
+
+The output converges toward the same visual center of gravity: an aggregate aesthetic drawn from the entirety of the training data, technically competent and visually dead.
+
+Professionals recognize it immediately as AI slop.
+
+% ----------------------
+\subsection{The Iteration Problem}
+
+Image generation models produce outputs, not workspaces.
+
+If you want to change the lighting, shift the material, adjust the spatial composition - you don't edit, you re-prompt and hope.
+
+There's no layer, no handle, no way to say ``keep everything except this.''
+
+Every change is a gamble.
+
+% ----------------------
+\subsection{The Identity Problem}
+
+A designer's visual language - a studio's brand aesthetic - is built over years.
+
+It exists in a portfolio, in a set of references, in decisions made across hundreds of projects.
+
+Current tools have no way to hold that. Every session starts from zero. A junior designer at a firm and a senior partner get the same blank prompt box.
+
+\vspace{1em}
+Wright is built around the belief that these three problems share a root cause: today's tools treat the model as the creative center and the designer as a prompter.
+
+\medskip
+Wright inverts that.
+
+\medskip
+\textbf{The designer is the creative director. The model is the production engine.}
+
+% ================================================================
+\section{The Product}
+
+Wright is a web-based creative workspace for interior designers.
+
+It is built around a single conviction: that visual references are a richer and more precise language than text, and that the tool should reflect that.
+
+% ----------------------
+\subsection{The Studio}
+
+Before a designer generates anything, they direct.\\
+The Studio is where that direction takes shape.
+
+\medskip
+The Studio is a separate environment within Wright - a spatial, interactive mood board where a designer's visual language gets formed before it ever touches a generation model.
+
+It is not a folder of uploaded images. It is an active creative surface.
+
+\medskip
+Inside the Studio, a designer can pull from three sources simultaneously:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Their own uploaded images.
+    \item References imported from Pinterest or Behance.
+    \item Wright's curated library - editorially seeded and built by designers, creative directors, and cultural researchers who understand how visual movements, material histories, and aesthetic lineages connect.
+\end{itemize}
+
+Over time the library personalises, surfacing references based on what the designer is already collecting. It can be browsed by mood, material, era, or visual style - not by keyword.
+
+\medskip
+Images are arranged on a free-form spatial board.
+
+The arrangement is itself creative authorship. Clustering, grouping, and weighting images in relation to each other is how the designer communicates tension, hierarchy, and intent. Wright reads this spatially.
+
+When the designer is ready, the Studio distils everything on the board into a Style Profile - a persistent aesthetic identity that travels with them into every project they open.
+
+\medskip
+The Studio is also where Wright's curation layer lives as a long-term product investment.
+
+The vision is a growing editorial infrastructure - artists, designers, and creative directors contributing to a living library that gives every Wright user access to a level of visual culture research that previously only existed inside the best studios in the world.
+
+% ----------------------
+\subsection{The Interface}
+
+The main workspace is deliberately simple. Two panels.
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item \textbf{Left panel} - the active references drawn from the designer's Style Profile and the current project.
+    \item \textbf{Right panel} - a canvas where generated output lives and evolves.
+\end{itemize}
+
+The designer is never more than a few clicks from their source material.
+
+The Studio is always accessible - a designer can return to it mid-project to add a reference, shift the direction, or build an entirely new Style Profile.
+
+% ----------------------
+\subsection{The Style Profile}
+
+The Style Profile is a saved aesthetic identity distilled from the designer's Studio board.
+
+It captures colour relationships, material sensibility, spatial mood, and light quality.
+
+Once built, a Style Profile can be loaded into any project, carrying that identity forward without re-establishing it from scratch.
+
+\medskip
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item A studio can maintain a Style Profile that encodes their brand aesthetic.
+    \item A freelancer can build multiple profiles - one per client, one per typology.
+\end{itemize}
+
+The profile is not a filter or a preset. It is a persistent creative context that shapes every generation it is applied to.
+
+% ----------------------
+\subsection{The Workflow}
+
+A designer opens a project and loads a Style Profile.\\
+They add any project-specific references to the left panel.
+
+They give Wright a brief in text - a room type, a spatial specification, a constraint.
+
+\medskip
+Text in Wright has a specific role: it is the skeleton and the scalpel.\\
+It outlines the request and makes precise edits.\\
+The references define the world.
+
+Wright generates into the canvas, informed by both.
+
+\medskip
+From there, the designer edits. Three modalities, chosen based on how they think:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.5em]
+    \item \textbf{Inpainting} - brush over any area of the canvas and regenerate just that region. Change a material, replace a fixture, rework a corner without touching the rest of the image.
+    \item \textbf{Sliders} - adjust mood, light temperature, material weight, and spatial density through controls, without re-prompting. For systematic refinement without language.
+    \item \textbf{Chat refinement} - describe a change in natural language. ``Make the lighting warmer.'' ``The floor should read heavier.'' For conversational iteration.
+\end{itemize}
+
+The output is never final until the designer says it is.\\
+Wright is a workspace, not a render button.
+
+% ----------------------
+\subsection{What Wright Is Not}
+
+Wright is not an autopilot.
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item It does not make creative decisions on behalf of the designer.
+    \item It does not generate speculatively or suggest directions unprompted.
+    \item Every output is a response to a direction the designer has set.
+\end{itemize}
+
+The model produces. The designer directs.
+
+% ================================================================
+\section{Technical Bets}
+
+Wright is built on four technical bets.
+
+Each one represents a genuine uncertainty - something we believe is solvable but have not yet proven. The prototype exists to answer these questions before anything else.
+
+% ----------------------
+\subsection{Bet 1 - Model Quality}
+
+\textbf{The bet.}\\
+That the current generation of diffusion-based image generation models, and the emerging class of 3D asset generation models, are capable of producing output that meets professional interior design standards when given well-structured visual and textual input.
+
+\medskip
+These represent two distinct but related capabilities:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item \textbf{Image generation models} handle spatial renders - the room, the light, the material surface, the overall composition.
+    \item \textbf{3D asset generation models} handle discrete objects within that space - furniture, fixtures, architectural elements - producing geometry that can be placed, repositioned, and re-rendered rather than baked into a flat image.
+\end{itemize}
+
+Together they form the production layer Wright orchestrates.
+
+\medskip
+\textbf{What needs to be true.}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Image output must be spatially coherent, materially believable, and aesthetically non-generic when guided by a Style Profile.
+    \item 3D asset output must produce geometry clean enough to be useful for spatial planning and client presentation - not necessarily production-ready, but usable.
+    \item Neither needs to be perfect. Both need to be good enough that a professional designer finds them worth using.
+\end{itemize}
+
+\medskip
+\textbf{How we plan to test it.}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Run a focused prototype sprint generating interior scenes and discrete 3D assets across a range of style profiles.
+    \item Test against both synthetic reference boards we construct and real reference boards collected from working designers.
+    \item Evaluate output against a structured rubric across three axes: spatial coherence, material believability, and aesthetic non-genericism.
+    \item Run evaluation in two rounds - internal review first, then external validation with real designers.
+    \item A result passes if designers score it positively across all three axes and indicate they would use it in a client-facing context.
+    \item Compare results against equivalent prompts run through existing tools to establish whether Wright produces meaningfully differentiated output.
+\end{itemize}
+
+% ----------------------
+\subsection{Bet 2 - Style Extraction from References}
+
+\textbf{The bet.}\\
+That a meaningful aesthetic identity can be derived from a designer's curated reference board - capturing not just colour palettes but material sensibility, spatial mood, light quality, and compositional preference.
+
+\medskip
+\textbf{What needs to be true.}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item The extracted Style Profile must produce noticeably different outputs for noticeably different reference boards.
+    \item A board of Tadao Ando references and a board of Kelly Wearstler references must generate outputs a designer can distinguish without being told which is which.
+\end{itemize}
+
+\medskip
+\textbf{How we plan to test it.}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Build two contrasting Style Profiles from well-defined, deliberately divergent reference sets.
+    \item Run identical text prompts through both profiles.
+    \item Evaluate whether outputs are meaningfully differentiated in the right directions.
+\end{itemize}
+
+% ----------------------
+\subsection{Bet 3 - Coherent Iteration and Inpainting}
+
+\textbf{The bet.}\\
+That targeted edits to a generated image - changing a material, adjusting a surface, replacing a fixture - can be made without destroying the coherence of the rest of the image.
+
+\medskip
+\textbf{What needs to be true.}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Inpainting must respect the lighting, shadow logic, and spatial relationships of the surrounding image.
+    \item A new floor material must look like it exists in the same room - not like a composited patch.
+\end{itemize}
+
+\medskip
+\textbf{How we plan to test it.}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Run inpainting experiments on a fixed set of generated interiors.
+    \item Make progressively larger regional edits and evaluate at what edit size coherence breaks down.
+    \item This defines the practical boundaries of the feature at v1.
+\end{itemize}
+
+% ----------------------
+\subsection{Bet 4 - The Inspiration Library}
+
+\textbf{The bet.}\\
+That a useful, editorially seeded inspiration library can be built at v1 without requiring a large curation team - and that it can begin personalising meaningfully from limited interaction data.
+
+\medskip
+\textbf{What needs to be true.}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item The library must feel curated, not scraped.
+    \item A designer browsing by mood or material must surface results that feel intentional, not algorithmic noise.
+    \item Personalisation must improve visibly within a single session.
+\end{itemize}
+
+\medskip
+\textbf{How we plan to test it.}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Seed the library manually with a high-quality initial dataset - approximately 500 to 1,000 images across defined categories.
+    \item Run internal design reviews before any external user sees it.
+    \item Test personalisation logic by simulating divergent usage patterns and checking whether surfaced results diverge accordingly.
+\end{itemize}
+
+% ================================================================
+\section{The Broader Vision}
+
+Wright begins with interior design.
+
+But the problem it solves is not specific to interior design.
+
+\bigskip
+Every creative domain that involves making things with software has the same structural gap:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item A human being with a vision.
+    \item A set of tools that require that vision to be translated into a language the tools understand.
+    \item An output that almost never matches what was in the person's head.
+\end{itemize}
+
+The translation is always lossy.\\
+The tools are always in the way.
+
+\bigskip
+What Wright is really building is an answer to a deeper question.
+
+\medskip
+\textit{What if creative software were oriented around the human's aesthetic language\\
+rather than the machine's input format?\\
+What if the direction came first, and the production followed?}
+
+\medskip
+That question does not stop at a room.
+
+% ----------------------
+\subsection{Fashion Design}
+
+A fashion designer carries a visual world in their head - a relationship between silhouette, texture, drape, and cultural reference that defines their work.
+
+Today they sketch, source, sample, and iterate across months before a physical garment exists.\\
+The translation from vision to material is brutally slow and lossy at every step.
+
+\medskip
+Wright's logic applies directly: references define the aesthetic language, the tool produces within it, and the designer directs every step of the way.
+
+% ----------------------
+\subsection{Fabrication and Physical Making}
+
+A mechanical engineer, a product designer, or a maker building physical objects faces a different but structurally identical problem.
+
+The gap is not aesthetic - it is translational.
+
+\medskip
+They have a part they need to exist in the world:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item A custom bracket.
+    \item A housing.
+    \item A component that fits a specific geometry.
+\end{itemize}
+
+Getting from that intent to a printable or machinable file currently requires fluency in CAD software, an understanding of tolerances and constraints, and significant iteration time.
+
+\medskip
+The vision is clear. The path from vision to file is not.
+
+\medskip
+Wright extended into fabrication workflows becomes the layer where that translation collapses - where you describe what you need, reference what it should interface with, and Wright produces geometry that can go directly to a 3D printer or a CNC machine.
+
+\medskip
+The community of makers, modders, and independent hardware builders who 3D print car parts, custom enclosures, mechanical components, and physical prototypes is enormous - and almost entirely underserved by software designed for professional engineers rather than people who simply need something to exist.
+
+% ----------------------
+\subsection{And Beyond}
+
+Graphic design, set design, game environment design, industrial design - the pattern repeats.
+
+In every domain, the person with the vision and the tool that produces are separated by a translation layer that flattens what makes the work distinctive.
+
+\bigskip
+Wright is not trying to enter all of these domains.
+
+It is starting in one place and going deep.
+
+\medskip
+But the architecture it is building - aesthetic identity as a persistent input, references as the primary language, generation as a directed act - is domain-agnostic by design.
+
+The same foundation that serves an interior designer today could serve a hardware maker, a fashion house, or a fabrication studio as the underlying models and integrations mature.
+
+\bigskip
+The vision is not a suite of vertical products.
+
+\medskip
+\textbf{It is a single creative operating system - capable of speaking the language of anyone who makes things.}
+
+\vspace{16cm}
+% ================================================================
+\section{Competitive Landscape}
+
+The tools that exist today were not built for the problem Wright is solving.
+
+That is not a criticism. It is a structural observation.
+
+\medskip
+Every significant player in the current AI design landscape was built around one of two assumptions:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item That the designer already has geometry and needs it to look better.
+    \item That the designer needs a starting point and a text prompt is enough to get there.
+\end{itemize}
+
+Neither assumption holds for a professional who needs to move from vision to output while preserving what makes their work theirs.
+
+\medskip
+The result is a landscape full of capable tools with a shared blind spot.
+
+% ----------------------
+\subsection{Midjourney}
+
+The most powerful general image generation tool available.\\
+Designers use it constantly.
+
+\medskip
+It produces beautiful output - and that output converges reliably toward the same visual center of gravity regardless of who is prompting it.
+
+\medskip
+There is no memory between sessions.\\
+No aesthetic identity.\\
+No way to say: \textit{this is my visual language, work within it.}
+
+\medskip
+A decade of developed taste gets reduced to whatever fits in a prompt.
+
+% ----------------------
+\subsection{Adobe Firefly}
+
+Deeply embedded in Photoshop and Illustrator. Commercially licensed. Trusted by studios.
+
+\medskip
+Competent, safe, and conservative. It adds AI capability to existing workflows without rethinking what those workflows should look like.
+
+\medskip
+No inspiration layer. No Style Profile. No persistent creative context.
+
+\medskip
+A feature set - not a creative environment.
+
+% ----------------------
+\subsection{Vizcom}
+
+Takes a rough sketch and produces a rendered output.\\
+For product designers it is genuinely useful.
+
+\medskip
+But it is a one-shot transformer, not a workspace.\\
+One pass. No aesthetic memory. No continuity across projects.
+
+% ----------------------
+\subsection{Veras}
+
+A finishing tool for late-stage work. If a studio has a model in Revit or SketchUp, Veras makes it look good - quickly and with impressive quality.
+
+\medskip
+It requires geometry to already exist.
+
+\medskip
+It does nothing for the designer staring at a brief and a blank canvas, trying to articulate a direction.
+
+% ----------------------
+\subsection{Maket.ai}
+
+Generates floor plans and spatial concepts from text prompts.\\
+Closest in spirit to what Wright is doing.
+
+\medskip
+But shallow on aesthetic identity. Weak on iteration. No inspiration layer.
+
+\medskip
+It generates a starting point.\\
+What the designer does with that starting point is still entirely up to them.
+
+% ----------------------
+\subsection{General AI Tools}
+
+A growing class of horizontal AI tools is entering the creative space without targeting it specifically.
+
+\medskip
+\textbf{Freepik} - originally a stock asset library - has evolved into a broad AI creative suite covering image generation, editing, and workflow tooling. It serves a large base of marketers and content creators. No domain specialisation, no aesthetic identity layer, no professional design workflow.
+
+A mass-market tool solving a different problem for a different user.
+
+\medskip
+\textbf{Google's Nano Banana Pro} brings powerful general-purpose image generation and multi-reference editing into the hands of anyone with a Google account. A foundation model being integrated broadly across creative software. Capable - and equally undifferentiated. No design-specific workflow. No aesthetic persistence.
+
+\medskip
+Both represent the commoditisation of generation.\\
+They make the baseline higher and the need for differentiation more urgent - not less.
+
+% ----------------------
+\subsection{The Pattern}
+
+Across all of them, the structure is the same.
+
+\medskip
+The model is at the center.\\
+The designer is the prompter.\\
+The output is produced once - then accepted or discarded.
+
+\medskip
+No persistent aesthetic context.\\
+No environment for forming creative direction before generation begins.\\
+No workspace for iteration after it ends.
+
+% ----------------------
+\subsection{Where Wright Sits}
+
+Wright does not compete with any of these tools on their own terms.
+
+It reframes the question entirely.
+
+\medskip
+Where every competitor asks \textit{what do you want to generate?}\\
+Wright asks \textit{who are you as a designer - and what are you directing?}
+
+\medskip
+Three differentiators compound into one argument:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.5em]
+    \item Wright preserves aesthetic identity across every output.
+    \item Wright gives designers an environment to form that identity before generation begins.
+    \item Wright treats generation as the start of a process, not the end of one.
+\end{itemize}
+
+\medskip
+No tool in the current landscape does all three.\\
+\textbf{Most do none.}
+
+% ================================================================
+\section{Business Model}
+
+Wright is a freemium SaaS product with a per-seat subscription at its core.
+
+The free tier exists to acquire.\\
+The paid tiers exist to retain.
+
+% ----------------------
+\subsection{The Free Tier}
+
+Every designer can use Wright for free.
+
+\medskip
+The free tier provides access to the core generation workflow - the two-panel interface, the Studio, and the full inspiration library.
+
+It is generous enough to demonstrate Wright's value clearly.
+
+\medskip
+It has one wall: a limited number of generations per month.
+
+\medskip
+That limit is intentional.
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item High enough that a designer can genuinely evaluate Wright on a real project.
+    \item Low enough that anyone using Wright seriously will hit it.
+\end{itemize}
+
+When they hit it, they have already seen what Wright can do.\\
+The conversion ask is easy.
+
+% ----------------------
+\subsection{Individual Plan}
+
+The individual plan removes the generation limit and unlocks Style Profile persistence.
+
+\medskip
+This is the critical unlock.
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item On the free tier, aesthetic identity does not carry between sessions.
+    \item On the individual plan, a designer's Style Profiles are saved, versioned, and loadable into any project.
+    \item Their visual language lives in Wright permanently.
+\end{itemize}
+
+For a freelancer managing multiple clients and projects simultaneously, this is the feature that makes Wright a professional tool rather than a demo.
+
+% ----------------------
+\subsection{Studio Plan}
+
+The studio plan is the individual plan extended to a team.
+
+\medskip
+The additional unlock is collaboration:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Shared Style Profiles across the team.
+    \item A shared inspiration library.
+    \item A single studio-wide aesthetic identity that every designer on the team works within.
+\end{itemize}
+
+For a design studio, this is the feature that makes Wright an infrastructure decision rather than a personal one.
+
+A studio that builds its brand aesthetic into Wright's Style Profile system has created genuine switching costs.
+
+% ----------------------
+\subsection{Enterprise}
+
+Large firms with bespoke requirements are served on custom contracts - covering custom onboarding, dedicated support, volume licensing, and integration with existing software infrastructure.
+
+\medskip
+Enterprise is not a v1 priority.
+
+It is the eventual destination for studios and firms that have already adopted Wright at the team level.
+
+% ----------------------
+\subsection{API Access}
+
+Wright's generation and style extraction capabilities are available via API for developers and studios building their own tools and workflows on top of Wright's infrastructure.
+
+\medskip
+API access is a long-term revenue stream and a platform play - extending Wright's reach into environments and workflows it was not designed to serve directly.
+
+% ================================================================
+% Sections to follow:
+% \section{Roadmap}
+
+\end{document}

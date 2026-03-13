@@ -1,0 +1,191 @@
+\documentclass[12pt, a4paper]{article}
+
+% --- Packages ---
+\usepackage[margin=1.2in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lmodern}
+
+% --- Colors ---
+\definecolor{wrightblack}{HTML}{0D0D0D}
+\definecolor{wrightgray}{HTML}{555555}
+\definecolor{wrightaccent}{HTML}{B5966D}
+
+% --- Hyperlink styling ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=wrightblack,
+    urlcolor=wrightaccent,
+}
+
+% --- Typography ---
+\setstretch{1.4}
+\setlength{\parindent}{0pt}
+
+% --- Section styling ---
+\titleformat{\section}
+  {\large\bfseries\color{wrightblack}}
+  {\thesection.}{0.75em}{}[\vspace{-0.3em}\rule{\linewidth}{0.4pt}]
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{wrightgray}}
+  {}{0em}{}
+
+% --- Header / Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[R]{\small\color{wrightgray}Wright --- MVP Plan}
+\fancyfoot[C]{\small\color{wrightgray}\thepage}
+
+% ================================================================
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\fontsize{48}{52}\selectfont\bfseries\color{wrightblack} Wright}
+    \vspace{0.6cm}
+
+    {\large\color{wrightgray}\itshape MVP Build Plan}
+    \vspace{1.2cm}
+
+    \rule{0.4\linewidth}{0.4pt}
+    \vspace{1.2cm}
+
+    {\normalsize\color{wrightgray} Version 0.1 --- \today}
+    \vfill
+
+    {\small\color{wrightgray}Internal. Not for distribution.}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ================================================================
+\section{Features}
+
+\subsection{In}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Reference image upload onto a spatial board
+    \item Drag and arrange references freely on the board
+    \item Minimal inspiration library --- 30--50 hand-curated images, browsable by mood or material
+    \item Style Profile extraction from board
+    \item Style Profile saving and loading
+    \item Text prompt input
+    \item Reference-guided image generation
+    \item Chat refinement on the canvas
+    \item Image-to-3D reconstruction
+    \item 3D viewer --- orbit, pan, zoom
+    \item Dual output --- flat render (downloadable) + 3D viewer
+\end{itemize}
+
+\subsection{Out}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Pinterest / Behance import
+    \item Sliders
+    \item User authentication
+    \item Room scanning
+    \item Object placement in 3D
+    \item Export to Revit, SketchUp, or other tools
+\end{itemize}
+
+% ================================================================
+\section{Build Plan}
+
+\subsection{Week 1 --- AI Core}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item FAL.ai integration --- text prompt to image generation
+    \item Reference image upload
+    \item Basic two-panel layout --- references left, canvas right
+    \item Chat refinement
+\end{itemize}
+
+\textbf{Checkpoint:} Upload references, write a prompt, generate an image visibly influenced by the references. Refine via chat.
+
+% ----------------------------------------------------------------
+\subsection{Week 2 --- The Studio}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Spatial board with drag and drop
+    \item Minimal inspiration library
+    \item Style Profile extraction from board
+    \item Style Profile saving and loading
+\end{itemize}
+
+\textbf{Checkpoint:} Build a board, extract a Style Profile, load it into a generation call and see the output shift meaningfully.
+
+% ----------------------------------------------------------------
+\subsection{Week 3 --- The 3D Workspace}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Image-to-3D conversion via TripoSR
+    \item Three.js viewer with orbit controls
+    \item Dual output --- flat render + 3D viewer
+\end{itemize}
+
+\textbf{Checkpoint:} Generate a scene, click View in 3D, orbit around the space. Show it to someone outside the team.
+
+% ----------------------------------------------------------------
+\subsection{Week 4 --- Polish}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item Visual design pass --- typography, colour, spacing
+    \item Loading states and error handling
+    \item Pre-loaded demo flow --- board and Style Profile ready to go
+    \item End-to-end loop tested 20+ times
+\end{itemize}
+
+\textbf{Checkpoint:} Show the prototype to three designers. Record reactions.
+
+% ================================================================
+\section{Stack}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item \textbf{Frontend} --- React + Tailwind + \texttt{@react-three/fiber}
+    \item \textbf{Backend} --- FastAPI (Python)
+    \item \textbf{Generation} --- FAL.ai (FLUX)
+    \item \textbf{Image-to-3D} --- FAL.ai (TripoSR)
+    \item \textbf{Style extraction} --- DINOv2 + Gemini Embedding 2 (parallel experiment)
+    \item \textbf{State} --- Browser localStorage only
+    \item \textbf{Hosting} --- Vercel (frontend) + Railway (backend)
+\end{itemize}
+
+% ================================================================
+\section{What to Learn}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.5em]
+    \item \textbf{React} --- Scrimba React course. Two days max, then build.
+    \item \textbf{FastAPI} --- official tutorial, start to finish. Two to three hours.
+    \item \textbf{FAL.ai} --- FLUX and TripoSR docs. One hour, then experiment.
+    \item \textbf{\texttt{@react-three/fiber}} --- Three.js Journey by Bruno Simon.
+    \item \textbf{Gemini Embedding 2} --- Gemini API embeddings docs. One hour.
+\end{itemize}
+
+% ================================================================
+\section{Technical Notes}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.5em]
+    \item \textbf{Chat refinement at MVP} is a re-generation with an appended instruction prompt --- not true inpainting. Fast to implement, sufficient to test the loop.
+
+    \item \textbf{Style extraction}: DINOv2 captures visual texture, composition, and spatial relationships better than CLIP. Weight embeddings by spatial position on the board. Test Gemini Embedding 2 in parallel --- it accepts multiple images plus text in a single request and may produce richer Style Profiles. Swap in whichever performs better.
+
+    \item \textbf{3D reconstruction} will not be perfect at MVP. The experience of orbiting a generated space is the point, not the fidelity.
+
+    \item \textbf{Generation API}: start with FAL.ai. Use FLUX for image generation, TripoSR for image-to-3D. Trial and error on model quality is part of the work --- not a distraction from it.
+
+    \item \textbf{No database at MVP.} localStorage is sufficient for Style Profile saving at this stage.
+\end{itemize}
+
+\end{document}

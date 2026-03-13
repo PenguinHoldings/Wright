@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wright-black: #0D0D0D;
+  --color-wright-white: #F5F5F5;
+  --color-wright-gray: #555555;
+  --color-wright-accent: #B5966D;
+  --color-wright-surface: #1A1A1A;
+  --color-wright-border: #2A2A2A;
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
