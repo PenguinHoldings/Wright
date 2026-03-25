@@ -1,31 +1,39 @@
 import { useState, useRef, useCallback } from 'react'
 
-interface ReferenceImage {
-  id: string
+// ── Types ───────────────────────────────────────────────────────────────────
+
+interface FloorPlan {
   preview: string
   url: string | null
 }
 
 interface Generation {
   id: string
+  type: 'topdown' | 'room'
   imageUrl: string
   prompt: string
-  referenceUrls: string[]
+  roomName?: string
 }
 
-type Provider = 'fal' | 'google'
+type FloorPlanModel = 'flux-canny' | 'nano-banana'
+
+// ── App ─────────────────────────────────────────────────────────────────────
 
 function App() {
-  const [references, setReferences] = useState<ReferenceImage[]>([])
-  const [prompt, setPrompt] = useState('')
-  const [provider, setProvider] = useState<Provider>('google')
+  // Floor plan
+  const [floorPlan, setFloorPlan] = useState<FloorPlan | null>(null)
+  const [stylePrompt, setStylePrompt] = useState('')
+  const [model, setModel] = useState<FloorPlanModel>('flux-canny')
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Generations
   const [generations, setGenerations] = useState<Generation[]>([])
   const [currentIndex, setCurrentIndex] = useState(-1)
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
-  const [infoOpen, setInfoOpen] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Room exploration
+  const [roomName, setRoomName] = useState('')
 
   // Canvas pan/zoom
   const [zoom, setZoom] = useState(1)
@@ -34,11 +42,17 @@ function App() {
   const lastMouse = useRef({ x: 0, y: 0 })
 
   const currentGen = currentIndex >= 0 ? generations[currentIndex] : null
+  const latestTopdown = [...generations].reverse().find((g) => g.type === 'topdown')
+  const floorPlanReady = floorPlan?.url !== null && floorPlan?.url !== undefined
 
-  const uploadReference = useCallback(async (file: File) => {
-    const id = crypto.randomUUID()
+  // ── Floor plan upload ──────────────────────────────────────────────────
+
+  const uploadFloorPlan = useCallback(async (file: File) => {
     const preview = URL.createObjectURL(file)
-    setReferences((prev) => [...prev, { id, preview, url: null }])
+    setFloorPlan({ preview, url: null })
+    setGenerations([])
+    setCurrentIndex(-1)
+    setError(null)
 
     const formData = new FormData()
     formData.append('file', file)
@@ -46,47 +60,52 @@ function App() {
     try {
       const res = await fetch('/api/upload', { method: 'POST', body: formData })
       const data = await res.json()
-      setReferences((prev) =>
-        prev.map((ref) => (ref.id === id ? { ...ref, url: data.url } : ref)),
-      )
+      setFloorPlan({ preview, url: data.url })
     } catch {
-      setReferences((prev) => prev.filter((ref) => ref.id !== id))
+      setFloorPlan(null)
+      setError('Failed to upload floor plan')
     }
   }, [])
 
   const handleFiles = useCallback(
     (files: FileList | null) => {
-      if (!files) return
-      Array.from(files).forEach(uploadReference)
+      if (!files || files.length === 0) return
+      uploadFloorPlan(files[0])
     },
-    [uploadReference],
+    [uploadFloorPlan],
   )
 
-  const removeReference = (id: string) => {
-    setReferences((prev) => {
-      const ref = prev.find((r) => r.id === id)
-      if (ref) URL.revokeObjectURL(ref.preview)
-      return prev.filter((r) => r.id !== id)
-    })
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault()
+      handleFiles(e.dataTransfer.files)
+    },
+    [handleFiles],
+  )
+
+  const removeFloorPlan = () => {
+    if (floorPlan) URL.revokeObjectURL(floorPlan.preview)
+    setFloorPlan(null)
+    setGenerations([])
+    setCurrentIndex(-1)
   }
 
-  const generate = async () => {
-    if (!prompt.trim()) return
+  // ── Generation ────────────────────────────────────────────────────────
+
+  const generateTopdown = async () => {
+    if (!floorPlan?.url || !stylePrompt.trim()) return
     setGenerating(true)
     setError(null)
 
     try {
-      const referenceUrls = references
-        .map((r) => r.url)
-        .filter((url): url is string => url !== null)
-
-      const res = await fetch('/api/generate', {
+      const res = await fetch('/api/generate-floorplan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prompt: prompt.trim(),
-          reference_image_urls: referenceUrls,
-          provider,
+          floor_plan_url: floorPlan.url,
+          prompt: stylePrompt.trim(),
+          view_type: 'topdown',
+          model,
         }),
       })
 
@@ -98,17 +117,17 @@ function App() {
       const data = await res.json()
       const gen: Generation = {
         id: crypto.randomUUID(),
+        type: 'topdown',
         imageUrl: data.image_url,
-        prompt: prompt.trim(),
-        referenceUrls,
+        prompt: stylePrompt.trim(),
       }
-      setGenerations((prev) => [...prev, gen])
-      setCurrentIndex((prev) => prev + 1 + (generations.length - (prev + 1)))
-      // Simpler: set to end
-      setCurrentIndex(generations.length) // will be the index of the newly pushed item
+      setGenerations((prev) => {
+        const next = [...prev, gen]
+        setCurrentIndex(next.length - 1)
+        return next
+      })
       setZoom(1)
       setPan({ x: 0, y: 0 })
-      setInfoOpen(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Generation failed')
     } finally {
@@ -116,14 +135,54 @@ function App() {
     }
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      generate()
+  const generateRoom = async () => {
+    if (!floorPlan?.url || !roomName.trim() || !latestTopdown) return
+    setGenerating(true)
+    setError(null)
+
+    try {
+      const res = await fetch('/api/generate-floorplan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          floor_plan_url: floorPlan.url,
+          prompt: stylePrompt.trim(),
+          view_type: 'room',
+          room_name: roomName.trim(),
+          previous_generation_url: latestTopdown.imageUrl,
+        }),
+      })
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.detail || 'Generation failed')
+      }
+
+      const data = await res.json()
+      const gen: Generation = {
+        id: crypto.randomUUID(),
+        type: 'room',
+        imageUrl: data.image_url,
+        prompt: stylePrompt.trim(),
+        roomName: roomName.trim(),
+      }
+      setGenerations((prev) => {
+        const next = [...prev, gen]
+        setCurrentIndex(next.length - 1)
+        return next
+      })
+      setZoom(1)
+      setPan({ x: 0, y: 0 })
+      setRoomName('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Generation failed')
+    } finally {
+      setGenerating(false)
     }
   }
 
-  // Canvas interactions
+  // ── Canvas interactions ───────────────────────────────────────────────
+
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault()
     const factor = e.deltaY > 0 ? 0.9 : 1.1
@@ -157,7 +216,6 @@ function App() {
     if (currentIndex > 0) {
       setCurrentIndex(currentIndex - 1)
       resetView()
-      setInfoOpen(false)
     }
   }
 
@@ -165,11 +223,12 @@ function App() {
     if (currentIndex < generations.length - 1) {
       setCurrentIndex(currentIndex + 1)
       resetView()
-      setInfoOpen(false)
     }
   }
 
-  const readyRefs = references.filter((r) => r.url !== null).length
+  // ── Render ────────────────────────────────────────────────────────────
+
+  const canvasContent = currentGen ? currentGen.imageUrl : floorPlan ? floorPlan.preview : null
 
   return (
     <div className="flex h-screen flex-col bg-wright-black font-sans text-wright-white select-none">
@@ -180,59 +239,172 @@ function App() {
 
       {/* Two-panel layout */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left — References (wider) */}
+        {/* Left — Floor Plan + Controls */}
         <aside className="flex w-96 shrink-0 flex-col border-r border-wright-border">
-          <div className="px-6 py-4">
-            <span className="text-sm font-medium uppercase tracking-widest text-wright-gray">
-              References
-            </span>
-          </div>
+          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+            {/* Your Space */}
+            <section>
+              <span className="text-sm font-medium uppercase tracking-widest text-wright-gray">
+                Your Space
+              </span>
 
-          <div className="flex-1 overflow-y-auto px-6 pb-6">
-            <div className="grid grid-cols-2 gap-3">
-              {references.map((ref) => (
-                <div
-                  key={ref.id}
-                  className="group relative aspect-square cursor-pointer overflow-hidden rounded-xl bg-wright-surface"
-                  onClick={() => ref.url && setLightboxSrc(ref.preview)}
-                >
+              {floorPlan ? (
+                <div className="group relative mt-3 overflow-hidden rounded-xl bg-wright-surface">
                   <img
-                    src={ref.preview}
-                    alt=""
-                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                    src={floorPlan.preview}
+                    alt="Floor plan"
+                    className="w-full object-contain"
                   />
-                  {!ref.url && (
+                  {!floorPlan.url && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                       <div className="h-5 w-5 animate-spin rounded-full border-2 border-wright-accent border-t-transparent" />
                     </div>
                   )}
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      removeReference(ref.id)
-                    }}
+                    onClick={removeFloorPlan}
                     className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-sm text-white opacity-0 transition-opacity group-hover:opacity-100"
                   >
                     &times;
                   </button>
                 </div>
-              ))}
-            </div>
+              ) : (
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  onDrop={handleDrop}
+                  onDragOver={(e) => e.preventDefault()}
+                  className="mt-3 flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-wright-border py-10 text-sm text-wright-gray transition-colors hover:border-wright-accent hover:text-wright-accent"
+                >
+                  <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                  </svg>
+                  Upload floor plan
+                </button>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => handleFiles(e.target.files)}
+              />
+            </section>
 
+            {/* Model */}
+            <section>
+              <span className="text-sm font-medium uppercase tracking-widest text-wright-gray">
+                Model
+              </span>
+              <div className="mt-3 flex rounded-xl bg-wright-surface p-1 ring-1 ring-wright-border">
+                {([['flux-canny', 'FLUX Canny'], ['nano-banana', 'Nano Banana']] as const).map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => setModel(id)}
+                    className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      model === id
+                        ? 'bg-wright-accent text-wright-black'
+                        : 'text-wright-gray hover:text-wright-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Style Direction */}
+            <section>
+              <span className="text-sm font-medium uppercase tracking-widest text-wright-gray">
+                Style Direction
+              </span>
+              <input
+                type="text"
+                value={stylePrompt}
+                onChange={(e) => setStylePrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    generateTopdown()
+                  }
+                }}
+                placeholder="e.g. warm Scandinavian, industrial loft"
+                disabled={generating}
+                className="mt-3 w-full rounded-xl bg-wright-surface px-4 py-3 text-sm text-wright-white placeholder-wright-gray outline-none ring-1 ring-wright-border transition-all focus:ring-wright-accent disabled:opacity-50"
+              />
+            </section>
+
+            {/* Generate button */}
             <button
-              onClick={() => fileInputRef.current?.click()}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-wright-border py-5 text-sm text-wright-gray transition-colors hover:border-wright-accent hover:text-wright-accent"
+              onClick={generateTopdown}
+              disabled={generating || !floorPlanReady || !stylePrompt.trim()}
+              className="w-full rounded-xl bg-wright-accent py-4 text-sm font-medium text-wright-black transition-opacity hover:opacity-90 disabled:opacity-30"
             >
-              + Add references
+              {generating ? 'Generating...' : 'Visualize'}
             </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={(e) => handleFiles(e.target.files)}
-            />
+
+            {/* Room exploration — only after a topdown generation */}
+            {latestTopdown && !generating && (
+              <section>
+                <span className="text-sm font-medium uppercase tracking-widest text-wright-gray">
+                  Explore a Room
+                </span>
+                <div className="mt-3 flex gap-2">
+                  <input
+                    type="text"
+                    value={roomName}
+                    onChange={(e) => setRoomName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault()
+                        generateRoom()
+                      }
+                    }}
+                    placeholder="e.g. living room, kitchen"
+                    className="flex-1 rounded-xl bg-wright-surface px-4 py-3 text-sm text-wright-white placeholder-wright-gray outline-none ring-1 ring-wright-border transition-all focus:ring-wright-accent"
+                  />
+                  <button
+                    onClick={generateRoom}
+                    disabled={!roomName.trim()}
+                    className="shrink-0 rounded-xl bg-wright-accent px-4 py-3 text-sm font-medium text-wright-black transition-opacity hover:opacity-90 disabled:opacity-30"
+                  >
+                    Explore
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {/* Generation history */}
+            {generations.length > 0 && (
+              <section>
+                <span className="text-sm font-medium uppercase tracking-widest text-wright-gray">
+                  Generations
+                </span>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {generations.map((gen, i) => (
+                    <button
+                      key={gen.id}
+                      onClick={() => {
+                        setCurrentIndex(i)
+                        resetView()
+                      }}
+                      className={`relative overflow-hidden rounded-lg ring-2 transition-all ${
+                        i === currentIndex
+                          ? 'ring-wright-accent'
+                          : 'ring-transparent hover:ring-wright-border'
+                      }`}
+                    >
+                      <img
+                        src={gen.imageUrl}
+                        alt=""
+                        className="aspect-square w-full object-cover"
+                      />
+                      <span className="absolute bottom-0 left-0 right-0 bg-black/60 px-1 py-0.5 text-[10px] text-wright-gray">
+                        {gen.type === 'topdown' ? 'Top-down' : gen.roomName}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         </aside>
 
@@ -245,19 +417,20 @@ function App() {
           onMouseUp={handleCanvasMouseUp}
           onMouseLeave={handleCanvasMouseUp}
           onDoubleClick={resetView}
-          style={{ cursor: isPanning.current ? 'grabbing' : currentGen ? 'grab' : 'default' }}
+          style={{
+            cursor: isPanning.current ? 'grabbing' : canvasContent ? 'grab' : 'default',
+          }}
         >
           {generating ? (
             <div className="flex flex-col items-center gap-5">
               <div className="h-10 w-10 animate-spin rounded-full border-2 border-wright-accent border-t-transparent" />
               <span className="text-base text-wright-gray">Generating...</span>
             </div>
-          ) : currentGen ? (
+          ) : canvasContent ? (
             <>
-              {/* Zoomable/pannable image */}
               <img
-                src={currentGen.imageUrl}
-                alt="Generated interior"
+                src={canvasContent}
+                alt={currentGen ? 'Generated render' : 'Floor plan'}
                 className="pointer-events-none max-h-[85%] max-w-[85%] rounded-xl object-contain"
                 draggable={false}
                 style={{
@@ -266,7 +439,6 @@ function App() {
                 }}
               />
 
-              {/* Navigation arrows */}
               {generations.length > 1 && (
                 <>
                   <button
@@ -286,65 +458,30 @@ function App() {
                 </>
               )}
 
-              {/* Counter */}
-              {generations.length > 1 && (
-                <div className="absolute top-4 right-4 rounded-full bg-black/50 px-3 py-1 text-xs text-wright-gray backdrop-blur-sm">
-                  {currentIndex + 1} / {generations.length}
+              {generations.length > 1 && currentGen && (
+                <div className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-black/50 px-3 py-1 text-xs text-wright-gray backdrop-blur-sm">
+                  <span className="text-wright-accent">
+                    {currentGen.type === 'topdown' ? 'Top-down' : currentGen.roomName}
+                  </span>
+                  <span>{currentIndex + 1} / {generations.length}</span>
                 </div>
               )}
 
-              {/* Zoom indicator */}
               {zoom !== 1 && (
                 <div className="absolute top-4 left-4 rounded-full bg-black/50 px-3 py-1 text-xs text-wright-gray backdrop-blur-sm">
                   {Math.round(zoom * 100)}%
                 </div>
               )}
 
-              {/* Info toggle + panel */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                {infoOpen && (
-                  <div className="mb-2 w-96 rounded-xl bg-black/70 p-4 backdrop-blur-md">
-                    <p className="text-sm text-wright-white leading-relaxed">
-                      &ldquo;{currentGen.prompt}&rdquo;
-                    </p>
-                    {currentGen.referenceUrls.length > 0 && (
-                      <div className="mt-3 flex gap-2">
-                        {currentGen.referenceUrls.map((url, i) => (
-                          <img
-                            key={i}
-                            src={url}
-                            alt=""
-                            className="h-10 w-10 rounded-lg object-cover"
-                          />
-                        ))}
-                        <span className="self-center text-xs text-wright-gray">
-                          {currentGen.referenceUrls.length} ref{currentGen.referenceUrls.length > 1 ? 's' : ''}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
-                <button
-                  onClick={() => setInfoOpen(!infoOpen)}
-                  className="flex h-7 w-12 items-center justify-center rounded-full bg-black/50 text-wright-gray backdrop-blur-sm transition-colors hover:text-wright-white"
-                >
-                  <svg
-                    className={`h-4 w-4 transition-transform ${infoOpen ? 'rotate-180' : ''}`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
-                  </svg>
-                </button>
-              </div>
+              {currentGen && (
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-xl bg-black/50 px-4 py-2 text-xs text-wright-gray backdrop-blur-sm">
+                  &ldquo;{currentGen.prompt}&rdquo;
+                </div>
+              )}
             </>
           ) : (
             <p className="text-base text-wright-gray">
-              {references.length > 0
-                ? 'Describe your space and generate'
-                : 'Upload references and describe your space'}
+              Upload a floor plan to begin
             </p>
           )}
 
@@ -355,68 +492,6 @@ function App() {
           )}
         </main>
       </div>
-
-      {/* Bottom prompt bar */}
-      <div className="border-t border-wright-border px-8 py-5">
-        <div className="mx-auto flex max-w-4xl items-center gap-4">
-          {/* Provider toggle */}
-          <div className="flex shrink-0 rounded-xl bg-wright-surface p-1 ring-1 ring-wright-border">
-            {(['google', 'fal'] as Provider[]).map((p) => (
-              <button
-                key={p}
-                onClick={() => setProvider(p)}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  provider === p
-                    ? 'bg-wright-accent text-wright-black'
-                    : 'text-wright-gray hover:text-wright-white'
-                }`}
-              >
-                {p === 'google' ? 'Imagen' : 'FLUX'}
-              </button>
-            ))}
-          </div>
-          <input
-            type="text"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Describe your space..."
-            disabled={generating}
-            className="flex-1 rounded-xl bg-wright-surface px-5 py-4 text-base text-wright-white placeholder-wright-gray outline-none ring-1 ring-wright-border transition-all focus:ring-wright-accent disabled:opacity-50"
-          />
-          <button
-            onClick={generate}
-            disabled={generating || !prompt.trim()}
-            className="rounded-xl bg-wright-accent px-7 py-4 text-base font-medium text-wright-black transition-opacity hover:opacity-90 disabled:opacity-30"
-          >
-            {generating
-              ? 'Generating...'
-              : readyRefs > 0
-                ? `Generate (${readyRefs} ref${readyRefs > 1 ? 's' : ''})`
-                : 'Generate'}
-          </button>
-        </div>
-      </div>
-
-      {/* Lightbox */}
-      {lightboxSrc && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
-          onClick={() => setLightboxSrc(null)}
-        >
-          <img
-            src={lightboxSrc}
-            alt=""
-            className="max-h-[90vh] max-w-[90vw] rounded-2xl object-contain"
-          />
-          <button
-            className="absolute top-6 right-6 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-lg text-white transition-opacity hover:bg-black/80"
-            onClick={() => setLightboxSrc(null)}
-          >
-            &times;
-          </button>
-        </div>
-      )}
     </div>
   )
 }

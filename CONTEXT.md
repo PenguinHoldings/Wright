@@ -5,73 +5,115 @@ Wright is a domain-agnostic AI-powered creative workspace. The core
 thesis: references are the primary creative language, text is the
 skeleton and the scalpel. The designer directs. The model produces.
 
-Wright starts with interior design — designers upload references to
-define their aesthetic, generate interior scenes, and explore output
-in a navigable 3D viewer. Future domains include architecture, fashion
-design, hardware and physical making, graphic design, and any creative
-field where something is being built. Each domain gets a workspace
-native to how that field thinks — 3D room for interior design, CAD-like
-interface for hardware, and so on.
+Wright starts with interior design. Designers bring a floor plan and
+reference images that define their aesthetic. Wright visualizes the
+space — furnished, styled to their taste, and explorable. The floor
+plan is the spatial anchor; references are the creative language;
+AI is the renderer.
+
+Future domains include architecture, fashion design, hardware and
+physical making, graphic design, and any creative field where something
+is being built. Each domain gets a workspace native to how that field
+thinks — 3D room for interior design, CAD-like interface for hardware,
+and so on.
 
 ---
 
 ## Stack
-- **Frontend**: React + Tailwind CSS + `@react-three/fiber`
+- **Frontend**: React + TypeScript + Tailwind CSS + `@react-three/fiber`
 - **Backend**: FastAPI (Python)
-- **Generation**: FAL.ai — FLUX model
-- **Image-to-3D**: FAL.ai — TripoSR
-- **Style extraction**: DINOv2 (primary), Gemini Embedding 2 (experiment)
+- **Generation**: FAL.ai — FLUX with ControlNet (floor plan conditioning)
+- **Image-to-3D**: FAL.ai — TripoSR (Phase 3)
+- **Style extraction**: Gemini multimodal
 - **State**: Browser localStorage only — no database
 - **Hosting**: Vercel (frontend) + Railway (backend)
 
 ---
 
-## MVP Features
+## Product Phases
 
-### In
-- Reference image upload onto a spatial board
-- Drag and arrange references freely on the board
-- Minimal inspiration library — 30–50 hand-curated images, browsable by mood or material
-- Style Profile extraction from board
-- Style Profile saving and loading
-- Text prompt input
-- Reference-guided image generation
-- Chat refinement on the canvas
-- Image-to-3D reconstruction via TripoSR
-- 3D viewer — orbit, pan, zoom
-- Dual output — flat render (downloadable) + 3D viewer
+### Phase 1 — Floor Plan Pipeline
+The spatial foundation. Prove that a floor plan can become a furnished,
+visualized space.
+
+**Features:**
+- Floor plan image upload (from NAWY, screenshots, photos of hand-drawn plans)
+- Text prompt for style direction (e.g. "warm Scandinavian", "industrial loft")
+- Conditioned generation: floor plan → top-down furnished render (dollhouse view)
+- Room selection: click a room area → generate first-person interior view
+- Generation gallery with navigation
+
+**Checkpoint:** Upload a NAWY floor plan and see it rendered as a furnished apartment.
+
+### Phase 2 — Style Layer (The Studio)
+The taste layer. Replace text prompts with a real style profile derived
+from your inspiration.
+
+**Features:**
+- Reference image upload (inspiration board)
+- Style profile extraction from references
+- Visual questioning — the AI references your actual uploaded images when
+  asking design decisions. Example: "You referenced this image [shows the
+  image]. Would you like the entire room in exposed brick, or just the
+  feature wall?" Presented as clickable visual options, not text forms.
+- Style profile conditions all generation (replaces text prompt as primary
+  style input)
+- Style profile saving and loading (localStorage)
+
+**Checkpoint:** Same floor plan renders visibly differently based on different
+reference sets.
+
+### Phase 3 — Object Placement
+Real objects in the scene. Design with specific furniture you've chosen,
+not AI-hallucinated pieces.
+
+**Features:**
+- Upload image of furniture/object → TripoSR → 3D asset
+- Place objects on the floor plan
+- AI renders the scene with your specified objects in position
+- Three.js canvas for viewing placed objects
+
+**Checkpoint:** Place a specific couch and table in a room and see them
+in the render.
+
+### Phase 4 — 360° Exploration
+Step inside the space.
+
+**Features:**
+- Equirectangular panorama generation from room renders
+- Three.js sphere viewer (look around inside a room)
+- Room-to-room navigation
+
+**Checkpoint:** Stand inside a generated room and look around freely.
 
 ### Out — Future Iterations
+- In-app floor plan drawing tool
+- Room/wall scanning via camera
 - Pinterest / Behance import
-- Sliders
 - User authentication
-- Room scanning
-- Object placement in 3D
-- Export to Revit / SketchUp
 - Architecture domain workspace
 - Fashion design domain workspace
-- Hardware / physical making domain workspace (CAD-like interface)
+- Hardware / physical making workspace (CAD-like interface, 3D printer export)
 - Graphic design domain workspace
-
----
-
-## Build Order
-
-| Week | Focus | Checkpoint |
-|------|-------|------------|
-| 1 | AI Core — FAL.ai integration, reference upload, two-panel layout, chat refinement | Generate an image visibly influenced by references |
-| 2 | Studio — spatial board, inspiration library, Style Profile extraction + saving | Style Profile shifts generation output meaningfully |
-| 3 | 3D Workspace — TripoSR image-to-3D, Three.js viewer, dual output | Orbit around a generated room |
-| 4 | Polish — UI pass, loading states, error handling, demo flow | Show to 3 designers |
+- Export to Revit / SketchUp
 
 ---
 
 ## Key Technical Decisions
-- Chat refinement is re-generation with an appended instruction prompt — not inpainting
-- Style extraction: embed references with DINOv2, weight by spatial position on board, aggregate into a Style Profile vector. Test Gemini Embedding 2 in parallel (accepts multiple images + text in one request)
-- 3D fidelity does not need to be perfect at MVP — the experience of orbiting a generated space is the point
-- No database at MVP — localStorage is sufficient for Style Profile saving
-- FAL.ai is the generation API. Trial and error on model quality is part of the work
+- Floor plan conditioning via ControlNet-capable models on FAL.ai
+  (Flux Depth, Flux Canny, or similar)
+- Style input is text-based in Phase 1, image-derived via Gemini
+  multimodal in Phase 2
+- Visual questions are generated by the AI based on ambiguities it
+  detects in the reference set — presented with the actual reference
+  images inline
+- TripoSR for image-to-3D asset conversion (Phase 3), not for room
+  reconstruction
+- No database at MVP — localStorage is sufficient for style profile saving
+- FAL.ai is the generation API. Trial and error on model quality is
+  part of the work
+- 3D fidelity does not need to be perfect — the experience matters
+  more than precision
 
 ---
 
@@ -89,12 +131,12 @@ Wright is premium and minimal — think Apple and Anthropic.
 ---
 
 ## Current Status
-- [ ] Week 1 — AI Core
-- [ ] Week 2 — Studio
-- [ ] Week 3 — 3D Workspace
-- [ ] Week 4 — Polish
+- [ ] Phase 1 — Floor Plan Pipeline
+- [ ] Phase 2 — Style Layer
+- [ ] Phase 3 — Object Placement
+- [ ] Phase 4 — 360° Exploration
 
-**Currently building**: Week 1 — start with FAL.ai integration.
+**Currently building**: Phase 1
 
 ---
 
@@ -103,4 +145,4 @@ _Update this at the end of every session._
 
 | Date | What was built | What's next |
 |------|---------------|-------------|
-| | | |
+| 2026-03-25 | Product planning — redefined phases, floor plan pipeline as foundation | Start Phase 1 implementation |

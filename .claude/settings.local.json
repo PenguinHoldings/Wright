@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd:*)",
+      "WebSearch",
+      "WebFetch(domain:fal.ai)",
+      "WebFetch(domain:www.runcomfy.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.toolify.ai)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:api.github.com)",
+      "Bash(npx tsc:*)"
+    ]
+  }
+}
