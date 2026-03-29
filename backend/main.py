@@ -59,6 +59,10 @@ class FloorPlanGenerateRequest(BaseModel):
     previous_generation_url: str | None = None
 
 
+class InterpretFloorPlanRequest(BaseModel):
+    floor_plan_url: str
+
+
 class AnalyseRequest(BaseModel):
     reference_image_urls: list[str]
 
@@ -134,6 +138,20 @@ def generate_floorplan(req: FloorPlanGenerateRequest):
         return result
     except Exception as e:
         print(f"[generate-floorplan] ERROR after {time.time() - t0:.1f}s: {e}")
+        raise
+
+
+@app.post("/api/interpret-floorplan")
+def interpret_floorplan(req: InterpretFloorPlanRequest):
+    import time
+    print(f"[interpret] START floor_plan_url={req.floor_plan_url[:60]}...")
+    t0 = time.time()
+    try:
+        result = _interpret_floorplan(req.floor_plan_url)
+        print(f"[interpret] DONE in {time.time() - t0:.1f}s — {len(result.get('nodes', {}))} nodes")
+        return result
+    except Exception as e:
+        print(f"[interpret] ERROR after {time.time() - t0:.1f}s: {e}")
         raise
 
 
@@ -253,46 +271,420 @@ def _generate_floorplan_topdown_nano(floor_plan_url: str, style_prompt: str) -> 
     return {"image_url": result["images"][0]["url"]}
 
 
+def _interpret_floorplan(floor_plan_url: str) -> dict:
+    """Two-step floor plan interpretation:
+    Step 1: Vision model extracts a compact room layout (rooms + doors + windows)
+    Step 2: Python builds the Pascal SceneGraph from that layout
+    """
+    import time
+    import hashlib
+
+    def _make_id(prefix: str, seed: str) -> str:
+        return f"{prefix}_{hashlib.md5(seed.encode()).hexdigest()[:8]}"
+
+    # ── Step 1: Ask the model for a compact room layout ──────────────────
+    layout_prompt = (
+        "You are an expert architectural floor plan reader. Analyze this floor plan image "
+        "and extract the room layout as JSON.\n\n"
+        "Return ONLY valid JSON with this structure:\n"
+        "{\n"
+        '  "rooms": [\n'
+        '    {"name": "Living Room", "polygon": [[x1,y1],[x2,y2],...], "type": "living"},\n'
+        '    {"name": "Kitchen", "polygon": [[x1,y1],[x2,y2],...], "type": "kitchen"}\n'
+        "  ],\n"
+        '  "doors": [\n'
+        '    {"position": [x,y], "width": 0.9}\n'
+        "  ],\n"
+        '  "windows": [\n'
+        '    {"position": [x,y], "width": 1.5, "wall_start": [x1,y1], "wall_end": [x2,y2]}\n'
+        "  ]\n"
+        "}\n\n"
+        "RULES:\n"
+        "- All coordinates in METERS. Place bottom-left corner of apartment at [0,0].\n"
+        "- X increases rightward, Y increases upward.\n"
+        "- Each room polygon is a list of [x,y] corner points forming a closed boundary (clockwise).\n"
+        "- Room types: living, bedroom, kitchen, bathroom, hallway, dining, terrace, storage, entrance\n"
+        "- Read dimension annotations from the floor plan if visible (e.g. '4.75 x 3.40').\n"
+        "- If no dimensions shown, estimate from proportions. A standard door is ~0.9m wide.\n"
+        "- Door position is the center point [x,y] of the door opening.\n"
+        "- Window wall_start/wall_end define which wall the window is on.\n"
+        "- Include ALL rooms, doors, and windows visible in the floor plan.\n"
+        "- Rooms should share edges where they are adjacent (no gaps between rooms).\n\n"
+        "EXAMPLE for a 2-room apartment:\n"
+        '{"rooms":[{"name":"Living Room","polygon":[[0,0],[6,0],[6,4],[0,4]],"type":"living"},'
+        '{"name":"Bedroom","polygon":[[6,0],[10,0],[10,4],[6,4]],"type":"bedroom"}],'
+        '"doors":[{"position":[6,2],"width":0.9}],'
+        '"windows":[{"position":[3,0],"width":1.5,"wall_start":[0,0],"wall_end":[6,0]}]}\n\n'
+        "Analyze the floor plan. Return ONLY JSON, no fences, no explanation."
+    )
+
+    print(f"[interpret] Step 1: Extracting room layout via gemini-2.5-flash")
+    t0 = time.time()
+
+    result = fal_client.subscribe(
+        "fal-ai/any-llm/vision",
+        arguments={
+            "prompt": layout_prompt,
+            "image_urls": [floor_plan_url],
+            "model": "google/gemini-2.5-flash",
+            "max_tokens": 8000,
+            "temperature": 0.1,
+        },
+    )
+    raw_output = result["output"]
+    print(f"[interpret] Step 1 responded in {time.time() - t0:.1f}s, {len(raw_output)} chars")
+    print(f"[interpret] First 300 chars: {raw_output[:300]}")
+    print(f"[interpret] Last 200 chars: ...{raw_output[-200:]}")
+
+    layout = _repair_and_parse_json(raw_output.strip())
+    rooms = layout.get("rooms", [])
+    doors = layout.get("doors", [])
+    windows = layout.get("windows", [])
+    print(f"[interpret] Extracted {len(rooms)} rooms, {len(doors)} doors, {len(windows)} windows")
+
+    # ── Step 2: Build Pascal SceneGraph from layout ──────────────────────
+    print(f"[interpret] Step 2: Building Pascal scene graph")
+
+    ZONE_COLORS = {
+        "bedroom": "#E8D5B7", "living": "#D4E6C3", "kitchen": "#F5E6CC",
+        "bathroom": "#D5E8E8", "hallway": "#E0DDD5", "dining": "#E6D8C3",
+        "terrace": "#C8DFC8", "storage": "#DDD8D0", "entrance": "#E0DDD5",
+    }
+
+    site_id = _make_id("site", "site")
+    building_id = _make_id("building", "building")
+    level_id = _make_id("level", "level")
+
+    nodes = {}
+    level_children = []
+
+    # Create walls from room polygons — deduplicate shared edges
+    wall_map = {}  # (rounded_start, rounded_end) -> wall_id
+
+    def _round_pt(pt):
+        return (round(pt[0], 2), round(pt[1], 2))
+
+    def _edge_key(p1, p2):
+        a, b = _round_pt(p1), _round_pt(p2)
+        return (min(a, b), max(a, b))
+
+    for ri, room in enumerate(rooms):
+        polygon = room.get("polygon", [])
+        if len(polygon) < 3:
+            continue
+
+        for i in range(len(polygon)):
+            p1 = polygon[i]
+            p2 = polygon[(i + 1) % len(polygon)]
+            key = _edge_key(p1, p2)
+
+            if key not in wall_map:
+                wall_id = _make_id("wall", f"wall_{key}")
+                wall_map[key] = wall_id
+                nodes[wall_id] = {
+                    "object": "node", "id": wall_id, "type": "wall",
+                    "parentId": level_id, "visible": True, "metadata": {},
+                    "start": [key[0][0], key[0][1]],
+                    "end": [key[1][0], key[1][1]],
+                    "children": [],
+                    "frontSide": "interior", "backSide": "exterior",
+                }
+                level_children.append(wall_id)
+
+    print(f"[interpret] Created {len(wall_map)} deduplicated walls")
+
+    # Create zones from rooms
+    for ri, room in enumerate(rooms):
+        polygon = room.get("polygon", [])
+        if len(polygon) < 3:
+            continue
+        zone_id = _make_id("zone", f"zone_{ri}_{room.get('name', '')}")
+        rtype = room.get("type", "living")
+        color = ZONE_COLORS.get(rtype, "#D4E6C3")
+        nodes[zone_id] = {
+            "object": "node", "id": zone_id, "type": "zone",
+            "parentId": level_id, "visible": True, "metadata": {},
+            "name": room.get("name", f"Room {ri+1}"),
+            "polygon": polygon,
+            "color": color,
+        }
+        level_children.append(zone_id)
+
+    # Create slab from outer boundary (convex hull of all room points)
+    all_points = []
+    for room in rooms:
+        all_points.extend(room.get("polygon", []))
+
+    if all_points:
+        min_x = min(p[0] for p in all_points)
+        max_x = max(p[0] for p in all_points)
+        min_y = min(p[1] for p in all_points)
+        max_y = max(p[1] for p in all_points)
+        slab_id = _make_id("slab", "slab")
+        nodes[slab_id] = {
+            "object": "node", "id": slab_id, "type": "slab",
+            "parentId": level_id, "visible": True, "metadata": {},
+            "polygon": [[min_x, min_y], [max_x, min_y], [max_x, max_y], [min_x, max_y]],
+            "holes": [], "elevation": 0.05,
+        }
+        level_children.append(slab_id)
+
+    # Create door nodes — find which wall they belong to
+    for di, door in enumerate(doors):
+        pos = door.get("position", [0, 0])
+        width = door.get("width", 0.9)
+
+        # Find the closest wall to this door position
+        best_wall_id = None
+        best_dist = float("inf")
+        best_t = 0.5
+
+        for key, wid in wall_map.items():
+            (x1, y1), (x2, y2) = key
+            # Project door position onto wall segment
+            dx, dy = x2 - x1, y2 - y1
+            wall_len_sq = dx * dx + dy * dy
+            if wall_len_sq < 0.001:
+                continue
+            t = max(0, min(1, ((pos[0] - x1) * dx + (pos[1] - y1) * dy) / wall_len_sq))
+            px, py = x1 + t * dx, y1 + t * dy
+            dist = ((pos[0] - px) ** 2 + (pos[1] - py) ** 2) ** 0.5
+            if dist < best_dist:
+                best_dist = dist
+                best_wall_id = wid
+                best_t = t
+
+        if best_wall_id and best_dist < 1.0:
+            door_id = _make_id("door", f"door_{di}")
+            nodes[door_id] = {
+                "object": "node", "id": door_id, "type": "door",
+                "parentId": best_wall_id, "visible": True, "metadata": {},
+                "wallId": best_wall_id, "side": "front",
+                "width": width, "height": 2.1,
+                "position": round(best_t, 3), "rotation": 0,
+            }
+            nodes[best_wall_id]["children"].append(door_id)
+            level_children.append(door_id)
+
+    # Create window nodes — similar to doors
+    for wi, window in enumerate(windows):
+        pos = window.get("position", [0, 0])
+        width = window.get("width", 1.5)
+
+        best_wall_id = None
+        best_dist = float("inf")
+        best_t = 0.5
+
+        for key, wid in wall_map.items():
+            (x1, y1), (x2, y2) = key
+            dx, dy = x2 - x1, y2 - y1
+            wall_len_sq = dx * dx + dy * dy
+            if wall_len_sq < 0.001:
+                continue
+            t = max(0, min(1, ((pos[0] - x1) * dx + (pos[1] - y1) * dy) / wall_len_sq))
+            px, py = x1 + t * dx, y1 + t * dy
+            dist = ((pos[0] - px) ** 2 + (pos[1] - py) ** 2) ** 0.5
+            if dist < best_dist:
+                best_dist = dist
+                best_wall_id = wid
+                best_t = t
+
+        if best_wall_id and best_dist < 1.0:
+            window_id = _make_id("window", f"window_{wi}")
+            nodes[window_id] = {
+                "object": "node", "id": window_id, "type": "window",
+                "parentId": best_wall_id, "visible": True, "metadata": {},
+                "wallId": best_wall_id, "side": "front",
+                "width": width, "height": 1.5,
+                "position": round(best_t, 3), "rotation": 0,
+            }
+            nodes[best_wall_id]["children"].append(window_id)
+            level_children.append(window_id)
+
+    # Assemble hierarchy
+    nodes[level_id] = {
+        "object": "node", "id": level_id, "type": "level",
+        "parentId": building_id, "visible": True, "metadata": {},
+        "level": 0, "children": level_children,
+    }
+    nodes[building_id] = {
+        "object": "node", "id": building_id, "type": "building",
+        "parentId": site_id, "visible": True, "metadata": {},
+        "children": [level_id], "position": [0, 0, 0], "rotation": [0, 0, 0],
+    }
+    nodes[site_id] = {
+        "object": "node", "id": site_id, "type": "site",
+        "parentId": None, "visible": True, "metadata": {},
+        "polygon": {"type": "polygon", "points": [[-50, -50], [50, -50], [50, 50], [-50, 50]]},
+        "children": [building_id], "position": [0, 0, 0],
+    }
+
+    scene = {"rootNodeIds": [site_id], "nodes": nodes}
+
+    node_types = {}
+    for n in nodes.values():
+        t = n.get("type", "?")
+        node_types[t] = node_types.get(t, 0) + 1
+    print(f"[interpret] Built {len(nodes)} nodes: {node_types}")
+    elapsed = time.time() - t0
+    print(f"[interpret] Total time: {elapsed:.1f}s")
+    return scene
+
+
+def _analyse_room(dollhouse_url: str, floor_plan_url: str, room_name: str) -> str:
+    """Pass 1: Use a vision model to extract a detailed text description of a specific room."""
+    import time
+
+    analysis_prompt = (
+        f"You are a senior interior architect conducting a detailed site survey. "
+        f"You have two images:\n\n"
+        f"IMAGE 1: The original 2D architectural floor plan of the apartment. "
+        f"This floor plan may contain room dimensions in meters (e.g. '4.75 x 3.40'), "
+        f"room labels, door swing arcs, and window markings. Extract any dimensions or "
+        f"measurements you can read for the {room_name}.\n\n"
+        f"IMAGE 2: A photorealistic 3D dollhouse cutaway render generated from that floor plan, "
+        f"showing the furnished interior from above.\n\n"
+        f"Focus ONLY on the {room_name}. Produce an exhaustive description covering ALL of "
+        f"the following categories. Be extremely specific and factual — only describe what you "
+        f"can actually see. Do NOT invent or assume anything not visible.\n\n"
+        f"1. ROOM DIMENSIONS & SHAPE:\n"
+        f"   - Read the exact dimensions from the floor plan (Image 1) if visible "
+        f"(e.g. '4.75m x 3.40m'). If no dimensions are readable, estimate based on "
+        f"the room's proportion relative to the overall apartment.\n"
+        f"   - Shape: rectangular, square, L-shaped, irregular?\n"
+        f"   - Ceiling height estimate based on wall proportions in the 3D render.\n"
+        f"   - Aspect ratio: is it long and narrow, or roughly square?\n\n"
+        f"2. WALL-BY-WALL SURVEY (use clock directions from the top-down view):\n"
+        f"   For each wall of the {room_name}, describe:\n"
+        f"   - What is mounted or placed against it (cabinets, shelving, TV, artwork, mirror, nothing)\n"
+        f"   - Wall finish/color (painted white, wood paneling, tile, etc.)\n"
+        f"   - Whether it has a window (size: small/medium/large/floor-to-ceiling, type: single/double/sliding)\n"
+        f"   - Whether it has a door opening (width, does it have a door or is it an open archway)\n"
+        f"   - What room or space is on the other side of this wall\n"
+        f"   If a wall has NOTHING on it, explicitly state 'This wall is blank.'\n"
+        f"   If a wall has NO window, explicitly state 'No window on this wall.'\n\n"
+        f"3. DOORS & CIRCULATION:\n"
+        f"   - Total number of door openings into the room\n"
+        f"   - For each: which wall, approximate width, door type (hinged/sliding/open archway)\n"
+        f"   - Which room or corridor each door connects to\n\n"
+        f"4. WINDOWS (CRITICAL — be precise):\n"
+        f"   - Total number of windows in this room. If ZERO, state: 'This room has NO windows.'\n"
+        f"   - For each window: which wall, size relative to the wall, type "
+        f"(single pane, double, floor-to-ceiling sliding, etc.)\n"
+        f"   - What is visible outside (sky, building exterior, terrace, nothing visible)\n\n"
+        f"5. FURNITURE INVENTORY (every single piece):\n"
+        f"   For each item describe:\n"
+        f"   - What it is (e.g. 'queen bed', 'L-shaped sectional sofa', '4-seater dining table')\n"
+        f"   - Material and finish (e.g. 'light oak wood frame', 'white marble top', "
+        f"'light gray linen upholstery')\n"
+        f"   - Color (be specific: 'warm beige', 'charcoal gray', 'off-white')\n"
+        f"   - Exact placement (e.g. 'centered against the north wall', "
+        f"'in the corner between the east and south walls')\n"
+        f"   - Approximate size relative to room (e.g. 'takes up about 40% of the floor area')\n\n"
+        f"6. FIXTURES & BUILT-INS:\n"
+        f"   - Kitchen: countertop material/color, cabinet material/color/style, "
+        f"appliances visible (oven, fridge, cooktop, sink), backsplash material\n"
+        f"   - Bathroom: vanity type/material, mirror shape, shower type "
+        f"(walk-in/tub/glass partition), toilet style, tile pattern and color\n"
+        f"   - Any built-in wardrobes, closets, or shelving units\n\n"
+        f"7. FLOORING:\n"
+        f"   - Material (hardwood, tile, marble, carpet)\n"
+        f"   - Color and finish (e.g. 'light oak wide-plank, matte oiled finish')\n"
+        f"   - Pattern or grain direction if visible\n"
+        f"   - Any rugs: size, color, material, placement\n\n"
+        f"8. LIGHTING:\n"
+        f"   - Natural light: where does it enter from? Which direction? How strong?\n"
+        f"   - Artificial lights visible: pendant lamps, recessed ceiling spots, table lamps, "
+        f"wall sconces — describe each with style and placement\n"
+        f"   - Overall light temperature (warm/cool/neutral)\n"
+        f"   - Shadow patterns visible on the floor or walls\n\n"
+        f"9. DECORATIVE ELEMENTS:\n"
+        f"   - Plants (type, size, placement — e.g. 'tall fiddle-leaf fig in corner')\n"
+        f"   - Artwork or wall decor\n"
+        f"   - Textiles: throw pillows (count, color), blankets, curtains (color, material, style)\n"
+        f"   - Small objects: vases, books, candles, decorative bowls\n\n"
+        f"10. SPATIAL RELATIONSHIPS:\n"
+        f"   - What rooms are adjacent on each side\n"
+        f"   - Is the room open-plan or fully enclosed\n"
+        f"   - Sightlines: what can you see through door openings\n\n"
+        f"Write in dense, descriptive prose. This description will be used to recreate "
+        f"this exact room as a first-person interior photograph, so every detail matters."
+    )
+
+    print(f"[room-analysis] Calling fal-ai/any-llm/vision to analyse {room_name}")
+    t0 = time.time()
+
+    result = fal_client.subscribe(
+        "fal-ai/any-llm/vision",
+        arguments={
+            "prompt": analysis_prompt,
+            "image_urls": [floor_plan_url, dollhouse_url],
+            "model": "google/gemini-2.5-flash-lite",
+            "max_tokens": 3000,
+            "temperature": 0.1,
+        },
+    )
+    description = result["output"]
+    print(f"[room-analysis] Done in {time.time() - t0:.1f}s")
+    print(f"[room-analysis] Description:\n{description}")
+    return description
+
+
 def _generate_floorplan_room(
     floor_plan_url: str, previous_generation_url: str,
     style_prompt: str, room_name: str,
 ) -> dict:
+    """Pass 2: Generate room photo using dollhouse as visual source + analysis as guardrails."""
     import time
+
+    # Pass 1: analyse the room for spatial guardrails
+    description = _analyse_room(previous_generation_url, floor_plan_url, room_name)
+
+    # Pass 2: generate using dollhouse image + description as guardrails
     prompt = (
-        f"Image 1 is the original 2D floor plan of an apartment. "
-        f"Image 2 is a photorealistic 3D dollhouse cutaway render generated from that floor plan. "
-        f"Look at the {room_name} in the dollhouse render (Image 2). Study exactly what furniture "
-        f"is in that specific room, what materials and colors are used, the spatial proportions, "
-        f"and how the light falls. "
-        f"Now generate a photorealistic first-person interior photograph taken from inside that exact "
-        f"{room_name}, at eye level (camera height ~1.6m), as if you are standing in the doorway "
-        f"looking into the room. "
-        f"The photograph must show the exact same furniture, exact same materials, exact same colors, "
-        f"and exact same layout as seen in the dollhouse render for this specific room. "
+        f"Look at the {room_name} in this 3D dollhouse cutaway render. "
+        f"Generate a photorealistic first-person interior photograph taken from inside "
+        f"that exact {room_name}, at eye level (~1.6m camera height), as if you are standing "
+        f"in the doorway looking into the room.\n\n"
+        f"You MUST preserve from the dollhouse render:\n"
+        f"- The exact same furniture pieces, in the same positions\n"
+        f"- The exact same materials, textures, and colors\n"
+        f"- The exact same flooring\n"
+        f"- The same warm lighting mood and color temperature\n"
+        f"- The same overall style and atmosphere\n\n"
+        f"Use the following architectural survey as SPATIAL GUARDRAILS to ensure accuracy. "
+        f"These details override any assumptions you might make:\n\n"
+        f"---\n{description}\n---\n\n"
+        f"CRITICAL RULES:\n"
+        f"- If the survey says 'no windows', there must be ZERO windows in the render\n"
+        f"- The room size must match the dimensions in the survey — do not make it larger or smaller\n"
+        f"- Only include doors and openings mentioned in the survey\n"
+        f"- Do not add any furniture, fixtures, or elements not visible in the dollhouse render\n\n"
         f"Interior style: {style_prompt}. "
-        f"Shot on a 24mm wide-angle lens, natural window light with warm ambient fill, "
+        f"Shot on a 24mm wide-angle lens, warm golden-hour ambient light, "
         f"editorial interior design photography, Architectural Digest quality. "
         f"No text, no labels, no watermarks."
     )
-    print(f"[room] Calling fal-ai/nano-banana-2/edit with 2 images")
-    print(f"[room] Prompt: {prompt}")
+
+    print(f"[room-gen] Calling fal-ai/nano-banana-2/edit (image + guardrails)")
+    print(f"[room-gen] Prompt length: {len(prompt)} chars")
     t0 = time.time()
 
     def on_queue_update(update):
-        print(f"[room] Queue update ({time.time() - t0:.1f}s): {update}")
+        print(f"[room-gen] Queue update ({time.time() - t0:.1f}s): {update}")
 
     result = fal_client.subscribe(
         "fal-ai/nano-banana-2/edit",
         arguments={
             "prompt": prompt,
-            "image_urls": [floor_plan_url, previous_generation_url],
+            "image_urls": [previous_generation_url],
             "aspect_ratio": "16:9",
             "num_images": 1,
             "thinking_level": "high",
         },
         on_queue_update=on_queue_update,
     )
-    print(f"[room] fal_client.subscribe returned in {time.time() - t0:.1f}s")
+    print(f"[room-gen] fal_client.subscribe returned in {time.time() - t0:.1f}s")
     return {"image_url": result["images"][0]["url"]}
 
 
@@ -424,6 +816,96 @@ def _parse_json(text: str) -> dict:
         if "```" in text:
             text = text.split("```")[0]
     return json.loads(text.strip())
+
+
+def _repair_and_parse_json(text: str) -> dict:
+    """Attempt to parse JSON, with aggressive repair for truncated LLM output."""
+    # Step 1: strip markdown fences
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        cleaned = cleaned.split("```", 1)[1]
+        if cleaned.startswith("json"):
+            cleaned = cleaned[4:]
+        if "```" in cleaned:
+            cleaned = cleaned.split("```")[0]
+        cleaned = cleaned.strip()
+
+    # Step 2: try direct parse
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError as e:
+        print(f"[json-repair] Direct parse failed at char {e.pos}: {e.msg}")
+        print(f"[json-repair] Context around error: ...{cleaned[max(0,e.pos-80):e.pos]}<<<HERE>>>{cleaned[e.pos:e.pos+80]}...")
+
+    # Step 3: truncation repair — find last complete node object
+    # Search backwards for "}," which marks the end of a complete node in the flat dict
+    import re
+
+    repaired = cleaned
+
+    # Find all positions where a complete node ends: "}," followed by a new key
+    # In minified JSON nodes dict: ..."field":val},"next_id":{...
+    # We search for }," which is the boundary between complete nodes
+    last_node_end = -1
+    # Search for the pattern },"<type>_ which marks end of one node, start of next
+    node_boundary = re.compile(r'\},"(?:site_|building_|level_|wall_|door_|window_|zone_|slab_)')
+    for m in node_boundary.finditer(repaired):
+        last_node_end = m.start()  # position of the }
+
+    print(f"[json-repair] Last complete node boundary at position {last_node_end}, total length {len(repaired)}")
+
+    if last_node_end > 0:
+        # Truncate right after the last complete node's }
+        repaired = repaired[:last_node_end + 1]
+
+        # Close the remaining structure: we need to close "nodes":{...} and the root {}
+        # Count what's still open
+        open_b = repaired.count("{") - repaired.count("}")
+        open_k = repaired.count("[") - repaired.count("]")
+        print(f"[json-repair] After truncation: {len(repaired)} chars, unclosed braces={open_b}, brackets={open_k}")
+
+        repaired += "}" * max(0, open_b)
+
+        try:
+            result = json.loads(repaired)
+            node_count = len(result.get("nodes", {}))
+            print(f"[json-repair] SUCCESS — recovered {node_count} nodes from truncated output")
+            return result
+        except json.JSONDecodeError as e2:
+            print(f"[json-repair] Truncation repair failed: {e2}")
+            print(f"[json-repair] Last 200 chars after repair: ...{repaired[-200:]}")
+
+    # Step 4: nuclear option — try to extract whatever valid nodes we can
+    # Find the "nodes":{...} section and parse what we can
+    nodes_start = cleaned.find('"nodes"')
+    if nodes_start > 0:
+        print(f"[json-repair] Attempting node-by-node extraction...")
+        # Extract individual node objects using regex
+        import re
+        node_pattern = re.compile(
+            r'"((?:site|building|level|wall|door|window|zone|slab)_[^"]+)"\s*:\s*(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})',
+        )
+        nodes = {}
+        root_ids = []
+        for match in node_pattern.finditer(cleaned):
+            node_id = match.group(1)
+            try:
+                node = json.loads(match.group(2))
+                nodes[node_id] = node
+                if node.get("type") == "site":
+                    root_ids.append(node_id)
+            except json.JSONDecodeError:
+                print(f"[json-repair] Skipping malformed node: {node_id}")
+                continue
+
+        if nodes:
+            print(f"[json-repair] PARTIAL RECOVERY — extracted {len(nodes)} nodes, roots={root_ids}")
+            return {"rootNodeIds": root_ids, "nodes": nodes}
+
+    raise ValueError(
+        f"Could not parse or repair LLM output ({len(cleaned)} chars). "
+        f"The floor plan may be too complex — try cropping to fewer rooms."
+    )
 
 
 def _hf_chat(messages: list[dict], max_tokens: int = 2000) -> str:
