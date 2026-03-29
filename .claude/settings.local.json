@@ -9,7 +9,22 @@
       "WebFetch(domain:www.toolify.ai)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:api.github.com)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(curl:*)",
+      "Bash(python:*)",
+      "Bash(python3 -c \":*)",
+      "Bash(for repo:*)",
+      "Bash(do curl:*)",
+      "Bash(for f:*)",
+      "Bash(do echo:*)",
+      "Read(//tmp/pascal-editor/packages/core/src/schema/nodes/**)",
+      "Bash(done)",
+      "Bash(grep -rl \"import\\\\|export\\\\|loadScene\\\\|saveScene\\\\|serialize\\\\|deserialize\\\\|JSON.parse\\\\|JSON.stringify\" /tmp/pascal-editor/packages --include=*.ts --include=*.tsx -l)",
+      "Bash(git submodule:*)",
+      "Bash(find /c/Users/omarl/OneDrive/Desktop -name *.json -path *pascal*)",
+      "Bash(npm install:*)",
+      "Bash(grep -o 'ZodTemplateLiteral<`[a-z_]*' /c/Users/omarl/OneDrive/Desktop/wright/frontend/node_modules/@pascal-app/core/dist/schema/types.d.ts)",
+      "Bash(npx patch-package:*)"
     ]
   }
 }
