@@ -1,16 +1,20 @@
 import base64
 import io
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Literal
 
 import fal_client
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from huggingface_hub import InferenceClient
 from pydantic import BaseModel
+
+_BACKEND_DIR = Path(__file__).parent
 
 # Keep google imports available but optional
 try:
@@ -72,12 +76,190 @@ class DisambiguateRequest(BaseModel):
     answers: dict[str, str]
 
 
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage]
+    profile_id: str = "japandi"
+    provider: Literal["anthropic", "gemini", "ollama", "openrouter", "groq"] | None = None
+
+
+class RenderViewRequest(BaseModel):
+    scene_description: str
+    profile_id: str = "japandi"
+    view_waypoint: str | None = None
+    floor_plan_url: str | None = None
+
+
 # ── Routes ───────────────────────────────────────────────────────────────────
 
 
 @app.get("/api/health")
 def health():
     return {"status": "ok", "google_available": GOOGLE_AVAILABLE}
+
+
+# ── Seed data routes ─────────────────────────────────────────────────────────
+
+
+@app.get("/api/scene/seed")
+def get_seed_scene():
+    path = _BACKEND_DIR / "seed_scene.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="seed_scene.json not found")
+    return json.loads(path.read_text())
+
+
+@app.get("/api/profiles")
+def get_profiles():
+    path = _BACKEND_DIR / "seed_profiles.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="seed_profiles.json not found")
+    return json.loads(path.read_text())
+
+
+@app.get("/api/assets")
+def get_assets():
+    path = _BACKEND_DIR / "seed_assets.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="seed_assets.json not found")
+    return json.loads(path.read_text())
+
+
+# ── Compiler routes ───────────────────────────────────────────────────────────
+
+
+@app.post("/api/chat")
+def chat(req: ChatRequest):
+    from llm.provider import get_resolver
+    import dataclasses
+
+    provider = req.provider or os.environ.get("LLM_PROVIDER", "anthropic")
+    resolver = get_resolver(provider)
+
+    profiles = json.loads((_BACKEND_DIR / "seed_profiles.json").read_text())
+    assets = json.loads((_BACKEND_DIR / "seed_assets.json").read_text())
+    scene = json.loads((_BACKEND_DIR / "seed_scene.json").read_text())
+
+    profile = next((p for p in profiles if p["id"] == req.profile_id), profiles[0])
+    waypoints = scene["nodes"]["level_hpf001"]["metadata"]["waypoints"]
+
+    system_prompt = _build_chat_system_prompt(profile, assets, waypoints)
+    messages = [{"role": m.role, "content": m.content} for m in req.messages]
+
+    result = resolver.resolve(messages=messages, system_prompt=system_prompt, tools=[])
+
+    return {
+        "trace": [dataclasses.asdict(t) for t in result.trace],
+        "tool_calls": [dataclasses.asdict(tc) for tc in result.tool_calls],
+        "message": result.message,
+        "provider": provider,
+    }
+
+
+@app.post("/api/render-view")
+def render_view(req: RenderViewRequest):
+    profiles = json.loads((_BACKEND_DIR / "seed_profiles.json").read_text())
+    profile = next((p for p in profiles if p["id"] == req.profile_id), profiles[0])
+
+    view_hint = f" Camera: {req.view_waypoint}." if req.view_waypoint else ""
+    prompt = (
+        f"Photorealistic interior render of a residential apartment. "
+        f"{req.scene_description}. "
+        f"{profile['render_style_prompt']}.{view_hint} "
+        f"Professional architectural photography, magazine quality. "
+        f"No text, no labels, no watermarks."
+    )
+
+    if req.floor_plan_url:
+        result = fal_client.subscribe(
+            "fal-ai/nano-banana-2/edit",
+            arguments={
+                "prompt": prompt,
+                "image_urls": [req.floor_plan_url],
+                "aspect_ratio": "16:9",
+                "num_images": 1,
+                "thinking_level": "high",
+            },
+        )
+    else:
+        result = fal_client.subscribe(
+            "fal-ai/flux/dev",
+            arguments={
+                "prompt": prompt,
+                "image_size": "landscape_16_9",
+                "num_images": 1,
+            },
+        )
+
+    return {"image_url": result["images"][0]["url"], "profile_id": req.profile_id}
+
+
+def _build_chat_system_prompt(profile: dict, assets: list, waypoints: dict) -> str:
+    asset_summary = {}
+    for a in assets:
+        cat = a["category"]
+        asset_summary.setdefault(cat, []).append(a["key"])
+
+    # Build compact coordinate-aware waypoint summary for system prompt
+    wall_lines = []
+    for k, v in waypoints.get("walls", {}).items():
+        if isinstance(v, dict):
+            wall_lines.append(f"  {k}: start={v['start']} end={v['end']} ({v.get('description', '')})")
+        else:
+            wall_lines.append(f"  {k}: nodeId={v}")
+
+    region_lines = []
+    for k, v in waypoints.get("regions", {}).items():
+        if isinstance(v, dict):
+            region_lines.append(f"  {k}: bounds={v['bounds']} ({v.get('description', '')})")
+        else:
+            region_lines.append(f"  {k}: nodeId={v}")
+
+    anchor_lines = []
+    for k, v in waypoints.get("anchors", {}).items():
+        anchor_lines.append(f"  {k}: pos={v['position']} rot={v.get('rotation', 0)}° ({v.get('description', '')})")
+
+    view_lines = [f"  {k}" for k in waypoints.get("views", {}).keys()]
+
+    return f"""You are Wright's design assistant — a precise interior design compiler.
+
+You help the user edit their 3D home scene by calling tools. You ONLY call tools; you do not generate images or describe scenes in prose.
+
+ACTIVE STYLE PROFILE: {profile["name"]}
+{profile["description"]}
+Material palette: {json.dumps(profile["material_palette"])}
+Object preferences: {json.dumps(profile["object_preferences"])}
+Lighting default: {profile["lighting_default"]}
+
+SPATIAL WAYPOINTS — coordinates are in metres, origin at floor plan south-west corner.
+Use these names in tool arguments. Never emit raw coordinates.
+
+Walls (start/end are 2D floor-plan points):
+{chr(10).join(wall_lines)}
+
+Regions (axis-aligned bounding boxes [[minX,minY],[maxX,maxY]]):
+{chr(10).join(region_lines)}
+
+Anchors (furniture placement points, position=[x,y], rot=Y-axis degrees):
+{chr(10).join(anchor_lines)}
+
+Camera views:
+{chr(10).join(view_lines)}
+
+ASSET CATALOG:
+{json.dumps(asset_summary, indent=2)}
+
+RULES:
+- Use spatial waypoints in tool arguments (wall:back, anchor:facing_window_1, etc.) — never raw coordinates.
+- When a spatial reference is ambiguous, call query_region first.
+- Use profile object_preferences when picking furniture.
+- Emit one tool call per discrete action; for compound requests emit multiple calls.
+- Do not explain what you are about to do in prose before calling tools.
+- If you cannot fulfill a request with the available tools or assets, say so briefly."""
 
 
 @app.post("/api/generate")

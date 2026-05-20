@@ -1,0 +1,426 @@
+{
+  "rootNodeIds": ["site_hpf001"],
+  "nodes": {
+    "site_hpf001": {
+      "object": "node", "id": "site_hpf001", "type": "site",
+      "parentId": null, "visible": true, "metadata": {"name": "Hyde Park Flat"},
+      "polygon": {"type": "polygon", "points": [[-30,-30],[30,-30],[30,30],[-30,30]]},
+      "children": ["building_hpf001"], "position": [0,0,0]
+    },
+    "building_hpf001": {
+      "object": "node", "id": "building_hpf001", "type": "building",
+      "parentId": "site_hpf001", "visible": true, "metadata": {},
+      "children": ["level_hpf001"], "position": [0,0,0], "rotation": [0,0,0]
+    },
+    "level_hpf001": {
+      "object": "node", "id": "level_hpf001", "type": "level",
+      "parentId": "building_hpf001", "visible": true,
+      "metadata": {
+        "name": "Ground Floor",
+        "lighting": "soft_diffuse",
+        "waypoints": {
+          "walls": {
+            "wall:back":         { "nodeId": "wall_top_lv",  "start": [0, 9],  "end": [8, 9],   "direction": "north", "description": "Living room back wall, full width 8m" },
+            "wall:left":         { "nodeId": "wall_left",    "start": [0, 0],  "end": [0, 9],   "direction": "west",  "description": "Left exterior wall, full height 9m" },
+            "wall:right":        { "nodeId": "wall_right",   "start": [12, 0], "end": [12, 9],  "direction": "east",  "description": "Right exterior wall, full height 9m" },
+            "wall:kitchen_back": { "nodeId": "wall_top_kt",  "start": [8, 9],  "end": [12, 9],  "direction": "north", "description": "Kitchen back wall, 4m" },
+            "wall:feature":      { "nodeId": "wall_top_lv",  "start": [0, 9],  "end": [8, 9],   "direction": "north", "description": "Living room feature wall (alias for wall:back)" }
+          },
+          "regions": {
+            "region:living_room":     { "nodeId": "zone_living",  "bounds": [[0, 4],   [8, 9]],   "description": "Living room zone, 8×5m" },
+            "region:kitchen":         { "nodeId": "zone_kitchen",  "bounds": [[8, 4],   [12, 9]],  "description": "Kitchen zone, 4×5m" },
+            "region:master_bedroom":  { "nodeId": "zone_master",   "bounds": [[0, 0],   [6, 4]],   "description": "Master bedroom, 6×4m" },
+            "region:hallway":         { "nodeId": "zone_hallway",  "bounds": [[6, 0],   [9, 4]],   "description": "Hallway, 3×4m" },
+            "region:bathroom":        { "nodeId": "zone_bath",     "bounds": [[9, 0],   [12, 2]],  "description": "Bathroom, 3×2m" },
+            "region:bedroom_2":       { "nodeId": "zone_bed2",     "bounds": [[9, 2],   [12, 4]],  "description": "Bedroom 2, 3×2m" }
+          },
+          "anchors": {
+            "anchor:facing_window_1": {
+              "position": [2.0, 7.5], "rotation": 0,
+              "description": "Living room, facing the first north window"
+            },
+            "anchor:facing_window_2": {
+              "position": [5.0, 7.0], "rotation": 0,
+              "description": "Living room, facing the second north window"
+            },
+            "anchor:center_living": {
+              "position": [4.0, 6.5], "rotation": 180,
+              "description": "Center of the living room, facing south"
+            },
+            "anchor:near_entrance": {
+              "position": [6.5, 4.5], "rotation": 0,
+              "description": "Near the hallway entrance into the living room"
+            },
+            "anchor:opposite_sofa_1": {
+              "position": [4.0, 5.5], "rotation": 0,
+              "description": "In front of the sofa area, facing north — good for a coffee table"
+            },
+            "anchor:kitchen_island": {
+              "position": [10.0, 6.5], "rotation": 0,
+              "description": "Center of the kitchen"
+            }
+          },
+          "views": {
+            "view:entrance": {
+              "position": [7, 3.5, 4], "target": [4, 6.5, 0],
+              "description": "Looking into the living room from the hallway entrance"
+            },
+            "view:hero_3q": {
+              "position": [1, 2, 5], "target": [5, 6.5, 0],
+              "description": "Hero 3-quarter view from southwest corner"
+            },
+            "view:kitchen": {
+              "position": [10, 2, 5], "target": [10, 6.5, 0],
+              "description": "Kitchen looking north"
+            },
+            "view:master_bed": {
+              "position": [3, 8.5, 4], "target": [3, 2, 0],
+              "description": "Master bedroom looking south"
+            }
+          }
+        }
+      },
+      "level": 0,
+      "children": [
+        "wall_top_lv", "wall_top_kt", "wall_left", "wall_right",
+        "wall_bot_mb", "wall_bot_hw", "wall_bot_b2",
+        "wall_lv_kt", "wall_mid_lm", "wall_mid_lh", "wall_mid_kb",
+        "wall_mb_hw", "wall_hw_rb", "wall_bt_b2",
+        "zone_living", "zone_kitchen", "zone_master", "zone_hallway", "zone_bath", "zone_bed2",
+        "slab_hpf001",
+        "win_lv1", "win_lv2", "win_kt1", "win_mb1", "win_b21",
+        "door_lv_kt", "door_lv_hw", "door_mb_hw", "door_hw_bt", "door_hw_b2"
+      ]
+    },
+
+    "wall_top_lv": {
+      "object": "node", "id": "wall_top_lv", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "back_wall",
+        "waypoint": "wall:back",
+        "direction": "north",
+        "exterior": true,
+        "zones": ["living_room"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [0, 9], "end": [8, 9],
+      "children": ["win_lv1", "win_lv2"],
+      "frontSide": "exterior", "backSide": "interior"
+    },
+    "wall_top_kt": {
+      "object": "node", "id": "wall_top_kt", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "kitchen_back_wall",
+        "waypoint": "wall:kitchen_back",
+        "direction": "north",
+        "exterior": true,
+        "zones": ["kitchen"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [8, 9], "end": [12, 9],
+      "children": ["win_kt1"],
+      "frontSide": "exterior", "backSide": "interior"
+    },
+    "wall_left": {
+      "object": "node", "id": "wall_left", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "left_wall",
+        "waypoint": "wall:left",
+        "direction": "west",
+        "exterior": true,
+        "zones": ["living_room", "master_bedroom"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [0, 0], "end": [0, 9],
+      "children": [],
+      "frontSide": "exterior", "backSide": "interior"
+    },
+    "wall_right": {
+      "object": "node", "id": "wall_right", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "right_wall",
+        "waypoint": "wall:right",
+        "direction": "east",
+        "exterior": true,
+        "zones": ["kitchen", "bathroom", "bedroom_2"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [12, 0], "end": [12, 9],
+      "children": [],
+      "frontSide": "exterior", "backSide": "interior"
+    },
+    "wall_bot_mb": {
+      "object": "node", "id": "wall_bot_mb", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "master_south_wall",
+        "direction": "south",
+        "exterior": true,
+        "zones": ["master_bedroom"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [0, 0], "end": [6, 0],
+      "children": ["win_mb1"],
+      "frontSide": "exterior", "backSide": "interior"
+    },
+    "wall_bot_hw": {
+      "object": "node", "id": "wall_bot_hw", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "hallway_south_wall",
+        "direction": "south",
+        "exterior": true,
+        "zones": ["hallway"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [6, 0], "end": [8, 0],
+      "children": [],
+      "frontSide": "exterior", "backSide": "interior"
+    },
+    "wall_bot_b2": {
+      "object": "node", "id": "wall_bot_b2", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "bedroom2_south_wall",
+        "direction": "south",
+        "exterior": true,
+        "zones": ["bedroom_2"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [8, 0], "end": [12, 0],
+      "children": ["win_b21"],
+      "frontSide": "exterior", "backSide": "interior"
+    },
+    "wall_lv_kt": {
+      "object": "node", "id": "wall_lv_kt", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "living_kitchen_divider",
+        "direction": "east",
+        "exterior": false,
+        "zones": ["living_room", "kitchen"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [8, 4], "end": [8, 9],
+      "children": ["door_lv_kt"],
+      "frontSide": "interior", "backSide": "interior"
+    },
+    "wall_mid_lm": {
+      "object": "node", "id": "wall_mid_lm", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "living_master_divider",
+        "direction": "south",
+        "exterior": false,
+        "zones": ["living_room", "master_bedroom"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [0, 4], "end": [6, 4],
+      "children": [],
+      "frontSide": "interior", "backSide": "interior"
+    },
+    "wall_mid_lh": {
+      "object": "node", "id": "wall_mid_lh", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "living_hallway_divider",
+        "direction": "south",
+        "exterior": false,
+        "zones": ["living_room", "hallway"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [6, 4], "end": [8, 4],
+      "children": ["door_lv_hw"],
+      "frontSide": "interior", "backSide": "interior"
+    },
+    "wall_mid_kb": {
+      "object": "node", "id": "wall_mid_kb", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "kitchen_bath_divider",
+        "direction": "south",
+        "exterior": false,
+        "zones": ["kitchen", "bathroom"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [8, 4], "end": [12, 4],
+      "children": [],
+      "frontSide": "interior", "backSide": "interior"
+    },
+    "wall_mb_hw": {
+      "object": "node", "id": "wall_mb_hw", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "master_hallway_divider",
+        "direction": "east",
+        "exterior": false,
+        "zones": ["master_bedroom", "hallway"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [6, 0], "end": [6, 4],
+      "children": ["door_mb_hw"],
+      "frontSide": "interior", "backSide": "interior"
+    },
+    "wall_hw_rb": {
+      "object": "node", "id": "wall_hw_rb", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "hallway_right_block_divider",
+        "direction": "east",
+        "exterior": false,
+        "zones": ["hallway", "bathroom", "bedroom_2"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [8, 0], "end": [8, 4],
+      "children": ["door_hw_bt", "door_hw_b2"],
+      "frontSide": "interior", "backSide": "interior"
+    },
+    "wall_bt_b2": {
+      "object": "node", "id": "wall_bt_b2", "type": "wall",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {
+        "semantic": "bath_bedroom2_divider",
+        "direction": "south",
+        "exterior": false,
+        "zones": ["bathroom", "bedroom_2"],
+        "material": {"name": "white plaster", "color": "#F2EDE8", "texture": "smooth plaster"}
+      },
+      "start": [8, 2], "end": [12, 2],
+      "children": [],
+      "frontSide": "interior", "backSide": "interior"
+    },
+
+    "zone_living": {
+      "object": "node", "id": "zone_living", "type": "zone",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {"semantic": "living_room", "waypoint": "region:living_room", "type": "living"},
+      "name": "Living Room",
+      "polygon": [[0,4],[0,9],[8,9],[8,4]],
+      "color": "#D4E6C3"
+    },
+    "zone_kitchen": {
+      "object": "node", "id": "zone_kitchen", "type": "zone",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {"semantic": "kitchen", "waypoint": "region:kitchen", "type": "kitchen"},
+      "name": "Kitchen",
+      "polygon": [[8,4],[8,9],[12,9],[12,4]],
+      "color": "#F5E6CC"
+    },
+    "zone_master": {
+      "object": "node", "id": "zone_master", "type": "zone",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {"semantic": "master_bedroom", "waypoint": "region:master_bedroom", "type": "bedroom"},
+      "name": "Master Bedroom",
+      "polygon": [[0,0],[0,4],[6,4],[6,0]],
+      "color": "#E8D5B7"
+    },
+    "zone_hallway": {
+      "object": "node", "id": "zone_hallway", "type": "zone",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {"semantic": "hallway", "waypoint": "region:hallway", "type": "hallway"},
+      "name": "Hallway",
+      "polygon": [[6,0],[6,4],[8,4],[8,0]],
+      "color": "#E0DDD5"
+    },
+    "zone_bath": {
+      "object": "node", "id": "zone_bath", "type": "zone",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {"semantic": "bathroom", "waypoint": "region:bathroom", "type": "bathroom"},
+      "name": "Bathroom",
+      "polygon": [[8,2],[8,4],[12,4],[12,2]],
+      "color": "#D5E8E8"
+    },
+    "zone_bed2": {
+      "object": "node", "id": "zone_bed2", "type": "zone",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {"semantic": "bedroom_2", "waypoint": "region:bedroom_2", "type": "bedroom"},
+      "name": "Bedroom 2",
+      "polygon": [[8,0],[8,2],[12,2],[12,0]],
+      "color": "#E8D5B7"
+    },
+
+    "slab_hpf001": {
+      "object": "node", "id": "slab_hpf001", "type": "slab",
+      "parentId": "level_hpf001", "visible": true,
+      "metadata": {"material": {"name": "light oak planks", "color": "#C8A882", "texture": "light oak wide-plank hardwood"}},
+      "polygon": [[0,0],[12,0],[12,9],[0,9]],
+      "holes": [], "elevation": 0.05
+    },
+
+    "win_lv1": {
+      "object": "node", "id": "win_lv1", "type": "window",
+      "parentId": "wall_top_lv", "visible": true,
+      "metadata": {"description": "Living room north window 1", "waypoint_anchor": "anchor:facing_window_1"},
+      "wallId": "wall_top_lv", "side": "front",
+      "width": 1.5, "height": 1.5, "position": 0.25, "rotation": 0
+    },
+    "win_lv2": {
+      "object": "node", "id": "win_lv2", "type": "window",
+      "parentId": "wall_top_lv", "visible": true,
+      "metadata": {"description": "Living room north window 2", "waypoint_anchor": "anchor:facing_window_2"},
+      "wallId": "wall_top_lv", "side": "front",
+      "width": 1.5, "height": 1.5, "position": 0.625, "rotation": 0
+    },
+    "win_kt1": {
+      "object": "node", "id": "win_kt1", "type": "window",
+      "parentId": "wall_top_kt", "visible": true,
+      "metadata": {"description": "Kitchen north window"},
+      "wallId": "wall_top_kt", "side": "front",
+      "width": 1.5, "height": 1.5, "position": 0.5, "rotation": 0
+    },
+    "win_mb1": {
+      "object": "node", "id": "win_mb1", "type": "window",
+      "parentId": "wall_bot_mb", "visible": true,
+      "metadata": {"description": "Master bedroom south window"},
+      "wallId": "wall_bot_mb", "side": "front",
+      "width": 1.5, "height": 1.5, "position": 0.5, "rotation": 0
+    },
+    "win_b21": {
+      "object": "node", "id": "win_b21", "type": "window",
+      "parentId": "wall_bot_b2", "visible": true,
+      "metadata": {"description": "Bedroom 2 south window"},
+      "wallId": "wall_bot_b2", "side": "front",
+      "width": 1.2, "height": 1.2, "position": 0.5, "rotation": 0
+    },
+
+    "door_lv_kt": {
+      "object": "node", "id": "door_lv_kt", "type": "door",
+      "parentId": "wall_lv_kt", "visible": true,
+      "metadata": {"connects": ["zone_living", "zone_kitchen"]},
+      "wallId": "wall_lv_kt", "side": "front",
+      "width": 0.9, "height": 2.1, "position": 0.5, "rotation": 0
+    },
+    "door_lv_hw": {
+      "object": "node", "id": "door_lv_hw", "type": "door",
+      "parentId": "wall_mid_lh", "visible": true,
+      "metadata": {"connects": ["zone_living", "zone_hallway"]},
+      "wallId": "wall_mid_lh", "side": "front",
+      "width": 0.9, "height": 2.1, "position": 0.5, "rotation": 0
+    },
+    "door_mb_hw": {
+      "object": "node", "id": "door_mb_hw", "type": "door",
+      "parentId": "wall_mb_hw", "visible": true,
+      "metadata": {"connects": ["zone_master", "zone_hallway"]},
+      "wallId": "wall_mb_hw", "side": "front",
+      "width": 0.9, "height": 2.1, "position": 0.5, "rotation": 0
+    },
+    "door_hw_bt": {
+      "object": "node", "id": "door_hw_bt", "type": "door",
+      "parentId": "wall_hw_rb", "visible": true,
+      "metadata": {"connects": ["zone_hallway", "zone_bath"]},
+      "wallId": "wall_hw_rb", "side": "front",
+      "width": 0.8, "height": 2.1, "position": 0.75, "rotation": 0
+    },
+    "door_hw_b2": {
+      "object": "node", "id": "door_hw_b2", "type": "door",
+      "parentId": "wall_hw_rb", "visible": true,
+      "metadata": {"connects": ["zone_hallway", "zone_bed2"]},
+      "wallId": "wall_hw_rb", "side": "front",
+      "width": 0.9, "height": 2.1, "position": 0.25, "rotation": 0
+    }
+  }
+}

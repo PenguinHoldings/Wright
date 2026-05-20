@@ -1,0 +1,101 @@
+[
+  {
+    "key": "sofa.linen_low_slung_cream",
+    "name": "Low Linen Sofa — Cream",
+    "category": "sofa",
+    "profile_tags": ["japandi", "tadao_ando"],
+    "glb_url": "/assets/sofa_linen_cream.glb",
+    "dimensions": {"width": 2.4, "depth": 0.95, "height": 0.75},
+    "description": "Low-slung sofa with natural linen upholstery and solid oak legs"
+  },
+  {
+    "key": "sofa.velvet_sculptural_emerald",
+    "name": "Sculptural Velvet Sofa — Emerald",
+    "category": "sofa",
+    "profile_tags": ["kelly_wearstler"],
+    "glb_url": "/assets/sofa_velvet_emerald.glb",
+    "dimensions": {"width": 2.6, "depth": 1.05, "height": 0.88},
+    "description": "Curved sculptural sofa in deep emerald velvet with polished brass feet"
+  },
+  {
+    "key": "sofa.concrete_base_minimal",
+    "name": "Minimal Sofa — Concrete Base",
+    "category": "sofa",
+    "profile_tags": ["tadao_ando"],
+    "glb_url": "/assets/sofa_concrete_minimal.glb",
+    "dimensions": {"width": 2.2, "depth": 0.9, "height": 0.65},
+    "description": "Ultra-low sofa on a board-formed concrete plinth with charcoal wool cushions"
+  },
+  {
+    "key": "chair.oak_frame_armchair",
+    "name": "Oak Frame Armchair",
+    "category": "chair",
+    "profile_tags": ["japandi", "tadao_ando"],
+    "glb_url": "/assets/chair_oak_armchair.glb",
+    "dimensions": {"width": 0.75, "depth": 0.75, "height": 0.8},
+    "description": "Clean-lined armchair with solid oak frame and linen seat pad"
+  },
+  {
+    "key": "chair.brass_accent_velvet",
+    "name": "Brass Accent Chair — Velvet",
+    "category": "chair",
+    "profile_tags": ["kelly_wearstler"],
+    "glb_url": "/assets/chair_brass_velvet.glb",
+    "dimensions": {"width": 0.8, "depth": 0.8, "height": 0.9},
+    "description": "Sculptural club chair with polished brass frame and jewel-toned velvet"
+  },
+  {
+    "key": "table.round_oak_coffee",
+    "name": "Round Oak Coffee Table",
+    "category": "table",
+    "profile_tags": ["japandi", "tadao_ando"],
+    "glb_url": "/assets/table_round_oak.glb",
+    "dimensions": {"width": 0.9, "depth": 0.9, "height": 0.38},
+    "description": "Round solid oak coffee table, matte oiled finish"
+  },
+  {
+    "key": "table.marble_side",
+    "name": "Marble Side Table",
+    "category": "table",
+    "profile_tags": ["tadao_ando", "kelly_wearstler"],
+    "glb_url": "/assets/table_marble_side.glb",
+    "dimensions": {"width": 0.45, "depth": 0.45, "height": 0.55},
+    "description": "Honed Carrara marble side table on a slender steel base"
+  },
+  {
+    "key": "table.lacquered_dining",
+    "name": "Lacquered Dining Table",
+    "category": "table",
+    "profile_tags": ["kelly_wearstler"],
+    "glb_url": "/assets/table_lacquered_dining.glb",
+    "dimensions": {"width": 2.0, "depth": 0.95, "height": 0.75},
+    "description": "High-gloss lacquered dining table in deep navy with polished brass inlay"
+  },
+  {
+    "key": "lamp.paper_lantern_floor",
+    "name": "Paper Lantern Floor Lamp",
+    "category": "lamp",
+    "profile_tags": ["japandi", "tadao_ando"],
+    "glb_url": "/assets/lamp_paper_lantern.glb",
+    "dimensions": {"width": 0.55, "depth": 0.55, "height": 1.65},
+    "description": "Akari-style handmade washi paper lantern on a bamboo frame"
+  },
+  {
+    "key": "lamp.brass_arc_statement",
+    "name": "Brass Arc Statement Lamp",
+    "category": "lamp",
+    "profile_tags": ["kelly_wearstler"],
+    "glb_url": "/assets/lamp_brass_arc.glb",
+    "dimensions": {"width": 0.4, "depth": 0.8, "height": 2.1},
+    "description": "Tall arching floor lamp in brushed brass with an oversized white linen shade"
+  },
+  {
+    "key": "rug.natural_jute_round",
+    "name": "Natural Jute Rug — Round",
+    "category": "rug",
+    "profile_tags": ["japandi", "tadao_ando", "kelly_wearstler"],
+    "glb_url": "/assets/rug_jute_round.glb",
+    "dimensions": {"width": 2.0, "depth": 2.0, "height": 0.02},
+    "description": "Hand-woven natural jute round rug"
+  }
+]

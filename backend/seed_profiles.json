@@ -1,0 +1,65 @@
+[
+  {
+    "id": "japandi",
+    "name": "Japandi",
+    "description": "Warm linen, light oak, soft cream — calm, uncluttered, hygge.",
+    "reference_images": ["/refs/japandi-1.jpg", "/refs/japandi-2.jpg", "/refs/japandi-3.jpg"],
+    "material_palette": {
+      "walls": ["warm_cream_paint", "white_plaster", "light_oak_paneling", "natural_linen_panel"],
+      "floors": ["light_oak_planks", "natural_wool_rug", "pale_stone_tile"],
+      "accent": ["woven_jute", "raw_linen", "bleached_rattan"]
+    },
+    "object_preferences": {
+      "sofa": "sofa.linen_low_slung_cream",
+      "chair": "chair.oak_frame_armchair",
+      "table": "table.round_oak_coffee",
+      "lamp": "lamp.paper_lantern_floor",
+      "rug": "rug.natural_jute_round"
+    },
+    "lighting_default": "soft_diffuse",
+    "mood_keywords": ["calm", "warm", "uncluttered", "natural", "hygge", "wabi-sabi"],
+    "render_style_prompt": "soft natural overcast light, warm linen and light oak, hygge interior magazine photo, Kinfolk aesthetic, muted palette"
+  },
+  {
+    "id": "tadao_ando",
+    "name": "Tadao Ando",
+    "description": "Exposed concrete, oak, polished plaster — monastic, precise, spiritual light.",
+    "reference_images": ["/refs/ando-1.jpg", "/refs/ando-2.jpg", "/refs/ando-3.jpg"],
+    "material_palette": {
+      "walls": ["exposed_concrete", "polished_plaster_grey", "white_concrete", "board_formed_concrete"],
+      "floors": ["honed_concrete", "dark_oak_planks", "polished_stone"],
+      "accent": ["raw_steel", "washi_paper", "unfinished_oak"]
+    },
+    "object_preferences": {
+      "sofa": "sofa.concrete_base_minimal",
+      "chair": "chair.oak_frame_armchair",
+      "table": "table.marble_side",
+      "lamp": "lamp.paper_lantern_floor",
+      "rug": "rug.natural_jute_round"
+    },
+    "lighting_default": "soft_diffuse",
+    "mood_keywords": ["monastic", "minimal", "precise", "meditative", "concrete", "brutalist"],
+    "render_style_prompt": "dramatic raking natural light through slit windows, exposed board-formed concrete, deep shadows, Tadao Ando architectural photography, Casa Brutus aesthetic"
+  },
+  {
+    "id": "kelly_wearstler",
+    "name": "Kelly Wearstler",
+    "description": "Saturated jewel tones, brass, velvet, marble — bold, sculptural, maximalist.",
+    "reference_images": ["/refs/wearstler-1.jpg", "/refs/wearstler-2.jpg", "/refs/wearstler-3.jpg"],
+    "material_palette": {
+      "walls": ["deep_emerald_lacquer", "saturated_ochre_plaster", "blush_venetian_stucco", "bold_cobalt_paint"],
+      "floors": ["vein_cut_marble", "terrazzo_jewel", "dark_walnut_parquet"],
+      "accent": ["polished_brass", "blackened_steel", "travertine", "onyx"]
+    },
+    "object_preferences": {
+      "sofa": "sofa.velvet_sculptural_emerald",
+      "chair": "chair.brass_accent_velvet",
+      "table": "table.lacquered_dining",
+      "lamp": "lamp.brass_arc_statement",
+      "rug": "rug.natural_jute_round"
+    },
+    "lighting_default": "evening",
+    "mood_keywords": ["bold", "sculptural", "maximalist", "jewel-toned", "glamorous", "collected"],
+    "render_style_prompt": "warm evening light with dramatic pools, rich jewel tones, polished brass reflections, AD100 interior photography, Kelly Wearstler Proper Hotels aesthetic"
+  }
+]

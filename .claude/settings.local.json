@@ -24,7 +24,13 @@
       "Bash(find /c/Users/omarl/OneDrive/Desktop -name *.json -path *pascal*)",
       "Bash(npm install:*)",
       "Bash(grep -o 'ZodTemplateLiteral<`[a-z_]*' /c/Users/omarl/OneDrive/Desktop/wright/frontend/node_modules/@pascal-app/core/dist/schema/types.d.ts)",
-      "Bash(npx patch-package:*)"
+      "Bash(npx patch-package:*)",
+      "Bash(.venv/Scripts/pip install *)",
+      "Bash(.venv/Scripts/python -c \"import anthropic; print\\('anthropic', anthropic.__version__\\)\")",
+      "Bash(.venv/Scripts/python -m llm.evals --provider anthropic --intents 5)",
+      "Bash(.venv/Scripts/python -c ' *)",
+      "WebFetch(domain:arxiv.org)",
+      "Bash(git switch *)"
     ]
   }
 }
