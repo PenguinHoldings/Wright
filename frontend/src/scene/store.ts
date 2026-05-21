@@ -1,0 +1,72 @@
+/**
+ * The Scene store — Wright's single source of truth (Stage 3).
+ *
+ * Mutations here are deterministic and primitive; higher-level tool dispatch lives in
+ * mutators.ts. The scene persists to localStorage (no backend persistence — main.tex /
+ * CLAUDE.md: localStorage only). The Resolver and Render read snapshots of this state.
+ */
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { Scene, Material, ItemNode, LightingPreset, Vec2 } from './types'
+import { TEMPLATE_SCENE } from './template'
+
+interface SceneState {
+  scene: Scene
+  setScene: (scene: Scene) => void
+  resetToTemplate: () => void
+
+  setWallMaterial: (wallId: string, material: Material) => void
+  setZoneFloor: (zoneId: string, material: Material) => void
+  addItem: (item: ItemNode) => void
+  moveItem: (itemId: string, position: Vec2, rotation?: number) => void
+  removeItem: (itemId: string) => void
+  setLighting: (preset: LightingPreset) => void
+}
+
+const clone = (scene: Scene): Scene => JSON.parse(JSON.stringify(scene))
+
+export const useScene = create<SceneState>()(
+  persist(
+    (set) => ({
+      scene: clone(TEMPLATE_SCENE),
+
+      setScene: (scene) => set({ scene }),
+      resetToTemplate: () => set({ scene: clone(TEMPLATE_SCENE) }),
+
+      setWallMaterial: (wallId, material) =>
+        set((s) => ({
+          scene: {
+            ...s.scene,
+            walls: s.scene.walls.map((w) => (w.id === wallId ? { ...w, material } : w)),
+          },
+        })),
+
+      setZoneFloor: (zoneId, material) =>
+        set((s) => ({
+          scene: {
+            ...s.scene,
+            zones: s.scene.zones.map((z) => (z.id === zoneId ? { ...z, floorMaterial: material } : z)),
+          },
+        })),
+
+      addItem: (item) =>
+        set((s) => ({ scene: { ...s.scene, items: [...s.scene.items, item] } })),
+
+      moveItem: (itemId, position, rotation) =>
+        set((s) => ({
+          scene: {
+            ...s.scene,
+            items: s.scene.items.map((it) =>
+              it.id === itemId ? { ...it, position, rotation: rotation ?? it.rotation } : it,
+            ),
+          },
+        })),
+
+      removeItem: (itemId) =>
+        set((s) => ({ scene: { ...s.scene, items: s.scene.items.filter((it) => it.id !== itemId) } })),
+
+      setLighting: (preset) => set((s) => ({ scene: { ...s.scene, lighting: preset } })),
+    }),
+    { name: 'wright.scene' },
+  ),
+)

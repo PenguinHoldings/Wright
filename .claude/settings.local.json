@@ -30,7 +30,14 @@
       "Bash(.venv/Scripts/python -m llm.evals --provider anthropic --intents 5)",
       "Bash(.venv/Scripts/python -c ' *)",
       "WebFetch(domain:arxiv.org)",
-      "Bash(git switch *)"
+      "Bash(git switch *)",
+      "Bash(npm run *)",
+      "Bash(python3 -m py_compile app.py config.py resolver/*.py resolver/providers/*.py render/*.py routes/*.py)",
+      "Bash(./.venv/Scripts/python.exe -c \"import app; print\\('BACKEND_IMPORT_OK'\\); print\\(sorted\\({r.path for r in app.app.routes if hasattr\\(r,'path'\\)}\\)\\)\")",
+      "Bash(./.venv/Scripts/python.exe -c ' *)",
+      "Bash(make help *)",
+      "Bash(make -n dev)",
+      "Bash(node *)"
     ]
   }
 }
