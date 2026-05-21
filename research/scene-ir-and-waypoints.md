@@ -256,5 +256,4 @@ just claimed.
 - Text-to-CadQuery — [arXiv abs](https://arxiv.org/abs/2505.06507) · [HTML](https://arxiv.org/html/2505.06507v1); CAD-Coder — [pdf](https://arxiv.org/pdf/2505.19713)
 - Agent distillation — [pdf](https://arxiv.org/pdf/2505.17612) · [code](https://github.com/Nardien/agent-distillation); Distilling step-by-step — [Google](https://research.google/blog/distilling-step-by-step-outperforming-larger-language-models-with-less-training-data-and-smaller-model-sizes/); distil labs — [site](https://www.distillabs.ai/) · back-translated traces — [pdf](https://arxiv.org/pdf/2506.19171)
 - Holodeck — [site](https://yueyang1996.github.io/holodeck/); LayoutGPT — [pdf](https://proceedings.neurips.cc/paper_files/paper/2023/file/3a7f9e485845dac27423375c934cb4db-Paper-Conference.pdf); ATISS — [pdf](https://arxiv.org/pdf/2110.03675); Co-Layout — [HTML](https://arxiv.org/html/2511.12474v2); SceneCraft — [Semantic Scholar](https://www.semanticscholar.org/paper/SceneCraft:-An-LLM-Agent-for-Synthesizing-3D-Scene-Hu-Iscen/ecd3091debcd2f393379508df70bceb94db0be3b); Holodeck 2.0 — [HTML](https://arxiv.org/html/2508.05899v1)
-</content>
 </invoke>
