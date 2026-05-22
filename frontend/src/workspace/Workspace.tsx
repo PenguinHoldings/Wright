@@ -7,6 +7,7 @@ import SceneCanvas from '../render3d/SceneCanvas'
 import ChatPanel from './ChatPanel'
 import StudioPanel from '../studio/StudioPanel'
 import MaterialPicker from '../studio/MaterialPicker'
+import { useRenderSettings } from '../scene/render-settings'
 import { useStyleProfile } from '../studio/style-profile'
 import { renderScene } from '../resolver/client'
 
@@ -14,6 +15,8 @@ export default function Workspace() {
   const [renderUrl, setRenderUrl] = useState<string | null>(null)
   const [rendering, setRendering] = useState(false)
   const activeProfileId = useStyleProfile((s) => s.activeId)
+  const texturePbr = useRenderSettings((s) => s.texturePbr)
+  const setTexturePbr = useRenderSettings((s) => s.setTexturePbr)
 
   const manualRender = useCallback(async () => {
     if (rendering) return
@@ -47,6 +50,21 @@ export default function Workspace() {
         <main className="relative min-w-0 flex-1">
           <SceneCanvas />
           <MaterialPicker />
+
+          {/* Texture mode A/B toggle */}
+          <div className="absolute bottom-5 left-5 flex items-center gap-1 rounded-xl border border-wright-border bg-wright-surface/90 p-1 text-xs backdrop-blur">
+            {([['PBR', true], ['Procedural', false]] as const).map(([label, on]) => (
+              <button
+                key={label}
+                onClick={() => setTexturePbr(on)}
+                className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                  texturePbr === on ? 'bg-wright-accent text-wright-black' : 'text-wright-gray hover:text-wright-white'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
           <button
             onClick={manualRender}
