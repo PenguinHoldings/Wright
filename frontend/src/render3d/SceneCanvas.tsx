@@ -31,8 +31,17 @@ import type { ItemNode, LightingPreset, Material, OpeningNode, WallNode, ZoneNod
 const WALL_THICKNESS = 0.12
 const GLASS_THICKNESS = 0.04
 const HIGHLIGHT = '#B5966D' // wright-accent
-const NORMAL_SCALE = new THREE.Vector2(0.7, 0.7)
 const deg = (d: number) => (d * Math.PI) / 180
+
+/** Per-class normal-map strength — stronger relief on tactile materials (stone grout, wood
+ *  grain, brick mortar), gentle on plaster so it stays a smooth wall. */
+const normalScaleByKind: Record<MaterialKind, THREE.Vector2> = {
+  wood: new THREE.Vector2(1.0, 1.0),
+  stone: new THREE.Vector2(0.85, 0.85),
+  plaster: new THREE.Vector2(0.6, 0.6),
+  fabric: new THREE.Vector2(1.1, 1.1),
+  generic: new THREE.Vector2(0.9, 0.9),
+}
 
 /** Extra physical params per surface class (roughness/albedo come from the maps). */
 const pbrByKind: Record<MaterialKind, Record<string, number>> = {
@@ -119,7 +128,7 @@ function TexturedBox({ size, position, rotY, material, glow, events }: {
         normalMap={maps.normalMap}
         roughnessMap={maps.roughnessMap}
         aoMap={maps.aoMap}
-        normalScale={NORMAL_SCALE}
+        normalScale={normalScaleByKind[kind]}
         emissive={HIGHLIGHT}
         emissiveIntensity={glow ?? 0}
         {...pbrByKind[kind]}
@@ -191,7 +200,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
       onPointerOut={(e) => { e.stopPropagation(); onHover(null) }}
       onClick={(e) => { e.stopPropagation(); onSelect({ kind: 'zone', id: zone.id }) }}
     >
-      <meshPhysicalMaterial map={maps.map} color={maps.tintable ? zone.floorMaterial.color : '#ffffff'} normalMap={maps.normalMap} roughnessMap={maps.roughnessMap} aoMap={maps.aoMap} normalScale={NORMAL_SCALE} emissive={HIGHLIGHT} emissiveIntensity={glow} {...pbrByKind[kind]} />
+      <meshPhysicalMaterial map={maps.map} color={maps.tintable ? zone.floorMaterial.color : '#ffffff'} normalMap={maps.normalMap} roughnessMap={maps.roughnessMap} aoMap={maps.aoMap} normalScale={normalScaleByKind[kind]} emissive={HIGHLIGHT} emissiveIntensity={glow} {...pbrByKind[kind]} />
       {(hovered || selected) && label && <HoverLabel text={label} position={[0, 0, 0.6]} />}
     </mesh>
   )
@@ -223,7 +232,7 @@ function HoverLabel({ text, position }: { text: string; position: [number, numbe
 /** Self-contained studio IBL — soft overhead key + cooler side fills, no external HDRI. */
 function StudioEnvironment({ intensity, color }: { intensity: number; color: string }) {
   return (
-    <Environment resolution={256} environmentIntensity={intensity}>
+    <Environment resolution={512} environmentIntensity={intensity}>
       <color attach="background" args={['#15171a']} />
       <Lightformer form="rect" intensity={2} color={color} position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 20, 1]} />
       <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[10, 4, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[12, 8, 1]} />
