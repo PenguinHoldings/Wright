@@ -15,15 +15,16 @@
  * The canvas also TEACHES the spatial vocabulary: hovering a wall/floor highlights it and
  * labels it ("back wall", "living room") so the frame of reference is learned by looking.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Html, Environment, Lightformer, ContactShadows, SoftShadows } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA } from '@react-three/postprocessing'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
+import { useRenderSettings } from '../scene/render-settings'
 import { buildWaypoints, surfaceLabels, regionLabels, prettyLabel } from '../scene/waypoints'
-import { getMaps, materialKind, tileSizeFor, type MaterialKind } from './textures'
+import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
 import type { ItemNode, LightingPreset, Material, OpeningNode, WallNode, ZoneNode } from '../scene/types'
 
@@ -78,18 +79,43 @@ function scaleUV(g: THREE.BufferGeometry, sx: number, sy: number) {
   uv.needsUpdate = true
 }
 
+/** Resolve a material's maps without ever showing the black "still-decoding" texture. If the
+ *  target set is already loaded we use it directly; otherwise we display the instant procedural
+ *  version of the same material as a placeholder and swap to the photo once it decodes. */
+function useStableMaps(name: string, color: string, pbr: boolean): { maps: MaterialMaps; tile: number } {
+  const [, bump] = useState(0)
+
+  // Kick off the (async) decode for the target set; force a re-render once it lands so the
+  // derived `ready` below flips. Synchronous procedural sets are already ready and skip this.
+  useEffect(() => {
+    if (mapsReady(name, color, pbr)) return
+    let cancelled = false
+    whenMapsReady(name, color, pbr).then(() => { if (!cancelled) bump((n) => n + 1) })
+    return () => { cancelled = true }
+  }, [name, color, pbr])
+
+  // Derived during render: show the real photo only once decoded, else the instant procedural
+  // stand-in of the same material — never the black, still-loading texture.
+  const ready = mapsReady(name, color, pbr)
+  const maps = ready ? getMaps(name, color, pbr) : getMaps(name, color, false)
+  const tile = tileSizeFor(name, ready ? pbr : false)
+  return { maps, tile }
+}
+
 function TexturedBox({ size, position, rotY, material, glow, events }: {
   size: [number, number, number]; position: [number, number, number]; rotY: number
   material: Material; glow?: number; events?: PointerEvts
 }) {
   const [w, h, d] = size
+  const pbr = useRenderSettings((s) => s.texturePbr)
   const kind = materialKind(material.name)
-  const geo = useTiledBox(w, h, d, tileSizeFor(material.name))
-  const maps = getMaps(material.name, material.color)
+  const { maps, tile } = useStableMaps(material.name, material.color, pbr)
+  const geo = useTiledBox(w, h, d, tile)
   return (
     <mesh geometry={geo} position={position} rotation={[0, rotY, 0]} castShadow receiveShadow {...events}>
       <meshPhysicalMaterial
         map={maps.map}
+        color={maps.tintable ? material.color : '#ffffff'}
         normalMap={maps.normalMap}
         roughnessMap={maps.roughnessMap}
         aoMap={maps.aoMap}
@@ -150,9 +176,10 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
   const minX = Math.min(...xs), maxX = Math.max(...xs)
   const minY = Math.min(...ys), maxY = Math.max(...ys)
   const w = maxX - minX, h = maxY - minY
+  const pbr = useRenderSettings((s) => s.texturePbr)
   const kind = materialKind(zone.floorMaterial.name)
-  const geo = useTiledPlane(w, h, tileSizeFor(zone.floorMaterial.name))
-  const maps = getMaps(zone.floorMaterial.name, zone.floorMaterial.color)
+  const { maps, tile } = useStableMaps(zone.floorMaterial.name, zone.floorMaterial.color, pbr)
+  const geo = useTiledPlane(w, h, tile)
   const glow = selected ? 0.45 : hovered ? 0.22 : 0
   return (
     <mesh
@@ -164,7 +191,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
       onPointerOut={(e) => { e.stopPropagation(); onHover(null) }}
       onClick={(e) => { e.stopPropagation(); onSelect({ kind: 'zone', id: zone.id }) }}
     >
-      <meshPhysicalMaterial map={maps.map} normalMap={maps.normalMap} roughnessMap={maps.roughnessMap} aoMap={maps.aoMap} normalScale={NORMAL_SCALE} emissive={HIGHLIGHT} emissiveIntensity={glow} {...pbrByKind[kind]} />
+      <meshPhysicalMaterial map={maps.map} color={maps.tintable ? zone.floorMaterial.color : '#ffffff'} normalMap={maps.normalMap} roughnessMap={maps.roughnessMap} aoMap={maps.aoMap} normalScale={NORMAL_SCALE} emissive={HIGHLIGHT} emissiveIntensity={glow} {...pbrByKind[kind]} />
       {(hovered || selected) && label && <HoverLabel text={label} position={[0, 0, 0.6]} />}
     </mesh>
   )
@@ -212,6 +239,12 @@ export default function SceneCanvas() {
   const select = useSelection((s) => s.select)
   const clear = useSelection((s) => s.clear)
   const [hovered, setHovered] = useState<string | null>(null)
+
+  // Warm every real PBR set in the background so material swaps are instant after first paint.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200))
+    idle(() => preloadRealSets())
+  }, [])
 
   const reg = useMemo(() => buildWaypoints(scene), [scene])
   const wallLabels = useMemo(
