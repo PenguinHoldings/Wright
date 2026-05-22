@@ -26,6 +26,11 @@ export interface MaterialMaps {
   normalMap: THREE.Texture
   roughnessMap: THREE.Texture
   aoMap?: THREE.Texture
+  /** Whether the renderer should multiply the albedo by the material colour. Only true for
+   *  paintable real sets (e.g. plaster/paint) whose photo is near-neutral, so the chosen colour
+   *  reads as a true repaint. False for procedural (colour is already baked into the albedo) and
+   *  for real sets whose photo IS the look (wood grain, marble, brick) — tinting would muddy it. */
+  tintable: boolean
 }
 
 /** Infer the surface class from a material name (mirrors the PBR-param heuristic). */
@@ -63,30 +68,77 @@ interface TextureSet {
   dir: string
   files?: { albedo?: string; normal?: string; roughness?: string; ao?: string }
   tile?: number
+  /** Paintable: multiply albedo by the material colour (plaster/paint). Default false (the photo
+   *  is the final look — wood, marble, stone, brick). */
+  recolor?: boolean
 }
-const TEXTURE_SETS: TextureSet[] = []
+// CC0 1K sets from polyhaven.com, dropped into public/textures/<dir>. `match` is tested against
+// the lowercased material name via `includes`, FIRST match wins — so order specific → generic
+// (e.g. 'slate' before 'stone' before 'tile'). `recolor: true` = paintable (albedo multiplied by
+// the chosen colour); default = natural photo, colour ignored. Filenames are Poly Haven's, so no
+// renaming needed. `${slug}` maps: diff→albedo, nor_gl→normal, rough→roughness, ao→ao.
+const ph = (slug: string) => ({
+  albedo: `${slug}_diff_1k.jpg`, normal: `${slug}_nor_gl_1k.jpg`,
+  roughness: `${slug}_rough_1k.jpg`, ao: `${slug}_ao_1k.jpg`,
+})
+const TEXTURE_SETS: TextureSet[] = [
+  // wood (natural)
+  { match: 'walnut', dir: 'dark-wood', tile: 1.3, files: ph('dark_wood') },
+  { match: 'parquet', dir: 'herringbone', tile: 1.1, files: ph('herringbone_parquet') },
+  { match: 'ash', dir: 'laminate', tile: 1.3, files: ph('laminate_floor_02') },
+  { match: 'oak', dir: 'wood-floor', tile: 1.3, files: ph('wood_floor_deck') },
+  // stone / tile (natural)
+  { match: 'marble', dir: 'marble', tile: 1.4, files: ph('marble_01') },
+  { match: 'slate', dir: 'slate', tile: 1.2, files: ph('slate_floor') },
+  { match: 'terrazzo', dir: 'terrazzo', tile: 1.2, files: ph('floor_tiles_08') },
+  { match: 'stone', dir: 'stone-tiles', tile: 1.2, files: ph('stone_tiles_02') },
+  { match: 'tile', dir: 'floor-tiles', tile: 1.2, files: ph('floor_tiles_06') },
+  { match: 'brick', dir: 'brick', tile: 1.6, files: ph('red_brick_03') },
+  { match: 'concrete', dir: 'concrete', tile: 1.5, files: ph('concrete_floor_worn_001') },
+  // fabric / leather (natural)
+  { match: 'leather', dir: 'leather', tile: 0.6, files: ph('fabric_leather_02') },
+  // plaster / paint (paintable — albedo multiplied by the chosen colour)
+  { match: 'clay', dir: 'plastered-wall', tile: 1.6, recolor: true, files: ph('plastered_wall_03') },
+  { match: 'stucco', dir: 'beige-wall', tile: 1.6, recolor: true, files: ph('beige_wall_001') },
+  { match: 'paint', dir: 'plaster', tile: 1.6, recolor: true, files: ph('painted_plaster_wall') },
+  { match: 'plaster', dir: 'plaster', tile: 1.6, recolor: true, files: ph('painted_plaster_wall') },
+]
 
-/** Real-world repeat size for a material — a registered set's `tile` wins over the class default. */
-export function tileSizeFor(name: string): number {
-  const real = TEXTURE_SETS.find((s) => name.toLowerCase().includes(s.match))
+/** Real-world repeat size for a material — a registered set's `tile` wins over the class
+ *  default. When `pbr` is false the real set is ignored (procedural A/B mode). */
+export function tileSizeFor(name: string, pbr = true): number {
+  const real = pbr ? TEXTURE_SETS.find((s) => name.toLowerCase().includes(s.match)) : undefined
   return real?.tile ?? tileSize(materialKind(name))
 }
 
-function loadReal(set: TextureSet): MaterialMaps {
+function loadReal(set: TextureSet): CachedMaps {
   const loader = new THREE.TextureLoader()
   const base = `${import.meta.env.BASE_URL}textures/${set.dir}/`
   const f = set.files ?? {}
-  const map = loader.load(`${base}${f.albedo ?? 'albedo.jpg'}`)
+  const pending: Promise<void>[] = []
+  // load each map, tracking a promise that resolves once the image has decoded (or errored — we
+  // never want a half-loaded set to block the swap forever)
+  const get = (file: string) => {
+    let resolve!: () => void
+    pending.push(new Promise<void>((r) => { resolve = r }))
+    return loader.load(`${base}${file}`, () => resolve(), undefined, () => resolve())
+  }
+  const map = get(f.albedo ?? 'albedo.jpg')
   map.colorSpace = THREE.SRGBColorSpace
-  const normalMap = loader.load(`${base}${f.normal ?? 'normal.jpg'}`)
-  const roughnessMap = loader.load(`${base}${f.roughness ?? 'roughness.jpg'}`)
-  const aoMap = f.ao ? loader.load(`${base}${f.ao}`) : undefined
+  const normalMap = get(f.normal ?? 'normal.jpg')
+  const roughnessMap = get(f.roughness ?? 'roughness.jpg')
+  const aoMap = f.ao ? get(f.ao) : undefined
   for (const t of [map, normalMap, roughnessMap, aoMap]) {
     if (!t) continue
     configureSampler(t)
     t.channel = 0 // our geometries carry one UV set; aoMap reads it too
   }
-  return { map, normalMap, roughnessMap, aoMap }
+  const entry: CachedMaps = {
+    maps: { map, normalMap, roughnessMap, aoMap, tintable: set.recolor ?? false },
+    loaded: false,
+    ready: Promise.all(pending).then(() => { entry.loaded = true }),
+  }
+  return entry
 }
 
 // ── value noise ───────────────────────────────────────────────────────────────
@@ -189,7 +241,7 @@ function buildProcedural(kind: MaterialKind, hex: string): MaterialMaps {
   const normalMap = new THREE.DataTexture(nrm, SIZE, SIZE, THREE.RGBAFormat)
   const roughnessMap = new THREE.DataTexture(rgh, SIZE, SIZE, THREE.RGBAFormat)
   for (const t of [map, normalMap, roughnessMap]) { configureSampler(t); t.needsUpdate = true }
-  return { map, normalMap, roughnessMap }
+  return { map, normalMap, roughnessMap, tintable: false } // colour is baked into the albedo
 }
 
 function configureSampler(t: THREE.Texture) {
@@ -200,13 +252,49 @@ function configureSampler(t: THREE.Texture) {
   t.generateMipmaps = true
 }
 
+/** A cached material plus its load state. `ready` resolves once every image has decoded;
+ *  `loaded` is the synchronous mirror so callers can branch without awaiting. Procedural sets
+ *  are ready immediately (DataTextures are built on the CPU, no network/decode). */
+interface CachedMaps {
+  maps: MaterialMaps
+  ready: Promise<void>
+  loaded: boolean
+}
+
 // Maps are immutable per (name, colour) — cache and share them. Per-mesh tiling lives in
 // geometry UVs, so sharing one texture object across meshes is safe.
-const cache = new Map<string, MaterialMaps>()
-export function getMaps(name: string, hex: string): MaterialMaps {
-  const real = TEXTURE_SETS.find((s) => name.toLowerCase().includes(s.match))
+const cache = new Map<string, CachedMaps>()
+
+function entryFor(name: string, hex: string, pbr: boolean): CachedMaps {
+  const real = pbr ? TEXTURE_SETS.find((s) => name.toLowerCase().includes(s.match)) : undefined
   const key = real ? `real:${real.dir}` : `proc:${materialKind(name)}:${hex}`
-  let m = cache.get(key)
-  if (!m) { m = real ? loadReal(real) : buildProcedural(materialKind(name), hex); cache.set(key, m) }
-  return m
+  let e = cache.get(key)
+  if (!e) {
+    e = real
+      ? loadReal(real)
+      : { maps: buildProcedural(materialKind(name), hex), ready: Promise.resolve(), loaded: true }
+    cache.set(key, e)
+  }
+  return e
+}
+
+/** Synchronous accessor — returns the (possibly still-loading) maps for this material. */
+export function getMaps(name: string, hex: string, pbr = true): MaterialMaps {
+  return entryFor(name, hex, pbr).maps
+}
+
+/** Has this material's maps finished decoding? Procedural is always true. */
+export function mapsReady(name: string, hex: string, pbr = true): boolean {
+  return entryFor(name, hex, pbr).loaded
+}
+
+/** Promise that resolves when this material's maps have decoded. */
+export function whenMapsReady(name: string, hex: string, pbr = true): Promise<void> {
+  return entryFor(name, hex, pbr).ready
+}
+
+/** Warm the cache for every registered real set so the first swap is instant (no procedural
+ *  placeholder flash). Safe to call repeatedly — entries are deduped by key. */
+export function preloadRealSets(): void {
+  for (const s of TEXTURE_SETS) entryFor(s.match, '#ffffff', true)
 }
