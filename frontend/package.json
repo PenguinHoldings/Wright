@@ -14,12 +14,13 @@
     "@react-three/fiber": "^9.5.0",
     "@react-three/postprocessing": "^3.0.4",
     "@tailwindcss/vite": "^4.2.1",
+    "@types/three": "^0.169.0",
     "n8ao": "^1.10.1",
     "postprocessing": "^6.39.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "tailwindcss": "^4.2.1",
-    "three": "^0.183.2",
+    "three": "^0.169.0",
     "zustand": "^5.0.12"
   },
   "devDependencies": {

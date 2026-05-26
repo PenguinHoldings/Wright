@@ -60,15 +60,27 @@ TOOL_SCHEMAS = [
     },
     {
         "name": "place_object",
-        "description": "Place a furniture item from the asset catalog at an anchor waypoint. Pick the asset using the active profile's object_preferences when unspecified.",
+        "description": (
+            "Place a furniture item from the asset catalog. PREFER the constraint form for "
+            "anything that goes against a wall (sofa, bookshelf, bed, console, art): pass "
+            "`against` (a surface waypoint like 'wall:back') with optional `align` "
+            "('left'/'center'/'right' or 0..1) and `clearance` (metres). The system aligns "
+            "the asset's back face flush to the wall and clamps along its length so the "
+            "footprint fits. Use the anchor form (`anchor_waypoint`) for free-standing pieces "
+            "and 'facing window' style placements. Pick the asset using the active profile's "
+            "object_preferences when the user is unspecific."
+        ),
         "input_schema": {
             "type": "object",
             "properties": {
-                "asset_key": {"type": "string", "description": "Key from the asset catalog, e.g. 'sofa.linen_low_slung_cream'."},
-                "anchor_waypoint": {"type": "string", "description": "Anchor waypoint, e.g. 'anchor:facing_window_1'."},
-                "orientation": {"type": "number", "description": "Optional Y-rotation in degrees (0 = north). Defaults to the anchor's orientation."},
+                "asset_key": {"type": "string", "description": "Key from the asset catalog, e.g. 'sofa.leather_classic'."},
+                "against": {"type": "string", "description": "Surface waypoint to align the asset's back face against, e.g. 'wall:back'. Preferred for wall-hugging furniture."},
+                "align": {"description": "'left' | 'center' | 'right' or 0..1 along the wall. Default 'center'."},
+                "clearance": {"type": "number", "description": "Gap in metres between the asset's back face and the wall. Default 0.05."},
+                "anchor_waypoint": {"type": "string", "description": "Anchor waypoint, e.g. 'anchor:facing_window_1'. Use when the asset is NOT against a wall."},
+                "orientation": {"type": "number", "description": "Optional Y-rotation override in degrees (0 = north)."},
             },
-            "required": ["asset_key", "anchor_waypoint"],
+            "required": ["asset_key"],
         },
     },
     {
@@ -81,6 +93,24 @@ TOOL_SCHEMAS = [
                 "target_waypoint": {"type": "string", "description": "Target anchor waypoint."},
             },
             "required": ["item_id", "target_waypoint"],
+        },
+    },
+    {
+        "name": "rotate_object",
+        "description": (
+            "Rotate a placed item by a delta in degrees (positive = counter-clockwise from "
+            "above). Use this when the user says 'turn the sofa around', 'rotate it 90°', "
+            "or 'face it the other way'. `item_id` accepts either an exact scene item id OR "
+            "a category name like 'sofa', 'chair', 'lamp' — the latter targets the most "
+            "recently placed item in that category."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "item_id": {"type": "string", "description": "Exact item id, or a category alias ('sofa', 'chair', …)."},
+                "degrees": {"type": "number", "description": "Rotation delta in degrees. Common values: 90, 180, -90."},
+            },
+            "required": ["item_id", "degrees"],
         },
     },
     {
@@ -134,15 +164,6 @@ TOOL_SCHEMAS = [
                 "view_waypoint": {"type": "string", "description": "Optional view waypoint, e.g. 'view:hero_3q'. Omit for current camera."}
             },
             "required": [],
-        },
-    },
-    {
-        "name": "query_region",
-        "description": "Resolve an ambiguous spatial phrase to a waypoint name. Call this only when you are unsure which waypoint a phrase refers to.",
-        "input_schema": {
-            "type": "object",
-            "properties": {"description": {"type": "string", "description": "Natural-language spatial phrase."}},
-            "required": ["description"],
         },
     },
 ]

@@ -9,6 +9,8 @@ import StudioPanel from '../studio/StudioPanel'
 import MaterialPicker from '../studio/MaterialPicker'
 import { useRenderSettings } from '../scene/render-settings'
 import { useStyleProfile } from '../studio/style-profile'
+import { useScene } from '../scene/store'
+import { useView } from '../app-view'
 import { renderScene } from '../resolver/client'
 
 export default function Workspace() {
@@ -17,6 +19,7 @@ export default function Workspace() {
   const activeProfileId = useStyleProfile((s) => s.activeId)
   const texturePbr = useRenderSettings((s) => s.texturePbr)
   const setTexturePbr = useRenderSettings((s) => s.setTexturePbr)
+  const setView = useView((s) => s.setView)
 
   const manualRender = useCallback(async () => {
     if (rendering) return
@@ -28,13 +31,39 @@ export default function Workspace() {
     }
   }, [rendering, activeProfileId])
 
+  /** Nukes scene to template + clears chat history. Useful when stale items linger across
+   *  catalog refactors. The Render overlay also clears so nothing dangles. */
+  const resetScene = useCallback(() => {
+    if (!window.confirm('Reset the room and clear the chat? This can\'t be undone.')) return
+    useScene.getState().resetToTemplate()
+    try { localStorage.removeItem('wright.chat.v1') } catch { /* ignore */ }
+    setRenderUrl(null)
+    // Force ChatPanel to rehydrate from the now-empty key.
+    location.reload()
+  }, [])
+
   return (
     <div className="flex h-screen w-screen flex-col bg-wright-black text-wright-white">
-      <header className="flex items-center justify-between border-b border-wright-border px-6 py-3">
-        <div className="flex items-baseline gap-3">
-          <span className="text-lg font-semibold tracking-tight">Wright</span>
-          <span className="text-xs italic text-wright-gray">You direct. We produce.</span>
+      <header className="relative flex items-center justify-between border-b border-wright-border/60 bg-wright-black/85 px-8 py-3.5 backdrop-blur">
+        <div className="flex items-baseline gap-5">
+          <span className="font-display text-[19px] tracking-tight text-wright-white" style={{ fontVariationSettings: '"opsz" 24, "wght" 460' }}>
+            Wright
+          </span>
         </div>
+
+        <div className="absolute left-1/2 -translate-x-1/2">
+          <span className="font-display text-[12.5px] italic text-wright-mute" style={{ fontVariationSettings: '"opsz" 14, "wght" 360' }}>
+            Studio Bracq <span className="mx-2 text-wright-border">·</span> Living room, Antwerp
+          </span>
+        </div>
+
+        <button
+          onClick={() => setView('studio')}
+          className="group flex items-center gap-1.5 text-[12.5px] text-wright-mute transition-colors hover:text-wright-white"
+        >
+          <span className="text-wright-accent transition-transform group-hover:-translate-x-0.5">←</span>
+          <span className="font-display" style={{ fontVariationSettings: '"opsz" 14, "wght" 380' }}>Studio</span>
+        </button>
       </header>
 
       <div className="flex min-h-0 flex-1">
@@ -66,13 +95,20 @@ export default function Workspace() {
             ))}
           </div>
 
-          <button
-            onClick={manualRender}
-            disabled={rendering}
-            className="absolute right-5 top-5 rounded-xl bg-wright-accent px-4 py-2 text-sm font-medium text-wright-black shadow-lg transition-opacity hover:opacity-90 disabled:opacity-40"
-          >
-            {rendering ? 'Rendering…' : 'Render'}
-          </button>
+          <div className="absolute right-5 top-5 flex items-center gap-2">
+            <button
+              onClick={resetScene}
+              className="rounded-xl border border-wright-border bg-wright-surface/80 px-3 py-2 text-xs uppercase tracking-wider text-wright-gray backdrop-blur transition-colors hover:border-wright-accent hover:text-wright-white"
+              title="Reset scene + chat"
+            >Reset</button>
+            <button
+              onClick={manualRender}
+              disabled={rendering}
+              className="rounded-xl bg-wright-accent px-4 py-2 text-sm font-medium text-wright-black shadow-lg transition-opacity hover:opacity-90 disabled:opacity-40"
+            >
+              {rendering ? 'Rendering…' : 'Render'}
+            </button>
+          </div>
 
           {renderUrl && (
             <div className="absolute bottom-5 right-5 w-[380px] overflow-hidden rounded-xl ring-1 ring-wright-border shadow-2xl">
