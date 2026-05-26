@@ -26,6 +26,9 @@ export interface MaterialMaps {
   normalMap: THREE.Texture
   roughnessMap: THREE.Texture
   aoMap?: THREE.Texture
+  /** Displacement (height) map — grayscale, R channel. Only present for floor sets that have a
+   *  downloaded disp file. Geometry must be subdivided for this to have any visible effect. */
+  displacementMap?: THREE.Texture
   /** Whether the renderer should multiply the albedo by the material colour. Only true for
    *  paintable real sets (e.g. plaster/paint) whose photo is near-neutral, so the chosen colour
    *  reads as a true repaint. False for procedural (colour is already baked into the albedo) and
@@ -66,35 +69,38 @@ export function tileSize(kind: MaterialKind): number {
 interface TextureSet {
   match: string
   dir: string
-  files?: { albedo?: string; normal?: string; roughness?: string; ao?: string }
+  files?: { albedo?: string; normal?: string; roughness?: string; ao?: string; disp?: string }
   tile?: number
   /** Paintable: multiply albedo by the material colour (plaster/paint). Default false (the photo
    *  is the final look — wood, marble, stone, brick). */
   recolor?: boolean
+  /** Displacement scale in metres. Non-zero only for floor sets that have a disp map. */
+  dispScale?: number
 }
 // CC0 1K sets from polyhaven.com, dropped into public/textures/<dir>. `match` is tested against
 // the lowercased material name via `includes`, FIRST match wins — so order specific → generic
 // (e.g. 'slate' before 'stone' before 'tile'). `recolor: true` = paintable (albedo multiplied by
 // the chosen colour); default = natural photo, colour ignored. Filenames are Poly Haven's, so no
 // renaming needed. `${slug}` maps: diff→albedo, nor_gl→normal, rough→roughness, ao→ao.
-const ph = (slug: string) => ({
+const ph = (slug: string, hasDisp = false) => ({
   albedo: `${slug}_diff_1k.jpg`, normal: `${slug}_nor_gl_1k.jpg`,
   roughness: `${slug}_rough_1k.jpg`, ao: `${slug}_ao_1k.jpg`,
+  ...(hasDisp ? { disp: `${slug}_disp_1k.jpg` } : {}),
 })
 const TEXTURE_SETS: TextureSet[] = [
-  // wood (natural)
-  { match: 'walnut', dir: 'dark-wood', tile: 1.3, files: ph('dark_wood') },
-  { match: 'parquet', dir: 'herringbone', tile: 1.1, files: ph('herringbone_parquet') },
-  { match: 'ash', dir: 'laminate', tile: 1.3, files: ph('laminate_floor_02') },
-  { match: 'oak', dir: 'wood-floor', tile: 1.3, files: ph('wood_floor_deck') },
-  // stone / tile (natural)
-  { match: 'marble', dir: 'marble', tile: 1.4, files: ph('marble_01') },
-  { match: 'slate', dir: 'slate', tile: 1.2, files: ph('slate_floor') },
-  { match: 'terrazzo', dir: 'terrazzo', tile: 1.2, files: ph('floor_tiles_08') },
-  { match: 'stone', dir: 'stone-tiles', tile: 1.2, files: ph('stone_tiles_02') },
-  { match: 'tile', dir: 'floor-tiles', tile: 1.2, files: ph('floor_tiles_06') },
+  // wood (natural) — dispScale: plank bevel + seam depth ~8mm
+  { match: 'walnut', dir: 'dark-wood', tile: 1.3, files: ph('dark_wood', true), dispScale: 0.008 },
+  { match: 'parquet', dir: 'herringbone', tile: 1.1, files: ph('herringbone_parquet', true), dispScale: 0.008 },
+  { match: 'ash', dir: 'laminate', tile: 1.3, files: ph('laminate_floor_02', true), dispScale: 0.006 },
+  { match: 'oak', dir: 'wood-floor', tile: 1.3, files: ph('wood_floor_deck', true), dispScale: 0.008 },
+  // stone / tile (natural) — dispScale: grout joint depth ~10-14mm
+  { match: 'marble', dir: 'marble', tile: 1.4, files: ph('marble_01', true), dispScale: 0.006 },
+  { match: 'slate', dir: 'slate', tile: 1.2, files: ph('slate_floor', true), dispScale: 0.014 },
+  { match: 'terrazzo', dir: 'terrazzo', tile: 1.2, files: ph('floor_tiles_08', true), dispScale: 0.008 },
+  { match: 'stone', dir: 'stone-tiles', tile: 1.2, files: ph('stone_tiles_02', true), dispScale: 0.012 },
+  { match: 'tile', dir: 'floor-tiles', tile: 1.2, files: ph('floor_tiles_06', true), dispScale: 0.010 },
   { match: 'brick', dir: 'brick', tile: 1.6, files: ph('red_brick_03') },
-  { match: 'concrete', dir: 'concrete', tile: 1.5, files: ph('concrete_floor_worn_001') },
+  { match: 'concrete', dir: 'concrete', tile: 1.5, files: ph('concrete_floor_worn_001', true), dispScale: 0.012 },
   // fabric / leather (natural)
   { match: 'leather', dir: 'leather', tile: 0.6, files: ph('fabric_leather_02') },
   // plaster / paint (paintable — albedo multiplied by the chosen colour)
@@ -109,6 +115,14 @@ const TEXTURE_SETS: TextureSet[] = [
 export function tileSizeFor(name: string, pbr = true): number {
   const real = pbr ? TEXTURE_SETS.find((s) => name.toLowerCase().includes(s.match)) : undefined
   return real?.tile ?? tileSize(materialKind(name))
+}
+
+/** Displacement scale in metres for this material, or 0 if none. Only floor sets with a disp
+ *  map registered return a non-zero value; wall and fabric sets always return 0. */
+export function dispScaleFor(name: string, pbr = true): number {
+  if (!pbr) return 0
+  const real = TEXTURE_SETS.find((s) => name.toLowerCase().includes(s.match))
+  return real?.dispScale ?? 0
 }
 
 function loadReal(set: TextureSet): CachedMaps {
@@ -128,13 +142,14 @@ function loadReal(set: TextureSet): CachedMaps {
   const normalMap = get(f.normal ?? 'normal.jpg')
   const roughnessMap = get(f.roughness ?? 'roughness.jpg')
   const aoMap = f.ao ? get(f.ao) : undefined
-  for (const t of [map, normalMap, roughnessMap, aoMap]) {
+  const displacementMap = f.disp ? get(f.disp) : undefined
+  for (const t of [map, normalMap, roughnessMap, aoMap, displacementMap]) {
     if (!t) continue
     configureSampler(t)
     t.channel = 0 // our geometries carry one UV set; aoMap reads it too
   }
   const entry: CachedMaps = {
-    maps: { map, normalMap, roughnessMap, aoMap, tintable: set.recolor ?? false },
+    maps: { map, normalMap, roughnessMap, aoMap, displacementMap, tintable: set.recolor ?? false },
     loaded: false,
     ready: Promise.all(pending).then(() => { entry.loaded = true }),
   }

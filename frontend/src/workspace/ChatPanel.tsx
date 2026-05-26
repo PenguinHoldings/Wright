@@ -1,57 +1,168 @@
 /**
  * ChatPanel — the directive surface. The designer describes a change; the Resolver returns
- * typed tool calls; the Mutator applies them to the scene; render_view projects to pixels.
+ * typed tool calls; the Mutator applies them to the scene. Tool calls are dispatched one at
+ * a time with a small stagger so the transcript reads "live", Claude-Code style — even when
+ * the backend returns the whole batch at once.
  */
 import { useState, useRef, useEffect, useCallback } from 'react'
-import TraceBlock from './TraceBlock'
-import { sendChat, renderScene, type Provider, type TraceItem, type ToolCall, type ChatTurn } from '../resolver/client'
+import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
+import { sendChat, renderScene, type Provider, type ToolCall, type ChatTurn } from '../resolver/client'
 import { dispatch } from '../scene/mutators'
 import { useStyleProfile } from '../studio/style-profile'
+
+type Block =
+  | { kind: 'thought'; id: string; text: string }
+  | { kind: 'step'; id: string; data: ChatStepData }
+  | { kind: 'render'; id: string; url: string }
 
 interface ChatMsg {
   id: string
   role: 'user' | 'assistant'
   content: string | null
-  trace: TraceItem[]
-  toolCalls: ToolCall[]
-  renderUrl?: string
+  blocks: Block[]
   loading?: boolean
   error?: string
 }
 
 const PROVIDERS: { value: Provider; label: string }[] = [
+  { value: 'openrouter', label: 'OpenRouter' },
   { value: 'anthropic', label: 'Anthropic' },
   { value: 'gemini', label: 'Gemini' },
-  { value: 'openrouter', label: 'OpenRouter' },
+  
 ]
 
+/** Short reasoning line shown before a tool fires — gives the agent a "voice". */
+const THOUGHTS: Record<string, string> = {
+  set_wall_material: 'Picking the right wall finish…',
+  set_floor_material: 'Choosing the floor material…',
+  place_object: 'Choosing where this lands…',
+  move_object: 'Relocating the piece…',
+  rotate_object: 'Turning it to face the right way…',
+  set_lighting: 'Adjusting the light…',
+  apply_style_profile: 'Switching aesthetic register…',
+  save_state: 'Marking this version…',
+  restore_state: 'Restoring an earlier state…',
+  render_view: 'Composing the photoreal view…',
+  query_region: 'Resolving the spatial phrase…',
+}
+
+const STEP_STAGGER_MS = 280
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+const HISTORY_KEY = 'wright.chat.v1'
+
+/** Strip volatile fields so a reload never resurrects a stuck "loading" turn. */
+function persistableMessages(msgs: ChatMsg[]): ChatMsg[] {
+  return msgs
+    .filter((m) => !m.loading)
+    .map((m) => ({ ...m, loading: false }))
+}
+
+function loadHistory(): ChatMsg[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    // Only accept entries that match the current shape — any old format gets dropped so a
+    // map() over a missing `blocks` array can't crash the render and blank the canvas.
+    return parsed.filter(
+      (m): m is ChatMsg =>
+        m && typeof m === 'object' && typeof m.id === 'string' &&
+        (m.role === 'user' || m.role === 'assistant') && Array.isArray(m.blocks),
+    )
+  } catch {
+    return []
+  }
+}
+
 export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string) => void }) {
-  const [messages, setMessages] = useState<ChatMsg[]>([])
+  const [messages, setMessages] = useState<ChatMsg[]>(() => loadHistory())
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  const [provider, setProvider] = useState<Provider>('anthropic')
+  const [provider, setProvider] = useState<Provider>('openrouter')
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const activeProfileId = useStyleProfile((s) => s.activeId)
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
 
-  const handleRender = useCallback(async (msgId: string, viewWaypoint?: string | null) => {
+  useEffect(() => {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(persistableMessages(messages))) } catch { /* quota — ignore */ }
+  }, [messages])
+
+  const clearSession = useCallback(() => {
+    setMessages([])
+    try { localStorage.removeItem(HISTORY_KEY) } catch { /* ignore */ }
+  }, [])
+
+  const updateAssistant = useCallback((id: string, patch: (m: ChatMsg) => ChatMsg) => {
+    setMessages((prev) => prev.map((m) => (m.id === id ? patch(m) : m)))
+  }, [])
+
+  const appendBlock = useCallback((id: string, block: Block) => {
+    updateAssistant(id, (m) => ({ ...m, blocks: [...m.blocks, block] }))
+  }, [updateAssistant])
+
+  const patchStep = useCallback((id: string, stepId: string, patch: Partial<ChatStepData>) => {
+    updateAssistant(id, (m) => ({
+      ...m,
+      blocks: m.blocks.map((b) =>
+        b.kind === 'step' && b.data.id === stepId ? { ...b, data: { ...b.data, ...patch } } : b,
+      ),
+    }))
+  }, [updateAssistant])
+
+  /** Render request inline — both shows in the chat AND lifts to the right-side overlay. */
+  const handleRender = useCallback(async (assistantId: string, viewWaypoint?: string | null): Promise<string | null> => {
     try {
-      // Read the live active profile so an in-turn apply_style_profile is reflected.
       const url = await renderScene(useStyleProfile.getState().activeId, viewWaypoint)
       onRenderUrl?.(url)
-      setMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, renderUrl: url } : m)))
-    } catch { /* render failures are non-fatal */ }
-  }, [onRenderUrl])
+      appendBlock(assistantId, { kind: 'render', id: crypto.randomUUID(), url })
+      return url
+    } catch {
+      return null
+    }
+  }, [onRenderUrl, appendBlock])
+
+  /** Walk through tool calls one at a time, lighting each step up live. */
+  const streamSteps = useCallback(async (assistantId: string, toolCalls: ToolCall[]) => {
+    for (const call of toolCalls) {
+      const thought = THOUGHTS[call.name]
+      if (thought) {
+        appendBlock(assistantId, { kind: 'thought', id: crypto.randomUUID(), text: thought })
+        await sleep(180)
+      }
+
+      const stepId = crypto.randomUUID()
+      const startedAt = Date.now()
+      appendBlock(assistantId, {
+        kind: 'step',
+        id: stepId,
+        data: { id: stepId, toolName: call.name, args: call.arguments ?? {}, status: 'running', startedAt },
+      })
+
+      // Dispatch a single call so each step has its own outcome.
+      const [result] = dispatch([call], (vw) => { void handleRender(assistantId, vw) })
+      const status: StepStatus = result.ok ? 'done' : 'error'
+      patchStep(assistantId, stepId, {
+        status,
+        detail: result.detail,
+        error: result.error,
+        finishedAt: Date.now(),
+      })
+
+      await sleep(STEP_STAGGER_MS)
+    }
+  }, [appendBlock, patchStep, handleRender])
 
   const handleSubmit = useCallback(async () => {
     const text = input.trim()
     if (!text || loading) return
 
-    const userMsg: ChatMsg = { id: crypto.randomUUID(), role: 'user', content: text, trace: [], toolCalls: [] }
+    const userMsg: ChatMsg = { id: crypto.randomUUID(), role: 'user', content: text, blocks: [] }
     const replyId = crypto.randomUUID()
-    setMessages((prev) => [...prev, userMsg, { id: replyId, role: 'assistant', content: null, trace: [], toolCalls: [], loading: true }])
+    setMessages((prev) => [...prev, userMsg, { id: replyId, role: 'assistant', content: null, blocks: [], loading: true }])
     setInput('')
     setLoading(true)
 
@@ -62,25 +173,21 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
     try {
       const data = await sendChat(history, activeProfileId, provider)
-      setMessages((prev) => prev.map((m) =>
-        m.id === replyId ? { ...m, content: data.message, trace: data.trace, toolCalls: data.tool_calls, loading: false } : m,
-      ))
+      updateAssistant(replyId, (m) => ({ ...m, loading: false }))
       if (data.tool_calls?.length) {
-        const results = dispatch(data.tool_calls, (vw) => handleRender(replyId, vw))
-        const failed = results.filter((r) => !r.ok)
-        if (failed.length) {
-          const note = failed.map((f) => `${f.tool}: ${f.error ?? 'failed'}`).join('; ')
-          setMessages((prev) => prev.map((m) => (m.id === replyId ? { ...m, error: note } : m)))
-        }
+        await streamSteps(replyId, data.tool_calls)
+      }
+      if (data.message) {
+        updateAssistant(replyId, (m) => ({ ...m, content: data.message }))
       }
     } catch (e) {
       const error = e instanceof Error ? e.message : 'Request failed'
-      setMessages((prev) => prev.map((m) => (m.id === replyId ? { ...m, loading: false, error } : m)))
+      updateAssistant(replyId, (m) => ({ ...m, loading: false, error }))
     } finally {
       setLoading(false)
       inputRef.current?.focus()
     }
-  }, [input, loading, messages, activeProfileId, provider, handleRender])
+  }, [input, loading, messages, activeProfileId, provider, updateAssistant, streamSteps])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit() }
@@ -89,14 +196,28 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-wright-border px-5 py-3">
-        <span className="text-xs font-medium uppercase tracking-widest text-wright-gray">Direct</span>
-        <select
-          value={provider}
-          onChange={(e) => setProvider(e.target.value as Provider)}
-          className="rounded-lg border border-wright-border bg-wright-surface px-2 py-1 text-xs text-wright-gray outline-none transition-colors hover:border-wright-accent hover:text-wright-white"
-        >
-          {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-        </select>
+        <div className="flex items-baseline gap-3">
+          <span className="text-xs font-medium uppercase tracking-widest text-wright-gray">Direct</span>
+          {messages.length > 0 && (
+            <span className="text-[10px] text-wright-gray/60">{messages.length} turns</span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          {messages.length > 0 && (
+            <button
+              onClick={clearSession}
+              className="rounded-lg border border-wright-border bg-wright-surface px-2 py-1 text-[10px] uppercase tracking-wider text-wright-gray outline-none transition-colors hover:border-wright-accent hover:text-wright-white"
+              title="Start a new session"
+            >New</button>
+          )}
+          <select
+            value={provider}
+            onChange={(e) => setProvider(e.target.value as Provider)}
+            className="rounded-lg border border-wright-border bg-wright-surface px-2 py-1 text-xs text-wright-gray outline-none transition-colors hover:border-wright-accent hover:text-wright-white"
+          >
+            {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          </select>
+        </div>
       </div>
 
       <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
@@ -104,7 +225,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
           <div className="flex h-full items-center justify-center">
             <p className="max-w-[240px] text-center text-sm leading-relaxed text-wright-gray">
               Describe a change to your space.<br />
-              <span className="text-wright-gray/60">“Make the back wall warm terracotta plaster.”</span>
+              <span className="text-wright-gray/60">"Make the back wall warm terracotta plaster."</span>
             </p>
           </div>
         )}
@@ -112,23 +233,42 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
         {messages.map((msg) => (
           <div key={msg.id} className={`flex flex-col gap-2 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
             {msg.role === 'user' && (
-              <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-wright-surface px-4 py-3 text-sm text-wright-white">{msg.content}</div>
+              <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-wright-surface px-4 py-3 text-sm text-wright-white">
+                {msg.content}
+              </div>
             )}
             {msg.role === 'assistant' && (
-              <>
-                {msg.loading && <LoadingDots />}
+              <div className="flex w-full flex-col gap-2">
+                {msg.loading && msg.blocks.length === 0 && <LoadingDots />}
                 {msg.error && <p className="text-xs text-red-400">{msg.error}</p>}
-                {msg.trace.length > 0 && <div className="w-full"><TraceBlock items={msg.trace} /></div>}
+
+                {msg.blocks.map((b) => {
+                  if (b.kind === 'thought') {
+                    return (
+                      <p key={b.id} className="wright-thought-in pl-1 text-[11.5px] italic text-wright-gray">
+                        {b.text}
+                      </p>
+                    )
+                  }
+                  if (b.kind === 'step') {
+                    return <ChatStep key={b.id} step={b.data} />
+                  }
+                  return (
+                    <div key={b.id} className="wright-step-in overflow-hidden rounded-xl ring-1 ring-wright-border">
+                      <img src={b.url} alt="AI render" className="w-full object-cover" />
+                      <div className="bg-wright-surface px-3 py-2">
+                        <span className="text-[10px] uppercase tracking-widest text-wright-gray">Render</span>
+                      </div>
+                    </div>
+                  )
+                })}
+
                 {msg.content && (
-                  <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-wright-surface/50 px-4 py-3 text-sm text-wright-white/90 ring-1 ring-wright-border">{msg.content}</div>
-                )}
-                {msg.renderUrl && (
-                  <div className="w-full overflow-hidden rounded-xl ring-1 ring-wright-border">
-                    <img src={msg.renderUrl} alt="AI render" className="w-full object-cover" />
-                    <div className="bg-wright-surface px-3 py-2"><span className="text-[10px] uppercase tracking-widest text-wright-gray">Render</span></div>
+                  <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-wright-surface/50 px-4 py-3 text-sm text-wright-white/90 ring-1 ring-wright-border">
+                    {msg.content}
                   </div>
                 )}
-              </>
+              </div>
             )}
           </div>
         ))}

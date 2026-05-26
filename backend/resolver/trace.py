@@ -26,6 +26,8 @@ def build_trace(name: str, args: dict) -> list[TraceItem]:
         target = args.get("target_waypoint", "")
         items.append(TraceItem("resolved", "resolved", f"move → {target}"))
         items.append(TraceItem("apply", "apply", f"move_object({args.get('item_id', '')}, {target})"))
+    elif name == "rotate_object":
+        items.append(TraceItem("apply", "apply", f"rotate_object({args.get('item_id', '')}, {args.get('degrees', 0)}°)"))
     elif name == "render_view":
         view = args.get("view_waypoint") or "current camera"
         items.append(TraceItem("apply", "apply", f"render_view({view})"))

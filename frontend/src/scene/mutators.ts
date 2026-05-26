@@ -3,10 +3,11 @@
  * edits of the Scene IR. No model in this loop, no regeneration: just state + a typed edit,
  * so nothing drifts (main.tex §3.2). Spatial references resolve through the waypoint index.
  */
-import type { ItemNode, LightingPreset, Material } from './types'
+import type { ItemNode, LightingPreset, Material, Vec2 } from './types'
 import { useScene } from './store'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
+import { resolveAgainst, type Alignment } from './placement'
 import { getAsset } from './asset-catalog'
 import { useStyleProfile } from '../studio/style-profile'
 
@@ -54,20 +55,52 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           break
         }
         case 'place_object': {
-          const anchor = resolveAnchor(reg, String(a.anchor_waypoint))
-          if (!anchor) { results.push({ tool: call.name, ok: false, error: `unknown anchor: ${a.anchor_waypoint}` }); break }
           const asset = getAsset(String(a.asset_key))
+          const dims = asset?.dimensions ?? { width: 1, depth: 1, height: 1 }
+
+          // Constraint path: object aligned to a surface (back-flush, clamped to fit).
+          // Falls through to anchor path if the surface waypoint is unknown.
+          let position: Vec2 | null = null
+          let rotation: number | null = null
+          let placementLabel = ''
+
+          if (typeof a.against === 'string') {
+            const pose = resolveAgainst(reg, { width: dims.width, depth: dims.depth }, {
+              against: String(a.against),
+              align: (a.align as Alignment | undefined) ?? 'center',
+              clearance: typeof a.clearance === 'number' ? a.clearance : undefined,
+            })
+            if (pose) {
+              position = pose.position
+              rotation = pose.rotation
+              const alignLabel = a.align != null ? String(a.align) : 'center'
+              placementLabel = `against ${a.against} (${alignLabel})`
+            } else {
+              results.push({ tool: call.name, ok: false, error: `cannot place against ${a.against} (asset wider than wall, or unknown surface)` })
+              break
+            }
+          } else if (typeof a.anchor_waypoint === 'string') {
+            const anchor = resolveAnchor(reg, String(a.anchor_waypoint))
+            if (!anchor) { results.push({ tool: call.name, ok: false, error: `unknown anchor: ${a.anchor_waypoint}` }); break }
+            position = anchor.position
+            rotation = anchor.rotation
+            placementLabel = `@ ${a.anchor_waypoint}`
+          } else {
+            results.push({ tool: call.name, ok: false, error: 'place_object needs `against` (a surface) or `anchor_waypoint`' })
+            break
+          }
+
           const item: ItemNode = {
             id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             type: 'item',
             assetKey: String(a.asset_key),
-            position: anchor.position,
-            rotation: typeof a.orientation === 'number' ? a.orientation : anchor.rotation,
-            dimensions: asset?.dimensions ?? { width: 1, depth: 1, height: 1 },
+            position: position!,
+            rotation: typeof a.orientation === 'number' ? a.orientation : rotation!,
+            dimensions: dims,
             placedBy: 'wright_ai',
           }
           s.addItem(item)
-          results.push({ tool: call.name, ok: true, detail: `${asset?.name ?? a.asset_key} @ ${a.anchor_waypoint}` })
+          results.push({ tool: call.name, ok: true, detail: `${asset?.name ?? a.asset_key} ${placementLabel}` })
           break
         }
         case 'move_object': {
@@ -75,6 +108,23 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           if (!anchor) { results.push({ tool: call.name, ok: false, error: `unknown anchor: ${a.target_waypoint}` }); break }
           s.moveItem(String(a.item_id), anchor.position, anchor.rotation)
           results.push({ tool: call.name, ok: true, detail: `${a.item_id} → ${a.target_waypoint}` })
+          break
+        }
+        case 'rotate_object': {
+          // Accept either an exact item id or a category alias ("sofa", "chair", "lamp", ...);
+          // category resolves to the most recently added item in that category, which is what
+          // "rotate the sofa" almost always means.
+          const ref = String(a.item_id ?? a.target ?? '').trim()
+          const delta = typeof a.degrees === 'number' ? a.degrees : 90
+          const items = useScene.getState().scene.items
+          let target = items.find((it) => it.id === ref)
+          if (!target) {
+            const lower = ref.toLowerCase()
+            target = [...items].reverse().find((it) => it.assetKey.toLowerCase().startsWith(`${lower}.`) || it.assetKey.toLowerCase().includes(lower))
+          }
+          if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
+          s.rotateItem(target.id, delta)
+          results.push({ tool: call.name, ok: true, detail: `${target.assetKey} +${delta}°` })
           break
         }
         case 'set_lighting': {

@@ -19,6 +19,7 @@ interface SceneState {
   setZoneFloor: (zoneId: string, material: Material) => void
   addItem: (item: ItemNode) => void
   moveItem: (itemId: string, position: Vec2, rotation?: number) => void
+  rotateItem: (itemId: string, deltaDegrees: number) => void
   removeItem: (itemId: string) => void
   setLighting: (preset: LightingPreset) => void
 }
@@ -58,6 +59,16 @@ export const useScene = create<SceneState>()(
             ...s.scene,
             items: s.scene.items.map((it) =>
               it.id === itemId ? { ...it, position, rotation: rotation ?? it.rotation } : it,
+            ),
+          },
+        })),
+
+      rotateItem: (itemId, deltaDegrees) =>
+        set((s) => ({
+          scene: {
+            ...s.scene,
+            items: s.scene.items.map((it) =>
+              it.id === itemId ? { ...it, rotation: ((it.rotation + deltaDegrees) % 360 + 360) % 360 } : it,
             ),
           },
         })),

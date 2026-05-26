@@ -1,12 +1,118 @@
 @import "tailwindcss";
 
+/* Fraunces — Wright's editorial voice. Variable serif with restrained character, used
+   from captions to display. Single typeface across the product gives the architectural-
+   monograph feel and avoids the AI-default Inter/Söhne stack. */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&display=swap');
+
 @theme {
+  /* Workspace (dark — tool surface) */
   --color-wright-black: #0D0D0D;
   --color-wright-white: #F5F5F5;
-  --color-wright-gray: #555555;
+  --color-wright-gray: #6B6B6B;
+  --color-wright-mute: #8C8C8C;
   --color-wright-accent: #B5966D;
-  --color-wright-surface: #1A1A1A;
-  --color-wright-border: #2A2A2A;
+  --color-wright-surface: #131313;
+  --color-wright-border: #1F1F1F;
 
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  /* Studio (paper — creative gathering surface). Warm off-white ground, three ink tones
+     for typographic hierarchy, a single rule color for hairlines. Accent is shared with
+     the Workspace so the brand reads as one. */
+  --color-paper:      #F2EDE3;
+  --color-paper-soft: #E9E2D3;
+  --color-paper-deep: #D9D1BF;
+  --color-ink:        #1B1A18;
+  --color-ink-soft:   #4A4641;
+  --color-ink-mute:   #8B857A;
+  --color-rule:       #D3CBB9;
+
+  --font-sans: "Fraunces", "Times New Roman", serif;
+  --font-display: "Fraunces", serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+}
+
+/* Agent transcript: each step/thought fades + rises in on mount. */
+@keyframes wright-step-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.wright-step-in {
+  animation: wright-step-in 220ms ease-out both;
+}
+
+/* Thought lines: typewriter-ish fade-in for the reasoning interstitials. */
+@keyframes wright-thought-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.wright-thought-in {
+  animation: wright-thought-in 340ms ease-out both;
+}
+
+/* Studio canvas: drafting-paper grid + atmospheric vignette. Both layers sit far below
+   content so they create depth without competing. The grid uses tabular spacing (40px)
+   echoing architectural drafting; the vignette pulls focus inward. */
+.wright-canvas {
+  background-color: var(--color-wright-black);
+  background-image:
+    radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Reference card: a hairline gold underline appears beneath the type tag on hover.
+   It's the only place wright-accent fires on the canvas — a precise editorial mark. */
+.wright-card-tag::after {
+  content: "";
+  display: block;
+  height: 1px;
+  width: 0;
+  background: var(--color-wright-accent);
+  transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: 4px;
+}
+.wright-card:hover .wright-card-tag::after {
+  width: 18px;
+}
+
+/* Reference card: gentle lift on hover, the kind of motion that suggests handling a
+   physical print on a table. No scale, no glow — just elevation. */
+.wright-card {
+  transition: transform 280ms cubic-bezier(0.2, 0.7, 0.3, 1), opacity 200ms ease-out;
+}
+.wright-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Card entrance — placed-on-table feel, with a small fade-from-blur. */
+@keyframes wright-card-in {
+  from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
+  to   { opacity: 1; transform: translateY(0);  filter: blur(0); }
+}
+.wright-card-in {
+  animation: wright-card-in 420ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* Drop indicator — a hairline accent border pulsing softly when files hover over canvas. */
+@keyframes wright-drop-pulse {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.75; }
+}
+.wright-drop-active {
+  animation: wright-drop-pulse 1.6s ease-in-out infinite;
+}
+
+/* Editorial heading: a long thin rule underneath, the El Croquis convention. */
+.wright-editorial-rule {
+  position: relative;
+}
+.wright-editorial-rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 32px;
+  height: 1px;
+  background: var(--color-wright-accent);
 }

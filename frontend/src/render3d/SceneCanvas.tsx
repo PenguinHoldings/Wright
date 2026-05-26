@@ -15,17 +15,18 @@
  * The canvas also TEACHES the spatial vocabulary: hovering a wall/floor highlights it and
  * labels it ("back wall", "living room") so the frame of reference is learned by looking.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Html, Environment, Lightformer, ContactShadows, SoftShadows } from '@react-three/drei'
+import { OrbitControls, Html, Environment, Lightformer, ContactShadows, SoftShadows, useGLTF } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA } from '@react-three/postprocessing'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import { useRenderSettings } from '../scene/render-settings'
 import { buildWaypoints, surfaceLabels, regionLabels, prettyLabel } from '../scene/waypoints'
-import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, type MaterialKind, type MaterialMaps } from './textures'
+import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
+import { getAsset, allAssets } from '../scene/asset-catalog'
 import type { ItemNode, LightingPreset, Material, OpeningNode, WallNode, ZoneNode } from '../scene/types'
 
 const WALL_THICKNESS = 0.12
@@ -74,13 +75,16 @@ function useTiledBox(w: number, h: number, d: number, tile: number) {
     return g
   }, [w, h, d, tile])
 }
-/** Build a plane whose UVs are scaled so the texture tiles at real-world size. */
-function useTiledPlane(w: number, h: number, tile: number) {
+/** Build a plane whose UVs are scaled so the texture tiles at real-world size.
+ *  `segs` subdivides the mesh for displacement — 0 means no subdivision (wall/ceiling use). */
+function useTiledPlane(w: number, h: number, tile: number, segs = 0) {
   return useMemo(() => {
-    const g = new THREE.PlaneGeometry(w, h)
+    const sw = segs > 0 ? Math.max(4, Math.min(48, Math.ceil(w * segs))) : 1
+    const sh = segs > 0 ? Math.max(4, Math.min(48, Math.ceil(h * segs))) : 1
+    const g = new THREE.PlaneGeometry(w, h, sw, sh)
     scaleUV(g, w / tile, h / tile)
     return g
-  }, [w, h, tile])
+  }, [w, h, tile, segs])
 }
 function scaleUV(g: THREE.BufferGeometry, sx: number, sy: number) {
   const uv = g.attributes.uv as THREE.BufferAttribute
@@ -91,7 +95,7 @@ function scaleUV(g: THREE.BufferGeometry, sx: number, sy: number) {
 /** Resolve a material's maps without ever showing the black "still-decoding" texture. If the
  *  target set is already loaded we use it directly; otherwise we display the instant procedural
  *  version of the same material as a placeholder and swap to the photo once it decodes. */
-function useStableMaps(name: string, color: string, pbr: boolean): { maps: MaterialMaps; tile: number } {
+function useStableMaps(name: string, color: string, pbr: boolean): { maps: MaterialMaps; tile: number; dispScale: number } {
   const [, bump] = useState(0)
 
   // Kick off the (async) decode for the target set; force a re-render once it lands so the
@@ -108,7 +112,9 @@ function useStableMaps(name: string, color: string, pbr: boolean): { maps: Mater
   const ready = mapsReady(name, color, pbr)
   const maps = ready ? getMaps(name, color, pbr) : getMaps(name, color, false)
   const tile = tileSizeFor(name, ready ? pbr : false)
-  return { maps, tile }
+  // Displacement only active once the real set (including its disp map) has decoded.
+  const dispScale = ready ? dispScaleFor(name, pbr) : 0
+  return { maps, tile, dispScale }
 }
 
 function TexturedBox({ size, position, rotY, material, glow, events }: {
@@ -176,6 +182,10 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
   )
 }
 
+// ~6 segments/metre — enough for plank/grout displacement to read at normal viewing angles
+// without blowing up vertex count (a 5x6m room = 30x36 = 1080 quads, well within budget).
+const FLOOR_SEGS_PER_METRE = 6
+
 function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
   zone: ZoneNode; label: string | null; hovered: boolean; selected: boolean
   onHover: (id: string | null) => void; onSelect: (s: { kind: 'zone'; id: string }) => void
@@ -187,8 +197,10 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
   const w = maxX - minX, h = maxY - minY
   const pbr = useRenderSettings((s) => s.texturePbr)
   const kind = materialKind(zone.floorMaterial.name)
-  const { maps, tile } = useStableMaps(zone.floorMaterial.name, zone.floorMaterial.color, pbr)
-  const geo = useTiledPlane(w, h, tile)
+  const { maps, tile, dispScale } = useStableMaps(zone.floorMaterial.name, zone.floorMaterial.color, pbr)
+  // Subdivide for displacement only when a disp map is active — flat geometry otherwise.
+  const segs = dispScale > 0 ? FLOOR_SEGS_PER_METRE : 0
+  const geo = useTiledPlane(w, h, tile, segs)
   const glow = selected ? 0.45 : hovered ? 0.22 : 0
   return (
     <mesh
@@ -200,13 +212,28 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
       onPointerOut={(e) => { e.stopPropagation(); onHover(null) }}
       onClick={(e) => { e.stopPropagation(); onSelect({ kind: 'zone', id: zone.id }) }}
     >
-      <meshPhysicalMaterial map={maps.map} color={maps.tintable ? zone.floorMaterial.color : '#ffffff'} normalMap={maps.normalMap} roughnessMap={maps.roughnessMap} aoMap={maps.aoMap} normalScale={normalScaleByKind[kind]} emissive={HIGHLIGHT} emissiveIntensity={glow} {...pbrByKind[kind]} />
+      <meshPhysicalMaterial
+        map={maps.map}
+        color={maps.tintable ? zone.floorMaterial.color : '#ffffff'}
+        normalMap={maps.normalMap}
+        roughnessMap={maps.roughnessMap}
+        aoMap={maps.aoMap}
+        displacementMap={maps.displacementMap}
+        displacementScale={dispScale}
+        displacementBias={-dispScale * 0.5}
+        normalScale={normalScaleByKind[kind]}
+        emissive={HIGHLIGHT}
+        emissiveIntensity={glow}
+        {...pbrByKind[kind]}
+      />
       {(hovered || selected) && label && <HoverLabel text={label} position={[0, 0, 0.6]} />}
     </mesh>
   )
 }
 
-function Item({ item }: { item: ItemNode }) {
+/** Placeholder box: same shape as the old Item. Used as the Suspense / error fallback so
+ *  the scene never goes blank if a GLB is missing or fails to decode. */
+function ItemBox({ item }: { item: ItemNode }) {
   const { width, depth, height } = item.dimensions
   const material: Material = { name: 'upholstery fabric', color: item.color ?? '#B5966D' }
   return (
@@ -216,6 +243,91 @@ function Item({ item }: { item: ItemNode }) {
       rotY={deg(item.rotation)}
       material={material}
     />
+  )
+}
+
+/** Tiny error boundary so a single bad GLB doesn't tank the whole canvas — it falls back
+ *  to the placeholder box and logs once. */
+class GLBErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(err: unknown) { console.warn('[GLB] failed to load asset:', err) }
+  render() { return this.state.failed ? this.props.fallback : this.props.children }
+}
+
+/** Renders a cataloged GLB, scaled uniformly so its longest dimension matches the catalog's
+ *  longest dimension, grounded so its lowest vertex sits on y=0, and oriented by combining
+ *  the scene-requested rotation with any per-asset corrective offset (Sketchfab GLBs face
+ *  arbitrary axes; the offset lives in the catalog so we author once and reason once). */
+function GLBMesh({ item, glbUrl, rotationOffsetY, liftY }: { item: ItemNode; glbUrl: string; rotationOffsetY: number; liftY: number }) {
+  const { scene: gltfScene } = useGLTF(glbUrl) as unknown as { scene: THREE.Group }
+
+  // Clone once per (asset, item) so each placement is independent (rotation, material edits…).
+  const prepared = useMemo(() => {
+    const cloned = gltfScene.clone(true)
+
+    // Sketchfab GLBs ship at wildly different unit scales — compute the actual bbox and
+    // rescale uniformly so the asset matches the catalog dimensions the rest of the system
+    // already reasons about (waypoints, footprint, the placement detail text).
+    const bbox = new THREE.Box3().setFromObject(cloned)
+    const size = new THREE.Vector3()
+    bbox.getSize(size)
+    const currentMax = Math.max(size.x, size.y, size.z) || 1
+    const targetMax = Math.max(item.dimensions.width, item.dimensions.depth, item.dimensions.height)
+    const k = targetMax / currentMax
+
+    cloned.scale.setScalar(k)
+    // After scaling, drop the asset so bbox.min.y -> 0 (feet rest on the floor).
+    cloned.position.y = -bbox.min.y * k
+
+    cloned.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.castShadow = true
+        o.receiveShadow = true
+      }
+    })
+
+    return cloned
+  }, [gltfScene, item.dimensions.width, item.dimensions.depth, item.dimensions.height])
+
+  return (
+    <group
+      position={[item.position[0], liftY, -item.position[1]]}
+      rotation={[0, deg(item.rotation + rotationOffsetY), 0]}
+    >
+      <primitive object={prepared} />
+    </group>
+  )
+}
+
+/** Look up the asset by exact key, or fall back to the first asset whose category matches
+ *  the key's leading segment (e.g. "sofa.unknown_foo" -> any "sofa"). Catches model-emitted
+ *  keys that don't exist verbatim in the catalog. */
+function resolveAssetForItem(assetKey: string) {
+  const exact = getAsset(assetKey)
+  if (exact) return exact
+  const category = assetKey.split('.')[0]
+  const fallback = allAssets().find((a) => a.category === category)
+  if (!fallback) {
+    console.warn(`[asset] no GLB for "${assetKey}" — catalog has ${allAssets().length} entries. Categories:`, allAssets().map((a) => a.category))
+  } else {
+    console.info(`[asset] "${assetKey}" not in catalog, falling back to "${fallback.key}"`)
+  }
+  return fallback
+}
+
+function Item({ item }: { item: ItemNode }) {
+  const asset = resolveAssetForItem(item.assetKey)
+  const glbUrl = asset?.glb_url
+  if (!glbUrl) return <ItemBox item={item} />
+  const rotationOffsetY = asset?.transform?.rotationY ?? 0
+  const liftY = asset?.transform?.liftY ?? 0
+  return (
+    <GLBErrorBoundary fallback={<ItemBox item={item} />}>
+      <Suspense fallback={<ItemBox item={item} />}>
+        <GLBMesh item={item} glbUrl={glbUrl} rotationOffsetY={rotationOffsetY} liftY={liftY} />
+      </Suspense>
+    </GLBErrorBoundary>
   )
 }
 
@@ -249,10 +361,14 @@ export default function SceneCanvas() {
   const clear = useSelection((s) => s.clear)
   const [hovered, setHovered] = useState<string | null>(null)
 
-  // Warm every real PBR set in the background so material swaps are instant after first paint.
+  // Warm every real PBR set + every cataloged GLB in the background so material swaps and
+  // first placements feel instant after first paint.
   useEffect(() => {
     const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200))
-    idle(() => preloadRealSets())
+    idle(() => {
+      preloadRealSets()
+      for (const a of allAssets()) if (a.glb_url) useGLTF.preload(a.glb_url)
+    })
   }, [])
 
   const reg = useMemo(() => buildWaypoints(scene), [scene])
