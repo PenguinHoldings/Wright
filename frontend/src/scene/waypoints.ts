@@ -18,6 +18,12 @@
  * walls RELATIONALLY — `opposite` or `adjacent` to any reference wall — which the index
  * computes deterministically (see resolveWall).
  *
+ * Surfaces are also addressable by CONTENT, not just direction: each wall carries the
+ * live list of what sits on/against it (`adjacentContent`), its description names that
+ * content ("…holds 2 windows"), and the dominant feature walls get content aliases
+ * (`wall:window_wall`, `wall:hearth_wall`, `wall:tv_wall`). This is the descriptive
+ * vocabulary — addressing a wall the way a designer speaks about the room.
+ *
  * Four kinds:
  *   surfaces  → walls          (set_wall_material)
  *   regions   → zones          (set_floor_material, containment)
@@ -35,6 +41,10 @@ export interface SurfaceWaypoint {
   normal: Vec2
   direction: string
   description: string
+  /** What sits on / against this wall right now — windows, doors, and furniture pushed
+   *  up against it. Live (recomputed each build) and the basis for content naming
+   *  ("the window wall", "the wall the sofa is against"). Drives resolve_ref matching. */
+  adjacentContent: string[]
 }
 export interface RegionWaypoint { zoneId: string; bounds: [Vec2, Vec2]; description: string }
 export interface AnchorWaypoint { position: Vec2; rotation: number; description: string }
@@ -61,6 +71,19 @@ function unit(v: Vec2): Vec2 {
   const l = Math.hypot(v[0], v[1]) || 1
   return [v[0] / l, v[1] / l]
 }
+
+/** Perpendicular distance from point `p` to the segment a–b (metres). */
+function distToSegment(p: Vec2, a: Vec2, b: Vec2): number {
+  const abx = b[0] - a[0], aby = b[1] - a[1]
+  const apx = p[0] - a[0], apy = p[1] - a[1]
+  const len2 = abx * abx + aby * aby || 1
+  const t = Math.max(0, Math.min(1, (apx * abx + apy * aby) / len2))
+  const cx = a[0] + t * abx, cy = a[1] + t * aby
+  return Math.hypot(p[0] - cx, p[1] - cy)
+}
+
+/** The catalog category of an item from its asset key ('sofa.leather_classic' → 'sofa'). */
+const itemCategory = (assetKey: string): string => assetKey.split('.')[0] ?? assetKey
 
 function sceneBounds(scene: Scene): [Vec2, Vec2] {
   const xs: number[] = [], ys: number[] = []
@@ -127,9 +150,48 @@ export function buildWaypoints(scene: Scene): WaypointRegistry {
     if (horizontal) return m[1] >= center[1] ? 'north' : 'south'
     return m[0] >= center[0] ? 'east' : 'west'
   }
-  const mkSurface = (w: WallNode, direction: string, description: string): SurfaceWaypoint => ({
+  // What sits on / against each wall — the basis for content naming and richer
+  // descriptions. Items count as "against" when their footprint centre is within ~0.75 m
+  // of the wall line (and within its span — distToSegment clamps to the segment).
+  interface WallContent { windows: number; doors: number; itemCats: string[] }
+  const contentOf = (w: WallNode): WallContent => {
+    let windows = 0, doors = 0
+    for (const op of scene.openings) {
+      if (op.wallId !== w.id) continue
+      if (op.type === 'window') windows += 1
+      else if (op.type === 'door') doors += 1
+    }
+    const itemCats = [
+      ...new Set(
+        scene.items
+          .filter((it) => distToSegment(it.position, w.start, w.end) < 0.75)
+          .map((it) => itemCategory(it.assetKey)),
+      ),
+    ]
+    return { windows, doors, itemCats }
+  }
+  const contentByWall = new Map<string, WallContent>(scene.walls.map((w) => [w.id, contentOf(w)]))
+
+  const adjacentContent = (w: WallNode): string[] => {
+    const c = contentByWall.get(w.id)!
+    return [...(c.windows ? ['window'] : []), ...(c.doors ? ['door'] : []), ...c.itemCats]
+  }
+
+  /** Append width + live content to a base label, e.g. "back wall, 8.0 m wide — holds 2 windows". */
+  const describe = (base: string, w: WallNode): string => {
+    const c = contentByWall.get(w.id)!
+    const bits: string[] = []
+    if (c.windows) bits.push(`${c.windows} window${c.windows > 1 ? 's' : ''}`)
+    if (c.doors) bits.push(`${c.doors} door${c.doors > 1 ? 's' : ''}`)
+    for (const cat of c.itemCats) bits.push(`a ${cat}`)
+    const content = bits.length ? ` — holds ${bits.join(', ')}` : ''
+    return `${base}, ${len(w).toFixed(1)} m wide${content}`
+  }
+
+  const mkSurface = (w: WallNode, direction: string, base: string): SurfaceWaypoint => ({
     wallId: w.id, start: w.start, end: w.end, center: mid(w.start, w.end),
-    normal: inwardNormal(w, center), direction, description,
+    normal: inwardNormal(w, center), direction, description: describe(base, w),
+    adjacentContent: adjacentContent(w),
   })
 
   // Surfaces — one per wall by semantic tag.
@@ -175,6 +237,36 @@ export function buildWaypoints(scene: Scene): WaypointRegistry {
     if (w) reg.surfaces[alias] = mkSurface(w, dirOf(w), aliasDesc[alias] ?? alias)
   }
   if (reg.surfaces['wall:back']) reg.surfaces['wall:feature'] = { ...reg.surfaces['wall:back'], description: 'feature wall (alias for the back wall)' }
+
+  // Content-named aliases — the descriptive vocabulary. A wall is addressable by what it
+  // holds, not just by direction: the most-windowed wall is `wall:window_wall`; a wall a
+  // fireplace / TV / bed sits against is `wall:hearth_wall` etc. Additive — these point at
+  // the same wallId as the directional aliases, giving the Resolver a content handle that
+  // matches how designers actually speak ("the fireplace wall", "the window wall"). When
+  // several walls tie on a feature we suffix `_2`, `_3` in deterministic wall order.
+  const SALIENT_ITEM_WALLS: Record<string, string> = {
+    fireplace: 'hearth_wall', hearth: 'hearth_wall', tv: 'tv_wall',
+    television: 'tv_wall', bed: 'bed_wall', desk: 'desk_wall',
+  }
+  const addContentAlias = (stem: string, w: WallNode) => {
+    let name = `wall:${stem}`
+    for (let i = 2; reg.surfaces[name] && reg.surfaces[name].wallId !== w.id; i++) name = `wall:${stem}_${i}`
+    if (!reg.surfaces[name]) reg.surfaces[name] = mkSurface(w, dirOf(w), stem.replace(/_/g, ' '))
+  }
+  // Window wall: only the DOMINANT one (most windows, ties broken by length). "The window
+  // wall" reads as singular; windows scattered across other rooms are addressed via their
+  // region instead, so we don't generate window_wall_2/_3 noise across the plan.
+  const windowWall = scene.walls
+    .filter((w) => (contentByWall.get(w.id)?.windows ?? 0) > 0)
+    .sort((a, b) => (contentByWall.get(b.id)!.windows - contentByWall.get(a.id)!.windows) || (len(b) - len(a)))[0]
+  if (windowWall) addContentAlias('window_wall', windowWall)
+  // Furniture-against-wall aliases.
+  for (const w of scene.walls) {
+    for (const cat of contentByWall.get(w.id)!.itemCats) {
+      const stem = SALIENT_ITEM_WALLS[cat]
+      if (stem) addContentAlias(stem, w)
+    }
+  }
 
   // Regions — one per zone, keyed by category, id, and natural room name.
   for (const z of scene.zones) {
@@ -331,7 +423,7 @@ export function queryRegion(reg: WaypointRegistry, description: string): string 
   const q = description.toLowerCase()
   const tokens = q.split(/[^a-z0-9]+/).filter(Boolean)
   const entries: { name: string; text: string }[] = []
-  for (const [name, v] of Object.entries(reg.surfaces)) entries.push({ name, text: `${name} ${v.description} ${v.direction}` })
+  for (const [name, v] of Object.entries(reg.surfaces)) entries.push({ name, text: `${name} ${v.description} ${v.direction} ${v.adjacentContent.join(' ')}` })
   for (const [name, v] of Object.entries(reg.regions)) entries.push({ name, text: `${name} ${v.description}` })
   for (const [name, v] of Object.entries(reg.anchors)) entries.push({ name, text: `${name} ${v.description}` })
   for (const [name, v] of Object.entries(reg.views)) entries.push({ name, text: `${name} ${v.description}` })
