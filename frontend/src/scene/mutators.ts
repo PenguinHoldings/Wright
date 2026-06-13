@@ -10,6 +10,7 @@ import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion,
 import { resolveAgainst, type Alignment } from './placement'
 import { findFreePosition, zoneForPoint } from './collision'
 import { getMeasuredFootprint } from './asset-metrics'
+import { resolveItemRef } from './item-ref'
 import { getAsset } from './asset-catalog'
 import { useStyleProfile } from '../studio/style-profile'
 import { useEditMemory } from './edit-memory'
@@ -154,21 +155,69 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           break
         }
         case 'rotate_object': {
-          // Accept either an exact item id or a category alias ("sofa", "chair", "lamp", ...);
-          // category resolves to the most recently added item in that category, which is what
-          // "rotate the sofa" almost always means.
           const ref = String(a.item_id ?? a.target ?? '').trim()
           const delta = typeof a.degrees === 'number' ? a.degrees : 90
-          const items = useScene.getState().scene.items
-          let target = items.find((it) => it.id === ref)
-          if (!target) {
-            const lower = ref.toLowerCase()
-            target = [...items].reverse().find((it) => it.assetKey.toLowerCase().startsWith(`${lower}.`) || it.assetKey.toLowerCase().includes(lower))
-          }
+          const target = resolveItemRef(useScene.getState().scene.items, ref)
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           s.rotateItem(target.id, delta)
           useEditMemory.getState().record({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: delta })
           results.push({ tool: call.name, ok: true, detail: `${target.assetKey} +${delta}°` })
+          break
+        }
+        case 'delete_object': {
+          const ref = String(a.item_ref ?? a.item_id ?? '').trim()
+          const target = resolveItemRef(useScene.getState().scene.items, ref)
+          if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
+          s.removeItem(target.id)
+          useEditMemory.getState().record({ kind: 'delete_object', itemId: target.id, assetKey: target.assetKey })
+          results.push({ tool: call.name, ok: true, detail: `removed ${target.assetKey}` })
+          break
+        }
+        case 'swap_object': {
+          const ref = String(a.item_ref ?? a.item_id ?? '').trim()
+          const target = resolveItemRef(useScene.getState().scene.items, ref)
+          if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
+          const newKey = String(a.new_asset_key)
+          const newAsset = getAsset(newKey)
+          if (!newAsset) { results.push({ tool: call.name, ok: false, error: `unknown asset: ${newKey}` }); break }
+          const dims = newAsset.dimensions
+          // Keep the pose; reflow off neighbours for the new footprint (ignoring itself).
+          const fpSrc = getMeasuredFootprint(newKey) ?? dims
+          const others = useScene.getState().scene.items.filter((it) => it.id !== target.id)
+          const slide: Vec2 = [Math.sin((target.rotation * Math.PI) / 180), Math.cos((target.rotation * Math.PI) / 180)]
+          const pos = findFreePosition(others, target.position, { width: fpSrc.width, depth: fpSrc.depth }, target.rotation, slide, { zone: zoneForPoint(s.scene.zones, target.position) })
+          s.updateItem(target.id, { assetKey: newKey, dimensions: dims, position: pos })
+          useEditMemory.getState().record({ kind: 'swap_object', itemId: target.id, fromAsset: target.assetKey, toAsset: newKey })
+          results.push({ tool: call.name, ok: true, detail: `${target.assetKey} → ${newKey}` })
+          break
+        }
+        case 'duplicate_object': {
+          const ref = String(a.item_ref ?? a.item_id ?? '').trim()
+          const src = resolveItemRef(useScene.getState().scene.items, ref)
+          if (!src) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
+          const fpSrc = getMeasuredFootprint(src.assetKey) ?? src.dimensions
+          // Place the copy beside the original, nudged off everything (incl. the original).
+          const slide: Vec2 = [Math.cos((src.rotation * Math.PI) / 180), -Math.sin((src.rotation * Math.PI) / 180)]
+          const seed: Vec2 = [src.position[0] + slide[0] * fpSrc.width, src.position[1] + slide[1] * fpSrc.width]
+          const pos = findFreePosition(useScene.getState().scene.items, seed, { width: fpSrc.width, depth: fpSrc.depth }, src.rotation, slide, { zone: zoneForPoint(s.scene.zones, src.position) })
+          const copy: ItemNode = {
+            ...src,
+            id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            position: pos,
+          }
+          s.addItem(copy)
+          useEditMemory.getState().record({ kind: 'duplicate_object', itemId: copy.id, assetKey: copy.assetKey })
+          results.push({ tool: call.name, ok: true, detail: `duplicated ${src.assetKey}` })
+          break
+        }
+        case 'clear_region': {
+          const zoneId = resolveRegion(reg, String(a.region ?? a.zone_waypoint))
+          const zone = s.scene.zones.find((z) => z.id === zoneId)
+          if (!zone) { results.push({ tool: call.name, ok: false, error: `unknown region: ${a.region ?? a.zone_waypoint}` }); break }
+          const inside = s.scene.items.filter((it) => zoneForPoint([zone], it.position))
+          s.removeItems(inside.map((it) => it.id))
+          useEditMemory.getState().record({ kind: 'clear_region', region: String(a.region ?? a.zone_waypoint), count: inside.length })
+          results.push({ tool: call.name, ok: true, detail: `cleared ${inside.length} item${inside.length === 1 ? '' : 's'} from ${zone.name}` })
           break
         }
         case 'set_lighting': {

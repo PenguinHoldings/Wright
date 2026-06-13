@@ -20,7 +20,9 @@ interface SceneState {
   addItem: (item: ItemNode) => void
   moveItem: (itemId: string, position: Vec2, rotation?: number) => void
   rotateItem: (itemId: string, deltaDegrees: number) => void
+  updateItem: (itemId: string, patch: Partial<ItemNode>) => void
   removeItem: (itemId: string) => void
+  removeItems: (itemIds: string[]) => void
   setLighting: (preset: LightingPreset) => void
 }
 
@@ -73,8 +75,22 @@ export const useScene = create<SceneState>()(
           },
         })),
 
+      updateItem: (itemId, patch) =>
+        set((s) => ({
+          scene: {
+            ...s.scene,
+            items: s.scene.items.map((it) => (it.id === itemId ? { ...it, ...patch, id: it.id, type: 'item' } : it)),
+          },
+        })),
+
       removeItem: (itemId) =>
         set((s) => ({ scene: { ...s.scene, items: s.scene.items.filter((it) => it.id !== itemId) } })),
+
+      removeItems: (itemIds) =>
+        set((s) => {
+          const drop = new Set(itemIds)
+          return { scene: { ...s.scene, items: s.scene.items.filter((it) => !drop.has(it.id)) } }
+        }),
 
       setLighting: (preset) => set((s) => ({ scene: { ...s.scene, lighting: preset } })),
     }),

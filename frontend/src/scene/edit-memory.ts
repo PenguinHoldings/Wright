@@ -16,6 +16,10 @@ export type EditRecord =
   | { kind: 'place_object';   itemId: string;  assetKey: string;   category: string; where: string; at: number }
   | { kind: 'move_object';    itemId: string;  target: string;     at: number }
   | { kind: 'rotate_object';  itemId: string;  assetKey: string;   degrees: number; at: number }
+  | { kind: 'delete_object';  itemId: string;  assetKey: string;   at: number }
+  | { kind: 'swap_object';    itemId: string;  fromAsset: string;  toAsset: string; at: number }
+  | { kind: 'duplicate_object'; itemId: string; assetKey: string;  at: number }
+  | { kind: 'clear_region';   region: string;  count: number;      at: number }
   | { kind: 'lighting';       preset: string;  at: number }
   | { kind: 'profile';        profileId: string; at: number }
 
