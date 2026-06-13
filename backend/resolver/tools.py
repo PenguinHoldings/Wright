@@ -114,6 +114,61 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "delete_object",
+        "description": (
+            "Remove a placed item from the scene. Identify it with `item_ref`: an exact item "
+            "id, a category ('sofa', 'chair', 'lamp', …) which targets the most recently placed "
+            "item of that category, or 'it'/'that'/'the last one' for the most recent placement. "
+            "Use for 'delete the sofa', 'remove that', 'get rid of the lamp'."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"item_ref": {"type": "string", "description": "Item id, category, or 'it'/'that'/'the last one'."}},
+            "required": ["item_ref"],
+        },
+    },
+    {
+        "name": "swap_object",
+        "description": (
+            "Replace a placed item with a different asset, keeping its position and facing "
+            "(reflowed to fit the new size). Use for 'swap the sofa for the linen one', "
+            "'make that a glass coffee table'. `item_ref` works like delete_object."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "item_ref": {"type": "string", "description": "Item id, category, or 'it'/'that'."},
+                "new_asset_key": {"type": "string", "description": "Catalog key of the replacement, e.g. 'sofa.white_linen'."},
+            },
+            "required": ["item_ref", "new_asset_key"],
+        },
+    },
+    {
+        "name": "duplicate_object",
+        "description": (
+            "Place a second copy of an existing item beside it (same asset, position nudged so "
+            "the two don't overlap). Use for 'add another one', 'duplicate the chair'. "
+            "`item_ref` works like delete_object."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"item_ref": {"type": "string", "description": "Item id, category, or 'it'/'that'."}},
+            "required": ["item_ref"],
+        },
+    },
+    {
+        "name": "clear_region",
+        "description": (
+            "Remove every item inside a room. Use for 'clear the living room', 'empty the "
+            "bedroom'. Identify the room with a region waypoint (e.g. 'region:living_room')."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"region": {"type": "string", "description": "Region waypoint, e.g. 'region:living'."}},
+            "required": ["region"],
+        },
+    },
+    {
         "name": "set_lighting",
         "description": "Set the lighting preset for the space.",
         "input_schema": {

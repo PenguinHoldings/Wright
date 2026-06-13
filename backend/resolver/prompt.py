@@ -39,6 +39,14 @@ def _format_edit(e: dict) -> str:
         return f"moved item {e.get('itemId')} → {e.get('target')}"
     if kind == "rotate_object":
         return f"rotated {e.get('assetKey')} (id={e.get('itemId')}) by {e.get('degrees')}°"
+    if kind == "delete_object":
+        return f"deleted {e.get('assetKey')} (id={e.get('itemId')})"
+    if kind == "swap_object":
+        return f"swapped {e.get('fromAsset')} → {e.get('toAsset')} (id={e.get('itemId')})"
+    if kind == "duplicate_object":
+        return f"duplicated {e.get('assetKey')} (new id={e.get('itemId')})"
+    if kind == "clear_region":
+        return f"cleared {e.get('count')} items from {e.get('region')}"
     if kind == "lighting":
         return f"set lighting → {e.get('preset')}"
     if kind == "profile":
