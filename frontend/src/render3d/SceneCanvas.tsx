@@ -272,12 +272,18 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY }: { item: ItemNode; glb
     const bbox = new THREE.Box3().setFromObject(cloned)
     const size = new THREE.Vector3()
     bbox.getSize(size)
+    const center = new THREE.Vector3()
+    bbox.getCenter(center)
     const currentMax = Math.max(size.x, size.y, size.z) || 1
     const targetMax = Math.max(item.dimensions.width, item.dimensions.depth, item.dimensions.height)
     const k = targetMax / currentMax
 
     cloned.scale.setScalar(k)
-    // After scaling, drop the asset so bbox.min.y -> 0 (feet rest on the floor).
+    // Recenter the footprint on the group origin so the asset sits where placement put it
+    // (many GLBs author their origin at a corner, not the centroid). X/Z are centered; Y is
+    // dropped so the feet rest on the floor (bbox.min.y -> 0) rather than centered.
+    cloned.position.x = -center.x * k
+    cloned.position.z = -center.z * k
     cloned.position.y = -bbox.min.y * k
 
     cloned.traverse((o) => {
