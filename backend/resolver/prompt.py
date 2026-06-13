@@ -25,7 +25,40 @@ def _waypoint_lines(registry: dict) -> str:
     return "\n".join(out)
 
 
-def build_system_prompt(profile: dict, assets: list, registry: dict, scene_summary: dict) -> str:
+def _format_edit(e: dict) -> str:
+    """Render one edit log entry as a short phrase the model can resolve back-references against."""
+    kind = e.get("kind")
+    if kind == "wall_material":
+        return f"painted {e.get('wall')} → {e.get('material')}"
+    if kind == "floor_material":
+        return f"floored {e.get('region')} → {e.get('material')}"
+    if kind == "place_object":
+        cat = e.get("category") or "item"
+        return f"placed {cat} '{e.get('assetKey')}' (id={e.get('itemId')}) {e.get('where', '')}".rstrip()
+    if kind == "move_object":
+        return f"moved item {e.get('itemId')} → {e.get('target')}"
+    if kind == "rotate_object":
+        return f"rotated {e.get('assetKey')} (id={e.get('itemId')}) by {e.get('degrees')}°"
+    if kind == "lighting":
+        return f"set lighting → {e.get('preset')}"
+    if kind == "profile":
+        return f"switched profile → {e.get('profileId')}"
+    return str(e)
+
+
+def _recent_edits_section(edits: list[dict]) -> str:
+    if not edits:
+        return ""
+    lines = [f"  - {_format_edit(e)}" for e in edits[-8:]]
+    return (
+        "\nRECENT EDITS (oldest first — use these to resolve back-references like "
+        "'the wall I just painted', 'the sofa', 'it', 'that wall', 'the one I added'):\n"
+        + "\n".join(lines)
+        + "\n"
+    )
+
+
+def build_system_prompt(profile: dict, assets: list, registry: dict, scene_summary: dict, recent_edits: list[dict] | None = None) -> str:
     asset_by_cat: dict[str, list[str]] = {}
     for a in assets:
         asset_by_cat.setdefault(a["category"], []).append(a["key"])
@@ -44,7 +77,7 @@ Lighting default: {profile['lighting_default']}
 
 CURRENT SCENE (snapshot — source of truth):
 {json.dumps(scene_summary)}
-
+{_recent_edits_section(recent_edits or [])}
 SPATIAL WAYPOINTS — address these by NAME in tool arguments. Never emit raw coordinates;
 the editor resolves names to geometry deterministically.
 

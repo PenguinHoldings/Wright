@@ -8,6 +8,7 @@
 import { useScene } from '../scene/store'
 import { sceneSummary, renderDescription } from '../scene/serialize'
 import { buildWaypoints, resolveView } from '../scene/waypoints'
+import { useEditMemory } from '../scene/edit-memory'
 
 export type Provider = 'anthropic' | 'gemini' | 'openrouter'
 
@@ -33,6 +34,7 @@ export async function sendChat(history: ChatTurn[], profileId: string, provider:
       provider,
       scene: sceneSummary(scene),
       waypoints: buildWaypoints(scene),
+      recent_edits: useEditMemory.getState().recent(),
     }),
   })
   if (!res.ok) {

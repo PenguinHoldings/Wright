@@ -10,6 +10,7 @@ import MaterialPicker from '../studio/MaterialPicker'
 import { useRenderSettings } from '../scene/render-settings'
 import { useStyleProfile } from '../studio/style-profile'
 import { useScene } from '../scene/store'
+import { useEditMemory } from '../scene/edit-memory'
 import { useView } from '../app-view'
 import { renderScene } from '../resolver/client'
 
@@ -36,6 +37,7 @@ export default function Workspace() {
   const resetScene = useCallback(() => {
     if (!window.confirm('Reset the room and clear the chat? This can\'t be undone.')) return
     useScene.getState().resetToTemplate()
+    useEditMemory.getState().clear()
     try { localStorage.removeItem('wright.chat.v1') } catch { /* ignore */ }
     setRenderUrl(null)
     // Force ChatPanel to rehydrate from the now-empty key.

@@ -31,8 +31,11 @@ const PROVIDERS: { value: Provider; label: string }[] = [
   
 ]
 
-/** Short reasoning line shown before a tool fires — gives the agent a "voice". */
-const THOUGHTS: Record<string, string> = {
+/** Short reasoning line shown before a tool fires — gives the agent a "voice". The
+ *  active Style Profile may override these via its `voice` map, so a Japandi switch
+ *  sounds different to a Kelly Wearstler switch. Falls back when a profile lacks a
+ *  line for a given tool. */
+const GENERIC_THOUGHTS: Record<string, string> = {
   set_wall_material: 'Picking the right wall finish…',
   set_floor_material: 'Choosing the floor material…',
   place_object: 'Choosing where this lands…',
@@ -44,6 +47,10 @@ const THOUGHTS: Record<string, string> = {
   restore_state: 'Restoring an earlier state…',
   render_view: 'Composing the photoreal view…',
   query_region: 'Resolving the spatial phrase…',
+}
+
+function thoughtFor(toolName: string, profileVoice: Record<string, string> | undefined): string | undefined {
+  return profileVoice?.[toolName] ?? GENERIC_THOUGHTS[toolName]
 }
 
 const STEP_STAGGER_MS = 280
@@ -84,6 +91,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const activeProfileId = useStyleProfile((s) => s.activeId)
+  const activeVoice = useStyleProfile((s) => s.profiles.find((p) => p.id === s.activeId)?.voice)
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
 
@@ -128,7 +136,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   /** Walk through tool calls one at a time, lighting each step up live. */
   const streamSteps = useCallback(async (assistantId: string, toolCalls: ToolCall[]) => {
     for (const call of toolCalls) {
-      const thought = THOUGHTS[call.name]
+      const thought = thoughtFor(call.name, activeVoice)
       if (thought) {
         appendBlock(assistantId, { kind: 'thought', id: crypto.randomUUID(), text: thought })
         await sleep(180)
@@ -154,7 +162,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
       await sleep(STEP_STAGGER_MS)
     }
-  }, [appendBlock, patchStep, handleRender])
+  }, [appendBlock, patchStep, handleRender, activeVoice])
 
   const handleSubmit = useCallback(async () => {
     const text = input.trim()
