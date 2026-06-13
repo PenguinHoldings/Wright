@@ -90,154 +90,272 @@ These should be committed before either plan below lands so the diff stays legib
 
 ---
 
-## Plan A — Resolver + Scene editing layer (v2)
+## Plan A — Resolver + Scene editing layer (v2, deepened)
 
 ### Outcome
-After this work the designer can issue any reasonable scene edit ("delete that",
-"swap it for the linen one", "undo", "what's in the kitchen?", "the second chair from
-the left") and the Resolver dispatches a typed, reversible mutation. No more dead-ends
-where the model says "I can't do that" because the tool surface is missing a verb.
+After this work the designer can issue any reasonable scene edit and the Resolver
+dispatches a typed, reversible mutation, expressed in a spatial vocabulary that
+*describes the room*. No more dead-ends from a missing verb; no more guessing what
+"back wall" means in a non-rectangular room with three windows.
 
-### Gap analysis (today)
-- No destructive edits (delete, clear)
-- No object lifecycle (swap, duplicate, scale)
-- No undo/redo — edit-memory records, but nothing is reversible
-- Reference resolution misses ordinals, class-in-region, by-material queries
-- No introspection tool — model can't ask the scene "what's in zone X"
-- No camera/view control from chat (waypoints exist, tool doesn't)
-- Profile switch semantics undefined (rewrite existing materials? or just future picks?)
+### Two structural changes (these come before any new tool)
 
-### Tool surface v2 (additions in **bold**)
-| Tool | Args | Notes |
+#### Structural change 1 — Waypoints become a derived spatial vocabulary
+Today's waypoints are a flat 4-direction grid (`wall:back/front/left/right`,
+`region:living/kitchen/bathroom`, a handful of `anchor:*`). They work, but they're
+*generic*. The model has to guess which wall the user means from absolute direction,
+and important spatial concepts (corners, openings, alcoves, focal points, sight axes)
+aren't waypoints at all.
+
+The goal: waypoints become **a small set of primitive types — like the primitives of a
+graphics pipeline (vertex, edge, face, normal, light) — derived deterministically from
+the scene IR and named from the room's content**. Direction is a fallback, not the
+default vocabulary.
+
+##### Primitive taxonomy
+`backend/scene/waypoints.py` derives the following per scene (replaces the current
+ad-hoc registry build):
+
+| Class | Primitives | Fields |
 |---|---|---|
-| set_wall_material | wall_waypoint, material_spec, (relation, relative_to) | unchanged |
-| set_floor_material | zone_waypoint, material_spec | unchanged |
-| place_object | asset_key, (against+align \| anchor_waypoint) | unchanged |
-| move_object | item_id, target_waypoint | unchanged |
-| rotate_object | item_ref, degrees | unchanged |
-| **delete_object** | item_ref | item_ref = id \| last_of_kind \| last_edit |
-| **swap_object** | item_id, new_asset_key | keeps placement, reflows for size |
-| **duplicate_object** | item_id, against/anchor | new id |
-| **scale_object** | item_id, factor (0.5..2.0) | art/rug primarily |
-| **clear_region** | region_waypoint | strip items |
-| set_lighting_preset | preset | unchanged |
-| **set_lighting_intensity** | preset, level 0..1 | |
-| apply_style_profile | profile_id, mode='future'\|'rewrite' | explicit semantics |
-| **set_view** | view_waypoint \| direction | |
-| **undo** | n=1 | client stack |
-| **redo** | n=1 | client stack |
-| **describe_scene** | region? | read-only; returns structured list |
-| query_region | region | unchanged |
+| **Surface** | `wall`, `floor_patch`, `ceiling_patch`, `opening` | edge / polygon, normal, openings[], role |
+| **Edge** | `corner`, `baseline` (wall–floor), `coving` (wall–ceiling), `jamb`, `sill`, `lintel` | edge, adjacent surfaces, dihedral (convex/concave) |
+| **Volume** | `region`, `niche` (concave alcove), `threshold` (volume around an opening), `reach:<anchor>:<r>` | polygon / sphere, bounding surfaces |
+| **Point** | `corner_point`, `centroid`, `focal_point` (hearth, window centre, large fixture/art centre) | position, semantic source |
+| **Axis / direction** | `axis:entry` (line of sight on entering), `axis:window:<opening>` (inbound light), `axis:between:<a>:<b>`, `normal:<surface>` | origin, direction |
+| **Anchor** (pose = position + rotation) | `anchor:against:<wall>:<align>`, `anchor:facing:<focal_point>`, `anchor:nook:<niche>`, `anchor:flank:<focal_point>:<side>` | position, rotation, derived-from |
+
+Composability: every waypoint can be referenced inside another waypoint's args. A tool
+that takes a pose accepts any primitive that resolves to one — the dispatch layer
+coerces (wall → centred anchor, niche → nook anchor, etc). This collapses today's
+two-arg split (`against` vs `anchor_waypoint`) into one.
+
+##### Descriptive naming rules
+`backend/scene/waypoint_naming.py` applies these rules in order:
+1. **Content trumps geometry** — a wall with a fireplace becomes `wall:hearth_wall`,
+   not `wall:back_wall`.
+2. **Role over direction** — once the entry is known, the wall opposite is
+   `wall:facing_wall`, not `wall:back_wall`.
+3. **Cardinal when known** (Plan B's RoomPlan provides this) — `wall:north_window_wall`
+   beats `wall:big_window_wall`.
+4. **Stable across edits** — removing a chair from a "reading nook" doesn't rename the
+   region; adding a hearth to a blank wall *does* rename `wall:east` → `wall:hearth_wall`.
+5. **Deterministic** — same scene IR → same names. Sort tiebreakers explicit (clockwise
+   from entry, longest edge first).
+6. **Bounded** — at most ~24 named waypoints surfaced to the prompt per room, to keep
+   the system message small. Less-salient primitives stay derivable but unnamed; they
+   surface only when a tool error explicitly asks for them.
+
+##### Stable IDs vs display names
+Internally each waypoint has a stable hash ID derived from its geometry +
+semantic source. The display name is a function of current scene state. The Resolver
+sees the name in the prompt; the dispatch records use IDs. Edit-memory entries store
+IDs and rewrite to current names at prompt-format time, so a wall that's been renamed
+mid-session still resolves back-refs cleanly.
+
+#### Structural change 2 — Tool args become spatial expressions
+Today the resolver passes flat args (`wall_waypoint=wall:back`). With richer waypoints,
+a single arg can be a **spatial expression** chaining a waypoint with a relation.
+
+Examples the model can emit:
+- `at = wall:hearth_wall.left_of(focal_point:hearth)`
+- `at = niche:fireplace_nook`
+- `view = axis:entry`
+- `at = centroid(region:reading_nook)`
+- `at = wall:facing_wall.adjacent_to(opening:north_window)`
+
+A tiny grammar (≤6 operators) lives in `backend/scene/waypoint_expr.py`:
+`.left_of(X)`, `.right_of(X)`, `.opposite()`, `.adjacent_to(X)`, `.near(X, radius)`,
+`.between(X, Y)`. Small enough to document inline in the system prompt. The model emits
+expressions as strings; the dispatcher parses, resolves, and returns
+model-readable errors on mismatch (e.g. `"niche:fireplace_nook.left_of: 'left_of' is
+not defined on volume primitives"`).
+
+### Tool surface v2
+
+Every tool accepts **any** waypoint type that resolves to its expected geometry. The
+dispatch layer coerces. This collapses today's tool-arg explosion (`against` vs
+`anchor_waypoint`) into a single `at:` arg.
+
+#### Surface tools
+| Tool | Args | New? | Notes |
+|---|---|---|---|
+| set_wall_material | wall, material_spec, (sub_region?) | tightened | `sub_region` ∈ `full \| wainscot \| feature_strip \| above_chair_rail` |
+| set_floor_material | floor_patch, material_spec, (sub_region?) | tightened | `sub_region` ∈ `full \| rug_zone` |
+| **set_ceiling_material** | ceiling_patch, material_spec | new | mirror of floor tool |
+| **set_opening_treatment** | opening, treatment_spec | new | curtains, blinds, frame paint, trim |
+| **set_baseboard** | wall \| 'all', spec | new | edge primitive in action |
+| **set_cornice** | wall \| 'all', spec | new | coving primitive in action |
+
+#### Object tools
+| Tool | Args | New? | Notes |
+|---|---|---|---|
+| place_object | asset_key, at: expr, (align?, offset?) | tightened | `at:` accepts any pose-resolving waypoint |
+| move_object | item_ref, at: expr | tightened | |
+| rotate_object | item_ref, degrees | unchanged | |
+| **delete_object** | item_ref | new | item_ref ∈ id \| last_of_kind \| last_edit \| ordinal+class |
+| **swap_object** | item_ref, new_asset_key | new | preserves placement, reflows for new size |
+| **duplicate_object** | item_ref, at: expr | new | new id |
+| **scale_object** | item_ref, factor 0.5..2.0 | new | art / rug primarily |
+| **group_objects** | item_refs[], group_name | new | "the seating", "the gallery wall" — becomes an addressable handle |
+| **ungroup** | group_name | new | |
+| **clear_region** | region | new | strip all items → graveyard |
+
+#### Composition tools (higher-order primitives — chain other tool calls)
+Not new model capabilities; macros that emit ordered primitive calls so the model can
+treat compositions as first-class verbs. Each one is one undo step.
+
+| Tool | Args | Behaviour |
+|---|---|---|
+| **frame_view** | view_waypoint \| axis | sets camera to look along an axis or at a focal point |
+| **stage_for_photo** | view_waypoint | runs a subroutine: declutter, set lighting preset, choose camera lens via render-settings |
+| **anchor_conversation** | focal_point, seat_count | places seating around a focal point, respecting profile preferences |
+| **decorate_wall** | wall, intent | `'gallery' \| 'single_statement' \| 'shelving'` — composes art / lighting / shelf primitives from the active profile |
+| **light_region** | region, mood | adds floor / table / wall lighting per profile defaults |
+
+#### Lighting / camera / state
+| Tool | Args | New? | Notes |
+|---|---|---|---|
+| set_lighting_preset | preset | unchanged | |
+| **set_lighting_intensity** | preset, level 0..1 | new | |
+| **set_time_of_day** | hour 0..24 | new | drives env IBL + window sun-axis |
+| apply_style_profile | profile_id, mode: `'future' \| 'rewrite'` | tightened | `rewrite` only touches items where `provenance == 'wright_ai'` |
+| set_view | view_waypoint \| axis | tightened | accepts axis primitive |
+| **undo** | n=1 | new | client stack |
+| **redo** | n=1 | new | client stack |
+| **describe_scene** | region? | new | read-only; returns structured list (rendered as a chat block) |
 
 ### Reference resolution v2
-Today's resolver handles: waypoint name; relational walls (relation+relative_to); recent
-edit back-refs. We add:
-- **Ordinal + class**: "the second sofa from the window", "the leftmost chair"
-- **Class + region**: "the sofa in the living room"
-- **By colour / material**: "the terracotta wall", "the wood chair"
-- **Chained back-ref**: "that one" → most recent referent in the *conversation*, not
-  just the edit log
+Backend helper `resolve_ref(scene, edits, conversation_refs, selection, phrase)`
+returns a structured ref `{ kind, id }` or a typed model-readable error. Capabilities:
+- **Ordinal + class** — "the second sofa from the window"
+- **Class + region** — "the sofa in the reading nook"
+- **By colour / material** — "the terracotta wall", "the wood chair"
+- **By proximity to a primitive** — "the chair near the hearth"
+- **Chained back-ref** — "that one" → most recent conversation referent
+- **Group ref** — "the seating" → group_name set by `group_objects`
+- **Selection ref** — "this" / "the selected one" when canvas selection is present
 
-Implementation: a single `resolve_ref(scene, edits, conversation_refs, phrase)` helper
-on the backend that returns a structured ref `{ kind: 'item'|'wall'|'region', id }` or
-a typed error. Failures surface as tool errors so the model self-corrects on retry.
-
-### Undo/redo design
-Two stores, kept separate by intent:
-- `useEditMemory` (already shipped) — *for the model's context*, last 8 edits, formatted
-  as English phrases.
-- `useUndoStack` (new) — *for reversal*, capped at 32, stores `{ forward: ToolCall[],
-  inverse: ToolCall[] }` per user message. Compound calls (one prompt → many tools)
-  collapse into a single undo step. Wrapped by the dispatch loop in `mutators.ts`.
+### Undo / redo design
+Two stores, separated by intent:
+- `useEditMemory` (already shipped) — *for the model's context*. Last 8 edits as
+  English phrases.
+- `useUndoStack` (new) — *for reversal*. Capped at 32. Each entry is
+  `{ forward: ToolCall[], inverse: ToolCall[] }` per user message. Compound calls
+  (one prompt → many tools, or a composition tool's expansion) collapse to one undo
+  step.
 
 Inverses by tool:
-- set_wall_material → previous material captured at dispatch
-- set_floor_material → previous material captured at dispatch
+- set_*_material → previous material captured at dispatch
 - place_object → delete_object(item_id)
 - move_object → move_object(prev_anchor)
 - rotate_object → rotate_object(-degrees)
 - delete_object → re-add from soft-delete graveyard
-- swap_object → swap back
+- swap_object → swap back to original asset_key
 - duplicate_object → delete the new id
-- scale_object → scale back
+- scale_object → scale by 1/factor
 - clear_region → re-add all from graveyard
-- lighting → previous preset/intensity
-- apply_style_profile → previous profile_id
+- lighting / set_time_of_day → previous values
+- apply_style_profile → previous profile_id (locked into its own undo step)
+- composition tools → expanded primitives' inverses, applied in reverse order
 
-Soft-delete graveyard: removed items live on `useScene` under `graveyard: Item[]` until
-session reset; undo restores them. Bounded to last 32 deletions.
+Soft-delete graveyard: removed items live on `useScene.graveyard: Item[]` until
+session reset; undo restores them. Capped at 32; oldest evicted on overflow.
 
-Hotkeys: ⌘Z / ⌘⇧Z bound in `Workspace.tsx`. Per-step undo affordance in ChatPanel (hover
-on a tool-call row reveals "↶ undo this step").
+Hotkeys ⌘Z / ⌘⇧Z bound in `Workspace.tsx`. Per-step undo affordance in ChatPanel:
+hovering a tool-call row reveals "↶ undo this step" — click emits a targeted undo
+(item-id specific, not stack-pop) so undoing mid-stack works.
 
 ### UX details
-- Selection: lift the canvas selection from `useViewer` into a Wright-owned
-  `useSelection` store; ship `selection_item_ids` in `/api/chat` request; Resolver can
-  treat "this" / "the selected one" as a deterministic ref.
-- ChatPanel: each rendered tool-call row gets a tiny inline undo button. Clicking emits
-  `undo` targeted at that exact step (item-id-targeted, not stack-pop) so undoing mid-
-  stack works.
-- Scene canvas: a thin overlay shows the *most recent edit* for 2 s after dispatch (the
-  same phrase that goes into edit-memory) — a "what just happened" anchor.
+- **Selection**: lift the canvas selection from `useViewer` into a Wright-owned
+  `useSelection` store; ship `selection_item_ids` in the `/api/chat` request.
+- **Recent-edit overlay**: a thin overlay on the canvas shows the most recent edit
+  phrase for 2 s post-dispatch — a *what just happened* anchor.
+- **Waypoint dev overlay** (opt-in, query string): renders each derived waypoint as a
+  labelled gizmo so naming rules can be debugged visually.
+- **Chat tool-call rows**: each row gets the inline undo button described above.
 
 ### Data model changes
-- `EditRecord` (edit-memory): unchanged.
-- `UndoEntry`: new in `frontend/src/scene/undo-stack.ts`.
-- `Scene.graveyard: Item[]` — new field on `useScene`.
-- `Item.provenance: 'wright_ai' | 'roomplan_scan' | 'manual'` — new, foreshadows Plan B.
+- `Scene.graveyard: Item[]` — new.
+- `Item.provenance: 'wright_ai' | 'roomplan_scan' | 'manual'` — new (foreshadows Plan B).
+- `Wall.provenance` and `Wall.locked: boolean` — new (foreshadows Plan B; default
+  `locked=false` for non-scanned walls).
+- `Waypoint` ID is now a stable hash; display name is recomputed each scene state.
+- `EditRecord` stores waypoint IDs, not names; format-time rewrite.
 
 ### Files touched
-**Backend**
-- `backend/resolver/prompt.py` — declare new tool schemas, document them in the system
-  prompt block.
-- `backend/resolver/ref_resolver.py` — NEW; structured ref resolution.
-- `backend/routes/chat.py` — accept `selection_item_ids` field.
+**Backend (new / changed)**
+- `backend/scene/waypoints.py` — NEW (primitive derivation; replaces current registry)
+- `backend/scene/waypoint_naming.py` — NEW
+- `backend/scene/waypoint_expr.py` — NEW (expression grammar parser)
+- `backend/resolver/ref_resolver.py` — NEW
+- `backend/resolver/compositions.py` — NEW (composition-tool macros)
+- `backend/resolver/prompt.py` — declare expanded tool schemas + expression grammar
+- `backend/routes/chat.py` — accept `selection_item_ids`
 
-**Frontend**
-- `frontend/src/scene/mutators.ts` — implement new dispatches, wrap each user batch in
-  an undo group, snapshot inverse data before applying forward.
-- `frontend/src/scene/undo-stack.ts` — NEW.
-- `frontend/src/scene/selection.ts` — NEW (or fold into existing viewer state).
-- `frontend/src/scene/store.ts` — graveyard, provenance field, `loadScene`.
-- `frontend/src/workspace/ChatPanel.tsx` — per-step undo button, voice for new tools.
-- `frontend/src/workspace/Workspace.tsx` — ⌘Z hotkey.
-- `frontend/src/resolver/client.ts` — ship selection in request.
+**Frontend (new / changed)**
+- `frontend/src/scene/mutators.ts` — implement new dispatches; wrap each user batch in
+  an undo group; snapshot inverse data before forward
+- `frontend/src/scene/undo-stack.ts` — NEW
+- `frontend/src/scene/selection.ts` — NEW
+- `frontend/src/scene/store.ts` — graveyard, provenance fields, `loadScene`
+- `frontend/src/scene/waypoint-overlay.tsx` — NEW (opt-in dev overlay)
+- `frontend/src/workspace/ChatPanel.tsx` — per-step undo button, voice for new tools
+- `frontend/src/workspace/Workspace.tsx` — ⌘Z / ⌘⇧Z hotkey
+- `frontend/src/resolver/client.ts` — ship selection in request
 
-### Milestones
+### Milestones (waypoints land first — everything else depends on them)
 | # | Scope | Days | Acceptance |
 |---|---|---|---|
-| **A1** | delete_object, clear_region, undo, redo, graveyard | 5 | "Delete the sofa I just added" → gone. ⌘Z → back. Compound prompts undo as one step. |
-| **A2** | swap_object, duplicate_object, scale_object | 5 | "Swap that sofa for the linen one" → asset switches in place. "Duplicate it against the right wall" → two sofas, correct alignment. |
-| **A3** | ref_resolver: ordinal / class+region / by-material; selection in request | 7 | "The second chair from the left" works. "The terracotta wall" works. "Move this one" with a selection works. |
-| **A4** | set_view, set_lighting_intensity, describe_scene, profile-switch semantics | 3 | "Look at it from the kitchen" works. "What's in the living room?" returns a structured list rendered as a chat block. |
+| **A0** | Waypoint primitive taxonomy + naming + expression grammar | 7 | Same scene IR → same waypoint names every run. Prompt enumerates ≤24 waypoints per room with descriptive labels. `wall:hearth_wall` resolves. `centroid(region:reading_nook)` resolves. Bad expressions return model-readable errors. Dev overlay renders each primitive. |
+| **A1** | Tool surface v2 — surfaces + objects + collapsed `at:` arg | 7 | New: set_ceiling_material, set_opening_treatment, set_baseboard, set_cornice, delete_object, swap_object, duplicate_object, scale_object, group_objects, clear_region. Existing prompts still work (shimmed). |
+| **A2** | Undo / redo + graveyard + per-step undo in chat | 5 | "Undo that" works; ⌘Z works; compound prompts collapse to one undo step; mid-stack undo via the chat row works. |
+| **A3** | Composition tools (anchor_conversation, decorate_wall, light_region, frame_view, stage_for_photo) | 5 | "Set up a reading nook in the left alcove" emits a coherent chain of primitive calls; two contrasting profiles produce visibly different results from the same intent. |
+| **A4** | Reference resolution v2 (ordinal / class+region / material / proximity / group / selection) | 7 | All ref-resolution cases above work; failures surface as model-readable errors; the model retries with an alternative ref on failure. |
+| **A5** | Lighting / camera additions (set_lighting_intensity, set_time_of_day, describe_scene) + profile-switch semantics | 3 | Time-of-day shifts env IBL coherently; describe_scene returns a clean structured list rendered as a chat block; profile switch with `mode='rewrite'` only touches `wright_ai`-provenance items. |
 
-Total: ~3 working weeks.
+Total: ~5 working weeks.
 
 ### Edge cases
-- **Undo across profile switch**: profile change might invalidate edit semantics
-  (different material catalog). Lock each `apply_style_profile` into its own undo step
-  (no batching with other tools in the same prompt).
+- **Waypoint churn**: edits that rename a waypoint (adding a hearth → `wall:east`
+  becomes `wall:hearth_wall`) must not break edit-memory back-refs. Resolution above
+  (IDs internal, names at format time).
+- **Expression frame**: `wall:hearth_wall.left_of(focal_point:hearth)` — "left of"
+  relative to whose frame? Default: the room's enter-frame. Document in
+  `waypoint_expr.py`.
+- **Composition tool failure**: if one expanded primitive fails, the macro continues
+  with the rest and reports per-step results. Only successful primitives go into the
+  undo step's `inverse`.
+- **Profile switch with mode='rewrite'**: rewrites only items where
+  `provenance == 'wright_ai'`. Scanned items (Plan B) and manually-placed items
+  preserved.
 - **Compound batching**: a single user prompt that produces both a successful and a
-  failed tool call → the undo step records only the successes.
-- **Soft-delete eviction**: graveyard caps at 32 deletes; oldest evicted on overflow.
-  Undo past the eviction point fails with a clear error in chat ("can't undo — too far
-  back").
-- **Ordinal queries depend on a stable spatial sort**: define once as
-  *left-to-right in the room's enter-frame* and document in `ref_resolver.py`. Document
-  what "left" means when multiple regions are on screen.
-- **Selection vs back-ref conflict**: "this" with no canvas selection falls through to
-  the conversation back-ref. Always prefer explicit selection when present.
+  failed tool call → the undo step records only successes.
+- **Soft-delete eviction**: undo past the eviction point fails with a clear error in
+  chat ("can't undo — too far back").
+- **Ordinal queries**: stable spatial sort defined as *left-to-right in the room's
+  enter-frame*. Documented in `ref_resolver.py`.
+- **Selection vs back-ref conflict**: explicit selection wins over conversation
+  back-ref.
+- **Waypoint budget**: if naming produces >24 named waypoints, the trimmer prefers
+  surfaces > volumes > anchors > points > axes > edges in the named set; unnamed
+  primitives stay derivable.
 
 ### Telemetry
-- Per-tool success rate (tool dispatched OK / tool errored / model said "can't").
+- Per-tool success rate (dispatched OK / errored / model said "can't").
 - Reference-resolution miss rate by phrase shape.
+- Waypoint expression parse failure rate (grammar errors are a signal the docs in the
+  prompt need work).
 - Undo depth distribution per session.
 
 ### Test plan
-- 15–20 fixture chats replayed against a snapshot scene; assert tool-call sequence.
-  Lives in `backend/tests/resolver_fixtures/`. Run via a pytest harness that stubs the
-  LLM with a recorded response.
-- Manual: 5-minute design session that exercises every new tool once.
+- 15–20 fixture chats replayed against a snapshot scene; assert tool-call sequence
+  and waypoint-name resolution. Lives in `backend/tests/resolver_fixtures/`. Pytest
+  harness with a recorded-LLM stub.
+- Snapshot tests for waypoint derivation: 3 reference scenes (rectangular,
+  L-shaped, with-hearth-and-window), assert deterministic name sets.
+- Manual: 5-minute design session that exercises every new tool once against a
+  scanned-feeling scene (irregular geometry, mixed provenance items).
 
 ---
 
@@ -323,7 +441,15 @@ a clean "scanned skeleton" look that signals "this is real, not Wright's guess".
 - Entry: deep link `wright://scan/<session_id>`. Camera-less fallback: tap "Pair with
   code" and enter the 6-digit pairing code shown in the web UI.
 - Auth: session_id is single-use, 15-min TTL, no login required for v1.
-- Distribution: TestFlight for internal demo; App Store later.
+- **Distribution (no Apple Developer Program membership)**: TestFlight and App Store
+  both require the $99/yr membership, which we're skipping for v1. That leaves two
+  paths:
+  - **Free 7-day personal-team signing** (default for v1): build in Xcode and
+    cable-install onto your paired iPhone. The provisioning profile expires every 7
+    days, requiring a re-install. Fine for personal demoing; bad for handing the app
+    to anyone outside arm's reach.
+  - **Defer to v2** when the demo needs to ship beyond your device: at that point,
+    pay the $99 and switch to TestFlight without changing any app code.
 - Upload: `POST /api/scan/<id>` with `multipart/form-data` (CapturedRoom JSON + 256×256
   preview JPEG). Retry with exponential backoff on transient failure.
 
@@ -424,9 +550,17 @@ week if not).
 
 ## Sequencing decision
 
-A and B are independent. A is lower-risk (no new infrastructure, all in this repo) and
-strengthens the demo by making every edit reversible. B is higher-risk but produces the
-strongest YC demo moment. Recommendation: **A1 + A2 first (≈10 days)**, then start B in
-parallel with A3+A4. This lands a reversible edit loop before the scan loop arrives,
-which the scan loop then plugs straight into.
+A lands first, then B. The waypoint redesign in A0 is foundational: it changes the
+shape of every tool arg, so anything built before it (including Plan B's parser
+output) would need to be reshaped after the fact.
+
+- **A0 → A1 → A2** first (≈19 days). Waypoints, expanded tool surface, undo.
+  This is the editing loop the demo runs through. Without it, B's scan just lands a
+  read-only floor plan.
+- Then **B in parallel with A3 → A4 → A5** (≈18 days for A's tail; B is ~4.5 weeks).
+  Plan B uses A's IR additions (`provenance`, `locked`, `loadScene`) which are landed
+  by A2.
+- B's iOS work is the long pole because of the 7-day signing constraint (no Apple
+  Developer Program). Personal-team signing is fine for iterating on your own device;
+  expect to re-install before each demo until/unless we pay the $99 fee.
 
