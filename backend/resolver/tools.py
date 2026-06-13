@@ -234,6 +234,22 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "undo",
+        "description": "Undo the last edit(s) — for 'undo that', 'no go back', 'revert that change'. Each prior turn is one step; pass `n` to undo several.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"n": {"type": "integer", "description": "How many steps to undo. Default 1."}},
+        },
+    },
+    {
+        "name": "redo",
+        "description": "Redo the last undone edit(s) — for 'redo', 'actually keep that'. Pass `n` to redo several.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"n": {"type": "integer", "description": "How many steps to redo. Default 1."}},
+        },
+    },
+    {
         "name": "save_state",
         "description": "Save the current scene as a named temporal waypoint ('save this', 'remember this version').",
         "input_schema": {

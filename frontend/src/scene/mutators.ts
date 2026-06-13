@@ -11,6 +11,7 @@ import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placem
 import { findFreePosition, zoneForPoint } from './collision'
 import { getMeasuredFootprint } from './asset-metrics'
 import { resolveItemRef } from './item-ref'
+import { useUndoStack } from './undo-stack'
 import { getAsset } from './asset-catalog'
 import { useStyleProfile } from '../studio/style-profile'
 import { useEditMemory } from './edit-memory'
@@ -262,6 +263,20 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           useStyleProfile.getState().setActive(String(a.profile_id))
           useEditMemory.getState().record({ kind: 'profile', profileId: String(a.profile_id) })
           results.push({ tool: call.name, ok: true, detail: String(a.profile_id) })
+          break
+        }
+        case 'undo': {
+          const n = typeof a.n === 'number' ? Math.max(1, Math.floor(a.n)) : 1
+          let done = 0
+          while (done < n && useUndoStack.getState().undo()) done += 1
+          results.push({ tool: call.name, ok: done > 0, detail: done ? `undid ${done} step${done === 1 ? '' : 's'}` : undefined, error: done ? undefined : 'nothing to undo' })
+          break
+        }
+        case 'redo': {
+          const n = typeof a.n === 'number' ? Math.max(1, Math.floor(a.n)) : 1
+          let done = 0
+          while (done < n && useUndoStack.getState().redo()) done += 1
+          results.push({ tool: call.name, ok: done > 0, detail: done ? `redid ${done} step${done === 1 ? '' : 's'}` : undefined, error: done ? undefined : 'nothing to redo' })
           break
         }
         case 'save_state': {
