@@ -109,12 +109,12 @@ RULES:
 - PLACEMENT: say WHERE with the `at` argument — one waypoint for every kind of placement.
   The system computes the pose, aligns wall-hugging pieces flush, clamps to fit, and nudges
   off other furniture; you never compute coordinates. Examples:
-    sofa centered on the back wall:    place_object(asset, at={'ref':'wall:back','align':'center'})
-    bookshelf at the left of a wall:   place_object(asset, at={'ref':'wall:left','align':'left'})
-    sofa on the wall opposite another: place_object(asset, at={'ref':'wall:back','relation':'opposite'})
-    armchair facing the window:        place_object(asset, at={'ref':'focal_point:window_1'})
-    armchair left of the fireplace:    place_object(asset, at={'ref':'focal_point:hearth','relation':'left_of'})
-    coffee table in the living room:   place_object(asset, at={'ref':'region:living_room'})
+    sofa centered on the back wall:    place_object(asset, at={{'ref':'wall:back','align':'center'}})
+    bookshelf at the left of a wall:   place_object(asset, at={{'ref':'wall:left','align':'left'}})
+    sofa on the wall opposite another: place_object(asset, at={{'ref':'wall:back','relation':'opposite'}})
+    armchair facing the window:        place_object(asset, at={{'ref':'focal_point:window_1'}})
+    armchair left of the fireplace:    place_object(asset, at={{'ref':'focal_point:hearth','relation':'left_of'}})
+    coffee table in the living room:   place_object(asset, at={{'ref':'region:living_room'}})
   Use wall refs for wall-hugging pieces (sofa, bookshelf, bed, console, large art) and
   focal_point / anchor / region refs for free-standing pieces.
 - When picking furniture, prefer the active profile's object_preferences, then fall back to
