@@ -7,7 +7,7 @@ import type { ItemNode, LightingPreset, Material, Vec2 } from './types'
 import { useScene } from './store'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
-import { resolveAgainst, type Alignment } from './placement'
+import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placement'
 import { findFreePosition, zoneForPoint } from './collision'
 import { getMeasuredFootprint } from './asset-metrics'
 import { resolveItemRef } from './item-ref'
@@ -66,13 +66,21 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const asset = getAsset(String(a.asset_key))
           const dims = asset?.dimensions ?? { width: 1, depth: 1, height: 1 }
 
-          // Constraint path: object aligned to a surface (back-flush, clamped to fit).
-          // Falls through to anchor path if the surface waypoint is unknown.
+          // Resolve the pose. Preferred: the unified `at:` waypoint arg. Legacy (still
+          // supported): `against` (surface) or `anchor_waypoint`.
           let position: Vec2 | null = null
           let rotation: number | null = null
           let placementLabel = ''
+          let wallPlacement = false
 
-          if (typeof a.against === 'string') {
+          if (a.at != null) {
+            const r = resolveAt(reg, { width: dims.width, depth: dims.depth }, a.at as string | AtSpec)
+            if (!r) { results.push({ tool: call.name, ok: false, error: `could not resolve placement: ${JSON.stringify(a.at)}` }); break }
+            position = r.pose.position
+            rotation = r.pose.rotation
+            placementLabel = r.label
+            wallPlacement = r.label.startsWith('against')
+          } else if (typeof a.against === 'string') {
             const pose = resolveAgainst(reg, { width: dims.width, depth: dims.depth }, {
               against: String(a.against),
               align: (a.align as Alignment | undefined) ?? 'center',
@@ -83,6 +91,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
               rotation = pose.rotation
               const alignLabel = a.align != null ? String(a.align) : 'center'
               placementLabel = `against ${a.against} (${alignLabel})`
+              wallPlacement = true
             } else {
               results.push({ tool: call.name, ok: false, error: `cannot place against ${a.against} (asset wider than wall, or unknown surface)` })
               break
@@ -94,18 +103,16 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             rotation = anchor.rotation
             placementLabel = `@ ${a.anchor_waypoint}`
           } else {
-            results.push({ tool: call.name, ok: false, error: 'place_object needs `against` (a surface) or `anchor_waypoint`' })
+            results.push({ tool: call.name, ok: false, error: 'place_object needs `at` (a waypoint), or legacy `against` / `anchor_waypoint`' })
             break
           }
 
-          // Nudge off any item already in the scene so placements don't stack. Slide along
-          // the wall for wall-hugging pieces; back away along the facing direction otherwise.
-          // Reads live store items so successive placements in one batch avoid each other.
+          // Nudge off any item already in the scene so placements don't stack. Slide ALONG
+          // the wall for wall-hugging pieces (perpendicular to facing), else along the facing
+          // direction. Reads live store items so a batch of placements avoids itself.
           const finalRotation = typeof a.orientation === 'number' ? a.orientation : rotation!
-          const surf = typeof a.against === 'string' ? reg.surfaces[String(a.against)] : undefined
-          const slideDir: Vec2 = surf
-            ? [surf.end[0] - surf.start[0], surf.end[1] - surf.start[1]]
-            : [Math.sin((finalRotation * Math.PI) / 180), Math.cos((finalRotation * Math.PI) / 180)]
+          const facing: Vec2 = [Math.sin((finalRotation * Math.PI) / 180), Math.cos((finalRotation * Math.PI) / 180)]
+          const slideDir: Vec2 = wallPlacement ? [facing[1], -facing[0]] : facing
           // Prefer the GLB's measured footprint (real rendered size) over the catalog hint;
           // falls back to catalog dims for an asset not yet rendered this session.
           const measured = getMeasuredFootprint(String(a.asset_key))
@@ -141,17 +148,29 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           break
         }
         case 'move_object': {
-          const anchor = resolveAnchor(reg, String(a.target_waypoint))
-          if (!anchor) { results.push({ tool: call.name, ok: false, error: `unknown anchor: ${a.target_waypoint}` }); break }
-          // Nudge off other items / out of walls, but ignore the item being moved itself.
-          const moving = s.scene.items.find((it) => it.id === String(a.item_id))
-          const movingFp = moving ? (getMeasuredFootprint(moving.assetKey) ?? moving.dimensions) : undefined
-          const dest = moving && movingFp
-            ? findFreePosition(s.scene.items, anchor.position, { width: movingFp.width, depth: movingFp.depth }, anchor.rotation, [Math.sin((anchor.rotation * Math.PI) / 180), Math.cos((anchor.rotation * Math.PI) / 180)], { ignoreId: moving.id, zone: zoneForPoint(s.scene.zones, anchor.position) })
-            : anchor.position
-          s.moveItem(String(a.item_id), dest, anchor.rotation)
-          useEditMemory.getState().record({ kind: 'move_object', itemId: String(a.item_id), target: String(a.target_waypoint) })
-          results.push({ tool: call.name, ok: true, detail: `${a.item_id} → ${a.target_waypoint}` })
+          const ref = String(a.item_ref ?? a.item_id ?? '').trim()
+          const moving = resolveItemRef(s.scene.items, ref)
+          if (!moving) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
+          const movingFp = getMeasuredFootprint(moving.assetKey) ?? moving.dimensions
+
+          // Preferred: `at:` waypoint. Legacy: `target_waypoint` (an anchor).
+          let pose: { position: Vec2; rotation: number } | null = null
+          let label = ''
+          if (a.at != null) {
+            const r = resolveAt(reg, { width: movingFp.width, depth: movingFp.depth }, a.at as string | AtSpec)
+            if (r) { pose = r.pose; label = r.label }
+          } else if (a.target_waypoint != null) {
+            const anchor = resolveAnchor(reg, String(a.target_waypoint))
+            if (anchor) { pose = { position: anchor.position, rotation: anchor.rotation }; label = String(a.target_waypoint) }
+          }
+          if (!pose) { results.push({ tool: call.name, ok: false, error: `could not resolve destination for move` }); break }
+
+          const facing: Vec2 = [Math.sin((pose.rotation * Math.PI) / 180), Math.cos((pose.rotation * Math.PI) / 180)]
+          const slideDir: Vec2 = label.startsWith('against') ? [facing[1], -facing[0]] : facing
+          const dest = findFreePosition(s.scene.items, pose.position, { width: movingFp.width, depth: movingFp.depth }, pose.rotation, slideDir, { ignoreId: moving.id, zone: zoneForPoint(s.scene.zones, pose.position) })
+          s.moveItem(moving.id, dest, pose.rotation)
+          useEditMemory.getState().record({ kind: 'move_object', itemId: moving.id, target: label })
+          results.push({ tool: call.name, ok: true, detail: `${moving.assetKey} → ${label}` })
           break
         }
         case 'rotate_object': {
@@ -196,14 +215,25 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const src = resolveItemRef(useScene.getState().scene.items, ref)
           if (!src) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           const fpSrc = getMeasuredFootprint(src.assetKey) ?? src.dimensions
-          // Place the copy beside the original, nudged off everything (incl. the original).
-          const slide: Vec2 = [Math.cos((src.rotation * Math.PI) / 180), -Math.sin((src.rotation * Math.PI) / 180)]
-          const seed: Vec2 = [src.position[0] + slide[0] * fpSrc.width, src.position[1] + slide[1] * fpSrc.width]
-          const pos = findFreePosition(useScene.getState().scene.items, seed, { width: fpSrc.width, depth: fpSrc.depth }, src.rotation, slide, { zone: zoneForPoint(s.scene.zones, src.position) })
+          // If an `at:` is given, drop the copy there; otherwise place it beside the original.
+          let seed: Vec2
+          let rot = src.rotation
+          if (a.at != null) {
+            const r = resolveAt(reg, { width: fpSrc.width, depth: fpSrc.depth }, a.at as string | AtSpec)
+            if (!r) { results.push({ tool: call.name, ok: false, error: `could not resolve placement: ${JSON.stringify(a.at)}` }); break }
+            seed = r.pose.position
+            rot = r.pose.rotation
+          } else {
+            const side: Vec2 = [Math.cos((src.rotation * Math.PI) / 180), -Math.sin((src.rotation * Math.PI) / 180)]
+            seed = [src.position[0] + side[0] * fpSrc.width, src.position[1] + side[1] * fpSrc.width]
+          }
+          const slide: Vec2 = [Math.cos((rot * Math.PI) / 180), -Math.sin((rot * Math.PI) / 180)]
+          const pos = findFreePosition(useScene.getState().scene.items, seed, { width: fpSrc.width, depth: fpSrc.depth }, rot, slide, { zone: zoneForPoint(s.scene.zones, seed) })
           const copy: ItemNode = {
             ...src,
             id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             position: pos,
+            rotation: rot,
           }
           s.addItem(copy)
           useEditMemory.getState().record({ kind: 'duplicate_object', itemId: copy.id, assetKey: copy.assetKey })

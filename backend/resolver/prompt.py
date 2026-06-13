@@ -106,15 +106,17 @@ RULES:
 - Use waypoint names in arguments (wall:back, region:living, anchor:facing_window_1, …).
 - For "add X" requests, PICK a placement yourself and call place_object immediately. Do NOT
   ask for clarification.
-- PLACEMENT: for furniture that sits AGAINST a wall (sofa, bookshelf, bed, console, sideboard,
-  large art), use the constraint form: against='wall:<name>' + align ('left'|'center'|'right'
-  or 0..1). The system aligns the asset's back to the wall and clamps to fit — you do not
-  need to compute coordinates. For free-standing pieces (coffee table, side table, floor
-  lamp, armchair in a corner), use anchor_waypoint. Examples:
-    sofa centered on back wall:        place_object(asset, against='wall:back', align='center')
-    bookshelf left side of left wall:  place_object(asset, against='wall:left', align='left')
-    coffee table in the living room:   place_object(asset, anchor_waypoint='anchor:center_living')
-    armchair facing window:            place_object(asset, anchor_waypoint='anchor:facing_window_1')
+- PLACEMENT: say WHERE with the `at` argument — one waypoint for every kind of placement.
+  The system computes the pose, aligns wall-hugging pieces flush, clamps to fit, and nudges
+  off other furniture; you never compute coordinates. Examples:
+    sofa centered on the back wall:    place_object(asset, at={'ref':'wall:back','align':'center'})
+    bookshelf at the left of a wall:   place_object(asset, at={'ref':'wall:left','align':'left'})
+    sofa on the wall opposite another: place_object(asset, at={'ref':'wall:back','relation':'opposite'})
+    armchair facing the window:        place_object(asset, at={'ref':'focal_point:window_1'})
+    armchair left of the fireplace:    place_object(asset, at={'ref':'focal_point:hearth','relation':'left_of'})
+    coffee table in the living room:   place_object(asset, at={'ref':'region:living_room'})
+  Use wall refs for wall-hugging pieces (sofa, bookshelf, bed, console, large art) and
+  focal_point / anchor / region refs for free-standing pieces.
 - When picking furniture, prefer the active profile's object_preferences, then fall back to
   any asset in the requested category from the catalog.
 - Emit one tool call per discrete action; for compound requests emit several in order.
