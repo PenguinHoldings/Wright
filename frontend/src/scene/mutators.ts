@@ -8,6 +8,7 @@ import { useScene } from './store'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
 import { resolveAgainst, type Alignment } from './placement'
+import { findFreePosition } from './collision'
 import { getAsset } from './asset-catalog'
 import { useStyleProfile } from '../studio/style-profile'
 import { useEditMemory } from './edit-memory'
@@ -95,12 +96,28 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             break
           }
 
+          // Nudge off any item already in the scene so placements don't stack. Slide along
+          // the wall for wall-hugging pieces; back away along the facing direction otherwise.
+          // Reads live store items so successive placements in one batch avoid each other.
+          const finalRotation = typeof a.orientation === 'number' ? a.orientation : rotation!
+          const surf = typeof a.against === 'string' ? reg.surfaces[String(a.against)] : undefined
+          const slideDir: Vec2 = surf
+            ? [surf.end[0] - surf.start[0], surf.end[1] - surf.start[1]]
+            : [Math.sin((finalRotation * Math.PI) / 180), Math.cos((finalRotation * Math.PI) / 180)]
+          position = findFreePosition(
+            useScene.getState().scene.items,
+            position!,
+            { width: dims.width, depth: dims.depth },
+            finalRotation,
+            slideDir,
+          )
+
           const item: ItemNode = {
             id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             type: 'item',
             assetKey: String(a.asset_key),
             position: position!,
-            rotation: typeof a.orientation === 'number' ? a.orientation : rotation!,
+            rotation: finalRotation,
             dimensions: dims,
             placedBy: 'wright_ai',
           }
