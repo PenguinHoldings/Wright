@@ -109,8 +109,14 @@ aren't waypoints at all.
 
 The goal: waypoints become **a small set of primitive types — like the primitives of a
 graphics pipeline (vertex, edge, face, normal, light) — derived deterministically from
-the scene IR and named from the room's content**. Direction is a fallback, not the
-default vocabulary.
+the scene IR, each carrying a stable ID and a live set of descriptive attributes**.
+Direction is a fallback attribute, not the default vocabulary.
+
+Design principle (revised after review): **a waypoint's identity and its description are
+separate things.** The ID is the handle the model emits in a tool call; the description
+is what `resolve_ref` matches the user's phrase against. Conflating them — encoding the
+description *into* the name and re-deriving the name as the scene changes — was the
+original spec's mistake. See "Identity vs description" below.
 
 ##### Primitive taxonomy
 `backend/scene/waypoints.py` derives the following per scene (replaces the current
@@ -130,100 +136,133 @@ that takes a pose accepts any primitive that resolves to one — the dispatch la
 coerces (wall → centred anchor, niche → nook anchor, etc). This collapses today's
 two-arg split (`against` vs `anchor_waypoint`) into one.
 
-##### Descriptive naming rules
-`backend/scene/waypoint_naming.py` applies these rules in order:
-1. **Content trumps geometry** — a wall with a fireplace becomes `wall:hearth_wall`,
-   not `wall:back_wall`.
-2. **Role over direction** — once the entry is known, the wall opposite is
-   `wall:facing_wall`, not `wall:back_wall`.
-3. **Cardinal when known** (Plan B's RoomPlan provides this) — `wall:north_window_wall`
-   beats `wall:big_window_wall`.
-4. **Stable across edits** — removing a chair from a "reading nook" doesn't rename the
-   region; adding a hearth to a blank wall *does* rename `wall:east` → `wall:hearth_wall`.
-5. **Deterministic** — same scene IR → same names. Sort tiebreakers explicit (clockwise
-   from entry, longest edge first).
-6. **Bounded** — at most ~24 named waypoints surfaced to the prompt per room, to keep
-   the system message small. Less-salient primitives stay derivable but unnamed; they
-   surface only when a tool error explicitly asks for them.
+##### Identity vs description (the core of the redesign)
+Each waypoint is `{ id, attributes }`:
 
-##### Stable IDs vs display names
-Internally each waypoint has a stable hash ID derived from its geometry +
-semantic source. The display name is a function of current scene state. The Resolver
-sees the name in the prompt; the dispatch records use IDs. Edit-memory entries store
-IDs and rewrite to current names at prompt-format time, so a wall that's been renamed
-mid-session still resolves back-refs cleanly.
+- **`id` — descriptive-at-birth, then frozen.** When a primitive is first derived we mint
+  a readable ID from its most salient feature at that moment (`wall:hearth_wall`,
+  `region:reading_nook`, `niche:fireplace_alcove`). The ID **never changes** for the life
+  of that primitive, even if the feature later goes away. If the hearth is removed, the
+  handle stays `wall:hearth_wall` — slightly stale, but a stable, unique handle. Stability
+  beats perpetual accuracy: a stable handle is what makes edit-memory back-refs, undo
+  inverses, and group membership safe without an ID↔name rewrite layer.
+- **`attributes` — live, structured, recomputed every scene state.** These are what carry
+  current truth and what `resolve_ref` matches against:
+  - `role` — `entry | facing | flanking_left | flanking_right` (once entry is known)
+  - `cardinal` — `north | … ` when known (Plan B's RoomPlan provides it; null otherwise)
+  - `adjacent_content` — e.g. `["fireplace", "tv"]` (drives matching "the fireplace wall")
+  - `openings` — windows/doors on this surface
+  - `geometry` — edge/polygon, normal, dimensions
+  - `description` — a one-line English sentence generated from the above, shown in the
+    prompt: *"the wall facing you as you enter, holds the fireplace, 4.2 m wide."*
 
-#### Structural change 2 — Tool args become spatial expressions
-Today the resolver passes flat args (`wall_waypoint=wall:back`). With richer waypoints,
-a single arg can be a **spatial expression** chaining a waypoint with a relation.
+The prompt presents each waypoint as **`id — description`**. The model emits the **`id`**;
+the user's phrase resolves against the **attributes/description**. This kills the rename
+machinery (IDs are frozen), kills the deterministic-naming brittleness (no clever
+re-naming to predict — the description does the semantic work and is free to change), and
+makes reference resolution *better* because the model matches against structured
+descriptors rather than one overloaded string.
 
-Examples the model can emit:
-- `at = wall:hearth_wall.left_of(focal_point:hearth)`
-- `at = niche:fireplace_nook`
-- `view = axis:entry`
-- `at = centroid(region:reading_nook)`
-- `at = wall:facing_wall.adjacent_to(opening:north_window)`
+Why ID-collision is a non-issue: minting is deterministic and uniqueness-checked at birth
+(`wall:window_wall`, `wall:window_wall_2` if a second qualifies). Salience tiebreakers
+(longest edge, clockwise from entry) only decide the *birth label*; because labels never
+change, the model never has to predict a re-derivation.
 
-A tiny grammar (≤6 operators) lives in `backend/scene/waypoint_expr.py`:
-`.left_of(X)`, `.right_of(X)`, `.opposite()`, `.adjacent_to(X)`, `.near(X, radius)`,
-`.between(X, Y)`. Small enough to document inline in the system prompt. The model emits
-expressions as strings; the dispatcher parses, resolves, and returns
-model-readable errors on mismatch (e.g. `"niche:fireplace_nook.left_of: 'left_of' is
-not defined on volume primitives"`).
+Bounded surface: at most ~24 waypoints enumerated in the prompt per room (priority:
+surfaces > volumes > anchors > points > axes > edges). Less-salient primitives stay
+derivable and resolve fine if referenced; they just aren't pre-listed.
+
+#### Structural change 2 — Spatial relations are structured args, not a string DSL
+Today the resolver passes flat args (`wall_waypoint=wall:back`). Richer placement needs
+relations ("left of the hearth", "between the windows"). The **original spec proposed a
+6-operator string mini-language** (`wall:hearth_wall.left_of(focal_point:hearth)`).
+**Rejected on review** — it requires a bespoke parser, prompt docs for the DSL, and the
+model emitting syntactically valid strings (a brand-new parse-error failure mode). LLMs
+are trained to emit structured JSON tool args, not DSLs.
+
+Instead, a pose-resolving `at:` arg takes a **structured object**:
+
+```json
+"at": { "ref": "wall:hearth_wall", "relation": "left_of", "relative_to": "focal_point:hearth" }
+```
+
+- `ref` (required) — the anchoring waypoint ID.
+- `relation` (optional) — one of `left_of | right_of | opposite | adjacent_to | near | between`.
+- `relative_to` (optional) — second waypoint ID, when the relation needs one.
+- Bare `{ "ref": "niche:fireplace_alcove" }` is valid — relation defaults to "at/in".
+
+No parser to write; schema validation is free; errors are structured and model-readable
+(`{ error: "relation 'left_of' is undefined for volume primitive 'niche:...'" }`).
+`relation` is resolved in the room's **enter-frame** by default (documented in
+`backend/scene/waypoint_resolve.py`). This replaces `against`/`anchor_waypoint` entirely.
 
 ### Tool surface v2
 
-Every tool accepts **any** waypoint type that resolves to its expected geometry. The
-dispatch layer coerces. This collapses today's tool-arg explosion (`against` vs
-`anchor_waypoint`) into a single `at:` arg.
+Every tool takes a waypoint ID (or the structured `at:` object) and the dispatch layer
+coerces it to the geometry the tool needs (wall → centred pose, niche → nook pose, etc.).
+
+**Hard rule — render-gating.** A tool ships only when the Scene→Render path can visibly
+show its effect. A tool that "succeeds" while the viewport shows no change is the worst
+UX in the product: the model reports done, the user sees nothing, trust collapses. Each
+tool below is tagged **[R]** render-backed today, or **[gate]** ship only once the
+renderer supports it.
 
 #### Surface tools
-| Tool | Args | New? | Notes |
-|---|---|---|---|
-| set_wall_material | wall, material_spec, (sub_region?) | tightened | `sub_region` ∈ `full \| wainscot \| feature_strip \| above_chair_rail` |
-| set_floor_material | floor_patch, material_spec, (sub_region?) | tightened | `sub_region` ∈ `full \| rug_zone` |
-| **set_ceiling_material** | ceiling_patch, material_spec | new | mirror of floor tool |
-| **set_opening_treatment** | opening, treatment_spec | new | curtains, blinds, frame paint, trim |
-| **set_baseboard** | wall \| 'all', spec | new | edge primitive in action |
-| **set_cornice** | wall \| 'all', spec | new | coving primitive in action |
+| Tool | Args | New? | Status | Notes |
+|---|---|---|---|---|
+| set_wall_material | wall, material_spec, (sub_region?) | tightened | [R] | `sub_region` ∈ `full \| feature_strip` (drop wainscot/chair-rail until rendered) |
+| set_floor_material | floor_patch, material_spec, (sub_region?) | tightened | [R] | `sub_region` ∈ `full \| rug_zone` |
+| **set_ceiling_material** | ceiling_patch, material_spec | new | [gate] | ship once ceiling surfaces render |
+| **set_opening_treatment** | opening, treatment_spec | new | [gate] | curtains/blinds need geometry the viewport doesn't have yet |
+| **set_baseboard** | wall \| 'all', spec | new | [gate] | edge primitive; ship once baseboard meshes exist |
+| **set_cornice** | wall \| 'all', spec | new | [gate] | coving; same gate as baseboard |
+
+The gated surface tools stay in the spec because the primitive taxonomy already derives
+their target geometry (edges, ceiling patches) — they're a renderer task away, not a
+resolver task away. Don't expose them to the model until the render lands.
 
 #### Object tools
-| Tool | Args | New? | Notes |
-|---|---|---|---|
-| place_object | asset_key, at: expr, (align?, offset?) | tightened | `at:` accepts any pose-resolving waypoint |
-| move_object | item_ref, at: expr | tightened | |
-| rotate_object | item_ref, degrees | unchanged | |
-| **delete_object** | item_ref | new | item_ref ∈ id \| last_of_kind \| last_edit \| ordinal+class |
-| **swap_object** | item_ref, new_asset_key | new | preserves placement, reflows for new size |
-| **duplicate_object** | item_ref, at: expr | new | new id |
-| **scale_object** | item_ref, factor 0.5..2.0 | new | art / rug primarily |
-| **group_objects** | item_refs[], group_name | new | "the seating", "the gallery wall" — becomes an addressable handle |
-| **ungroup** | group_name | new | |
-| **clear_region** | region | new | strip all items → graveyard |
+| Tool | Args | New? | Status | Notes |
+|---|---|---|---|---|
+| place_object | asset_key, at:, (offset?) | tightened | [R] | `at:` is the structured object above |
+| move_object | item_ref, at: | tightened | [R] | |
+| rotate_object | item_ref, degrees | unchanged | [R] | |
+| **delete_object** | item_ref | new | [R] | item_ref ∈ id \| last_of_kind \| last_edit \| ordinal+class |
+| **swap_object** | item_ref, new_asset_key | new | [R] | preserves placement; if the new asset doesn't fit, keep the anchor and report a fit warning rather than silently overlapping |
+| **duplicate_object** | item_ref, at: | new | [R] | new id |
+| **scale_object** | item_ref, factor 0.5..2.0 | new | [R] | **whitelist only**: art, rug, mirror. Scaling a sofa is wrong, not stylish — reject non-whitelisted categories with a model-readable error |
+| **clear_region** | region | new | [R] | strip all items → graveyard |
 
-#### Composition tools (higher-order primitives — chain other tool calls)
-Not new model capabilities; macros that emit ordered primitive calls so the model can
-treat compositions as first-class verbs. Each one is one undo step.
+**Grouping deferred.** `group_objects`/`ungroup` were cut. Persistent groups add state,
+undo-membership complexity, and naming collisions. "The seating", "the gallery wall"
+resolve as **dynamic queries** in `resolve_ref` (class + proximity to a focal point) with
+none of that. Revisit explicit groups only if dynamic resolution proves insufficient.
 
-| Tool | Args | Behaviour |
-|---|---|---|
-| **frame_view** | view_waypoint \| axis | sets camera to look along an axis or at a focal point |
-| **stage_for_photo** | view_waypoint | runs a subroutine: declutter, set lighting preset, choose camera lens via render-settings |
-| **anchor_conversation** | focal_point, seat_count | places seating around a focal point, respecting profile preferences |
-| **decorate_wall** | wall, intent | `'gallery' \| 'single_statement' \| 'shelving'` — composes art / lighting / shelf primitives from the active profile |
-| **light_region** | region, mood | adds floor / table / wall lighting per profile defaults |
+#### Composition tools — CUT from the core plan (see appendix)
+The original spec proposed `anchor_conversation`, `decorate_wall`, `light_region`,
+`stage_for_photo`, `frame_view`. **Removed**, for two reasons:
+1. **Vision violation.** `decorate_wall(intent='gallery')` hardcodes gallery-composition
+   logic in backend Python. main.tex puts taste in the **Style Profile** and has the model
+   compose via primitives. These tools move creative decisions out of the profile and into
+   imperative code — the exact "a feature per intent" trap the tool-surface bet exists to
+   avoid.
+2. **Premature.** "Set up a reading nook" should be the model emitting several primitive
+   calls guided by the profile. Only if the small model *demonstrably* fails at that do we
+   reconsider. `frame_view` was also a plain duplicate of `set_view`.
+
+See **Appendix — composition tools (deferred)** for the trigger condition to revisit.
 
 #### Lighting / camera / state
-| Tool | Args | New? | Notes |
-|---|---|---|---|
-| set_lighting_preset | preset | unchanged | |
-| **set_lighting_intensity** | preset, level 0..1 | new | |
-| **set_time_of_day** | hour 0..24 | new | drives env IBL + window sun-axis |
-| apply_style_profile | profile_id, mode: `'future' \| 'rewrite'` | tightened | `rewrite` only touches items where `provenance == 'wright_ai'` |
-| set_view | view_waypoint \| axis | tightened | accepts axis primitive |
-| **undo** | n=1 | new | client stack |
-| **redo** | n=1 | new | client stack |
-| **describe_scene** | region? | new | read-only; returns structured list (rendered as a chat block) |
+| Tool | Args | New? | Status | Notes |
+|---|---|---|---|---|
+| set_lighting_preset | preset | unchanged | [R] | |
+| **set_lighting_intensity** | preset, level 0..1 | new | [R] | |
+| **set_time_of_day** | hour 0..24 | new | [R] | drives env IBL + window sun-axis; sequence carefully — IBL path is HMR-fragile (see gotchas) |
+| apply_style_profile | profile_id, mode: `'future' \| 'rewrite'` | tightened | [R] | `rewrite` only touches items where `provenance == 'wright_ai'` |
+| set_view | view_waypoint \| axis | tightened | [R] | accepts an axis waypoint (absorbs the cut `frame_view`) |
+| **undo** | n=1 | new | [R] | client stack |
+| **redo** | n=1 | new | [R] | client stack |
+| **describe_scene** | region? | new | [R] | read-only; returns structured list (rendered as a chat block) |
 
 ### Reference resolution v2
 Backend helper `resolve_ref(scene, edits, conversation_refs, selection, phrase)`
@@ -233,7 +272,9 @@ returns a structured ref `{ kind, id }` or a typed model-readable error. Capabil
 - **By colour / material** — "the terracotta wall", "the wood chair"
 - **By proximity to a primitive** — "the chair near the hearth"
 - **Chained back-ref** — "that one" → most recent conversation referent
-- **Group ref** — "the seating" → group_name set by `group_objects`
+- **Dynamic group ref** — "the seating" → all seating-class items clustered near a shared
+  focal point; "the gallery wall" → art-class items on one wall. Computed on demand; no
+  persistent group state (see "Grouping deferred").
 - **Selection ref** — "this" / "the selected one" when canvas selection is present
 
 ### Undo / redo design
@@ -257,7 +298,6 @@ Inverses by tool:
 - clear_region → re-add all from graveyard
 - lighting / set_time_of_day → previous values
 - apply_style_profile → previous profile_id (locked into its own undo step)
-- composition tools → expanded primitives' inverses, applied in reverse order
 
 Soft-delete graveyard: removed items live on `useScene.graveyard: Item[]` until
 session reset; undo restores them. Capped at 32; oldest evicted on overflow.
@@ -272,7 +312,8 @@ hovering a tool-call row reveals "↶ undo this step" — click emits a targeted
 - **Recent-edit overlay**: a thin overlay on the canvas shows the most recent edit
   phrase for 2 s post-dispatch — a *what just happened* anchor.
 - **Waypoint dev overlay** (opt-in, query string): renders each derived waypoint as a
-  labelled gizmo so naming rules can be debugged visually.
+  labelled gizmo (ID + live description) so derivation and resolution can be debugged
+  visually.
 - **Chat tool-call rows**: each row gets the inline undo button described above.
 
 ### Data model changes
@@ -280,18 +321,22 @@ hovering a tool-call row reveals "↶ undo this step" — click emits a targeted
 - `Item.provenance: 'wright_ai' | 'roomplan_scan' | 'manual'` — new (foreshadows Plan B).
 - `Wall.provenance` and `Wall.locked: boolean` — new (foreshadows Plan B; default
   `locked=false` for non-scanned walls).
-- `Waypoint` ID is now a stable hash; display name is recomputed each scene state.
-- `EditRecord` stores waypoint IDs, not names; format-time rewrite.
+- `Waypoint` = `{ id (frozen, descriptive-at-birth), attributes (live) }`. No name
+  re-derivation; `description` is generated from attributes at prompt-format time.
+- `EditRecord` stores frozen waypoint IDs directly — no rewrite layer needed.
 
 ### Files touched
 **Backend (new / changed)**
 - `backend/scene/waypoints.py` — NEW (primitive derivation; replaces current registry)
-- `backend/scene/waypoint_naming.py` — NEW
-- `backend/scene/waypoint_expr.py` — NEW (expression grammar parser)
+- `backend/scene/waypoint_id.py` — NEW (descriptive-at-birth ID minting, uniqueness check)
+- `backend/scene/waypoint_describe.py` — NEW (live attributes → one-line description)
+- `backend/scene/waypoint_resolve.py` — NEW (structured `at:` relation resolution)
 - `backend/resolver/ref_resolver.py` — NEW
-- `backend/resolver/compositions.py` — NEW (composition-tool macros)
-- `backend/resolver/prompt.py` — declare expanded tool schemas + expression grammar
+- `backend/resolver/prompt.py` — declare expanded tool schemas (no DSL; structured args)
 - `backend/routes/chat.py` — accept `selection_item_ids`
+
+(`waypoint_expr.py` and `compositions.py` from the earlier draft are dropped — no string
+DSL, no composition macros in the core plan.)
 
 **Frontend (new / changed)**
 - `frontend/src/scene/mutators.ts` — implement new dispatches; wrap each user batch in
@@ -307,55 +352,79 @@ hovering a tool-call row reveals "↶ undo this step" — click emits a targeted
 ### Milestones (waypoints land first — everything else depends on them)
 | # | Scope | Days | Acceptance |
 |---|---|---|---|
-| **A0** | Waypoint primitive taxonomy + naming + expression grammar | 7 | Same scene IR → same waypoint names every run. Prompt enumerates ≤24 waypoints per room with descriptive labels. `wall:hearth_wall` resolves. `centroid(region:reading_nook)` resolves. Bad expressions return model-readable errors. Dev overlay renders each primitive. |
-| **A1** | Tool surface v2 — surfaces + objects + collapsed `at:` arg | 7 | New: set_ceiling_material, set_opening_treatment, set_baseboard, set_cornice, delete_object, swap_object, duplicate_object, scale_object, group_objects, clear_region. Existing prompts still work (shimmed). |
+| **A0** | Waypoint primitives: derivation + frozen descriptive IDs + live descriptions + structured `at:` resolution | 7 | Same scene IR → same IDs every run; IDs survive feature changes (remove hearth, `wall:hearth_wall` still resolves). Prompt enumerates ≤24 waypoints as `id — description`. Structured `at:{ref,relation,relative_to}` resolves; bad relations return structured errors. Dev overlay renders each primitive. |
+| **A1** | Tool surface v2 — render-backed surfaces + objects + structured `at:` | 6 | Ships only **[R]** tools: delete_object, swap_object, duplicate_object, scale_object (whitelisted), clear_region, set_ceiling? per gate. Existing prompts still work (shimmed). Gated surface tools (baseboard/cornice/opening/ceiling) tracked but not exposed. |
 | **A2** | Undo / redo + graveyard + per-step undo in chat | 5 | "Undo that" works; ⌘Z works; compound prompts collapse to one undo step; mid-stack undo via the chat row works. |
-| **A3** | Composition tools (anchor_conversation, decorate_wall, light_region, frame_view, stage_for_photo) | 5 | "Set up a reading nook in the left alcove" emits a coherent chain of primitive calls; two contrasting profiles produce visibly different results from the same intent. |
-| **A4** | Reference resolution v2 (ordinal / class+region / material / proximity / group / selection) | 7 | All ref-resolution cases above work; failures surface as model-readable errors; the model retries with an alternative ref on failure. |
-| **A5** | Lighting / camera additions (set_lighting_intensity, set_time_of_day, describe_scene) + profile-switch semantics | 3 | Time-of-day shifts env IBL coherently; describe_scene returns a clean structured list rendered as a chat block; profile switch with `mode='rewrite'` only touches `wright_ai`-provenance items. |
+| **A3** | Reference resolution v2 (ordinal / class+region / material / proximity / dynamic-group / selection) | 7 | All ref-resolution cases work; "the seating" resolves dynamically; failures surface as model-readable errors and the model retries with an alternative ref. |
+| **A4** | Lighting / camera additions (set_lighting_intensity, set_time_of_day, describe_scene) + profile-switch semantics | 3 | Time-of-day shifts env IBL coherently; describe_scene returns a clean structured list rendered as a chat block; profile switch with `mode='rewrite'` only touches `wright_ai`-provenance items. |
 
-Total: ~5 working weeks.
+Total: ~4.5 working weeks (was ~5; composition tools cut, grouping deferred). Gated
+surface tools (ceiling/baseboard/cornice/opening treatment) are a separate renderer
+track — schedule when the viewport work for each lands.
 
 ### Edge cases
-- **Waypoint churn**: edits that rename a waypoint (adding a hearth → `wall:east`
-  becomes `wall:hearth_wall`) must not break edit-memory back-refs. Resolution above
-  (IDs internal, names at format time).
-- **Expression frame**: `wall:hearth_wall.left_of(focal_point:hearth)` — "left of"
-  relative to whose frame? Default: the room's enter-frame. Document in
-  `waypoint_expr.py`.
-- **Composition tool failure**: if one expanded primitive fails, the macro continues
-  with the rest and reports per-step results. Only successful primitives go into the
-  undo step's `inverse`.
+- **Stale-but-stable IDs**: a frozen ID can outlive its feature (`wall:hearth_wall` after
+  the hearth is removed). This is intended — the handle stays valid and unique; the live
+  `description` tells current truth. `resolve_ref` matches on description/attributes, so a
+  user saying "the old fireplace wall" still lands while "the fireplace wall" may not (no
+  hearth anymore) — both behaviours are correct.
+- **Relation frame**: `relation: left_of` resolves in the room's enter-frame by default.
+  Documented in `waypoint_resolve.py`.
+- **Bad relation on wrong primitive class**: e.g. `left_of` on a volume → structured
+  model-readable error; the model retries with a valid form.
+- **Render-gating**: a tool whose effect can't render is not exposed to the model at all
+  (not "exposed but no-op"). Gated tools live in the registry flagged off.
+- **scale_object misuse**: non-whitelisted category (sofa, table…) → rejected with a
+  model-readable error explaining only art/rug/mirror scale.
+- **swap_object fit**: if the replacement asset's footprint doesn't fit the anchor, keep
+  the anchor, place anyway, and return a fit-warning rather than silently overlapping.
 - **Profile switch with mode='rewrite'**: rewrites only items where
-  `provenance == 'wright_ai'`. Scanned items (Plan B) and manually-placed items
-  preserved.
+  `provenance == 'wright_ai'`. Scanned items (Plan B) and manually-placed items preserved.
 - **Compound batching**: a single user prompt that produces both a successful and a
   failed tool call → the undo step records only successes.
-- **Soft-delete eviction**: undo past the eviction point fails with a clear error in
-  chat ("can't undo — too far back").
+- **Soft-delete eviction**: undo past the eviction point fails with a clear error in chat
+  ("can't undo — too far back").
 - **Ordinal queries**: stable spatial sort defined as *left-to-right in the room's
   enter-frame*. Documented in `ref_resolver.py`.
-- **Selection vs back-ref conflict**: explicit selection wins over conversation
-  back-ref.
-- **Waypoint budget**: if naming produces >24 named waypoints, the trimmer prefers
-  surfaces > volumes > anchors > points > axes > edges in the named set; unnamed
-  primitives stay derivable.
+- **Selection vs back-ref conflict**: explicit selection wins over conversation back-ref.
+- **Waypoint budget**: if derivation produces >24 surfaceable waypoints, the trimmer
+  prefers surfaces > volumes > anchors > points > axes > edges in the listed set; the rest
+  stay derivable and resolve fine if referenced by description.
 
 ### Telemetry
 - Per-tool success rate (dispatched OK / errored / model said "can't").
 - Reference-resolution miss rate by phrase shape.
-- Waypoint expression parse failure rate (grammar errors are a signal the docs in the
-  prompt need work).
+- `at:` relation-resolution failure rate (a signal the prompt's waypoint descriptions
+  need work).
 - Undo depth distribution per session.
 
 ### Test plan
 - 15–20 fixture chats replayed against a snapshot scene; assert tool-call sequence
-  and waypoint-name resolution. Lives in `backend/tests/resolver_fixtures/`. Pytest
+  and waypoint ID resolution. Lives in `backend/tests/resolver_fixtures/`. Pytest
   harness with a recorded-LLM stub.
 - Snapshot tests for waypoint derivation: 3 reference scenes (rectangular,
-  L-shaped, with-hearth-and-window), assert deterministic name sets.
-- Manual: 5-minute design session that exercises every new tool once against a
+  L-shaped, with-hearth-and-window), assert deterministic ID sets **and** that IDs are
+  stable across a follow-up edit (add/remove a feature → existing IDs unchanged).
+- Manual: 5-minute design session that exercises every shipped tool once against a
   scanned-feeling scene (irregular geometry, mixed provenance items).
+
+### Appendix — composition tools (deferred)
+Cut from the core plan above. Revisit **only** if, after A3 ships, replayed fixture chats
+show the small model reliably *fails* to compose multi-step intents ("set up a reading
+nook", "make a gallery wall") from primitives + profile — i.e. it stalls, asks for
+clarification, or produces incoherent placements on >~20% of composition intents.
+
+If that trigger fires, the fix is still **profile-first, not Python-first**: prefer
+encoding composition patterns as profile data the model reads (preferred groupings, seat
+counts, art-hanging heights) over hardcoding `decorate_wall`-style macros. A macro tool is
+the last resort, and if added it must (a) read all taste from the active profile, never
+embed it, and (b) collapse to one undo step whose `inverse` is its expanded primitives'
+inverses in reverse order.
+
+Candidates, in rough priority: `anchor_conversation` (seating around a focal point),
+`light_region` (layered lighting per profile), `decorate_wall` (gallery/statement/
+shelving). `frame_view` and `stage_for_photo` are **not** revisited — `set_view` +
+`set_lighting_preset` already cover them.
 
 ---
 
