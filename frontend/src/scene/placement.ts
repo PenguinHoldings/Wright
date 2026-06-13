@@ -11,7 +11,8 @@
  * 0 = facing +Y (north).
  */
 import type { Vec2 } from './types'
-import type { WaypointRegistry, SurfaceWaypoint } from './waypoints'
+import type { WaypointRegistry, SurfaceWaypoint, WallRelation } from './waypoints'
+import { resolveWall, surfaceLabels } from './waypoints'
 
 export type Alignment = 'left' | 'center' | 'right' | number
 
@@ -104,4 +105,77 @@ export function resolveAgainst(
   const rotation = snapOrthogonal((Math.atan2(surf.normal[0], surf.normal[1]) * 180) / Math.PI)
 
   return { position, rotation }
+}
+
+/**
+ * The unified `at:` placement argument (structural change 2). One arg over every waypoint
+ * type, optionally with a relation — replacing the old against / anchor_waypoint split.
+ * Accepts a bare waypoint string or a structured object; the dispatch layer coerces it to
+ * a concrete pose here so the tool surface stays small.
+ */
+export interface AtSpec {
+  /** The waypoint to anchor to: wall:* | anchor:* | focal_point:* | region:*. */
+  ref?: string
+  /** Optional relation, for relational walls or flanking a focal point. */
+  relation?: WallRelation
+  /** Second waypoint a wall relation is measured against, e.g. relative_to='wall:back'. */
+  relative_to?: string
+  /** Position along a wall: 'left' | 'center' | 'right' | 0..1. */
+  align?: Alignment
+}
+
+/**
+ * Resolve an `at:` spec to a concrete pose + a human label, or null on failure. Maps onto
+ * the existing deterministic resolvers:
+ *   - wall:*                          → against that wall (with align)
+ *   - {ref/relative_to + relation}    → relational wall, placed against the resolved wall
+ *   - focal_point:* (+ left/right_of) → the facing or flanking anchor of that focal point
+ *   - anchor:*                        → that anchor's pose
+ *   - region:*                        → centre of that region
+ */
+export function resolveAt(
+  reg: WaypointRegistry,
+  footprint: AssetFootprint,
+  at: string | AtSpec,
+): { pose: ResolvedPose; label: string } | null {
+  const spec: AtSpec = typeof at === 'string' ? { ref: at } : at
+  const ref = spec.ref ?? ''
+  const anchorPose = (name: string) => {
+    const aw = reg.anchors[name]
+    return aw ? { pose: { position: aw.position, rotation: aw.rotation }, label: name } : null
+  }
+
+  // Relational wall: "the wall opposite wall:back", "the wall left of the window wall".
+  if (spec.relation && (spec.relative_to || ref.startsWith('wall:')) && !ref.startsWith('focal_point:')) {
+    const base = spec.relative_to ?? ref
+    const wallId = resolveWall(reg, { relation: spec.relation, relativeTo: base })
+    const name = wallId ? surfaceLabels(reg, wallId)[0] : undefined
+    if (!name) return null
+    const pose = resolveAgainst(reg, footprint, { against: name, align: spec.align })
+    return pose ? { pose, label: `against ${spec.relation} ${base}` } : null
+  }
+
+  // Flank / face a focal point.
+  if (ref.startsWith('focal_point:')) {
+    const key = ref.split(':')[1]
+    if (spec.relation === 'left_of') return anchorPose(`anchor:flank_${key}_left`)
+    if (spec.relation === 'right_of') return anchorPose(`anchor:flank_${key}_right`)
+    return anchorPose(`anchor:facing_${key}`)
+  }
+
+  if (ref.startsWith('wall:')) {
+    const pose = resolveAgainst(reg, footprint, { against: ref, align: spec.align })
+    return pose ? { pose, label: `against ${ref}` } : null
+  }
+
+  if (ref.startsWith('anchor:')) return anchorPose(ref)
+
+  if (ref.startsWith('region:')) {
+    const r = reg.regions[ref]
+    if (!r) return null
+    const [min, max] = r.bounds
+    return { pose: { position: [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2], rotation: 180 }, label: `centre of ${ref}` }
+  }
+
+  return null
 }

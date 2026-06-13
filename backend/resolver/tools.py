@@ -61,38 +61,65 @@ TOOL_SCHEMAS = [
     {
         "name": "place_object",
         "description": (
-            "Place a furniture item from the asset catalog. PREFER the constraint form for "
-            "anything that goes against a wall (sofa, bookshelf, bed, console, art): pass "
-            "`against` (a surface waypoint like 'wall:back') with optional `align` "
-            "('left'/'center'/'right' or 0..1) and `clearance` (metres). The system aligns "
-            "the asset's back face flush to the wall and clamps along its length so the "
-            "footprint fits. Use the anchor form (`anchor_waypoint`) for free-standing pieces "
-            "and 'facing window' style placements. Pick the asset using the active profile's "
-            "object_preferences when the user is unspecific."
+            "Place a furniture item from the asset catalog. Say WHERE with `at` — one waypoint "
+            "for every kind of placement:\n"
+            "  • against a wall:        at={'ref':'wall:window_wall','align':'center'}  (align: "
+            "'left'/'center'/'right' or 0..1; back face goes flush, clamped to fit)\n"
+            "  • a relational wall:     at={'ref':'wall:back','relation':'opposite'}\n"
+            "  • facing a focal point:  at={'ref':'focal_point:hearth'}\n"
+            "  • flanking a focal point:at={'ref':'focal_point:hearth','relation':'left_of'}\n"
+            "  • a named anchor:        at={'ref':'anchor:facing_window_1'}\n"
+            "  • the middle of a room:  at={'ref':'region:living_room'}\n"
+            "A bare string (at='wall:back') also works. Pick the asset from the active "
+            "profile's object_preferences when the user is unspecific."
         ),
         "input_schema": {
             "type": "object",
             "properties": {
                 "asset_key": {"type": "string", "description": "Key from the asset catalog, e.g. 'sofa.leather_classic'."},
-                "against": {"type": "string", "description": "Surface waypoint to align the asset's back face against, e.g. 'wall:back'. Preferred for wall-hugging furniture."},
-                "align": {"description": "'left' | 'center' | 'right' or 0..1 along the wall. Default 'center'."},
-                "clearance": {"type": "number", "description": "Gap in metres between the asset's back face and the wall. Default 0.05."},
-                "anchor_waypoint": {"type": "string", "description": "Anchor waypoint, e.g. 'anchor:facing_window_1'. Use when the asset is NOT against a wall."},
+                "at": {
+                    "type": "object",
+                    "description": "Where to place it.",
+                    "properties": {
+                        "ref": {"type": "string", "description": "The anchoring waypoint: wall:* | anchor:* | focal_point:* | region:*."},
+                        "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"], "description": "Relational walls, or left_of/right_of to flank a focal point."},
+                        "relative_to": {"type": "string", "description": "Second waypoint a wall relation is measured from, e.g. 'wall:back'."},
+                        "align": {"description": "Along a wall: 'left' | 'center' | 'right' or 0..1. Default 'center'."},
+                    },
+                    "required": ["ref"],
+                },
                 "orientation": {"type": "number", "description": "Optional Y-rotation override in degrees (0 = north)."},
+                "against": {"type": "string", "description": "DEPRECATED — use `at`. Surface waypoint for the asset's back face."},
+                "anchor_waypoint": {"type": "string", "description": "DEPRECATED — use `at`. Anchor waypoint."},
             },
             "required": ["asset_key"],
         },
     },
     {
         "name": "move_object",
-        "description": "Move a placed item to a different anchor waypoint.",
+        "description": (
+            "Move a placed item somewhere else. Identify it with `item_ref` (item id, "
+            "category, or 'it'/'that'). Say where with `at` — same waypoint forms as "
+            "place_object (wall / relational wall / focal point / anchor / region)."
+        ),
         "input_schema": {
             "type": "object",
             "properties": {
-                "item_id": {"type": "string", "description": "Item id from the scene snapshot."},
-                "target_waypoint": {"type": "string", "description": "Target anchor waypoint."},
+                "item_ref": {"type": "string", "description": "Item id, category ('sofa'), or 'it'/'that'."},
+                "at": {
+                    "type": "object",
+                    "description": "Destination — see place_object `at`.",
+                    "properties": {
+                        "ref": {"type": "string"},
+                        "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
+                        "relative_to": {"type": "string"},
+                        "align": {},
+                    },
+                    "required": ["ref"],
+                },
+                "target_waypoint": {"type": "string", "description": "DEPRECATED — use `at`. Target anchor waypoint."},
             },
-            "required": ["item_id", "target_waypoint"],
+            "required": ["item_ref"],
         },
     },
     {
@@ -146,13 +173,27 @@ TOOL_SCHEMAS = [
     {
         "name": "duplicate_object",
         "description": (
-            "Place a second copy of an existing item beside it (same asset, position nudged so "
-            "the two don't overlap). Use for 'add another one', 'duplicate the chair'. "
-            "`item_ref` works like delete_object."
+            "Copy an existing item. By default the copy lands beside the original (nudged so "
+            "they don't overlap); pass `at` to place it somewhere specific (same waypoint "
+            "forms as place_object). Use for 'add another one', 'duplicate the chair', "
+            "'put another sofa against the opposite wall'. `item_ref` works like delete_object."
         ),
         "input_schema": {
             "type": "object",
-            "properties": {"item_ref": {"type": "string", "description": "Item id, category, or 'it'/'that'."}},
+            "properties": {
+                "item_ref": {"type": "string", "description": "Item id, category, or 'it'/'that'."},
+                "at": {
+                    "type": "object",
+                    "description": "Optional destination — see place_object `at`. Omit to drop beside the original.",
+                    "properties": {
+                        "ref": {"type": "string"},
+                        "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
+                        "relative_to": {"type": "string"},
+                        "align": {},
+                    },
+                    "required": ["ref"],
+                },
+            },
             "required": ["item_ref"],
         },
     },
