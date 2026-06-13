@@ -140,9 +140,29 @@ Wright is premium and minimal — think Apple and Anthropic.
 
 ---
 
+## Forward Roadmap (live)
+
+The four-phase plan above is the original framing. Current architecture has converged
+on the four-stage compiler from `main.tex` (Resolver → Mutator → Scene → Render) with a
+deterministic PBR viewport (see `HANDOFF.md` for engineering state). The active
+roadmap is now tracked in `HANDOFF.md` under **Forward Plan**:
+
+- **Plan A — Resolver + Scene editing v2**: destructive edits, swap/duplicate/scale,
+  undo/redo, richer reference resolution, selection-aware chat, view control,
+  introspection. Builds on the in-flight edit-memory work.
+- **Plan B — Scan a real space → Wright (RoomPlan-first)**: iOS companion app uses
+  Apple RoomPlan to capture a room; the parsed `CapturedRoom` JSON is ingested as a
+  Wright scene IR. Web pairs via QR + 6-digit code; the designer then directs edits as
+  usual.
+
+Both have full specs (architecture, UX, edge cases, test plans) in `HANDOFF.md`.
+
+---
+
 ## Session Log
 _Update this at the end of every session._
 
 | Date | What was built | What's next |
 |------|---------------|-------------|
 | 2026-03-25 | Product planning — redefined phases, floor plan pipeline as foundation | Start Phase 1 implementation |
+| 2026-06-13 | Planning session — full specs for Resolver v2 (Plan A) and Scan-to-Wright via RoomPlan (Plan B) appended to `HANDOFF.md` | Start A1 (delete/undo) or B1 (parser + endpoints) |

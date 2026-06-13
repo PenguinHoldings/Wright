@@ -12,15 +12,54 @@ import ReferenceCard from './ReferenceCard'
 
 export default function StudioBoard() {
   const cards = useBoard((s) => s.cards)
+  const selectedIds = useBoard((s) => s.selectedIds)
   const add = useBoard((s) => s.add)
+  const clearSelection = useBoard((s) => s.clearSelection)
+  const removeMany = useBoard((s) => s.removeMany)
+  const setBounds = useBoard((s) => s.setBounds)
   const canvasRef = useRef<HTMLDivElement>(null)
   const [dragOverActive, setDragOverActive] = useState(false)
+
+  // The canvas is toroidal: cards pushed past one edge re-emerge on the opposite
+  // edge. The store needs the live viewport size to compute the wrap; a
+  // ResizeObserver keeps it in sync without a manual broadcast.
+  useEffect(() => {
+    const el = canvasRef.current
+    if (!el) return
+    const apply = () => setBounds(el.clientWidth, el.clientHeight)
+    apply()
+    const obs = new ResizeObserver(apply)
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [setBounds])
 
   // First-visit demo seed. Skipped if the user has already placed anything.
   useEffect(() => {
     if (cards.length === 0) seedSallysBoard()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Delete/Backspace removes the current selection. Ignored while typing in any
+  // input/textarea/contenteditable so note editing isn't hijacked.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return
+      const t = e.target as HTMLElement | null
+      const tag = t?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || t?.isContentEditable) return
+      if (selectedIds.length === 0) return
+      e.preventDefault()
+      removeMany(selectedIds)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selectedIds, removeMany])
+
+  // Click on empty canvas clears selection. We compare target to currentTarget so
+  // clicks on cards (which stop propagation via their own handlers) don't dismiss.
+  const onCanvasPointerDown = useCallback((e: React.PointerEvent) => {
+    if (e.target === e.currentTarget) clearSelection()
+  }, [clearSelection])
 
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -59,10 +98,11 @@ export default function StudioBoard() {
   return (
     <div
       ref={canvasRef}
+      onPointerDown={onCanvasPointerDown}
       onDrop={onDrop}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
-      className="wright-canvas relative h-full w-full overflow-auto"
+      className="wright-canvas relative h-full w-full overflow-hidden"
     >
       {/* Cards */}
       {cards.map((c) => <ReferenceCard key={c.id} card={c} />)}

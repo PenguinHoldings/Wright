@@ -56,6 +56,7 @@ export function seedSallysBoard() {
       note,
       noteAnimatedAt: Date.now(), // suppress entrance animation for seed cards
       addedAt: Date.now(),
+      z: i + 1,
     }
   })
   useBoard.getState().setAll(cards)

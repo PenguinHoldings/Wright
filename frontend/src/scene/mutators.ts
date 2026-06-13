@@ -10,6 +10,7 @@ import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion,
 import { resolveAgainst, type Alignment } from './placement'
 import { getAsset } from './asset-catalog'
 import { useStyleProfile } from '../studio/style-profile'
+import { useEditMemory } from './edit-memory'
 
 export interface ToolCall {
   name: string
@@ -43,15 +44,19 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const wallId = resolveWall(reg, ref)
           const label = relation ? `${relation} ${relativeTo}` : String(a.wall_waypoint)
           if (!wallId) { results.push({ tool: call.name, ok: false, error: `could not resolve wall: ${label}` }); break }
-          s.setWallMaterial(wallId, a.material_spec as Material)
-          results.push({ tool: call.name, ok: true, detail: `${label} → ${(a.material_spec as Material)?.name}` })
+          const mat = a.material_spec as Material
+          s.setWallMaterial(wallId, mat)
+          useEditMemory.getState().record({ kind: 'wall_material', wall: wallId, material: mat?.name })
+          results.push({ tool: call.name, ok: true, detail: `${label} → ${mat?.name}` })
           break
         }
         case 'set_floor_material': {
           const zoneId = resolveRegion(reg, String(a.zone_waypoint))
           if (!zoneId) { results.push({ tool: call.name, ok: false, error: `unknown region waypoint: ${a.zone_waypoint}` }); break }
-          s.setZoneFloor(zoneId, a.material_spec as Material)
-          results.push({ tool: call.name, ok: true, detail: `${a.zone_waypoint} → ${(a.material_spec as Material)?.name}` })
+          const mat = a.material_spec as Material
+          s.setZoneFloor(zoneId, mat)
+          useEditMemory.getState().record({ kind: 'floor_material', region: String(a.zone_waypoint), material: mat?.name })
+          results.push({ tool: call.name, ok: true, detail: `${a.zone_waypoint} → ${mat?.name}` })
           break
         }
         case 'place_object': {
@@ -100,6 +105,13 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             placedBy: 'wright_ai',
           }
           s.addItem(item)
+          useEditMemory.getState().record({
+            kind: 'place_object',
+            itemId: item.id,
+            assetKey: String(a.asset_key),
+            category: asset?.category ?? '',
+            where: placementLabel,
+          })
           results.push({ tool: call.name, ok: true, detail: `${asset?.name ?? a.asset_key} ${placementLabel}` })
           break
         }
@@ -107,6 +119,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const anchor = resolveAnchor(reg, String(a.target_waypoint))
           if (!anchor) { results.push({ tool: call.name, ok: false, error: `unknown anchor: ${a.target_waypoint}` }); break }
           s.moveItem(String(a.item_id), anchor.position, anchor.rotation)
+          useEditMemory.getState().record({ kind: 'move_object', itemId: String(a.item_id), target: String(a.target_waypoint) })
           results.push({ tool: call.name, ok: true, detail: `${a.item_id} → ${a.target_waypoint}` })
           break
         }
@@ -124,6 +137,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           }
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           s.rotateItem(target.id, delta)
+          useEditMemory.getState().record({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: delta })
           results.push({ tool: call.name, ok: true, detail: `${target.assetKey} +${delta}°` })
           break
         }
@@ -131,11 +145,13 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const preset = String(a.preset) as LightingPreset
           if (!LIGHTING.includes(preset)) { results.push({ tool: call.name, ok: false, error: `unknown preset: ${a.preset}` }); break }
           s.setLighting(preset)
+          useEditMemory.getState().record({ kind: 'lighting', preset })
           results.push({ tool: call.name, ok: true, detail: preset })
           break
         }
         case 'apply_style_profile': {
           useStyleProfile.getState().setActive(String(a.profile_id))
+          useEditMemory.getState().record({ kind: 'profile', profileId: String(a.profile_id) })
           results.push({ tool: call.name, ok: true, detail: String(a.profile_id) })
           break
         }

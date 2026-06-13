@@ -16,6 +16,9 @@ export interface StyleProfile {
   lighting_default: string
   mood_keywords: string[]
   render_style_prompt: string
+  /** Per-tool phrasing used by ChatPanel as the "thinking aloud" line before a tool
+   *  fires. Falls back to a generic phrase when the profile doesn't define one. */
+  voice?: Record<string, string>
 }
 
 interface StyleProfileState {

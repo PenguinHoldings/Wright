@@ -19,7 +19,20 @@
     },
     "lighting_default": "soft_diffuse",
     "mood_keywords": ["calm", "warm", "uncluttered", "natural", "hygge", "wabi-sabi"],
-    "render_style_prompt": "soft natural overcast light, warm linen and light oak, hygge interior magazine photo, Kinfolk aesthetic, muted palette"
+    "render_style_prompt": "soft natural overcast light, warm linen and light oak, hygge interior magazine photo, Kinfolk aesthetic, muted palette",
+    "voice": {
+      "set_wall_material": "Choosing a warm, uncluttered finish…",
+      "set_floor_material": "Picking something soft underfoot…",
+      "place_object": "Finding a piece that breathes…",
+      "move_object": "Letting the room rebalance…",
+      "rotate_object": "Re-orienting it to the light…",
+      "set_lighting": "Tuning the daylight…",
+      "apply_style_profile": "Settling into a calmer register…",
+      "save_state": "Marking this moment of quiet…",
+      "restore_state": "Returning to an earlier calm…",
+      "render_view": "Composing it as a Kinfolk plate…",
+      "query_region": "Reading the room…"
+    }
   },
   {
     "id": "tadao_ando",
@@ -41,7 +54,20 @@
     },
     "lighting_default": "soft_diffuse",
     "mood_keywords": ["monastic", "minimal", "precise", "meditative", "concrete", "brutalist"],
-    "render_style_prompt": "dramatic raking natural light through slit windows, exposed board-formed concrete, deep shadows, Tadao Ando architectural photography, Casa Brutus aesthetic"
+    "render_style_prompt": "dramatic raking natural light through slit windows, exposed board-formed concrete, deep shadows, Tadao Ando architectural photography, Casa Brutus aesthetic",
+    "voice": {
+      "set_wall_material": "Selecting a finish that holds shadow…",
+      "set_floor_material": "Grounding the room…",
+      "place_object": "Placing a single, deliberate piece…",
+      "move_object": "Realigning to the room's geometry…",
+      "rotate_object": "Squaring it to the grid…",
+      "set_lighting": "Cutting a shaft of light through…",
+      "apply_style_profile": "Stepping into a monastic register…",
+      "save_state": "Marking this composition…",
+      "restore_state": "Returning to an earlier silence…",
+      "render_view": "Composing it as architecture…",
+      "query_region": "Locating the volume…"
+    }
   },
   {
     "id": "kelly_wearstler",
@@ -63,6 +89,19 @@
     },
     "lighting_default": "evening",
     "mood_keywords": ["bold", "sculptural", "maximalist", "jewel-toned", "glamorous", "collected"],
-    "render_style_prompt": "warm evening light with dramatic pools, rich jewel tones, polished brass reflections, AD100 interior photography, Kelly Wearstler Proper Hotels aesthetic"
+    "render_style_prompt": "warm evening light with dramatic pools, rich jewel tones, polished brass reflections, AD100 interior photography, Kelly Wearstler Proper Hotels aesthetic",
+    "voice": {
+      "set_wall_material": "Reaching for something saturated…",
+      "set_floor_material": "Finding a floor with depth…",
+      "place_object": "Sourcing a sculptural piece…",
+      "move_object": "Recomposing the tableau…",
+      "rotate_object": "Turning it for the light…",
+      "set_lighting": "Pooling the evening light…",
+      "apply_style_profile": "Switching to a bolder register…",
+      "save_state": "Pinning this composition…",
+      "restore_state": "Returning to a prior version…",
+      "render_view": "Composing it as an AD plate…",
+      "query_region": "Surveying the room…"
+    }
   }
 ]
