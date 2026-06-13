@@ -27,6 +27,7 @@ import { buildWaypoints, surfaceLabels, regionLabels, prettyLabel } from '../sce
 import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
 import { getAsset, allAssets } from '../scene/asset-catalog'
+import { setMeasuredFootprint } from '../scene/asset-metrics'
 import type { ItemNode, LightingPreset, Material, OpeningNode, WallNode, ZoneNode } from '../scene/types'
 
 const WALL_THICKNESS = 0.12
@@ -263,7 +264,7 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY }: { item: ItemNode; glb
   const { scene: gltfScene } = useGLTF(glbUrl) as unknown as { scene: THREE.Group }
 
   // Clone once per (asset, item) so each placement is independent (rotation, material edits…).
-  const prepared = useMemo(() => {
+  const { prepared, footprint } = useMemo(() => {
     const cloned = gltfScene.clone(true)
 
     // Sketchfab GLBs ship at wildly different unit scales — compute the actual bbox and
@@ -293,8 +294,20 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY }: { item: ItemNode; glb
       }
     })
 
-    return cloned
-  }, [gltfScene, item.dimensions.width, item.dimensions.depth, item.dimensions.height])
+    // True rendered footprint in scene metres, expressed in the placement convention
+    // (width = along-wall at rotation 0, depth = into-room). The per-asset rotationOffsetY
+    // turns the raw GLB; an offset near 90°/270° swaps the X/Z extents.
+    const swap = Math.abs(Math.sin((rotationOffsetY * Math.PI) / 180)) > Math.SQRT1_2
+    const footprint = {
+      width: (swap ? size.z : size.x) * k,
+      depth: (swap ? size.x : size.z) * k,
+      height: size.y * k,
+    }
+    return { prepared: cloned, footprint }
+  }, [gltfScene, item.dimensions.width, item.dimensions.depth, item.dimensions.height, rotationOffsetY])
+
+  // Record the measured footprint so collision uses the real rendered size (see asset-metrics).
+  useEffect(() => { setMeasuredFootprint(item.assetKey, footprint) }, [item.assetKey, footprint])
 
   return (
     <group
