@@ -2,7 +2,7 @@
  * Workspace — the two-panel shell (main.tex §2.2). Left: Style Profile + chat directive.
  * Right: the real-time 3D view, with a manual Render button and the latest render overlay.
  */
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import SceneCanvas from '../render3d/SceneCanvas'
 import ChatPanel from './ChatPanel'
 import StudioPanel from '../studio/StudioPanel'
@@ -11,6 +11,7 @@ import { useRenderSettings } from '../scene/render-settings'
 import { useStyleProfile } from '../studio/style-profile'
 import { useScene } from '../scene/store'
 import { useEditMemory } from '../scene/edit-memory'
+import { useUndoStack } from '../scene/undo-stack'
 import { useView } from '../app-view'
 import { renderScene } from '../resolver/client'
 
@@ -38,10 +39,26 @@ export default function Workspace() {
     if (!window.confirm('Reset the room and clear the chat? This can\'t be undone.')) return
     useScene.getState().resetToTemplate()
     useEditMemory.getState().clear()
+    useUndoStack.getState().clear()
     try { localStorage.removeItem('wright.chat.v1') } catch { /* ignore */ }
     setRenderUrl(null)
     // Force ChatPanel to rehydrate from the now-empty key.
     location.reload()
+  }, [])
+
+  // ⌘Z / Ctrl+Z to undo, ⌘⇧Z / Ctrl+Y to redo — direct manipulation, no chat round-trip.
+  // Ignored while typing in an input/textarea so it doesn't fight native text undo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey)) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      const key = e.key.toLowerCase()
+      if (key === 'z') { e.preventDefault(); if (e.shiftKey) useUndoStack.getState().redo(); else useUndoStack.getState().undo() }
+      else if (key === 'y') { e.preventDefault(); useUndoStack.getState().redo() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   return (

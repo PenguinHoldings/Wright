@@ -8,6 +8,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
 import { sendChat, renderScene, type Provider, type ToolCall, type ChatTurn } from '../resolver/client'
 import { dispatch } from '../scene/mutators'
+import { useUndoStack } from '../scene/undo-stack'
 import { useStyleProfile } from '../studio/style-profile'
 
 type Block =
@@ -45,6 +46,8 @@ const GENERIC_THOUGHTS: Record<string, string> = {
   swap_object: 'Swapping it for another…',
   duplicate_object: 'Adding another like it…',
   clear_region: 'Clearing the room…',
+  undo: 'Stepping back…',
+  redo: 'Bringing it back…',
   set_lighting: 'Adjusting the light…',
   apply_style_profile: 'Switching aesthetic register…',
   save_state: 'Marking this version…',
@@ -187,7 +190,13 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       const data = await sendChat(history, activeProfileId, provider)
       updateAssistant(replyId, (m) => ({ ...m, loading: false }))
       if (data.tool_calls?.length) {
+        // One undo step per turn. Skip the checkpoint when the turn is itself an undo/redo
+        // (so it operates on the existing stack rather than snapshotting over it). commit()
+        // drops the step if the scene didn't actually change (e.g. a render-only turn).
+        const isUndoTurn = data.tool_calls.some((c: ToolCall) => c.name === 'undo' || c.name === 'redo')
+        if (!isUndoTurn) useUndoStack.getState().begin()
         await streamSteps(replyId, data.tool_calls)
+        if (!isUndoTurn) useUndoStack.getState().commit()
       }
       if (data.message) {
         updateAssistant(replyId, (m) => ({ ...m, content: data.message }))
