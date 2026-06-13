@@ -49,12 +49,18 @@ export interface SurfaceWaypoint {
 export interface RegionWaypoint { zoneId: string; bounds: [Vec2, Vec2]; description: string }
 export interface AnchorWaypoint { position: Vec2; rotation: number; description: string }
 export interface ViewWaypoint { position: Vec3; target: Vec3; description: string }
+/** A Point primitive — something the room is oriented around (a window, a hearth, a TV).
+ *  Not addressed directly by tools yet; it's the seed the facing/flanking ANCHORS are
+ *  derived from, and the target ref_resolver uses for proximity ("the chair near the
+ *  hearth"). `wallId` is set when the focal point sits on a wall, enabling flank anchors. */
+export interface FocalPointWaypoint { position: Vec2; description: string; source: string; wallId?: string }
 
 export interface WaypointRegistry {
   surfaces: Record<string, SurfaceWaypoint>
   regions: Record<string, RegionWaypoint>
   anchors: Record<string, AnchorWaypoint>
   views: Record<string, ViewWaypoint>
+  focalPoints: Record<string, FocalPointWaypoint>
 }
 
 /** A relational target the Resolver can emit instead of a fixed name. */
@@ -141,7 +147,7 @@ function entryFrame(scene: Scene, center: Vec2): Frame | null {
 
 // ── registry construction ───────────────────────────────────────────────────
 export function buildWaypoints(scene: Scene): WaypointRegistry {
-  const reg: WaypointRegistry = { surfaces: {}, regions: {}, anchors: {}, views: {} }
+  const reg: WaypointRegistry = { surfaces: {}, regions: {}, anchors: {}, views: {}, focalPoints: {} }
   const center = polyCentroid(scene.walls.flatMap((w) => [w.start, w.end]))
 
   const dirOf = (w: WallNode): string => {
@@ -277,29 +283,74 @@ export function buildWaypoints(scene: Scene): WaypointRegistry {
     if (slug) reg.regions[`region:${slug}`] = wp
   }
 
-  // Anchors — centre of each zone + a window-facing anchor per window.
+  // Focal points — the things a room orients around. Windows (one per window) and the
+  // salient wall furniture (hearth / TV). These are the Point primitives the facing and
+  // flanking anchors below are derived from. Not enumerated to the model directly (no tool
+  // consumes a focal point yet); they live here for the anchor derivation, proximity
+  // resolution, and the canvas overlay.
+  const FOCAL_ITEM_KEY: Record<string, string> = {
+    fireplace: 'hearth', hearth: 'hearth', tv: 'tv', television: 'tv',
+  }
+  const wallOf = (id: string) => scene.walls.find((w) => w.id === id)
+  let winN = 0
+  for (const op of scene.openings) {
+    if (op.type !== 'window') continue
+    const wall = wallOf(op.wallId)
+    if (!wall) continue
+    winN += 1
+    const winPos: Vec2 = [
+      wall.start[0] + (wall.end[0] - wall.start[0]) * op.position,
+      wall.start[1] + (wall.end[1] - wall.start[1]) * op.position,
+    ]
+    reg.focalPoints[`focal_point:window_${winN}`] = {
+      position: winPos, wallId: wall.id, source: 'window',
+      description: `window ${winN} on the ${dirOf(wall)} side`,
+    }
+  }
+  for (const it of scene.items) {
+    const key = FOCAL_ITEM_KEY[itemCategory(it.assetKey)]
+    if (!key || reg.focalPoints[`focal_point:${key}`]) continue
+    // Attach to a wall if the item sits against one (enables flanking anchors).
+    const onWall = scene.walls.find((w) => distToSegment(it.position, w.start, w.end) < 0.75)
+    reg.focalPoints[`focal_point:${key}`] = {
+      position: it.position, wallId: onWall?.id, source: key,
+      description: `the ${key}`,
+    }
+  }
+
+  // Anchors — centre of each zone, plus facing + flanking poses derived from focal points.
   for (const z of scene.zones) {
     const c = polyCentroid(z.polygon)
     reg.anchors[`anchor:center_${z.category}`] = { position: c, rotation: 180, description: `centre of the ${z.name}` }
   }
-  let winN = 0
-  for (const op of scene.openings) {
-    if (op.type !== 'window') continue
-    const wall = scene.walls.find((w) => w.id === op.wallId)
-    if (!wall) continue
-    winN += 1
-    const winPos = [
-      wall.start[0] + (wall.end[0] - wall.start[0]) * op.position,
-      wall.start[1] + (wall.end[1] - wall.start[1]) * op.position,
-    ] as Vec2
-    // step ~1.4m from the window toward the scene centre (into the room)
-    const toCenter = facing(winPos, center)
+  for (const [fpName, fp] of Object.entries(reg.focalPoints)) {
+    const key = fpName.split(':')[1] // window_1 | hearth | tv
+    // Facing anchor: stand ~1.4 m off the focal point toward the room centre, turned to face it.
+    const toCenter = facing(fp.position, center)
     const rad = (toCenter * Math.PI) / 180
-    const anchorPos: Vec2 = [winPos[0] + Math.sin(rad) * 1.4, winPos[1] + Math.cos(rad) * 1.4]
-    reg.anchors[`anchor:facing_window_${winN}`] = {
-      position: anchorPos,
-      rotation: facing(anchorPos, winPos),
-      description: `facing window ${winN} on the ${dirOf(wall)} side`,
+    const facingPos: Vec2 = [fp.position[0] + Math.sin(rad) * 1.4, fp.position[1] + Math.cos(rad) * 1.4]
+    reg.anchors[`anchor:facing_${key}`] = {
+      position: facingPos, rotation: facing(facingPos, fp.position),
+      description: `facing ${fp.description}`,
+    }
+    // Flanking anchors: only when the focal point is on a wall — step ±0.9 m along the wall
+    // from the focal point, set back 0.5 m into the room, facing inward. ("an armchair to the
+    // left of the fireplace".)
+    const wall = fp.wallId ? wallOf(fp.wallId) : undefined
+    if (!wall) continue
+    const along = unit(sub(wall.end, wall.start))
+    const inward = inwardNormal(wall, center)
+    const inwardDeg = facing([0, 0], inward)
+    for (const side of ['left', 'right'] as const) {
+      const s = side === 'left' ? 1 : -1
+      const pos: Vec2 = [
+        fp.position[0] + along[0] * 0.9 * s + inward[0] * 0.5,
+        fp.position[1] + along[1] * 0.9 * s + inward[1] * 0.5,
+      ]
+      reg.anchors[`anchor:flank_${key}_${side}`] = {
+        position: pos, rotation: inwardDeg,
+        description: `to the ${side} of ${fp.description}`,
+      }
     }
   }
 
