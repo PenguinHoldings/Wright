@@ -8,7 +8,7 @@ import { useScene } from './store'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
 import { resolveAgainst, type Alignment } from './placement'
-import { findFreePosition } from './collision'
+import { findFreePosition, zoneForPoint } from './collision'
 import { getAsset } from './asset-catalog'
 import { useStyleProfile } from '../studio/style-profile'
 import { useEditMemory } from './edit-memory'
@@ -104,12 +104,14 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const slideDir: Vec2 = surf
             ? [surf.end[0] - surf.start[0], surf.end[1] - surf.start[1]]
             : [Math.sin((finalRotation * Math.PI) / 180), Math.cos((finalRotation * Math.PI) / 180)]
+          const liveItems = useScene.getState().scene.items
           position = findFreePosition(
-            useScene.getState().scene.items,
+            liveItems,
             position!,
             { width: dims.width, depth: dims.depth },
             finalRotation,
             slideDir,
+            { zone: zoneForPoint(s.scene.zones, position!) },
           )
 
           const item: ItemNode = {
@@ -135,7 +137,12 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
         case 'move_object': {
           const anchor = resolveAnchor(reg, String(a.target_waypoint))
           if (!anchor) { results.push({ tool: call.name, ok: false, error: `unknown anchor: ${a.target_waypoint}` }); break }
-          s.moveItem(String(a.item_id), anchor.position, anchor.rotation)
+          // Nudge off other items / out of walls, but ignore the item being moved itself.
+          const moving = s.scene.items.find((it) => it.id === String(a.item_id))
+          const dest = moving
+            ? findFreePosition(s.scene.items, anchor.position, { width: moving.dimensions.width, depth: moving.dimensions.depth }, anchor.rotation, [Math.sin((anchor.rotation * Math.PI) / 180), Math.cos((anchor.rotation * Math.PI) / 180)], { ignoreId: moving.id, zone: zoneForPoint(s.scene.zones, anchor.position) })
+            : anchor.position
+          s.moveItem(String(a.item_id), dest, anchor.rotation)
           useEditMemory.getState().record({ kind: 'move_object', itemId: String(a.item_id), target: String(a.target_waypoint) })
           results.push({ tool: call.name, ok: true, detail: `${a.item_id} → ${a.target_waypoint}` })
           break
