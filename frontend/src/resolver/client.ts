@@ -44,6 +44,65 @@ export async function sendChat(history: ChatTurn[], profileId: string, provider:
   return res.json()
 }
 
+export interface StreamHandlers {
+  onToolCall: (call: ToolCall) => void
+  onMessage: (text: string) => void
+  onError: (detail: string) => void
+}
+
+/**
+ * Streaming variant of sendChat. POSTs the same payload to /api/chat/stream and parses the
+ * SSE body, invoking handlers as each event arrives — so the UI lights up tool steps at real
+ * first-token latency instead of waiting for the whole batch (and the old fake stagger).
+ */
+export async function sendChatStream(
+  history: ChatTurn[],
+  profileId: string,
+  provider: Provider,
+  handlers: StreamHandlers,
+): Promise<void> {
+  const scene = useScene.getState().scene
+  const res = await fetch('/api/chat/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messages: history,
+      profile_id: profileId,
+      provider,
+      scene: sceneSummary(scene),
+      waypoints: buildWaypoints(scene),
+      recent_edits: useEditMemory.getState().recent(),
+    }),
+  })
+  if (!res.ok || !res.body) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.detail ?? `chat failed (${res.status})`)
+  }
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buf = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buf += decoder.decode(value, { stream: true })
+    const frames = buf.split('\n\n')
+    buf = frames.pop() ?? '' // keep the trailing partial frame
+    for (const frame of frames) {
+      const dataLine = frame.split('\n').find((l) => l.startsWith('data:'))
+      if (!dataLine) continue
+      const json = dataLine.slice('data:'.length).trim()
+      if (!json) continue
+      let ev: { type: string; name?: string; arguments?: Record<string, unknown>; text?: string; detail?: string }
+      try { ev = JSON.parse(json) } catch { continue }
+      if (ev.type === 'tool_call' && ev.name) handlers.onToolCall({ name: ev.name, arguments: ev.arguments ?? {} })
+      else if (ev.type === 'message' && ev.text) handlers.onMessage(ev.text)
+      else if (ev.type === 'error') handlers.onError(ev.detail ?? 'Resolver error')
+      // 'done' ends the stream; the loop exits when the reader is done.
+    }
+  }
+}
+
 export async function renderScene(profileId: string, viewWaypoint?: string | null): Promise<string> {
   const scene = useScene.getState().scene
   const view = viewWaypoint ? resolveView(buildWaypoints(scene), viewWaypoint) : null

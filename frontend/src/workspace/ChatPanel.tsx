@@ -6,7 +6,7 @@
  */
 import { useState, useRef, useEffect, useCallback } from 'react'
 import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
-import { sendChat, renderScene, type Provider, type ToolCall, type ChatTurn } from '../resolver/client'
+import { sendChatStream, renderScene, type Provider, type ToolCall, type ChatTurn } from '../resolver/client'
 import { dispatch } from '../scene/mutators'
 import { useUndoStack } from '../scene/undo-stack'
 import { useStyleProfile } from '../studio/style-profile'
@@ -59,9 +59,6 @@ const GENERIC_THOUGHTS: Record<string, string> = {
 function thoughtFor(toolName: string, profileVoice: Record<string, string> | undefined): string | undefined {
   return profileVoice?.[toolName] ?? GENERIC_THOUGHTS[toolName]
 }
-
-const STEP_STAGGER_MS = 280
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 const HISTORY_KEY = 'wright.chat.v1'
 
@@ -140,35 +137,21 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     }
   }, [onRenderUrl, appendBlock])
 
-  /** Walk through tool calls one at a time, lighting each step up live. */
-  const streamSteps = useCallback(async (assistantId: string, toolCalls: ToolCall[]) => {
-    for (const call of toolCalls) {
-      const thought = thoughtFor(call.name, activeVoice)
-      if (thought) {
-        appendBlock(assistantId, { kind: 'thought', id: crypto.randomUUID(), text: thought })
-        await sleep(180)
-      }
+  /** Apply one tool call as it streams in: thought line → running step → dispatch → outcome. */
+  const runToolCall = useCallback((assistantId: string, call: ToolCall) => {
+    const thought = thoughtFor(call.name, activeVoice)
+    if (thought) appendBlock(assistantId, { kind: 'thought', id: crypto.randomUUID(), text: thought })
 
-      const stepId = crypto.randomUUID()
-      const startedAt = Date.now()
-      appendBlock(assistantId, {
-        kind: 'step',
-        id: stepId,
-        data: { id: stepId, toolName: call.name, args: call.arguments ?? {}, status: 'running', startedAt },
-      })
+    const stepId = crypto.randomUUID()
+    appendBlock(assistantId, {
+      kind: 'step',
+      id: stepId,
+      data: { id: stepId, toolName: call.name, args: call.arguments ?? {}, status: 'running', startedAt: Date.now() },
+    })
 
-      // Dispatch a single call so each step has its own outcome.
-      const [result] = dispatch([call], (vw) => { void handleRender(assistantId, vw) })
-      const status: StepStatus = result.ok ? 'done' : 'error'
-      patchStep(assistantId, stepId, {
-        status,
-        detail: result.detail,
-        error: result.error,
-        finishedAt: Date.now(),
-      })
-
-      await sleep(STEP_STAGGER_MS)
-    }
+    const [result] = dispatch([call], (vw) => { void handleRender(assistantId, vw) })
+    const status: StepStatus = result.ok ? 'done' : 'error'
+    patchStep(assistantId, stepId, { status, detail: result.detail, error: result.error, finishedAt: Date.now() })
   }, [appendBlock, patchStep, handleRender, activeVoice])
 
   const handleSubmit = useCallback(async () => {
@@ -186,21 +169,29 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       .map((m) => ({ role: m.role, content: m.content ?? 'Done.' }))
     history.push({ role: 'user', content: text })
 
+    // One undo checkpoint per turn, opened lazily on the first mutating call. Skipped for
+    // undo/redo turns so they operate on the existing stack rather than snapshotting over it.
+    let began = false
+    let isUndoTurn = false
+
     try {
-      const data = await sendChat(history, activeProfileId, provider)
+      await sendChatStream(history, activeProfileId, provider, {
+        onToolCall: (call) => {
+          updateAssistant(replyId, (m) => (m.loading ? { ...m, loading: false } : m))
+          if (call.name === 'undo' || call.name === 'redo') isUndoTurn = true
+          if (!began && !isUndoTurn) { useUndoStack.getState().begin(); began = true }
+          runToolCall(replyId, call)
+        },
+        onMessage: (msg) => {
+          updateAssistant(replyId, (m) => ({ ...m, loading: false, content: msg }))
+        },
+        onError: (detail) => {
+          updateAssistant(replyId, (m) => ({ ...m, loading: false, error: detail }))
+        },
+      })
+      // commit() keeps the step only if the scene actually changed (drops render-only turns).
+      if (began) useUndoStack.getState().commit()
       updateAssistant(replyId, (m) => ({ ...m, loading: false }))
-      if (data.tool_calls?.length) {
-        // One undo step per turn. Skip the checkpoint when the turn is itself an undo/redo
-        // (so it operates on the existing stack rather than snapshotting over it). commit()
-        // drops the step if the scene didn't actually change (e.g. a render-only turn).
-        const isUndoTurn = data.tool_calls.some((c: ToolCall) => c.name === 'undo' || c.name === 'redo')
-        if (!isUndoTurn) useUndoStack.getState().begin()
-        await streamSteps(replyId, data.tool_calls)
-        if (!isUndoTurn) useUndoStack.getState().commit()
-      }
-      if (data.message) {
-        updateAssistant(replyId, (m) => ({ ...m, content: data.message }))
-      }
     } catch (e) {
       const error = e instanceof Error ? e.message : 'Request failed'
       updateAssistant(replyId, (m) => ({ ...m, loading: false, error }))
@@ -208,7 +199,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       setLoading(false)
       inputRef.current?.focus()
     }
-  }, [input, loading, messages, activeProfileId, provider, updateAssistant, streamSteps])
+  }, [input, loading, messages, activeProfileId, provider, updateAssistant, runToolCall])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit() }

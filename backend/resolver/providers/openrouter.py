@@ -25,7 +25,7 @@ class OpenRouterResolver(Resolver):
         if not self.api_key:
             raise RuntimeError("OPENROUTER_API_KEY is not set")
 
-    def resolve(self, messages: list[dict], system_prompt: SystemPrompt) -> ResolverResponse:
+    def _build_payload(self, messages: list[dict], system_prompt: SystemPrompt, stream: bool) -> dict:
         # Split system into a cached stable block + an uncached volatile block. The
         # `cache_control` breakpoint is honored by providers that need it (Claude) and
         # harmlessly ignored by those that cache the prefix automatically (DeepSeek, OpenAI,
@@ -40,15 +40,27 @@ class OpenRouterResolver(Resolver):
             "tools": get_tool_schemas("openai"),
             "tool_choice": "auto",
             "temperature": 0.1,
+            # Tool-call resolution is short; cap output so streaming doesn't reserve the model's
+            # full (65k) budget up front — that 402s on metered/free credits.
+            "max_tokens": 2048,
+            "stream": stream,
         }
         if self.sort:
             payload["provider"] = {"sort": self.sort}
-        headers = {
+        return payload
+
+    @property
+    def _headers(self) -> dict:
+        return {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
             "HTTP-Referer": "https://wright.app",
             "X-Title": "Wright",
         }
+
+    def resolve(self, messages: list[dict], system_prompt: SystemPrompt) -> ResolverResponse:
+        payload = self._build_payload(messages, system_prompt, stream=False)
+        headers = self._headers
 
         with httpx.Client(timeout=120) as client:
             resp = client.post(f"{OPENROUTER_BASE}/chat/completions", json=payload, headers=headers)
@@ -88,3 +100,70 @@ class OpenRouterResolver(Resolver):
             tool_calls.append(ToolCall(name=name, arguments=args))
 
         return ResolverResponse(trace=trace, tool_calls=tool_calls, message=content if not tool_calls else None)
+
+    def resolve_stream(self, messages: list[dict], system_prompt: SystemPrompt):
+        """True token streaming. Tool-call arguments arrive as JSON fragments keyed by index;
+        we accumulate per index and flush a call as soon as the next index begins (OpenAI-style
+        tool calls are emitted sequentially), then flush the last one at end-of-stream. This
+        removes the blocking round-trip + the frontend's fake stagger, so the first step appears
+        at real first-token latency."""
+        payload = self._build_payload(messages, system_prompt, stream=True)
+
+        acc: dict[int, dict] = {}     # index → {"name", "args"}
+        order: list[int] = []
+        flushed: set[int] = set()
+        content = ""
+
+        def make_call(idx: int) -> dict | None:
+            entry = acc.get(idx)
+            if not entry or not entry["name"]:
+                return None
+            try:
+                args = json.loads(entry["args"] or "{}")
+            except Exception:
+                args = {}
+            return {"type": "tool_call", "name": entry["name"], "arguments": args}
+
+        with httpx.Client(timeout=120) as client:
+            with client.stream("POST", f"{OPENROUTER_BASE}/chat/completions", json=payload, headers=self._headers) as resp:
+                if not resp.is_success:
+                    resp.read()
+                    raise RuntimeError(f"OpenRouter {resp.status_code} ({self.model}): {resp.text}")
+                for line in resp.iter_lines():
+                    if not line or not line.startswith("data:"):
+                        continue  # skip keep-alive comments (": ...") and blanks
+                    data = line[len("data:"):].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        chunk = json.loads(data)
+                    except Exception:
+                        continue
+                    delta = (chunk.get("choices") or [{}])[0].get("delta", {}) or {}
+                    if delta.get("content"):
+                        content += delta["content"]
+                    for tc in delta.get("tool_calls") or []:
+                        idx = tc.get("index", 0)
+                        if idx not in acc:
+                            acc[idx] = {"name": "", "args": ""}
+                            order.append(idx)
+                            # A new index means every earlier call is complete — flush them.
+                            for prev in order:
+                                if prev != idx and prev not in flushed:
+                                    ev = make_call(prev)
+                                    flushed.add(prev)
+                                    if ev:
+                                        yield ev
+                        fn = tc.get("function", {}) or {}
+                        if fn.get("name"):
+                            acc[idx]["name"] = fn["name"]
+                        if fn.get("arguments"):
+                            acc[idx]["args"] += fn["arguments"]
+
+        for idx in order:
+            if idx not in flushed:
+                ev = make_call(idx)
+                if ev:
+                    yield ev
+        if content and not order:
+            yield {"type": "message", "text": content}

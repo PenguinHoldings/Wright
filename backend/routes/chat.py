@@ -1,9 +1,15 @@
 """POST /api/chat — the Resolver endpoint. Stateless: the frontend ships a scene snapshot
-and the waypoint registry; the backend resolves intent → typed tool calls and returns."""
+and the waypoint registry; the backend resolves intent → typed tool calls and returns.
+
+POST /api/chat/stream — same inputs, but server-sent events: one `tool_call` event per call
+as it is generated, then a `message` event, then `done`. Lets the UI light up steps at real
+first-token latency instead of after the whole batch."""
 import dataclasses
+import json
 from typing import Literal
 
 from fastapi import APIRouter
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from config import DEFAULT_PROVIDER, get_profile, load_assets
@@ -42,3 +48,26 @@ def chat(req: ChatRequest) -> dict:
         "message": result.message,
         "provider": provider,
     }
+
+
+@router.post("/chat/stream")
+def chat_stream(req: ChatRequest) -> StreamingResponse:
+    provider = req.provider or DEFAULT_PROVIDER
+    resolver = get_resolver(provider)
+    profile = get_profile(req.profile_id)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits)
+    messages = [{"role": m.role, "content": m.content} for m in req.messages]
+
+    def event_stream():
+        try:
+            for event in resolver.resolve_stream(messages, system_prompt):
+                yield f"data: {json.dumps(event)}\n\n"
+        except Exception as exc:  # surface as a stream event so the client can show it
+            yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
