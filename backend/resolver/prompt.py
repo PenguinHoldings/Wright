@@ -136,22 +136,23 @@ RULES:
     coffee table in the living room:   place_object(asset, at={{'ref':'region:living_room'}})
   Use wall refs for wall-hugging pieces (sofa, bookshelf, bed, console, large art) and
   focal_point / anchor / region refs for free-standing pieces.
-- When picking furniture, prefer the active profile's object_preferences, then fall back to
-  any asset in the requested category from the catalog.
+- When picking furniture, choose a sensible asset from the requested category in the catalog.
+- Honor any material/colour/finish the user names verbatim (marble stays marble); do not
+  substitute a different one.
 - Emit one tool call per discrete action; for compound requests emit several in order.
 - Do not narrate before calling tools.
 - If you genuinely cannot fulfill a request with the available tools or assets, say so briefly."""
 
 
-def _volatile_suffix(profile: dict, registry: dict, scene_summary: dict, recent_edits: list[dict]) -> str:
-    """Per-turn state: active profile, live scene, live waypoint registry, recent edits."""
-    return f"""ACTIVE STYLE PROFILE: {profile['name']}
-{profile['description']}
-Material palette: {json.dumps(profile['material_palette'])}
-Object preferences: {json.dumps(profile['object_preferences'])}
-Lighting default: {profile['lighting_default']}
+def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict]) -> str:
+    """Per-turn state: live scene, live waypoint registry, recent edits.
 
-CURRENT SCENE (snapshot — source of truth):
+    NOTE: the active Style Profile is deliberately NOT injected here. Feeding the profile's
+    material_palette / object_preferences was biasing the model into substituting the user's
+    explicit choices (e.g. "marble" → a palette stone). The profile still drives rendering and
+    the apply_style_profile tool; it just no longer colours intent resolution. Re-couple it
+    (probably as a soft hint, not a hard palette) when we revisit profiles."""
+    return f"""CURRENT SCENE (snapshot — source of truth):
 {json.dumps(scene_summary)}
 {_recent_edits_section(recent_edits or [])}
 LIVE WAYPOINTS for the current scene (address these by name):
@@ -159,7 +160,7 @@ LIVE WAYPOINTS for the current scene (address these by name):
 
 
 def build_system_prompt(
-    profile: dict,
+    profile: dict,  # retained for signature stability; intentionally unused (see _volatile_suffix)
     assets: list,
     registry: dict,
     scene_summary: dict,
@@ -167,5 +168,5 @@ def build_system_prompt(
 ) -> SystemPrompt:
     return SystemPrompt(
         stable=_stable_prefix(assets),
-        volatile=_volatile_suffix(profile, registry, scene_summary, recent_edits or []),
+        volatile=_volatile_suffix(registry, scene_summary, recent_edits or []),
     )
