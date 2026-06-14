@@ -1,6 +1,32 @@
 """Builds the Resolver's system prompt from the active profile, asset catalog, the
-waypoint registry, and a snapshot of the current scene (all supplied per request)."""
+waypoint registry, and a snapshot of the current scene (all supplied per request).
+
+The prompt is split into two parts so providers can cache the expensive, static prefix:
+
+  • STABLE  — identity, rules, placement grammar, waypoint naming conventions, the asset
+              catalog. Identical across every turn of a session, so it is the cache prefix.
+  • VOLATILE— the active profile, live scene snapshot, live waypoint registry, recent edits.
+              Changes every turn, so it must come AFTER the cache breakpoint.
+
+Caching is model-agnostic on OpenRouter: providers that need an explicit breakpoint (Claude)
+honor the `cache_control` marker the resolver places after the stable block, and providers
+that cache automatically (DeepSeek, OpenAI, Gemini) cache the common prefix regardless. The
+only hard requirement is that nothing volatile leaks into the stable block — hence the split.
+"""
 import json
+from dataclasses import dataclass
+
+
+@dataclass
+class SystemPrompt:
+    """A system prompt split at the cache boundary. `stable` is the cache prefix; `volatile`
+    is the per-turn tail. Providers that don't cache can just use `.text`."""
+    stable: str
+    volatile: str
+
+    @property
+    def text(self) -> str:
+        return f"{self.stable}\n\n{self.volatile}"
 
 
 def _waypoint_lines(registry: dict) -> str:
@@ -66,7 +92,9 @@ def _recent_edits_section(edits: list[dict]) -> str:
     )
 
 
-def build_system_prompt(profile: dict, assets: list, registry: dict, scene_summary: dict, recent_edits: list[dict] | None = None) -> str:
+def _stable_prefix(assets: list) -> str:
+    """The session-invariant instructions + asset catalog. This is the cache prefix — keep it
+    free of any per-turn data (profile, scene, waypoint registry, edits all go in volatile)."""
     asset_by_cat: dict[str, list[str]] = {}
     for a in assets:
         asset_by_cat.setdefault(a["category"], []).append(a["key"])
@@ -77,17 +105,9 @@ You edit the user's 3D scene by emitting typed tool calls. You do NOT generate i
 describe scenes in prose; the tools and the renderer do that. Keep any text reply to one
 short sentence, and only when a tool cannot satisfy the request.
 
-ACTIVE STYLE PROFILE: {profile['name']}
-{profile['description']}
-Material palette: {json.dumps(profile['material_palette'])}
-Object preferences: {json.dumps(profile['object_preferences'])}
-Lighting default: {profile['lighting_default']}
-
-CURRENT SCENE (snapshot — source of truth):
-{json.dumps(scene_summary)}
-{_recent_edits_section(recent_edits or [])}
-SPATIAL WAYPOINTS — address these by NAME in tool arguments. Never emit raw coordinates;
-the editor resolves names to geometry deterministically.
+SPATIAL WAYPOINTS — address locations by NAME in tool arguments. Never emit raw coordinates;
+the editor resolves names to geometry deterministically. The live list of waypoints for the
+CURRENT scene is provided below the rules.
 
 Frame of reference: "front" is the wall the user enters through, "back" is the wall
 opposite it (the one facing you as you walk in), "left"/"right" are as you enter. Rooms can
@@ -97,7 +117,6 @@ Relational walls: if the user describes a wall by its position relative to anoth
 ("the wall opposite the back wall", "the wall to the left of the window wall"), call
 set_wall_material with relation + relative_to instead of guessing a name — e.g.
 relation='opposite', relative_to='wall:back'. relations: opposite, adjacent, left_of, right_of.
-{_waypoint_lines(registry)}
 
 ASSET CATALOG (by category):
 {json.dumps(asset_by_cat, indent=2)}
@@ -122,3 +141,31 @@ RULES:
 - Emit one tool call per discrete action; for compound requests emit several in order.
 - Do not narrate before calling tools.
 - If you genuinely cannot fulfill a request with the available tools or assets, say so briefly."""
+
+
+def _volatile_suffix(profile: dict, registry: dict, scene_summary: dict, recent_edits: list[dict]) -> str:
+    """Per-turn state: active profile, live scene, live waypoint registry, recent edits."""
+    return f"""ACTIVE STYLE PROFILE: {profile['name']}
+{profile['description']}
+Material palette: {json.dumps(profile['material_palette'])}
+Object preferences: {json.dumps(profile['object_preferences'])}
+Lighting default: {profile['lighting_default']}
+
+CURRENT SCENE (snapshot — source of truth):
+{json.dumps(scene_summary)}
+{_recent_edits_section(recent_edits or [])}
+LIVE WAYPOINTS for the current scene (address these by name):
+{_waypoint_lines(registry)}"""
+
+
+def build_system_prompt(
+    profile: dict,
+    assets: list,
+    registry: dict,
+    scene_summary: dict,
+    recent_edits: list[dict] | None = None,
+) -> SystemPrompt:
+    return SystemPrompt(
+        stable=_stable_prefix(assets),
+        volatile=_volatile_suffix(profile, registry, scene_summary, recent_edits or []),
+    )

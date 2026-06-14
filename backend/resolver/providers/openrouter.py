@@ -6,28 +6,43 @@ import os
 import httpx
 
 from ..base import Resolver, ResolverResponse, ToolCall, TraceItem
+from ..prompt import SystemPrompt
 from ..tools import get_tool_schemas
 from ..trace import build_trace
 
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-4o-mini"
+# Provider routing preference. "throughput" picks the fastest-serving backend for the model;
+# set OPENROUTER_PROVIDER_SORT="" (or "price") to opt out / favour cost instead.
+DEFAULT_SORT = "throughput"
 
 
 class OpenRouterResolver(Resolver):
     def __init__(self) -> None:
         self.api_key = os.environ.get("OPENROUTER_API_KEY", "")
         self.model = os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL)
+        self.sort = os.environ.get("OPENROUTER_PROVIDER_SORT", DEFAULT_SORT).strip()
         if not self.api_key:
             raise RuntimeError("OPENROUTER_API_KEY is not set")
 
-    def resolve(self, messages: list[dict], system_prompt: str) -> ResolverResponse:
+    def resolve(self, messages: list[dict], system_prompt: SystemPrompt) -> ResolverResponse:
+        # Split system into a cached stable block + an uncached volatile block. The
+        # `cache_control` breakpoint is honored by providers that need it (Claude) and
+        # harmlessly ignored by those that cache the prefix automatically (DeepSeek, OpenAI,
+        # Gemini) — so caching works the same whatever OPENROUTER_MODEL is set to.
+        system_content = [
+            {"type": "text", "text": system_prompt.stable, "cache_control": {"type": "ephemeral"}},
+            {"type": "text", "text": system_prompt.volatile},
+        ]
         payload = {
             "model": self.model,
-            "messages": [{"role": "system", "content": system_prompt}, *messages],
+            "messages": [{"role": "system", "content": system_content}, *messages],
             "tools": get_tool_schemas("openai"),
             "tool_choice": "auto",
             "temperature": 0.1,
         }
+        if self.sort:
+            payload["provider"] = {"sort": self.sort}
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",

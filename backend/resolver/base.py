@@ -6,6 +6,8 @@ list of typed tool calls. It is stateless and small-model-first; providers are s
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
+from .prompt import SystemPrompt
+
 
 @dataclass
 class TraceItem:
@@ -29,7 +31,7 @@ class ResolverResponse:
 
 class Resolver(ABC):
     @abstractmethod
-    def resolve(self, messages: list[dict], system_prompt: str) -> ResolverResponse:
+    def resolve(self, messages: list[dict], system_prompt: SystemPrompt) -> ResolverResponse:
         """Single-turn resolution → structured trace + typed tool calls."""
 
 

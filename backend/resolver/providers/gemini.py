@@ -3,6 +3,7 @@ import os
 import time
 
 from ..base import Resolver, ResolverResponse, ToolCall, TraceItem
+from ..prompt import SystemPrompt
 from ..tools import TOOL_SCHEMAS
 from ..trace import build_trace
 
@@ -34,8 +35,12 @@ class GeminiResolver(Resolver):
         self.client = genai.Client(api_key=api_key)
         self.model = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
 
-    def resolve(self, messages: list[dict], system_prompt: str) -> ResolverResponse:
+    def resolve(self, messages: list[dict], system_prompt: SystemPrompt) -> ResolverResponse:
         from google.genai import types as gtypes
+
+        # Gemini caches the system_instruction prefix implicitly; the stable→volatile ordering
+        # from build_system_prompt is what makes that prefix actually reusable.
+        system_text = system_prompt.text
 
         contents = [
             gtypes.Content(role="model" if m["role"] == "assistant" else "user", parts=[gtypes.Part(text=m["content"])])
@@ -49,7 +54,7 @@ class GeminiResolver(Resolver):
                     model=self.model,
                     contents=contents,
                     config=gtypes.GenerateContentConfig(
-                        system_instruction=system_prompt,
+                        system_instruction=system_text,
                         tools=_build_gemini_tools(),
                         temperature=0.1,
                     ),
