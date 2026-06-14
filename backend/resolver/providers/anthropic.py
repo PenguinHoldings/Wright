@@ -5,6 +5,7 @@ import os
 from anthropic import Anthropic
 
 from ..base import Resolver, ResolverResponse, ToolCall, TraceItem
+from ..prompt import SystemPrompt
 from ..tools import get_tool_schemas
 from ..trace import build_trace
 
@@ -26,11 +27,17 @@ class AnthropicResolver(Resolver):
         self.model = model
         self._can_escalate = _can_escalate
 
-    def resolve(self, messages: list[dict], system_prompt: str) -> ResolverResponse:
+    def resolve(self, messages: list[dict], system_prompt: SystemPrompt) -> ResolverResponse:
+        # Cache the stable prefix (tools + invariant instructions + catalog); the volatile
+        # block (live scene/profile/edits) follows uncached.
+        system = [
+            {"type": "text", "text": system_prompt.stable, "cache_control": {"type": "ephemeral"}},
+            {"type": "text", "text": system_prompt.volatile},
+        ]
         response = _get_client().messages.create(
             model=self.model,
             max_tokens=4096,
-            system=system_prompt,
+            system=system,
             messages=messages,
             tools=get_tool_schemas("anthropic"),
         )
