@@ -89,7 +89,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
 
           if (a.at != null) {
             const r = resolveAt(reg, { width: dims.width, depth: dims.depth }, a.at as string | AtSpec)
-            if (!r) { results.push({ tool: call.name, ok: false, error: `could not resolve placement: ${JSON.stringify(a.at)}` }); break }
+            if ('error' in r) { results.push({ tool: call.name, ok: false, error: r.error }); break }
             position = r.pose.position
             rotation = r.pose.rotation
             placementLabel = r.label
@@ -170,14 +170,16 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           // Preferred: `at:` waypoint. Legacy: `target_waypoint` (an anchor).
           let pose: { position: Vec2; rotation: number } | null = null
           let label = ''
+          let moveError = 'could not resolve destination for move'
           if (a.at != null) {
             const r = resolveAt(reg, { width: movingFp.width, depth: movingFp.depth }, a.at as string | AtSpec)
-            if (r) { pose = r.pose; label = r.label }
+            if ('error' in r) moveError = r.error
+            else { pose = r.pose; label = r.label }
           } else if (a.target_waypoint != null) {
             const anchor = resolveAnchor(reg, String(a.target_waypoint))
             if (anchor) { pose = { position: anchor.position, rotation: anchor.rotation }; label = String(a.target_waypoint) }
           }
-          if (!pose) { results.push({ tool: call.name, ok: false, error: `could not resolve destination for move` }); break }
+          if (!pose) { results.push({ tool: call.name, ok: false, error: moveError }); break }
 
           const facing: Vec2 = [Math.sin((pose.rotation * Math.PI) / 180), Math.cos((pose.rotation * Math.PI) / 180)]
           const slideDir: Vec2 = label.startsWith('against') ? [facing[1], -facing[0]] : facing
@@ -234,7 +236,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           let rot = src.rotation
           if (a.at != null) {
             const r = resolveAt(reg, { width: fpSrc.width, depth: fpSrc.depth }, a.at as string | AtSpec)
-            if (!r) { results.push({ tool: call.name, ok: false, error: `could not resolve placement: ${JSON.stringify(a.at)}` }); break }
+            if ('error' in r) { results.push({ tool: call.name, ok: false, error: r.error }); break }
             seed = r.pose.position
             rot = r.pose.rotation
           } else {

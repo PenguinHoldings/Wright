@@ -133,16 +133,39 @@ export interface AtSpec {
  *   - anchor:*                        → that anchor's pose
  *   - region:*                        → centre of that region
  */
+/** Either a resolved pose+label, or a model-readable reason it couldn't resolve. The error
+ *  text is fed back to the Resolver in the agentic loop so it can self-correct (e.g. a
+ *  too-narrow wall tells the model to pick a wider one). */
+export type AtResult = { pose: ResolvedPose; label: string } | { error: string }
+
+/** Was the placement against a real wall that's simply too narrow for the asset? Produces a
+ *  specific, recoverable message rather than a generic "couldn't place". */
+function wallFitError(reg: WaypointRegistry, ref: string, footprint: AssetFootprint): string {
+  const surf = reg.surfaces[ref]
+  if (!surf) return `unknown placement target '${ref}'`
+  const wallLen = Math.hypot(surf.end[0] - surf.start[0], surf.end[1] - surf.start[1])
+  const usable = wallLen - 2 * CORNER_INSET
+  if (footprint.width > usable) {
+    return (
+      `'${ref}' is only ~${usable.toFixed(1)} m of usable run but this item is ${footprint.width.toFixed(1)} m wide — ` +
+      `it won't fit. Pick a wider wall, or place it free-standing against a focal_point, anchor, or in a region.`
+    )
+  }
+  return `couldn't place against '${ref}'`
+}
+
 export function resolveAt(
   reg: WaypointRegistry,
   footprint: AssetFootprint,
   at: string | AtSpec,
-): { pose: ResolvedPose; label: string } | null {
+): AtResult {
   const spec: AtSpec = typeof at === 'string' ? { ref: at } : at
   const ref = spec.ref ?? ''
-  const anchorPose = (name: string) => {
+  const anchorPose = (name: string): AtResult => {
     const aw = reg.anchors[name]
-    return aw ? { pose: { position: aw.position, rotation: aw.rotation }, label: name } : null
+    return aw
+      ? { pose: { position: aw.position, rotation: aw.rotation }, label: name }
+      : { error: `no such placement anchor '${name}' in this scene` }
   }
 
   // Relational wall: "the wall opposite wall:back", "the wall left of the window wall".
@@ -150,9 +173,9 @@ export function resolveAt(
     const base = spec.relative_to ?? ref
     const wallId = resolveWall(reg, { relation: spec.relation, relativeTo: base })
     const name = wallId ? surfaceLabels(reg, wallId)[0] : undefined
-    if (!name) return null
+    if (!name) return { error: `couldn't resolve the wall ${spec.relation} of '${base}'` }
     const pose = resolveAgainst(reg, footprint, { against: name, align: spec.align })
-    return pose ? { pose, label: `against ${spec.relation} ${base}` } : null
+    return pose ? { pose, label: `against ${spec.relation} ${base}` } : { error: wallFitError(reg, name, footprint) }
   }
 
   // Flank / face a focal point.
@@ -165,17 +188,17 @@ export function resolveAt(
 
   if (ref.startsWith('wall:')) {
     const pose = resolveAgainst(reg, footprint, { against: ref, align: spec.align })
-    return pose ? { pose, label: `against ${ref}` } : null
+    return pose ? { pose, label: `against ${ref}` } : { error: wallFitError(reg, ref, footprint) }
   }
 
   if (ref.startsWith('anchor:')) return anchorPose(ref)
 
   if (ref.startsWith('region:')) {
     const r = reg.regions[ref]
-    if (!r) return null
+    if (!r) return { error: `unknown region '${ref}'` }
     const [min, max] = r.bounds
     return { pose: { position: [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2], rotation: 180 }, label: `centre of ${ref}` }
   }
 
-  return null
+  return { error: `couldn't understand placement target '${ref || JSON.stringify(at)}'` }
 }
