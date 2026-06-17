@@ -11,6 +11,8 @@ import type { Scene } from './types'
 export interface SceneSummary {
   name: string
   lighting: string
+  lighting_intensity?: number
+  time_of_day?: number
   zones: { id: string; name: string; category: string; floor: string }[]
   walls: { id: string; semantic?: string; exterior: boolean; material: string }[]
   items: { id: string; asset: string; position: [number, number]; rotation: number }[]
@@ -20,6 +22,8 @@ export function sceneSummary(scene: Scene): SceneSummary {
   return {
     name: scene.name,
     lighting: scene.lighting,
+    lighting_intensity: scene.lightingIntensity,
+    time_of_day: scene.timeOfDay,
     zones: scene.zones.map((z) => ({ id: z.id, name: z.name, category: z.category, floor: z.floorMaterial.name })),
     walls: scene.walls.map((w) => ({ id: w.id, semantic: w.semantic, exterior: w.exterior, material: w.material.name })),
     items: scene.items.map((it) => ({ id: it.id, asset: it.assetKey, position: it.position, rotation: it.rotation })),
@@ -51,6 +55,15 @@ export function renderDescription(scene: Scene): string {
     parts.push(`Furnished with: ${itemDesc.join(', ')}.`)
   }
 
-  parts.push(`Lit by ${LIGHTING_PHRASE[scene.lighting] ?? scene.lighting}.`)
+  if (scene.timeOfDay != null) {
+    const h = Math.round(scene.timeOfDay)
+    const tod = h < 6 || h > 19 ? 'night' : h < 9 ? 'early morning' : h < 12 ? 'morning' : h < 15 ? 'midday' : h < 18 ? 'afternoon' : 'sunset'
+    parts.push(`Time of day: ${tod} (around ${h}:00), with the sun angled accordingly.`)
+  } else {
+    parts.push(`Lit by ${LIGHTING_PHRASE[scene.lighting] ?? scene.lighting}.`)
+  }
+  if (scene.lightingIntensity != null && scene.lightingIntensity < 0.95) {
+    parts.push(`Lighting is dimmed to about ${Math.round(scene.lightingIntensity * 100)}%.`)
+  }
   return parts.join(' ')
 }

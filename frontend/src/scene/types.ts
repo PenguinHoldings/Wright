@@ -76,4 +76,9 @@ export interface Scene {
   openings: OpeningNode[]
   items: ItemNode[]
   lighting: LightingPreset
+  /** Multiplier on the preset's sun + env intensity, 0..1. Undefined = full (1). */
+  lightingIntensity?: number
+  /** Hour of day 0..24 driving the sun's azimuth/elevation + warmth. Undefined = use the
+   *  lighting preset's fixed sun. Set by set_time_of_day; read by the renderer. */
+  timeOfDay?: number
 }

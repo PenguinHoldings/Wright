@@ -10,11 +10,14 @@ import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion,
 import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placement'
 import { findFreePosition, zoneForPoint } from './collision'
 import { getMeasuredFootprint } from './asset-metrics'
-import { resolveItemRef } from './item-ref'
+import { resolveItemRef, type RefContext } from './item-ref'
 import { useUndoStack } from './undo-stack'
 import { getAsset } from './asset-catalog'
 import { useStyleProfile } from '../studio/style-profile'
 import { useEditMemory } from './edit-memory'
+import { useSelection } from './selection'
+import { describeScene } from './describe'
+import { scaleObject } from './scale'
 
 export interface ToolCall {
   name: string
@@ -36,6 +39,16 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
   const reg = buildWaypoints(useScene.getState().scene)
   const s = useScene.getState()
   const results: DispatchResult[] = []
+
+  // Context for reference resolution — lets item_ref resolve by region containment
+  // ("the sofa in the kitchen"), proximity ("the chair near the hearth"), ordinal, and
+  // canvas selection ("this one"). Rebuilt per dispatch off the live scene.
+  const sel = useSelection.getState().selection
+  const refCtx = (): RefContext => ({
+    scene: useScene.getState().scene,
+    registry: reg,
+    selectionItemId: sel?.kind === 'item' ? sel.id : null,
+  })
 
   for (const call of calls) {
     const a = call.arguments ?? {}
@@ -150,7 +163,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
         }
         case 'move_object': {
           const ref = String(a.item_ref ?? a.item_id ?? '').trim()
-          const moving = resolveItemRef(s.scene.items, ref)
+          const moving = resolveItemRef(s.scene.items, ref, refCtx())
           if (!moving) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           const movingFp = getMeasuredFootprint(moving.assetKey) ?? moving.dimensions
 
@@ -177,7 +190,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
         case 'rotate_object': {
           const ref = String(a.item_id ?? a.target ?? '').trim()
           const delta = typeof a.degrees === 'number' ? a.degrees : 90
-          const target = resolveItemRef(useScene.getState().scene.items, ref)
+          const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           s.rotateItem(target.id, delta)
           useEditMemory.getState().record({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: delta })
@@ -186,7 +199,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
         }
         case 'delete_object': {
           const ref = String(a.item_ref ?? a.item_id ?? '').trim()
-          const target = resolveItemRef(useScene.getState().scene.items, ref)
+          const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           s.removeItem(target.id)
           useEditMemory.getState().record({ kind: 'delete_object', itemId: target.id, assetKey: target.assetKey })
@@ -195,7 +208,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
         }
         case 'swap_object': {
           const ref = String(a.item_ref ?? a.item_id ?? '').trim()
-          const target = resolveItemRef(useScene.getState().scene.items, ref)
+          const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           const newKey = String(a.new_asset_key)
           const newAsset = getAsset(newKey)
@@ -213,7 +226,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
         }
         case 'duplicate_object': {
           const ref = String(a.item_ref ?? a.item_id ?? '').trim()
-          const src = resolveItemRef(useScene.getState().scene.items, ref)
+          const src = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!src) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           const fpSrc = getMeasuredFootprint(src.assetKey) ?? src.dimensions
           // If an `at:` is given, drop the copy there; otherwise place it beside the original.
@@ -251,12 +264,48 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           results.push({ tool: call.name, ok: true, detail: `cleared ${inside.length} item${inside.length === 1 ? '' : 's'} from ${zone.name}` })
           break
         }
+        case 'scale_object': {
+          const ref = String(a.item_ref ?? a.item_id ?? '').trim()
+          const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
+          if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
+          const factor = Number(a.factor)
+          const res = scaleObject(target, factor)
+          if (!res.ok) { results.push({ tool: call.name, ok: false, error: res.error }); break }
+          s.updateItem(target.id, { dimensions: res.dimensions })
+          useEditMemory.getState().record({ kind: 'scale_object', itemId: target.id, assetKey: target.assetKey, factor })
+          results.push({ tool: call.name, ok: true, detail: `scaled ${target.assetKey} ×${factor}` })
+          break
+        }
+        case 'describe_scene': {
+          const region = a.region != null ? String(a.region) : null
+          const text = describeScene(useScene.getState().scene, reg, region)
+          results.push({ tool: call.name, ok: true, detail: text })
+          break
+        }
         case 'set_lighting': {
           const preset = String(a.preset) as LightingPreset
           if (!LIGHTING.includes(preset)) { results.push({ tool: call.name, ok: false, error: `unknown preset: ${a.preset}` }); break }
           s.setLighting(preset)
           useEditMemory.getState().record({ kind: 'lighting', preset })
           results.push({ tool: call.name, ok: true, detail: preset })
+          break
+        }
+        case 'set_lighting_intensity': {
+          const level = Number(a.level)
+          if (!Number.isFinite(level)) { results.push({ tool: call.name, ok: false, error: `invalid level: ${a.level}` }); break }
+          const clamped = Math.max(0, Math.min(1, level))
+          s.setLightingIntensity(clamped)
+          useEditMemory.getState().record({ kind: 'lighting_intensity', level: clamped })
+          results.push({ tool: call.name, ok: true, detail: `intensity ${Math.round(clamped * 100)}%` })
+          break
+        }
+        case 'set_time_of_day': {
+          const hour = Number(a.hour)
+          if (!Number.isFinite(hour)) { results.push({ tool: call.name, ok: false, error: `invalid hour: ${a.hour}` }); break }
+          const h = ((hour % 24) + 24) % 24
+          s.setTimeOfDay(h)
+          useEditMemory.getState().record({ kind: 'time_of_day', hour: h })
+          results.push({ tool: call.name, ok: true, detail: `${h.toFixed(0)}:00` })
           break
         }
         case 'apply_style_profile': {

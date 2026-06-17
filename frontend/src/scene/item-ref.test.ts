@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { resolveItemRef } from './item-ref'
-import type { ItemNode } from './types'
+import { resolveItemRef, type RefContext } from './item-ref'
+import type { ItemNode, Scene, Vec2 } from './types'
+import type { WaypointRegistry } from './waypoints'
 
-const item = (id: string, assetKey: string): ItemNode => ({
-  id, type: 'item', assetKey, position: [0, 0], rotation: 0,
+const item = (id: string, assetKey: string, position: Vec2 = [0, 0]): ItemNode => ({
+  id, type: 'item', assetKey, position, rotation: 0,
   dimensions: { width: 1, depth: 1, height: 1 },
 })
 
@@ -69,5 +70,65 @@ describe('resolveItemRef', () => {
     expect(resolveItemRef(items, 'bathtub')).toBeNull()
     expect(resolveItemRef(items, '')).toBeNull()
     expect(resolveItemRef([], 'sofa')).toBeNull()
+  })
+})
+
+describe('resolveItemRef — context-aware (A3)', () => {
+  // A two-room scene: living room on the left (x<5), kitchen on the right (x>=5).
+  const scene = {
+    zones: [
+      { id: 'z_living', type: 'zone', name: 'Living Room', category: 'living', floorMaterial: { name: 'oak', color: '#000' },
+        polygon: [[0, 0], [5, 0], [5, 5], [0, 5]] as Vec2[] },
+      { id: 'z_kitchen', type: 'zone', name: 'Kitchen', category: 'kitchen', floorMaterial: { name: 'tile', color: '#000' },
+        polygon: [[5, 0], [10, 0], [10, 5], [5, 5]] as Vec2[] },
+    ],
+  } as unknown as Scene
+
+  const registry = {
+    surfaces: {}, regions: {}, anchors: {}, views: {},
+    focalPoints: {
+      'focal_point:hearth': { position: [1, 4] as Vec2, description: 'the hearth', source: 'hearth' },
+      'focal_point:window_1': { position: [9, 1] as Vec2, description: 'window 1 on the east side', source: 'window' },
+    },
+  } as unknown as WaypointRegistry
+
+  const ctx: RefContext = { scene, registry }
+
+  it('resolves class + region: "the sofa in the kitchen"', () => {
+    const sofas = [item('s_living', 'sofa.leather_classic', [2, 2]), item('s_kitchen', 'sofa.white_linen', [8, 2])]
+    expect(resolveItemRef(sofas, 'the sofa in the kitchen', ctx)?.id).toBe('s_kitchen')
+    expect(resolveItemRef(sofas, 'the sofa in the living room', ctx)?.id).toBe('s_living')
+  })
+
+  it('returns null for a class+region with no such item there', () => {
+    const sofas = [item('s_living', 'sofa.leather_classic', [2, 2])]
+    expect(resolveItemRef(sofas, 'the sofa in the kitchen', ctx)).toBeNull()
+  })
+
+  it('resolves proximity: "the chair near the hearth"', () => {
+    const chairs = [item('c_far', 'chair.leather_lounge', [9, 1]), item('c_near', 'chair.white_classic', [1, 3])]
+    expect(resolveItemRef(chairs, 'the chair near the hearth', ctx)?.id).toBe('c_near')
+    expect(resolveItemRef(chairs, 'the chair by the window', ctx)?.id).toBe('c_far')
+  })
+
+  it('resolves ordinal left-to-right: "the second chair"', () => {
+    const chairs = [item('c_right', 'chair.a', [8, 0]), item('c_left', 'chair.b', [1, 0]), item('c_mid', 'chair.c', [4, 0])]
+    expect(resolveItemRef(chairs, 'the first chair', ctx)?.id).toBe('c_left')
+    expect(resolveItemRef(chairs, 'the second chair', ctx)?.id).toBe('c_mid')
+    expect(resolveItemRef(chairs, 'the last chair', ctx)?.id).toBe('c_right')
+  })
+
+  it('resolves ordinal relative to a focal point: "the second chair from the window"', () => {
+    // window_1 at [9,1]; nearest-first ordering.
+    const chairs = [item('c_a', 'chair.a', [1, 0]), item('c_b', 'chair.b', [8, 1]), item('c_c', 'chair.c', [5, 1])]
+    expect(resolveItemRef(chairs, 'the first chair from the window', ctx)?.id).toBe('c_b')
+    expect(resolveItemRef(chairs, 'the second chair from the window', ctx)?.id).toBe('c_c')
+  })
+
+  it('resolves a selection ref: "this one"', () => {
+    const items2 = [item('a', 'sofa.x', [0, 0]), item('b', 'chair.y', [1, 1])]
+    expect(resolveItemRef(items2, 'this one', { ...ctx, selectionItemId: 'a' })?.id).toBe('a')
+    // selection beats most-recent back-ref
+    expect(resolveItemRef(items2, 'the selected one', { ...ctx, selectionItemId: 'a' })?.id).toBe('a')
   })
 })

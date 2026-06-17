@@ -31,6 +31,7 @@ class ChatRequest(BaseModel):
     scene: dict = Field(default_factory=dict)              # SceneSummary from the frontend
     waypoints: dict = Field(default_factory=dict)          # WaypointRegistry from the frontend
     recent_edits: list[dict] = Field(default_factory=list) # Rolling session memory (last N edits)
+    selection_item_ids: list[str] = Field(default_factory=list)  # Canvas-selected item ids, if any
 
 
 @router.post("/chat")
@@ -38,7 +39,7 @@ def chat(req: ChatRequest) -> dict:
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
     profile = get_profile(req.profile_id)
-    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids)
     messages = [{"role": m.role, "content": m.content} for m in req.messages]
 
     result = resolver.resolve(messages, system_prompt)
@@ -55,7 +56,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
     profile = get_profile(req.profile_id)
-    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids)
     messages = [{"role": m.role, "content": m.content} for m in req.messages]
 
     def event_stream():
