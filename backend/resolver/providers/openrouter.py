@@ -142,6 +142,9 @@ class OpenRouterResolver(Resolver):
                     delta = (chunk.get("choices") or [{}])[0].get("delta", {}) or {}
                     if delta.get("content"):
                         content += delta["content"]
+                        # Stream the reply text token-by-token so the UI types it out live
+                        # (Claude-style) instead of popping the whole message at the end.
+                        yield {"type": "message_delta", "text": delta["content"]}
                     for tc in delta.get("tool_calls") or []:
                         idx = tc.get("index", 0)
                         if idx not in acc:
@@ -165,5 +168,5 @@ class OpenRouterResolver(Resolver):
                 ev = make_call(idx)
                 if ev:
                     yield ev
-        if content and not order:
-            yield {"type": "message", "text": content}
+        # Note: reply text was already streamed via `message_delta` events above, so we don't
+        # emit a final whole `message` here (that would double it on the client).

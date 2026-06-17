@@ -4,6 +4,7 @@
  * Animates in on mount so a stream of steps reads "live" even when applied in batch.
  */
 import { useState, useMemo } from 'react'
+import Markdown from './Markdown'
 
 export type StepStatus = 'queued' | 'running' | 'done' | 'error'
 
@@ -77,7 +78,7 @@ export default function ChatStep({ step }: { step: ChatStepData }) {
           {step.detail && step.detail.includes('\n') && (
             <>
               <div className="mb-1.5 text-wright-gray">result</div>
-              <pre className="mb-2 whitespace-pre-wrap break-words text-wright-white/85">{step.detail}</pre>
+              <div className="mb-2 text-wright-white/85"><Markdown text={step.detail} /></div>
             </>
           )}
           <div className="mb-1.5 text-wright-gray">args</div>

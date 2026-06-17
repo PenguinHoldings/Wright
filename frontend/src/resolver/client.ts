@@ -71,6 +71,9 @@ export async function sendChat(history: ChatTurn[], profileId: string, provider:
 
 export interface StreamHandlers {
   onToolCall: (call: ToolCall) => void
+  /** A chunk of the reply text as it streams (token-by-token). Append, don't replace. */
+  onMessageDelta?: (chunk: string) => void
+  /** A whole reply message (non-streaming providers, or a final flush). Replaces. */
   onMessage: (text: string) => void
   onError: (detail: string) => void
 }
@@ -78,13 +81,14 @@ export interface StreamHandlers {
 /**
  * Streaming variant of sendChat. POSTs the same payload to /api/chat/stream and parses the
  * SSE body, invoking handlers as each event arrives — so the UI lights up tool steps at real
- * first-token latency instead of waiting for the whole batch (and the old fake stagger).
+ * first-token latency and types the reply out live instead of waiting for the whole batch.
  */
 export async function sendChatStream(
   history: ResolverMessage[],
   profileId: string,
   provider: Provider,
   handlers: StreamHandlers,
+  model?: string | null,
 ): Promise<void> {
   const scene = useScene.getState().scene
   const res = await fetch('/api/chat/stream', {
@@ -94,6 +98,7 @@ export async function sendChatStream(
       messages: history,
       profile_id: profileId,
       provider,
+      model: model ?? null,
       scene: sceneSummary(scene),
       waypoints: buildWaypoints(scene),
       recent_edits: useEditMemory.getState().recent(),
@@ -124,6 +129,7 @@ export async function sendChatStream(
       let ev: { type: string; name?: string; arguments?: Record<string, unknown>; text?: string; detail?: string }
       try { ev = JSON.parse(json) } catch { continue }
       if (ev.type === 'tool_call' && ev.name) handlers.onToolCall({ name: ev.name, arguments: ev.arguments ?? {} })
+      else if (ev.type === 'message_delta' && ev.text) (handlers.onMessageDelta ?? handlers.onMessage)(ev.text)
       else if (ev.type === 'message' && ev.text) handlers.onMessage(ev.text)
       else if (ev.type === 'error') handlers.onError(ev.detail ?? 'Resolver error')
       // 'done' ends the stream; the loop exits when the reader is done.
