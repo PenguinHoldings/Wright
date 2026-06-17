@@ -295,7 +295,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col font-ui">
       <div className="flex items-center justify-between border-b border-wright-border px-5 py-3">
         <div className="flex items-baseline gap-3">
           <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-wright-mute">Direct</span>
@@ -344,11 +344,10 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
         {messages.map((msg) => {
           if (msg.role === 'user') {
-            // A directive — gold marginal rule + display type, like an editor's margin note.
+            // A calm, right-aligned directive bubble — clean and quiet (Claude-style).
             return (
-              <div key={msg.id} className="flex w-full gap-3">
-                <div className="mt-0.5 w-[2px] shrink-0 self-stretch rounded-full bg-wright-accent/60" />
-                <p className="font-display text-[15px] leading-snug text-wright-white/95">{msg.content}</p>
+              <div key={msg.id} className="flex justify-end">
+                <p className="max-w-[85%] rounded-2xl rounded-tr-md bg-wright-surface px-4 py-2.5 text-[14px] leading-relaxed text-wright-white/90">{msg.content}</p>
               </div>
             )
           }
@@ -370,7 +369,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
                   if (b.kind === 'text') {
                     const live = i === msg.blocks.length - 1 && streamingText
                     return (
-                      <div key={b.id} className="wright-text-in max-w-[94%] font-display text-[15px] leading-relaxed text-wright-white/90">
+                      <div key={b.id} className="wright-text-in max-w-[94%] text-[14.5px] leading-7 text-wright-white/85">
                         {live
                           ? <span className="whitespace-pre-wrap">{b.text}<span className="wright-caret" /></span>
                           : <Markdown text={b.text} />}
@@ -399,7 +398,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
                 {/* Legacy fallback: messages persisted before narration became `text` blocks. */}
                 {msg.content && !msg.blocks.some((b) => b.kind === 'text') && (
-                  <div className="max-w-[94%] font-display text-[15px] leading-relaxed text-wright-white/90"><Markdown text={msg.content} /></div>
+                  <div className="max-w-[94%] text-[14.5px] leading-7 text-wright-white/85"><Markdown text={msg.content} /></div>
                 )}
 
                 {showLoader && <HammerLoader />}

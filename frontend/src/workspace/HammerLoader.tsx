@@ -1,11 +1,9 @@
 /**
  * HammerLoader — Wright's "thinking" indicator. Wright is an Old-English word for a maker or
- * craftsman (wheelwright, playwright, cartwright), so the loader is a little hammer striking a
- * line, paired with rotating craft/design phrases (a nod to Claude's "Cooking…"). The signature
- * "Wrighting…" always leads.
+ * craftsman (wheelwright, playwright, cartwright), so the loader is a small claw hammer tapping,
+ * paired with rotating craft/design phrases (a nod to Claude's "Cooking…"). "Wrighting…" leads.
  *
- * `HammerMark` is the same hammer, static — used as the agent's byline monogram in the
- * transcript so Wright's replies read like a signed column rather than anonymous text.
+ * `HammerMark` is the same hammer, static and subtle — Wright's byline mark in the transcript.
  */
 import { useEffect, useState } from 'react'
 
@@ -15,32 +13,29 @@ const PHRASES = [
   'Sanding the edges…', 'Framing…', 'Squaring up…', 'Sketching…',
 ]
 
-/** The hammer glyph. `animated` drives the strike + spark; off for the static byline mark. */
-function Hammer({ size = 26, animated = false }: { size?: number; animated?: boolean }) {
+/** A clean claw-hammer glyph in 🔨 orientation (head upper-left, handle to lower-right).
+ *  `animated` drives the tap + spark; off for the static byline mark. */
+function Hammer({ size = 22, animated = false }: { size?: number; animated?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" className="shrink-0 text-wright-accent" aria-hidden>
-      {/* baseline the hammer strikes */}
-      <line x1="5" y1="27.5" x2="15" y2="27.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.35" />
-      <circle className={animated ? 'wright-spark' : ''} cx="9" cy="24.5" r="1.7" fill="currentColor" opacity={animated ? 0 : 0} />
+    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className="shrink-0 text-wright-accent" aria-hidden>
       <g className={animated ? 'wright-hammer' : ''}>
-        {/* handle */}
-        <rect x="14.6" y="9" width="3" height="14.5" rx="1.5" fill="currentColor" />
-        {/* head */}
-        <rect x="8.5" y="5.5" width="13" height="5.4" rx="1.6" fill="currentColor" />
-        {/* claw notch hint */}
-        <rect x="8.5" y="5.5" width="2.4" height="5.4" rx="1.2" fill="currentColor" opacity="0.55" />
+        {/* handle — diagonal down to the lower-right (the grip) */}
+        <rect x="13.6" y="9" width="2.6" height="13.5" rx="1.3" fill="currentColor"
+              transform="rotate(34 14.9 9)" />
+        {/* head — the heavy bar; its left end is the striking face */}
+        <rect x="5" y="5" width="13" height="5.2" rx="2.2" fill="currentColor" />
+        {/* a hint of the claw split on the right cheek */}
+        <rect x="15.6" y="5" width="2.4" height="5.2" rx="1.1" fill="currentColor" opacity="0.5" />
       </g>
+      {/* spark on the striking face at the bottom of the tap */}
+      <circle className={animated ? 'wright-spark' : ''} cx="7" cy="13.5" r="1.6" fill="currentColor" opacity="0" />
     </svg>
   )
 }
 
-/** Static byline monogram for Wright's replies. */
+/** Static, subtle byline mark for Wright's replies. */
 export function HammerMark({ className = '' }: { className?: string }) {
-  return (
-    <span className={`grid h-7 w-7 place-items-center rounded-full ring-1 ring-wright-border bg-wright-surface ${className}`}>
-      <Hammer size={18} />
-    </span>
-  )
+  return <span className={`inline-flex ${className}`}><Hammer size={18} /></span>
 }
 
 export default function HammerLoader() {
@@ -52,14 +47,14 @@ export default function HammerLoader() {
         while (next === prev) next = PHRASES[Math.floor(Math.random() * PHRASES.length)]
         return next
       })
-    }, 1800)
+    }, 1900)
     return () => clearInterval(id)
   }, [])
 
   return (
-    <div className="flex items-center gap-2.5 px-0.5 py-1.5">
+    <div className="flex items-center gap-2 py-1">
       <Hammer animated />
-      <span key={phrase} className="wright-phrase-in font-display text-sm italic text-wright-accent/90">{phrase}</span>
+      <span key={phrase} className="wright-phrase-in font-ui text-[13px] text-wright-mute">{phrase}</span>
     </div>
   )
 }
