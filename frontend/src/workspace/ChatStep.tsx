@@ -55,26 +55,26 @@ export default function ChatStep({ step }: { step: ChatStepData }) {
   }, [step.startedAt, step.finishedAt])
 
   return (
-    <div className="wright-step-in w-full overflow-hidden rounded-lg border border-wright-border bg-wright-surface/40">
+    <div className="wright-step-in w-full border-l border-wright-border pl-3">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-wright-surface/70"
+        className="group flex w-full items-center gap-2.5 py-[3px] text-left"
       >
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[step.status]}`} />
-        <code className="shrink-0 font-mono text-[11px] text-wright-accent">{step.toolName}</code>
-        <span className="min-w-0 flex-1 truncate text-[12px] text-wright-white/80">{summary}</span>
+        <code className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-wright-accent/90">{step.toolName.replace(/_/g, ' ')}</code>
+        <span className="min-w-0 flex-1 truncate font-display text-[13px] text-wright-white/70 transition-colors group-hover:text-wright-white/90">{summary}</span>
         {duration && step.status === 'done' && (
-          <span className="shrink-0 font-mono text-[10px] text-wright-gray">{duration}</span>
+          <span className="shrink-0 font-mono text-[9.5px] text-wright-mute">{duration}</span>
         )}
         {step.status !== 'done' && (
-          <span className="shrink-0 text-[10px] uppercase tracking-wider text-wright-gray">
+          <span className="shrink-0 text-[9px] uppercase tracking-[0.15em] text-wright-mute">
             {STATUS_LABEL[step.status]}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="border-t border-wright-border bg-wright-black/40 px-3 py-2.5 font-mono text-[10.5px] leading-relaxed text-wright-white/70">
+        <div className="my-1 rounded-md bg-wright-black/40 px-3 py-2.5 font-mono text-[10.5px] leading-relaxed text-wright-white/70">
           {step.detail && step.detail.includes('\n') && (
             <>
               <div className="mb-1.5 text-wright-gray">result</div>

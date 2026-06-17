@@ -7,6 +7,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
 import Markdown from './Markdown'
+import HammerLoader, { HammerMark } from './HammerLoader'
 import { sendChatStream, renderScene, type Provider, type ToolCall, type ResolverMessage } from '../resolver/client'
 import { dispatch, type DispatchResult } from '../scene/mutators'
 import { useUndoStack } from '../scene/undo-stack'
@@ -297,9 +298,9 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-wright-border px-5 py-3">
         <div className="flex items-baseline gap-3">
-          <span className="text-xs font-medium uppercase tracking-widest text-wright-gray">Direct</span>
+          <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-wright-mute">Direct</span>
           {messages.length > 0 && (
-            <span className="text-[10px] text-wright-gray/60">{messages.length} turns</span>
+            <span className="font-mono text-[10px] text-wright-mute/60">{messages.length} turns</span>
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -332,38 +333,47 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
       <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
         {messages.length === 0 && (
-          <div className="flex h-full items-center justify-center">
-            <p className="max-w-[240px] text-center text-sm leading-relaxed text-wright-gray">
-              Describe a change to your space.<br />
-              <span className="text-wright-gray/60">"Make the back wall warm terracotta plaster."</span>
-            </p>
+          <div className="flex h-full flex-col items-center justify-center gap-4 px-6">
+            <HammerMark />
+            <div className="max-w-[300px] text-center">
+              <p className="font-display text-xl leading-snug text-wright-white/85">Describe a change to your space.</p>
+              <p className="mt-2 font-display text-sm italic text-wright-mute">"Make the back wall warm terracotta plaster."</p>
+            </div>
           </div>
         )}
 
-        {messages.map((msg) => (
-          <div key={msg.id} className={`flex flex-col gap-2 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-            {msg.role === 'user' && (
-              <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-wright-surface px-4 py-3 text-sm text-wright-white">
-                {msg.content}
+        {messages.map((msg) => {
+          if (msg.role === 'user') {
+            // A directive — gold marginal rule + display type, like an editor's margin note.
+            return (
+              <div key={msg.id} className="flex w-full gap-3">
+                <div className="mt-0.5 w-[2px] shrink-0 self-stretch rounded-full bg-wright-accent/60" />
+                <p className="font-display text-[15px] leading-snug text-wright-white/95">{msg.content}</p>
               </div>
-            )}
-            {msg.role === 'assistant' && (
-              <div className="flex w-full flex-col gap-2">
-                {msg.loading && msg.blocks.length === 0 && <LoadingDots />}
+            )
+          }
+
+          // Assistant turn: a signed column — hammer byline + interleaved narration / steps.
+          const last = msg.blocks[msg.blocks.length - 1]
+          const streamingText = !!msg.loading && last?.kind === 'text'
+          const showLoader = !!msg.loading && !streamingText
+          return (
+            <div key={msg.id} className="flex w-full gap-3">
+              <HammerMark className="mt-0.5" />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
                 {msg.error && <p className="text-xs text-red-400">{msg.error}</p>}
 
-                {msg.blocks.map((b) => {
+                {msg.blocks.map((b, i) => {
                   if (b.kind === 'thought') {
-                    return (
-                      <p key={b.id} className="wright-thought-in pl-1 text-[11.5px] italic text-wright-gray">
-                        {b.text}
-                      </p>
-                    )
+                    return <p key={b.id} className="wright-thought-in pl-1 text-[11.5px] italic text-wright-mute">{b.text}</p>
                   }
                   if (b.kind === 'text') {
+                    const live = i === msg.blocks.length - 1 && streamingText
                     return (
-                      <div key={b.id} className="wright-text-in max-w-[92%] text-sm leading-relaxed text-wright-white/90">
-                        <Markdown text={b.text} />
+                      <div key={b.id} className="wright-text-in max-w-[94%] font-display text-[15px] leading-relaxed text-wright-white/90">
+                        {live
+                          ? <span className="whitespace-pre-wrap">{b.text}<span className="wright-caret" /></span>
+                          : <Markdown text={b.text} />}
                       </div>
                     )
                   }
@@ -372,7 +382,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
                   }
                   if (b.kind === 'note') {
                     return (
-                      <div key={b.id} className="wright-step-in max-w-[95%] rounded-xl bg-wright-surface/40 px-4 py-3 text-sm text-wright-white/90 ring-1 ring-wright-border">
+                      <div key={b.id} className="wright-step-in max-w-[96%] rounded-lg border-l-2 border-wright-accent/40 bg-wright-surface/40 px-4 py-3 text-sm text-wright-white/90">
                         <Markdown text={b.text} />
                       </div>
                     )
@@ -381,7 +391,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
                     <div key={b.id} className="wright-step-in overflow-hidden rounded-xl ring-1 ring-wright-border">
                       <img src={b.url} alt="AI render" className="w-full object-cover" />
                       <div className="bg-wright-surface px-3 py-2">
-                        <span className="text-[10px] uppercase tracking-widest text-wright-gray">Render</span>
+                        <span className="text-[10px] uppercase tracking-[0.2em] text-wright-mute">Render</span>
                       </div>
                     </div>
                   )
@@ -389,14 +399,14 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
                 {/* Legacy fallback: messages persisted before narration became `text` blocks. */}
                 {msg.content && !msg.blocks.some((b) => b.kind === 'text') && (
-                  <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-wright-surface/50 px-4 py-3 text-sm text-wright-white/90 ring-1 ring-wright-border">
-                    <Markdown text={msg.content} />
-                  </div>
+                  <div className="max-w-[94%] font-display text-[15px] leading-relaxed text-wright-white/90"><Markdown text={msg.content} /></div>
                 )}
+
+                {showLoader && <HammerLoader />}
               </div>
-            )}
-          </div>
-        ))}
+            </div>
+          )
+        })}
         <div ref={bottomRef} />
       </div>
 
@@ -425,12 +435,3 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   )
 }
 
-function LoadingDots() {
-  return (
-    <div className="flex items-center gap-1.5 px-1 py-2">
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="h-1.5 w-1.5 animate-pulse rounded-full bg-wright-gray" style={{ animationDelay: `${i * 150}ms` }} />
-      ))}
-    </div>
-  )
-}
