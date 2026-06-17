@@ -24,6 +24,8 @@ interface SceneState {
   removeItem: (itemId: string) => void
   removeItems: (itemIds: string[]) => void
   setLighting: (preset: LightingPreset) => void
+  setLightingIntensity: (level: number) => void
+  setTimeOfDay: (hour: number | undefined) => void
 }
 
 const clone = (scene: Scene): Scene => JSON.parse(JSON.stringify(scene))
@@ -93,6 +95,12 @@ export const useScene = create<SceneState>()(
         }),
 
       setLighting: (preset) => set((s) => ({ scene: { ...s.scene, lighting: preset } })),
+
+      setLightingIntensity: (level) =>
+        set((s) => ({ scene: { ...s.scene, lightingIntensity: Math.max(0, Math.min(1, level)) } })),
+
+      setTimeOfDay: (hour) =>
+        set((s) => ({ scene: { ...s.scene, timeOfDay: hour == null ? undefined : ((hour % 24) + 24) % 24 } })),
     }),
     { name: 'wright.scene' },
   ),

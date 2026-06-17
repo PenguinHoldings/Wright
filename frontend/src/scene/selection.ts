@@ -4,7 +4,11 @@
  */
 import { create } from 'zustand'
 
-export type Selection = { kind: 'wall'; id: string } | { kind: 'zone'; id: string } | null
+export type Selection =
+  | { kind: 'wall'; id: string }
+  | { kind: 'zone'; id: string }
+  | { kind: 'item'; id: string }
+  | null
 
 interface SelectionState {
   selection: Selection

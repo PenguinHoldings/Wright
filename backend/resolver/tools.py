@@ -210,6 +210,36 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "scale_object",
+        "description": (
+            "Resize a decorative item by a factor (1.0 = unchanged, 0.5 = half, 2.0 = double). "
+            "ONLY art, rugs, and mirrors can be scaled — scaling furniture (sofa, table, chair) "
+            "is rejected, since size there is real proportion, not style. Use for 'make the "
+            "artwork bigger', 'a larger rug'. `item_ref` works like delete_object."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "item_ref": {"type": "string", "description": "Item id, category ('art','rug','mirror'), or 'it'/'that'."},
+                "factor": {"type": "number", "description": "Scale multiplier, clamped to 0.5–2.0."},
+            },
+            "required": ["item_ref", "factor"],
+        },
+    },
+    {
+        "name": "describe_scene",
+        "description": (
+            "Read-only: return a structured summary of the current scene (rooms, floors, items, "
+            "wall finishes, lighting). Use when the user asks 'what's in the room?', 'describe "
+            "the living room', 'what have we done so far'. Does NOT change anything. Optionally "
+            "scope to one region waypoint."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"region": {"type": "string", "description": "Optional region waypoint to scope to, e.g. 'region:living_room'."}},
+        },
+    },
+    {
         "name": "set_lighting",
         "description": "Set the lighting preset for the space.",
         "input_schema": {
@@ -222,6 +252,31 @@ TOOL_SCHEMAS = [
                 }
             },
             "required": ["preset"],
+        },
+    },
+    {
+        "name": "set_lighting_intensity",
+        "description": (
+            "Brighten or dim the current lighting without changing its preset/mood. `level` is "
+            "0..1 (1 = full). Use for 'make it brighter', 'dim the lights a bit', 'too dark'."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"level": {"type": "number", "description": "Brightness 0..1, where 1 is full intensity."}},
+            "required": ["level"],
+        },
+    },
+    {
+        "name": "set_time_of_day",
+        "description": (
+            "Set the time of day, driving the sun's angle and warmth (and the ambient light). "
+            "`hour` is 0..24 (e.g. 8 = morning, 13 = midday, 18 = sunset, 22 = night). Use for "
+            "'show it at sunset', 'what does it look like in the morning', 'make it golden hour'."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"hour": {"type": "number", "description": "Hour of day, 0..24."}},
+            "required": ["hour"],
         },
     },
     {

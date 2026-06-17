@@ -166,3 +166,4 @@ _Update this at the end of every session._
 |------|---------------|-------------|
 | 2026-03-25 | Product planning — redefined phases, floor plan pipeline as foundation | Start Phase 1 implementation |
 | 2026-06-13 | Planning session — full specs for Resolver v2 (Plan A) and Scan-to-Wright via RoomPlan (Plan B) appended to `HANDOFF.md` | Start A1 (delete/undo) or B1 (parser + endpoints) |
+| 2026-06-17 | A3 (reference resolution v2: class+region / proximity / ordinal / selection) + A4 (scale_object, describe_scene, set_lighting_intensity, set_time_of_day) shipped on `resolver-v2`. 51/51 frontend tests green, tsc clean, 20 backend tools. GTM: pitch Nawy Unlocked → YC Fall 2026. | Live-verify time-of-day render (IBL/HMR-fragile) + intensity; build item-selection in canvas to activate selection refs; render fidelity (Bet 3) for Nawy demo |

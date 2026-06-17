@@ -73,8 +73,14 @@ def _format_edit(e: dict) -> str:
         return f"duplicated {e.get('assetKey')} (new id={e.get('itemId')})"
     if kind == "clear_region":
         return f"cleared {e.get('count')} items from {e.get('region')}"
+    if kind == "scale_object":
+        return f"scaled {e.get('assetKey')} (id={e.get('itemId')}) ×{e.get('factor')}"
     if kind == "lighting":
         return f"set lighting → {e.get('preset')}"
+    if kind == "lighting_intensity":
+        return f"set lighting intensity → {e.get('level')}"
+    if kind == "time_of_day":
+        return f"set time of day → {e.get('hour')}:00"
     if kind == "profile":
         return f"switched profile → {e.get('profileId')}"
     return str(e)
@@ -144,7 +150,17 @@ RULES:
 - If you genuinely cannot fulfill a request with the available tools or assets, say so briefly."""
 
 
-def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict]) -> str:
+def _selection_section(selection_item_ids: list[str]) -> str:
+    if not selection_item_ids:
+        return ""
+    ids = ", ".join(selection_item_ids)
+    return (
+        f"\nSELECTION: the user has selected item(s) [{ids}] in the canvas. Resolve 'this', "
+        f"'the selected one', 'this one' to the selected item — pass item_ref='this'.\n"
+    )
+
+
+def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict], selection_item_ids: list[str]) -> str:
     """Per-turn state: live scene, live waypoint registry, recent edits.
 
     NOTE: the active Style Profile is deliberately NOT injected here. Feeding the profile's
@@ -154,7 +170,7 @@ def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dic
     (probably as a soft hint, not a hard palette) when we revisit profiles."""
     return f"""CURRENT SCENE (snapshot — source of truth):
 {json.dumps(scene_summary)}
-{_recent_edits_section(recent_edits or [])}
+{_recent_edits_section(recent_edits or [])}{_selection_section(selection_item_ids or [])}
 LIVE WAYPOINTS for the current scene (address these by name):
 {_waypoint_lines(registry)}"""
 
@@ -165,8 +181,9 @@ def build_system_prompt(
     registry: dict,
     scene_summary: dict,
     recent_edits: list[dict] | None = None,
+    selection_item_ids: list[str] | None = None,
 ) -> SystemPrompt:
     return SystemPrompt(
         stable=_stable_prefix(assets),
-        volatile=_volatile_suffix(registry, scene_summary, recent_edits or []),
+        volatile=_volatile_suffix(registry, scene_summary, recent_edits or [], selection_item_ids or []),
     )

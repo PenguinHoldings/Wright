@@ -9,6 +9,13 @@ import { useScene } from '../scene/store'
 import { sceneSummary, renderDescription } from '../scene/serialize'
 import { buildWaypoints, resolveView } from '../scene/waypoints'
 import { useEditMemory } from '../scene/edit-memory'
+import { useSelection } from '../scene/selection'
+
+/** The selected item id (if the canvas selection is an item), for "this"/"the selected one". */
+function selectionItemIds(): string[] {
+  const sel = useSelection.getState().selection
+  return sel?.kind === 'item' ? [sel.id] : []
+}
 
 export type Provider = 'anthropic' | 'gemini' | 'openrouter'
 
@@ -35,6 +42,7 @@ export async function sendChat(history: ChatTurn[], profileId: string, provider:
       scene: sceneSummary(scene),
       waypoints: buildWaypoints(scene),
       recent_edits: useEditMemory.getState().recent(),
+      selection_item_ids: selectionItemIds(),
     }),
   })
   if (!res.ok) {
@@ -72,6 +80,7 @@ export async function sendChatStream(
       scene: sceneSummary(scene),
       waypoints: buildWaypoints(scene),
       recent_edits: useEditMemory.getState().recent(),
+      selection_item_ids: selectionItemIds(),
     }),
   })
   if (!res.ok || !res.body) {

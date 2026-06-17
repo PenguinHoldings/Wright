@@ -20,7 +20,10 @@ export type EditRecord =
   | { kind: 'swap_object';    itemId: string;  fromAsset: string;  toAsset: string; at: number }
   | { kind: 'duplicate_object'; itemId: string; assetKey: string;  at: number }
   | { kind: 'clear_region';   region: string;  count: number;      at: number }
+  | { kind: 'scale_object';   itemId: string;  assetKey: string;   factor: number; at: number }
   | { kind: 'lighting';       preset: string;  at: number }
+  | { kind: 'lighting_intensity'; level: number; at: number }
+  | { kind: 'time_of_day';    hour: number;    at: number }
   | { kind: 'profile';        profileId: string; at: number }
 
 const MAX_ENTRIES = 8

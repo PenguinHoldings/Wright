@@ -74,6 +74,12 @@ export default function ChatStep({ step }: { step: ChatStepData }) {
 
       {open && (
         <div className="border-t border-wright-border bg-wright-black/40 px-3 py-2.5 font-mono text-[10.5px] leading-relaxed text-wright-white/70">
+          {step.detail && step.detail.includes('\n') && (
+            <>
+              <div className="mb-1.5 text-wright-gray">result</div>
+              <pre className="mb-2 whitespace-pre-wrap break-words text-wright-white/85">{step.detail}</pre>
+            </>
+          )}
           <div className="mb-1.5 text-wright-gray">args</div>
           <pre className="whitespace-pre-wrap break-all">{JSON.stringify(step.args, null, 2)}</pre>
           {step.error && (

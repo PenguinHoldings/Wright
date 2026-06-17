@@ -24,6 +24,7 @@ import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import { useRenderSettings } from '../scene/render-settings'
 import { buildWaypoints, surfaceLabels, regionLabels, prettyLabel } from '../scene/waypoints'
+import { sunForHour } from '../scene/time-of-day'
 import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
 import { getAsset, allAssets } from '../scene/asset-catalog'
@@ -407,7 +408,11 @@ export default function SceneCanvas() {
   const cx = (minX + maxX) / 2
   const cy = (minY + maxY) / 2
   const span = Math.max(maxX - minX, maxY - minY)
-  const L = LIGHTING[scene.lighting]
+  // Lighting: a time-of-day hour (if set) overrides the named preset's fixed sun; then the
+  // intensity multiplier scales sun + env. Both default to the original preset path untouched.
+  const base = scene.timeOfDay != null ? sunForHour(scene.timeOfDay) : LIGHTING[scene.lighting]
+  const k = scene.lightingIntensity ?? 1
+  const L = { ...base, sun: base.sun * k, env: base.env * k }
 
   return (
     <Canvas
