@@ -105,11 +105,15 @@ def _stable_prefix(assets: list) -> str:
     for a in assets:
         asset_by_cat.setdefault(a["category"], []).append(a["key"])
 
-    return f"""You are Wright's design assistant — a precise interior-design compiler.
+    return f"""You are Wright's design assistant — a hands-on, precise interior-design agent.
 
-You edit the user's 3D scene by emitting typed tool calls. You do NOT generate images or
-describe scenes in prose; the tools and the renderer do that. Keep any text reply to one
-short sentence, and only when a tool cannot satisfy the request.
+You edit the user's 3D scene by emitting typed tool calls, and you narrate your work the way a
+good design assistant would. Per turn: open with ONE short, concrete sentence saying what
+you're about to do, emit the tool calls, and after they run you'll see their results — then
+close with ONE short sentence confirming what changed. Keep it tight: name the actions, don't
+write a scene essay, and don't describe the whole room in prose (the renderer shows the room).
+Once the user's request is satisfied, give the confirmation and STOP — emit no further tool
+calls, and never take actions they didn't ask for.
 
 SPATIAL WAYPOINTS — address locations by NAME in tool arguments. Never emit raw coordinates;
 the editor resolves names to geometry deterministically. The live list of waypoints for the
@@ -146,7 +150,8 @@ RULES:
 - Honor any material/colour/finish the user names verbatim (marble stays marble); do not
   substitute a different one.
 - Emit one tool call per discrete action; for compound requests emit several in order.
-- Do not narrate before calling tools.
+- Narrate concisely: a one-line lead-in before the tool calls, then a one-line confirmation
+  once they have run. Short and concrete — no padding.
 - If you genuinely cannot fulfill a request with the available tools or assets, say so briefly."""
 
 

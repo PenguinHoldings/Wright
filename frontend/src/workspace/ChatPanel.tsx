@@ -13,7 +13,8 @@ import { useUndoStack } from '../scene/undo-stack'
 import { useStyleProfile } from '../studio/style-profile'
 
 type Block =
-  | { kind: 'thought'; id: string; text: string }
+  | { kind: 'thought'; id: string; text: string }   // legacy canned chips (old persisted msgs only)
+  | { kind: 'text'; id: string; text: string }       // the agent's own streamed narration
   | { kind: 'step'; id: string; data: ChatStepData }
   | { kind: 'render'; id: string; url: string }
   | { kind: 'note'; id: string; text: string }   // read-only output surfaced as a visible card (describe_scene)
@@ -46,61 +47,33 @@ const MODELS: { value: string; label: string }[] = [
 ]
 const MODEL_KEY = 'wright.model'
 
-/** Short reasoning line shown before a tool fires — gives the agent a "voice". The
- *  active Style Profile may override these via its `voice` map, so a Japandi switch
- *  sounds different to a Kelly Wearstler switch. Falls back when a profile lacks a
- *  line for a given tool. */
-const GENERIC_THOUGHTS: Record<string, string> = {
-  set_wall_material: 'Picking the right wall finish…',
-  set_floor_material: 'Choosing the floor material…',
-  place_object: 'Choosing where this lands…',
-  move_object: 'Relocating the piece…',
-  rotate_object: 'Turning it to face the right way…',
-  delete_object: 'Taking that out…',
-  swap_object: 'Swapping it for another…',
-  duplicate_object: 'Adding another like it…',
-  clear_region: 'Clearing the room…',
-  scale_object: 'Resizing it…',
-  describe_scene: 'Taking stock of the room…',
-  undo: 'Stepping back…',
-  redo: 'Bringing it back…',
-  set_lighting: 'Adjusting the light…',
-  set_lighting_intensity: 'Dialing the brightness…',
-  set_time_of_day: 'Shifting the sun…',
-  apply_style_profile: 'Switching aesthetic register…',
-  save_state: 'Marking this version…',
-  restore_state: 'Restoring an earlier state…',
-  render_view: 'Composing the photoreal view…',
-  query_region: 'Resolving the spatial phrase…',
-}
-
-function thoughtFor(toolName: string, profileVoice: Record<string, string> | undefined): string | undefined {
-  return profileVoice?.[toolName] ?? GENERIC_THOUGHTS[toolName]
-}
-
 const HISTORY_KEY = 'wright.chat.v1'
 
 // Agentic loop limits. The model gets to see its tool results and self-correct on error,
 // capped so a stubborn miss can't spin. The scene snapshot carries state, so we only resend a
 // short window of prior turns (older intent is already baked into the scene).
-const MAX_ITERS = 3
+// A normal turn now uses 2 rounds (act, then a text-only confirmation round); leave headroom
+// for one error-driven self-correction round on top of that.
+const MAX_ITERS = 4
 const HISTORY_TURNS = 16
 
 /** Collapse a finished assistant turn into a faithful one-line narrative for cross-turn
- *  memory — what it said plus what each tool actually did. This is what lets the model resolve
- *  "the one I just added", "bring it back", "undo that" reliably without resending the verbose
- *  tool-call/result pairs (those only live inside the in-flight loop). */
+ *  memory — its narration plus what each tool actually did, in order. This is what lets the
+ *  model resolve "the one I just added", "bring it back", "undo that" reliably without
+ *  resending the verbose tool-call/result pairs (those only live inside the in-flight loop). */
 function assistantSummary(m: ChatMsg): string {
   const parts: string[] = []
-  if (m.content) parts.push(m.content)
   for (const b of m.blocks) {
-    if (b.kind === 'step') {
+    if (b.kind === 'text' || b.kind === 'note' || b.kind === 'thought') {
+      if (b.text.trim()) parts.push(b.text.trim())
+    } else if (b.kind === 'step') {
       const s = b.data
       parts.push(s.status === 'error' ? `[${s.toolName} failed: ${s.error ?? 'error'}]` : `[${s.toolName}: ${s.detail ?? 'done'}]`)
     } else if (b.kind === 'render') {
       parts.push('[rendered the view]')
     }
   }
+  if (!parts.length && m.content) parts.push(m.content)  // fallback for old persisted msgs
   return parts.join(' ').trim() || 'Done.'
 }
 
@@ -155,7 +128,6 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const activeProfileId = useStyleProfile((s) => s.activeId)
-  const activeVoice = useStyleProfile((s) => s.profiles.find((p) => p.id === s.activeId)?.voice)
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
 
@@ -176,6 +148,21 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
   const appendBlock = useCallback((id: string, block: Block) => {
     updateAssistant(id, (m) => ({ ...m, blocks: [...m.blocks, block] }))
+  }, [updateAssistant])
+
+  /** Stream a chunk of the agent's narration into the transcript: extend the trailing text
+   *  block if the last thing it did was talk, else start a new one — so prose interleaves with
+   *  tool steps in arrival order (a tool call "closes" the current line; later text opens a new
+   *  one). This is what makes the turn read like an agent working, not a list of chips. */
+  const appendTextDelta = useCallback((id: string, chunk: string) => {
+    updateAssistant(id, (m) => {
+      const last = m.blocks[m.blocks.length - 1]
+      if (last && last.kind === 'text') {
+        const blocks = m.blocks.slice(0, -1).concat({ ...last, text: last.text + chunk })
+        return { ...m, loading: false, blocks }
+      }
+      return { ...m, loading: false, blocks: [...m.blocks, { kind: 'text', id: crypto.randomUUID(), text: chunk }] }
+    })
   }, [updateAssistant])
 
   const patchStep = useCallback((id: string, stepId: string, patch: Partial<ChatStepData>) => {
@@ -199,12 +186,10 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     }
   }, [onRenderUrl, appendBlock])
 
-  /** Apply one tool call as it streams in: thought line → running step → dispatch → outcome.
+  /** Apply one tool call as it streams in: running step → dispatch → outcome. The agent's own
+   *  streamed narration (not a canned chip) is what precedes the step now.
    *  Returns the dispatch result so the agentic loop can feed it back to the model. */
   const runToolCall = useCallback((assistantId: string, call: ToolCall): DispatchResult => {
-    const thought = thoughtFor(call.name, activeVoice)
-    if (thought) appendBlock(assistantId, { kind: 'thought', id: crypto.randomUUID(), text: thought })
-
     const stepId = crypto.randomUUID()
     appendBlock(assistantId, {
       kind: 'step',
@@ -222,7 +207,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       appendBlock(assistantId, { kind: 'note', id: crypto.randomUUID(), text: result.detail })
     }
     return result
-  }, [appendBlock, patchStep, handleRender, activeVoice])
+  }, [appendBlock, patchStep, handleRender])
 
   const handleSubmit = useCallback(async () => {
     const text = input.trim()
@@ -261,14 +246,14 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             roundCalls.push({ id, name: call.name, arguments: call.arguments ?? {} })
             roundResults.push(result)
           },
-          // Stream the reply text in live (append), so it types out token-by-token.
+          // Stream the agent's narration into the transcript, interleaved with tool steps.
           onMessageDelta: (chunk) => {
             roundMessage += chunk
-            updateAssistant(replyId, (m) => ({ ...m, loading: false, content: (m.content ?? '') + chunk }))
+            appendTextDelta(replyId, chunk)
           },
           onMessage: (msg) => {
             roundMessage = msg
-            updateAssistant(replyId, (m) => ({ ...m, loading: false, content: msg }))
+            appendBlock(replyId, { kind: 'text', id: crypto.randomUUID(), text: msg })
           },
           onError: (detail) => { streamError = detail },
         }, model)
@@ -288,8 +273,9 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
           convo.push({ role: 'tool', tool_call_id: c.id, content: r.ok ? `ok: ${r.detail ?? 'done'}` : `error: ${r.error ?? 'failed'}` })
         })
 
-        if (roundResults.every((r) => r.ok)) break  // clean turn → no need to loop
-        // else: an error occurred — loop so the model sees the result and self-corrects.
+        // Don't stop on success: loop once more so the model sees the results and either
+        // self-corrects (on error) or emits its closing confirmation line (a text-only round,
+        // which exits via the `roundCalls.length === 0` check above). Capped by MAX_ITERS.
       }
       // commit() keeps the step only if the scene actually changed (drops render-only turns).
       if (began) useUndoStack.getState().commit()
@@ -374,6 +360,13 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
                       </p>
                     )
                   }
+                  if (b.kind === 'text') {
+                    return (
+                      <div key={b.id} className="wright-text-in max-w-[92%] text-sm leading-relaxed text-wright-white/90">
+                        <Markdown text={b.text} />
+                      </div>
+                    )
+                  }
                   if (b.kind === 'step') {
                     return <ChatStep key={b.id} step={b.data} />
                   }
@@ -394,7 +387,8 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
                   )
                 })}
 
-                {msg.content && (
+                {/* Legacy fallback: messages persisted before narration became `text` blocks. */}
+                {msg.content && !msg.blocks.some((b) => b.kind === 'text') && (
                   <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-wright-surface/50 px-4 py-3 text-sm text-wright-white/90 ring-1 ring-wright-border">
                     <Markdown text={msg.content} />
                   </div>
