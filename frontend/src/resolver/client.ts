@@ -10,6 +10,7 @@ import { sceneSummary, renderDescription } from '../scene/serialize'
 import { buildWaypoints, resolveView } from '../scene/waypoints'
 import { useEditMemory } from '../scene/edit-memory'
 import { useSelection } from '../scene/selection'
+import { useUndoStack } from '../scene/undo-stack'
 
 /** The selected item id (if the canvas selection is an item), for "this"/"the selected one". */
 function selectionItemIds(): string[] {
@@ -43,6 +44,8 @@ export async function sendChat(history: ChatTurn[], profileId: string, provider:
       waypoints: buildWaypoints(scene),
       recent_edits: useEditMemory.getState().recent(),
       selection_item_ids: selectionItemIds(),
+      can_undo: useUndoStack.getState().canUndo(),
+      can_redo: useUndoStack.getState().canRedo(),
     }),
   })
   if (!res.ok) {
@@ -81,6 +84,8 @@ export async function sendChatStream(
       waypoints: buildWaypoints(scene),
       recent_edits: useEditMemory.getState().recent(),
       selection_item_ids: selectionItemIds(),
+      can_undo: useUndoStack.getState().canUndo(),
+      can_redo: useUndoStack.getState().canRedo(),
     }),
   })
   if (!res.ok || !res.body) {
