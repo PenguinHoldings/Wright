@@ -29,6 +29,20 @@ export interface ChatResult {
   provider: string
 }
 
+/** A function tool call in the OpenAI message format the resolver round-trips. */
+export interface ToolCallSpec { id: string; type: 'function'; function: { name: string; arguments: string } }
+
+/**
+ * One message in the resolver conversation, OpenAI-shaped so the agentic loop can feed the
+ * model its own tool calls + their results and let it self-correct. A finished assistant turn
+ * is collapsed to a plain `content` summary across turns; only the in-flight loop carries the
+ * verbose `tool_calls` / `role:'tool'` pairs (the scene snapshot already encodes the outcome).
+ */
+export type ResolverMessage =
+  | { role: 'user' | 'assistant'; content: string | null; tool_calls?: ToolCallSpec[] }
+  | { role: 'tool'; tool_call_id: string; content: string }
+
+/** @deprecated use ResolverMessage. Kept for the non-streaming sendChat signature. */
 export interface ChatTurn { role: 'user' | 'assistant'; content: string }
 
 export async function sendChat(history: ChatTurn[], profileId: string, provider: Provider): Promise<ChatResult> {
@@ -67,7 +81,7 @@ export interface StreamHandlers {
  * first-token latency instead of waiting for the whole batch (and the old fake stagger).
  */
 export async function sendChatStream(
-  history: ChatTurn[],
+  history: ResolverMessage[],
   profileId: string,
   provider: Provider,
   handlers: StreamHandlers,
