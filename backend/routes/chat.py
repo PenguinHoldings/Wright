@@ -25,6 +25,7 @@ class ChatRequest(BaseModel):
     messages: list[dict]
     profile_id: str = "japandi"
     provider: str | None = None
+    model: str | None = None                               # OpenRouter model override (UI picker)
     scene: dict = Field(default_factory=dict)              # SceneSummary from the frontend
     waypoints: dict = Field(default_factory=dict)          # WaypointRegistry from the frontend
     recent_edits: list[dict] = Field(default_factory=list) # Rolling session memory (last N edits)
@@ -33,10 +34,18 @@ class ChatRequest(BaseModel):
     can_redo: bool = False                                 # Is there an undone edit to redo?
 
 
+def _apply_model(resolver, provider: str, model: str | None) -> None:
+    """Honor the UI's model picker for OpenRouter (the resolver reads its model from env by
+    default; this overrides it per request). No-op for other providers."""
+    if model and provider == "openrouter" and hasattr(resolver, "model"):
+        resolver.model = model
+
+
 @router.post("/chat")
 def chat(req: ChatRequest) -> dict:
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
+    _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
     system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo)
 
@@ -53,6 +62,7 @@ def chat(req: ChatRequest) -> dict:
 def chat_stream(req: ChatRequest) -> StreamingResponse:
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
+    _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
     system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo)
 

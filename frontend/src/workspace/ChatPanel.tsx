@@ -6,6 +6,7 @@
  */
 import { useState, useRef, useEffect, useCallback } from 'react'
 import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
+import Markdown from './Markdown'
 import { sendChatStream, renderScene, type Provider, type ToolCall, type ResolverMessage } from '../resolver/client'
 import { dispatch, type DispatchResult } from '../scene/mutators'
 import { useUndoStack } from '../scene/undo-stack'
@@ -29,8 +30,21 @@ const PROVIDERS: { value: Provider; label: string }[] = [
   { value: 'openrouter', label: 'OpenRouter' },
   { value: 'anthropic', label: 'Anthropic' },
   { value: 'gemini', label: 'Gemini' },
-  
+
 ]
+
+// OpenRouter model options for live A/B testing — fast, tool-use-capable instruct models
+// (reasoning models are a poor fit here: the leverage is the tool surface, not the model's
+// chain-of-thought). The picker overrides OPENROUTER_MODEL per request.
+const DEFAULT_MODEL = 'openai/gpt-4o-mini'
+const MODELS: { value: string; label: string }[] = [
+  { value: 'openai/gpt-4o-mini', label: 'GPT-4o mini' },
+  { value: 'deepseek/deepseek-chat', label: 'DeepSeek V3' },
+  { value: 'anthropic/claude-3.5-haiku', label: 'Claude 3.5 Haiku' },
+  { value: 'google/gemini-2.0-flash-001', label: 'Gemini 2.0 Flash' },
+  { value: 'meta-llama/llama-3.3-70b-instruct', label: 'Llama 3.3 70B' },
+]
+const MODEL_KEY = 'wright.model'
 
 /** Short reasoning line shown before a tool fires — gives the agent a "voice". The
  *  active Style Profile may override these via its `voice` map, so a Japandi switch
@@ -132,6 +146,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [provider, setProvider] = useState<Provider>('openrouter')
+  const [model, setModel] = useState<string>(() => localStorage.getItem(MODEL_KEY) || DEFAULT_MODEL)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const activeProfileId = useStyleProfile((s) => s.activeId)
@@ -142,6 +157,8 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   useEffect(() => {
     try { localStorage.setItem(HISTORY_KEY, JSON.stringify(persistableMessages(messages))) } catch { /* quota — ignore */ }
   }, [messages])
+
+  useEffect(() => { try { localStorage.setItem(MODEL_KEY, model) } catch { /* ignore */ } }, [model])
 
   const clearSession = useCallback(() => {
     setMessages([])
@@ -220,7 +237,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       for (let iter = 0; iter < MAX_ITERS; iter++) {
         const roundCalls: { id: string; name: string; arguments: Record<string, unknown> }[] = []
         const roundResults: DispatchResult[] = []
-        let roundMessage: string | null = null
+        let roundMessage = ''
         let streamError: string | null = null
 
         await sendChatStream(convo, activeProfileId, provider, {
@@ -233,12 +250,17 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             roundCalls.push({ id, name: call.name, arguments: call.arguments ?? {} })
             roundResults.push(result)
           },
+          // Stream the reply text in live (append), so it types out token-by-token.
+          onMessageDelta: (chunk) => {
+            roundMessage += chunk
+            updateAssistant(replyId, (m) => ({ ...m, loading: false, content: (m.content ?? '') + chunk }))
+          },
           onMessage: (msg) => {
             roundMessage = msg
             updateAssistant(replyId, (m) => ({ ...m, loading: false, content: msg }))
           },
           onError: (detail) => { streamError = detail },
-        })
+        }, model)
 
         const err: string | null = streamError
         if (err) { updateAssistant(replyId, (m) => ({ ...m, loading: false, error: err })); break }
@@ -247,7 +269,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
         // Record this round so a retry iteration can see what was tried and how it landed.
         convo.push({
           role: 'assistant',
-          content: roundMessage,
+          content: roundMessage || null,
           tool_calls: roundCalls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.arguments) } })),
         })
         roundCalls.forEach((c, i) => {
@@ -268,7 +290,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       setLoading(false)
       inputRef.current?.focus()
     }
-  }, [input, loading, messages, activeProfileId, provider, updateAssistant, runToolCall])
+  }, [input, loading, messages, activeProfileId, provider, model, updateAssistant, runToolCall])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit() }
@@ -290,6 +312,16 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
               className="rounded-lg border border-wright-border bg-wright-surface px-2 py-1 text-[10px] uppercase tracking-wider text-wright-gray outline-none transition-colors hover:border-wright-accent hover:text-wright-white"
               title="Start a new session"
             >New</button>
+          )}
+          {provider === 'openrouter' && (
+            <select
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              title="Model (OpenRouter) — A/B latency & tool-use reliability"
+              className="rounded-lg border border-wright-border bg-wright-surface px-2 py-1 text-xs text-wright-gray outline-none transition-colors hover:border-wright-accent hover:text-wright-white"
+            >
+              {MODELS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
           )}
           <select
             value={provider}
@@ -346,7 +378,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
                 {msg.content && (
                   <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-wright-surface/50 px-4 py-3 text-sm text-wright-white/90 ring-1 ring-wright-border">
-                    {msg.content}
+                    <Markdown text={msg.content} />
                   </div>
                 )}
               </div>
