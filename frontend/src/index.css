@@ -49,6 +49,11 @@
   animation: wright-thought-in 340ms ease-out both;
 }
 
+/* Agent narration: gentle fade so streamed prose doesn't jump as tokens arrive. */
+.wright-text-in {
+  animation: wright-thought-in 200ms ease-out both;
+}
+
 /* Studio canvas: drafting-paper grid + atmospheric vignette. Both layers sit far below
    content so they create depth without competing. The grid uses tabular spacing (40px)
    echoing architectural drafting; the vignette pulls focus inward. */
