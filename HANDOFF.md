@@ -1,6 +1,75 @@
-# Handoff — Wright (branch `rebuild`)
+# Handoff — Wright
 
-Last updated: 2026-05-22. Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product).
+Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product). Latest session first.
+
+---
+
+# Session — 2026-06-17 (branch `resolver-v2`)
+
+This session finished Plan A's resolver work and rebuilt the chat into a real agentic,
+Claude/Replit-grade interface. All on `resolver-v2`, not yet merged to `main`. 12 commits
+(`e65e6a6`…`df5bbd8`), 52 frontend tests green, `tsc`/`vite build` clean throughout.
+
+## What shipped
+- **A3 — reference resolution v2** (`scene/item-ref.ts`): `resolveItemRef(items, ref, ctx)`
+  now resolves class+region ("the sofa in the kitchen"), proximity ("the chair near the
+  hearth"), ordinal ("the second chair from the window"), and canvas selection ("this one").
+  Back-compatible 2-arg form preserved. Selection plumbed client → `ChatRequest` → prompt hint
+  (activates once items become canvas-selectable — **item selection UI is the one missing piece**).
+- **A4 — new tools** (`tools.py`, `mutators.ts`): `scale_object` (whitelist art/rug/mirror,
+  0.5–2×), `describe_scene` (read-only; rendered as a visible **card**, not a buried step),
+  `set_lighting_intensity` (sun+env multiplier), `set_time_of_day` (`scene/time-of-day.ts`,
+  deterministic sun azimuth/elevation/warmth). SceneCanvas honors both behind null-guards so the
+  default render path is byte-for-byte unchanged. **`set_time_of_day` IBL wiring was never
+  visually verified** (HMR-fragile per the gotchas below) — confirm with a hard reload.
+- **Redo fix**: redo never fired because the stateless backend had no signal a redo was
+  available. Now ships `can_undo`/`can_redo` + an EDIT HISTORY prompt hint.
+- **Agentic loop + faithful memory** (`ChatPanel.tsx`, `client.ts`, `chat.py`): the chat is now
+  a **client-driven agentic loop**. Each round's tool calls + results are appended to the convo
+  as OpenAI-shaped `assistant(tool_calls)` + `role:"tool"` messages; the model sees results and
+  self-corrects on error. It no longer breaks on success — it runs one more round so the model
+  emits a closing confirmation (how Claude Code behaves). `MAX_ITERS=4`. Cross-turn history is
+  collapsed to a faithful one-line summary per turn and bounded to ~16 messages (cheap, because
+  the scene snapshot carries state). `tool_call_id`s are minted client-side (no backend id work).
+- **Model-readable placement errors** (`scene/placement.ts`): `resolveAt` returns
+  `{pose,label} | {error}` with specific messages (e.g. too-narrow wall reports usable run vs
+  item width). This is what makes self-correction actually work — asset dimensions are the only
+  error class invisible to the model (the catalog ships keys, not sizes), so "put a wide sofa on
+  the narrow hallway wall" is the reliable self-correction test.
+- **Chat Phase 3 + narration + editorial UI**: token-streamed replies (`message_delta` events),
+  a dependency-free `<Markdown>`, a **live OpenRouter model picker** (DeepSeek V4 Flash default;
+  GPT-5.4 nano / Claude Haiku 4.5 for demos — see `memory/feedback_openrouter_only.md`). The
+  agent now **narrates** its work (lead-in + closing line; canned "thought" chips removed); text
+  streams interleaved with tool steps as ordered blocks. Full editorial panel rework: warm
+  studio atmosphere, a chunky **mallet** loader with carpentry/design phrases ("Wrighting…"),
+  Inter body + Fraunces display, clickable empty-state prompts, a polished composer.
+
+## Resolver architecture (current truth)
+- Stateless backend; **tools execute on the frontend** (`scene/mutators.ts`), so the agentic
+  loop lives in `ChatPanel.tsx`, not the backend. Backend `/api/chat/stream` is single-round.
+- **OpenRouter only** in practice (`providers/openrouter.py`, OpenAI chat-completions). Ignore
+  `providers/anthropic.py`. Default model `deepseek/deepseek-v4-flash`.
+- Prompt split into cached stable prefix + volatile tail (`resolver/prompt.py`).
+
+## Next up — render fidelity (Bet 3), the demo-critical gap
+Agreed priority for next session. The editing loop is solid; the **render** is the least-proven
+bet and the thing a Nawy owner actually judges (see `memory/project_nawy_gtm.md`: pitch Wright
+to **Nawy Unlocked**, then YC Fall 2026). Start by auditing how scene state becomes an image:
+`backend/routes/render.py`, `backend/render/fal.py`, `frontend/src/scene/serialize.ts`
+(`renderDescription`), and the `render_view` tool path. Find where fidelity breaks (object
+hallucination, material drift, scale), then design conditioning around it. Target: a faithful,
+profile-styled, client-grade image.
+
+## Known loose ends
+- **Item selection UI** in the canvas (would activate the "this one" selection ref — plumbing is done).
+- **`set_time_of_day` / `set_lighting_intensity` IBL** never visually verified — hard-reload and check.
+- Hammer loader geometry was iterated blind then against one screenshot; may want a final visual pass.
+- Gated surface tools (ceiling/baseboard/cornice/opening) still renderer-track, not exposed.
+- Bundle ~1.6 MB (code-split deferred). `resolver-v2` not merged to `main`.
+
+---
+
+# Session — 2026-05-22 (branch `rebuild`)
 
 ## Where things stand
 The deterministic render pipeline is working and looks good. Floor plan → Scene IR →
