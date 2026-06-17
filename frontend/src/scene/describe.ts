@@ -38,15 +38,16 @@ export function describeScene(scene: Scene, reg: WaypointRegistry, region?: stri
   const tod = scene.timeOfDay != null ? `, ${scene.timeOfDay.toFixed(0)}:00` : ''
   lines.push(`Lighting: ${scene.lighting}${intensity}${tod}`)
 
+  // Scope to one zone only if the region waypoint actually resolves; otherwise describe the
+  // whole scene (a region arg the model guessed wrong shouldn't yield an empty answer).
   const targetZoneId = region ? reg.regions[region]?.zoneId : null
-  const zones = targetZoneId ? scene.zones.filter((z) => z.id === targetZoneId) : scene.zones
+  const scoped = !!targetZoneId
+  const zones = scoped ? scene.zones.filter((z) => z.id === targetZoneId) : scene.zones
 
-  if (!region || targetZoneId) {
-    lines.push('Rooms:')
-    for (const z of zones) lines.push(...describeZone(scene, reg, z))
-  }
+  lines.push('Rooms:')
+  for (const z of zones) lines.push(...describeZone(scene, reg, z))
 
-  if (!region) {
+  if (!scoped) {
     const painted = scene.walls
       .map((w) => ({ label: prettyLabel(surfaceLabels(reg, w.id)) ?? w.id, mat: w.material.name }))
       .filter((w) => w.mat)

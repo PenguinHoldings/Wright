@@ -16,6 +16,7 @@ type Block =
   | { kind: 'thought'; id: string; text: string }
   | { kind: 'step'; id: string; data: ChatStepData }
   | { kind: 'render'; id: string; url: string }
+  | { kind: 'note'; id: string; text: string }   // read-only output surfaced as a visible card (describe_scene)
 
 interface ChatMsg {
   id: string
@@ -214,6 +215,12 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     const [result] = dispatch([call], (vw) => { void handleRender(assistantId, vw) })
     const status: StepStatus = result.ok ? 'done' : 'error'
     patchStep(assistantId, stepId, { status, detail: result.detail, error: result.error, finishedAt: Date.now() })
+
+    // describe_scene is read-only introspection — its output IS the answer to the user, so
+    // surface it as a visible card instead of leaving it inside the collapsed step expander.
+    if (call.name === 'describe_scene' && result.ok && result.detail) {
+      appendBlock(assistantId, { kind: 'note', id: crypto.randomUUID(), text: result.detail })
+    }
     return result
   }, [appendBlock, patchStep, handleRender, activeVoice])
 
@@ -369,6 +376,13 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
                   }
                   if (b.kind === 'step') {
                     return <ChatStep key={b.id} step={b.data} />
+                  }
+                  if (b.kind === 'note') {
+                    return (
+                      <div key={b.id} className="wright-step-in max-w-[95%] rounded-xl bg-wright-surface/40 px-4 py-3 text-sm text-wright-white/90 ring-1 ring-wright-border">
+                        <Markdown text={b.text} />
+                      </div>
+                    )
                   }
                   return (
                     <div key={b.id} className="wright-step-in overflow-hidden rounded-xl ring-1 ring-wright-border">
