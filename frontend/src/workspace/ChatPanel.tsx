@@ -39,11 +39,9 @@ const PROVIDERS: { value: Provider; label: string }[] = [
 // excluded). The picker overrides OPENROUTER_MODEL per request. IDs verified on openrouter.ai.
 const DEFAULT_MODEL = 'deepseek/deepseek-v4-flash'
 const MODELS: { value: string; label: string }[] = [
-  { value: 'deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash' },
-  { value: 'google/gemini-3.5-flash', label: 'Gemini 3.5 Flash' },
-  { value: 'google/gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite' },
-  { value: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5' },
-  { value: 'openai/gpt-5.4-mini', label: 'GPT-5.4 mini' },
+  { value: 'deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash' },   // default — fast, ~free
+  { value: 'openai/gpt-5.4-nano', label: 'GPT-5.4 nano' },               // demo: fast, stronger tool-use
+  { value: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5' },    // demo: strongest tool-use
 ]
 const MODEL_KEY = 'wright.model'
 
