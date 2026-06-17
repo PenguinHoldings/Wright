@@ -6,8 +6,8 @@
  */
 import { useState, useRef, useEffect, useCallback } from 'react'
 import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
-import { sendChatStream, renderScene, type Provider, type ToolCall, type ChatTurn } from '../resolver/client'
-import { dispatch } from '../scene/mutators'
+import { sendChatStream, renderScene, type Provider, type ToolCall, type ResolverMessage } from '../resolver/client'
+import { dispatch, type DispatchResult } from '../scene/mutators'
 import { useUndoStack } from '../scene/undo-stack'
 import { useStyleProfile } from '../studio/style-profile'
 
@@ -65,6 +65,42 @@ function thoughtFor(toolName: string, profileVoice: Record<string, string> | und
 }
 
 const HISTORY_KEY = 'wright.chat.v1'
+
+// Agentic loop limits. The model gets to see its tool results and self-correct on error,
+// capped so a stubborn miss can't spin. The scene snapshot carries state, so we only resend a
+// short window of prior turns (older intent is already baked into the scene).
+const MAX_ITERS = 3
+const HISTORY_TURNS = 16
+
+/** Collapse a finished assistant turn into a faithful one-line narrative for cross-turn
+ *  memory — what it said plus what each tool actually did. This is what lets the model resolve
+ *  "the one I just added", "bring it back", "undo that" reliably without resending the verbose
+ *  tool-call/result pairs (those only live inside the in-flight loop). */
+function assistantSummary(m: ChatMsg): string {
+  const parts: string[] = []
+  if (m.content) parts.push(m.content)
+  for (const b of m.blocks) {
+    if (b.kind === 'step') {
+      const s = b.data
+      parts.push(s.status === 'error' ? `[${s.toolName} failed: ${s.error ?? 'error'}]` : `[${s.toolName}: ${s.detail ?? 'done'}]`)
+    } else if (b.kind === 'render') {
+      parts.push('[rendered the view]')
+    }
+  }
+  return parts.join(' ').trim() || 'Done.'
+}
+
+/** Build the bounded cross-turn history sent with a new turn. */
+function buildBaseHistory(messages: ChatMsg[]): ResolverMessage[] {
+  return messages
+    .filter((m) => !m.loading)
+    .slice(-HISTORY_TURNS)
+    .map((m): ResolverMessage =>
+      m.role === 'user'
+        ? { role: 'user', content: m.content ?? '' }
+        : { role: 'assistant', content: assistantSummary(m) },
+    )
+}
 
 /** Strip volatile fields so a reload never resurrects a stuck "loading" turn. */
 function persistableMessages(msgs: ChatMsg[]): ChatMsg[] {
@@ -141,8 +177,9 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     }
   }, [onRenderUrl, appendBlock])
 
-  /** Apply one tool call as it streams in: thought line → running step → dispatch → outcome. */
-  const runToolCall = useCallback((assistantId: string, call: ToolCall) => {
+  /** Apply one tool call as it streams in: thought line → running step → dispatch → outcome.
+   *  Returns the dispatch result so the agentic loop can feed it back to the model. */
+  const runToolCall = useCallback((assistantId: string, call: ToolCall): DispatchResult => {
     const thought = thoughtFor(call.name, activeVoice)
     if (thought) appendBlock(assistantId, { kind: 'thought', id: crypto.randomUUID(), text: thought })
 
@@ -156,6 +193,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     const [result] = dispatch([call], (vw) => { void handleRender(assistantId, vw) })
     const status: StepStatus = result.ok ? 'done' : 'error'
     patchStep(assistantId, stepId, { status, detail: result.detail, error: result.error, finishedAt: Date.now() })
+    return result
   }, [appendBlock, patchStep, handleRender, activeVoice])
 
   const handleSubmit = useCallback(async () => {
@@ -168,31 +206,58 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     setInput('')
     setLoading(true)
 
-    const history: ChatTurn[] = messages
-      .filter((m) => !m.loading)
-      .map((m) => ({ role: m.role, content: m.content ?? 'Done.' }))
-    history.push({ role: 'user', content: text })
+    // Working conversation for THIS turn. Starts from the bounded cross-turn history + the new
+    // user message; the loop appends the model's tool calls + their results so it can self-
+    // correct (sendChatStream also ships the fresh scene snapshot each round).
+    const convo: ResolverMessage[] = [...buildBaseHistory(messages), { role: 'user', content: text }]
 
-    // One undo checkpoint per turn, opened lazily on the first mutating call. Skipped for
-    // undo/redo turns so they operate on the existing stack rather than snapshotting over it.
+    // One undo checkpoint per turn (across all loop iterations), opened lazily on the first
+    // mutating call. Skipped for undo/redo turns so they operate on the existing stack.
     let began = false
     let isUndoTurn = false
 
     try {
-      await sendChatStream(history, activeProfileId, provider, {
-        onToolCall: (call) => {
-          updateAssistant(replyId, (m) => (m.loading ? { ...m, loading: false } : m))
-          if (call.name === 'undo' || call.name === 'redo') isUndoTurn = true
-          if (!began && !isUndoTurn) { useUndoStack.getState().begin(); began = true }
-          runToolCall(replyId, call)
-        },
-        onMessage: (msg) => {
-          updateAssistant(replyId, (m) => ({ ...m, loading: false, content: msg }))
-        },
-        onError: (detail) => {
-          updateAssistant(replyId, (m) => ({ ...m, loading: false, error: detail }))
-        },
-      })
+      for (let iter = 0; iter < MAX_ITERS; iter++) {
+        const roundCalls: { id: string; name: string; arguments: Record<string, unknown> }[] = []
+        const roundResults: DispatchResult[] = []
+        let roundMessage: string | null = null
+        let streamError: string | null = null
+
+        await sendChatStream(convo, activeProfileId, provider, {
+          onToolCall: (call) => {
+            updateAssistant(replyId, (m) => (m.loading ? { ...m, loading: false } : m))
+            if (call.name === 'undo' || call.name === 'redo') isUndoTurn = true
+            if (!began && !isUndoTurn) { useUndoStack.getState().begin(); began = true }
+            const id = `call_${iter}_${roundCalls.length}`
+            const result = runToolCall(replyId, call)
+            roundCalls.push({ id, name: call.name, arguments: call.arguments ?? {} })
+            roundResults.push(result)
+          },
+          onMessage: (msg) => {
+            roundMessage = msg
+            updateAssistant(replyId, (m) => ({ ...m, loading: false, content: msg }))
+          },
+          onError: (detail) => { streamError = detail },
+        })
+
+        const err: string | null = streamError
+        if (err) { updateAssistant(replyId, (m) => ({ ...m, loading: false, error: err })); break }
+        if (roundCalls.length === 0) break  // model just talked → turn complete
+
+        // Record this round so a retry iteration can see what was tried and how it landed.
+        convo.push({
+          role: 'assistant',
+          content: roundMessage,
+          tool_calls: roundCalls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.arguments) } })),
+        })
+        roundCalls.forEach((c, i) => {
+          const r = roundResults[i]
+          convo.push({ role: 'tool', tool_call_id: c.id, content: r.ok ? `ok: ${r.detail ?? 'done'}` : `error: ${r.error ?? 'failed'}` })
+        })
+
+        if (roundResults.every((r) => r.ok)) break  // clean turn → no need to loop
+        // else: an error occurred — loop so the model sees the result and self-corrects.
+      }
       // commit() keeps the step only if the scene actually changed (drops render-only turns).
       if (began) useUndoStack.getState().commit()
       updateAssistant(replyId, (m) => ({ ...m, loading: false }))
