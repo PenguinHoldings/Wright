@@ -11,7 +11,9 @@ from ..tools import get_tool_schemas
 from ..trace import build_trace
 
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "openai/gpt-4o-mini"
+# Current fast, tool-capable default (June 2026). Override per-request from the UI picker or
+# globally via OPENROUTER_MODEL.
+DEFAULT_MODEL = "deepseek/deepseek-v4-flash"
 # Provider routing preference. "throughput" picks the fastest-serving backend for the model;
 # set OPENROUTER_PROVIDER_SORT="" (or "price") to opt out / favour cost instead.
 DEFAULT_SORT = "throughput"

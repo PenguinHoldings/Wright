@@ -33,16 +33,17 @@ const PROVIDERS: { value: Provider; label: string }[] = [
 
 ]
 
-// OpenRouter model options for live A/B testing — fast, tool-use-capable instruct models
-// (reasoning models are a poor fit here: the leverage is the tool surface, not the model's
-// chain-of-thought). The picker overrides OPENROUTER_MODEL per request.
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
+// OpenRouter model options for live A/B testing — current (June 2026) fast, tool-use-capable
+// instruct models (reasoning models are a poor fit here: the leverage is the tool surface, not
+// the model's chain-of-thought, so e.g. Qwen 3.6's mandatory CoT and DeepSeek V4 Pro are
+// excluded). The picker overrides OPENROUTER_MODEL per request. IDs verified on openrouter.ai.
+const DEFAULT_MODEL = 'deepseek/deepseek-v4-flash'
 const MODELS: { value: string; label: string }[] = [
-  { value: 'openai/gpt-4o-mini', label: 'GPT-4o mini' },
-  { value: 'deepseek/deepseek-chat', label: 'DeepSeek V3' },
-  { value: 'anthropic/claude-3.5-haiku', label: 'Claude 3.5 Haiku' },
-  { value: 'google/gemini-2.0-flash-001', label: 'Gemini 2.0 Flash' },
-  { value: 'meta-llama/llama-3.3-70b-instruct', label: 'Llama 3.3 70B' },
+  { value: 'deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash' },
+  { value: 'google/gemini-3.5-flash', label: 'Gemini 3.5 Flash' },
+  { value: 'google/gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite' },
+  { value: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5' },
+  { value: 'openai/gpt-5.4-mini', label: 'GPT-5.4 mini' },
 ]
 const MODEL_KEY = 'wright.model'
 
@@ -146,7 +147,12 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [provider, setProvider] = useState<Provider>('openrouter')
-  const [model, setModel] = useState<string>(() => localStorage.getItem(MODEL_KEY) || DEFAULT_MODEL)
+  const [model, setModel] = useState<string>(() => {
+    // Fall back to the default if a previously-stored model is no longer in the list (so a
+    // stale id from an earlier build doesn't leave the dropdown blank).
+    const stored = localStorage.getItem(MODEL_KEY)
+    return stored && MODELS.some((m) => m.value === stored) ? stored : DEFAULT_MODEL
+  })
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const activeProfileId = useStyleProfile((s) => s.activeId)
