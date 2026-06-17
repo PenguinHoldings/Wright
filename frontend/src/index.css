@@ -61,17 +61,24 @@
    a quick downward nod about the head, with a spark on the striking face at the bottom of the
    tap. Subtle and legible at small size (a small nod can't look broken like a full swing). */
 @keyframes wright-hammer {
-  0%, 38%, 100% { transform: rotate(-8deg); }
-  56%           { transform: rotate(6deg); }   /* tap down */
-  74%           { transform: rotate(-8deg); }   /* lift back */
+  0%, 42%, 100% { transform: rotate(-10deg); }
+  60%           { transform: rotate(3deg); }    /* tap down — head dips to the face */
+  76%           { transform: rotate(-10deg); }   /* lift back */
 }
-.wright-hammer { transform-origin: 15px 8px; animation: wright-hammer 880ms cubic-bezier(0.45, 0, 0.5, 1) infinite; }
+.wright-hammer { transform-origin: 11px 7px; animation: wright-hammer 900ms cubic-bezier(0.45, 0, 0.5, 1) infinite; }
 
 @keyframes wright-spark {
-  0%, 50%, 100% { opacity: 0; transform: scale(0.3); }
-  60%           { opacity: 0.9; transform: scale(1); }
+  0%, 52%, 100% { opacity: 0; transform: scale(0.3); }
+  64%           { opacity: 0.9; transform: scale(1); }
 }
-.wright-spark { transform-origin: 8px 14px; animation: wright-spark 880ms ease-out infinite; }
+.wright-spark { transform-origin: 4.6px 12.6px; animation: wright-spark 900ms ease-out infinite; }
+
+/* Warm atmosphere behind the transcript so the panel reads as a lit studio, not a black void. */
+.wright-chat-atmos {
+  background:
+    radial-gradient(130% 55% at 50% -8%, rgba(181, 150, 109, 0.07), transparent 62%),
+    radial-gradient(120% 45% at 50% 112%, rgba(181, 150, 109, 0.035), transparent 60%);
+}
 
 /* Loading phrase swap: crossfade up so "Wrighting…" → "Dovetailing…" doesn't hard-cut. */
 @keyframes wright-phrase-in {

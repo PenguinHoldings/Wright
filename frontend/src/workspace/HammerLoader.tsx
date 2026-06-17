@@ -1,9 +1,9 @@
 /**
- * HammerLoader — Wright's "thinking" indicator. Wright is an Old-English word for a maker or
- * craftsman (wheelwright, playwright, cartwright), so the loader is a small claw hammer tapping,
- * paired with rotating craft/design phrases (a nod to Claude's "Cooking…"). "Wrighting…" leads.
+ * HammerLoader — Wright's "thinking" indicator. Wright is Old English for a maker/craftsman
+ * (wheelwright, playwright, cartwright), so the loader is a chunky mallet that taps, paired with
+ * rotating craft/design phrases (a nod to Claude's "Cooking…"). "Wrighting…" leads.
  *
- * `HammerMark` is the same hammer, static and subtle — Wright's byline mark in the transcript.
+ * `HammerMark` is the same mallet, static — Wright's small byline mark in the transcript.
  */
 import { useEffect, useState } from 'react'
 
@@ -13,27 +13,24 @@ const PHRASES = [
   'Sanding the edges…', 'Framing…', 'Squaring up…', 'Sketching…',
 ]
 
-/** A clean claw-hammer glyph in 🔨 orientation (head upper-left, handle to lower-right).
- *  `animated` drives the tap + spark; off for the static byline mark. */
+/** A chunky mallet glyph — a wide head over a thick handle (a clear T, not a thin diagonal that
+ *  reads as a "7"). `animated` drives the tap + spark; off for the static byline mark. */
 function Hammer({ size = 22, animated = false }: { size?: number; animated?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className="shrink-0 text-wright-accent" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-wright-accent" aria-hidden>
       <g className={animated ? 'wright-hammer' : ''}>
-        {/* handle — diagonal down to the lower-right (the grip) */}
-        <rect x="13.6" y="9" width="2.6" height="13.5" rx="1.3" fill="currentColor"
-              transform="rotate(34 14.9 9)" />
-        {/* head — the heavy bar; its left end is the striking face */}
-        <rect x="5" y="5" width="13" height="5.2" rx="2.2" fill="currentColor" />
-        {/* a hint of the claw split on the right cheek */}
-        <rect x="15.6" y="5" width="2.4" height="5.2" rx="1.1" fill="currentColor" opacity="0.5" />
+        {/* head — chunky striking block (its left end is the face) */}
+        <rect x="3.4" y="4" width="16.2" height="6" rx="2.3" />
+        {/* handle — thick and vertical */}
+        <rect x="9.6" y="9.4" width="3.8" height="11" rx="1.9" />
       </g>
-      {/* spark on the striking face at the bottom of the tap */}
-      <circle className={animated ? 'wright-spark' : ''} cx="7" cy="13.5" r="1.6" fill="currentColor" opacity="0" />
+      {/* spark on the striking face, popping at the bottom of the tap */}
+      <circle className={animated ? 'wright-spark' : ''} cx="4.6" cy="12.6" r="1.7" opacity="0" />
     </svg>
   )
 }
 
-/** Static, subtle byline mark for Wright's replies. */
+/** Static byline mark for Wright's replies. */
 export function HammerMark({ className = '' }: { className?: string }) {
   return <span className={`inline-flex ${className}`}><Hammer size={18} /></span>
 }
@@ -52,9 +49,9 @@ export default function HammerLoader() {
   }, [])
 
   return (
-    <div className="flex items-center gap-2 py-1">
+    <div className="flex items-center gap-2 py-0.5">
       <Hammer animated />
-      <span key={phrase} className="wright-phrase-in font-ui text-[13px] text-wright-mute">{phrase}</span>
+      <span key={phrase} className="wright-phrase-in text-[13px] text-wright-mute">{phrase}</span>
     </div>
   )
 }
