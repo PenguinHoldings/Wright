@@ -160,7 +160,24 @@ def _selection_section(selection_item_ids: list[str]) -> str:
     )
 
 
-def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict], selection_item_ids: list[str]) -> str:
+def _history_section(can_undo: bool, can_redo: bool) -> str:
+    """Tell the model what the undo/redo stack can do right now. The backend is stateless, so
+    without this the model can't tell that a prior edit was undone and is misled by RECENT
+    EDITS (which still lists the undone edit). This is what makes 'redo' reliably fire."""
+    bits = []
+    if can_undo:
+        bits.append("there is at least one edit that can be UNDONE (call undo)")
+    if can_redo:
+        bits.append(
+            "an edit was just undone and can be REDONE — if the user says 'redo', 'actually "
+            "keep that', 'bring it back', call the redo tool (do NOT re-derive the edit by hand)"
+        )
+    if not bits:
+        return ""
+    return "\nEDIT HISTORY: " + "; ".join(bits) + ".\n"
+
+
+def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict], selection_item_ids: list[str], can_undo: bool, can_redo: bool) -> str:
     """Per-turn state: live scene, live waypoint registry, recent edits.
 
     NOTE: the active Style Profile is deliberately NOT injected here. Feeding the profile's
@@ -170,7 +187,7 @@ def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dic
     (probably as a soft hint, not a hard palette) when we revisit profiles."""
     return f"""CURRENT SCENE (snapshot — source of truth):
 {json.dumps(scene_summary)}
-{_recent_edits_section(recent_edits or [])}{_selection_section(selection_item_ids or [])}
+{_recent_edits_section(recent_edits or [])}{_selection_section(selection_item_ids or [])}{_history_section(can_undo, can_redo)}
 LIVE WAYPOINTS for the current scene (address these by name):
 {_waypoint_lines(registry)}"""
 
@@ -182,8 +199,10 @@ def build_system_prompt(
     scene_summary: dict,
     recent_edits: list[dict] | None = None,
     selection_item_ids: list[str] | None = None,
+    can_undo: bool = False,
+    can_redo: bool = False,
 ) -> SystemPrompt:
     return SystemPrompt(
         stable=_stable_prefix(assets),
-        volatile=_volatile_suffix(registry, scene_summary, recent_edits or [], selection_item_ids or []),
+        volatile=_volatile_suffix(registry, scene_summary, recent_edits or [], selection_item_ids or [], can_undo, can_redo),
     )
