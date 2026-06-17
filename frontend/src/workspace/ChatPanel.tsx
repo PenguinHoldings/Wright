@@ -48,6 +48,14 @@ const MODELS: { value: string; label: string }[] = [
 ]
 const MODEL_KEY = 'wright.model'
 
+// Example directives for the empty state — click to run. Doubles as a guide to what Wright does.
+const SUGGESTIONS = [
+  'Make the back wall warm terracotta plaster',
+  'Add a low leather sofa facing the window',
+  'Warm up the lighting to golden hour',
+  'Lay an oak floor in the living room',
+]
+
 const HISTORY_KEY = 'wright.chat.v1'
 
 // Agentic loop limits. The model gets to see its tool results and self-correct on error,
@@ -210,8 +218,8 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     return result
   }, [appendBlock, patchStep, handleRender])
 
-  const handleSubmit = useCallback(async () => {
-    const text = input.trim()
+  const handleSubmit = useCallback(async (override?: string) => {
+    const text = (override ?? input).trim()
     if (!text || loading) return
 
     const userMsg: ChatMsg = { id: crypto.randomUUID(), role: 'user', content: text, blocks: [] }
@@ -296,18 +304,19 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
   return (
     <div className="flex h-full flex-col font-ui">
-      <div className="flex items-center justify-between border-b border-wright-border px-5 py-3">
-        <div className="flex items-baseline gap-3">
-          <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-wright-mute">Direct</span>
-          {messages.length > 0 && (
-            <span className="font-mono text-[10px] text-wright-mute/60">{messages.length} turns</span>
-          )}
+      <header className="flex items-center justify-between border-b border-wright-border/70 px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-wright-surface ring-1 ring-wright-border"><HammerMark /></span>
+          <div className="flex flex-col leading-none">
+            <span className="font-display text-[15px] tracking-wide text-wright-white">Wright</span>
+            <span className="mt-1 text-[8.5px] uppercase tracking-[0.32em] text-wright-mute">Direct</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {messages.length > 0 && (
             <button
               onClick={clearSession}
-              className="rounded-lg border border-wright-border bg-wright-surface px-2 py-1 text-[10px] uppercase tracking-wider text-wright-gray outline-none transition-colors hover:border-wright-accent hover:text-wright-white"
+              className="rounded-full px-2.5 py-1 text-[10px] uppercase tracking-[0.15em] text-wright-mute outline-none transition-colors hover:text-wright-white"
               title="Start a new session"
             >New</button>
           )}
@@ -316,7 +325,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
               value={model}
               onChange={(e) => setModel(e.target.value)}
               title="Model (OpenRouter) — A/B latency & tool-use reliability"
-              className="rounded-lg border border-wright-border bg-wright-surface px-2 py-1 text-xs text-wright-gray outline-none transition-colors hover:border-wright-accent hover:text-wright-white"
+              className="rounded-full border border-wright-border bg-wright-surface/60 px-2.5 py-1 text-[11px] text-wright-mute outline-none transition-colors hover:border-wright-accent/50 hover:text-wright-white"
             >
               {MODELS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
             </select>
@@ -324,20 +333,39 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
           <select
             value={provider}
             onChange={(e) => setProvider(e.target.value as Provider)}
-            className="rounded-lg border border-wright-border bg-wright-surface px-2 py-1 text-xs text-wright-gray outline-none transition-colors hover:border-wright-accent hover:text-wright-white"
+            className="rounded-full border border-wright-border bg-wright-surface/60 px-2.5 py-1 text-[11px] text-wright-mute outline-none transition-colors hover:border-wright-accent/50 hover:text-wright-white"
           >
             {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
           </select>
         </div>
-      </div>
+      </header>
 
-      <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+      <div className="wright-chat-atmos flex-1 space-y-5 overflow-y-auto px-5 py-6">
         {messages.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center gap-4 px-6">
-            <HammerMark />
-            <div className="max-w-[300px] text-center">
-              <p className="font-display text-xl leading-snug text-wright-white/85">Describe a change to your space.</p>
-              <p className="mt-2 font-display text-sm italic text-wright-mute">"Make the back wall warm terracotta plaster."</p>
+          <div className="flex h-full flex-col items-center justify-center gap-7 px-8">
+            <div className="wright-step-in flex flex-col items-center gap-5">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-wright-surface ring-1 ring-wright-border">
+                <span className="scale-150"><HammerMark /></span>
+              </span>
+              <div className="max-w-[320px] text-center">
+                <h2 className="font-display text-[26px] leading-tight text-wright-white">What are we making?</h2>
+                <p className="mx-auto mt-2.5 max-w-[260px] text-[13px] leading-relaxed text-wright-mute">
+                  Describe a change and Wright builds it into your space — materials, furniture, light.
+                </p>
+              </div>
+            </div>
+            <div className="flex w-full max-w-[330px] flex-col gap-2">
+              {SUGGESTIONS.map((s, i) => (
+                <button
+                  key={s}
+                  onClick={() => handleSubmit(s)}
+                  className="wright-step-in group flex items-center gap-2.5 rounded-xl border border-wright-border bg-wright-surface/40 px-3.5 py-2.5 text-left text-[13px] text-wright-white/70 transition-all hover:border-wright-accent/50 hover:bg-wright-surface hover:text-wright-white"
+                  style={{ animationDelay: `${120 + i * 70}ms` }}
+                >
+                  <span className="text-wright-accent/50 transition-colors group-hover:text-wright-accent">↗</span>
+                  <span className="flex-1">{s}</span>
+                </button>
+              ))}
             </div>
           </div>
         )}
@@ -409,8 +437,8 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-wright-border px-4 py-4">
-        <div className="flex items-end gap-3">
+      <div className="border-t border-wright-border/70 px-4 pb-4 pt-3">
+        <div className="flex items-end gap-2 rounded-2xl border border-wright-border bg-wright-surface/70 px-3 py-2 transition-colors focus-within:border-wright-accent/60">
           <textarea
             ref={inputRef}
             value={input}
@@ -419,16 +447,20 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             placeholder="Describe a change…"
             disabled={loading}
             rows={1}
-            className="flex-1 resize-none rounded-xl bg-wright-surface px-4 py-3 text-sm text-wright-white placeholder-wright-gray outline-none ring-1 ring-wright-border transition-all focus:ring-wright-accent disabled:opacity-50"
-            style={{ maxHeight: '120px' }}
-            onInput={(e) => { const t = e.currentTarget; t.style.height = 'auto'; t.style.height = `${Math.min(t.scrollHeight, 120)}px` }}
+            className="flex-1 resize-none bg-transparent px-1 py-1.5 text-[14px] leading-relaxed text-wright-white placeholder-wright-mute outline-none disabled:opacity-50"
+            style={{ maxHeight: '140px' }}
+            onInput={(e) => { const t = e.currentTarget; t.style.height = 'auto'; t.style.height = `${Math.min(t.scrollHeight, 140)}px` }}
           />
           <button
-            onClick={handleSubmit}
+            onClick={() => handleSubmit()}
             disabled={loading || !input.trim()}
-            className="shrink-0 rounded-xl bg-wright-accent px-4 py-3 text-sm font-medium text-wright-black transition-opacity hover:opacity-90 disabled:opacity-30"
-          >Send</button>
+            aria-label="Send"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-wright-accent text-wright-black transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:bg-wright-border disabled:text-wright-mute"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+          </button>
         </div>
+        <p className="mt-1.5 px-1.5 text-[10px] text-wright-mute/60"><span className="font-mono">⏎</span> to send · <span className="font-mono">⇧⏎</span> for a new line</p>
       </div>
     </div>
   )
