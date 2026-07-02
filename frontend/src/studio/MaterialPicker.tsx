@@ -4,9 +4,12 @@
  * instantly, through the same deterministic Scene mutation the Resolver uses — no LLM round
  * trip. The preset `name` carries the keyword that routes the texture class (see textures.ts).
  */
+import { useState } from 'react'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import type { Material } from '../scene/types'
+import { useSources } from '../sourcing/useSources'
+import ProductRow from '../sourcing/ProductRow'
 
 interface Preset { label: string; name: string; color: string }
 
@@ -97,6 +100,45 @@ export default function MaterialPicker() {
       <p className="mt-3 text-[10px] leading-relaxed text-wright-gray/70">
         Custom colour keeps the current finish ({textureClass(current.name)}). Pick a preset to change the material.
       </p>
+
+      <ShopFinish materialName={current.name} />
+    </div>
+  )
+}
+
+/** Collapsible "buy this finish" section. Surfaces are free-form material strings (no curated
+ *  catalog), so this is search-only — collapsed by default to keep the picker uncluttered, and
+ *  it only fetches once expanded. */
+function ShopFinish({ materialName }: { materialName: string }) {
+  const [open, setOpen] = useState(false)
+  const { result, loading, error } = useSources(open ? { kind: 'material', query: materialName } : null)
+  const matches = result?.similar ?? []
+
+  return (
+    <div className="mt-3 border-t border-wright-border pt-3">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between text-[11px] font-medium text-wright-gray transition-colors hover:text-wright-white"
+      >
+        <span>Shop this finish</span>
+        <span className={`transition-transform ${open ? 'rotate-90' : ''} text-wright-accent`}>›</span>
+      </button>
+
+      {open && (
+        <div className="mt-2.5">
+          {loading && (
+            <div className="flex gap-2">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-[108px] w-[108px] shrink-0 animate-pulse rounded-lg bg-wright-black/40" />
+              ))}
+            </div>
+          )}
+          {!loading && matches.length > 0 && <ProductRow items={matches} />}
+          {!loading && error && (
+            <p className="text-[10px] leading-relaxed text-wright-gray">No matches right now — search can rate-limit. Try again shortly.</p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

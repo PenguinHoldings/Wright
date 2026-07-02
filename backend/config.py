@@ -22,6 +22,15 @@ def load_assets() -> list[dict]:
     return json.loads((DATA_DIR / "assets.json").read_text())
 
 
+def load_sources() -> dict[str, list[dict]]:
+    """Curated product map: asset_key -> list of real, buyable SKUs. Ships empty; the
+    catalog is filled in by hand later, so a missing/empty file must never error."""
+    path = DATA_DIR / "sources.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text() or "{}")
+
+
 def get_profile(profile_id: str) -> dict:
     profiles = load_profiles()
     return next((p for p in profiles if p["id"] == profile_id), profiles[0])
