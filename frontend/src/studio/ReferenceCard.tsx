@@ -47,6 +47,9 @@ export default function ReferenceCard({ card }: { card: Card }) {
   const [editing, setEditing] = useState(false)
   const [draftNote, setDraftNote] = useState(card.note)
   const [entered, setEntered] = useState(false)
+  // Mount-entry transition: the first paint must land un-entered, then flip — a state
+  // set in a mount effect is the mechanism, not an accident.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setEntered(true) }, [])
 
   // Wrap suppression — when the store's wrapVersion changes the centre just crossed
@@ -59,6 +62,9 @@ export default function ReferenceCard({ card }: { card: Card }) {
     const v = card.wrapVersion ?? 0
     if (v !== prevWrap.current) {
       prevWrap.current = v
+      // Deliberate pre-paint re-render (see comment above) — the synchronous set is
+      // exactly what makes the wrap land in the same paint.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWarped(true)
     }
   }, [card.wrapVersion])
