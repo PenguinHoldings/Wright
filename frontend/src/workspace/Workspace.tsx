@@ -7,6 +7,9 @@ import SceneCanvas from '../render3d/SceneCanvas'
 import ChatPanel from './ChatPanel'
 import StudioPanel from '../studio/StudioPanel'
 import MaterialPicker from '../studio/MaterialPicker'
+import SourcingPanel from '../sourcing/SourcingPanel'
+import ShopDrawer from '../sourcing/ShopDrawer'
+import { useShopDrawer } from '../sourcing/shop-drawer-store'
 import { useRenderSettings } from '../scene/render-settings'
 import { useStyleProfile } from '../studio/style-profile'
 import { useScene } from '../scene/store'
@@ -22,6 +25,7 @@ export default function Workspace() {
   const texturePbr = useRenderSettings((s) => s.texturePbr)
   const setTexturePbr = useRenderSettings((s) => s.setTexturePbr)
   const setView = useView((s) => s.setView)
+  const toggleShop = useShopDrawer((s) => s.toggle)
 
   const manualRender = useCallback(async () => {
     if (rendering) return
@@ -98,6 +102,8 @@ export default function Workspace() {
         <main className="relative min-w-0 flex-1">
           <SceneCanvas />
           <MaterialPicker />
+          <SourcingPanel />
+          <ShopDrawer />
 
           {/* Texture mode A/B toggle */}
           <div className="absolute bottom-5 left-5 flex items-center gap-1 rounded-xl border border-wright-border bg-wright-surface/90 p-1 text-xs backdrop-blur">
@@ -115,6 +121,11 @@ export default function Workspace() {
           </div>
 
           <div className="absolute right-5 top-5 flex items-center gap-2">
+            <button
+              onClick={toggleShop}
+              className="rounded-xl border border-wright-border bg-wright-surface/80 px-3 py-2 text-xs uppercase tracking-wider text-wright-gray backdrop-blur transition-colors hover:border-wright-accent hover:text-wright-white"
+              title="Shop this scene — bill of materials"
+            >Shop</button>
             <button
               onClick={resetScene}
               className="rounded-xl border border-wright-border bg-wright-surface/80 px-3 py-2 text-xs uppercase tracking-wider text-wright-gray backdrop-blur transition-colors hover:border-wright-accent hover:text-wright-white"

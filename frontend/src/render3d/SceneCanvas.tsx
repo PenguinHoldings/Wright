@@ -235,7 +235,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
 
 /** Placeholder box: same shape as the old Item. Used as the Suspense / error fallback so
  *  the scene never goes blank if a GLB is missing or fails to decode. */
-function ItemBox({ item }: { item: ItemNode }) {
+function ItemBox({ item, glow = 0, events }: { item: ItemNode; glow?: number; events?: PointerEvts }) {
   const { width, depth, height } = item.dimensions
   const material: Material = { name: 'upholstery fabric', color: item.color ?? '#B5966D' }
   return (
@@ -244,6 +244,8 @@ function ItemBox({ item }: { item: ItemNode }) {
       position={[item.position[0], height / 2, -item.position[1]]}
       rotY={deg(item.rotation)}
       material={material}
+      glow={glow}
+      events={events}
     />
   )
 }
@@ -261,7 +263,7 @@ class GLBErrorBoundary extends Component<{ fallback: ReactNode; children: ReactN
  *  longest dimension, grounded so its lowest vertex sits on y=0, and oriented by combining
  *  the scene-requested rotation with any per-asset corrective offset (Sketchfab GLBs face
  *  arbitrary axes; the offset lives in the catalog so we author once and reason once). */
-function GLBMesh({ item, glbUrl, rotationOffsetY, liftY }: { item: ItemNode; glbUrl: string; rotationOffsetY: number; liftY: number }) {
+function GLBMesh({ item, glbUrl, rotationOffsetY, liftY, events }: { item: ItemNode; glbUrl: string; rotationOffsetY: number; liftY: number; events?: PointerEvts }) {
   const { scene: gltfScene } = useGLTF(glbUrl) as unknown as { scene: THREE.Group }
 
   // Clone once per (asset, item) so each placement is independent (rotation, material edits…).
@@ -314,6 +316,7 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY }: { item: ItemNode; glb
     <group
       position={[item.position[0], liftY, -item.position[1]]}
       rotation={[0, deg(item.rotation + rotationOffsetY), 0]}
+      {...events}
     >
       <primitive object={prepared} />
     </group>
@@ -336,18 +339,51 @@ function resolveAssetForItem(assetKey: string) {
   return fallback
 }
 
-function Item({ item }: { item: ItemNode }) {
+function Item({ item, hovered, selected, onHover, onSelect }: {
+  item: ItemNode; hovered: boolean; selected: boolean
+  onHover: (id: string | null) => void; onSelect: (s: { kind: 'item'; id: string }) => void
+}) {
   const asset = resolveAssetForItem(item.assetKey)
   const glbUrl = asset?.glb_url
-  if (!glbUrl) return <ItemBox item={item} />
-  const rotationOffsetY = asset?.transform?.rotationY ?? 0
-  const liftY = asset?.transform?.liftY ?? 0
-  return (
-    <GLBErrorBoundary fallback={<ItemBox item={item} />}>
-      <Suspense fallback={<ItemBox item={item} />}>
-        <GLBMesh item={item} glbUrl={glbUrl} rotationOffsetY={rotationOffsetY} liftY={liftY} />
+  const label = asset?.name ?? item.assetKey
+  const events: PointerEvts = {
+    onPointerOver: (e) => { e.stopPropagation(); onHover(item.id) },
+    onPointerOut: (e) => { e.stopPropagation(); onHover(null) },
+    onClick: (e) => { e.stopPropagation(); onSelect({ kind: 'item', id: item.id }) },
+  }
+  const glow = selected ? 0.5 : hovered ? 0.25 : 0
+  const { width, depth, height } = item.dimensions
+
+  const body = glbUrl ? (
+    <GLBErrorBoundary fallback={<ItemBox item={item} glow={glow} events={events} />}>
+      <Suspense fallback={<ItemBox item={item} glow={glow} events={events} />}>
+        <GLBMesh item={item} glbUrl={glbUrl} rotationOffsetY={asset?.transform?.rotationY ?? 0} liftY={asset?.transform?.liftY ?? 0} events={events} />
       </Suspense>
     </GLBErrorBoundary>
+  ) : (
+    <ItemBox item={item} glow={glow} events={events} />
+  )
+
+  return (
+    <group>
+      {body}
+      {(hovered || selected) && (
+        <SelectionRing position={[item.position[0], 0.03, -item.position[1]]} radius={Math.max(width, depth) * 0.62} strong={selected} />
+      )}
+      {(hovered || selected) && <HoverLabel text={label} position={[item.position[0], height + 0.35, -item.position[1]]} />}
+    </group>
+  )
+}
+
+/** Flat accent ring drawn on the floor under a hovered/selected item — the GLB's own
+ *  materials can't take the emissive glow the boxes do, so this gives furniture a consistent
+ *  selection cue without traversing and mutating cloned meshes. */
+function SelectionRing({ position, radius, strong }: { position: [number, number, number]; radius: number; strong: boolean }) {
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[radius * 0.92, radius, 48]} />
+      <meshBasicMaterial color={HIGHLIGHT} transparent opacity={strong ? 0.9 : 0.45} side={THREE.DoubleSide} depthWrite={false} />
+    </mesh>
   )
 }
 
@@ -449,7 +485,9 @@ export default function SceneCanvas() {
         {scene.walls.map((w) => (
           <Wall key={w.id} wall={w} openings={scene.openings} label={wallLabels[w.id]} hovered={hovered === w.id} selected={selection?.kind === 'wall' && selection.id === w.id} onHover={setHovered} onSelect={select} />
         ))}
-        {scene.items.map((it) => <Item key={it.id} item={it} />)}
+        {scene.items.map((it) => (
+          <Item key={it.id} item={it} hovered={hovered === it.id} selected={selection?.kind === 'item' && selection.id === it.id} onHover={setHovered} onSelect={select} />
+        ))}
       </group>
 
       {/* Soft contact shadow grounds the whole floorplate. */}

@@ -27,7 +27,7 @@
     "glb_url": "/assets/classic_white_armchair.glb",
     "dimensions": {"width": 0.85, "depth": 0.85, "height": 0.9},
     "description": "Curved classic armchair in cream upholstery",
-    "transform": {"rotationY": 180}
+    "transform": {"rotationY": 225}
   },
   {
     "key": "chair.leather_lounge",
