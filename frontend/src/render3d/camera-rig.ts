@@ -69,6 +69,45 @@ export const useCameraRig = create<CameraRigState>((set, get) => ({
   setControls: (controls) => set({ controls }),
 }))
 
+// ── camera-follows-edit (W1.2) ────────────────────────────────────────────────
+export type FocusBox = { min: Vec3; max: Vec3 }
+export const SOFT_FOCUS_DEBOUNCE_MS = 400
+
+let softTimer: ReturnType<typeof setTimeout> | null = null
+let softPending: FocusBox | null = null
+let lastSoftAt = -Infinity
+
+/** Issue a soft, camera-follows-edit focus. Leading edge fires immediately when idle; further
+ *  requests inside SOFT_FOCUS_DEBOUNCE_MS collapse to the latest box and glide once at window end
+ *  — so a compound directive (several tool calls) produces one glide, not three (W1.2). `soft`
+ *  means the CameraRig only actually moves if the box is off-screen or subtends < ~15% of frame. */
+export function requestEditFocus(box: FocusBox): void {
+  const now = Date.now()
+  if (!softTimer && now - lastSoftAt >= SOFT_FOCUS_DEBOUNCE_MS) {
+    lastSoftAt = now
+    useCameraRig.getState().requestFocus({ box, soft: true })
+    return
+  }
+  softPending = box
+  if (softTimer) clearTimeout(softTimer)
+  const wait = Math.max(0, SOFT_FOCUS_DEBOUNCE_MS - (now - lastSoftAt))
+  softTimer = setTimeout(() => {
+    softTimer = null
+    if (!softPending) return
+    lastSoftAt = Date.now()
+    useCameraRig.getState().requestFocus({ box: softPending, soft: true })
+    softPending = null
+  }, wait)
+}
+
+/** Test-only: clear the debounce state so each case starts idle. */
+export function _resetEditFocus(): void {
+  if (softTimer) clearTimeout(softTimer)
+  softTimer = null
+  softPending = null
+  lastSoftAt = -Infinity
+}
+
 // ── pure helpers ────────────────────────────────────────────────────────────
 
 export const TRANSITION_MS = 700
@@ -140,7 +179,9 @@ export function frameBox(
   const sz = box.max[2] - box.min[2]
   const radius = Math.max(sx, sy, sz, 0.5) * 0.5
   const fov = (fovDeg * Math.PI) / 180
-  const dist = (radius / Math.sin(fov / 2)) * 1.4 + radius
+  // Frame loosely: sit well back so the edit reads in context (room around it) rather than
+  // filling the frame — a calmer, wider "here's what changed" shot, not a hard zoom-in.
+  const dist = (radius / Math.sin(fov / 2)) * 2.3 + radius * 2.5
 
   // horizontal direction from target toward the current camera (keeps the viewing azimuth)
   let dirx = camPos[0] - center[0]
