@@ -43,6 +43,7 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
   const mode = useCameraRig((s) => s.mode)
   const focus = useCameraRig((s) => s.focusRequest)
   const setAnimating = useCameraRig((s) => s.setAnimating)
+  const setControls = useCameraRig((s) => s.setControls)
   const controls = useRef<CameraControlsImpl>(null)
 
   // Animation state (null when idle).
@@ -252,7 +253,7 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
   // pan (truck), left-drag orbit, smooth damping. Not mounted in walk mode.
   return mode === 'orbit' ? (
     <CameraControls
-      ref={controls}
+      ref={(c) => { controls.current = c; setControls(c) }}
       makeDefault
       dollyToCursor
       smoothTime={0.12}

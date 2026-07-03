@@ -122,6 +122,10 @@ export interface AtSpec {
   relative_to?: string
   /** Position along a wall: 'left' | 'center' | 'right' | 0..1. */
   align?: Alignment
+  /** Explicit floor position [x, y] in metres — the direct-manipulation path (gizmo drag/
+   *  keyboard nudge). Bypasses waypoint resolution; `rotation` sets facing (default 0). */
+  position?: Vec2
+  rotation?: number
 }
 
 /**
@@ -160,6 +164,12 @@ export function resolveAt(
   at: string | AtSpec,
 ): AtResult {
   const spec: AtSpec = typeof at === 'string' ? { ref: at } : at
+
+  // Direct manipulation: an explicit position skips waypoint resolution entirely.
+  if (spec.position) {
+    return { pose: { position: spec.position, rotation: spec.rotation ?? 0 }, label: 'by hand' }
+  }
+
   const ref = spec.ref ?? ''
   const anchorPose = (name: string): AtResult => {
     const aw = reg.anchors[name]

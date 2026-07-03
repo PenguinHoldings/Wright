@@ -25,6 +25,7 @@ import { useSelection } from '../scene/selection'
 import { useRenderSettings } from '../scene/render-settings'
 import { buildWaypoints, surfaceLabels, regionLabels, prettyLabel, type WaypointRegistry } from '../scene/waypoints'
 import CameraRig from './CameraRig'
+import ItemGizmo from './ItemGizmo'
 import { useCameraRig } from './camera-rig'
 import { sunForHour } from '../scene/time-of-day'
 import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, type MaterialKind, type MaterialMaps } from './textures'
@@ -610,6 +611,10 @@ export default function SceneCanvas() {
   const selection = useSelection((s) => s.selection)
   const select = useSelection((s) => s.select)
   const clear = useSelection((s) => s.clear)
+  // A gizmo drop fires a click on the same pointer-up; ignore selection changes for a beat after
+  // a drag so the drop doesn't re-select the floor/wall behind the item (or clear on empty space).
+  const afterDrag = () => performance.now() - useCameraRig.getState().dragEndAt < 250
+  const guardedSelect = (s: Parameters<typeof select>[0]) => { if (!afterDrag()) select(s) }
   const [hovered, setHovered] = useState<string | null>(null)
 
   // Warm every real PBR set + every cataloged GLB in the background so material swaps and
@@ -655,7 +660,7 @@ export default function SceneCanvas() {
       camera={{ position: [cx - span * 0.9, span * 0.85, cy + span * 0.9], fov: 42 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       className="bg-wright-black"
-      onPointerMissed={() => clear()}
+      onPointerMissed={() => { if (!afterDrag()) clear() }}
     >
       <SoftShadows size={28} samples={16} focus={0.9} />
       <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />
@@ -678,13 +683,13 @@ export default function SceneCanvas() {
 
       <group>
         {scene.zones.map((z) => (
-          <Floor key={z.id} zone={z} label={zoneLabels[z.id]} hovered={hovered === z.id} selected={selection?.kind === 'zone' && selection.id === z.id} onHover={setHovered} onSelect={select} />
+          <Floor key={z.id} zone={z} label={zoneLabels[z.id]} hovered={hovered === z.id} selected={selection?.kind === 'zone' && selection.id === z.id} onHover={setHovered} onSelect={guardedSelect} />
         ))}
         {scene.walls.map((w) => (
-          <Wall key={w.id} wall={w} openings={scene.openings} label={wallLabels[w.id]} hovered={hovered === w.id} selected={selection?.kind === 'wall' && selection.id === w.id} onHover={setHovered} onSelect={select} />
+          <Wall key={w.id} wall={w} openings={scene.openings} label={wallLabels[w.id]} hovered={hovered === w.id} selected={selection?.kind === 'wall' && selection.id === w.id} onHover={setHovered} onSelect={guardedSelect} />
         ))}
         {scene.items.map((it) => (
-          <Item key={it.id} item={it} hovered={hovered === it.id} selected={selection?.kind === 'item' && selection.id === it.id} onHover={setHovered} onSelect={select} />
+          <Item key={it.id} item={it} hovered={hovered === it.id} selected={selection?.kind === 'item' && selection.id === it.id} onHover={setHovered} onSelect={guardedSelect} />
         ))}
         <Ceilings zones={scene.zones} height={ceilingHeight} />
       </group>
@@ -706,6 +711,7 @@ export default function SceneCanvas() {
         worldCenter={[cx, 1.2, -cy]}
         zonePolys={scene.zones.map((z) => z.polygon)}
       />
+      <ItemGizmo />
     </Canvas>
     {/* Bottom scrim so the view chips stay legible over bright daytime scenes without darkening
         the whole viewport — a soft floor gradient, non-interactive. */}
