@@ -37,6 +37,8 @@ export interface ZoneNode {
   category: string
   polygon: Vec2[]
   floorMaterial: Material
+  /** Ceiling finish. Undefined = white plaster (the renderer's default). */
+  ceiling?: Material
 }
 
 export interface OpeningNode {
