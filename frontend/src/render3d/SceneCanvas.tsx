@@ -15,9 +15,9 @@
  * The canvas also TEACHES the spatial vocabulary: hovering a wall/floor highlights it and
  * labels it ("back wall", "living room") so the frame of reference is learned by looking.
  */
-import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA } from '@react-three/postprocessing'
 import { useScene } from '../scene/store'
@@ -35,8 +35,17 @@ import type { ItemNode, LightingPreset, Material, OpeningNode, WallNode, ZoneNod
 
 const WALL_THICKNESS = 0.12
 const GLASS_THICKNESS = 0.04
+const BASEBOARD_H = 0.1 // skirting height (m)
+const CEILING_DEFAULT = '#EFEAE3' // white plaster
 const HIGHLIGHT = '#B5966D' // wright-accent
 const deg = (d: number) => (d * Math.PI) / 180
+
+/** Darken a hex colour by a fraction (0.08 = 8% darker) for baseboard trim off the wall colour. */
+function darken(hex: string, f: number): string {
+  const c = new THREE.Color(hex)
+  c.multiplyScalar(1 - f)
+  return `#${c.getHexString()}`
+}
 
 /** Per-class normal-map strength — stronger relief on tactile materials (stone grout, wood
  *  grain, brick mortar), gentle on plaster so it stays a smooth wall. */
@@ -188,6 +197,8 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
   const glow = !selected && hovered ? 0.28 : 0
   const mx = (wall.start[0] + wall.end[0]) / 2
   const my = (wall.start[1] + wall.end[1]) / 2
+  // Baseboard trim: white on plaster walls, else the wall colour 8% darker.
+  const baseColor = materialKind(wall.material.name) === 'plaster' ? CEILING_DEFAULT : darken(wall.material.color, 0.08)
 
   return (
     <group>
@@ -201,8 +212,24 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
             </mesh>
           )
         }
+        // Baseboard only on solid pieces that reach the floor — skips openings and door lintels.
+        const base = p.y0 < 0.01 && (
+          <mesh
+            key={`b${i}`}
+            position={[wall.start[0] + ux * p.cx, BASEBOARD_H / 2, -(wall.start[1] + uy * p.cx)]}
+            rotation={[0, rotY, 0]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[p.width, BASEBOARD_H, WALL_THICKNESS + 0.02]} />
+            <meshStandardMaterial color={baseColor} roughness={0.55} metalness={0} />
+          </mesh>
+        )
         return (
-          <TexturedBox key={i} size={[p.width + 0.01, p.y1 - p.y0, WALL_THICKNESS]} position={pos} rotY={rotY} material={wall.material} glow={glow} outline={selected} events={events} />
+          <group key={i}>
+            <TexturedBox size={[p.width + 0.01, p.y1 - p.y0, WALL_THICKNESS]} position={pos} rotY={rotY} material={wall.material} glow={glow} outline={selected} events={events} />
+            {base}
+          </group>
         )
       })}
       {(hovered || selected) && label && <HoverLabel text={label} position={[mx, wall.height + 0.4, -my]} />}
@@ -258,6 +285,63 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
       {selected && <Edges color={HIGHLIGHT} lineWidth={2} />}
       {(hovered || selected) && label && <HoverLabel text={label} position={[0, 0, 0.6]} />}
     </mesh>
+  )
+}
+
+/** One ceiling plane per zone at ceiling height, white-plaster finish facing down. Casts no
+ *  shadow (a sun-lit ceiling would turn every room into a cave); receives shadow so lamps read.
+ *  Visibility is derived from the camera, not a toggle — see Ceilings. */
+function CeilingPlane({ zone, height }: { zone: ZoneNode; height: number }) {
+  const xs = zone.polygon.map((p) => p[0])
+  const ys = zone.polygon.map((p) => p[1])
+  const minX = Math.min(...xs), maxX = Math.max(...xs)
+  const minY = Math.min(...ys), maxY = Math.max(...ys)
+  const w = maxX - minX, h = maxY - minY
+  const pbr = useRenderSettings((s) => s.texturePbr)
+  const color = zone.ceiling?.color ?? CEILING_DEFAULT
+  const name = zone.ceiling?.name ?? 'white plaster'
+  const { maps, tile } = useStableMaps(name, color, pbr)
+  const geo = useTiledPlane(w, h, tile)
+  return (
+    <mesh geometry={geo} position={[(minX + maxX) / 2, height, -(minY + maxY) / 2]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
+      <meshPhysicalMaterial
+        map={maps.map}
+        color={maps.tintable ? color : '#ffffff'}
+        normalMap={maps.normalMap}
+        roughnessMap={maps.roughnessMap}
+        aoMap={maps.aoMap}
+        normalScale={normalScaleByKind.plaster}
+        side={THREE.DoubleSide}
+        transparent
+        {...pbrByKind.plaster}
+      />
+    </mesh>
+  )
+}
+
+/** The "open game box" fix: ceilings that vanish for the top-down dollhouse read and reappear
+ *  when you drop in. Visibility is auto — as the camera rises through the ceiling it fades out
+ *  over FADE_BAND metres (no snap, no toggle): fully solid from inside/low-orbit, gone from
+ *  above. Only opacity is mutated per frame (a uniform — no shader recompile). */
+function Ceilings({ zones, height }: { zones: ZoneNode[]; height: number }) {
+  const group = useRef<THREE.Group>(null)
+  const FADE_BAND = 0.6
+  useFrame(({ camera }) => {
+    const g = group.current
+    if (!g) return
+    const t = (camera.position.y - height) / FADE_BAND // 0 at ceiling, 1 a band above
+    const opacity = 1 - Math.min(1, Math.max(0, t))
+    g.visible = opacity > 0.001
+    if (!g.visible) return
+    g.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | undefined
+      if (m && 'opacity' in m) (m as THREE.MeshPhysicalMaterial).opacity = opacity
+    })
+  })
+  return (
+    <group ref={group}>
+      {zones.map((z) => <CeilingPlane key={z.id} zone={z} height={height} />)}
+    </group>
   )
 }
 
@@ -533,6 +617,8 @@ export default function SceneCanvas() {
   const cx = (minX + maxX) / 2
   const cy = (minY + maxY) / 2
   const span = Math.max(maxX - minX, maxY - minY)
+  // Ceiling sits at the tallest wall so it caps the whole volume (rooms share a height).
+  const ceilingHeight = scene.walls.length ? Math.max(...scene.walls.map((w) => w.height)) : 2.7
   // Lighting: a time-of-day hour (if set) overrides the named preset's fixed sun; then the
   // intensity multiplier scales sun + env. Both default to the original preset path untouched.
   const base = scene.timeOfDay != null ? sunForHour(scene.timeOfDay) : LIGHTING[scene.lighting]
@@ -578,6 +664,7 @@ export default function SceneCanvas() {
         {scene.items.map((it) => (
           <Item key={it.id} item={it} hovered={hovered === it.id} selected={selection?.kind === 'item' && selection.id === it.id} onHover={setHovered} onSelect={select} />
         ))}
+        <Ceilings zones={scene.zones} height={ceilingHeight} />
       </group>
 
       {/* Soft contact shadow grounds the whole floorplate. */}

@@ -33,6 +33,10 @@ type Pose = { position: Vec3; target: Vec3 }
 const STEP_MS = 450 // glide time for a click-to-move step
 const LOOK_SENS = 0.0032 // rad per pixel
 const MAX_PITCH = (85 * Math.PI) / 180
+// A narrow FOV suits the top-down dollhouse but feels claustrophobic on foot; walk mode opens up
+// to a natural interior field of view. Lerped on mode change so it eases rather than pops.
+const ORBIT_FOV = 42
+const WALK_FOV = 72
 
 export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, worldCenter }: Props) {
   const { camera, gl } = useThree()
@@ -199,7 +203,15 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
     pitch.current = e.x
   }
 
-  useFrame(() => {
+  useFrame((_, delta) => {
+    // 0) Ease FOV toward the mode's target every frame (independent of pose transitions).
+    const cam = camera as THREE.PerspectiveCamera
+    const targetFov = mode === 'firstperson' ? WALK_FOV : ORBIT_FOV
+    if (Math.abs(cam.fov - targetFov) > 0.01) {
+      cam.fov += (targetFov - cam.fov) * Math.min(1, delta * 6)
+      cam.updateProjectionMatrix()
+    }
+
     // 1) Transition in progress → ease pose, ignore controls/input.
     if (anim.current) {
       const t = easeInOutCubic((performance.now() - anim.current.t0) / anim.current.dur)
