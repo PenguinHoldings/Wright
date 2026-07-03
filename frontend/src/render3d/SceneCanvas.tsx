@@ -696,7 +696,7 @@ export default function SceneCanvas() {
           subtle bloom on highlights, and SMAA edge AA. */}
       <EffectComposer enableNormalPass multisampling={0}>
         <N8AO aoRadius={1.2} distanceFalloff={1.0} intensity={2.2} quality="performance" halfRes />
-        <Bloom intensity={0.18} luminanceThreshold={0.9} luminanceSmoothing={0.3} mipmapBlur />
+        <Bloom intensity={0.11} luminanceThreshold={0.96} luminanceSmoothing={0.25} mipmapBlur />
         <SMAA />
       </EffectComposer>
 
@@ -707,6 +707,9 @@ export default function SceneCanvas() {
         zonePolys={scene.zones.map((z) => z.polygon)}
       />
     </Canvas>
+    {/* Bottom scrim so the view chips stay legible over bright daytime scenes without darkening
+        the whole viewport — a soft floor gradient, non-interactive. */}
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-wright-black/55 to-transparent" />
     <ViewChips reg={reg} />
    </div>
   )
