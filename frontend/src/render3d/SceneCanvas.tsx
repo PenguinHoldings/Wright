@@ -18,12 +18,14 @@
 import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Html, Environment, Lightformer, ContactShadows, SoftShadows, useGLTF } from '@react-three/drei'
+import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA } from '@react-three/postprocessing'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import { useRenderSettings } from '../scene/render-settings'
-import { buildWaypoints, surfaceLabels, regionLabels, prettyLabel } from '../scene/waypoints'
+import { buildWaypoints, surfaceLabels, regionLabels, prettyLabel, type WaypointRegistry } from '../scene/waypoints'
+import CameraRig from './CameraRig'
+import { useCameraRig } from './camera-rig'
 import { sunForHour } from '../scene/time-of-day'
 import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
@@ -41,7 +43,7 @@ const deg = (d: number) => (d * Math.PI) / 180
 const normalScaleByKind: Record<MaterialKind, THREE.Vector2> = {
   wood: new THREE.Vector2(1.0, 1.0),
   stone: new THREE.Vector2(0.85, 0.85),
-  plaster: new THREE.Vector2(0.6, 0.6),
+  plaster: new THREE.Vector2(0.5, 0.5),
   fabric: new THREE.Vector2(1.1, 1.1),
   generic: new THREE.Vector2(0.9, 0.9),
 }
@@ -119,17 +121,39 @@ function useStableMaps(name: string, color: string, pbr: boolean): { maps: Mater
   return { maps, tile, dispScale }
 }
 
-function TexturedBox({ size, position, rotY, material, glow, events }: {
+/** A "clear"/"glass" finish renders as a transmissive pane (same look as window glazing) rather
+ *  than a textured surface — for glass partition walls and glazed dividers. */
+function isGlassFinish(name: string): boolean {
+  return /\b(glass|clear)\b/.test(name.toLowerCase())
+}
+
+function TexturedBox({ size, position, rotY, material, glow, outline, events }: {
   size: [number, number, number]; position: [number, number, number]; rotY: number
-  material: Material; glow?: number; events?: PointerEvts
+  material: Material; glow?: number; outline?: boolean; events?: PointerEvts
 }) {
   const [w, h, d] = size
   const pbr = useRenderSettings((s) => s.texturePbr)
   const kind = materialKind(material.name)
   const { maps, tile } = useStableMaps(material.name, material.color, pbr)
   const geo = useTiledBox(w, h, d, tile)
+  if (isGlassFinish(material.name)) {
+    return (
+      // Distinct key from the textured branch below so switching finishes remounts the mesh
+      // instead of mutating one three.js mesh across the geometry-prop ↔ boxGeometry-child
+      // boundary — that in-place swap throws in the r3f reconciler and blanks the app.
+      <mesh key="glass" position={position} rotation={[0, rotY, 0]} {...events}>
+        <boxGeometry args={[w, h, GLASS_THICKNESS]} />
+        <meshPhysicalMaterial
+          color={material.color || '#bcd2da'} transmission={0.92} roughness={0.05} thickness={0.05}
+          ior={1.5} metalness={0} transparent envMapIntensity={1}
+          emissive={HIGHLIGHT} emissiveIntensity={glow ?? 0}
+        />
+        {outline && <Edges color={HIGHLIGHT} lineWidth={2} />}
+      </mesh>
+    )
+  }
   return (
-    <mesh geometry={geo} position={position} rotation={[0, rotY, 0]} castShadow receiveShadow {...events}>
+    <mesh key="tex" geometry={geo} position={position} rotation={[0, rotY, 0]} castShadow receiveShadow {...events}>
       <meshPhysicalMaterial
         map={maps.map}
         color={maps.tintable ? material.color : '#ffffff'}
@@ -141,6 +165,7 @@ function TexturedBox({ size, position, rotY, material, glow, events }: {
         emissiveIntensity={glow ?? 0}
         {...pbrByKind[kind]}
       />
+      {outline && <Edges color={HIGHLIGHT} lineWidth={2} />}
     </mesh>
   )
 }
@@ -159,7 +184,8 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
     onPointerOut: (e) => { e.stopPropagation(); onHover(null) },
     onClick: (e) => { e.stopPropagation(); onSelect({ kind: 'wall', id: wall.id }) },
   }
-  const glow = selected ? 0.55 : hovered ? 0.28 : 0
+  // Selected → accent outline only (no surface tint) so the true finish shows while picking.
+  const glow = !selected && hovered ? 0.28 : 0
   const mx = (wall.start[0] + wall.end[0]) / 2
   const my = (wall.start[1] + wall.end[1]) / 2
 
@@ -176,7 +202,7 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
           )
         }
         return (
-          <TexturedBox key={i} size={[p.width + 0.01, p.y1 - p.y0, WALL_THICKNESS]} position={pos} rotY={rotY} material={wall.material} glow={glow} events={events} />
+          <TexturedBox key={i} size={[p.width + 0.01, p.y1 - p.y0, WALL_THICKNESS]} position={pos} rotY={rotY} material={wall.material} glow={glow} outline={selected} events={events} />
         )
       })}
       {(hovered || selected) && label && <HoverLabel text={label} position={[mx, wall.height + 0.4, -my]} />}
@@ -203,7 +229,8 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
   // Subdivide for displacement only when a disp map is active — flat geometry otherwise.
   const segs = dispScale > 0 ? FLOOR_SEGS_PER_METRE : 0
   const geo = useTiledPlane(w, h, tile, segs)
-  const glow = selected ? 0.45 : hovered ? 0.22 : 0
+  // Selected → accent outline only (no surface tint) so the true finish shows while picking.
+  const glow = !selected && hovered ? 0.22 : 0
   return (
     <mesh
       geometry={geo}
@@ -228,6 +255,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
         emissiveIntensity={glow}
         {...pbrByKind[kind]}
       />
+      {selected && <Edges color={HIGHLIGHT} lineWidth={2} />}
       {(hovered || selected) && label && <HoverLabel text={label} position={[0, 0, 0.6]} />}
     </mesh>
   )
@@ -397,16 +425,77 @@ function HoverLabel({ text, position }: { text: string; position: [number, numbe
   )
 }
 
-/** Self-contained studio IBL — soft overhead key + cooler side fills, no external HDRI. */
-function StudioEnvironment({ intensity, color }: { intensity: number; color: string }) {
+/** CC0 Poly Haven HDRIs (2K) for real image-based lighting — believable glass/marble/wood
+ *  reflections. Chosen per lighting mood; see pickHdri. */
+const HDRI = {
+  studio: '/hdri/studio_small_09_2k.hdr', // soft neutral studio — default/soft_diffuse
+  daylight: '/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr', // bright neutral daylight — midday
+  warm: '/hdri/brown_photostudio_02_2k.hdr', // warm interior — golden hour / evening
+} as const
+
+/** Warmth is realized by HDRI selection (real env map per mood) rather than tinting one map;
+ *  the colored directional sun (L.sunColor) still carries golden-hour warmth on top. */
+function pickHdri(preset: LightingPreset, hour: number | null | undefined): string {
+  if (hour != null) return hour < 7 || hour >= 18 ? HDRI.warm : HDRI.daylight
+  switch (preset) {
+    case 'golden_hour':
+    case 'evening':
+      return HDRI.warm
+    case 'midday':
+      return HDRI.daylight
+    default:
+      return HDRI.studio
+  }
+}
+
+/** Flip to false to fall back to the synthetic Lightformer rig if an HDRI regresses a preset. */
+const USE_HDRI = true
+
+/** IBL for the scene. HDRI path = real environment reflections (no background — the dark
+ *  studio backdrop is kept so the orbit dollhouse read survives). */
+function StudioEnvironment({ intensity, color, file }: { intensity: number; color: string; file: string }) {
+  if (!USE_HDRI) {
+    return (
+      <Environment resolution={512} environmentIntensity={intensity}>
+        <color attach="background" args={['#15171a']} />
+        <Lightformer form="rect" intensity={2} color={color} position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 20, 1]} />
+        <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[10, 4, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[12, 8, 1]} />
+        <Lightformer form="rect" intensity={1.0} color="#cfe0ff" position={[-10, 4, 0]} rotation={[0, Math.PI / 2, 0]} scale={[12, 8, 1]} />
+        <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[0, 4, 12]} rotation={[0, Math.PI, 0]} scale={[14, 8, 1]} />
+      </Environment>
+    )
+  }
+  return <Environment files={file} resolution={512} environmentIntensity={intensity} />
+}
+
+/** Bottom-centre view chips: Orbit · Walk · named views. Named views glide (focus request) rather
+ *  than jump-cut; view waypoints are scene-space so convert Z = -sceneY for the world pose. */
+function ViewChips({ reg }: { reg: WaypointRegistry }) {
+  const mode = useCameraRig((s) => s.mode)
+  const setMode = useCameraRig((s) => s.setMode)
+  const requestFocus = useCameraRig((s) => s.requestFocus)
+  const views = Object.entries(reg.views)
+  const chip = (active: boolean) =>
+    `rounded-full px-3 py-1 text-[11px] capitalize transition-colors ${active ? 'bg-wright-accent text-wright-black' : 'text-wright-white hover:bg-wright-surface'}`
+  const label = (key: string) => key.replace(/^view:/, '').replace(/_/g, ' ').replace('3q', 'three-quarter')
   return (
-    <Environment resolution={512} environmentIntensity={intensity}>
-      <color attach="background" args={['#15171a']} />
-      <Lightformer form="rect" intensity={2} color={color} position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 20, 1]} />
-      <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[10, 4, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[12, 8, 1]} />
-      <Lightformer form="rect" intensity={1.0} color="#cfe0ff" position={[-10, 4, 0]} rotation={[0, Math.PI / 2, 0]} scale={[12, 8, 1]} />
-      <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[0, 4, 12]} rotation={[0, Math.PI, 0]} scale={[14, 8, 1]} />
-    </Environment>
+    <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
+      <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-wright-border bg-wright-black/60 p-1 backdrop-blur">
+        <button className={chip(mode === 'orbit')} onClick={() => setMode('orbit')}>Orbit</button>
+        <button className={chip(mode === 'firstperson')} onClick={() => setMode('firstperson')}>Walk</button>
+        {views.length > 0 && <span className="mx-0.5 h-4 w-px bg-wright-border" />}
+        {views.map(([key, v]) => (
+          <button
+            key={key}
+            className={chip(false)}
+            title={v.description}
+            onClick={() => requestFocus({ position: [v.position[0], v.position[1], -v.position[2]], target: [v.target[0], v.target[1], -v.target[2]] })}
+          >
+            {label(key)}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -451,6 +540,7 @@ export default function SceneCanvas() {
   const L = { ...base, sun: base.sun * k, env: base.env * k }
 
   return (
+   <div className="relative h-full w-full">
     <Canvas
       shadows
       dpr={[1, 2]}
@@ -460,7 +550,7 @@ export default function SceneCanvas() {
       onPointerMissed={() => clear()}
     >
       <SoftShadows size={28} samples={16} focus={0.9} />
-      <StudioEnvironment intensity={L.env} color={L.envColor} />
+      <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />
 
       {/* Sun — the only shadow-caster; IBL handles fill. */}
       <directionalLight
@@ -501,7 +591,14 @@ export default function SceneCanvas() {
         <SMAA />
       </EffectComposer>
 
-      <OrbitControls target={[cx, 1.0, -cy]} enableDamping makeDefault minDistance={3} maxDistance={span * 3} maxPolarAngle={Math.PI / 2.05} />
+      <CameraRig
+        defaultPosition={[cx - span * 0.9, span * 0.85, cy + span * 0.9]}
+        defaultTarget={[cx, 1.0, -cy]}
+        worldCenter={[cx, 1.2, -cy]}
+        zonePolys={scene.zones.map((z) => z.polygon)}
+      />
     </Canvas>
+    <ViewChips reg={reg} />
+   </div>
   )
 }
