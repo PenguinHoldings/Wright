@@ -1,0 +1,268 @@
+/**
+ * CameraRig — drives the three camera from the useCameraRig store. Three responsibilities:
+ *   • Orbit mode: standard OrbitControls (the dollhouse read).
+ *   • Walk mode: desktop first-person — drag to look, WASD/arrows to move, scroll to dolly,
+ *     clamped to the floorplate polygon (no furniture collision, pro-viewport style).
+ *   • Transitions: a 700 ms cubic ease whenever the mode flips or a focus request lands, so the
+ *     camera never jump-cuts. Controls are frozen mid-glide.
+ *
+ * Lives inside <Canvas>. Mount ONE per canvas, replacing the bare <OrbitControls>.
+ */
+import { useEffect, useMemo, useRef } from 'react'
+import { useThree, useFrame } from '@react-three/fiber'
+import { CameraControls } from '@react-three/drei'
+import CameraControlsImpl from 'camera-controls'
+import * as THREE from 'three'
+import {
+  useCameraRig, easeInOutCubic, lerpVec3, insideFloorplate, frameBox,
+  EYE_HEIGHT, TRANSITION_MS, type Vec2, type Vec3,
+} from './camera-rig'
+
+interface Props {
+  /** Default orbit pose (world space) — where Orbit returns to. */
+  defaultPosition: Vec3
+  defaultTarget: Vec3
+  /** Floorplate zone polygons in SCENE space ([x, y], +Y north) for the walk clamp. */
+  zonePolys: Vec2[][]
+  /** Room centre in WORLD space, for framing Walk entry. */
+  worldCenter: Vec3
+}
+
+type Pose = { position: Vec3; target: Vec3 }
+
+const STEP_MS = 450 // glide time for a click-to-move step
+const LOOK_SENS = 0.0032 // rad per pixel
+const MAX_PITCH = (85 * Math.PI) / 180
+
+export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, worldCenter }: Props) {
+  const { camera, gl } = useThree()
+  const mode = useCameraRig((s) => s.mode)
+  const focus = useCameraRig((s) => s.focusRequest)
+  const setAnimating = useCameraRig((s) => s.setAnimating)
+  const controls = useRef<CameraControlsImpl>(null)
+
+  // Animation state (null when idle).
+  const anim = useRef<{ t0: number; dur: number; from: Pose; to: Pose } | null>(null)
+  // First-person look angles + input.
+  const yaw = useRef(0)
+  const pitch = useRef(0)
+  const drag = useRef<{ x: number; y: number; sx: number; sy: number; moved: boolean } | null>(null)
+  const lastMode = useRef(mode)
+  const lastFocusId = useRef(0)
+  const indicator = useRef<THREE.Mesh>(null)      // ground marker at the walk-to point
+  const hover = useRef<{ x: number; y: number } | null>(null) // last cursor NDC over the canvas
+
+  const tmp = useMemo(() => ({
+    dir: new THREE.Vector3(),
+    ray: new THREE.Raycaster(), plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
+    hit: new THREE.Vector3(), ndc: new THREE.Vector2(),
+  }), [])
+
+  const currentTarget = (): Vec3 => {
+    camera.getWorldDirection(tmp.dir)
+    return [camera.position.x + tmp.dir.x * 3, camera.position.y + tmp.dir.y * 3, camera.position.z + tmp.dir.z * 3]
+  }
+
+  // Manual glide (walk transitions only — orbit uses CameraControls' native setLookAt).
+  const startAnim = (to: Pose, dur = TRANSITION_MS) => {
+    anim.current = { t0: performance.now(), dur, from: { position: [camera.position.x, camera.position.y, camera.position.z], target: currentTarget() }, to }
+    setAnimating(true)
+  }
+
+  // Glide the orbit camera to a pose via camera-controls, syncing it to the live camera first so
+  // a transition out of walk mode starts from where you were standing (no snap).
+  const orbitTo = (to: Pose, transition = true) => {
+    const c = controls.current
+    if (!c) return
+    const t = currentTarget()
+    c.setLookAt(camera.position.x, camera.position.y, camera.position.z, t[0], t[1], t[2], false)
+    c.setLookAt(to.position[0], to.position[1], to.position[2], to.target[0], to.target[1], to.target[2], transition)
+  }
+
+  // Walk-entry pose: stand back from the room centre along the current view azimuth, at eye
+  // height, looking at the centre — clamped inside the floorplate.
+  const walkEnterPose = (): Pose => {
+    const c = worldCenter
+    let dx = camera.position.x - c[0]
+    let dz = camera.position.z - c[2]
+    const len = Math.hypot(dx, dz) || 1
+    dx /= len; dz /= len
+    let pos: Vec3 = [c[0], EYE_HEIGHT, c[2]]
+    for (let d = 3; d >= 0; d -= 0.5) {
+      const cand: Vec3 = [c[0] + dx * d, EYE_HEIGHT, c[2] + dz * d]
+      if (insideFloorplate([cand[0], -cand[2]], zonePolys)) { pos = cand; break }
+    }
+    return { position: pos, target: [c[0], 1.4, c[2]] }
+  }
+
+  // Sync camera-controls to the default orbit pose once it mounts (avoids a look-at-origin snap).
+  useEffect(() => {
+    controls.current?.setLookAt(defaultPosition[0], defaultPosition[1], defaultPosition[2], defaultTarget[0], defaultTarget[1], defaultTarget[2], false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Transition on mode flip: walk = manual glide; orbit = camera-controls glide.
+  useEffect(() => {
+    if (mode === lastMode.current) return
+    lastMode.current = mode
+    if (mode === 'firstperson') startAnim(walkEnterPose())
+    else orbitTo({ position: defaultPosition, target: defaultTarget })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode])
+
+  // Transition on a focus request (named view, camera-follows-edit).
+  useEffect(() => {
+    if (!focus || focus.id === lastFocusId.current) return
+    lastFocusId.current = focus.id
+    let to: Pose
+    if (focus.position && focus.target) to = { position: focus.position, target: focus.target }
+    else if (focus.box) to = frameBox(focus.box, [camera.position.x, camera.position.y, camera.position.z])
+    else return
+    if (useCameraRig.getState().mode === 'orbit') orbitTo(to)
+    else startAnim(to, focus.durationMs)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus])
+
+  // Glide to a floor point keeping the current heading — the Street-View "step forward" move.
+  const stepTo = (x: number, z: number) => {
+    camera.getWorldDirection(tmp.dir)
+    tmp.dir.y = 0
+    tmp.dir.normalize()
+    startAnim(
+      { position: [x, EYE_HEIGHT, z], target: [x + tmp.dir.x * 3, EYE_HEIGHT, z + tmp.dir.z * 3] },
+      STEP_MS,
+    )
+  }
+
+  // Walk input: drag to look, click the floor to move there (Street-View style), scroll to dolly.
+  useEffect(() => {
+    const el = gl.domElement
+    const pdown = (e: PointerEvent) => {
+      if (useCameraRig.getState().mode !== 'firstperson' || e.button !== 0) return
+      drag.current = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false }
+      el.setPointerCapture(e.pointerId)
+    }
+    const pmove = (e: PointerEvent) => {
+      // Track the cursor as NDC so the ground indicator can follow it (walk mode).
+      const rect = el.getBoundingClientRect()
+      hover.current = { x: ((e.clientX - rect.left) / rect.width) * 2 - 1, y: -((e.clientY - rect.top) / rect.height) * 2 + 1 }
+      const d = drag.current
+      if (!d) return
+      yaw.current -= (e.clientX - d.x) * LOOK_SENS
+      pitch.current = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch.current - (e.clientY - d.y) * LOOK_SENS))
+      d.x = e.clientX
+      d.y = e.clientY
+      if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 5) d.moved = true
+    }
+    const pleave = () => { hover.current = null }
+    const pup = (e: PointerEvent) => {
+      const d = drag.current
+      drag.current = null
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
+      // A click (not a drag) on the floor → glide there.
+      if (!d || d.moved || useCameraRig.getState().mode !== 'firstperson') return
+      const rect = el.getBoundingClientRect()
+      tmp.ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
+      tmp.ray.setFromCamera(tmp.ndc, camera)
+      const hit = tmp.ray.ray.intersectPlane(tmp.plane, tmp.hit)
+      if (hit && insideFloorplate([hit.x, -hit.z], zonePolys)) stepTo(hit.x, hit.z)
+    }
+    const wheel = (e: WheelEvent) => {
+      if (useCameraRig.getState().mode !== 'firstperson') return
+      e.preventDefault()
+      camera.getWorldDirection(tmp.dir)
+      const step = -Math.sign(e.deltaY) * 0.5
+      const nx = camera.position.x + tmp.dir.x * step
+      const nz = camera.position.z + tmp.dir.z * step
+      if (insideFloorplate([nx, -nz], zonePolys)) { camera.position.x = nx; camera.position.z = nz }
+    }
+    el.addEventListener('pointerdown', pdown)
+    el.addEventListener('pointermove', pmove)
+    el.addEventListener('pointerup', pup)
+    el.addEventListener('pointerleave', pleave)
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => {
+      el.removeEventListener('pointerdown', pdown)
+      el.removeEventListener('pointermove', pmove)
+      el.removeEventListener('pointerup', pup)
+      el.removeEventListener('pointerleave', pleave)
+      el.removeEventListener('wheel', wheel)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // When walk mode begins (after any entry animation settles), seed yaw/pitch from the camera so
+  // look-controls don't snap.
+  const seedLook = () => {
+    const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ')
+    yaw.current = e.y
+    pitch.current = e.x
+  }
+
+  useFrame(() => {
+    // 1) Transition in progress → ease pose, ignore controls/input.
+    if (anim.current) {
+      const t = easeInOutCubic((performance.now() - anim.current.t0) / anim.current.dur)
+      const p = lerpVec3(anim.current.from.position, anim.current.to.position, t)
+      const g = lerpVec3(anim.current.from.target, anim.current.to.target, t)
+      camera.position.set(p[0], p[1], p[2])
+      camera.lookAt(g[0], g[1], g[2])
+      if (t >= 1) {
+        anim.current = null
+        setAnimating(false)
+        seedLook() // walk transitions end here; re-derive look angles from the settled camera
+      }
+      return
+    }
+
+    // 2) Walk mode → apply drag-look; position changes come from click-to-move glides.
+    if (mode === 'firstperson') {
+      camera.rotation.set(pitch.current, yaw.current, 0, 'YXZ')
+      camera.position.y = EYE_HEIGHT
+      // Ground indicator follows the cursor to preview where a click will walk to.
+      if (indicator.current) {
+        let show = false
+        if (hover.current) {
+          tmp.ndc.set(hover.current.x, hover.current.y)
+          tmp.ray.setFromCamera(tmp.ndc, camera)
+          const hit = tmp.ray.ray.intersectPlane(tmp.plane, tmp.hit)
+          if (hit && insideFloorplate([hit.x, -hit.z], zonePolys)) {
+            indicator.current.position.set(hit.x, 0.02, hit.z)
+            show = true
+          }
+        }
+        indicator.current.visible = show
+      }
+    }
+  })
+
+  // Orbit mode → camera-controls with a 3ds Max / Autodesk feel: dolly-to-cursor, middle-mouse
+  // pan (truck), left-drag orbit, smooth damping. Not mounted in walk mode.
+  return mode === 'orbit' ? (
+    <CameraControls
+      ref={controls}
+      makeDefault
+      dollyToCursor
+      smoothTime={0.12}
+      draggingSmoothTime={0.05}
+      minDistance={0.2}
+      maxDistance={Math.hypot(defaultPosition[0] - defaultTarget[0], defaultPosition[2] - defaultTarget[2]) * 25}
+      minPolarAngle={0}
+      maxPolarAngle={Math.PI / 2 - 0.05}
+      mouseButtons-left={CameraControlsImpl.ACTION.ROTATE}
+      mouseButtons-middle={CameraControlsImpl.ACTION.TRUCK}
+      mouseButtons-right={CameraControlsImpl.ACTION.TRUCK}
+      mouseButtons-wheel={CameraControlsImpl.ACTION.DOLLY}
+    />
+  ) : (
+    // Street-View style ground marker showing where a click will walk to.
+    <mesh ref={indicator} rotation-x={-Math.PI / 2} visible={false} renderOrder={999}>
+      <ringGeometry args={[0.26, 0.4, 48]} />
+      <meshBasicMaterial color="#B5966D" transparent opacity={0.9} depthTest={false} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+      <mesh>
+        <circleGeometry args={[0.12, 24]} />
+        <meshBasicMaterial color="#B5966D" transparent opacity={0.45} depthTest={false} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+      </mesh>
+    </mesh>
+  )
+}

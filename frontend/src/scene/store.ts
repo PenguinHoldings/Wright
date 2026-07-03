@@ -94,7 +94,10 @@ export const useScene = create<SceneState>()(
           return { scene: { ...s.scene, items: s.scene.items.filter((it) => !drop.has(it.id)) } }
         }),
 
-      setLighting: (preset) => set((s) => ({ scene: { ...s.scene, lighting: preset } })),
+      // A named preset and an explicit time-of-day are mutually exclusive moods (time-of-day
+      // overrides the preset in the renderer). Choosing a preset clears any time-of-day so the
+      // last thing the user set is the one that shows — otherwise a stale hour silently wins.
+      setLighting: (preset) => set((s) => ({ scene: { ...s.scene, lighting: preset, timeOfDay: undefined } })),
 
       setLightingIntensity: (level) =>
         set((s) => ({ scene: { ...s.scene, lightingIntensity: Math.max(0, Math.min(1, level)) } })),

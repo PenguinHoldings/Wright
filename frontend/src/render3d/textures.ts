@@ -4,7 +4,7 @@
  *   1. REAL scanned PBR sets — the photoreal path. Drop a folder of maps into
  *      `public/textures/<set>/` (albedo/normal/roughness, optionally ao) and register it in
  *      TEXTURE_SETS below. These are loaded on demand and are what gets you to "is this a
- *      photo?" fidelity. Get CC0 sets from ambientcg.com or polyhaven.com (1K is plenty).
+ *      photo?" fidelity. Get CC0 sets from ambientcg.com or polyhaven.com (2K for hero surfaces).
  *
  *   2. PROCEDURAL fallback — synthesized albedo + tangent-space normal + roughness from a
  *      value-noise height field, with baked micro-AO and clear surface features. Used when
@@ -77,33 +77,57 @@ interface TextureSet {
   /** Displacement scale in metres. Non-zero only for floor sets that have a disp map. */
   dispScale?: number
 }
-// CC0 1K sets from polyhaven.com, dropped into public/textures/<dir>. `match` is tested against
+// CC0 2K sets from polyhaven.com, dropped into public/textures/<dir>. `match` is tested against
 // the lowercased material name via `includes`, FIRST match wins — so order specific → generic
 // (e.g. 'slate' before 'stone' before 'tile'). `recolor: true` = paintable (albedo multiplied by
 // the chosen colour); default = natural photo, colour ignored. Filenames are Poly Haven's, so no
 // renaming needed. `${slug}` maps: diff→albedo, nor_gl→normal, rough→roughness, ao→ao.
 const ph = (slug: string, hasDisp = false) => ({
-  albedo: `${slug}_diff_1k.jpg`, normal: `${slug}_nor_gl_1k.jpg`,
-  roughness: `${slug}_rough_1k.jpg`, ao: `${slug}_ao_1k.jpg`,
-  ...(hasDisp ? { disp: `${slug}_disp_1k.jpg` } : {}),
+  albedo: `${slug}_diff_2k.jpg`, normal: `${slug}_nor_gl_2k.jpg`,
+  roughness: `${slug}_rough_2k.jpg`, ao: `${slug}_ao_2k.jpg`,
+  ...(hasDisp ? { disp: `${slug}_disp_2k.jpg` } : {}),
 })
+// ambientCG Fabric030 (CC0) — real linen weave for upholstery. Near-neutral albedo →
+// recolorable, so "make the sofa navy" keeps the woven detail.
+const fabric030 = {
+  albedo: 'Fabric030_2K-JPG_Color.jpg', normal: 'Fabric030_2K-JPG_NormalGL.jpg',
+  roughness: 'Fabric030_2K-JPG_Roughness.jpg', ao: 'Fabric030_2K-JPG_AmbientOcclusion.jpg',
+}
+// The interior finish library. All Poly Haven CC0 at 2K (files named `${slug}_{map}_2k.jpg`),
+// except the recolorable fabrics. `match` is `includes`-tested, FIRST match wins → order
+// specific → generic (e.g. 'walnut'/'oak' before generic 'wood'; 'boucle' before 'fabric';
+// 'terracotta tile' stays distinct from the 'terracotta plaster' wall preset). dispScale is
+// non-zero only for floor sets (needs subdivided geometry); walls/upholstery leave it 0.
 const TEXTURE_SETS: TextureSet[] = [
-  // wood (natural) — dispScale: plank bevel + seam depth ~8mm
+  // ── wood floors — dispScale: plank bevel + seam depth ~6-8mm
   { match: 'walnut', dir: 'dark-wood', tile: 1.3, files: ph('dark_wood', true), dispScale: 0.008 },
   { match: 'parquet', dir: 'herringbone', tile: 1.1, files: ph('herringbone_parquet', true), dispScale: 0.008 },
   { match: 'ash', dir: 'laminate', tile: 1.3, files: ph('laminate_floor_02', true), dispScale: 0.006 },
   { match: 'oak', dir: 'wood-floor', tile: 1.3, files: ph('wood_floor_deck', true), dispScale: 0.008 },
-  // stone / tile (natural) — dispScale: grout joint depth ~10-14mm
+  { match: 'plank', dir: 'planks', tile: 1.2, files: ph('plank_flooring', true), dispScale: 0.007 },
+  { match: 'wood', dir: 'planks', tile: 1.2, files: ph('plank_flooring', true), dispScale: 0.007 }, // generic wood
+  // ── stone / tile floors — dispScale: grout joint depth ~6-14mm
   { match: 'marble', dir: 'marble', tile: 1.4, files: ph('marble_01', true), dispScale: 0.006 },
+  { match: 'granite', dir: 'granite', tile: 1.2, files: ph('granite_tile', true), dispScale: 0.008 },
   { match: 'slate', dir: 'slate', tile: 1.2, files: ph('slate_floor', true), dispScale: 0.014 },
-  { match: 'terrazzo', dir: 'terrazzo', tile: 1.2, files: ph('floor_tiles_08', true), dispScale: 0.008 },
+  { match: 'terrazzo', dir: 'terrazzo', tile: 1.2, files: ph('terrazzo_tiles', true), dispScale: 0.006 },
+  { match: 'terracotta tile', dir: 'terracotta', tile: 1.1, files: ph('terracotta_floor_tiles', true), dispScale: 0.010 },
+  { match: 'ceramic', dir: 'square-tiles', tile: 1.0, files: ph('square_tiles_02', true), dispScale: 0.008 },
+  { match: 'porcelain', dir: 'square-tiles', tile: 1.0, files: ph('square_tiles_02', true), dispScale: 0.008 },
   { match: 'stone', dir: 'stone-tiles', tile: 1.2, files: ph('stone_tiles_02', true), dispScale: 0.012 },
   { match: 'tile', dir: 'floor-tiles', tile: 1.2, files: ph('floor_tiles_06', true), dispScale: 0.010 },
+  { match: 'concrete', dir: 'concrete', tile: 1.5, files: ph('smooth_concrete_floor', true), dispScale: 0.004 },
+  // ── brick (wall)
   { match: 'brick', dir: 'brick', tile: 1.6, files: ph('red_brick_03') },
-  { match: 'concrete', dir: 'concrete', tile: 1.5, files: ph('concrete_floor_worn_001', true), dispScale: 0.012 },
-  // fabric / leather (natural)
+  // ── fabric / leather (upholstery) — recolorable weaves so the chosen colour reads; leather first
   { match: 'leather', dir: 'leather', tile: 0.6, files: ph('fabric_leather_02') },
-  // plaster / paint (paintable — albedo multiplied by the chosen colour)
+  { match: 'boucle', dir: 'boucle', tile: 0.4, recolor: true, files: ph('wool_boucle') },
+  { match: 'wool', dir: 'boucle', tile: 0.4, recolor: true, files: ph('wool_boucle') },
+  { match: 'velvet', dir: 'velvet', tile: 0.5, recolor: true, files: ph('velour_velvet') },
+  { match: 'denim', dir: 'denim', tile: 0.4, files: ph('denim_fabric') },
+  { match: 'linen', dir: 'linen', tile: 0.35, recolor: true, files: fabric030 },
+  { match: 'fabric', dir: 'linen', tile: 0.35, recolor: true, files: fabric030 },
+  // ── plaster / paint (paintable — albedo multiplied by the chosen colour)
   { match: 'clay', dir: 'plastered-wall', tile: 1.6, recolor: true, files: ph('plastered_wall_03') },
   { match: 'stucco', dir: 'beige-wall', tile: 1.6, recolor: true, files: ph('beige_wall_001') },
   { match: 'paint', dir: 'plaster', tile: 1.6, recolor: true, files: ph('painted_plaster_wall') },

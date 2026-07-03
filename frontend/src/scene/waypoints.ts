@@ -361,13 +361,36 @@ export function buildWaypoints(scene: Scene): WaypointRegistry {
     target: [center[0], 1.2, center[1]],
     description: 'hero three-quarter view from the south-west corner',
   }
+  // Door world positions (scene space) — a door's view stands in its own doorway looking in.
+  const doorPts = scene.openings
+    .filter((o) => o.type === 'door')
+    .map((o) => {
+      const w = scene.walls.find((x) => x.id === o.wallId)
+      if (!w) return null
+      const f = o.position
+      return [w.start[0] + (w.end[0] - w.start[0]) * f, w.start[1] + (w.end[1] - w.start[1]) * f] as Vec2
+    })
+    .filter((p): p is Vec2 => p !== null)
+
   for (const z of scene.zones) {
     if (z.category === 'hallway' || z.category === 'bathroom') continue
     const c = polyCentroid(z.polygon)
+    // Nearest door that sits on this room's boundary (within ~0.7 m of an edge).
+    let door: Vec2 | null = null
+    let best = 0.7
+    for (const p of doorPts) {
+      let d = Infinity
+      for (let i = 0, j = z.polygon.length - 1; i < z.polygon.length; j = i++) d = Math.min(d, distToSegment(p, z.polygon[j], z.polygon[i]))
+      if (d < best) { best = d; door = p }
+    }
+    // Stand in the doorway itself at eye height, looking toward the room centre.
+    const position: Vec3 = door
+      ? [door[0], 1.6, door[1]]
+      : [c[0], 1.6, Math.max(minY + 0.5, c[1] - 3)]
     reg.views[`view:${z.category}`] = {
-      position: [c[0], 1.6, Math.max(minY + 0.5, c[1] - 3)],
+      position,
       target: [c[0], 1.2, c[1]],
-      description: `${z.name} eye-level view`,
+      description: `${z.name} from the doorway`,
     }
   }
 
