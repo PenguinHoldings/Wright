@@ -31,11 +31,23 @@ interface CameraRigState {
   mode: CameraMode
   focusRequest: FocusRequest | null
   animating: boolean
+  /** True while a gizmo drag is in progress. */
+  dragging: boolean
+  /** performance.now() when the last drag ended — selection handlers ignore the click that
+   *  fires on the same pointer-up so a drop doesn't re-select whatever is under the cursor. */
+  dragEndAt: number
+  /** The live orbit-controls instance (structural — only `.enabled` is needed). The gizmo
+   *  flips this OFF synchronously on grab so camera-controls doesn't steal the pointerdown
+   *  (a React `enabled` prop would update a frame too late and the orbit would already start). */
+  controls: { enabled: boolean } | null
   setMode: (m: CameraMode) => void
   toggleMode: () => void
   requestFocus: (f: Omit<FocusRequest, 'id'>) => void
   clearFocus: () => void
   setAnimating: (a: boolean) => void
+  setDragging: (d: boolean) => void
+  endDrag: () => void
+  setControls: (c: { enabled: boolean } | null) => void
 }
 
 let seq = 1
@@ -44,11 +56,17 @@ export const useCameraRig = create<CameraRigState>((set, get) => ({
   mode: 'orbit',
   focusRequest: null,
   animating: false,
+  dragging: false,
+  dragEndAt: 0,
+  controls: null,
   setMode: (mode) => set({ mode }),
   toggleMode: () => set({ mode: get().mode === 'orbit' ? 'firstperson' : 'orbit' }),
   requestFocus: (f) => set({ focusRequest: { ...f, id: seq++ } }),
   clearFocus: () => set({ focusRequest: null }),
   setAnimating: (animating) => set({ animating }),
+  setDragging: (dragging) => set({ dragging }),
+  endDrag: () => set({ dragging: false, dragEndAt: performance.now() }),
+  setControls: (controls) => set({ controls }),
 }))
 
 // ── pure helpers ────────────────────────────────────────────────────────────
