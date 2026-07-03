@@ -3,8 +3,9 @@
  * edits of the Scene IR. No model in this loop, no regeneration: just state + a typed edit,
  * so nothing drifts (main.tex §3.2). Spatial references resolve through the waypoint index.
  */
-import type { ItemNode, LightingPreset, Material, Vec2 } from './types'
+import type { ItemNode, LightingPreset, Material, Scene, Vec2 } from './types'
 import { useScene } from './store'
+import { requestEditFocus, type FocusBox } from '../render3d/camera-rig'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
 import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placement'
@@ -34,11 +35,41 @@ export interface DispatchResult {
 
 const LIGHTING: LightingPreset[] = ['golden_hour', 'midday', 'evening', 'soft_diffuse']
 
+/** A just-edited target the camera should glide to frame (W1.2 camera-follows-edit). */
+type FocusRef = { kind: 'item' | 'wall' | 'zone'; id: string }
+
+/** World-space AABB (three coords: scene [x, y] → world [x, up, -y]) for a just-edited target,
+ *  read from the live scene. Used to nudge the camera to frame the change. */
+function editFocusBox(scene: Scene, ref: FocusRef): FocusBox | null {
+  if (ref.kind === 'item') {
+    const it = scene.items.find((i) => i.id === ref.id)
+    if (!it) return null
+    const [x, y] = it.position
+    const r = Math.max(it.dimensions.width, it.dimensions.depth, 0.4) / 2
+    return { min: [x - r, 0, -y - r], max: [x + r, Math.max(it.dimensions.height, 0.4), -y + r] }
+  }
+  if (ref.kind === 'wall') {
+    const w = scene.walls.find((n) => n.id === ref.id)
+    if (!w) return null
+    const pad = 0.15
+    const xs = [w.start[0], w.end[0]]
+    const zs = [-w.start[1], -w.end[1]]
+    return { min: [Math.min(...xs) - pad, 0, Math.min(...zs) - pad], max: [Math.max(...xs) + pad, w.height, Math.max(...zs) + pad] }
+  }
+  const z = scene.zones.find((n) => n.id === ref.id)
+  if (!z) return null
+  const xs = z.polygon.map((p) => p[0])
+  const zs = z.polygon.map((p) => -p[1])
+  return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), 0.05, Math.max(...zs)] }
+}
+
 /** Apply tool calls in order. `onRender` fires when a render_view tool is dispatched. */
 export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | null) => void): DispatchResult[] {
   const reg = buildWaypoints(useScene.getState().scene)
   const s = useScene.getState()
   const results: DispatchResult[] = []
+  // The last spatial edit this turn; after the loop the camera glides to frame it once (W1.2).
+  let focusRef: FocusRef | null = null
 
   // Context for reference resolution — lets item_ref resolve by region containment
   // ("the sofa in the kitchen"), proximity ("the chair near the hearth"), ordinal, and
@@ -64,6 +95,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const mat = a.material_spec as Material
           s.setWallMaterial(wallId, mat)
           useEditMemory.getState().record({ kind: 'wall_material', wall: wallId, material: mat?.name })
+          focusRef = { kind: 'wall', id: wallId }
           results.push({ tool: call.name, ok: true, detail: `${label} → ${mat?.name}` })
           break
         }
@@ -73,6 +105,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const mat = a.material_spec as Material
           s.setZoneFloor(zoneId, mat)
           useEditMemory.getState().record({ kind: 'floor_material', region: String(a.zone_waypoint), material: mat?.name })
+          focusRef = { kind: 'zone', id: zoneId }
           results.push({ tool: call.name, ok: true, detail: `${a.zone_waypoint} → ${mat?.name}` })
           break
         }
@@ -151,6 +184,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             placedBy: 'wright_ai',
           }
           s.addItem(item)
+          focusRef = { kind: 'item', id: item.id }
           useEditMemory.getState().record({
             kind: 'place_object',
             itemId: item.id,
@@ -185,6 +219,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const slideDir: Vec2 = label.startsWith('against') ? [facing[1], -facing[0]] : facing
           const dest = findFreePosition(s.scene.items, pose.position, { width: movingFp.width, depth: movingFp.depth }, pose.rotation, slideDir, { ignoreId: moving.id, zone: zoneForPoint(s.scene.zones, pose.position) })
           s.moveItem(moving.id, dest, pose.rotation)
+          focusRef = { kind: 'item', id: moving.id }
           useEditMemory.getState().record({ kind: 'move_object', itemId: moving.id, target: label })
           results.push({ tool: call.name, ok: true, detail: `${moving.assetKey} → ${label}` })
           break
@@ -195,6 +230,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           s.rotateItem(target.id, delta)
+          focusRef = { kind: 'item', id: target.id }
           useEditMemory.getState().record({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: delta })
           results.push({ tool: call.name, ok: true, detail: `${target.assetKey} +${delta}°` })
           break
@@ -222,6 +258,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const slide: Vec2 = [Math.sin((target.rotation * Math.PI) / 180), Math.cos((target.rotation * Math.PI) / 180)]
           const pos = findFreePosition(others, target.position, { width: fpSrc.width, depth: fpSrc.depth }, target.rotation, slide, { zone: zoneForPoint(s.scene.zones, target.position) })
           s.updateItem(target.id, { assetKey: newKey, dimensions: dims, position: pos })
+          focusRef = { kind: 'item', id: target.id }
           useEditMemory.getState().record({ kind: 'swap_object', itemId: target.id, fromAsset: target.assetKey, toAsset: newKey })
           results.push({ tool: call.name, ok: true, detail: `${target.assetKey} → ${newKey}` })
           break
@@ -252,6 +289,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             rotation: rot,
           }
           s.addItem(copy)
+          focusRef = { kind: 'item', id: copy.id }
           useEditMemory.getState().record({ kind: 'duplicate_object', itemId: copy.id, assetKey: copy.assetKey })
           results.push({ tool: call.name, ok: true, detail: `duplicated ${src.assetKey}` })
           break
@@ -262,6 +300,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           if (!zone) { results.push({ tool: call.name, ok: false, error: `unknown region: ${a.region ?? a.zone_waypoint}` }); break }
           const inside = s.scene.items.filter((it) => zoneForPoint([zone], it.position))
           s.removeItems(inside.map((it) => it.id))
+          focusRef = { kind: 'zone', id: zone.id }
           useEditMemory.getState().record({ kind: 'clear_region', region: String(a.region ?? a.zone_waypoint), count: inside.length })
           results.push({ tool: call.name, ok: true, detail: `cleared ${inside.length} item${inside.length === 1 ? '' : 's'} from ${zone.name}` })
           break
@@ -274,6 +313,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const res = scaleObject(target, factor)
           if (!res.ok) { results.push({ tool: call.name, ok: false, error: res.error }); break }
           s.updateItem(target.id, { dimensions: res.dimensions })
+          focusRef = { kind: 'item', id: target.id }
           useEditMemory.getState().record({ kind: 'scale_object', itemId: target.id, assetKey: target.assetKey, factor })
           results.push({ tool: call.name, ok: true, detail: `scaled ${target.assetKey} ×${factor}` })
           break
@@ -360,6 +400,13 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
     } catch (err) {
       results.push({ tool: call.name, ok: false, error: err instanceof Error ? err.message : String(err) })
     }
+  }
+
+  // Camera-follows-edit (W1.2): glide once to frame the last spatial edit of the turn. Soft, so
+  // the camera stays put when the target is already comfortably on-screen.
+  if (focusRef) {
+    const box = editFocusBox(useScene.getState().scene, focusRef)
+    if (box) requestEditFocus(box)
   }
   return results
 }

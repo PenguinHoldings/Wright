@@ -37,6 +37,10 @@ const MAX_PITCH = (85 * Math.PI) / 180
 // to a natural interior field of view. Lerped on mode change so it eases rather than pops.
 const ORBIT_FOV = 42
 const WALK_FOV = 72
+// Camera-controls easing: snappy for live interaction, gentler for camera-follows-edit glides.
+const BASE_SMOOTHTIME = 0.12
+const EDIT_GLIDE_SMOOTHTIME = 0.55
+const EDIT_GLIDE_MS = 1200 // walk-mode camera-follows-edit glide (slower than a mode flip)
 
 export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, worldCenter }: Props) {
   const { camera, gl } = useThree()
@@ -61,7 +65,24 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
     dir: new THREE.Vector3(),
     ray: new THREE.Raycaster(), plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
     hit: new THREE.Vector3(), ndc: new THREE.Vector2(),
+    frustum: new THREE.Frustum(), projView: new THREE.Matrix4(),
+    sphere: new THREE.Sphere(), center: new THREE.Vector3(),
   }), [])
+
+  // Soft focus (camera-follows-edit): already comfortably framed → don't yank the camera.
+  // "Comfortable" = the target sphere is inside the frustum AND subtends ≥ ~15% of frame height.
+  const wellFramed = (box: { min: Vec3; max: Vec3 }): boolean => {
+    tmp.center.set((box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, (box.min[2] + box.max[2]) / 2)
+    const radius = Math.max(box.max[0] - box.min[0], box.max[1] - box.min[1], box.max[2] - box.min[2], 0.5) * 0.5
+    tmp.projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    tmp.frustum.setFromProjectionMatrix(tmp.projView)
+    tmp.sphere.set(tmp.center, radius)
+    if (!tmp.frustum.intersectsSphere(tmp.sphere)) return false
+    const dist = camera.position.distanceTo(tmp.center)
+    const fov = (((camera as THREE.PerspectiveCamera).fov ?? 42) * Math.PI) / 180
+    const frac = radius / Math.max(0.001, dist * Math.tan(fov / 2))
+    return frac >= 0.15
+  }
 
   const currentTarget = (): Vec3 => {
     camera.getWorldDirection(tmp.dir)
@@ -76,11 +97,18 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
 
   // Glide the orbit camera to a pose via camera-controls, syncing it to the live camera first so
   // a transition out of walk mode starts from where you were standing (no snap).
-  const orbitTo = (to: Pose, transition = true) => {
+  const orbitTo = (to: Pose, transition = true, slow = false) => {
     const c = controls.current
     if (!c) return
     const t = currentTarget()
     c.setLookAt(camera.position.x, camera.position.y, camera.position.z, t[0], t[1], t[2], false)
+    // Camera-follows-edit glides ease in gently (slow) without making live dragging feel laggy —
+    // bump smoothTime just for this transition, then restore once it comes to rest.
+    if (slow && transition) {
+      c.smoothTime = EDIT_GLIDE_SMOOTHTIME
+      const restore = () => { c.smoothTime = BASE_SMOOTHTIME; c.removeEventListener('rest', restore as () => void) }
+      c.addEventListener('rest', restore as () => void)
+    }
     c.setLookAt(to.position[0], to.position[1], to.position[2], to.target[0], to.target[1], to.target[2], transition)
   }
 
@@ -121,10 +149,14 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
     lastFocusId.current = focus.id
     let to: Pose
     if (focus.position && focus.target) to = { position: focus.position, target: focus.target }
-    else if (focus.box) to = frameBox(focus.box, [camera.position.x, camera.position.y, camera.position.z])
+    else if (focus.box) {
+      if (focus.soft && wellFramed(focus.box)) return // already on-screen & large enough — leave it
+      to = frameBox(focus.box, [camera.position.x, camera.position.y, camera.position.z])
+    }
     else return
-    if (useCameraRig.getState().mode === 'orbit') orbitTo(to)
-    else startAnim(to, focus.durationMs)
+    const editGlide = !!focus.box // camera-follows-edit (soft) — ease in gently and slower
+    if (useCameraRig.getState().mode === 'orbit') orbitTo(to, true, editGlide)
+    else startAnim(to, focus.durationMs ?? (editGlide ? EDIT_GLIDE_MS : undefined))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus])
 
@@ -256,7 +288,7 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
       ref={(c) => { controls.current = c; setControls(c) }}
       makeDefault
       dollyToCursor
-      smoothTime={0.12}
+      smoothTime={BASE_SMOOTHTIME}
       draggingSmoothTime={0.05}
       minDistance={0.2}
       maxDistance={Math.hypot(defaultPosition[0] - defaultTarget[0], defaultPosition[2] - defaultTarget[2]) * 25}

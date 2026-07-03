@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
   easeInOutCubic, lerpVec3, pointInPolygon, distToPolygonEdge, insideFloorplate, frameBox,
-  type Vec2, type Vec3,
+  requestEditFocus, _resetEditFocus, useCameraRig, SOFT_FOCUS_DEBOUNCE_MS,
+  type Vec2, type Vec3, type FocusBox,
 } from './camera-rig'
 
 const rect: Vec2[] = [[0, 0], [4, 0], [4, 3], [0, 3]] // 4×3 room
@@ -56,6 +57,44 @@ describe('pointInPolygon / floorplate clamp', () => {
     expect(insideFloorplate([2, 1.5], [rect])).toBe(true)
     expect(insideFloorplate([0.1, 1.5], [rect])).toBe(false) // < 0.3 m from wall
     expect(insideFloorplate([2, 1.5], [lshape, rect])).toBe(true) // inside at least one zone
+  })
+})
+
+describe('requestEditFocus (camera-follows-edit debounce)', () => {
+  const boxAt = (x: number): FocusBox => ({ min: [x, 0, 0], max: [x + 1, 1, 1] })
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    _resetEditFocus()
+    useCameraRig.setState({ focusRequest: null })
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('fires immediately on the leading edge when idle', () => {
+    requestEditFocus(boxAt(0))
+    const f = useCameraRig.getState().focusRequest
+    expect(f?.soft).toBe(true)
+    expect(f?.box?.min[0]).toBe(0)
+  })
+
+  it('collapses a burst to a single trailing glide at the latest box', () => {
+    requestEditFocus(boxAt(0)) // leading fire
+    const firstId = useCameraRig.getState().focusRequest?.id
+    requestEditFocus(boxAt(1))
+    requestEditFocus(boxAt(2)) // latest within the window
+    // nothing new yet — still the leading request
+    expect(useCameraRig.getState().focusRequest?.id).toBe(firstId)
+    vi.advanceTimersByTime(SOFT_FOCUS_DEBOUNCE_MS)
+    const f = useCameraRig.getState().focusRequest
+    expect(f?.id).not.toBe(firstId) // one more glide
+    expect(f?.box?.min[0]).toBe(2)  // the latest box, not the intermediate
+  })
+
+  it('fires immediately again once the window has elapsed', () => {
+    requestEditFocus(boxAt(0))
+    vi.advanceTimersByTime(SOFT_FOCUS_DEBOUNCE_MS + 1)
+    requestEditFocus(boxAt(5))
+    expect(useCameraRig.getState().focusRequest?.box?.min[0]).toBe(5)
   })
 })
 
