@@ -17,6 +17,44 @@ import { useEditMemory } from '../scene/edit-memory'
 import { useUndoStack } from '../scene/undo-stack'
 import { useView } from '../app-view'
 import { renderScene } from '../resolver/client'
+import { DEV } from '../dev'
+
+/** Inline-editable project name — click to rename, Enter/blur commits, Esc reverts. Persisted in
+ *  scene.name so it survives reloads and reads back into renders and the spec sheet. */
+function ProjectTitle() {
+  const name = useScene((s) => s.scene.name)
+  const setName = useScene((s) => s.setName)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(name)
+  useEffect(() => { setDraft(name) }, [name])
+  const font = { fontVariationSettings: '"opsz" 14, "wght" 360' } as const
+  if (editing) {
+    return (
+      <input
+        autoFocus
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => { setEditing(false); setName(draft.trim() || name) }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+          else if (e.key === 'Escape') { setDraft(name); setEditing(false) }
+        }}
+        className="w-[300px] bg-transparent text-center font-display text-[12.5px] italic text-wright-white outline-none"
+        style={font}
+      />
+    )
+  }
+  return (
+    <button
+      onClick={() => setEditing(true)}
+      title="Rename project"
+      className="font-display text-[12.5px] italic text-wright-mute transition-colors hover:text-wright-white"
+      style={font}
+    >
+      {name}
+    </button>
+  )
+}
 
 export default function Workspace() {
   const [renderUrl, setRenderUrl] = useState<string | null>(null)
@@ -75,9 +113,7 @@ export default function Workspace() {
         </div>
 
         <div className="absolute left-1/2 -translate-x-1/2">
-          <span className="font-display text-[12.5px] italic text-wright-mute" style={{ fontVariationSettings: '"opsz" 14, "wght" 360' }}>
-            Studio Bracq <span className="mx-2 text-wright-border">·</span> Living room, Antwerp
-          </span>
+          <ProjectTitle />
         </div>
 
         <button
@@ -105,20 +141,22 @@ export default function Workspace() {
           <SourcingPanel />
           <ShopDrawer />
 
-          {/* Texture mode A/B toggle */}
-          <div className="absolute bottom-5 left-5 flex items-center gap-1 rounded-xl border border-wright-border bg-wright-surface/90 p-1 text-xs backdrop-blur">
-            {([['PBR', true], ['Procedural', false]] as const).map(([label, on]) => (
-              <button
-                key={label}
-                onClick={() => setTexturePbr(on)}
-                className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
-                  texturePbr === on ? 'bg-wright-accent text-wright-black' : 'text-wright-gray hover:text-wright-white'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {/* Texture mode A/B toggle — dev-only diagnostic */}
+          {DEV && (
+            <div className="absolute bottom-5 left-5 flex items-center gap-1 rounded-xl border border-wright-border bg-wright-surface/90 p-1 text-xs backdrop-blur">
+              {([['PBR', true], ['Procedural', false]] as const).map(([label, on]) => (
+                <button
+                  key={label}
+                  onClick={() => setTexturePbr(on)}
+                  className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                    texturePbr === on ? 'bg-wright-accent text-wright-black' : 'text-wright-gray hover:text-wright-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="absolute right-5 top-5 flex items-center gap-2">
             <button
@@ -126,11 +164,13 @@ export default function Workspace() {
               className="rounded-xl border border-wright-border bg-wright-surface/80 px-3 py-2 text-xs uppercase tracking-wider text-wright-gray backdrop-blur transition-colors hover:border-wright-accent hover:text-wright-white"
               title="Shop this scene — bill of materials"
             >Shop</button>
-            <button
-              onClick={resetScene}
-              className="rounded-xl border border-wright-border bg-wright-surface/80 px-3 py-2 text-xs uppercase tracking-wider text-wright-gray backdrop-blur transition-colors hover:border-wright-accent hover:text-wright-white"
-              title="Reset scene + chat"
-            >Reset</button>
+            {DEV && (
+              <button
+                onClick={resetScene}
+                className="rounded-xl border border-wright-border bg-wright-surface/80 px-3 py-2 text-xs uppercase tracking-wider text-wright-gray backdrop-blur transition-colors hover:border-wright-accent hover:text-wright-white"
+                title="Reset scene + chat"
+              >Reset</button>
+            )}
             <button
               onClick={manualRender}
               disabled={rendering}

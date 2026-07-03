@@ -14,6 +14,7 @@ interface SceneState {
   scene: Scene
   setScene: (scene: Scene) => void
   resetToTemplate: () => void
+  setName: (name: string) => void
 
   setWallMaterial: (wallId: string, material: Material) => void
   setZoneFloor: (zoneId: string, material: Material) => void
@@ -37,6 +38,7 @@ export const useScene = create<SceneState>()(
 
       setScene: (scene) => set({ scene }),
       resetToTemplate: () => set({ scene: clone(TEMPLATE_SCENE) }),
+      setName: (name) => set((s) => ({ scene: { ...s.scene, name } })),
 
       setWallMaterial: (wallId, material) =>
         set((s) => ({

@@ -193,8 +193,8 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
     onPointerOut: (e) => { e.stopPropagation(); onHover(null) },
     onClick: (e) => { e.stopPropagation(); onSelect({ kind: 'wall', id: wall.id }) },
   }
-  // Selected → accent outline only (no surface tint) so the true finish shows while picking.
-  const glow = !selected && hovered ? 0.28 : 0
+  // Selection reads as a crisp outline (below); no emissive glow. Hover reads as the callout.
+  const glow = 0
   const mx = (wall.start[0] + wall.end[0]) / 2
   const my = (wall.start[1] + wall.end[1]) / 2
   // Baseboard trim: white on plaster walls, else the wall colour 8% darker.
@@ -232,7 +232,7 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
           </group>
         )
       })}
-      {(hovered || selected) && label && <HoverLabel text={label} position={[mx, wall.height + 0.4, -my]} />}
+      {(hovered || selected) && label && <HoverLabel text={label} datum={`${L.toFixed(1)} m`} position={[mx, wall.height + 0.4, -my]} />}
     </group>
   )
 }
@@ -256,8 +256,14 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
   // Subdivide for displacement only when a disp map is active — flat geometry otherwise.
   const segs = dispScale > 0 ? FLOOR_SEGS_PER_METRE : 0
   const geo = useTiledPlane(w, h, tile, segs)
-  // Selected → accent outline only (no surface tint) so the true finish shows while picking.
-  const glow = !selected && hovered ? 0.22 : 0
+  // Selection reads as a crisp outline (below); no emissive glow. Hover reads as the callout.
+  const glow = 0
+  // True room area (shoelace over the polygon, not the bbox) — the datum on the floor callout,
+  // and the same figure that prices the finish per m² downstream.
+  const area = Math.abs(zone.polygon.reduce((sum, [x, y], i) => {
+    const [nx, ny] = zone.polygon[(i + 1) % zone.polygon.length]
+    return sum + (x * ny - nx * y)
+  }, 0)) / 2
   return (
     <mesh
       geometry={geo}
@@ -283,7 +289,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
         {...pbrByKind[kind]}
       />
       {selected && <Edges color={HIGHLIGHT} lineWidth={2} />}
-      {(hovered || selected) && label && <HoverLabel text={label} position={[0, 0, 0.6]} />}
+      {(hovered || selected) && label && <HoverLabel text={label} datum={`${area.toFixed(1)} m²`} position={[0, 0, 0.6]} />}
     </mesh>
   )
 }
@@ -463,7 +469,8 @@ function Item({ item, hovered, selected, onHover, onSelect }: {
     onPointerOut: (e) => { e.stopPropagation(); onHover(null) },
     onClick: (e) => { e.stopPropagation(); onSelect({ kind: 'item', id: item.id }) },
   }
-  const glow = selected ? 0.5 : hovered ? 0.25 : 0
+  // Furniture selection cue is the floor SelectionRing (below), not emissive glow.
+  const glow = 0
   const { width, depth, height } = item.dimensions
 
   const body = glbUrl ? (
@@ -482,7 +489,7 @@ function Item({ item, hovered, selected, onHover, onSelect }: {
       {(hovered || selected) && (
         <SelectionRing position={[item.position[0], 0.03, -item.position[1]]} radius={Math.max(width, depth) * 0.62} strong={selected} />
       )}
-      {(hovered || selected) && <HoverLabel text={label} position={[item.position[0], height + 0.35, -item.position[1]]} />}
+      {(hovered || selected) && <HoverLabel text={label} datum={`${width.toFixed(1)}×${depth.toFixed(1)} m`} position={[item.position[0], height + 0.35, -item.position[1]]} />}
     </group>
   )
 }
@@ -499,11 +506,26 @@ function SelectionRing({ position, radius, strong }: { position: [number, number
   )
 }
 
-function HoverLabel({ text, position }: { text: string; position: [number, number, number] }) {
+/** A measured callout — the workspace signature. Anchored at the surface with a small dot, a
+ *  hairline leader rises to a quiet card naming the element (sentence case) and its real datum
+ *  in the drafting-mono face (wall run, room area, furniture footprint). Screen-constant size (no
+ *  distanceFactor) so it reads like a dimension annotation on a drawing rather than a tooltip. */
+function HoverLabel({ text, datum, position }: { text: string; datum?: string; position: [number, number, number] }) {
+  const name = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase()
   return (
-    <Html position={position} center distanceFactor={12} zIndexRange={[100, 0]} style={{ pointerEvents: 'none' }}>
-      <div className="whitespace-nowrap rounded-md bg-wright-black/90 px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-wright-accent ring-1 ring-wright-accent/40">
-        {text}
+    <Html position={position} zIndexRange={[100, 0]} style={{ pointerEvents: 'none' }}>
+      <div className="relative">
+        {/* anchor dot at the exact surface point */}
+        <span className="absolute block h-1.5 w-1.5 rounded-full bg-wright-accent" style={{ left: -3, top: -3 }} />
+        {/* hairline leader rising from the dot */}
+        <span className="absolute w-px bg-gradient-to-t from-wright-accent to-wright-accent/20" style={{ left: 0, top: -34, height: 34 }} />
+        {/* label card, centred on the leader, sitting above it */}
+        <div className="absolute" style={{ left: 0, top: -34, transform: 'translate(-50%, -100%)' }}>
+          <div className="flex items-baseline gap-2 whitespace-nowrap rounded-md bg-wright-black/85 px-2 py-1 ring-1 ring-wright-border backdrop-blur">
+            <span className="font-ui text-[11px] font-medium tracking-tight text-wright-white/90">{name}</span>
+            {datum && <span className="font-data text-[10px] leading-none text-wright-accent">{datum}</span>}
+          </div>
+        </div>
       </div>
     </Html>
   )

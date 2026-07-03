@@ -12,6 +12,7 @@ import { sendChatStream, renderScene, type Provider, type ToolCall, type Resolve
 import { dispatch, type DispatchResult } from '../scene/mutators'
 import { useUndoStack } from '../scene/undo-stack'
 import { useStyleProfile } from '../studio/style-profile'
+import { DEV } from '../dev'
 
 type Block =
   | { kind: 'thought'; id: string; text: string }   // legacy canned chips (old persisted msgs only)
@@ -320,7 +321,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
               title="Start a new session"
             >New</button>
           )}
-          {provider === 'openrouter' && (
+          {DEV && provider === 'openrouter' && (
             <select
               value={model}
               onChange={(e) => setModel(e.target.value)}
@@ -330,13 +331,15 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
               {MODELS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
             </select>
           )}
-          <select
-            value={provider}
-            onChange={(e) => setProvider(e.target.value as Provider)}
-            className="rounded-full border border-wright-border bg-wright-surface/60 px-2.5 py-1 text-[11px] text-wright-mute outline-none transition-colors hover:border-wright-accent/50 hover:text-wright-white"
-          >
-            {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-          </select>
+          {DEV && (
+            <select
+              value={provider}
+              onChange={(e) => setProvider(e.target.value as Provider)}
+              className="rounded-full border border-wright-border bg-wright-surface/60 px-2.5 py-1 text-[11px] text-wright-mute outline-none transition-colors hover:border-wright-accent/50 hover:text-wright-white"
+            >
+              {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+            </select>
+          )}
         </div>
       </header>
 
