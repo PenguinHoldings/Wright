@@ -5,6 +5,11 @@
    monograph feel and avoids the AI-default Inter/Söhne stack. */
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&display=swap');
 
+/* IBM Plex Mono — the instrument voice. A drafting-desk monospace reserved for measured data:
+   dimensions, areas, coordinates. It reads as CAD dimension text, giving the viewport callouts
+   the feel of a measured drawing rather than a tooltip. Used ONLY for numbers, never prose. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap');
+
 @theme {
   /* Workspace (dark — tool surface) */
   --color-wright-black: #0D0D0D;
@@ -32,6 +37,8 @@
      (a serif) reads too literary. Fraunces stays the display voice; Inter does the work. */
   --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  /* Instrument/data face — measured values only (see the @import note above). Utility `font-data`. */
+  --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Agent transcript: each step/thought fades + rises in on mount. */
