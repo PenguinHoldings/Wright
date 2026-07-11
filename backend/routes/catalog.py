@@ -1,7 +1,8 @@
-"""Catalog routes — the Studio's Style Profiles and the furniture asset catalog."""
+"""Catalog routes — the Studio's Style Profiles, the furniture asset catalog, and the
+graded finish price list the Bill computes against."""
 from fastapi import APIRouter
 
-from config import load_assets, load_profiles
+from config import load_assets, load_finishes, load_profiles
 
 router = APIRouter(prefix="/api/catalog")
 
@@ -14,3 +15,8 @@ def profiles() -> list[dict]:
 @router.get("/assets")
 def assets() -> list[dict]:
     return load_assets()
+
+
+@router.get("/finishes")
+def finishes() -> list[dict]:
+    return load_finishes()

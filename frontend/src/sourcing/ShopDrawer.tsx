@@ -1,51 +1,123 @@
 /**
- * ShopDrawer — the scene's bill of materials. A slide-over listing every placed item with its
- * best buyable match (curated SKU if mapped, else the top free-search result), so a designer
- * can hand a client "here's the room, here's where to buy it." This is also the "furnish this
- * unit" cart the Nawy GTM wants.
- *
- * Free search carries no structured price, so a running total only appears once enough rows
- * have a known price (curated SKUs); otherwise rows read "Price on site". Each row resolves
- * through the same localStorage-memoized fetch, so opening the drawer after browsing is cheap.
+ * ShopDrawer — the scene's bill. Two registers:
+ *   FINISHES — computed quantities off the live scene IR (wall areas net of openings,
+ *   floor polygons) priced against the graded finish catalog. This is the fit-out
+ *   differentiator: every line is a measured quantity, not a vibe.
+ *   FURNITURE — every placed item with its best buyable match (curated SKU or top
+ *   free-search result).
+ * A grade switch (economy/standard/premium) re-prices finishes live; the footer carries
+ * the running total. Estimated prices read with a ~ until real quotes replace them.
  */
+import { useEffect, useState } from 'react'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import { getAsset } from '../scene/asset-catalog'
 import type { ItemNode } from '../scene/types'
 import { useSources } from './useSources'
 import { useShopDrawer } from './shop-drawer-store'
+import { finishLines } from './quantities'
+import { GRADES, loadFinishes, finishesReady, priceLine, linesTotal, fmtMoney, type Grade, type PricedLine } from './finishes'
 
 export default function ShopDrawer() {
   const open = useShopDrawer((s) => s.open)
   const close = useShopDrawer((s) => s.close)
-  const items = useScene((s) => s.scene.items)
+  const grade = useShopDrawer((s) => s.grade)
+  const setGrade = useShopDrawer((s) => s.setGrade)
+  const scene = useScene((s) => s.scene)
+  const [, bump] = useState(0)
+
+  // Load the price catalog once; re-render when it lands so rows price up.
+  useEffect(() => { loadFinishes().then(() => bump((n) => n + 1)) }, [])
 
   if (!open) return null
 
+  const priced: PricedLine[] = finishLines(scene).map((l) => priceLine(l, grade))
+  const finishTotal = linesTotal(priced)
+  const unpriced = priced.filter((l) => l.cost == null).length
+  const anyEstimate = priced.some((l) => l.estimate && l.cost != null)
+
   return (
-    <div className="absolute right-0 top-0 z-30 flex h-full w-[360px] flex-col border-l border-wright-border bg-wright-surface/97 shadow-2xl backdrop-blur">
-      <header className="flex items-center justify-between border-b border-wright-border px-4 py-3.5">
-        <div>
-          <div className="text-[10px] uppercase tracking-widest text-wright-gray">Bill of materials</div>
-          <div className="text-sm font-medium text-wright-white">Shop this scene</div>
+    <div className="absolute right-0 top-0 z-30 flex h-full w-[380px] flex-col border-l border-wright-border bg-wright-surface/97 shadow-2xl backdrop-blur">
+      <header className="border-b border-wright-border px-4 py-3.5">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-[10px] uppercase tracking-widest text-wright-gray">Bill of materials</div>
+            <div className="text-sm font-medium text-wright-white">Shop this scene</div>
+          </div>
+          <button onClick={close} className="rounded-full px-2 py-0.5 text-sm text-wright-gray hover:text-wright-white" aria-label="Close">✕</button>
         </div>
-        <button onClick={close} className="rounded-full px-2 py-0.5 text-sm text-wright-gray hover:text-wright-white" aria-label="Close">✕</button>
+        {/* Grade switch — re-prices every finish line live. */}
+        <div className="mt-3 flex gap-1 rounded-full border border-wright-border bg-wright-black/40 p-0.5">
+          {GRADES.map((g) => (
+            <button
+              key={g}
+              onClick={() => setGrade(g as Grade)}
+              className={`flex-1 rounded-full px-2 py-1 text-[10px] uppercase tracking-wider transition-colors ${
+                grade === g ? 'bg-wright-accent text-wright-black' : 'text-wright-gray hover:text-wright-white'
+              }`}
+            >
+              {g}
+            </button>
+          ))}
+        </div>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
-        {items.length === 0 ? (
-          <p className="px-1 py-6 text-center text-[11px] text-wright-gray">Nothing placed yet. Add furniture to build a shopping list.</p>
+        <SectionLabel>Finishes</SectionLabel>
+        {priced.length === 0 ? (
+          <p className="px-1 py-4 text-center text-[11px] text-wright-gray">No surfaces yet.</p>
+        ) : (
+          <div className="mb-4 flex flex-col gap-1">
+            {priced.map((l) => <FinishRow key={`${l.surfaces}:${l.material}`} line={l} />)}
+            {!finishesReady() && <p className="px-1 py-1 text-[10px] text-wright-gray/70">Loading prices…</p>}
+          </div>
+        )}
+
+        <SectionLabel>Furniture</SectionLabel>
+        {scene.items.length === 0 ? (
+          <p className="px-1 py-4 text-center text-[11px] text-wright-gray">Nothing placed yet. Add furniture to build a shopping list.</p>
         ) : (
           <div className="flex flex-col gap-1.5">
-            {items.map((it) => <ShopRow key={it.id} item={it} />)}
+            {scene.items.map((it) => <ShopRow key={it.id} item={it} />)}
           </div>
         )}
       </div>
 
-      <footer className="border-t border-wright-border px-4 py-3 text-[10px] leading-relaxed text-wright-gray/70">
-        Matches are sourced live and may vary. Curated picks open the intended product; others
-        open the closest match found.
+      <footer className="border-t border-wright-border px-4 py-3">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[10px] uppercase tracking-widest text-wright-gray">Finishes total · {grade}</span>
+          <span className="text-sm font-medium text-wright-white">
+            {anyEstimate ? '~' : ''}{fmtMoney(finishTotal)}
+          </span>
+        </div>
+        <p className="mt-1.5 text-[10px] leading-relaxed text-wright-gray/70">
+          {unpriced > 0 && `${unpriced} finish${unpriced === 1 ? '' : 'es'} not yet priced. `}
+          Quantities are measured from the scene (paint by wall area net of openings, flooring
+          by room area +10% waste). ~ marks estimated market prices pending real quotes.
+          Furniture prices are per retailer listing.
+        </p>
       </footer>
+    </div>
+  )
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <div className="mb-1.5 px-1 text-[10px] uppercase tracking-widest text-wright-gray">{children}</div>
+}
+
+function FinishRow({ line }: { line: PricedLine }) {
+  return (
+    <div className="rounded-lg border border-transparent px-2 py-1.5 transition-colors hover:border-wright-border hover:bg-wright-black/30">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="truncate text-[12px] capitalize text-wright-white/90">{line.material}</span>
+        <span className="shrink-0 text-[11px] text-wright-white/80">
+          {line.cost != null ? `${line.estimate ? '~' : ''}${fmtMoney(line.cost, line.currency)}` : '—'}
+        </span>
+      </div>
+      <div className="flex items-baseline justify-between gap-2 text-[10px] text-wright-gray">
+        <span className="truncate">{line.where} · {line.areaM2} m²{line.tier ? ` · ${line.tier.product}` : ''}</span>
+        <span className="shrink-0">{line.qty} {line.unit}</span>
+      </div>
     </div>
   )
 }
