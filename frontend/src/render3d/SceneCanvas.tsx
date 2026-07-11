@@ -89,28 +89,37 @@ type PointerEvts = {
   onClick?: (e: ThreePointerEvent) => void
 }
 
-/** Build a box whose UVs are scaled so the texture tiles at real-world size. */
-function useTiledBox(w: number, h: number, d: number, tile: number) {
+/** Deterministic 0..1 from a string — per-surface UV jitter seed (anti-tiling). */
+function seed01(s: string): number {
+  let h = 0
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0
+  return ((h >>> 0) % 997) / 997
+}
+
+/** Build a box whose UVs are scaled so the texture tiles at real-world size. `ou`/`ov`
+ *  shift the tile origin — used to keep one wall's pieces continuous and to de-align
+ *  different surfaces so identical walls don't repeat in lockstep. */
+function useTiledBox(w: number, h: number, d: number, tile: number, ou = 0, ov = 0) {
   return useMemo(() => {
     const g = new THREE.BoxGeometry(w, h, d)
-    scaleUV(g, w / tile, h / tile)
+    scaleUV(g, w / tile, h / tile, ou, ov)
     return g
-  }, [w, h, d, tile])
+  }, [w, h, d, tile, ou, ov])
 }
 /** Build a plane whose UVs are scaled so the texture tiles at real-world size.
  *  `segs` subdivides the mesh for displacement — 0 means no subdivision (wall/ceiling use). */
-function useTiledPlane(w: number, h: number, tile: number, segs = 0) {
+function useTiledPlane(w: number, h: number, tile: number, segs = 0, ou = 0, ov = 0) {
   return useMemo(() => {
     const sw = segs > 0 ? Math.max(4, Math.min(48, Math.ceil(w * segs))) : 1
     const sh = segs > 0 ? Math.max(4, Math.min(48, Math.ceil(h * segs))) : 1
     const g = new THREE.PlaneGeometry(w, h, sw, sh)
-    scaleUV(g, w / tile, h / tile)
+    scaleUV(g, w / tile, h / tile, ou, ov)
     return g
-  }, [w, h, tile, segs])
+  }, [w, h, tile, segs, ou, ov])
 }
-function scaleUV(g: THREE.BufferGeometry, sx: number, sy: number) {
+function scaleUV(g: THREE.BufferGeometry, sx: number, sy: number, ox = 0, oy = 0) {
   const uv = g.attributes.uv as THREE.BufferAttribute
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy)
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx + ox, uv.getY(i) * sy + oy)
   uv.needsUpdate = true
 }
 
@@ -145,15 +154,22 @@ function isGlassFinish(name: string): boolean {
   return /\b(glass|clear)\b/.test(name.toLowerCase())
 }
 
-function TexturedBox({ size, position, rotY, material, glow, outline, events }: {
+function TexturedBox({ size, position, rotY, material, glow, outline, events, uvOrigin, uvSeed }: {
   size: [number, number, number]; position: [number, number, number]; rotY: number
   material: Material; glow?: number; outline?: boolean; events?: PointerEvts
+  /** Tile origin in metres (piece offset along/up its parent surface) — keeps a segmented
+   *  wall's texture continuous across its pieces. */
+  uvOrigin?: [number, number]
+  /** Per-surface jitter key so identical surfaces don't tile in lockstep. */
+  uvSeed?: string
 }) {
   const [w, h, d] = size
   const pbr = useRenderSettings((s) => s.texturePbr)
   const kind = materialKind(material.name)
   const { maps, tile } = useStableMaps(material.name, material.color, pbr)
-  const geo = useTiledBox(w, h, d, tile)
+  const ou = (uvOrigin ? uvOrigin[0] / tile : 0) + (uvSeed ? seed01(uvSeed) : 0)
+  const ov = (uvOrigin ? uvOrigin[1] / tile : 0) + (uvSeed ? seed01(uvSeed + 'v') : 0)
+  const geo = useTiledBox(w, h, d, tile, ou, ov)
   if (isGlassFinish(material.name)) {
     return (
       // Distinct key from the textured branch below so switching finishes remounts the mesh
@@ -308,7 +324,7 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
         )
         return (
           <group key={i}>
-            <TexturedBox size={[p.width + 0.01, p.y1 - p.y0, WALL_THICKNESS]} position={pos} rotY={rotY} material={wall.material} glow={glow} outline={selected} events={events} />
+            <TexturedBox size={[p.width + 0.01, p.y1 - p.y0, WALL_THICKNESS]} position={pos} rotY={rotY} material={wall.material} glow={glow} outline={selected} events={events} uvOrigin={[p.cx - p.width / 2, p.y0]} uvSeed={wall.id} />
             {base}
           </group>
         )
@@ -341,7 +357,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
   const { maps, tile, dispScale } = useStableMaps(zone.floorMaterial.name, zone.floorMaterial.color, pbr)
   // Subdivide for displacement only when a disp map is active — flat geometry otherwise.
   const segs = dispScale > 0 ? FLOOR_SEGS_PER_METRE : 0
-  const geo = useTiledPlane(w, h, tile, segs)
+  const geo = useTiledPlane(w, h, tile, segs, seed01(zone.id), seed01(zone.id + 'v'))
   // Selection reads as a crisp outline (below); no emissive glow. Hover reads as the callout.
   const glow = 0
   // True room area (shoelace over the polygon, not the bbox) — the datum on the floor callout,
@@ -393,7 +409,7 @@ function CeilingPlane({ zone, height }: { zone: ZoneNode; height: number }) {
   const color = zone.ceiling?.color ?? CEILING_DEFAULT
   const name = zone.ceiling?.name ?? 'white plaster'
   const { maps, tile } = useStableMaps(name, color, pbr)
-  const geo = useTiledPlane(w, h, tile)
+  const geo = useTiledPlane(w, h, tile, 0, seed01(zone.id + 'c'), seed01(zone.id + 'cv'))
   return (
     <mesh geometry={geo} position={[(minX + maxX) / 2, height, -(minY + maxY) / 2]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
       <meshPhysicalMaterial
@@ -495,9 +511,24 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY, events }: { item: ItemN
     cloned.position.y = -bbox.min.y * k
 
     cloned.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) {
-        o.castShadow = true
-        o.receiveShadow = true
+      const mesh = o as THREE.Mesh
+      if (mesh.isMesh) {
+        mesh.castShadow = true
+        mesh.receiveShadow = true
+        // Quality pass over the GLB's own materials: coherent env reflections (Sketchfab
+        // exports vary wildly) and full anisotropy so textures stay crisp at grazing angles.
+        // Materials are shared across clones — the tweak is uniform and idempotent, so
+        // mutating the shared instance is fine.
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+        for (const m of mats) {
+          const std = m as THREE.MeshStandardMaterial
+          if (std.isMeshStandardMaterial) {
+            std.envMapIntensity = 0.7
+            for (const t of [std.map, std.normalMap, std.roughnessMap, std.metalnessMap, std.aoMap]) {
+              if (t) t.anisotropy = 16
+            }
+          }
+        }
       }
     })
 
