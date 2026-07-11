@@ -2,6 +2,11 @@
 
 Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product). Latest session first.
 
+> **Note (2026-07-11):** the active build plan is `research/final-mvp-plan.md` (W1–W6).
+> The "Forward Plan — 2026-06-13" section below is historical: Plan A shipped (see the
+> 2026-06-17 session), Plan B (RoomPlan scan) is deferred, not scheduled. The ⚠️ viewport
+> gotchas in the 2026-05-22 session remain standing policy.
+
 ---
 
 # Session — 2026-06-17 (branch `resolver-v2`)

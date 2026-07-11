@@ -1,119 +1,68 @@
 # Wright — Project Context
 
 ## What is Wright
-Wright is a domain-agnostic AI-powered creative workspace. The core
-thesis: references are the primary creative language, text is the
-skeleton and the scalpel. The designer directs. The model produces.
+**Wright is the operating system for apartment fit-out** (settled 2026-07-11). In
+MENA, China, South/Southeast Asia, and Eastern Europe, units are predominantly
+delivered core-and-shell or semi-finished — a forced, five-figure, fragmented purchase.
+Wright owns the pipeline end to end: import the space (floor plan → LiDAR scan →
+photos later) → professional design in the 3D scene from the buyer's references,
+including construction-intent annotations (wall removals, electrical/water points) →
+real regional materials and furniture in photoreal detail → a grade-tiered, budget-fit
+bill of materials → purchase through Wright → execution by vetted contractors with
+Wright as verification agent (spec-defined milestones, Wright inspects, client pays on
+sign-off).
 
-Wright starts with interior design. Designers bring a floor plan and
-reference images that define their aesthetic. Wright visualizes the
-space — furnished, styled to their taste, and explorable. The floor
-plan is the spatial anchor; references are the creative language;
-AI is the renderer.
+The core thesis (full argument in `main.tex`): the designer directs, the model produces,
+and **the scene — not the pixel — is the medium**. Wright is a compiler for design
+intent: Resolver → Mutator → Scene → Render. The business moat is downstream of the
+technical one: the scene IR yields a machine-readable scope — exact materials,
+quantities, grades, placements — which is what lets Wright verify milestones, capture
+the materials transaction, and fix the trust failure that reduced every prior fit-out
+marketplace (Tubatu, Qijia, Houzz) to lead-gen.
 
-Future domains include architecture, fashion design, hardware and
-physical making, graphic design, and any creative field where something
-is being built. Each domain gets a workspace native to how that field
-thinks — 3D room for interior design, CAD-like interface for hardware,
-and so on.
+- **Wedge customer: the end buyer**, reached B2B2C through developers/brokers (Nawy
+  Unlocked archetype). Designers/studios are served, not targeted (the Figma pattern);
+  the pro-grade workspace stays.
+- **Launch market: Cairo/New Cairo only.** Revenue = materials/furniture take rate +
+  project-management fee, not SaaS seats.
+- **Hard lines**: "Wright quantifies and specifies; humans certify" (never stamped
+  MEP/structural drawings); never the general contractor (verification agent only;
+  escrow is a deferred, evidence-gated decision).
+- Future domains (fashion, fabrication, architecture — see `main.tex` §5) are vision,
+  not roadmap.
 
----
-
-## Stack
-- **Frontend**: React + TypeScript + Tailwind CSS + `@react-three/fiber`
-- **Backend**: FastAPI (Python)
-- **Generation**: FAL.ai — FLUX with ControlNet (floor plan conditioning)
-- **Image-to-3D**: FAL.ai — TripoSR (Phase 3)
-- **Style extraction**: Gemini multimodal
-- **State**: Browser localStorage only — no database
-- **Hosting**: Vercel (frontend) + Railway (backend)
-
----
-
-## Product Phases
-
-### Phase 1 — Floor Plan Pipeline
-The spatial foundation. Prove that a floor plan can become a furnished,
-visualized space.
-
-**Features:**
-- Floor plan image upload (from NAWY, screenshots, photos of hand-drawn plans)
-- Text prompt for style direction (e.g. "warm Scandinavian", "industrial loft")
-- Conditioned generation: floor plan → top-down furnished render (dollhouse view)
-- Room selection: click a room area → generate first-person interior view
-- Generation gallery with navigation
-
-**Checkpoint:** Upload a NAWY floor plan and see it rendered as a furnished apartment.
-
-### Phase 2 — Style Layer (The Studio)
-The taste layer. Replace text prompts with a real style profile derived
-from your inspiration.
-
-**Features:**
-- Reference image upload (inspiration board)
-- Style profile extraction from references
-- Visual questioning — the AI references your actual uploaded images when
-  asking design decisions. Example: "You referenced this image [shows the
-  image]. Would you like the entire room in exposed brick, or just the
-  feature wall?" Presented as clickable visual options, not text forms.
-- Style profile conditions all generation (replaces text prompt as primary
-  style input)
-- Style profile saving and loading (localStorage)
-
-**Checkpoint:** Same floor plan renders visibly differently based on different
-reference sets.
-
-### Phase 3 — Object Placement
-Real objects in the scene. Design with specific furniture you've chosen,
-not AI-hallucinated pieces.
-
-**Features:**
-- Upload image of furniture/object → TripoSR → 3D asset
-- Place objects on the floor plan
-- AI renders the scene with your specified objects in position
-- Three.js canvas for viewing placed objects
-
-**Checkpoint:** Place a specific couch and table in a room and see them
-in the render.
-
-### Phase 4 — 360° Exploration
-Step inside the space.
-
-**Features:**
-- Equirectangular panorama generation from room renders
-- Three.js sphere viewer (look around inside a room)
-- Room-to-room navigation
-
-**Checkpoint:** Stand inside a generated room and look around freely.
-
-### Out — Future Iterations
-- In-app floor plan drawing tool
-- Room/wall scanning via camera
-- Pinterest / Behance import
-- User authentication
-- Architecture domain workspace
-- Fashion design domain workspace
-- Hardware / physical making workspace (CAD-like interface, 3D printer export)
-- Graphic design domain workspace
-- Export to Revit / SketchUp
+### Still-standing product decisions (2026-07-03)
+- **Style Profile killed as a taste object** — references = library + factual VLM
+  index + confirmed-decisions log.
+- Viewport quality and direct manipulation are the "real tool" signal; render is the
+  co-founder's lane (W5 seam).
+- Agent asks at most one visual question per turn, only on genuine ambiguity.
 
 ---
 
-## Key Technical Decisions
-- Floor plan conditioning via ControlNet-capable models on FAL.ai
-  (Flux Depth, Flux Canny, or similar)
-- Style input is text-based in Phase 1, image-derived via Gemini
-  multimodal in Phase 2
-- Visual questions are generated by the AI based on ambiguities it
-  detects in the reference set — presented with the actual reference
-  images inline
-- TripoSR for image-to-3D asset conversion (Phase 3), not for room
-  reconstruction
-- No database at MVP — localStorage is sufficient for style profile saving
-- FAL.ai is the generation API. Trial and error on model quality is
-  part of the work
-- 3D fidelity does not need to be perfect — the experience matters
-  more than precision
+## Active roadmap
+`research/fitout-plan.md` is the definitive plan: what survives from W1–W6, the
+re-scoped Bill (grades + budget allocator), the new W7 construction-annotation and
+W8 catalog/execution-ops workstreams, the YC evidence ladder, and the deferred-decision
+gates. `research/final-mvp-plan.md` remains the implementation reference for the
+surviving W1–W6 workstreams. `HANDOFF.md` tracks per-session engineering state and
+gotchas.
+
+Business grounding (gates, kill criteria, competitive landscape) lives in
+`research/business/`; the scene-IR/waypoint thesis research in
+`research/scene-ir-and-waypoints.md`.
+
+---
+
+## Stack (current)
+- **Frontend**: React 19 + TypeScript + Tailwind CSS v4 + Vite; `@react-three/fiber`
+  deterministic PBR viewport (no diffusion in the edit loop)
+- **Backend**: FastAPI (stateless — the scene lives in the frontend)
+- **Resolver**: small LLM via OpenRouter, typed tool calls, client-driven agentic loop
+- **Photoreal render**: FAL.ai behind `/api/render` (W5 contract)
+- **State**: browser `localStorage` only — no database
+
+See `CLAUDE.md` for commands, architecture detail, and the viewport HMR protocol.
 
 ---
 
@@ -123,39 +72,11 @@ Wright is premium and minimal — think Apple and Anthropic.
 
 - **Feeling**: refined, intentional, nothing unnecessary. Every element earns its place.
 - **Color**: near-black backgrounds (`#0D0D0D`), white text, warm gold accent (`#B5966D`). No loud colors.
-- **Typography**: clean, well-spaced. Use Inter or a similarly refined sans-serif.
+- **Typography**: Inter body + Fraunces display; clean, well-spaced.
 - **Space**: generous whitespace. Density is the enemy. Let things breathe.
 - **Interactions**: subtle and smooth. Transitions exist but never perform.
 - **Reference**: study Anthropic's Claude interface and Apple's product pages before building any UI.
-
----
-
-## Current Status
-- [ ] Phase 1 — Floor Plan Pipeline
-- [ ] Phase 2 — Style Layer
-- [ ] Phase 3 — Object Placement
-- [ ] Phase 4 — 360° Exploration
-
-**Currently building**: Phase 1
-
----
-
-## Forward Roadmap (live)
-
-The four-phase plan above is the original framing. Current architecture has converged
-on the four-stage compiler from `main.tex` (Resolver → Mutator → Scene → Render) with a
-deterministic PBR viewport (see `HANDOFF.md` for engineering state). The active
-roadmap is now tracked in `HANDOFF.md` under **Forward Plan**:
-
-- **Plan A — Resolver + Scene editing v2**: destructive edits, swap/duplicate/scale,
-  undo/redo, richer reference resolution, selection-aware chat, view control,
-  introspection. Builds on the in-flight edit-memory work.
-- **Plan B — Scan a real space → Wright (RoomPlan-first)**: iOS companion app uses
-  Apple RoomPlan to capture a room; the parsed `CapturedRoom` JSON is ingested as a
-  Wright scene IR. Web pairs via QR + 6-digit code; the designer then directs edits as
-  usual.
-
-Both have full specs (architecture, UX, edge cases, test plans) in `HANDOFF.md`.
+- **Product surface**: zero developer furniture on screen — dev chrome hides behind `?dev`.
 
 ---
 
@@ -164,6 +85,8 @@ _Update this at the end of every session._
 
 | Date | What was built | What's next |
 |------|---------------|-------------|
-| 2026-03-25 | Product planning — redefined phases, floor plan pipeline as foundation | Start Phase 1 implementation |
+| 2026-03-25 | Product planning — original phase framing (since superseded by `research/final-mvp-plan.md`) | Start Phase 1 implementation |
 | 2026-06-13 | Planning session — full specs for Resolver v2 (Plan A) and Scan-to-Wright via RoomPlan (Plan B) appended to `HANDOFF.md` | Start A1 (delete/undo) or B1 (parser + endpoints) |
-| 2026-06-17 | Finished Plan A resolver (A3 ref-resolution v2, A4 scale/describe/lighting, redo fix) + rebuilt the chat into a client-driven **agentic loop** with faithful memory, model-readable placement errors, token-streamed narration, markdown, live OpenRouter model picker, and a full editorial UI rework (mallet loader, studio atmosphere, composer). `resolver-v2`, 52 tests green. GTM: pitch Nawy Unlocked → YC Fall 2026. | **Render fidelity (Bet 3)** for the Nawy demo (audit render.py/fal.py/renderDescription). Also: item-selection UI; live-verify time-of-day IBL; merge `resolver-v2` → `main` |
+| 2026-06-17 | Finished Plan A resolver (A3 ref-resolution v2, A4 scale/describe/lighting, redo fix) + rebuilt the chat into a client-driven **agentic loop** with faithful memory, model-readable placement errors, token-streamed narration, markdown, live OpenRouter model picker, and a full editorial UI rework (mallet loader, studio atmosphere, composer). `resolver-v2`, 52 tests green. GTM: pitch Nawy Unlocked → YC Fall 2026. | Render fidelity for the Nawy demo; item-selection UI; merge `resolver-v2` → `main` |
+| 2026-07-03 | Product direction settled: Wright = live design session workspace. Wrote `research/final-mvp-plan.md` (W1–W6) + business due-diligence memos. Style Profile killed as taste object. | Execute W1 (viewport) |
+| 2026-07-11 | W1 largely landed on `main` (camera rig, HDRI, 2K textures, ceilings/baseboards, chrome diet, gizmos, camera-follows-edit). Docs consolidated. **Pivot settled: Wright = end-to-end fit-out OS for core-and-shell** — end buyer via developer channel, Cairo launch, grade-tiered budget-fit BOM, verification-agent execution model. Wrote `research/fitout-plan.md`. | Execute per fitout-plan: W2/W3 (references + ask_user), re-scoped W4 Bill, W7 annotations; start W8 distributor/contractor meetings |
