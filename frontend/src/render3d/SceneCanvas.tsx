@@ -28,7 +28,7 @@ import CameraRig from './CameraRig'
 import ItemGizmo from './ItemGizmo'
 import { useCameraRig } from './camera-rig'
 import { sunForHour } from '../scene/time-of-day'
-import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, type MaterialKind, type MaterialMaps } from './textures'
+import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, tintColor, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 
@@ -174,7 +174,7 @@ function TexturedBox({ size, position, rotY, material, glow, outline, events }: 
     <mesh key="tex" geometry={geo} position={position} rotation={[0, rotY, 0]} castShadow receiveShadow {...events}>
       <meshPhysicalMaterial
         map={maps.map}
-        color={maps.tintable ? material.color : '#ffffff'}
+        color={tintColor(maps, material.color)}
         normalMap={maps.normalMap}
         roughnessMap={maps.roughnessMap}
         aoMap={maps.aoMap}
@@ -362,7 +362,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
     >
       <meshPhysicalMaterial
         map={maps.map}
-        color={maps.tintable ? zone.floorMaterial.color : '#ffffff'}
+        color={tintColor(maps, zone.floorMaterial.color)}
         normalMap={maps.normalMap}
         roughnessMap={maps.roughnessMap}
         aoMap={maps.aoMap}
@@ -398,7 +398,7 @@ function CeilingPlane({ zone, height }: { zone: ZoneNode; height: number }) {
     <mesh geometry={geo} position={[(minX + maxX) / 2, height, -(minY + maxY) / 2]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
       <meshPhysicalMaterial
         map={maps.map}
-        color={maps.tintable ? color : '#ffffff'}
+        color={tintColor(maps, color)}
         normalMap={maps.normalMap}
         roughnessMap={maps.roughnessMap}
         aoMap={maps.aoMap}
