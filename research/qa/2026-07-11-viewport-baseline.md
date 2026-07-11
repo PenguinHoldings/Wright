@@ -40,6 +40,9 @@ dead-backend/empty-catalog issue (furniture now renders).
 - ✅ Step 4: NON-BUG — "ghost walls" were literal `clear glass` wall materials in the saved scene (old session experiment); "mud wall" was `railings paint`. Fixed via chat edits. No wall-fade mechanism exists or is needed.
 - 🔎 Confirmed for step 5: fresh "warm terracotta plaster" still renders as flat mud → the material→texture-set routing (or tint path) for terracotta is the defect.
 - 🆕 New artifact (exposed by the ground plane): window-shaped sun patches on the ground OUTSIDE, on the shadow side — steep noon sun passes through the non-shadow-casting ceilings and exits window voids. Candidate fix: shadow-only ceiling material (castShadow, colorWrite off) now that WindowLights carry interior fill — needs careful verify (cave-regression risk).
+- ✅ Step 5a: **normalized tinting** (`tintColor` in textures.ts) — paintable sets measure mean albedo at decode; shader colour = target/mean (clamped 2.5×). Verified: "warm terracotta plaster" renders as true terracotta with plaster grain; whites are white. Committed `e5dcb9c`.
+- Step 5 remainder: per-surface UV jitter (anti-tiling), normal-scale audit at 1.5 m, check the "polished concrete" wall set (still reads dark/muddy on walls — it's a floor photo).
+- Step 6 pending: vignette + per-preset grade.
 
 ## Protocol
 One fix → hard reload → re-screenshot same views → compare here. Screenshots in

@@ -19,7 +19,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNo
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF } from '@react-three/drei'
-import { EffectComposer, N8AO, Bloom, SMAA } from '@react-three/postprocessing'
+import { EffectComposer, N8AO, Bloom, SMAA, Vignette } from '@react-three/postprocessing'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import { useRenderSettings } from '../scene/render-settings'
@@ -819,6 +819,8 @@ export default function SceneCanvas() {
       <EffectComposer enableNormalPass multisampling={0}>
         <N8AO aoRadius={1.0} distanceFalloff={1.0} intensity={1.3} quality="performance" halfRes />
         <Bloom intensity={0.11} luminanceThreshold={0.96} luminanceSmoothing={0.25} mipmapBlur />
+        {/* Gentle photographic edge falloff — the "graded frame" cue. Kept subtle on purpose. */}
+        <Vignette eskil={false} offset={0.26} darkness={0.24} />
         <SMAA />
       </EffectComposer>
 
