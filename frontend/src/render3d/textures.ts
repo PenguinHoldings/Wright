@@ -34,6 +34,43 @@ export interface MaterialMaps {
    *  reads as a true repaint. False for procedural (colour is already baked into the albedo) and
    *  for real sets whose photo IS the look (wood grain, marble, brick) — tinting would muddy it. */
   tintable: boolean
+  /** Mean albedo colour (linear), measured from the decoded photo. Used to NORMALIZE tints:
+   *  a straight albedo×colour multiply can only darken (grey plaster × terracotta = mud), so
+   *  the shader colour is target/mean instead — mid-tones land ON the requested colour. */
+  tintNormalizer?: THREE.Color
+}
+
+/** The shader `color` for a material: white for non-tintable sets, the normalized tint for
+ *  decoded paintable sets, and the raw colour as a fallback while the mean is unknown. */
+export function tintColor(maps: MaterialMaps, hex: string): THREE.Color | string {
+  if (!maps.tintable) return '#ffffff'
+  const n = maps.tintNormalizer
+  if (!n) return hex
+  const t = new THREE.Color(hex)
+  // Per-channel gain, clamped so near-black albedo channels can't blow out the texture.
+  return new THREE.Color(
+    Math.min(t.r / Math.max(n.r, 0.02), 2.5),
+    Math.min(t.g / Math.max(n.g, 0.02), 2.5),
+    Math.min(t.b / Math.max(n.b, 0.02), 2.5),
+  )
+}
+
+/** Average a decoded albedo image → linear mean colour (32×32 downsample is plenty). */
+function meanAlbedo(img: CanvasImageSource & { width?: number; height?: number }): THREE.Color | undefined {
+  try {
+    const c = document.createElement('canvas')
+    c.width = c.height = 32
+    const ctx = c.getContext('2d')
+    if (!ctx) return undefined
+    ctx.drawImage(img, 0, 0, 32, 32)
+    const d = ctx.getImageData(0, 0, 32, 32).data
+    let r = 0, g = 0, b = 0
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2] }
+    const n = d.length / 4
+    return new THREE.Color().setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace)
+  } catch {
+    return undefined // tainted canvas or decode oddity — fall back to raw tint
+  }
 }
 
 /** Infer the surface class from a material name (mirrors the PBR-param heuristic). */
@@ -175,7 +212,12 @@ function loadReal(set: TextureSet): CachedMaps {
   const entry: CachedMaps = {
     maps: { map, normalMap, roughnessMap, aoMap, displacementMap, tintable: set.recolor ?? false },
     loaded: false,
-    ready: Promise.all(pending).then(() => { entry.loaded = true }),
+    ready: Promise.all(pending).then(() => {
+      entry.loaded = true
+      // Paintable sets: measure the photo's mean colour so tints can be normalized
+      // (see tintColor) — computed once per set, after the albedo decodes.
+      if (entry.maps.tintable && map.image) entry.maps.tintNormalizer = meanAlbedo(map.image)
+    }),
   }
   return entry
 }
