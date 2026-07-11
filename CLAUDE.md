@@ -4,71 +4,65 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Wright
 
-AI creative workspace for interior designers. See `CONTEXT.md` for full product context, phase plan, and design language.
+Wright is the **operating system for apartment fit-out**: core-and-shell/semi-finished
+units (dominant in MENA/Asia/Eastern Europe) go floor plan in → professional 3D design
+from the buyer's references, including construction-intent annotations → real regional
+materials/furniture → grade-tiered, budget-fit bill of materials → purchase through
+Wright → vetted execution with Wright verifying milestones against the spec.
+
+- **Vision document**: `main.tex` (the compiler-for-design-intent thesis: Resolver → Mutator → Scene → Render). Note: its Style Profile sections predate the July 2026 decision to kill the taste object.
+- **Product context + design language**: `CONTEXT.md`.
+- **Active build plan**: `research/fitout-plan.md` (settled 2026-07-11) — direction, workstreams, proof plan. `research/final-mvp-plan.md` holds the implementation specs for the surviving W1–W6 workstreams.
+- **Engineering log + gotchas**: `HANDOFF.md` (latest session first).
 
 ## Stack
 - **Frontend**: `frontend/` — React 19 + TypeScript + Tailwind CSS v4 + Vite (port 5173)
-- **Backend**: `backend/` — FastAPI + uvicorn (port 8000)
-- **3D viewer**: `@pascal-app/core` + `@pascal-app/viewer` (requires **WebGPU** — Chrome/Edge 113+)
-- **Generation**: FAL.ai (FLUX, Nano Banana 2, ControlNet variants) — provider-switchable, also supports Hugging Face and Google GenAI
+- **3D viewport**: `@react-three/fiber` + drei + postprocessing — a **deterministic PBR viewport** (real scanned texture sets, HDRI IBL, ACES, N8AO). No diffusion in the core edit loop; WebGL2, no WebGPU requirement.
+- **Backend**: `backend/` — FastAPI + uvicorn (port 8000), stateless (the scene lives in the frontend)
+- **Resolver LLM**: OpenRouter only in practice (`backend/resolver/providers/openrouter.py`); default model set via `OPENROUTER_MODEL`. Ignore the Anthropic provider file.
+- **Photoreal render**: FAL.ai (`backend/render/fal.py`) — currently text-only `flux/dev`; the W5 seam (viewport capture + references) is the planned contract.
 - **State**: browser `localStorage` only — no database
 
 ## Running locally (PowerShell)
 ```powershell
-# Frontend
+make dev            # backend + frontend together
+# or separately:
 cd frontend; npm run dev
-
-# Backend
-cd backend; .venv\Scripts\Activate.ps1; uvicorn main:app --reload
+cd backend; .venv\Scripts\Activate.ps1; uvicorn app:app --reload
 ```
 
-Backend `.env` keys (see `backend/.env.example`): `FAL_KEY`, `GEMINI_API_KEY`. `HF_TOKEN` is read from env by `huggingface_hub.InferenceClient` when the HF provider is used.
+Backend `.env` keys: `OPENROUTER_API_KEY` (+ optional `OPENROUTER_MODEL`, `LLM_PROVIDER=openrouter`), `FAL_KEY` (render), `GEMINI_API_KEY` (vision indexing).
 
 ## Build / lint / test
 ```bash
-# Frontend type-check + production build
-cd frontend && npm run build       # runs `tsc -b && vite build`
-
-# Frontend lint
+cd frontend && npm run build       # tsc -b && vite build
 cd frontend && npm run lint        # eslint .
+cd frontend && npm run test        # vitest run (keep the suite green on every commit)
 
 # Backend has no test suite or linter configured yet.
 ```
-
-`npm install` in `frontend/` runs `patch-package` via `postinstall` to apply `frontend/patches/@pascal-app+viewer+0.3.0.patch` — do not skip postinstall, and if you upgrade `@pascal-app/viewer` re-generate the patch.
 
 ## Architecture
 
 ### Request flow
 - Vite dev server proxies `/api/*` → `http://localhost:8000` (`frontend/vite.config.ts`).
 - All backend routes are prefixed `/api/` and CORS is locked to `http://localhost:5173`.
-- Backend is a single-file FastAPI app: `backend/main.py`. There is no router/service layer — keep new endpoints there for now.
+- Backend entrypoint is `backend/app.py`. Routes live under `backend/routes/` (`chat.py`, `catalog.py`, `sourcing.py`, `render.py`), the agentic resolver under `backend/resolver/`, business logic under `backend/services/`. Add new endpoints as a router in `backend/routes/` and register it in `app.py`.
 
-### Floor-plan pipeline (Phase 1, current)
-Two parallel paths run from an uploaded floor plan:
+### The edit loop (core architecture)
+- Chat is a **client-driven agentic loop** in `frontend/src/workspace/ChatPanel.tsx` (`MAX_ITERS`-bounded rounds). The backend `/api/chat/stream` is stateless and single-round; tool calls **execute on the frontend** in `frontend/src/scene/mutators.ts`.
+- The scene IR is the source of truth (`scene/types.ts`, zustand store in `scene/store.ts`). Waypoints — the spatial vocabulary the model targets — derive in `frontend/src/scene/waypoints.ts`. Placement/collision/undo/edit-memory all live under `frontend/src/scene/`.
+- Prompt is split into a cached stable prefix + volatile tail (`backend/resolver/prompt.py`); tool schemas in `backend/resolver/tools.py`.
+- The viewport (`frontend/src/render3d/SceneCanvas.tsx`) renders the scene IR: camera rig (orbit/walk) in `camera-rig.ts`, direct-manipulation gizmo in `ItemGizmo.tsx`, dual-source textures (real PBR sets + procedural fallback) in `textures.ts`, walls segmented around openings in `wall-segments.ts`.
+- **Render-gating rule**: a tool ships only when the viewport can visibly show its effect.
+- Dev-only chrome is gated behind `?dev` (`frontend/src/dev.ts`).
 
-1. **Photoreal render** — `POST /api/generate-floorplan`
-   - Top-down "dollhouse" via either `fal-ai/flux-pro/v1/canny` (`flux-canny`) or `fal-ai/nano-banana-2/edit` (`nano-banana`, default).
-   - Room view conditions on a previously generated dollhouse image (`previous_generation_url`).
-   - The long, opinionated prompts in `_generate_floorplan_topdown*` are intentional — they encode the dollhouse aesthetic. Edit them, don't replace them.
-
-2. **3D scene graph** — `POST /api/interpret-floorplan`
-   - Step 1: vision model (`google/gemini-2.5-flash` via `fal-ai/any-llm/vision`) returns rooms/doors/windows as JSON in meters.
-   - Step 2: Python builds a Pascal SceneGraph (`site → building → level → walls / zones / slab / doors / windows`), deduplicating shared wall edges.
-   - Result is shaped to match `PascalScene` in `frontend/src/lib/pascal-scene.ts` and loaded via `loadSceneIntoViewer` into Pascal's Zustand stores (`useScene`, `useViewer`).
-
-### Frontend layout
-- `src/App.tsx` is the entire UI shell — left panel (floor plan + controls), right canvas (2D image OR 3D Pascal viewer based on `viewMode`).
-- `src/components/PascalViewer.tsx` lazy-loads the 3D viewer and gates on WebGPU support; falls back to a "requires WebGPU" message otherwise.
-- Pascal store mutation is **imperative** (`useScene.getState().setScene(...)`) — not a React prop. New 3D state must go through the same pattern.
-
-### Other endpoints
-- `POST /api/upload` — proxies an uploaded file to `fal_client.upload`, returns the FAL URL used as input to all generation calls.
-- `POST /api/generate` — generic text-to-image; selects between `fal`, `huggingface`, `google` providers.
-- `POST /api/analyse` + `POST /api/disambiguate` — Phase 2 style-extraction scaffolding (not yet wired into the UI).
+### ⚠️ Viewport protocol (HMR gotcha — this has repeatedly caused false "it broke!" reports)
+Vite HMR breaks the r3f canvas (module-level texture cache, WebGL context, scene graph don't survive hot-reload). **One visual change at a time → hard reload (Ctrl+Shift+R) → judge.** Never batch viewport edits. Never `.dispose()` geometry in a render-tied `useEffect` (StrictMode cleanup disposes live geometry).
 
 ## Conventions
 - Design tokens live in `frontend/src/index.css` under `@theme`. Use the `wright-*` Tailwind utilities (`bg-wright-black`, `text-wright-accent`, etc.) — don't hardcode hex.
 - Palette: `wright-black #0D0D0D`, `wright-white #F5F5F5`, `wright-gray #555`, `wright-accent #B5966D`, `wright-surface #1A1A1A`, `wright-border #2A2A2A`.
-- Aesthetic target is Apple/Anthropic minimal — refer to `CONTEXT.md` "Design Language" before adding UI.
+- Aesthetic target is Apple/Anthropic minimal — refer to `CONTEXT.md` "Design Language" before adding UI. Type: Inter body + Fraunces display.
 - No persistence layer — anything that should survive a refresh goes in `localStorage`.
+- Commits: no `Co-Authored-By: Claude` trailer in this repo.

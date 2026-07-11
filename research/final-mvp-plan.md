@@ -1,9 +1,11 @@
 # Final MVP Plan — The Professional Session Workspace
 
 _July 2026. The definitive plan for the YC-ready, Nawy-pitchable product. Supersedes the
-workstream framing of `demo-build-plan.md` (its 90-second-loop discipline and pass/fail
-gates still apply). Written for execution by agents: every workstream specifies files,
-schemas, and acceptance criteria._
+earlier demo-build plan (now deleted); its two disciplines carry forward: the demo is
+judged on a **90-second loop** (floor plan in → styled → edited conversationally without
+drift → photoreal render → shoppable package), and the edit loop must pass a
+**flawless-run gate** before anything ships. Written for execution by agents: every
+workstream specifies files, schemas, and acceptance criteria._
 
 ---
 
@@ -579,7 +581,7 @@ Manual:
   the insurance test for the co-founder seam.
 
 ### Phase 6 — Hardening + the structural eval (week 4)
-1. **The scripted session** (extends `demo-build-plan.md`'s flawless-loop gate to the
+1. **The scripted session** (extends the flawless-loop gate to the
    new surface): a written 25-step sequence covering every shipped capability — import
    refs (paste + URL), choose Look, 15 mixed chat edits (material / place / move /
    ambiguous → question / time-of-day / undo / redo), 4 manual gestures, bill check,
