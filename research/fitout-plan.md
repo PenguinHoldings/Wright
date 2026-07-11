@@ -131,6 +131,7 @@ Plus the structural eval table (Bet-1 evidence) from `final-mvp-plan.md` Phase 6
 | Marketplace productization | Concierge pipeline exceeds manual capacity (~jobs/month, not months/job) | Liquidity on both sides; review volume |
 | Photo import R&D | Post-revenue | State of the art at that time; scan adoption data |
 | Multi-city catalog | Cairo catalog converts BOMs to purchases | Which channel partner opens which city |
+| Site context ("unit in its actual environment") | After the in-unit experience is archviz-grade | Units render inside their real compound — ground, neighbors, orientation derived from the developer masterplan (North Coast demo idea, 2026-07-11). Strong developer-channel selling point; needs masterplan ingestion. Near-term proxy: ground plane + horizon instead of the black void. |
 
 ## 7. Kill criteria (carried forward + new)
 

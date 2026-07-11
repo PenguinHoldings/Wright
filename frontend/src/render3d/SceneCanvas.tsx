@@ -30,6 +30,10 @@ import { useCameraRig } from './camera-rig'
 import { sunForHour } from '../scene/time-of-day'
 import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
+
+// Shader tables required for rectAreaLight — one-time module init.
+RectAreaLightUniformsLib.init()
 import { getAsset, allAssets } from '../scene/asset-catalog'
 import { setMeasuredFootprint } from '../scene/asset-metrics'
 import type { ItemNode, LightingPreset, Material, OpeningNode, WallNode, ZoneNode } from '../scene/types'
@@ -37,6 +41,10 @@ import type { ItemNode, LightingPreset, Material, OpeningNode, WallNode, ZoneNod
 const WALL_THICKNESS = 0.12
 const GLASS_THICKNESS = 0.04
 const BASEBOARD_H = 0.1 // skirting height (m)
+const FRAME_W = 0.06 // window/door casing face width (m)
+const FRAME_D = WALL_THICKNESS + 0.03 // casing sits slightly proud of both wall faces
+const MULLION_W = 0.032 // sash bar width (m)
+const TRIM_COLOR = '#F1EDE6' // painted trim — casings, mullions
 const CEILING_DEFAULT = '#EFEAE3' // white plaster
 const HIGHLIGHT = '#B5966D' // wright-accent
 const deg = (d: number) => (d * Math.PI) / 180
@@ -180,6 +188,78 @@ function TexturedBox({ size, position, rotY, material, glow, outline, events }: 
   )
 }
 
+/** Daylight entering through a window: a soft area light in the opening plane, facing the
+ *  room. This fakes the dominant interior GI path (sky light bouncing in through openings)
+ *  that flat env light cannot produce — rooms get a bright-near-window gradient. No shadows
+ *  (rectAreaLight can't cast them), so it layers cleanly under the shadow-casting sun. */
+function WindowLight({ opening, wall, roomCenter, intensity, color }: {
+  opening: OpeningNode; wall: WallNode; roomCenter: [number, number]; intensity: number; color: string
+}) {
+  const dx = wall.end[0] - wall.start[0], dy = wall.end[1] - wall.start[1]
+  const len = Math.hypot(dx, dy) || 1
+  const c = opening.position * len
+  const px = wall.start[0] + (dx / len) * c
+  const py = wall.start[1] + (dy / len) * c
+  const y0 = opening.sill ?? 0.9
+  const ymid = y0 + opening.height / 2
+  // Wall normal that points toward the room interior (scene XY; world Z = -sceneY).
+  let nx = -dy / len, ny = dx / len
+  if ((roomCenter[0] - px) * nx + (roomCenter[1] - py) * ny < 0) { nx = -nx; ny = -ny }
+  const pos: [number, number, number] = [px + nx * 0.1, ymid, -(py + ny * 0.1)]
+  // rectAreaLight emits along local -Z; yaw so the emit direction equals the inward normal
+  // in world space (world facing after yaw θ is (−sinθ, 0, −cosθ); we need (nx, 0, −ny)).
+  const yaw = Math.atan2(-nx, ny)
+  return (
+    <rectAreaLight
+      position={pos}
+      rotation={[0, yaw, 0]}
+      width={opening.width}
+      height={opening.height}
+      intensity={intensity}
+      color={color}
+    />
+  )
+}
+
+/** Casing + sash for one opening — the geometry that makes a hole read as architecture.
+ *  Rendered in the wall's local frame (positions along the wall via ux/uy, like wall pieces).
+ *  Windows: head + jambs + stool + centre mullion / transom bar. Doors: head + jambs only. */
+function OpeningFrame({ opening, wallLen, ux, uy, sx, sy, rotY, wallHeight }: {
+  opening: OpeningNode; wallLen: number; ux: number; uy: number; sx: number; sy: number
+  rotY: number; wallHeight: number
+}) {
+  const c = opening.position * wallLen
+  const halfW = opening.width / 2
+  const y0 = opening.type === 'window' ? (opening.sill ?? 0.9) : 0
+  const y1 = Math.min(wallHeight, y0 + opening.height)
+  const at = (px: number, py: number): [number, number, number] => [sx + ux * px, py, -(sy + uy * px)]
+  const trim = <meshStandardMaterial color={TRIM_COLOR} roughness={0.45} metalness={0} />
+  const boxes: { pos: [number, number, number]; size: [number, number, number] }[] = [
+    // head (top casing) spans the opening plus both jamb faces
+    { pos: at(c, y1 + FRAME_W / 2), size: [opening.width + FRAME_W * 2, FRAME_W, FRAME_D] },
+    // jambs
+    { pos: at(c - halfW - FRAME_W / 2, (y0 + y1) / 2), size: [FRAME_W, y1 - y0, FRAME_D] },
+    { pos: at(c + halfW + FRAME_W / 2, (y0 + y1) / 2), size: [FRAME_W, y1 - y0, FRAME_D] },
+  ]
+  if (opening.type === 'window') {
+    // stool (bottom casing), slightly deeper so it reads as a sill ledge
+    boxes.push({ pos: at(c, y0 - FRAME_W / 2), size: [opening.width + FRAME_W * 2, FRAME_W, FRAME_D + 0.04] })
+    // sash bars: centre mullion on wide windows, transom at mid-height on tall ones
+    if (opening.width > 0.9) boxes.push({ pos: at(c, (y0 + y1) / 2), size: [MULLION_W, y1 - y0, GLASS_THICKNESS + 0.03] })
+    if (y1 - y0 > 1.1) boxes.push({ pos: at(c, (y0 + y1) / 2), size: [opening.width, MULLION_W, GLASS_THICKNESS + 0.03] })
+  }
+  return (
+    <group>
+      {boxes.map((b, i) => (
+        <mesh key={i} position={b.pos} rotation={[0, rotY, 0]} castShadow receiveShadow>
+          <boxGeometry args={b.size} />
+          {trim}
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
   wall: WallNode; openings: OpeningNode[]; label: string | null; hovered: boolean; selected: boolean
   onHover: (id: string | null) => void; onSelect: (s: { kind: 'wall'; id: string }) => void
@@ -209,7 +289,7 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
           return (
             <mesh key={i} position={pos} rotation={[0, rotY, 0]} {...events}>
               <boxGeometry args={[p.width, p.y1 - p.y0, GLASS_THICKNESS]} />
-              <meshPhysicalMaterial color="#bcd2da" transmission={0.92} roughness={0.05} thickness={0.05} ior={1.5} metalness={0} transparent envMapIntensity={1} />
+              <meshPhysicalMaterial color="#dfe9ec" transmission={0.96} roughness={0.03} thickness={0.05} ior={1.5} metalness={0} transparent envMapIntensity={1.4} />
             </mesh>
           )
         }
@@ -233,6 +313,11 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
           </group>
         )
       })}
+      {openings
+        .filter((o) => o.wallId === wall.id)
+        .map((o) => (
+          <OpeningFrame key={`f${o.id}`} opening={o} wallLen={L} ux={ux} uy={uy} sx={wall.start[0]} sy={wall.start[1]} rotY={rotY} wallHeight={wall.height} />
+        ))}
       {(hovered || selected) && label && <HoverLabel text={label} datum={`${L.toFixed(1)} m`} position={[mx, wall.height + 0.4, -my]} />}
     </group>
   )
@@ -572,7 +657,28 @@ function StudioEnvironment({ intensity, color, file }: { intensity: number; colo
       </Environment>
     )
   }
-  return <Environment files={file} resolution={512} environmentIntensity={intensity} />
+  return (
+    <Environment
+      files={file}
+      resolution={512}
+      environmentIntensity={intensity}
+      background
+      backgroundBlurriness={0.38}
+      backgroundIntensity={0.55}
+    />
+  )
+}
+
+/** Ground the unit in an environment: a large soft-toned disc under the floorplate that
+ *  catches the building's sun shadow. Kills the floating-in-a-void read; the blurred HDRI
+ *  background provides the horizon above it. */
+function GroundPlane({ cx, cy, span }: { cx: number; cy: number; span: number }) {
+  return (
+    <mesh position={[cx, -0.02, -cy]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[span * 5, 48]} />
+      <meshStandardMaterial color="#7e786e" roughness={0.95} metalness={0} envMapIntensity={0.35} />
+    </mesh>
+  )
 }
 
 /** Bottom-centre view chips: Orbit · Walk · named views. Named views glide (focus request) rather
@@ -658,12 +764,13 @@ export default function SceneCanvas() {
       shadows
       dpr={[1, 2]}
       camera={{ position: [cx - span * 0.9, span * 0.85, cy + span * 0.9], fov: 42 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       className="bg-wright-black"
       onPointerMissed={() => { if (!afterDrag()) clear() }}
     >
       <SoftShadows size={28} samples={16} focus={0.9} />
       <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />
+      <GroundPlane cx={cx} cy={cy} span={span} />
 
       {/* Sun — the only shadow-caster; IBL handles fill. */}
       <directionalLight
@@ -671,7 +778,7 @@ export default function SceneCanvas() {
         intensity={L.sun}
         position={L.sunPos}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[4096, 4096]}
         shadow-bias={-0.0002}
         shadow-camera-near={1}
         shadow-camera-far={60}
@@ -680,6 +787,16 @@ export default function SceneCanvas() {
         shadow-camera-top={span}
         shadow-camera-bottom={-span}
       />
+
+      {/* Sky light through every window — the interior GI approximation. Intensity rides the
+          preset's env level so golden hour stays moody and midday reads bright. */}
+      {scene.openings
+        .filter((o) => o.type === 'window')
+        .map((o) => {
+          const wall = scene.walls.find((w) => w.id === o.wallId)
+          if (!wall) return null
+          return <WindowLight key={`wl${o.id}`} opening={o} wall={wall} roomCenter={[cx, cy]} intensity={2.2 * L.env + 0.4} color={L.envColor} />
+        })}
 
       <group>
         {scene.zones.map((z) => (
@@ -700,7 +817,7 @@ export default function SceneCanvas() {
       {/* Post: GTAO-class ambient occlusion (corner darkening = the key interior cue),
           subtle bloom on highlights, and SMAA edge AA. */}
       <EffectComposer enableNormalPass multisampling={0}>
-        <N8AO aoRadius={1.2} distanceFalloff={1.0} intensity={2.2} quality="performance" halfRes />
+        <N8AO aoRadius={1.0} distanceFalloff={1.0} intensity={1.3} quality="performance" halfRes />
         <Bloom intensity={0.11} luminanceThreshold={0.96} luminanceSmoothing={0.25} mipmapBlur />
         <SMAA />
       </EffectComposer>
