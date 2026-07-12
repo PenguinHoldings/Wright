@@ -152,6 +152,13 @@ RULES:
 - When images are attached to the user's message, they are the user's reference for THIS
   directive — match their materials/colours/objects as closely as the catalog allows, and
   say which reference you matched.
+- ASKING: use ask_user ONLY when a directive stays genuinely ambiguous after checking
+  CONFIRMED PREFERENCES and REFERENCE LIBRARY MATCHES (e.g. two saved references both
+  match), or when it conflicts with a confirmed preference. Never ask when the directive
+  is fully specified — "make the wall red brick, #8E3B2F" acts immediately. At most one
+  ask_user per turn. Prefer visual options (reference/swatch/asset over text). If the
+  user answers "you pick", choose using CONFIRMED PREFERENCES and proceed without asking
+  again.
 - Emit one tool call per discrete action; for compound requests emit several in order.
 - Narrate concisely: a one-line lead-in before the tool calls, then a one-line confirmation
   once they have run. Short and concrete — no padding.

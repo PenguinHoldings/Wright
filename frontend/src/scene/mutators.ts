@@ -5,7 +5,7 @@
  */
 import type { ItemNode, LightingPreset, Material, Scene, Vec2 } from './types'
 import { useScene } from './store'
-import { requestEditFocus, type FocusBox } from '../render3d/camera-rig'
+import { requestEditFocus, useCameraRig, type FocusBox } from '../render3d/camera-rig'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
 import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placement'
@@ -61,6 +61,26 @@ function editFocusBox(scene: Scene, ref: FocusRef): FocusBox | null {
   const xs = z.polygon.map((p) => p[0])
   const zs = z.polygon.map((p) => -p[1])
   return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), 0.05, Math.max(...zs)] }
+}
+
+/** Glide the camera to frame a waypoint or item id — used by ask_user's `target` (W3) so the
+ *  question is asked about something the user is looking at. Hard focus (always moves). */
+export function focusOnWaypoint(target: string): void {
+  const scene = useScene.getState().scene
+  const reg = buildWaypoints(scene)
+  let ref: FocusRef | null = null
+  if (target.startsWith('wall:')) {
+    const id = resolveWall(reg, { name: target })
+    if (id) ref = { kind: 'wall', id }
+  } else if (target.startsWith('region:')) {
+    const id = resolveRegion(reg, target)
+    if (id) ref = { kind: 'zone', id }
+  } else if (scene.items.some((i) => i.id === target)) {
+    ref = { kind: 'item', id: target }
+  }
+  if (!ref) return
+  const box = editFocusBox(scene, ref)
+  if (box) useCameraRig.getState().requestFocus({ box })
 }
 
 /** Apply tool calls in order. `onRender` fires when a render_view tool is dispatched. */
