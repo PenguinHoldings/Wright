@@ -1,7 +1,6 @@
 /**
- * ChatStep — one row in the agent transcript. A single tool call rendered Claude-Code
- * style: status pill, monospace tool name, one-line summary, expandable args + result.
- * Animates in on mount so a stream of steps reads "live" even when applied in batch.
+ * ChatStep — one row in the agent transcript. A single tool call rendered Cursor/Claude
+ * style: status dot, quiet tool name, one-line summary, expandable args + result.
  */
 import { useState, useMemo } from 'react'
 import Markdown from './Markdown'
@@ -20,10 +19,10 @@ export interface ChatStepData {
 }
 
 const STATUS_DOT: Record<StepStatus, string> = {
-  queued: 'bg-wright-gray/40',
-  running: 'bg-wright-accent animate-pulse',
-  done: 'bg-emerald-400/80',
-  error: 'bg-red-400',
+  queued: 'bg-mute/40',
+  running: 'bg-brass animate-pulse',
+  done: 'bg-emerald-500/70',
+  error: 'bg-red-500',
 }
 
 const STATUS_LABEL: Record<StepStatus, string> = {
@@ -55,38 +54,36 @@ export default function ChatStep({ step }: { step: ChatStepData }) {
   }, [step.startedAt, step.finishedAt])
 
   return (
-    <div className="wright-step-in w-full border-l border-wright-border pl-3">
+    <div className="step-in w-full">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="group flex w-full items-center gap-2.5 py-[3px] text-left"
+        className="group flex w-full items-center gap-2.5 rounded-md px-2 py-[5px] text-left transition-colors hover:bg-inset"
       >
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[step.status]}`} />
-        <code className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-wright-accent/90">{step.toolName.replace(/_/g, ' ')}</code>
-        <span className="min-w-0 flex-1 truncate font-display text-[13px] text-wright-white/70 transition-colors group-hover:text-wright-white/90">{summary}</span>
+        <span className="shrink-0 text-[11.5px] font-medium text-ink-soft">{step.toolName.replace(/_/g, ' ')}</span>
+        <span className="min-w-0 flex-1 truncate text-[12px] text-mute transition-colors group-hover:text-ink-soft">{summary}</span>
         {duration && step.status === 'done' && (
-          <span className="shrink-0 font-mono text-[9.5px] text-wright-mute">{duration}</span>
+          <span className="shrink-0 font-data text-[10px] text-mute">{duration}</span>
         )}
         {step.status !== 'done' && (
-          <span className="shrink-0 text-[9px] uppercase tracking-[0.15em] text-wright-mute">
-            {STATUS_LABEL[step.status]}
-          </span>
+          <span className="shrink-0 text-[10px] text-mute">{STATUS_LABEL[step.status]}</span>
         )}
       </button>
 
       {open && (
-        <div className="my-1 rounded-md bg-wright-black/40 px-3 py-2.5 font-mono text-[10.5px] leading-relaxed text-wright-white/70">
+        <div className="mx-2 my-1 rounded-lg border border-hairline bg-inset px-3 py-2.5 font-data text-[10.5px] leading-relaxed text-ink-soft">
           {step.detail && step.detail.includes('\n') && (
             <>
-              <div className="mb-1.5 text-wright-gray">result</div>
-              <div className="mb-2 text-wright-white/85"><Markdown text={step.detail} /></div>
+              <div className="mb-1.5 text-mute">result</div>
+              <div className="mb-2"><Markdown text={step.detail} /></div>
             </>
           )}
-          <div className="mb-1.5 text-wright-gray">args</div>
+          <div className="mb-1.5 text-mute">args</div>
           <pre className="whitespace-pre-wrap break-all">{JSON.stringify(step.args, null, 2)}</pre>
           {step.error && (
             <>
-              <div className="mb-1.5 mt-2 text-red-300/80">error</div>
-              <div className="text-red-300/90">{step.error}</div>
+              <div className="mb-1.5 mt-2 text-red-600">error</div>
+              <div className="text-red-600">{step.error}</div>
             </>
           )}
         </div>

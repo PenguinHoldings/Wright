@@ -66,16 +66,23 @@ See `CLAUDE.md` for commands, architecture detail, and the viewport HMR protocol
 
 ---
 
-## Design Language
+## Design Language (redone 2026-07-12 — Cursor/Claude register)
 
-Wright is premium and minimal — think Apple and Anthropic.
+Wright is a quiet instrument: a light, near-silent shell where the only saturated things
+on screen are the user's space (the 3D viewport), their references, their renders, and
+the numbers that price it.
 
-- **Feeling**: refined, intentional, nothing unnecessary. Every element earns its place.
-- **Color**: near-black backgrounds (`#0D0D0D`), white text, warm gold accent (`#B5966D`). No loud colors.
-- **Typography**: Inter body + Fraunces display; clean, well-spaced.
-- **Space**: generous whitespace. Density is the enemy. Let things breathe.
-- **Interactions**: subtle and smooth. Transitions exist but never perform.
-- **Reference**: study Anthropic's Claude interface and Apple's product pages before building any UI.
+- **Feeling**: a tool, not a mood board. Hairline borders, sentence case, nothing performs.
+- **Color**: warm paper-white ground (`#FAFAF8`), white panels, ink text (`#1B1A17`),
+  brass accent (`#8C6F4A` — the old gold `#B5966D` survives only as highlight fills/rings).
+- **Typography**: IBM Plex Sans everywhere; IBM Plex Mono strictly for measured data
+  (dimensions, m², EGP) — the "dimension text on a drawing" signature. Fraunces is gone.
+- **Structure**: Home (composer + Looks + continue) → Workspace: thin top bar (project
+  name, ambient bill total, Render), 380px chat rail, stage tabs Viewport · References ·
+  Bill · Renders (the Claude-artifacts pattern). The Studio surface is dead.
+- **Transcript**: streamed prose, tool runs collapsed into activity groups, a checkpoint
+  card per mutating turn (changes · bill delta · Undo) — the Cursor/Replit register.
+- **Reference**: study Cursor web, Claude.ai, and Claude Design before adding UI.
 - **Product surface**: zero developer furniture on screen — dev chrome hides behind `?dev`.
 
 ---

@@ -5,7 +5,7 @@
  * No embeddings — at library size (tens of cards) string matching is transparent,
  * deterministic, and debuggable. No tags/mood matching by design.
  */
-import type { ReferenceCard } from '../studio/board-store'
+import type { ReferenceCard } from './library'
 
 const STOP = new Set([
   'the', 'and', 'for', 'with', 'like', 'that', 'this', 'make', 'made', 'put', 'add',

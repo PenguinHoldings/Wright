@@ -57,6 +57,18 @@ export interface Bill {
   approx: boolean
 }
 
+/** Non-reactive total — same math as useBill, read straight off the stores. Used by the
+ *  chat's checkpoint cards to compute a before/after delta around a turn's mutations. */
+export function billTotalSnapshot(): number {
+  const scene = useScene.getState().scene
+  const grade = useShopDrawer.getState().grade
+  const best = useBestMatches.getState().best
+  const finishesTotal = linesTotal(finishLines(scene).map((l) => priceLine(l, grade)))
+  const furnitureTotal = scene.items.reduce(
+    (sum, it) => sum + (parsePrice(best[it.assetKey]?.price) ?? 0), 0)
+  return finishesTotal + furnitureTotal
+}
+
 /** The live bill. Recomputes on any scene mutation or grade switch. */
 export function useBill(): Bill {
   const scene = useScene((s) => s.scene)

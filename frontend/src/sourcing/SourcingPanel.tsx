@@ -24,13 +24,13 @@ export default function SourcingPanel() {
   const title = asset?.name ?? item.assetKey
 
   return (
-    <div className="absolute left-5 top-5 w-[320px] rounded-2xl border border-wright-border bg-wright-surface/95 p-4 shadow-2xl backdrop-blur">
+    <div className="absolute left-4 top-4 w-[320px] rounded-xl border border-hairline bg-panel p-4 shadow-lg">
       <div className="mb-3 flex items-start justify-between">
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-wright-gray">Source</div>
-          <div className="text-sm font-medium capitalize text-wright-white">{title}</div>
+          <div className="text-[11px] text-mute">Source</div>
+          <div className="text-[14px] font-medium capitalize text-ink">{title}</div>
         </div>
-        <button onClick={clear} className="rounded-full px-2 py-0.5 text-xs text-wright-gray hover:text-wright-white" aria-label="Close">✕</button>
+        <button onClick={clear} className="rounded-md px-2 py-0.5 text-[13px] text-mute hover:text-ink" aria-label="Close">✕</button>
       </div>
 
       {loading && <SkeletonRow />}
@@ -48,7 +48,7 @@ export default function SourcingPanel() {
       )}
 
       {!loading && error && (
-        <p className="py-3 text-[11px] leading-relaxed text-wright-gray">
+        <p className="py-3 text-[12px] leading-relaxed text-mute">
           No matches right now. Search can rate-limit — close and reopen to retry.
         </p>
       )}
@@ -59,7 +59,7 @@ export default function SourcingPanel() {
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mb-3 last:mb-0">
-      <div className="mb-1.5 text-[10px] uppercase tracking-widest text-wright-gray/80">{label}</div>
+      <div className="mb-1.5 text-[11px] text-mute">{label}</div>
       {children}
     </div>
   )
@@ -69,7 +69,7 @@ function SkeletonRow() {
   return (
     <div className="flex gap-2 py-1">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-[108px] w-[108px] shrink-0 animate-pulse rounded-lg bg-wright-black/40" />
+        <div key={i} className="h-[108px] w-[108px] shrink-0 animate-pulse rounded-lg bg-inset" />
       ))}
     </div>
   )

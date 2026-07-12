@@ -61,8 +61,8 @@ cd frontend && npm run test        # vitest run (keep the suite green on every c
 Vite HMR breaks the r3f canvas (module-level texture cache, WebGL context, scene graph don't survive hot-reload). **One visual change at a time → hard reload (Ctrl+Shift+R) → judge.** Never batch viewport edits. Never `.dispose()` geometry in a render-tied `useEffect` (StrictMode cleanup disposes live geometry).
 
 ## Conventions
-- Design tokens live in `frontend/src/index.css` under `@theme`. Use the `wright-*` Tailwind utilities (`bg-wright-black`, `text-wright-accent`, etc.) — don't hardcode hex.
-- Palette: `wright-black #0D0D0D`, `wright-white #F5F5F5`, `wright-gray #555`, `wright-accent #B5966D`, `wright-surface #1A1A1A`, `wright-border #2A2A2A`.
-- Aesthetic target is Apple/Anthropic minimal — refer to `CONTEXT.md` "Design Language" before adding UI. Type: Inter body + Fraunces display.
+- Design tokens live in `frontend/src/index.css` under `@theme`. Use the semantic Tailwind utilities (`bg-ground`, `bg-panel`, `border-hairline`, `text-ink`, `text-mute`, `text-brass`, etc.) — don't hardcode hex.
+- Palette (light instrument shell, July 2026 redo): `ground #FAFAF8`, `panel #FFF`, `inset #F1F0EC`, `hairline #E8E6E1`, `line #DAD7D0`, `ink #1B1A17`, `ink-soft #4E4B45`, `mute #8A867E`, `brass #8C6F4A` (accent), `gold #B5966D` (highlight fills/rings only, never text).
+- Aesthetic target is Cursor/Claude quiet-tool minimal — refer to `CONTEXT.md` "Design Language" before adding UI. Type: IBM Plex Sans everywhere; IBM Plex Mono (`font-data`) strictly for measured values (m², EGP, dimensions).
 - No persistence layer — anything that should survive a refresh goes in `localStorage`.
 - Commits: no `Co-Authored-By: Claude` trailer in this repo.

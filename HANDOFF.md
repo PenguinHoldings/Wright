@@ -4,6 +4,32 @@ Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product). The build pla
 `research/final-mvp-plan.md` (W1–W6); this file tracks **what remains** against it.
 Verify recipe: `.claude/skills/verify/SKILL.md`.
 
+## UI 2.0 redo (2026-07-12) — light instrument shell
+
+Full UI rebuild in the Cursor/Claude register (inspo: `C:\Users\omarl\OneDrive\Desktop\inspo`).
+All 97 tests green; `npm run build` + `lint` clean. **Not yet visually verified in a
+browser** (Chrome extension was down) — do a hard-reload pass over Home, all four stage
+tabs, chat flow, checkpoint Undo, and the in-viewport chips before trusting it.
+
+- Light theme tokens (`ground/panel/inset/hairline/line/ink/mute/brass/gold`) in
+  `index.css`; IBM Plex Sans + Plex Mono (`font-data` for measured values). Fraunces,
+  the paper palette, the hammer loader, and all `wright-*` utilities are gone.
+- Surfaces: `home/Home.tsx` ("What are we designing?" composer → pendingDirective fires
+  as first chat message via `workspace/stage.ts`), Workspace = top bar (project name,
+  ambient bill total, Render) + 380px chat rail + stage tabs **Viewport · References ·
+  Bill · Renders** (`RefsTab/BillTab/RendersTab.tsx`). SceneCanvas stays mounted under
+  non-viewport tabs (`invisible`, never unmounted — WebGL context).
+- **Studio is dead**: `studio/` deleted (board canvas, SearchModal, StudioPanel, seed).
+  References = flat grid library `refs/library.ts` (persist key `wright.refs.library`;
+  old `wright.studio.board` data is orphaned, seed re-seeds). Looks + decisions log now
+  live in the References tab. `style-profile.ts` → `refs/profile-bridge.ts` (render
+  bridge only). ShopDrawer/ShopButton deleted → Bill tab + top-bar total; render overlay
+  → Renders tab (`workspace/renders.ts`, persisted).
+- Transcript: activity groups (consecutive tool steps collapse, Cursor-style),
+  checkpoint card per mutating turn (edits · bill delta via `billTotalSnapshot()` ·
+  Undo, latest card only). Loop logic untouched.
+- Docs updated: CLAUDE.md conventions, CONTEXT.md design language.
+
 ## Where things stand (2026-07-12)
 
 **Shipped and verified live on `main`:** W1 (professional viewport: camera rig, HDRI,

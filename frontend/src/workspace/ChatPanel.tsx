@@ -1,19 +1,24 @@
 /**
- * ChatPanel — the directive surface. The designer describes a change; the Resolver returns
- * typed tool calls; the Mutator applies them to the scene. Tool calls are dispatched one at
- * a time with a small stagger so the transcript reads "live", Claude-Code style — even when
- * the backend returns the whole batch at once.
+ * ChatPanel — the directive rail. The designer describes a change; the Resolver returns
+ * typed tool calls; the Mutator applies them to the scene. The transcript reads like an
+ * agent working: streamed prose, quiet grouped tool activity, and a checkpoint card per
+ * mutating turn (what changed · bill delta · undo).
  */
 import { useState, useRef, useEffect, useCallback } from 'react'
 import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
 import Markdown from './Markdown'
-import HammerLoader, { HammerMark } from './HammerLoader'
+import WorkingIndicator from './WorkingIndicator'
 import { sendChatStream, renderScene, type Provider, type ToolCall, type ResolverMessage } from '../resolver/client'
 import { dispatch, focusOnWaypoint, type DispatchResult } from '../scene/mutators'
+import { useScene } from '../scene/store'
 import { useUndoStack } from '../scene/undo-stack'
-import { useStyleProfile } from '../studio/style-profile'
+import { useStyleProfile } from '../refs/profile-bridge'
 import { uploadRefImage } from '../refs/client'
 import { useDecisions } from '../refs/decisions'
+import { billTotalSnapshot } from '../sourcing/bill'
+import { fmtCompact } from '../sourcing/finishes'
+import { useStage } from './stage'
+import { useRenders } from './renders'
 import QuestionCard, { type QuestionData, type QuestionOption, type Answer } from './QuestionCard'
 import { DEV } from '../dev'
 
@@ -28,6 +33,14 @@ type Block =
   | { kind: 'render'; id: string; url: string }
   | { kind: 'note'; id: string; text: string }   // read-only output surfaced as a visible card (describe_scene)
   | { kind: 'question'; id: string; data: QuestionData }  // ask_user (W3) — answered by a card click
+  | { kind: 'checkpoint'; id: string; data: CheckpointData } // end of a mutating turn
+
+interface CheckpointData {
+  edits: number
+  /** Bill delta across the turn, EGP. 0 = unknown/unchanged (async prices may lag). */
+  delta: number
+  undone?: boolean
+}
 
 interface ChatMsg {
   id: string
@@ -42,13 +55,11 @@ const PROVIDERS: { value: Provider; label: string }[] = [
   { value: 'openrouter', label: 'OpenRouter' },
   { value: 'anthropic', label: 'Anthropic' },
   { value: 'gemini', label: 'Gemini' },
-
 ]
 
 // OpenRouter model options for live A/B testing — current (June 2026) fast, tool-use-capable
 // instruct models (reasoning models are a poor fit here: the leverage is the tool surface, not
-// the model's chain-of-thought, so e.g. Qwen 3.6's mandatory CoT and DeepSeek V4 Pro are
-// excluded). The picker overrides OPENROUTER_MODEL per request. IDs verified on openrouter.ai.
+// the model's chain-of-thought). The picker overrides OPENROUTER_MODEL per request.
 const DEFAULT_MODEL = 'deepseek/deepseek-v4-flash'
 const MODELS: { value: string; label: string }[] = [
   { value: 'deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash' },   // default — fast, ~free
@@ -134,7 +145,54 @@ function loadHistory(): ChatMsg[] {
   }
 }
 
-export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string) => void }) {
+/** Chunk an assistant turn's blocks so runs of consecutive steps render as one
+ *  collapsible activity group (the Cursor "N actions" pattern). */
+type Chunk = { kind: 'blocks'; items: Block[] } | { kind: 'steps'; items: Extract<Block, { kind: 'step' }>[] }
+function chunkBlocks(blocks: Block[]): Chunk[] {
+  const out: Chunk[] = []
+  for (const b of blocks) {
+    const last = out[out.length - 1]
+    if (b.kind === 'step') {
+      if (last?.kind === 'steps') last.items.push(b)
+      else out.push({ kind: 'steps', items: [b] })
+    } else {
+      if (last?.kind === 'blocks') last.items.push(b)
+      else out.push({ kind: 'blocks', items: [b] })
+    }
+  }
+  return out
+}
+
+/** A run of tool calls, collapsible. Open while the turn is live; history mounts closed. */
+function ActivityGroup({ steps, live }: { steps: Extract<Block, { kind: 'step' }>[]; live: boolean }) {
+  const [open, setOpen] = useState(live)
+  const failed = steps.filter((s) => s.data.status === 'error').length
+  const label = steps.length === 1
+    ? steps[0].data.toolName.replace(/_/g, ' ')
+    : `${steps.length} changes${failed ? ` · ${failed} failed` : ''}`
+
+  if (steps.length === 1 && live) return <ChatStep step={steps[0].data} />
+
+  return (
+    <div className="step-in overflow-hidden rounded-lg border border-hairline bg-panel">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left transition-colors hover:bg-inset"
+      >
+        <span className={`text-[10px] text-mute transition-transform ${open ? 'rotate-90' : ''}`}>›</span>
+        <span className="flex-1 text-[12px] text-ink-soft">{label}</span>
+        <span className={`h-1.5 w-1.5 rounded-full ${failed ? 'bg-red-500' : 'bg-emerald-500/70'}`} />
+      </button>
+      {open && (
+        <div className="border-t border-hairline px-1 py-1">
+          {steps.map((s) => <ChatStep key={s.id} step={s.data} />)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function ChatPanel() {
   const [messages, setMessages] = useState<ChatMsg[]>(() => loadHistory())
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -255,17 +313,17 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     }
   }, [updateAssistant])
 
-  /** Render request inline — both shows in the chat AND lifts to the right-side overlay. */
+  /** Render request inline — shows in the chat AND lands in the Renders tab. */
   const handleRender = useCallback(async (assistantId: string, viewWaypoint?: string | null): Promise<string | null> => {
     try {
       const url = await renderScene(useStyleProfile.getState().activeId, viewWaypoint)
-      onRenderUrl?.(url)
+      useRenders.getState().add(url)
       appendBlock(assistantId, { kind: 'render', id: crypto.randomUUID(), url })
       return url
     } catch {
       return null
     }
-  }, [onRenderUrl, appendBlock])
+  }, [appendBlock])
 
   /** Apply one tool call as it streams in: running step → dispatch → outcome. The agent's own
    *  streamed narration (not a canned chip) is what precedes the step now.
@@ -314,6 +372,10 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     attached.forEach((a) => URL.revokeObjectURL(a.preview))
     setLoading(true)
 
+    // Checkpoint baseline: scene + bill before any of this turn's mutations land.
+    const sceneBefore = JSON.stringify(useScene.getState().scene)
+    const billBefore = billTotalSnapshot()
+
     // Working conversation for THIS turn. Starts from the bounded cross-turn history + the new
     // user message; the loop appends the model's tool calls + their results so it can self-
     // correct (sendChatStream also ships the fresh scene snapshot each round).
@@ -323,6 +385,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     // mutating call. Skipped for undo/redo turns so they operate on the existing stack.
     let began = false
     let isUndoTurn = false
+    let okEdits = 0
 
     try {
       for (let iter = 0; iter < MAX_ITERS; iter++) {
@@ -357,6 +420,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             if (!began && !isUndoTurn) { useUndoStack.getState().begin(); began = true }
             const id = `call_${iter}_${roundCalls.length}`
             const result = runToolCall(replyId, call)
+            if (result.ok && !['describe_scene', 'render_view', 'undo', 'redo'].includes(call.name)) okEdits++
             roundCalls.push({ id, name: call.name, arguments: call.arguments ?? {} })
             roundResults.push(result)
           },
@@ -413,6 +477,16 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       }
       // commit() keeps the step only if the scene actually changed (drops render-only turns).
       if (began) useUndoStack.getState().commit()
+
+      // Checkpoint card: only for turns that actually changed the scene (not undo/redo).
+      const sceneChanged = JSON.stringify(useScene.getState().scene) !== sceneBefore
+      if (began && sceneChanged && okEdits > 0) {
+        appendBlock(replyId, {
+          kind: 'checkpoint',
+          id: crypto.randomUUID(),
+          data: { edits: okEdits, delta: billTotalSnapshot() - billBefore },
+        })
+      }
       updateAssistant(replyId, (m) => ({ ...m, loading: false }))
     } catch (e) {
       const error = e instanceof Error ? e.message : 'Request failed'
@@ -425,36 +499,55 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
         inputRef.current?.focus()
       }
     }
-  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall, answerQuestion, appendBlock])
+  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall, answerQuestion, appendBlock, appendTextDelta])
+
+  // Home → Workspace handoff: a directive typed on Home fires as the first message.
+  useEffect(() => {
+    const d = useStage.getState().takePendingDirective()
+    if (d) void handleSubmit(d)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /** Undo from a checkpoint card — same stack as ⌘Z; marks the card so history is honest. */
+  const undoCheckpoint = useCallback((assistantId: string, blockId: string) => {
+    if (!useUndoStack.getState().undo()) return
+    updateAssistant(assistantId, (m) => ({
+      ...m,
+      blocks: m.blocks.map((b) =>
+        b.kind === 'checkpoint' && b.id === blockId ? { ...b, data: { ...b.data, undone: true } } : b,
+      ),
+    }))
+  }, [updateAssistant])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit() }
   }
 
+  // The latest checkpoint in the newest assistant message is the only one offering Undo —
+  // older cards are history, not controls.
+  const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant')
+  const lastCheckpointId = lastAssistant
+    ? [...lastAssistant.blocks].reverse().find((b) => b.kind === 'checkpoint')?.id
+    : undefined
+
   return (
-    <div className="flex h-full flex-col font-ui">
-      <header className="flex items-center justify-between border-b border-wright-border/70 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-wright-surface ring-1 ring-wright-border"><HammerMark /></span>
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-[15px] tracking-wide text-wright-white">Wright</span>
-            <span className="mt-1 text-[8.5px] uppercase tracking-[0.32em] text-wright-mute">Direct</span>
-          </div>
-        </div>
+    <div className="flex h-full flex-col bg-panel">
+      <header className="flex items-center justify-between border-b border-hairline px-4 py-2.5">
+        <span className="text-[12px] font-medium text-ink-soft">Session</span>
         <div className="flex items-center gap-1.5">
           {messages.length > 0 && (
             <button
               onClick={clearSession}
-              className="rounded-full px-2.5 py-1 text-[10px] uppercase tracking-[0.15em] text-wright-mute outline-none transition-colors hover:text-wright-white"
+              className="rounded-md px-2 py-1 text-[11.5px] text-mute outline-none transition-colors hover:bg-inset hover:text-ink"
               title="Start a new session"
-            >New</button>
+            >New session</button>
           )}
           {DEV && provider === 'openrouter' && (
             <select
               value={model}
               onChange={(e) => setModel(e.target.value)}
               title="Model (OpenRouter) — A/B latency & tool-use reliability"
-              className="rounded-full border border-wright-border bg-wright-surface/60 px-2.5 py-1 text-[11px] text-wright-mute outline-none transition-colors hover:border-wright-accent/50 hover:text-wright-white"
+              className="rounded-md border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-soft outline-none transition-colors hover:border-line"
             >
               {MODELS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
             </select>
@@ -463,7 +556,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             <select
               value={provider}
               onChange={(e) => setProvider(e.target.value as Provider)}
-              className="rounded-full border border-wright-border bg-wright-surface/60 px-2.5 py-1 text-[11px] text-wright-mute outline-none transition-colors hover:border-wright-accent/50 hover:text-wright-white"
+              className="rounded-md border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-soft outline-none transition-colors hover:border-line"
             >
               {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
@@ -471,30 +564,24 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
         </div>
       </header>
 
-      <div className="wright-chat-atmos flex-1 space-y-5 overflow-y-auto px-5 py-6">
+      <div className="flex-1 space-y-6 overflow-y-auto px-5 py-6">
         {messages.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center gap-7 px-8">
-            <div className="wright-step-in flex flex-col items-center gap-5">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-wright-surface ring-1 ring-wright-border">
-                <span className="scale-150"><HammerMark /></span>
-              </span>
-              <div className="max-w-[320px] text-center">
-                <h2 className="font-display text-[26px] leading-tight text-wright-white">What are we making?</h2>
-                <p className="mx-auto mt-2.5 max-w-[260px] text-[13px] leading-relaxed text-wright-mute">
-                  Describe a change and Wright builds it into your space — materials, furniture, light.
-                </p>
-              </div>
+          <div className="flex h-full flex-col justify-end gap-6 pb-2">
+            <div>
+              <h2 className="text-[17px] font-medium text-ink">Direct the room.</h2>
+              <p className="mt-1.5 max-w-[300px] text-[13px] leading-relaxed text-mute">
+                Describe a change and Wright builds it into the space — materials, furniture, light. Every edit is exact.
+              </p>
             </div>
-            <div className="flex w-full max-w-[330px] flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               {SUGGESTIONS.map((s, i) => (
                 <button
                   key={s}
                   onClick={() => handleSubmit(s)}
-                  className="wright-step-in group flex items-center gap-2.5 rounded-xl border border-wright-border bg-wright-surface/40 px-3.5 py-2.5 text-left text-[13px] text-wright-white/70 transition-all hover:border-wright-accent/50 hover:bg-wright-surface hover:text-wright-white"
-                  style={{ animationDelay: `${120 + i * 70}ms` }}
+                  className="step-in rounded-xl border border-hairline bg-panel px-3.5 py-2.5 text-left text-[13px] text-ink-soft transition-colors hover:border-line hover:bg-inset hover:text-ink"
+                  style={{ animationDelay: `${80 + i * 60}ms` }}
                 >
-                  <span className="text-wright-accent/50 transition-colors group-hover:text-wright-accent">↗</span>
-                  <span className="flex-1">{s}</span>
+                  {s}
                 </button>
               ))}
             </div>
@@ -503,40 +590,39 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
         {messages.map((msg) => {
           if (msg.role === 'user') {
-            // A calm, right-aligned directive bubble — clean and quiet (Claude-style).
             return (
               <div key={msg.id} className="flex justify-end">
-                <p className="max-w-[85%] rounded-2xl rounded-tr-md bg-wright-surface px-4 py-2.5 text-[14px] leading-relaxed text-wright-white/90">{msg.content}</p>
+                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-inset px-4 py-2.5 text-[14px] leading-relaxed text-ink">{msg.content}</p>
               </div>
             )
           }
 
-          // Assistant turn: a signed column — hammer byline + interleaved narration / steps.
+          // Assistant turn: interleaved narration / grouped activity / cards.
           const last = msg.blocks[msg.blocks.length - 1]
           const streamingText = !!msg.loading && last?.kind === 'text'
           const showLoader = !!msg.loading && !streamingText
+          const chunks = chunkBlocks(msg.blocks)
           return (
-            <div key={msg.id} className="flex w-full gap-3">
-              <HammerMark className="mt-0.5" />
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                {msg.error && <p className="text-xs text-red-400">{msg.error}</p>}
+            <div key={msg.id} className="flex w-full flex-col gap-2">
+              {msg.error && <p className="text-[12px] text-red-600">{msg.error}</p>}
 
-                {msg.blocks.map((b, i) => {
+              {chunks.map((chunk, ci) => {
+                if (chunk.kind === 'steps') {
+                  return <ActivityGroup key={chunk.items[0].id} steps={chunk.items} live={!!msg.loading} />
+                }
+                return chunk.items.map((b) => {
                   if (b.kind === 'thought') {
-                    return <p key={b.id} className="wright-thought-in pl-1 text-[11.5px] italic text-wright-mute">{b.text}</p>
+                    return <p key={b.id} className="text-in text-[12px] italic text-mute">{b.text}</p>
                   }
                   if (b.kind === 'text') {
-                    const live = i === msg.blocks.length - 1 && streamingText
+                    const live = ci === chunks.length - 1 && b === chunk.items[chunk.items.length - 1] && streamingText
                     return (
-                      <div key={b.id} className="wright-text-in max-w-[94%] text-[14.5px] leading-7 text-wright-white/85">
+                      <div key={b.id} className="text-in text-[14px] leading-[1.7] text-ink">
                         {live
-                          ? <span className="whitespace-pre-wrap">{b.text}<span className="wright-caret" /></span>
+                          ? <span className="whitespace-pre-wrap">{b.text}<span className="stream-caret" /></span>
                           : <Markdown text={b.text} />}
                       </div>
                     )
-                  }
-                  if (b.kind === 'step') {
-                    return <ChatStep key={b.id} step={b.data} />
                   }
                   if (b.kind === 'question') {
                     return (
@@ -549,51 +635,77 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
                   }
                   if (b.kind === 'note') {
                     return (
-                      <div key={b.id} className="wright-step-in max-w-[96%] rounded-lg border-l-2 border-wright-accent/40 bg-wright-surface/40 px-4 py-3 text-sm text-wright-white/90">
+                      <div key={b.id} className="step-in rounded-lg border border-hairline bg-panel px-3.5 py-2.5 text-[13px] text-ink">
                         <Markdown text={b.text} />
                       </div>
                     )
                   }
-                  return (
-                    <div key={b.id} className="wright-step-in overflow-hidden rounded-xl ring-1 ring-wright-border">
-                      <img src={b.url} alt="AI render" className="w-full object-cover" />
-                      <div className="bg-wright-surface px-3 py-2">
-                        <span className="text-[10px] uppercase tracking-[0.2em] text-wright-mute">Render</span>
+                  if (b.kind === 'checkpoint') {
+                    const canUndo = b.id === lastCheckpointId && !b.data.undone
+                    return (
+                      <div key={b.id} className="step-in flex items-center justify-between gap-3 rounded-lg border border-hairline bg-inset px-3 py-2">
+                        <span className="text-[12px] text-ink-soft">
+                          {b.data.undone ? 'Undone — ' : ''}{b.data.edits} {b.data.edits === 1 ? 'change' : 'changes'} applied
+                          {b.data.delta !== 0 && (
+                            <span className="ml-2 font-data text-[11px] text-mute">
+                              Bill {b.data.delta > 0 ? '+' : '−'}{fmtCompact(Math.abs(b.data.delta))}
+                            </span>
+                          )}
+                        </span>
+                        {canUndo && (
+                          <button
+                            onClick={() => undoCheckpoint(msg.id, b.id)}
+                            className="shrink-0 rounded-md border border-hairline bg-panel px-2 py-0.5 text-[11.5px] text-ink-soft transition-colors hover:border-line hover:text-ink"
+                          >
+                            Undo
+                          </button>
+                        )}
                       </div>
-                    </div>
-                  )
-                })}
+                    )
+                  }
+                  if (b.kind === 'render') {
+                    return (
+                      <div key={b.id} className="step-in overflow-hidden rounded-xl border border-hairline">
+                        <img src={b.url} alt="Render" className="w-full object-cover" />
+                        <div className="bg-panel px-3 py-1.5">
+                          <span className="text-[11px] text-mute">Render</span>
+                        </div>
+                      </div>
+                    )
+                  }
+                  return null // 'step' never lands in a 'blocks' chunk
+                })
+              })}
 
-                {/* Legacy fallback: messages persisted before narration became `text` blocks. */}
-                {msg.content && !msg.blocks.some((b) => b.kind === 'text') && (
-                  <div className="max-w-[94%] text-[14.5px] leading-7 text-wright-white/85"><Markdown text={msg.content} /></div>
-                )}
+              {/* Legacy fallback: messages persisted before narration became `text` blocks. */}
+              {msg.content && !msg.blocks.some((b) => b.kind === 'text') && (
+                <div className="text-[14px] leading-[1.7] text-ink"><Markdown text={msg.content} /></div>
+              )}
 
-                {showLoader && <HammerLoader />}
-              </div>
+              {showLoader && <WorkingIndicator />}
             </div>
           )
         })}
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-wright-border/70 px-4 pb-4 pt-3">
+      <div className="border-t border-hairline px-3 pb-3 pt-2.5">
         {/* Attached references for the next directive (W2.3) */}
         {attached.length > 0 && (
           <div className="mb-2 flex gap-2 px-1">
             {attached.map((a) => (
-              <div key={a.id} className="group/chip relative h-12 w-12 overflow-hidden rounded-lg ring-1 ring-wright-border">
+              <div key={a.id} className="group/chip relative h-12 w-12 overflow-hidden rounded-lg ring-1 ring-hairline">
                 <img src={a.preview} alt="attached reference" className="h-full w-full object-cover" />
                 <button
                   onClick={() => setAttached((prev) => prev.filter((x) => x.id !== a.id))}
                   aria-label="Remove attachment"
-                  className="absolute inset-0 grid place-items-center bg-wright-black/60 text-xs text-wright-white opacity-0 transition-opacity group-hover/chip:opacity-100"
+                  className="absolute inset-0 grid place-items-center bg-ink/60 text-xs text-white opacity-0 transition-opacity group-hover/chip:opacity-100"
                 >✕</button>
               </div>
             ))}
           </div>
         )}
-        <div className="flex items-end gap-2 rounded-2xl border border-wright-border bg-wright-surface/70 px-3 py-2 transition-colors focus-within:border-wright-accent/60">
+        <div className="flex items-end gap-1.5 rounded-2xl border border-hairline bg-panel px-2.5 py-2 shadow-sm transition-all focus-within:border-line focus-within:shadow-md">
           <input
             ref={fileInputRef}
             type="file"
@@ -610,7 +722,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             disabled={loading}
             aria-label="Attach a reference image"
             title="Attach a reference image (or paste one)"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-wright-mute transition-colors hover:text-wright-white disabled:opacity-40"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-mute transition-colors hover:bg-inset hover:text-ink disabled:opacity-40"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" /></svg>
           </button>
@@ -623,7 +735,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             placeholder={awaitingAnswer ? 'Pick an option above, or just reply…' : 'Describe a change…'}
             disabled={loading && !awaitingAnswer}
             rows={1}
-            className="flex-1 resize-none bg-transparent px-1 py-1.5 text-[14px] leading-relaxed text-wright-white placeholder-wright-mute outline-none disabled:opacity-50"
+            className="flex-1 resize-none bg-transparent px-1 py-1.5 text-[13.5px] leading-relaxed text-ink placeholder-mute outline-none disabled:opacity-50"
             style={{ maxHeight: '140px' }}
             onInput={(e) => { const t = e.currentTarget; t.style.height = 'auto'; t.style.height = `${Math.min(t.scrollHeight, 140)}px` }}
           />
@@ -631,14 +743,13 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             onClick={() => handleSubmit()}
             disabled={(loading && !awaitingAnswer) || !input.trim()}
             aria-label="Send"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-wright-accent text-wright-black transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:bg-wright-border disabled:text-wright-mute"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brass text-white transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:bg-inset disabled:text-mute"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
           </button>
         </div>
-        <p className="mt-1.5 px-1.5 text-[10px] text-wright-mute/60"><span className="font-mono">⏎</span> to send · <span className="font-mono">⇧⏎</span> for a new line</p>
+        <p className="mt-1.5 px-1 text-[10.5px] text-mute"><span className="font-data">⏎</span> to send · <span className="font-data">⇧⏎</span> for a new line</p>
       </div>
     </div>
   )
 }
-

@@ -1,175 +1,65 @@
 @import "tailwindcss";
 
-/* Fraunces — Wright's editorial voice. Variable serif with restrained character, used
-   from captions to display. Single typeface across the product gives the architectural-
-   monograph feel and avoids the AI-default Inter/Söhne stack. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&display=swap');
-
-/* IBM Plex Mono — the instrument voice. A drafting-desk monospace reserved for measured data:
-   dimensions, areas, coordinates. It reads as CAD dimension text, giving the viewport callouts
-   the feel of a measured drawing rather than a tooltip. Used ONLY for numbers, never prose. */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap');
+/* IBM Plex — Wright's single voice (loaded via <link> in index.html). Plex Sans carries all
+   UI and prose; Plex Mono is the instrument voice, reserved for measured data: dimensions,
+   areas, quantities, money. The pairing reads as a drafting desk — precise, technical,
+   quiet — which is literally what Wright sells: numbers you can build from. */
 
 @theme {
-  /* Workspace (dark — tool surface) */
-  --color-wright-black: #0D0D0D;
-  --color-wright-white: #F5F5F5;
-  --color-wright-gray: #6B6B6B;
-  --color-wright-mute: #8C8C8C;
-  --color-wright-accent: #B5966D;
-  --color-wright-surface: #131313;
-  --color-wright-border: #1F1F1F;
+  /* Light instrument shell. The dark 3D viewport and the user's references are the only
+     saturated things on screen — the chrome stays paper-quiet around them. */
+  --color-ground:   #FAFAF8;  /* app background — warm paper white */
+  --color-panel:    #FFFFFF;  /* raised surfaces: cards, composer, tab panels */
+  --color-inset:    #F1F0EC;  /* recessed surfaces: chips, wells, hover washes */
+  --color-hairline: #E8E6E1;  /* default border */
+  --color-line:     #DAD7D0;  /* stronger border: focused inputs, active tab underline */
+  --color-ink:      #1B1A17;  /* primary text */
+  --color-ink-soft: #4E4B45;  /* secondary text */
+  --color-mute:     #8A867E;  /* tertiary text, placeholders */
+  --color-brass:    #8C6F4A;  /* the accent — Wright's gold thread, darkened to earn its
+                                 keep on light ground (text-safe) */
+  --color-brass-deep: #74593A; /* accent hover / pressed */
+  --color-gold:     #B5966D;  /* highlight tone — selection rings, swatch fills, never text */
+  --color-gold-wash: #F5F0E7; /* brass-tinted wash for selected/hover states */
 
-  /* Studio (paper — creative gathering surface). Warm off-white ground, three ink tones
-     for typographic hierarchy, a single rule color for hairlines. Accent is shared with
-     the Workspace so the brand reads as one. */
-  --color-paper:      #F2EDE3;
-  --color-paper-soft: #E9E2D3;
-  --color-paper-deep: #D9D1BF;
-  --color-ink:        #1B1A18;
-  --color-ink-soft:   #4A4641;
-  --color-ink-mute:   #8B857A;
-  --color-rule:       #D3CBB9;
-
-  --font-sans: "Fraunces", "Times New Roman", serif;
-  --font-display: "Fraunces", serif;
-  /* Clean UI/body sans — used for chat narration, controls, and dense text where Fraunces
-     (a serif) reads too literary. Fraunces stays the display voice; Inter does the work. */
-  --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  /* Instrument/data face — measured values only (see the @import note above). Utility `font-data`. */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Measured values only — see the @import note. Utility `font-data`. */
   --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Agent transcript: each step/thought fades + rises in on mount. */
-@keyframes wright-step-in {
+/* Agent transcript: each block fades + rises in on mount. */
+@keyframes step-in {
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.wright-step-in {
-  animation: wright-step-in 220ms ease-out both;
-}
+.step-in { animation: step-in 220ms ease-out both; }
 
-/* Thought lines: typewriter-ish fade-in for the reasoning interstitials. */
-@keyframes wright-thought-in {
+/* Agent narration: gentle fade so streamed prose doesn't jump as tokens arrive. */
+@keyframes text-in {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-.wright-thought-in {
-  animation: wright-thought-in 340ms ease-out both;
-}
-
-/* Agent narration: gentle fade so streamed prose doesn't jump as tokens arrive. */
-.wright-text-in {
-  animation: wright-thought-in 200ms ease-out both;
-}
-
-/* The hammer loader — Wright is a maker (wheelwright, playwright). A clean claw-hammer taps:
-   a quick downward nod about the head, with a spark on the striking face at the bottom of the
-   tap. Subtle and legible at small size (a small nod can't look broken like a full swing). */
-@keyframes wright-hammer {
-  0%, 42%, 100% { transform: rotate(-10deg); }
-  60%           { transform: rotate(3deg); }    /* tap down — head dips to the face */
-  76%           { transform: rotate(-10deg); }   /* lift back */
-}
-.wright-hammer { transform-origin: 11px 7px; animation: wright-hammer 900ms cubic-bezier(0.45, 0, 0.5, 1) infinite; }
-
-@keyframes wright-spark {
-  0%, 52%, 100% { opacity: 0; transform: scale(0.3); }
-  64%           { opacity: 0.9; transform: scale(1); }
-}
-.wright-spark { transform-origin: 4.6px 12.6px; animation: wright-spark 900ms ease-out infinite; }
-
-/* Warm atmosphere behind the transcript so the panel reads as a lit studio, not a black void. */
-.wright-chat-atmos {
-  background:
-    radial-gradient(130% 55% at 50% -8%, rgba(181, 150, 109, 0.07), transparent 62%),
-    radial-gradient(120% 45% at 50% 112%, rgba(181, 150, 109, 0.035), transparent 60%);
-}
-
-/* Loading phrase swap: crossfade up so "Wrighting…" → "Dovetailing…" doesn't hard-cut. */
-@keyframes wright-phrase-in {
-  from { opacity: 0; transform: translateY(3px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.wright-phrase-in { animation: wright-phrase-in 260ms ease-out both; }
+.text-in { animation: text-in 200ms ease-out both; }
 
 /* Streaming caret — the "typing" tell at the end of live narration. */
-@keyframes wright-caret { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-.wright-caret {
+@keyframes caret-blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.stream-caret {
   display: inline-block; width: 0.5em; height: 1em; margin-left: 1px;
-  vertical-align: text-bottom; background: var(--color-wright-accent);
-  animation: wright-caret 1s step-end infinite; border-radius: 1px;
+  vertical-align: text-bottom; background: var(--color-brass);
+  animation: caret-blink 1s step-end infinite; border-radius: 1px;
 }
+
+/* Working indicator — three quiet dots breathing in sequence. Replaces the hammer. */
+@keyframes working-dot {
+  0%, 60%, 100% { opacity: 0.25; }
+  30%           { opacity: 1; }
+}
+.working-dot { animation: working-dot 1.2s ease-in-out infinite; }
+.working-dot:nth-child(2) { animation-delay: 0.15s; }
+.working-dot:nth-child(3) { animation-delay: 0.3s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wright-hammer, .wright-spark, .wright-caret { animation: none; }
-}
-
-/* Studio canvas: drafting-paper grid + atmospheric vignette. Both layers sit far below
-   content so they create depth without competing. The grid uses tabular spacing (40px)
-   echoing architectural drafting; the vignette pulls focus inward. */
-.wright-canvas {
-  background-color: var(--color-wright-black);
-  background-image:
-    radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
-}
-
-/* Reference card: a hairline gold underline appears beneath the type tag on hover.
-   It's the only place wright-accent fires on the canvas — a precise editorial mark. */
-.wright-card-tag::after {
-  content: "";
-  display: block;
-  height: 1px;
-  width: 0;
-  background: var(--color-wright-accent);
-  transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1);
-  margin-top: 4px;
-}
-.wright-card:hover .wright-card-tag::after {
-  width: 18px;
-}
-
-/* Reference card: gentle lift on hover, the kind of motion that suggests handling a
-   physical print on a table. No scale, no glow — just elevation. */
-.wright-card {
-  transition: transform 280ms cubic-bezier(0.2, 0.7, 0.3, 1), opacity 200ms ease-out;
-}
-.wright-card:hover {
-  transform: translateY(-3px);
-}
-
-/* Card entrance — placed-on-table feel, with a small fade-from-blur. */
-@keyframes wright-card-in {
-  from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
-  to   { opacity: 1; transform: translateY(0);  filter: blur(0); }
-}
-.wright-card-in {
-  animation: wright-card-in 420ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-/* Drop indicator — a hairline accent border pulsing softly when files hover over canvas. */
-@keyframes wright-drop-pulse {
-  0%, 100% { opacity: 0.35; }
-  50%      { opacity: 0.75; }
-}
-.wright-drop-active {
-  animation: wright-drop-pulse 1.6s ease-in-out infinite;
-}
-
-/* Editorial heading: a long thin rule underneath, the El Croquis convention. */
-.wright-editorial-rule {
-  position: relative;
-}
-.wright-editorial-rule::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -8px;
-  width: 32px;
-  height: 1px;
-  background: var(--color-wright-accent);
+  .working-dot, .stream-caret { animation: none; }
+  .step-in, .text-in { animation-duration: 0ms; }
 }

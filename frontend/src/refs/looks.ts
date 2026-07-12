@@ -7,7 +7,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useDecisions } from './decisions'
-import { useStyleProfile } from '../studio/style-profile'
+import { useStyleProfile } from './profile-bridge'
 
 export interface Look {
   id: string

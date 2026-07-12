@@ -2,10 +2,10 @@
  * QuestionCard (W3.3) — one visual question from the agent, answered by a click. Options
  * render as what they are: a library reference's actual image, a colour/texture swatch, an
  * asset tile, or a plain text chip. Once answered the card goes inert: the chosen option
- * keeps full opacity + an accent ring, the rest fade. Every answer writes to the
+ * keeps full opacity + a gold ring, the rest fade. Every answer writes to the
  * confirmed-decisions log before the agentic loop resumes.
  */
-import { useBoard } from '../studio/board-store'
+import { useLibrary } from '../refs/library'
 import { getAsset } from '../scene/asset-catalog'
 
 export interface QuestionOption {
@@ -34,7 +34,7 @@ export interface Answer {
 }
 
 export default function QuestionCard({ data, onAnswer }: { data: QuestionData; onAnswer: (a: Answer) => void }) {
-  const cards = useBoard((s) => s.cards)
+  const cards = useLibrary((s) => s.cards)
   const answered = data.answer != null
 
   const pick = (opt: QuestionOption) => {
@@ -43,50 +43,50 @@ export default function QuestionCard({ data, onAnswer }: { data: QuestionData; o
   }
 
   return (
-    <div className="max-w-[94%] rounded-xl border border-wright-border bg-wright-surface/60 px-3.5 py-3">
-      <p className="mb-2.5 text-[13.5px] leading-snug text-wright-white/90">{data.question}</p>
+    <div className="rounded-xl border border-hairline bg-panel px-3.5 py-3">
+      <p className="mb-2.5 text-[13px] leading-snug text-ink">{data.question}</p>
       <div className="flex flex-wrap gap-2">
         {data.options.map((opt) => {
           const chosen = answered && data.answer === opt.label
           const faded = answered && !chosen
           const base = `text-left transition-all ${faded ? 'opacity-35' : ''} ${
-            chosen ? 'ring-2 ring-wright-accent' : answered ? '' : 'hover:ring-1 hover:ring-wright-accent/60'
+            chosen ? 'ring-2 ring-gold' : answered ? '' : 'hover:ring-1 hover:ring-gold/70'
           }`
           if (opt.kind === 'reference') {
             const card = cards.find((c) => c.id === opt.ref_id)
             return (
-              <button key={opt.label} onClick={() => pick(opt)} disabled={answered} className={`${base} w-[136px] overflow-hidden rounded-lg bg-wright-black/40`}>
-                <div className="aspect-[16/10] w-full overflow-hidden bg-wright-black/60">
+              <button key={opt.label} onClick={() => pick(opt)} disabled={answered} className={`${base} w-[136px] overflow-hidden rounded-lg border border-hairline bg-inset`}>
+                <div className="aspect-[16/10] w-full overflow-hidden">
                   {card && <img src={card.src} alt={opt.label} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />}
                 </div>
-                <div className="truncate px-2 py-1.5 text-[10.5px] text-wright-white/80">{opt.label}</div>
+                <div className="truncate px-2 py-1.5 text-[10.5px] text-ink-soft">{opt.label}</div>
               </button>
             )
           }
           if (opt.kind === 'swatch') {
             return (
-              <button key={opt.label} onClick={() => pick(opt)} disabled={answered} className={`${base} w-[96px] overflow-hidden rounded-lg bg-wright-black/40`}>
+              <button key={opt.label} onClick={() => pick(opt)} disabled={answered} className={`${base} w-[96px] overflow-hidden rounded-lg border border-hairline bg-inset`}>
                 <div className="h-[72px] w-full" style={{ background: opt.hex ?? '#777' }} />
-                <div className="truncate px-2 py-1.5 text-[10.5px] text-wright-white/80">{opt.label}</div>
+                <div className="truncate px-2 py-1.5 text-[10.5px] text-ink-soft">{opt.label}</div>
               </button>
             )
           }
           if (opt.kind === 'asset') {
             const asset = opt.asset_key ? getAsset(opt.asset_key) : undefined
             return (
-              <button key={opt.label} onClick={() => pick(opt)} disabled={answered} className={`${base} w-[136px] overflow-hidden rounded-lg bg-wright-black/40`}>
-                <div className="relative aspect-[16/10] w-full bg-wright-black/60">
+              <button key={opt.label} onClick={() => pick(opt)} disabled={answered} className={`${base} w-[136px] overflow-hidden rounded-lg border border-hairline bg-inset`}>
+                <div className="relative aspect-[16/10] w-full">
                   <img src={`/thumbs/${opt.asset_key}.jpg`} alt="" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                  <span className="absolute inset-0 grid place-items-center px-2 text-center font-mono text-[9px] uppercase tracking-widest text-wright-mute">
+                  <span className="absolute inset-0 grid place-items-center px-2 text-center text-[10px] text-mute">
                     {asset?.name ?? opt.asset_key}
                   </span>
                 </div>
-                <div className="truncate px-2 py-1.5 text-[10.5px] text-wright-white/80">{opt.label}</div>
+                <div className="truncate px-2 py-1.5 text-[10.5px] text-ink-soft">{opt.label}</div>
               </button>
             )
           }
           return (
-            <button key={opt.label} onClick={() => pick(opt)} disabled={answered} className={`${base} rounded-full border border-wright-border px-3 py-1.5 text-[11.5px] ${chosen ? 'border-transparent text-wright-white' : 'text-wright-gray hover:text-wright-white'}`}>
+            <button key={opt.label} onClick={() => pick(opt)} disabled={answered} className={`${base} rounded-full border border-hairline px-3 py-1.5 text-[12px] ${chosen ? 'border-transparent text-ink' : 'text-ink-soft hover:text-ink'}`}>
               {opt.label}
             </button>
           )
@@ -95,7 +95,7 @@ export default function QuestionCard({ data, onAnswer }: { data: QuestionData; o
       {!answered && (
         <button
           onClick={() => onAnswer({ label: "designer's choice — use confirmed preferences" })}
-          className="mt-2.5 text-[11px] text-wright-mute transition-colors hover:text-wright-accent"
+          className="mt-2.5 text-[11.5px] text-mute transition-colors hover:text-brass"
         >
           You pick →
         </button>

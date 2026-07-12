@@ -1,7 +1,8 @@
 /**
- * Style Profile store (The Studio) — the persistent aesthetic identity that conditions
- * every decision (main.tex §2.3). v1 profiles are hand-authored and served by the backend;
- * the active profile is consulted by the Resolver and the Render.
+ * Render-style bridge — the legacy profile store, kept ONLY because the render path and
+ * the `apply_style_profile` tool still key off a backend profile id (Looks map to one via
+ * `profile_id`). No taste object: nothing here conditions the resolver. Retire this file
+ * when W5 moves the render contract to `look_id` → render_style_prompt.
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -16,8 +17,6 @@ export interface StyleProfile {
   lighting_default: string
   mood_keywords: string[]
   render_style_prompt: string
-  /** Per-tool phrasing used by ChatPanel as the "thinking aloud" line before a tool
-   *  fires. Falls back to a generic phrase when the profile doesn't define one. */
   voice?: Record<string, string>
 }
 

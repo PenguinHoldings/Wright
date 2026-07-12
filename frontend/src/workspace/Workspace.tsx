@@ -1,24 +1,37 @@
 /**
- * Workspace — the two-panel shell (main.tex §2.2). Left: Style Profile + chat directive.
- * Right: the real-time 3D view, with a manual Render button and the latest render overlay.
+ * Workspace — the design session. One thin top bar (wordmark · project name · ambient
+ * bill total · Render), a chat rail on the left, and the stage on the right with a tab
+ * strip: Viewport · References · Bill · Renders. The 3D canvas stays mounted under the
+ * other tabs (unmounting would tear down the WebGL context); panels cover it.
  */
 import { useState, useCallback, useEffect } from 'react'
 import SceneCanvas from '../render3d/SceneCanvas'
 import ChatPanel from './ChatPanel'
-import StudioPanel from '../studio/StudioPanel'
-import MaterialPicker from '../studio/MaterialPicker'
+import MaterialPicker from './MaterialPicker'
+import RefsTab from './RefsTab'
+import BillTab from './BillTab'
+import RendersTab from './RendersTab'
 import SourcingPanel from '../sourcing/SourcingPanel'
-import ShopDrawer from '../sourcing/ShopDrawer'
-import ShopButton from '../sourcing/ShopButton'
 import SpecSheet from '../sourcing/SpecSheet'
 import { useRenderSettings } from '../scene/render-settings'
-import { useStyleProfile } from '../studio/style-profile'
+import { useStyleProfile } from '../refs/profile-bridge'
 import { useScene } from '../scene/store'
 import { useEditMemory } from '../scene/edit-memory'
 import { useUndoStack } from '../scene/undo-stack'
 import { useView } from '../app-view'
+import { useStage, type StageTab } from './stage'
+import { useRenders } from './renders'
+import { useBill } from '../sourcing/bill'
+import { fmtCompact } from '../sourcing/finishes'
 import { renderScene } from '../resolver/client'
 import { DEV } from '../dev'
+
+const TABS: { id: StageTab; label: string }[] = [
+  { id: 'viewport', label: 'Viewport' },
+  { id: 'references', label: 'References' },
+  { id: 'bill', label: 'Bill' },
+  { id: 'renders', label: 'Renders' },
+]
 
 /** Inline-editable project name — click to rename, Enter/blur commits, Esc reverts. Persisted in
  *  scene.name so it survives reloads and reads back into renders and the spec sheet. */
@@ -28,7 +41,6 @@ function ProjectTitle() {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(name)
   useEffect(() => { setDraft(name) }, [name])
-  const font = { fontVariationSettings: '"opsz" 14, "wght" 360' } as const
   if (editing) {
     return (
       <input
@@ -40,8 +52,7 @@ function ProjectTitle() {
           if (e.key === 'Enter') e.currentTarget.blur()
           else if (e.key === 'Escape') { setDraft(name); setEditing(false) }
         }}
-        className="w-[300px] bg-transparent text-center font-display text-[12.5px] italic text-wright-white outline-none"
-        style={font}
+        className="w-[260px] bg-transparent text-center text-[13px] text-ink outline-none"
       />
     )
   }
@@ -49,41 +60,60 @@ function ProjectTitle() {
     <button
       onClick={() => setEditing(true)}
       title="Rename project"
-      className="font-display text-[12.5px] italic text-wright-mute transition-colors hover:text-wright-white"
-      style={font}
+      className="rounded-md px-2 py-0.5 text-[13px] text-ink-soft transition-colors hover:bg-inset hover:text-ink"
     >
       {name}
     </button>
   )
 }
 
+/** Ambient project total — always in view, set in the instrument voice. Opens the Bill.
+ *  Its own component so only this small button re-renders on scene mutations. */
+function BillTotal() {
+  const setTab = useStage((s) => s.setTab)
+  const { total, approx } = useBill()
+  if (total <= 0) return null
+  return (
+    <button
+      onClick={() => setTab('bill')}
+      title="Open the bill of materials"
+      className="rounded-md px-2 py-1 font-data text-[12px] text-ink-soft transition-colors hover:bg-inset hover:text-ink"
+    >
+      {approx ? '~' : ''}{fmtCompact(total)}
+    </button>
+  )
+}
+
 export default function Workspace() {
-  const [renderUrl, setRenderUrl] = useState<string | null>(null)
   const [rendering, setRendering] = useState(false)
   const activeProfileId = useStyleProfile((s) => s.activeId)
   const texturePbr = useRenderSettings((s) => s.texturePbr)
   const setTexturePbr = useRenderSettings((s) => s.setTexturePbr)
   const setView = useView((s) => s.setView)
+  const tab = useStage((s) => s.tab)
+  const setTab = useStage((s) => s.setTab)
+  const latestRender = useRenders((s) => s.renders[0]?.url ?? null)
 
   const manualRender = useCallback(async () => {
     if (rendering) return
     setRendering(true)
     try {
-      setRenderUrl(await renderScene(activeProfileId))
+      useRenders.getState().add(await renderScene(activeProfileId))
+      useStage.getState().setTab('renders')
     } catch { /* non-fatal */ } finally {
       setRendering(false)
     }
   }, [rendering, activeProfileId])
 
   /** Nukes scene to template + clears chat history. Useful when stale items linger across
-   *  catalog refactors. The Render overlay also clears so nothing dangles. */
+   *  catalog refactors. */
   const resetScene = useCallback(() => {
     if (!window.confirm('Reset the room and clear the chat? This can\'t be undone.')) return
     useScene.getState().resetToTemplate()
     useEditMemory.getState().clear()
     useUndoStack.getState().clear()
+    useRenders.getState().clear()
     try { localStorage.removeItem('wright.chat.v1') } catch { /* ignore */ }
-    setRenderUrl(null)
     // Force ChatPanel to rehydrate from the now-empty key.
     location.reload()
   }, [])
@@ -104,90 +134,98 @@ export default function Workspace() {
   }, [])
 
   return (
-    <div className="flex h-screen w-screen flex-col bg-wright-black text-wright-white print:hidden">
-      <header className="relative flex items-center justify-between border-b border-wright-border/60 bg-wright-black/85 px-8 py-3.5 backdrop-blur">
-        <div className="flex items-baseline gap-5">
-          <span className="font-display text-[19px] tracking-tight text-wright-white" style={{ fontVariationSettings: '"opsz" 24, "wght" 460' }}>
+    <div className="flex h-screen w-screen flex-col bg-ground text-ink print:hidden">
+      <header className="relative flex items-center justify-between border-b border-hairline bg-panel px-4 py-2">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setView('home')}
+            title="Home"
+            className="rounded-md px-1.5 py-0.5 text-[18px] font-semibold tracking-tight text-ink transition-colors hover:bg-inset"
+          >
             Wright
-          </span>
+          </button>
         </div>
 
         <div className="absolute left-1/2 -translate-x-1/2">
           <ProjectTitle />
         </div>
 
-        <button
-          onClick={() => setView('studio')}
-          className="group flex items-center gap-1.5 text-[12.5px] text-wright-mute transition-colors hover:text-wright-white"
-        >
-          <span className="text-wright-accent transition-transform group-hover:-translate-x-0.5">←</span>
-          <span className="font-display" style={{ fontVariationSettings: '"opsz" 14, "wght" 380' }}>Studio</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <BillTotal />
+          {DEV && (
+            <button
+              onClick={resetScene}
+              className="rounded-md border border-hairline px-2.5 py-1 text-[11.5px] text-mute transition-colors hover:border-line hover:text-ink"
+              title="Reset scene + chat"
+            >Reset</button>
+          )}
+          <button
+            onClick={manualRender}
+            disabled={rendering}
+            className="rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-40"
+          >
+            {rendering ? 'Rendering…' : 'Render'}
+          </button>
+        </div>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {/* Left — Studio + directive */}
-        <aside className="flex w-[420px] shrink-0 flex-col border-r border-wright-border">
-          <StudioPanel />
-          <div className="min-h-0 flex-1">
-            <ChatPanel onRenderUrl={setRenderUrl} />
-          </div>
+        {/* Left — the session rail */}
+        <aside className="flex w-[380px] shrink-0 flex-col border-r border-hairline">
+          <ChatPanel />
         </aside>
 
-        {/* Right — 3D view */}
-        <main className="relative min-w-0 flex-1">
-          <SceneCanvas />
-          <MaterialPicker />
-          <SourcingPanel />
-          <ShopDrawer />
-          <SpecSheet renderUrl={renderUrl} />
-
-          {/* Texture mode A/B toggle — dev-only diagnostic */}
-          {DEV && (
-            <div className="absolute bottom-5 left-5 flex items-center gap-1 rounded-xl border border-wright-border bg-wright-surface/90 p-1 text-xs backdrop-blur">
-              {([['PBR', true], ['Procedural', false]] as const).map(([label, on]) => (
-                <button
-                  key={label}
-                  onClick={() => setTexturePbr(on)}
-                  className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
-                    texturePbr === on ? 'bg-wright-accent text-wright-black' : 'text-wright-gray hover:text-wright-white'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="absolute right-5 top-5 flex items-center gap-2">
-            <ShopButton />
-            {DEV && (
+        {/* Right — the stage */}
+        <main className="flex min-w-0 flex-1 flex-col">
+          <nav className="flex items-center justify-center gap-0.5 border-b border-hairline bg-panel px-3">
+            {TABS.map((t) => (
               <button
-                onClick={resetScene}
-                className="rounded-xl border border-wright-border bg-wright-surface/80 px-3 py-2 text-xs uppercase tracking-wider text-wright-gray backdrop-blur transition-colors hover:border-wright-accent hover:text-wright-white"
-                title="Reset scene + chat"
-              >Reset</button>
-            )}
-            <button
-              onClick={manualRender}
-              disabled={rendering}
-              className="rounded-xl bg-wright-accent px-4 py-2 text-sm font-medium text-wright-black shadow-lg transition-opacity hover:opacity-90 disabled:opacity-40"
-            >
-              {rendering ? 'Rendering…' : 'Render'}
-            </button>
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`relative px-3 py-2 text-[12.5px] transition-colors ${
+                  tab === t.id ? 'text-ink' : 'text-mute hover:text-ink-soft'
+                }`}
+              >
+                {t.label}
+                {tab === t.id && <span className="absolute inset-x-2.5 -bottom-px h-[2px] rounded-full bg-ink" />}
+              </button>
+            ))}
+          </nav>
+
+          <div className="relative min-h-0 flex-1">
+            {/* The 3D canvas stays mounted whatever tab is showing — tearing it down would
+                lose the WebGL context and texture cache. Panels cover it. */}
+            <div className={`absolute inset-0 ${tab === 'viewport' ? '' : 'invisible'}`}>
+              <SceneCanvas />
+              <MaterialPicker />
+              <SourcingPanel />
+
+              {/* Texture mode A/B toggle — dev-only diagnostic */}
+              {DEV && (
+                <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-lg border border-hairline bg-panel p-0.5 text-[11.5px] shadow-sm">
+                  {([['PBR', true], ['Procedural', false]] as const).map(([label, on]) => (
+                    <button
+                      key={label}
+                      onClick={() => setTexturePbr(on)}
+                      className={`rounded-md px-2.5 py-1 transition-colors ${
+                        texturePbr === on ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {tab === 'references' && <div className="absolute inset-0 z-10"><RefsTab /></div>}
+            {tab === 'bill' && <div className="absolute inset-0 z-10"><BillTab /></div>}
+            {tab === 'renders' && <div className="absolute inset-0 z-10"><RendersTab /></div>}
           </div>
-
-          {renderUrl && (
-            <div className="absolute bottom-5 right-5 w-[380px] overflow-hidden rounded-xl ring-1 ring-wright-border shadow-2xl">
-              <img src={renderUrl} alt="Latest render" className="w-full object-cover" />
-              <button
-                onClick={() => setRenderUrl(null)}
-                className="absolute right-2 top-2 rounded-full bg-wright-black/70 px-2 py-0.5 text-xs text-wright-white hover:bg-wright-black"
-              >✕</button>
-            </div>
-          )}
         </main>
       </div>
+
+      <SpecSheet renderUrl={latestRender} />
     </div>
   )
 }

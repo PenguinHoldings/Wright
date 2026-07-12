@@ -1,28 +1,21 @@
 /**
- * Demo seed — a pre-curated reference library. Composition is editorial: a central
- * cluster of spatial/mood references at hero scale, an object row below at smaller
- * scale, a material column to the right. All rotations are 0 — restraint, not
- * crafty-tilted polaroids.
- *
- * Every seed card ships a PRE-BAKED factual index (W2.6) so first-run retrieval works
- * with no API call and no key. Images live in /refs/sally/*; a missing file just shows
- * the placeholder without breaking the index.
+ * Demo seed — a pre-curated reference library for the first run. Every seed card ships a
+ * PRE-BAKED factual index (W2.6) so first-run retrieval works with no API call and no
+ * key. Images live in /refs/sally/*; a missing file just shows an empty tile without
+ * breaking the index.
  */
-import { useBoard, type ReferenceCard, type ReferenceKind } from './board-store'
-import type { RefIndex } from '../refs/types'
+import { useLibrary, type ReferenceCard, type ReferenceKind } from './library'
+import type { RefIndex } from './types'
 
 interface SeedSpec {
   filename: string
-  x: number
-  y: number
-  width: number
   kind: ReferenceKind
   index: RefIndex
 }
 
 const SEED: SeedSpec[] = [
   {
-    filename: 'loft_section_sketch.jpg', x: 80, y: 90, width: 240, kind: 'spatial',
+    filename: 'loft_section_sketch.jpg', kind: 'spatial',
     index: {
       caption: 'Architectural section sketch of a double-height loft interior',
       objects: ['staircase', 'mezzanine', 'tall window'],
@@ -32,7 +25,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'wearstler_hotel_bel_air.jpg', x: 380, y: 60, width: 280, kind: 'source',
+    filename: 'wearstler_hotel_bel_air.jpg', kind: 'source',
     index: {
       caption: 'Hotel lounge with sculptural plaster walls and warm brass accents',
       objects: ['lounge chair', 'console', 'pendant light'],
@@ -42,7 +35,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'vanduysen_townhouse.jpg', x: 700, y: 120, width: 240, kind: 'source',
+    filename: 'vanduysen_townhouse.jpg', kind: 'source',
     index: {
       caption: 'Minimal Belgian townhouse interior in warm off-white lime plaster',
       objects: ['fireplace', 'low bench'],
@@ -52,7 +45,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'mood_late_afternoon_loft.jpg', x: 970, y: 80, width: 220, kind: 'mood',
+    filename: 'mood_late_afternoon_loft.jpg', kind: 'mood',
     index: {
       caption: 'Late-afternoon sun raking across a loft floor through tall windows',
       objects: ['tall window', 'curtain'],
@@ -62,7 +55,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'sofa_leather_low_slung.jpg', x: 200, y: 510, width: 220, kind: 'object',
+    filename: 'sofa_leather_low_slung.jpg', kind: 'object',
     index: {
       caption: 'Low-slung three-seat sofa in warm tan leather, mid-century silhouette',
       objects: ['sofa'],
@@ -72,7 +65,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'chair_reading_holdovers.jpg', x: 460, y: 530, width: 190, kind: 'object',
+    filename: 'chair_reading_holdovers.jpg', kind: 'object',
     index: {
       caption: 'Wingback reading chair in rust corduroy beside a floor lamp',
       objects: ['armchair', 'floor lamp', 'side table'],
@@ -82,7 +75,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'lamp_black_floor.jpg', x: 690, y: 510, width: 170, kind: 'object',
+    filename: 'lamp_black_floor.jpg', kind: 'object',
     index: {
       caption: 'Minimal black floor lamp with a slim linear stem',
       objects: ['floor lamp'],
@@ -92,7 +85,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'table_oak_coffee.jpg', x: 900, y: 530, width: 210, kind: 'object',
+    filename: 'table_oak_coffee.jpg', kind: 'object',
     index: {
       caption: 'Solid oak coffee table with a tapered profile',
       objects: ['coffee table'],
@@ -102,7 +95,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'oak_floor_swatch.jpg', x: 1250, y: 80, width: 170, kind: 'material',
+    filename: 'oak_floor_swatch.jpg', kind: 'material',
     index: {
       caption: 'Light oak plank flooring swatch with a matte finish',
       objects: [],
@@ -112,7 +105,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'plaster_warm_cream_close.jpg', x: 1270, y: 320, width: 170, kind: 'material',
+    filename: 'plaster_warm_cream_close.jpg', kind: 'material',
     index: {
       caption: 'Close-up of warm cream plaster with a soft troweled texture',
       objects: [],
@@ -122,7 +115,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'terracotta_swatch.jpg', x: 1250, y: 560, width: 170, kind: 'material',
+    filename: 'terracotta_swatch.jpg', kind: 'material',
     index: {
       caption: 'Warm terracotta plaster swatch',
       objects: [],
@@ -132,7 +125,7 @@ const SEED: SeedSpec[] = [
     },
   },
   {
-    filename: 'interior_belgian_townhouse.jpg', x: 110, y: 460, width: 220, kind: 'spatial',
+    filename: 'interior_belgian_townhouse.jpg', kind: 'spatial',
     index: {
       caption: 'Belgian townhouse room with high ceilings and pale oak herringbone floor',
       objects: ['tall window', 'radiator'],
@@ -143,21 +136,15 @@ const SEED: SeedSpec[] = [
   },
 ]
 
-export function seedSallysBoard() {
+export function seedLibrary() {
   const cards: ReferenceCard[] = SEED.map((s, i) => ({
     id: `seed_${i}`,
     src: `/refs/sally/${s.filename}`,
     source: 'seed',
-    x: s.x,
-    y: s.y,
-    rotation: 0,
-    width: s.width,
     kind: s.kind,
     note: s.index.caption,
     index: s.index,
-    noteAnimatedAt: Date.now(), // suppress entrance animation for seed cards
     addedAt: Date.now(),
-    z: i + 1,
   }))
-  useBoard.getState().setAll(cards)
+  useLibrary.getState().setAll(cards)
 }
