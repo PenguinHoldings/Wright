@@ -9,10 +9,12 @@ import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
 import Markdown from './Markdown'
 import HammerLoader, { HammerMark } from './HammerLoader'
 import { sendChatStream, renderScene, type Provider, type ToolCall, type ResolverMessage } from '../resolver/client'
-import { dispatch, type DispatchResult } from '../scene/mutators'
+import { dispatch, focusOnWaypoint, type DispatchResult } from '../scene/mutators'
 import { useUndoStack } from '../scene/undo-stack'
 import { useStyleProfile } from '../studio/style-profile'
 import { uploadRefImage } from '../refs/client'
+import { useDecisions } from '../refs/decisions'
+import QuestionCard, { type QuestionData, type QuestionOption, type Answer } from './QuestionCard'
 import { DEV } from '../dev'
 
 /** An image attached to the next directive (W2.3). `url` is the hosted URL the resolver
@@ -25,6 +27,7 @@ type Block =
   | { kind: 'step'; id: string; data: ChatStepData }
   | { kind: 'render'; id: string; url: string }
   | { kind: 'note'; id: string; text: string }   // read-only output surfaced as a visible card (describe_scene)
+  | { kind: 'question'; id: string; data: QuestionData }  // ask_user (W3) — answered by a card click
 
 interface ChatMsg {
   id: string
@@ -68,8 +71,8 @@ const HISTORY_KEY = 'wright.chat.v1'
 // capped so a stubborn miss can't spin. The scene snapshot carries state, so we only resend a
 // short window of prior turns (older intent is already baked into the scene).
 // A normal turn now uses 2 rounds (act, then a text-only confirmation round); leave headroom
-// for one error-driven self-correction round on top of that.
-const MAX_ITERS = 4
+// for one error-driven self-correction round on top of that, plus a question round (W3).
+const MAX_ITERS = 5
 const HISTORY_TURNS = 16
 
 /** Collapse a finished assistant turn into a faithful one-line narrative for cross-turn
@@ -86,6 +89,8 @@ function assistantSummary(m: ChatMsg): string {
       parts.push(s.status === 'error' ? `[${s.toolName} failed: ${s.error ?? 'error'}]` : `[${s.toolName}: ${s.detail ?? 'done'}]`)
     } else if (b.kind === 'render') {
       parts.push('[rendered the view]')
+    } else if (b.kind === 'question') {
+      parts.push(`[asked: "${b.data.question}" → ${b.data.answer ?? 'unanswered'}]`)
     }
   }
   if (!parts.length && m.content) parts.push(m.content)  // fallback for old persisted msgs
@@ -134,6 +139,10 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [attached, setAttached] = useState<Attachment[]>([])
+  /** True while an ask_user card waits for a click — the composer stays enabled so typing
+   *  can bypass the question (W3). */
+  const [awaitingAnswer, setAwaitingAnswer] = useState(false)
+  const turnIdRef = useRef<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   /** Upload an image and chip it onto the next directive. */
@@ -207,6 +216,45 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     }))
   }, [updateAssistant])
 
+  /** The one in-flight ask_user question (W3). The agentic loop awaits its promise; a card
+   *  click resolves it. Never left dangling: a new user message or unmount resolves it
+   *  `cancelled` so the old loop exits cleanly. */
+  const pendingAnswerRef = useRef<{ blockId: string; assistantId: string; data: QuestionData; resolve: (a: Answer) => void } | null>(null)
+  useEffect(() => () => {
+    pendingAnswerRef.current?.resolve({ label: '', cancelled: true })
+    pendingAnswerRef.current = null
+  }, [])
+
+  /** Derive the decisions-log key for an answered question (W2.5 write-back). */
+  const decisionKeyFor = (data: QuestionData, opt?: QuestionOption): string | null => {
+    if (opt?.kind === 'asset' && opt.asset_key) return opt.asset_key.split('.')[0]
+    if (data.target?.startsWith('wall:')) return 'wall_material'
+    if (data.target?.startsWith('region:')) return 'floor_material'
+    return null
+  }
+
+  /** Card click (or "You pick" / chat-bypass). Patches the block inert, logs the decision,
+   *  and resumes the awaiting loop. */
+  const answerQuestion = useCallback((assistantId: string, blockId: string, data: QuestionData, a: Answer) => {
+    const shown = a.cancelled ? '(answered in chat)' : a.label
+    updateAssistant(assistantId, (m) => ({
+      ...m,
+      blocks: m.blocks.map((b) =>
+        b.kind === 'question' && b.id === blockId ? { ...b, data: { ...b.data, answer: shown } } : b,
+      ),
+    }))
+    if (!a.cancelled && !a.label.startsWith("designer's choice")) {
+      const opt = data.options.find((o) => o.label === a.label)
+      const key = decisionKeyFor(data, opt)
+      if (key) useDecisions.getState().record(key, a.label, a.refId)
+    }
+    if (pendingAnswerRef.current?.blockId === blockId) {
+      const { resolve } = pendingAnswerRef.current
+      pendingAnswerRef.current = null
+      resolve(a)
+    }
+  }, [updateAssistant])
+
   /** Render request inline — both shows in the chat AND lifts to the right-side overlay. */
   const handleRender = useCallback(async (assistantId: string, viewWaypoint?: string | null): Promise<string | null> => {
     try {
@@ -244,11 +292,22 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
 
   const handleSubmit = useCallback(async (override?: string) => {
     const text = (override ?? input).trim()
-    if (!text || loading) return
+    if (!text) return
+    // Busy is only interruptible while a question is open: typing then counts as the
+    // answer "(user replied in chat instead)" — the old loop exits, this message flows
+    // as a normal new turn (never a dangling await).
+    if (loading && !pendingAnswerRef.current) return
+    if (pendingAnswerRef.current) {
+      const p = pendingAnswerRef.current
+      answerQuestion(p.assistantId, p.blockId, p.data, { label: '', cancelled: true })
+    }
 
     const refUrls = attached.map((a) => a.url)
     const userMsg: ChatMsg = { id: crypto.randomUUID(), role: 'user', content: text, blocks: [] }
     const replyId = crypto.randomUUID()
+    // Turn token: if a question-bypass starts a new turn while the old loop is winding
+    // down, the old loop's cleanup must not clobber this turn's loading state.
+    turnIdRef.current = replyId
     setMessages((prev) => [...prev, userMsg, { id: replyId, role: 'assistant', content: null, blocks: [], loading: true }])
     setInput('')
     setAttached([])
@@ -268,13 +327,32 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     try {
       for (let iter = 0; iter < MAX_ITERS; iter++) {
         const roundCalls: { id: string; name: string; arguments: Record<string, unknown> }[] = []
-        const roundResults: DispatchResult[] = []
+        const roundResults: (DispatchResult | null)[] = []
+        // The round's ask_user, if any — its "result" is the user's click, awaited after
+        // the stream ends (W3.2). null slot in roundResults until then.
+        let ask: { blockId: string; data: QuestionData; index: number } | null = null
         let roundMessage = ''
         let streamError: string | null = null
 
         await sendChatStream(convo, activeProfileId, provider, {
           onToolCall: (call) => {
             updateAssistant(replyId, (m) => (m.loading ? { ...m, loading: false } : m))
+            if (call.name === 'ask_user') {
+              const a = call.arguments ?? {}
+              const blockId = crypto.randomUUID()
+              const data: QuestionData = {
+                id: blockId,
+                question: String(a.question ?? 'Which would you like?'),
+                target: a.target ? String(a.target) : undefined,
+                options: Array.isArray(a.options) ? (a.options as QuestionOption[]) : [],
+              }
+              appendBlock(replyId, { kind: 'question', id: blockId, data })
+              if (data.target) focusOnWaypoint(data.target)
+              ask = { blockId, data, index: roundCalls.length }
+              roundCalls.push({ id: `call_${iter}_${roundCalls.length}`, name: call.name, arguments: call.arguments ?? {} })
+              roundResults.push(null)
+              return
+            }
             if (call.name === 'undo' || call.name === 'redo') isUndoTurn = true
             if (!began && !isUndoTurn) { useUndoStack.getState().begin(); began = true }
             const id = `call_${iter}_${roundCalls.length}`
@@ -298,6 +376,25 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
         if (err) { updateAssistant(replyId, (m) => ({ ...m, loading: false, error: err })); break }
         if (roundCalls.length === 0) break  // model just talked → turn complete
 
+        // A question round pauses here until the card is clicked (or bypassed by typing).
+        let bypassed = false
+        if (ask) {
+          const pending = ask as { blockId: string; data: QuestionData; index: number }
+          setAwaitingAnswer(true)
+          const answer = await new Promise<Answer>((resolve) => {
+            pendingAnswerRef.current = { blockId: pending.blockId, assistantId: replyId, data: pending.data, resolve }
+          })
+          setAwaitingAnswer(false)
+          bypassed = answer.cancelled === true
+          roundResults[pending.index] = {
+            tool: 'ask_user',
+            ok: true,
+            detail: bypassed
+              ? 'chosen: (user replied in chat instead — stop; their new message is the directive)'
+              : `chosen: ${answer.label}${answer.refId ? ` (ref ${answer.refId})` : ''}`,
+          }
+        }
+
         // Record this round so a retry iteration can see what was tried and how it landed.
         convo.push({
           role: 'assistant',
@@ -306,8 +403,9 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
         })
         roundCalls.forEach((c, i) => {
           const r = roundResults[i]
-          convo.push({ role: 'tool', tool_call_id: c.id, content: r.ok ? `ok: ${r.detail ?? 'done'}` : `error: ${r.error ?? 'failed'}` })
+          convo.push({ role: 'tool', tool_call_id: c.id, content: !r ? 'ok' : r.ok ? `ok: ${r.detail ?? 'done'}` : `error: ${r.error ?? 'failed'}` })
         })
+        if (bypassed) break  // the user's new message owns the session now
 
         // Don't stop on success: loop once more so the model sees the results and either
         // self-corrects (on error) or emits its closing confirmation line (a text-only round,
@@ -320,10 +418,14 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       const error = e instanceof Error ? e.message : 'Request failed'
       updateAssistant(replyId, (m) => ({ ...m, loading: false, error }))
     } finally {
-      setLoading(false)
-      inputRef.current?.focus()
+      // A bypassed question hands the session to the newer turn — only the owner of the
+      // current turn token may reset shared state.
+      if (turnIdRef.current === replyId) {
+        setLoading(false)
+        inputRef.current?.focus()
+      }
     }
-  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall])
+  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall, answerQuestion, appendBlock])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit() }
@@ -436,6 +538,15 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
                   if (b.kind === 'step') {
                     return <ChatStep key={b.id} step={b.data} />
                   }
+                  if (b.kind === 'question') {
+                    return (
+                      <QuestionCard
+                        key={b.id}
+                        data={b.data}
+                        onAnswer={(a) => answerQuestion(msg.id, b.id, b.data, a)}
+                      />
+                    )
+                  }
                   if (b.kind === 'note') {
                     return (
                       <div key={b.id} className="wright-step-in max-w-[96%] rounded-lg border-l-2 border-wright-accent/40 bg-wright-surface/40 px-4 py-3 text-sm text-wright-white/90">
@@ -509,8 +620,8 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
             onPaste={onComposerPaste}
-            placeholder="Describe a change…"
-            disabled={loading}
+            placeholder={awaitingAnswer ? 'Pick an option above, or just reply…' : 'Describe a change…'}
+            disabled={loading && !awaitingAnswer}
             rows={1}
             className="flex-1 resize-none bg-transparent px-1 py-1.5 text-[14px] leading-relaxed text-wright-white placeholder-wright-mute outline-none disabled:opacity-50"
             style={{ maxHeight: '140px' }}
@@ -518,7 +629,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
           />
           <button
             onClick={() => handleSubmit()}
-            disabled={loading || !input.trim()}
+            disabled={(loading && !awaitingAnswer) || !input.trim()}
             aria-label="Send"
             className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-wright-accent text-wright-black transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:bg-wright-border disabled:text-wright-mute"
           >

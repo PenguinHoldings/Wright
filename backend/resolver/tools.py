@@ -323,6 +323,42 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "ask_user",
+        "description": (
+            "Ask the user ONE visual question when a directive is genuinely ambiguous after "
+            "checking CONFIRMED PREFERENCES and REFERENCE LIBRARY MATCHES, or when it conflicts "
+            "with a confirmed preference. NEVER ask when the directive is fully specified. "
+            "Options should be visual (reference/swatch/asset) whenever possible. At most one "
+            "ask_user per turn. The user's choice arrives as this tool's result "
+            "('chosen: <label>'); then act on it."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "question": {"type": "string", "description": "One short, concrete question."},
+                "target": {"type": "string", "description": "Waypoint or item id to frame in the camera, e.g. 'wall:back'."},
+                "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "label": {"type": "string"},
+                            "kind": {"type": "string", "enum": ["reference", "swatch", "asset", "text"]},
+                            "ref_id": {"type": "string", "description": "Library reference id (from REFERENCE LIBRARY MATCHES) for kind 'reference'."},
+                            "hex": {"type": "string", "description": "Hex colour for kind 'swatch'."},
+                            "texture": {"type": "string", "description": "Texture keyword for kind 'swatch', e.g. 'red brick'."},
+                            "asset_key": {"type": "string", "description": "Catalog key for kind 'asset'."},
+                        },
+                        "required": ["label", "kind"],
+                    },
+                },
+            },
+            "required": ["question", "options"],
+        },
+    },
+    {
         "name": "render_view",
         "description": "Trigger a photoreal render of the current scene using the active Style Profile.",
         "input_schema": {

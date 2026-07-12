@@ -9,6 +9,30 @@ Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product). Latest sessio
 
 ---
 
+# Session — 2026-07-12 (main, latest) — W3 complete (ask_user visual questioning)
+
+Verified live with DeepSeek V4 Flash, both acceptance paths:
+"wood floor like one of my wood references, not sure which" → camera reframed, question
+card with the actual reference + a swatch + "You pick →" → click → floor set, decision
+logged (Session panel showed FLOOR MATERIAL=Rich Warm Oak), bill re-priced.
+"make the back wall red brick, #8E3B2F" → acted immediately, no question.
+
+- **Schema** `ask_user` in `tools.py` (options: reference/swatch/asset/text) + ASKING
+  policy in the stable prompt prefix (never ask when fully specified; ≤1 per turn;
+  "you pick" → use CONFIRMED PREFERENCES).
+- **Loop** (`ChatPanel.tsx`): ask_user doesn't dispatch — it appends a `question` block
+  and the round awaits a promise resolved by the card click. Typing bypasses the
+  question (composer stays enabled via `awaitingAnswer`); a turn token (`turnIdRef`)
+  stops a bypassed loop's cleanup from clobbering the new turn. `MAX_ITERS=5`.
+- **Cards** `QuestionCard.tsx`; answers write to the decisions log (key from target
+  wall:/region:/asset category; skipped for "you pick"/bypass). Camera focus via
+  `focusOnWaypoint` (mutators.ts export).
+- **Loose ends**: fixture-chat regression suite for the 4 ask scenarios (W3.4) not
+  built — behavior verified live only. Asset-kind options render name tiles because
+  `/thumbs/*` (W1.7 bake) doesn't exist yet.
+
+---
+
 # Session — 2026-07-12 (main, later) — W2 complete (references, no taste object)
 
 W2 shipped end-to-end and was verified live (retrieval acceptance: "make the bedroom walls
