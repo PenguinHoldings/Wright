@@ -67,3 +67,29 @@ export const linesTotal = (lines: PricedLine[]): number =>
 
 export const fmtMoney = (n: number, currency = 'EGP'): string =>
   `${currency} ${n.toLocaleString('en-EG')}`
+
+/** Parse a retailer price string ("EGP 12,500", "~EGP 6,900", "12500 LE") into a number.
+ *  Foreign currencies return null — they'd corrupt an EGP total. A leading ~ (our marker
+ *  for estimated market prices) parses fine but flags the total as approximate. */
+export function parsePrice(price: string | null | undefined): number | null {
+  if (!price) return null
+  const s = price.trim().replace(/^~\s*/, '')
+  // Any letters must be an EGP denomination (EGP / LE / L.E. — dots strip out); "$1,299" or "USD 40" are not ours.
+  const letters = s.replace(/[^a-z]/gi, '').toLowerCase()
+  if (letters && letters !== 'egp' && letters !== 'le') return null
+  if (/[$€£]/.test(s)) return null
+  const m = s.replace(/,/g, '').match(/\d+(\.\d+)?/)
+  if (!m) return null
+  const n = parseFloat(m[0])
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+/** Compact money for ambient chrome: "EGP 512k", "EGP 1.2M". Full form below ~1k. */
+export function fmtCompact(n: number, currency = 'EGP'): string {
+  if (n >= 1_000_000) {
+    const m = n / 1_000_000
+    return `${currency} ${m >= 10 ? Math.round(m) : Math.round(m * 10) / 10}M`
+  }
+  if (n >= 1_000) return `${currency} ${Math.round(n / 1_000)}k`
+  return `${currency} ${n.toLocaleString('en-EG')}`
+}

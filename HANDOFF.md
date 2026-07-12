@@ -9,6 +9,31 @@ Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product). Latest sessio
 
 ---
 
+# Session — 2026-07-12 (main) — W4 complete
+
+W4 (curated sourcing → live bill → spec sheet) is done end-to-end; verified in the running
+app (see `.claude/skills/verify/SKILL.md` for the launch/drive recipe this session persisted).
+
+- **W4.1** `backend/data/sources.json` filled: 1–2 SKUs per catalog asset (IKEA Egypt /
+  Homzmart **search** links — real product families, stable URLs). Prices are `~EGP` market
+  estimates pending verified quotes; replace with deep product URLs + real prices when
+  quoting for real. `config.load_sources` now reads UTF-8 (was locale-encoded → mojibake).
+- **W4.3 live bill** `frontend/src/sourcing/bill.ts` — `useBill()` is the ONE place totals
+  are computed (button, drawer footer, spec sheet all consume it). Furniture prices parse
+  via `parsePrice` (`finishes.ts`; rejects foreign currencies, `~` marks estimates and
+  flags the total approximate). `ShopButton.tsx` shows the ambient `Shop · ~EGP 365k`.
+- **W4.3 spec sheet** `SpecSheet.tsx` — portal to `<body>`, Workspace root is
+  `print:hidden`, so `window.print()` → clean client PDF. Opened from the drawer footer.
+- **Gotchas hit**: (1) memoizing bill computation must depend on finishes-catalog
+  readiness or the bill stays unpriced after the async catalog lands; (2) sourcing results
+  are hard-memoized in `localStorage` (`wright.sourcing.*`) — clear after editing
+  `sources.json`; (3) don't import store modules from vitest files (`localStorage` at
+  module scope, node env) — pure money utils live in `finishes.ts` for that reason.
+- **Remaining in the plan**: W2 (references), W3 (`ask_user`), W5 (render seam contract),
+  W6 (path-tracer stretch). W1 shipped in the 2026-07-11 sessions (see git log).
+
+---
+
 # Session — 2026-06-17 (branch `resolver-v2`)
 
 This session finished Plan A's resolver work and rebuilt the chat into a real agentic,

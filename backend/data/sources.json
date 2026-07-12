@@ -1,1 +1,128 @@
-{}
+{
+  "sofa.leather_classic": [
+    {
+      "title": "LANDSKRONA 3-seat sofa, Grann/Bomstad golden-brown leather",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=landskrona%20leather%20sofa",
+      "price": "~EGP 64,900"
+    },
+    {
+      "title": "Tan leather 3-seat sofa (mid-century)",
+      "retailer": "Homzmart",
+      "url": "https://homzmart.com/en/search?q=leather%20sofa",
+      "price": "~EGP 48,000"
+    }
+  ],
+  "sofa.white_linen": [
+    {
+      "title": "SÖDERHAMN 3-seat sofa, Fridtuna light beige",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=soderhamn%20sofa",
+      "price": "~EGP 38,900"
+    },
+    {
+      "title": "Oatmeal linen sofa with wood legs",
+      "retailer": "Homzmart",
+      "url": "https://homzmart.com/en/search?q=linen%20sofa",
+      "price": "~EGP 32,000"
+    }
+  ],
+  "chair.white_classic_armchair": [
+    {
+      "title": "STRANDMON wing chair, Kelinge beige",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=strandmon%20armchair",
+      "price": "~EGP 15,900"
+    }
+  ],
+  "chair.leather_lounge": [
+    {
+      "title": "POÄNG armchair, brown frame / Glose dark-brown leather",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=poang%20leather",
+      "price": "~EGP 12,900"
+    },
+    {
+      "title": "Mid-century leather lounge chair, wood base",
+      "retailer": "Homzmart",
+      "url": "https://homzmart.com/en/search?q=leather%20lounge%20chair",
+      "price": "~EGP 18,500"
+    }
+  ],
+  "table.coffee_brown_classic": [
+    {
+      "title": "LISTERBY coffee table, dark-brown stained oak veneer",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=listerby%20coffee%20table",
+      "price": "~EGP 9,900"
+    }
+  ],
+  "table.coffee_glass": [
+    {
+      "title": "VITTSJÖ coffee table, black-brown / glass",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=vittsjo%20coffee%20table",
+      "price": "~EGP 3,500"
+    }
+  ],
+  "table.record_cabinet": [
+    {
+      "title": "KALLAX shelving unit, walnut effect (vinyl storage)",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=kallax",
+      "price": "~EGP 4,900"
+    },
+    {
+      "title": "Vintage low record cabinet",
+      "retailer": "Homzmart",
+      "url": "https://homzmart.com/en/search?q=record%20cabinet%20sideboard",
+      "price": "~EGP 11,000"
+    }
+  ],
+  "table.side_marble": [
+    {
+      "title": "White marble side table, slim base",
+      "retailer": "Homzmart",
+      "url": "https://homzmart.com/en/search?q=marble%20side%20table",
+      "price": "~EGP 6,500"
+    }
+  ],
+  "lamp.floor_black_minimal": [
+    {
+      "title": "SKURUP floor/reading lamp, black",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=skurup%20floor%20lamp",
+      "price": "~EGP 2,900"
+    }
+  ],
+  "lamp.floor_gold_statement": [
+    {
+      "title": "Brass arc floor lamp",
+      "retailer": "Homzmart",
+      "url": "https://homzmart.com/en/search?q=arc%20floor%20lamp%20gold",
+      "price": "~EGP 5,900"
+    },
+    {
+      "title": "ÅRSTID floor lamp, brass/white",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=arstid%20floor%20lamp",
+      "price": "~EGP 3,500"
+    }
+  ],
+  "shelf.bookshelf_tall": [
+    {
+      "title": "BILLY bookcase, 80×28×202 cm, birch effect",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=billy%20bookcase",
+      "price": "~EGP 5,900"
+    }
+  ],
+  "rug.white_round": [
+    {
+      "title": "STOENSE rug, low pile, off-white, 195 cm round",
+      "retailer": "IKEA Egypt",
+      "url": "https://www.ikea.com/eg/en/search/?q=stoense%20rug",
+      "price": "~EGP 6,900"
+    }
+  ]
+}
