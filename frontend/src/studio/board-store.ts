@@ -5,6 +5,7 @@
  */
 import { create } from 'zustand'
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
+import type { RefIndex } from '../refs/types'
 
 // Drag emits a state change per pointer event. Writing localStorage 60 Hz × N cards
 // causes stutter; debouncing the writes hides the cost while still surviving reloads.
@@ -43,10 +44,20 @@ function debouncedLocalStorage(delayMs = 250): StateStorage {
 
 export type ReferenceKind = 'object' | 'source' | 'mood' | 'material' | 'spatial' | 'unknown'
 
+/** How the reference entered the library. Seed cards ship pre-baked indexes. */
+export type ReferenceSource = 'upload' | 'paste' | 'url' | 'seed'
+
 export interface ReferenceCard {
   id: string
-  /** Image URL — local /refs/* path or a blob: URL from a drop-upload. */
+  /** Image URL — hosted (fal) for imports, local /refs/* for the seed set. A blob: URL
+   *  may appear transiently while an upload is in flight; it never persists usefully. */
   src: string
+  /** Import path (W2.1). Older persisted cards may lack it. */
+  source?: ReferenceSource
+  /** Factual index (W2.2), filled async after import. Absent = not retrievable. */
+  index?: RefIndex
+  /** Pinned refs ride along in every resolver turn (text index only). */
+  pinned?: boolean
   /** Free position on the canvas, in canvas pixels relative to the canvas origin. */
   x: number
   y: number
@@ -84,6 +95,11 @@ interface BoardState {
   remove: (id: string) => void
   removeMany: (ids: string[]) => void
   setNote: (id: string, note: string, kind?: ReferenceKind) => void
+  /** Swap a transient blob: preview for the hosted URL once the upload lands. */
+  setSrc: (id: string, src: string) => void
+  /** Attach the factual index; the caption becomes the card note. */
+  setIndex: (id: string, index: RefIndex) => void
+  togglePin: (id: string) => void
   setWidth: (id: string, width: number) => void
   markNoteAnimated: (id: string) => void
   select: (id: string, additive?: boolean) => void
@@ -252,6 +268,21 @@ export const useBoard = create<BoardState>()(
       setNote: (id, note, kind) =>
         set((s) => ({
           cards: s.cards.map((c) => (c.id === id ? { ...c, note, kind: kind ?? c.kind } : c)),
+        })),
+
+      setSrc: (id, src) =>
+        set((s) => ({
+          cards: s.cards.map((c) => (c.id === id ? { ...c, src } : c)),
+        })),
+
+      setIndex: (id, index) =>
+        set((s) => ({
+          cards: s.cards.map((c) => (c.id === id ? { ...c, index, note: index.caption || c.note } : c)),
+        })),
+
+      togglePin: (id) =>
+        set((s) => ({
+          cards: s.cards.map((c) => (c.id === id ? { ...c, pinned: !c.pinned } : c)),
         })),
 
       setWidth: (id, width) =>

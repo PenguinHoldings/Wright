@@ -9,6 +9,40 @@ Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product). Latest sessio
 
 ---
 
+# Session — 2026-07-12 (main, later) — W2 complete (references, no taste object)
+
+W2 shipped end-to-end and was verified live (retrieval acceptance: "make the bedroom walls
+like my cream plaster reference" → agent cited `seed_9`, painted 5 walls cream). **Schema
+decision: `tags` dropped from RefIndex** — adjective matching is the taste object sneaking
+back in; retrieval runs on materials/objects/caption/room only.
+
+- **W2.1 import** — `backend/routes/refs.py`: `/upload` (multipart → fal URL), `/fetch`
+  (page URL → og:image → re-host). Frontend `refs/import.ts` (drop + board paste + URL
+  paste, optimistic blob preview → hosted swap). NOTE: the plan assumed an existing
+  `/api/upload`; there wasn't one — refs routes are the upload layer now.
+- **W2.2 index** — `/api/refs/index` via `fal-ai/any-llm/vision` (gemini-2.5-flash),
+  strict JSON + one retry; frontend queue concurrency 2 (`refs/indexer.ts`); caption
+  becomes the card note; "reading…" shimmer. Cards carry `index`, `pinned`, `source`.
+- **W2.3 attach** — composer paperclip + paste-image chips; `attached_ref_urls` →
+  multimodal content parts + per-turn routing to `VISION_MODEL` (config, default
+  gemini-2.5-flash). Verified against OpenRouter.
+- **W2.4 retrieval** — `refs/retrieve.ts` term overlap (materials 3× > objects 2.5× >
+  room 2× > caption 1×), top-3 + pinned as `REFERENCE LIBRARY MATCHES` in the volatile
+  prompt. Built in `resolver/client.ts` per turn.
+- **W2.5 decisions + Looks** — `refs/decisions.ts` (latest-per-key, cap 24) → `CONFIRMED
+  PREFERENCES` prompt block; MaterialPicker picks write back. Looks (`backend/data/
+  looks.json`, `/api/catalog/looks`) seed the decision log visibly + bridge to a profile
+  for render. ask_user write-back lands with W3.
+- **W2.6 purge** — `extract.ts` deleted; seed cards ship pre-baked indexes (first run
+  needs no API); StudioPanel → **Session panel** (Looks, library glance, decisions list).
+  Old profile chips gone from the workspace; profiles persist only as the render bridge.
+- **Loose ends**: SearchModal is still fake results; look refs don't load cards (Looks
+  seed decisions only); composer-pasted attachments aren't added to the library; the
+  filename-keyed images in `/refs/sally/` — 3 of 12 are missing files (placeholders show,
+  indexes still retrieve).
+
+---
+
 # Session — 2026-07-12 (main) — W4 complete
 
 W4 (curated sourcing → live bill → spec sheet) is done end-to-end; verified in the running

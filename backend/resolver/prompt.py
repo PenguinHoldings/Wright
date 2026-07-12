@@ -149,6 +149,9 @@ RULES:
 - When picking furniture, choose a sensible asset from the requested category in the catalog.
 - Honor any material/colour/finish the user names verbatim (marble stays marble); do not
   substitute a different one.
+- When images are attached to the user's message, they are the user's reference for THIS
+  directive — match their materials/colours/objects as closely as the catalog allows, and
+  say which reference you matched.
 - Emit one tool call per discrete action; for compound requests emit several in order.
 - Narrate concisely: a one-line lead-in before the tool calls, then a one-line confirmation
   once they have run. Short and concrete — no padding.
@@ -182,7 +185,29 @@ def _history_section(can_undo: bool, can_redo: bool) -> str:
     return "\nEDIT HISTORY: " + "; ".join(bits) + ".\n"
 
 
-def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict], selection_item_ids: list[str], can_undo: bool, can_redo: bool) -> str:
+def _references_section(matches: list[str]) -> str:
+    """Factual index lines from the user's saved references (retrieval top-k + pinned).
+    Facts the model may use directly or cite — never a style directive."""
+    if not matches:
+        return ""
+    return (
+        "\nREFERENCE LIBRARY MATCHES (factual reads of references the user saved; when the "
+        "directive points at one, use its materials/colors and cite the ref id in your "
+        "narration):\n" + "\n".join(f"  - {m}" for m in matches) + "\n"
+    )
+
+
+def _decisions_section(decisions: list[str]) -> str:
+    """The confirmed-decisions log — only things the user explicitly chose this project."""
+    if not decisions:
+        return ""
+    return (
+        "\nCONFIRMED PREFERENCES (user-chosen this project — prefer these when the user is "
+        "unspecific; NEVER override an explicit request): " + "; ".join(decisions) + "\n"
+    )
+
+
+def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict], selection_item_ids: list[str], can_undo: bool, can_redo: bool, reference_matches: list[str] | None = None, confirmed_decisions: list[str] | None = None) -> str:
     """Per-turn state: live scene, live waypoint registry, recent edits.
 
     NOTE: the active Style Profile is deliberately NOT injected here. Feeding the profile's
@@ -192,7 +217,7 @@ def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dic
     (probably as a soft hint, not a hard palette) when we revisit profiles."""
     return f"""CURRENT SCENE (snapshot — source of truth):
 {json.dumps(scene_summary)}
-{_recent_edits_section(recent_edits or [])}{_selection_section(selection_item_ids or [])}{_history_section(can_undo, can_redo)}
+{_recent_edits_section(recent_edits or [])}{_selection_section(selection_item_ids or [])}{_history_section(can_undo, can_redo)}{_references_section(reference_matches or [])}{_decisions_section(confirmed_decisions or [])}
 LIVE WAYPOINTS for the current scene (address these by name):
 {_waypoint_lines(registry)}"""
 
@@ -206,8 +231,10 @@ def build_system_prompt(
     selection_item_ids: list[str] | None = None,
     can_undo: bool = False,
     can_redo: bool = False,
+    reference_matches: list[str] | None = None,
+    confirmed_decisions: list[str] | None = None,
 ) -> SystemPrompt:
     return SystemPrompt(
         stable=_stable_prefix(assets),
-        volatile=_volatile_suffix(registry, scene_summary, recent_edits or [], selection_item_ids or [], can_undo, can_redo),
+        volatile=_volatile_suffix(registry, scene_summary, recent_edits or [], selection_item_ids or [], can_undo, can_redo, reference_matches, confirmed_decisions),
     )

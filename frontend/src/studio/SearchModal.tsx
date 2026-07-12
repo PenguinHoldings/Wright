@@ -7,7 +7,6 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBoard } from './board-store'
-import { extractFromFilename } from './extract'
 
 type Source = 'pinterest' | 'curated' | 'web'
 
@@ -63,7 +62,6 @@ export default function SearchModal({ onClose }: { onClose: () => void }) {
   const onSubmit = () => {
     if (!results.length) return
     results.forEach((r, i) => {
-      const { kind, note } = extractFromFilename(r.filename)
       add({
         id: `search_${Date.now()}_${i}`,
         src: r.src,
@@ -71,8 +69,8 @@ export default function SearchModal({ onClose }: { onClose: () => void }) {
         y: 520 + Math.floor(i / 3) * 32,
         rotation: 0,
         width: 200,
-        kind,
-        note,
+        kind: 'unknown',
+        note: '',
       })
     })
     onClose()

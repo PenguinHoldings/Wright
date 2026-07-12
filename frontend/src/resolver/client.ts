@@ -11,6 +11,28 @@ import { buildWaypoints, resolveView } from '../scene/waypoints'
 import { useEditMemory } from '../scene/edit-memory'
 import { useSelection } from '../scene/selection'
 import { useUndoStack } from '../scene/undo-stack'
+import { useBoard } from '../studio/board-store'
+import { retrieve, promptLine } from '../refs/retrieve'
+import { useDecisions, decisionsPromptLines } from '../refs/decisions'
+
+/** W2.4 — the reference text block for this turn: pinned cards always ride along;
+ *  retrieval adds the top matches for the directive. Compact, capped, text-only. */
+function referenceMatches(directive: string): string[] {
+  const cards = useBoard.getState().cards
+  const pinned = cards.filter((c) => c.pinned && c.index)
+  const rest = cards.filter((c) => !c.pinned)
+  const top = directive ? retrieve(rest, directive, 3) : []
+  return [...pinned.map(promptLine), ...top.map((r) => promptLine(r.card))].slice(0, 6)
+}
+
+/** The last plain user message in the history — the directive retrieval runs against. */
+function lastUserText(history: ResolverMessage[]): string {
+  for (let i = history.length - 1; i >= 0; i--) {
+    const m = history[i]
+    if (m.role === 'user' && typeof m.content === 'string') return m.content
+  }
+  return ''
+}
 
 /** The selected item id (if the canvas selection is an item), for "this"/"the selected one". */
 function selectionItemIds(): string[] {
@@ -89,6 +111,7 @@ export async function sendChatStream(
   provider: Provider,
   handlers: StreamHandlers,
   model?: string | null,
+  attachedRefUrls?: string[],
 ): Promise<void> {
   const scene = useScene.getState().scene
   const res = await fetch('/api/chat/stream', {
@@ -105,6 +128,9 @@ export async function sendChatStream(
       selection_item_ids: selectionItemIds(),
       can_undo: useUndoStack.getState().canUndo(),
       can_redo: useUndoStack.getState().canRedo(),
+      reference_matches: referenceMatches(lastUserText(history)),
+      confirmed_decisions: decisionsPromptLines(useDecisions.getState().decisions),
+      attached_ref_urls: attachedRefUrls ?? [],
     }),
   })
   if (!res.ok || !res.body) {

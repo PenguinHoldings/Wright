@@ -12,6 +12,9 @@ DATA_DIR = BACKEND_DIR / "data"
 
 ALLOWED_ORIGINS = ["http://localhost:5173"]
 DEFAULT_PROVIDER = os.environ.get("LLM_PROVIDER", "anthropic")
+# Vision-capable model for turns with attached reference images (OpenRouter id). Text-only
+# turns keep the cheap default model; this routes ONLY the multimodal turns.
+VISION_MODEL = os.environ.get("VISION_MODEL", "google/gemini-2.5-flash")
 
 
 def load_profiles() -> list[dict]:
@@ -39,6 +42,15 @@ def load_sources() -> dict[str, list[dict]]:
     if not path.exists():
         return {}
     return json.loads(path.read_text(encoding="utf-8") or "{}")
+
+
+def load_looks() -> list[dict]:
+    """Curated starting points (W2.5): a Look = a name + seed decisions + a render bridge
+    (profile_id → render_style_prompt). Hand-curated — no distill."""
+    path = DATA_DIR / "looks.json"
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8") or "[]")
 
 
 def get_profile(profile_id: str) -> dict:
