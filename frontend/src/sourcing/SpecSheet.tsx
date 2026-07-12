@@ -27,13 +27,13 @@ export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) 
       <div className="sticky top-0 z-10 flex items-center justify-end gap-2 px-6 py-3 print:hidden">
         <button
           onClick={() => window.print()}
-          className="rounded-xl bg-wright-accent px-4 py-2 text-sm font-medium text-wright-black shadow-lg transition-opacity hover:opacity-90"
+          className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white shadow-lg transition-opacity hover:opacity-85"
         >
           Print / Save PDF
         </button>
         <button
           onClick={closeSpec}
-          className="rounded-xl border border-wright-border bg-wright-surface/90 px-4 py-2 text-sm text-wright-white backdrop-blur transition-colors hover:border-wright-accent"
+          className="rounded-lg border border-hairline bg-panel px-4 py-2 text-sm text-ink transition-colors hover:border-line"
         >
           Close
         </button>
@@ -44,7 +44,7 @@ export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) 
         <header className="flex items-baseline justify-between border-b border-neutral-300 pb-5">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] text-neutral-400">Wright · Specification</div>
-            <h1 className="mt-1 font-display text-[28px] tracking-tight" style={{ fontVariationSettings: '"opsz" 32, "wght" 480' }}>
+            <h1 className="mt-1 text-[28px] font-medium tracking-tight">
               {projectName}
             </h1>
           </div>
@@ -113,7 +113,7 @@ export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) 
           <Row label="Furniture" value={fmtMoney(bill.furnitureTotal)} />
           <div className="mt-1.5 flex items-baseline justify-between border-t border-neutral-900 pt-2">
             <span className="text-[11px] uppercase tracking-widest text-neutral-500">Project total</span>
-            <span className="font-display text-[18px]" style={{ fontVariationSettings: '"opsz" 20, "wght" 480' }}>
+            <span className="font-data text-[18px] font-medium">
               {bill.approx ? '~' : ''}{fmtMoney(bill.total)}
             </span>
           </div>

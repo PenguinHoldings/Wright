@@ -1,34 +1,28 @@
 /**
- * Reference import (W2.1) — every path into the Library lands here: drag-drop files,
+ * Reference import (W2.1) — every path into the Library lands here: dropped files,
  * clipboard-pasted screenshots, pasted page URLs. The flow is optimistic: the card
  * appears instantly (blob preview for local images), the upload swaps in the hosted
  * URL, and the factual index is queued off the hosted URL. localStorage only ever
  * keeps URLs — never base64.
  */
-import { useBoard, type ReferenceCard } from '../studio/board-store'
+import { useLibrary, type ReferenceCard } from './library'
 import { uploadRefImage, fetchRefFromUrl } from './client'
 import { queueIndex } from './indexer'
 
 const newId = () => `ref_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
 
-function addCard(partial: Pick<ReferenceCard, 'id' | 'src' | 'source' | 'x' | 'y'>): void {
-  useBoard.getState().add({
-    ...partial,
-    rotation: 0,
-    width: 220,
-    kind: 'unknown',
-    note: '',
-  })
+function addCard(partial: Pick<ReferenceCard, 'id' | 'src' | 'source'>): void {
+  useLibrary.getState().add({ ...partial, kind: 'unknown', note: '' })
 }
 
 /** Import a local image (dropped file or pasted clipboard image). */
-export async function importImageBlob(blob: Blob, x: number, y: number, source: 'upload' | 'paste'): Promise<void> {
+export async function importImageBlob(blob: Blob, source: 'upload' | 'paste'): Promise<void> {
   const id = newId()
   const preview = URL.createObjectURL(blob)
-  addCard({ id, src: preview, source, x, y })
+  addCard({ id, src: preview, source })
 
   const hosted = await uploadRefImage(blob)
-  const { cards, setSrc, setNote } = useBoard.getState()
+  const { cards, setSrc, setNote } = useLibrary.getState()
   if (!cards.some((c) => c.id === id)) return // deleted while uploading
   if (hosted) {
     setSrc(id, hosted)
@@ -42,11 +36,11 @@ export async function importImageBlob(blob: Blob, x: number, y: number, source: 
 }
 
 /** Import from a pasted URL (a direct image link or a page with og:image). */
-export async function importFromUrl(url: string, x: number, y: number): Promise<boolean> {
+export async function importFromUrl(url: string): Promise<boolean> {
   const hosted = await fetchRefFromUrl(url)
   if (!hosted) return false
   const id = newId()
-  addCard({ id, src: hosted, source: 'url', x, y })
+  addCard({ id, src: hosted, source: 'url' })
   queueIndex(id, hosted)
   return true
 }

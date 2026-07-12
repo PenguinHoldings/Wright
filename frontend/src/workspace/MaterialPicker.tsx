@@ -145,19 +145,19 @@ export default function MaterialPicker() {
   const groups = isWall ? WALL_GROUPS : FLOOR_GROUPS
 
   return (
-    <div className="absolute left-5 top-5 flex max-h-[86vh] w-[300px] flex-col rounded-2xl border border-wright-border bg-wright-surface/95 p-4 shadow-2xl backdrop-blur">
+    <div className="absolute left-4 top-4 flex max-h-[86%] w-[300px] flex-col rounded-xl border border-hairline bg-panel p-4 shadow-lg">
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-wright-gray">{isWall ? 'Surface' : 'Floor'}</div>
-          <div className="text-sm font-medium capitalize text-wright-white">{targetName}</div>
+          <div className="text-[11px] text-mute">{isWall ? 'Surface' : 'Floor'}</div>
+          <div className="text-[14px] font-medium capitalize text-ink">{targetName}</div>
         </div>
-        <button onClick={clear} className="rounded-full px-2 py-0.5 text-xs text-wright-gray hover:text-wright-white" aria-label="Close">✕</button>
+        <button onClick={clear} className="rounded-md px-2 py-0.5 text-[13px] text-mute hover:text-ink" aria-label="Close">✕</button>
       </div>
 
       <div className="-mr-2 mb-3 flex-1 space-y-3 overflow-y-auto pr-2">
         {groups.map((g) => (
           <div key={g.title}>
-            <div className="mb-1.5 text-[9px] font-medium uppercase tracking-widest text-wright-gray/70">{g.title}</div>
+            <div className="mb-1.5 text-[11px] text-mute">{g.title}</div>
             <div className="grid grid-cols-6 gap-1.5">
               {g.swatches.map((p) => {
                 const active = current.name === p.name
@@ -167,7 +167,7 @@ export default function MaterialPicker() {
                     onClick={() => apply({ name: p.name, color: p.color, texture: p.name })}
                     title={p.label}
                     aria-label={p.label}
-                    className={`aspect-square rounded-md ring-1 transition-transform hover:scale-110 ${active ? 'ring-2 ring-wright-accent' : 'ring-wright-border'}`}
+                    className={`aspect-square rounded-md ring-1 transition-transform hover:scale-110 ${active ? 'ring-2 ring-gold' : 'ring-hairline'}`}
                     style={{ backgroundColor: p.color }}
                   />
                 )
@@ -177,8 +177,8 @@ export default function MaterialPicker() {
         ))}
       </div>
 
-      <label className="flex items-center justify-between rounded-lg bg-wright-black/40 px-3 py-2">
-        <span className="text-xs text-wright-gray">Custom colour</span>
+      <label className="flex items-center justify-between rounded-lg bg-inset px-3 py-2">
+        <span className="text-[12px] text-ink-soft">Custom colour</span>
         <input
           type="color"
           value={toHex(current.color)}
@@ -187,7 +187,7 @@ export default function MaterialPicker() {
         />
       </label>
 
-      <p className="mt-3 text-[10px] leading-relaxed text-wright-gray/70">
+      <p className="mt-3 text-[11px] leading-relaxed text-mute">
         Custom colour keeps the current finish ({textureClass(current.name)}). Pick a preset to change the material.
       </p>
 
@@ -205,13 +205,13 @@ function ShopFinish({ materialName }: { materialName: string }) {
   const matches = result?.similar ?? []
 
   return (
-    <div className="mt-3 border-t border-wright-border pt-3">
+    <div className="mt-3 border-t border-hairline pt-3">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between text-[11px] font-medium text-wright-gray transition-colors hover:text-wright-white"
+        className="flex w-full items-center justify-between text-[12px] font-medium text-ink-soft transition-colors hover:text-ink"
       >
         <span>Shop this finish</span>
-        <span className={`transition-transform ${open ? 'rotate-90' : ''} text-wright-accent`}>›</span>
+        <span className={`transition-transform ${open ? 'rotate-90' : ''} text-brass`}>›</span>
       </button>
 
       {open && (
@@ -219,13 +219,13 @@ function ShopFinish({ materialName }: { materialName: string }) {
           {loading && (
             <div className="flex gap-2">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-[108px] w-[108px] shrink-0 animate-pulse rounded-lg bg-wright-black/40" />
+                <div key={i} className="h-[108px] w-[108px] shrink-0 animate-pulse rounded-lg bg-inset" />
               ))}
             </div>
           )}
           {!loading && matches.length > 0 && <ProductRow items={matches} />}
           {!loading && error && (
-            <p className="text-[10px] leading-relaxed text-wright-gray">No matches right now — search can rate-limit. Try again shortly.</p>
+            <p className="text-[11px] leading-relaxed text-mute">No matches right now — search can rate-limit. Try again shortly.</p>
           )}
         </div>
       )}

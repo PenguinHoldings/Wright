@@ -4,7 +4,7 @@
  * best-effort: a failure leaves the card unindexed (not retrievable) and never blocks
  * or retries in a loop — re-adding the card is the retry.
  */
-import { useBoard } from '../studio/board-store'
+import { useLibrary } from './library'
 import { indexRef } from './client'
 
 const queue: { cardId: string; imageUrl: string }[] = []
@@ -21,7 +21,7 @@ function pump(): void {
       .then((index) => {
         done.add(job.cardId)
         // The card may have been deleted while indexing — setIndex is a no-op then.
-        if (index) useBoard.getState().setIndex(job.cardId, index)
+        if (index) useLibrary.getState().setIndex(job.cardId, index)
       })
       .finally(() => {
         inFlight.delete(job.cardId)

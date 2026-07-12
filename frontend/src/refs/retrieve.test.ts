@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { tokenize, scoreCard, retrieve, promptLine } from './retrieve'
-import type { ReferenceCard } from '../studio/board-store'
+import type { ReferenceCard } from './library'
 
 const card = (id: string, index?: ReferenceCard['index']): ReferenceCard => ({
-  id, src: '', x: 0, y: 0, rotation: 0, width: 220, kind: 'unknown', note: '', addedAt: 0, index,
+  id, src: '', kind: 'unknown', note: '', addedAt: 0, index,
 })
 
 const brickLoft = card('ref_brick', {

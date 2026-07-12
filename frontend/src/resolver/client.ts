@@ -11,14 +11,14 @@ import { buildWaypoints, resolveView } from '../scene/waypoints'
 import { useEditMemory } from '../scene/edit-memory'
 import { useSelection } from '../scene/selection'
 import { useUndoStack } from '../scene/undo-stack'
-import { useBoard } from '../studio/board-store'
+import { useLibrary } from '../refs/library'
 import { retrieve, promptLine } from '../refs/retrieve'
 import { useDecisions, decisionsPromptLines } from '../refs/decisions'
 
 /** W2.4 — the reference text block for this turn: pinned cards always ride along;
  *  retrieval adds the top matches for the directive. Compact, capped, text-only. */
 function referenceMatches(directive: string): string[] {
-  const cards = useBoard.getState().cards
+  const cards = useLibrary.getState().cards
   const pinned = cards.filter((c) => c.pinned && c.index)
   const rest = cards.filter((c) => !c.pinned)
   const top = directive ? retrieve(rest, directive, 3) : []

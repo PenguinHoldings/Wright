@@ -1,0 +1,192 @@
+/**
+ * Bill tab — the project's bill of materials as a first-class surface (the fit-out OS's
+ * center of gravity). Two registers:
+ *   FINISHES — measured quantities off the live scene IR (wall areas net of openings,
+ *   floor polygons) priced against the graded catalog. Every line is a measurement.
+ *   FURNITURE — every placed item with its best buyable match.
+ * A grade switch re-prices finishes live; the spec sheet prints from here.
+ */
+import { useScene } from '../scene/store'
+import { useSelection } from '../scene/selection'
+import { getAsset } from '../scene/asset-catalog'
+import type { ItemNode } from '../scene/types'
+import { useSources } from '../sourcing/useSources'
+import { useShopDrawer } from '../sourcing/shop-drawer-store'
+import { useBill } from '../sourcing/bill'
+import { useStage } from './stage'
+import { GRADES, finishesReady, fmtMoney, type Grade, type PricedLine } from '../sourcing/finishes'
+
+export default function BillTab() {
+  const grade = useShopDrawer((s) => s.grade)
+  const setGrade = useShopDrawer((s) => s.setGrade)
+  const openSpec = useShopDrawer((s) => s.openSpec)
+  const scene = useScene((s) => s.scene)
+  const bill = useBill()
+
+  const unpriced = bill.finishes.filter((l) => l.cost == null).length
+
+  return (
+    <div className="h-full overflow-y-auto bg-ground">
+      <div className="mx-auto max-w-[860px] px-8 py-10">
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
+          <div>
+            <h1 className="text-[22px] font-medium tracking-tight text-ink">Bill of materials</h1>
+            <p className="mt-1 text-[13px] text-mute">
+              Quantities measured from the scene — paint by wall area net of openings, flooring by room area +10% waste.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            {/* Grade switch — re-prices every finish line live. */}
+            <div className="flex rounded-lg border border-hairline bg-panel p-0.5">
+              {GRADES.map((g) => (
+                <button
+                  key={g}
+                  onClick={() => setGrade(g as Grade)}
+                  className={`rounded-md px-3 py-1.5 text-[12px] capitalize transition-colors ${
+                    grade === g ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={openSpec}
+              className="rounded-lg border border-hairline bg-panel px-3.5 py-1.5 text-[12.5px] text-ink transition-colors hover:border-line"
+            >
+              Spec sheet
+            </button>
+          </div>
+        </header>
+
+        <Section title="Finishes">
+          {bill.finishes.length === 0 ? (
+            <Empty>No surfaces yet — apply a wall or floor finish and it appears here, measured and priced.</Empty>
+          ) : (
+            <div className="overflow-hidden rounded-xl border border-hairline bg-panel">
+              {bill.finishes.map((l) => <FinishRow key={`${l.surfaces}:${l.material}`} line={l} />)}
+              {!finishesReady() && <p className="px-4 py-2 text-[11px] text-mute">Loading prices…</p>}
+            </div>
+          )}
+        </Section>
+
+        <Section title="Furniture">
+          {scene.items.length === 0 ? (
+            <Empty>Nothing placed yet. Add furniture in the session and it lands here with a buyable match.</Empty>
+          ) : (
+            <div className="overflow-hidden rounded-xl border border-hairline bg-panel">
+              {scene.items.map((it) => <FurnitureRow key={it.id} item={it} />)}
+            </div>
+          )}
+        </Section>
+
+        <footer className="mt-8 rounded-xl border border-hairline bg-panel px-5 py-4">
+          <div className="flex items-baseline justify-between text-[13px] text-ink-soft">
+            <span>Finishes · <span className="capitalize">{grade}</span></span>
+            <span className="font-data">{fmtMoney(bill.finishesTotal)}</span>
+          </div>
+          <div className="mt-1 flex items-baseline justify-between text-[13px] text-ink-soft">
+            <span>Furniture</span>
+            <span className="font-data">{fmtMoney(bill.furnitureTotal)}</span>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between border-t border-hairline pt-3">
+            <span className="text-[13px] font-medium text-ink">Project total</span>
+            <span className="font-data text-[17px] font-medium text-ink">
+              {bill.approx ? '~' : ''}{fmtMoney(bill.total)}
+            </span>
+          </div>
+          <p className="mt-3 text-[11.5px] leading-relaxed text-mute">
+            {unpriced > 0 && `${unpriced} finish${unpriced === 1 ? '' : 'es'} not yet priced. `}
+            ~ marks estimated market prices pending real quotes. Furniture prices are per retailer listing.
+          </p>
+        </footer>
+      </div>
+    </div>
+  )
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-8">
+      <h2 className="mb-3 text-[13px] font-medium text-ink">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-dashed border-line bg-panel/50 px-5 py-8 text-center text-[12.5px] text-mute">
+      {children}
+    </div>
+  )
+}
+
+function FinishRow({ line }: { line: PricedLine }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-hairline px-4 py-3 last:border-b-0">
+      <div className="min-w-0">
+        <div className="truncate text-[13.5px] capitalize text-ink">{line.material}</div>
+        <div className="mt-0.5 truncate text-[11.5px] text-mute">
+          {line.where}{line.tier ? ` · ${line.tier.product}` : ''}
+        </div>
+      </div>
+      <div className="flex shrink-0 items-baseline gap-6">
+        <span className="font-data text-[12px] text-ink-soft">{line.areaM2} m²</span>
+        <span className="font-data text-[12px] text-ink-soft">{line.qty} {line.unit}</span>
+        <span className="w-[110px] text-right font-data text-[13px] text-ink">
+          {line.cost != null ? `${line.estimate ? '~' : ''}${fmtMoney(line.cost, line.currency)}` : '—'}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function FurnitureRow({ item }: { item: ItemNode }) {
+  const select = useSelection((s) => s.select)
+  const setTab = useStage((s) => s.setTab)
+  const { result, loading } = useSources({ kind: 'item', assetKey: item.assetKey })
+  const asset = getAsset(item.assetKey)
+  const name = asset?.name ?? item.assetKey
+  const best = result?.exact[0] ?? result?.similar[0]
+
+  return (
+    <div className="group flex items-center gap-4 border-b border-hairline px-4 py-3 last:border-b-0">
+      <button
+        onClick={() => { select({ kind: 'item', id: item.id }); setTab('viewport') }}
+        title="Show in the room"
+        className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-inset ring-1 ring-hairline"
+      >
+        {best?.image && (
+          <img
+            src={best.image}
+            alt={name}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover"
+            onError={(e) => { (e.currentTarget.style.visibility = 'hidden') }}
+          />
+        )}
+      </button>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13.5px] text-ink">{name}</div>
+        <div className="truncate text-[11.5px] text-mute">
+          {loading ? 'Finding…' : best ? best.retailer : 'No match yet'}
+        </div>
+      </div>
+      <div className="shrink-0 text-right">
+        <div className="font-data text-[13px] text-ink">{best?.price ?? (best ? 'Price on site' : '—')}</div>
+        {best && (
+          <a
+            href={best.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-brass opacity-0 transition-opacity hover:text-brass-deep group-hover:opacity-100"
+          >
+            View product
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}

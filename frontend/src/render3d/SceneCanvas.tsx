@@ -633,14 +633,14 @@ function HoverLabel({ text, datum, position }: { text: string; datum?: string; p
     <Html position={position} zIndexRange={[100, 0]} style={{ pointerEvents: 'none' }}>
       <div className="relative">
         {/* anchor dot at the exact surface point */}
-        <span className="absolute block h-1.5 w-1.5 rounded-full bg-wright-accent" style={{ left: -3, top: -3 }} />
+        <span className="absolute block h-1.5 w-1.5 rounded-full bg-gold" style={{ left: -3, top: -3 }} />
         {/* hairline leader rising from the dot */}
-        <span className="absolute w-px bg-gradient-to-t from-wright-accent to-wright-accent/20" style={{ left: 0, top: -34, height: 34 }} />
+        <span className="absolute w-px bg-gradient-to-t from-gold to-gold/20" style={{ left: 0, top: -34, height: 34 }} />
         {/* label card, centred on the leader, sitting above it */}
         <div className="absolute" style={{ left: 0, top: -34, transform: 'translate(-50%, -100%)' }}>
-          <div className="flex items-baseline gap-2 whitespace-nowrap rounded-md bg-wright-black/85 px-2 py-1 ring-1 ring-wright-border backdrop-blur">
-            <span className="font-ui text-[11px] font-medium tracking-tight text-wright-white/90">{name}</span>
-            {datum && <span className="font-data text-[10px] leading-none text-wright-accent">{datum}</span>}
+          <div className="flex items-baseline gap-2 whitespace-nowrap rounded-md bg-black/80 px-2 py-1 ring-1 ring-white/15 backdrop-blur">
+            <span className="text-[11px] font-medium tracking-tight text-white/90">{name}</span>
+            {datum && <span className="font-data text-[10px] leading-none text-gold">{datum}</span>}
           </div>
         </div>
       </div>
@@ -720,14 +720,14 @@ function ViewChips({ reg }: { reg: WaypointRegistry }) {
   const requestFocus = useCameraRig((s) => s.requestFocus)
   const views = Object.entries(reg.views)
   const chip = (active: boolean) =>
-    `rounded-full px-3 py-1 text-[11px] capitalize transition-colors ${active ? 'bg-wright-accent text-wright-black' : 'text-wright-white hover:bg-wright-surface'}`
+    `rounded-full px-3 py-1.5 text-[11.5px] capitalize transition-colors ${active ? 'bg-ink text-white' : 'text-ink-soft hover:bg-inset hover:text-ink'}`
   const label = (key: string) => key.replace(/^view:/, '').replace(/_/g, ' ').replace('3q', 'three-quarter')
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-      <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-wright-border bg-wright-black/60 p-1 backdrop-blur">
+      <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-hairline bg-panel/95 p-1 shadow-md backdrop-blur">
         <button className={chip(mode === 'orbit')} onClick={() => setMode('orbit')}>Orbit</button>
         <button className={chip(mode === 'firstperson')} onClick={() => setMode('firstperson')}>Walk</button>
-        {views.length > 0 && <span className="mx-0.5 h-4 w-px bg-wright-border" />}
+        {views.length > 0 && <span className="mx-0.5 h-4 w-px bg-hairline" />}
         {views.map(([key, v]) => (
           <button
             key={key}
@@ -796,7 +796,7 @@ export default function SceneCanvas() {
       dpr={[1, 2]}
       camera={{ position: [cx - span * 0.9, span * 0.85, cy + span * 0.9], fov: 42 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
-      className="bg-wright-black"
+      className="bg-ink"
       onPointerMissed={() => { if (!afterDrag()) clear() }}
     >
       <SoftShadows size={28} samples={16} focus={0.9} />
@@ -863,9 +863,6 @@ export default function SceneCanvas() {
       />
       <ItemGizmo />
     </Canvas>
-    {/* Bottom scrim so the view chips stay legible over bright daytime scenes without darkening
-        the whole viewport — a soft floor gradient, non-interactive. */}
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-wright-black/55 to-transparent" />
     <ViewChips reg={reg} />
    </div>
   )
