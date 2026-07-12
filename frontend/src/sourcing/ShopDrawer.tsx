@@ -8,33 +8,28 @@
  * A grade switch (economy/standard/premium) re-prices finishes live; the footer carries
  * the running total. Estimated prices read with a ~ until real quotes replace them.
  */
-import { useEffect, useState } from 'react'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import { getAsset } from '../scene/asset-catalog'
 import type { ItemNode } from '../scene/types'
 import { useSources } from './useSources'
 import { useShopDrawer } from './shop-drawer-store'
-import { finishLines } from './quantities'
-import { GRADES, loadFinishes, finishesReady, priceLine, linesTotal, fmtMoney, type Grade, type PricedLine } from './finishes'
+import { useBill } from './bill'
+import { GRADES, finishesReady, fmtMoney, type Grade, type PricedLine } from './finishes'
 
 export default function ShopDrawer() {
   const open = useShopDrawer((s) => s.open)
   const close = useShopDrawer((s) => s.close)
   const grade = useShopDrawer((s) => s.grade)
   const setGrade = useShopDrawer((s) => s.setGrade)
+  const openSpec = useShopDrawer((s) => s.openSpec)
   const scene = useScene((s) => s.scene)
-  const [, bump] = useState(0)
-
-  // Load the price catalog once; re-render when it lands so rows price up.
-  useEffect(() => { loadFinishes().then(() => bump((n) => n + 1)) }, [])
+  const bill = useBill()
 
   if (!open) return null
 
-  const priced: PricedLine[] = finishLines(scene).map((l) => priceLine(l, grade))
-  const finishTotal = linesTotal(priced)
+  const priced = bill.finishes
   const unpriced = priced.filter((l) => l.cost == null).length
-  const anyEstimate = priced.some((l) => l.estimate && l.cost != null)
 
   return (
     <div className="absolute right-0 top-0 z-30 flex h-full w-[380px] flex-col border-l border-wright-border bg-wright-surface/97 shadow-2xl backdrop-blur">
@@ -84,13 +79,29 @@ export default function ShopDrawer() {
       </div>
 
       <footer className="border-t border-wright-border px-4 py-3">
-        <div className="flex items-baseline justify-between">
-          <span className="text-[10px] uppercase tracking-widest text-wright-gray">Finishes total · {grade}</span>
-          <span className="text-sm font-medium text-wright-white">
-            {anyEstimate ? '~' : ''}{fmtMoney(finishTotal)}
-          </span>
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-baseline justify-between text-[11px] text-wright-gray">
+            <span>Finishes · {grade}</span>
+            <span>{fmtMoney(bill.finishesTotal)}</span>
+          </div>
+          <div className="flex items-baseline justify-between text-[11px] text-wright-gray">
+            <span>Furniture</span>
+            <span>{fmtMoney(bill.furnitureTotal)}</span>
+          </div>
+          <div className="mt-1 flex items-baseline justify-between border-t border-wright-border/60 pt-1.5">
+            <span className="text-[10px] uppercase tracking-widest text-wright-gray">Project total</span>
+            <span className="text-sm font-medium text-wright-white">
+              {bill.approx ? '~' : ''}{fmtMoney(bill.total)}
+            </span>
+          </div>
         </div>
-        <p className="mt-1.5 text-[10px] leading-relaxed text-wright-gray/70">
+        <button
+          onClick={openSpec}
+          className="mt-2.5 w-full rounded-lg border border-wright-border py-1.5 text-[11px] uppercase tracking-wider text-wright-gray transition-colors hover:border-wright-accent hover:text-wright-white"
+        >
+          Spec sheet →
+        </button>
+        <p className="mt-2 text-[10px] leading-relaxed text-wright-gray/70">
           {unpriced > 0 && `${unpriced} finish${unpriced === 1 ? '' : 'es'} not yet priced. `}
           Quantities are measured from the scene (paint by wall area net of openings, flooring
           by room area +10% waste). ~ marks estimated market prices pending real quotes.

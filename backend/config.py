@@ -38,7 +38,7 @@ def load_sources() -> dict[str, list[dict]]:
     path = DATA_DIR / "sources.json"
     if not path.exists():
         return {}
-    return json.loads(path.read_text() or "{}")
+    return json.loads(path.read_text(encoding="utf-8") or "{}")
 
 
 def get_profile(profile_id: str) -> dict:
