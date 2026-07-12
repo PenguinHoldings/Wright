@@ -1,0 +1,165 @@
+"""Reference endpoints — the import + factual-index layer behind the Library (W2).
+
+Three stateless operations:
+
+  POST /api/refs/upload  — multipart image → fal-hosted URL. References need stable URLs
+                           the resolver/render can consume; base64 never touches localStorage.
+  POST /api/refs/fetch   — { url } → server-side fetch of a page (Pinterest pin, blog post),
+                           og:image/twitter:image extraction (or the URL itself when it is
+                           already an image), re-hosted on fal → { url }.
+  POST /api/refs/index   — { image_url } → RefIndex: the one-time factual read of a reference
+                           (caption/objects/materials/colors/room). This is the ONLY VLM use
+                           at rest; retrieval at chat time is plain text matching. No taste
+                           fields — facts only (the mood-keyword taste object is dead).
+
+Failure modes are soft by design: an index failure returns 502 and the card simply is not
+retrievable; an import failure surfaces as a toast client-side. Nothing here blocks the chat.
+"""
+from __future__ import annotations
+
+import html
+import json
+import logging
+import re
+
+import fal_client
+import httpx
+from fastapi import APIRouter, HTTPException, UploadFile
+from pydantic import BaseModel, Field
+
+router = APIRouter(prefix="/api/refs")
+log = logging.getLogger("wright.refs")
+
+# Same family the resolver's vision turns use; called once per reference, cost ≈ nothing.
+INDEX_MODEL = "google/gemini-2.5-flash"
+
+FETCH_HEADERS = {
+    # Pinterest & friends serve og tags to browser-looking agents only.
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,image/*;q=0.9,*/*;q=0.8",
+}
+
+MAX_IMAGE_BYTES = 15 * 1024 * 1024
+
+
+class RefIndex(BaseModel):
+    """Factual index of one reference image. Facts only — no mood/taste fields."""
+    caption: str = ""
+    objects: list[str] = Field(default_factory=list)
+    materials: list[str] = Field(default_factory=list)
+    colors: list[str] = Field(default_factory=list)
+    room: str | None = None
+
+
+@router.post("/upload")
+async def upload(file: UploadFile) -> dict:
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "empty file")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(413, "image too large (15 MB max)")
+    content_type = file.content_type or "image/jpeg"
+    if not content_type.startswith("image/"):
+        raise HTTPException(415, "only images can be added to the library")
+    try:
+        url = fal_client.upload(data, content_type)
+    except Exception as exc:  # noqa: BLE001 — surface as a clean 502, not a stack trace
+        log.warning("refs upload failed: %s", exc)
+        raise HTTPException(502, "upload failed") from exc
+    return {"url": url}
+
+
+class FetchRequest(BaseModel):
+    url: str
+
+
+_OG_IMAGE = re.compile(
+    r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)(?::src)?["\'][^>]+content=["\']([^"\']+)["\']'
+    r'|<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)(?::src)?["\']',
+    re.IGNORECASE,
+)
+
+
+@router.post("/fetch")
+def fetch(req: FetchRequest) -> dict:
+    """Turn a pasted page URL into a hosted reference image URL."""
+    target = req.url.strip()
+    if not target.startswith(("http://", "https://")):
+        raise HTTPException(422, "not a URL")
+    try:
+        with httpx.Client(follow_redirects=True, timeout=20, headers=FETCH_HEADERS) as client:
+            resp = client.get(target)
+            resp.raise_for_status()
+            ctype = resp.headers.get("content-type", "").split(";")[0].strip()
+            if ctype.startswith("image/"):
+                data, image_type = resp.content, ctype
+            else:
+                m = _OG_IMAGE.search(resp.text)
+                image_url = html.unescape((m.group(1) or m.group(2))) if m else None
+                if not image_url:
+                    raise HTTPException(422, "no image found at that URL")
+                img = client.get(image_url)
+                img.raise_for_status()
+                data = img.content
+                image_type = img.headers.get("content-type", "image/jpeg").split(";")[0].strip()
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001 — network/parse failures are expected inputs here
+        log.warning("refs fetch failed for %r: %s", target, exc)
+        raise HTTPException(502, "could not fetch that URL") from exc
+
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(413, "image too large (15 MB max)")
+    try:
+        url = fal_client.upload(data, image_type or "image/jpeg")
+    except Exception as exc:  # noqa: BLE001
+        log.warning("refs fetch re-host failed: %s", exc)
+        raise HTTPException(502, "upload failed") from exc
+    return {"url": url}
+
+
+class IndexRequest(BaseModel):
+    image_url: str
+
+
+_INDEX_SYSTEM = (
+    "You index interior-design reference images. Reply with ONLY a JSON object — no markdown, "
+    "no fences, no commentary — with exactly these keys:\n"
+    '  "caption": one factual sentence describing the image\n'
+    '  "objects": array of visible furniture/architectural elements, lowercase nouns '
+    '(e.g. ["sofa","arched window","credenza"])\n'
+    '  "materials": array of visible materials/finishes, lowercase '
+    '(e.g. ["red brick","oak","linen"])\n'
+    '  "colors": 3-5 dominant colors as lowercase hex strings (e.g. ["#8a4b32"])\n'
+    '  "room": the room type if identifiable ("living room","bedroom",...), else null\n'
+    "Be strictly factual: name only what is visible. No mood words, no style labels."
+)
+
+
+def _index_once(image_url: str) -> RefIndex:
+    result = fal_client.subscribe(
+        "fal-ai/any-llm/vision",
+        arguments={
+            "model": INDEX_MODEL,
+            "system_prompt": _INDEX_SYSTEM,
+            "prompt": "Index this interior reference image.",
+            "image_url": image_url,
+        },
+    )
+    raw = (result.get("output") or "").strip()
+    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw)
+    return RefIndex(**json.loads(raw))
+
+
+@router.post("/index")
+def index(req: IndexRequest) -> RefIndex:
+    """One factual read per reference; one retry on parse failure; 502 on give-up
+    (the card stays unindexed — import is never blocked)."""
+    last_exc: Exception | None = None
+    for _ in range(2):
+        try:
+            return _index_once(req.image_url)
+        except Exception as exc:  # noqa: BLE001 — model output is untrusted; retry once
+            last_exc = exc
+    log.warning("refs index failed for %r: %s", req.image_url, last_exc)
+    raise HTTPException(502, "index failed")

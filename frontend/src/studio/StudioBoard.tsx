@@ -6,14 +6,13 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBoard } from './board-store'
-import { extractFromFilename } from './extract'
 import { seedSallysBoard } from './seed'
+import { importImageBlob, importFromUrl, looksLikeUrl } from '../refs/import'
 import ReferenceCard from './ReferenceCard'
 
 export default function StudioBoard() {
   const cards = useBoard((s) => s.cards)
   const selectedIds = useBoard((s) => s.selectedIds)
-  const add = useBoard((s) => s.add)
   const clearSelection = useBoard((s) => s.clearSelection)
   const removeMany = useBoard((s) => s.removeMany)
   const setBounds = useBoard((s) => s.setBounds)
@@ -69,20 +68,38 @@ export default function StudioBoard() {
     const baseX = e.clientX - (rect?.left ?? 0) - 110
     const baseY = e.clientY - (rect?.top ?? 0) - 130
     files.forEach((file, i) => {
-      const src = URL.createObjectURL(file)
-      const { kind, note } = extractFromFilename(file.name)
-      add({
-        id: `ref_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        src,
-        x: baseX + i * 28,
-        y: baseY + i * 22,
-        rotation: 0,
-        width: 220,
-        kind,
-        note,
-      })
+      void importImageBlob(file, baseX + i * 28, baseY + i * 22, 'upload')
     })
-  }, [add])
+  }, [])
+
+  // Clipboard import — the screenshot workflow. Images paste as cards; a pasted URL is
+  // resolved server-side (og:image). Ignored while typing so note editing keeps its paste.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      const rect = canvasRef.current?.getBoundingClientRect()
+      const cx = (rect?.width ?? 800) / 2 - 110
+      const cy = (rect?.height ?? 600) / 2 - 130
+
+      const images = Array.from(e.clipboardData?.items ?? []).filter((it) => it.type.startsWith('image/'))
+      if (images.length > 0) {
+        e.preventDefault()
+        images.forEach((it, i) => {
+          const blob = it.getAsFile()
+          if (blob) void importImageBlob(blob, cx + i * 28, cy + i * 22, 'paste')
+        })
+        return
+      }
+      const text = e.clipboardData?.getData('text') ?? ''
+      if (looksLikeUrl(text)) {
+        e.preventDefault()
+        void importFromUrl(text, cx, cy)
+      }
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [])
 
   const onDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()

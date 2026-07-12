@@ -10,6 +10,7 @@ import { useSelection } from '../scene/selection'
 import type { Material } from '../scene/types'
 import { useSources } from '../sourcing/useSources'
 import ProductRow from '../sourcing/ProductRow'
+import { useDecisions } from '../refs/decisions'
 
 interface Preset { label: string; name: string; color: string }
 interface Group { title: string; swatches: Preset[] }
@@ -137,6 +138,9 @@ export default function MaterialPicker() {
   const apply = (m: Material) => {
     if (isWall) setWallMaterial(selection.id, m)
     else setZoneFloor(selection.id, m)
+    // A picker pick is an explicit user choice — log it so the resolver can prefer it
+    // whenever the user is unspecific later (W2.5; never overrides explicit words).
+    useDecisions.getState().record(isWall ? 'wall_material' : 'floor_material', m.name)
   }
   const groups = isWall ? WALL_GROUPS : FLOOR_GROUPS
 

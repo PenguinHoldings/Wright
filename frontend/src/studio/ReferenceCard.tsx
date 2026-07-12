@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReferenceCard as Card, ReferenceKind } from './board-store'
 import { useBoard } from './board-store'
+import { isIndexing } from '../refs/indexer'
 
 const KIND_TAG: Record<ReferenceKind, string> = {
   object: 'OBJECT',
@@ -39,6 +40,7 @@ export default function ReferenceCard({ card }: { card: Card }) {
   const select = useBoard((s) => s.select)
   const bringToFront = useBoard((s) => s.bringToFront)
   const setNote = useBoard((s) => s.setNote)
+  const togglePin = useBoard((s) => s.togglePin)
   const selected = useBoard((s) => s.selectedIds.includes(card.id))
 
   const dragRef = useRef<DragState | null>(null)
@@ -156,6 +158,7 @@ export default function ReferenceCard({ card }: { card: Card }) {
       onCommitEdit={commitNote}
       onCancelEdit={cancelNote}
       onDraftChange={setDraftNote}
+      onTogglePin={() => togglePin(card.id)}
     />
   )
 }
@@ -180,12 +183,13 @@ interface SurfaceProps {
   onCommitEdit: () => void
   onCancelEdit: () => void
   onDraftChange: (v: string) => void
+  onTogglePin: () => void
 }
 
 function CardSurface({
   card, x, y, activeMode, selected, entered, warped, editing, draftNote, imageOk,
   onImageError, onCardPointerDown, onResizePointerDown, onPointerMove, onPointerUp,
-  onStartEdit, onCommitEdit, onCancelEdit, onDraftChange,
+  onStartEdit, onCommitEdit, onCancelEdit, onDraftChange, onTogglePin,
 }: SurfaceProps) {
   const shadow = activeMode
     ? '0 12px 36px -10px rgba(0, 0, 0, 0.85), 0 2px 6px -2px rgba(0, 0, 0, 0.5)'
@@ -252,9 +256,19 @@ function CardSurface({
 
       {/* Editorial caption */}
       <div className="mt-3 pl-px">
-        <div className="wright-card-tag font-mono text-[9.5px] uppercase tracking-[0.18em] text-wright-mute transition-colors group-hover:text-wright-accent">
+        <div className="wright-card-tag flex items-baseline font-mono text-[9.5px] uppercase tracking-[0.18em] text-wright-mute transition-colors group-hover:text-wright-accent">
           {KIND_TAG[card.kind]}
           {selected && <span className="ml-2 inline-block h-px w-4 align-middle bg-wright-accent" />}
+          <button
+            onClick={(e) => { e.stopPropagation(); onTogglePin() }}
+            onPointerDown={(e) => e.stopPropagation()}
+            title={card.pinned ? 'Unpin — stop sending with every directive' : 'Pin — send with every directive'}
+            className={`ml-auto tracking-[0.18em] transition-opacity ${
+              card.pinned ? 'text-wright-accent opacity-100' : 'opacity-0 group-hover:opacity-100 hover:text-wright-white'
+            }`}
+          >
+            {card.pinned ? '● PINNED' : '○ PIN'}
+          </button>
         </div>
         {editing ? (
           <input
@@ -277,7 +291,9 @@ function CardSurface({
             style={{ fontVariationSettings: '"opsz" 12, "wght" 380' }}
             title="Double-click to edit"
           >
-            {card.note || ' '}
+            {card.note || (isIndexing(card.id)
+              ? <span className="animate-pulse italic text-wright-mute">reading…</span>
+              : ' ')}
           </div>
         )}
       </div>

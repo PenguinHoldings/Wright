@@ -11,7 +11,7 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from config import DEFAULT_PROVIDER, get_profile, load_assets
+from config import DEFAULT_PROVIDER, VISION_MODEL, get_profile, load_assets
 from resolver.base import get_resolver
 from resolver.prompt import build_system_prompt
 
@@ -32,6 +32,11 @@ class ChatRequest(BaseModel):
     selection_item_ids: list[str] = Field(default_factory=list)  # Canvas-selected item ids, if any
     can_undo: bool = False                                 # Is there an edit to undo?
     can_redo: bool = False                                 # Is there an undone edit to redo?
+    # W2 — references reach the resolver as TEXT (retrieval + pinned index lines) unless the
+    # user explicitly attached images, in which case the turn goes multimodal (W2.3).
+    reference_matches: list[str] = Field(default_factory=list)   # compact index lines, top-k + pinned
+    confirmed_decisions: list[str] = Field(default_factory=list) # "key=value (refId)" lines (W2.5)
+    attached_ref_urls: list[str] = Field(default_factory=list)   # image URLs attached to THIS turn
 
 
 def _apply_model(resolver, provider: str, model: str | None) -> None:
@@ -41,15 +46,34 @@ def _apply_model(resolver, provider: str, model: str | None) -> None:
         resolver.model = model
 
 
+def _prepare(req: "ChatRequest", resolver, provider: str) -> list[dict]:
+    """W2.3 — when reference images are attached, the last user message becomes multimodal
+    content parts and the turn routes to the vision model. Text-only turns pass through
+    untouched on the cheap default model."""
+    if not req.attached_ref_urls:
+        return req.messages
+    if provider == "openrouter" and hasattr(resolver, "model"):
+        resolver.model = VISION_MODEL
+    messages = [dict(m) for m in req.messages]
+    for m in reversed(messages):
+        if m.get("role") == "user" and isinstance(m.get("content"), str):
+            m["content"] = [
+                {"type": "text", "text": m["content"]},
+                *({"type": "image_url", "image_url": {"url": u}} for u in req.attached_ref_urls),
+            ]
+            break
+    return messages
+
+
 @router.post("/chat")
 def chat(req: ChatRequest) -> dict:
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
-    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions)
 
-    result = resolver.resolve(req.messages, system_prompt)
+    result = resolver.resolve(_prepare(req, resolver, provider), system_prompt)
     return {
         "trace": [dataclasses.asdict(t) for t in result.trace],
         "tool_calls": [dataclasses.asdict(tc) for tc in result.tool_calls],
@@ -64,11 +88,12 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
-    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions)
+    messages = _prepare(req, resolver, provider)
 
     def event_stream():
         try:
-            for event in resolver.resolve_stream(req.messages, system_prompt):
+            for event in resolver.resolve_stream(messages, system_prompt):
                 yield f"data: {json.dumps(event)}\n\n"
         except Exception as exc:  # surface as a stream event so the client can show it
             yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"

@@ -2,7 +2,7 @@
 graded finish price list the Bill computes against."""
 from fastapi import APIRouter
 
-from config import load_assets, load_finishes, load_profiles
+from config import load_assets, load_finishes, load_looks, load_profiles
 
 router = APIRouter(prefix="/api/catalog")
 
@@ -20,3 +20,8 @@ def assets() -> list[dict]:
 @router.get("/finishes")
 def finishes() -> list[dict]:
     return load_finishes()
+
+
+@router.get("/looks")
+def looks() -> list[dict]:
+    return load_looks()

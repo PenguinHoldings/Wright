@@ -12,7 +12,12 @@ import { sendChatStream, renderScene, type Provider, type ToolCall, type Resolve
 import { dispatch, type DispatchResult } from '../scene/mutators'
 import { useUndoStack } from '../scene/undo-stack'
 import { useStyleProfile } from '../studio/style-profile'
+import { uploadRefImage } from '../refs/client'
 import { DEV } from '../dev'
+
+/** An image attached to the next directive (W2.3). `url` is the hosted URL the resolver
+ *  receives; `preview` is the local object URL the chip shows while/after upload. */
+interface Attachment { id: string; url: string; preview: string }
 
 type Block =
   | { kind: 'thought'; id: string; text: string }   // legacy canned chips (old persisted msgs only)
@@ -128,6 +133,24 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
   const [messages, setMessages] = useState<ChatMsg[]>(() => loadHistory())
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [attached, setAttached] = useState<Attachment[]>([])
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  /** Upload an image and chip it onto the next directive. */
+  const attachBlob = useCallback(async (blob: Blob) => {
+    const id = crypto.randomUUID()
+    const preview = URL.createObjectURL(blob)
+    const url = await uploadRefImage(blob)
+    if (!url) { URL.revokeObjectURL(preview); return }
+    setAttached((prev) => [...prev, { id, url, preview }].slice(0, 3)) // 3 refs is plenty per turn
+  }, [])
+
+  const onComposerPaste = useCallback((e: React.ClipboardEvent) => {
+    const images = Array.from(e.clipboardData?.items ?? []).filter((it) => it.type.startsWith('image/'))
+    if (images.length === 0) return
+    e.preventDefault()
+    images.forEach((it) => { const b = it.getAsFile(); if (b) void attachBlob(b) })
+  }, [attachBlob])
   const [provider, setProvider] = useState<Provider>('openrouter')
   const [model, setModel] = useState<string>(() => {
     // Fall back to the default if a previously-stored model is no longer in the list (so a
@@ -223,10 +246,13 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
     const text = (override ?? input).trim()
     if (!text || loading) return
 
+    const refUrls = attached.map((a) => a.url)
     const userMsg: ChatMsg = { id: crypto.randomUUID(), role: 'user', content: text, blocks: [] }
     const replyId = crypto.randomUUID()
     setMessages((prev) => [...prev, userMsg, { id: replyId, role: 'assistant', content: null, blocks: [], loading: true }])
     setInput('')
+    setAttached([])
+    attached.forEach((a) => URL.revokeObjectURL(a.preview))
     setLoading(true)
 
     // Working conversation for THIS turn. Starts from the bounded cross-turn history + the new
@@ -266,7 +292,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
             appendBlock(replyId, { kind: 'text', id: crypto.randomUUID(), text: msg })
           },
           onError: (detail) => { streamError = detail },
-        }, model)
+        }, model, refUrls)
 
         const err: string | null = streamError
         if (err) { updateAssistant(replyId, (m) => ({ ...m, loading: false, error: err })); break }
@@ -297,7 +323,7 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       setLoading(false)
       inputRef.current?.focus()
     }
-  }, [input, loading, messages, activeProfileId, provider, model, updateAssistant, runToolCall])
+  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit() }
@@ -441,12 +467,48 @@ export default function ChatPanel({ onRenderUrl }: { onRenderUrl?: (url: string)
       </div>
 
       <div className="border-t border-wright-border/70 px-4 pb-4 pt-3">
+        {/* Attached references for the next directive (W2.3) */}
+        {attached.length > 0 && (
+          <div className="mb-2 flex gap-2 px-1">
+            {attached.map((a) => (
+              <div key={a.id} className="group/chip relative h-12 w-12 overflow-hidden rounded-lg ring-1 ring-wright-border">
+                <img src={a.preview} alt="attached reference" className="h-full w-full object-cover" />
+                <button
+                  onClick={() => setAttached((prev) => prev.filter((x) => x.id !== a.id))}
+                  aria-label="Remove attachment"
+                  className="absolute inset-0 grid place-items-center bg-wright-black/60 text-xs text-wright-white opacity-0 transition-opacity group-hover/chip:opacity-100"
+                >✕</button>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="flex items-end gap-2 rounded-2xl border border-wright-border bg-wright-surface/70 px-3 py-2 transition-colors focus-within:border-wright-accent/60">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              Array.from(e.target.files ?? []).forEach((f) => { void attachBlob(f) })
+              e.target.value = ''
+            }}
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={loading}
+            aria-label="Attach a reference image"
+            title="Attach a reference image (or paste one)"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-wright-mute transition-colors hover:text-wright-white disabled:opacity-40"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" /></svg>
+          </button>
           <textarea
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
+            onPaste={onComposerPaste}
             placeholder="Describe a change…"
             disabled={loading}
             rows={1}
