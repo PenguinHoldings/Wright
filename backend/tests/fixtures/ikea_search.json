@@ -1,0 +1,39 @@
+{
+  "searchResultPage": {
+    "products": {
+      "main": {
+        "items": [
+          {
+            "product": {
+              "id": "s79030571",
+              "itemNo": "79030571",
+              "name": "SÖDERHAMN",
+              "typeName": "3-seat sofa",
+              "itemMeasureReferenceText": "Fridtuna light beige",
+              "pipUrl": "https://www.ikea.com/eg/en/p/soederhamn-3-seat-sofa-fridtuna-light-beige-s79030571/",
+              "mainImageUrl": "https://www.ikea.com/eg/en/images/products/soederhamn.jpg",
+              "salesPrice": {
+                "numeral": 38900,
+                "current": {"wholeNumber": "38,900", "prefix": "EGP"},
+                "previous": {"wholeNumber": "42,900"}
+              }
+            }
+          },
+          {
+            "product": {
+              "itemNo": "40510319",
+              "name": "LANDSKRONA",
+              "typeName": "3-seat sofa",
+              "pipUrl": "https://www.ikea.com/eg/en/p/landskrona-3-seat-sofa-40510319/",
+              "mainImageUrl": "https://www.ikea.com/eg/en/images/products/landskrona.jpg",
+              "salesPrice": {"numeral": 64900, "current": {"wholeNumber": "64,900"}}
+            }
+          },
+          {
+            "product": {"name": "broken row without url or item number"}
+          }
+        ]
+      }
+    }
+  }
+}

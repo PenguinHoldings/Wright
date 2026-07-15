@@ -4,10 +4,10 @@
 
 SHELL := powershell.exe
 .SHELLFLAGS := -NoProfile -Command
-.PHONY: help dev backend frontend install install-backend install-frontend build lint
+.PHONY: help dev backend frontend install install-backend install-frontend build lint test-backend prices
 
 help: ## Show available targets
-	@'dev: run backend + frontend','backend: FastAPI :8000','frontend: Vite :5173','install: backend venv + frontend deps','build: frontend build','lint: frontend eslint' | ForEach-Object { Write-Host "  make $$_" }
+	@'dev: run backend + frontend','backend: FastAPI :8000','frontend: Vite :5173','install: backend venv + frontend deps','build: frontend build','lint: frontend eslint','test-backend: pytest (adapters/pricebook)','prices: refresh scraped price snapshots' | ForEach-Object { Write-Host "  make $$_" }
 
 dev: ## Run backend + frontend concurrently (Ctrl-C stops both)
 	$(MAKE) -j2 backend frontend
@@ -31,3 +31,9 @@ build: ## Frontend type-check + production build
 
 lint: ## Frontend eslint
 	cd frontend; npm run lint
+
+test-backend: ## Backend pytest (needs: pip install -r requirements-dev.txt)
+	cd backend; .\.venv\Scripts\python.exe -m pytest tests -q
+
+prices: ## Scrape retailer prices into backend/data/prices/ (see data/retailers.json)
+	cd backend; .\.venv\Scripts\python.exe -m sourcing.refresh
