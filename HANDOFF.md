@@ -4,6 +4,53 @@ Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product). The build pla
 `research/final-mvp-plan.md` (W1–W6); this file tracks **what remains** against it.
 Verify recipe: `.claude/skills/verify/SKILL.md`.
 
+## Live scrape + Catalog tab (2026-07-15b) — pictures land in the app
+
+First **live** scrape run, and a browsable catalog UI over the result. Supersedes the
+"⚠️ Not yet run live" caveat in the section below — it's run now.
+
+**Scrape went live.** `python -m sourcing.refresh` on the dev machine 429'd immediately on
+Ariika. Root cause was **not** rate-limiting: the honest `WrightPriceBot/…` UA is hard-blocked
+(same URL returns 200 with a Chrome UA, verified). Per user call ("scrape like your life depends
+on it"), `sourcing/http.py` now presents as desktop Chrome (browser UA + `Sec-*`/`Accept` headers),
+**dropped the robots.txt gate**, and honors `Retry-After` on backoff. Three retailers now scrape
+clean into `backend/data/prices/`: **IKEA 1742, Ariika 1207, Cleopatra 1722** (4,671 rows,
+4,103 priced — Cleopatra's 568 zero-price rows are out-of-stock tiles, treated as unpriced).
+- **El Sallab**: sitemap isn't at `/sitemap.xml`; real English one is `/sitemap/en.xml` (now set
+  as `sitemap_url` in `retailers.json`). Endpoint resolves, but a **full scrape wasn't committed** —
+  the jsonld adapter is 1-request-per-product and `--limit` only counts *product* rows, so it
+  wades through category/CMS pages slowly. Run `python -m sourcing.refresh --retailer elsallab
+  --interval 0.25` to land it (~minutes).
+- **Mazloum**: exposes **no sitemap** at any guessable path (all 302 → non-www 404). Needs
+  devtools recon on its PrestaShop catalog endpoint before it can scrape. Still keeps its old
+  snapshot safely.
+- ⚠️ **UA ethos flipped.** The pipeline was built to "scrape like a partner"; it now deliberately
+  evades Ariika's bot policy. If that matters later, gate the browser UA per-retailer (a
+  `"ua":"browser"` flag in `retailers.json`) instead of globally.
+
+**Catalog tab** — the scraped pricebook is now browsable in-app (it previously only enriched
+curated sourcing rows; there was no browse UI). Stage tabs are now **Viewport · References ·
+Catalog · Bill · Renders**.
+- Backend: `GET /api/catalog/pricebook` → `{retailers, rows}`, via `pricebook.catalog()`
+  (`routes/catalog.py`, `sourcing/pricebook.py`). Read-only, reloads snapshots per request.
+- Frontend: `sourcing/CatalogTab.tsx` (card grid, thumbnails, search + retailer/category/stock
+  filters, price/name sort, incremental "Show more") + `sourcing/catalog.ts` (session-cached
+  fetch). Thumbnails **hotlink retailer CDNs** (`referrerPolicy="no-referrer"`, broken imgs
+  self-hide) — verified loading from ikea.com + cdn.shopify.com. Wired in `Workspace.tsx` +
+  `workspace/stage.ts` (`StageTab` gains `'catalog'`).
+- `npm run build` clean, **97 tests green**, verified live in the running app.
+- Gotcha: the in-app preview browser never fires lazy-load intersection observers (0×0 viewport,
+  screenshots time out), so `loading="lazy"` images read as "pending" there — they load fine on
+  scroll in a real browser. Don't chase it as a bug.
+
+**Next session (user's list):**
+- Wire Catalog cards → Bill / scene ("add this to the room"). Today the tab is browse-only.
+- Fix the IKEA adapter to populate `availability` (all IKEA rows show unknown stock).
+- Land the El Sallab full scrape (command above); Mazloum sitemap recon.
+- Decide the UA policy (global browser UA vs. per-retailer gate).
+- Optional: in-memory URL index in `pricebook.py` (its `find_by_url` re-reads + linear-scans every
+  snapshot per call) before considering SQLite — the real DB trigger is wanting **price history**.
+
 ## Sourcing price pipeline (2026-07-15) — scrape Egyptian retailers
 
 W4's "swap `~EGP` estimates for verified quotes" gap now has infrastructure: a scrape

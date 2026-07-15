@@ -26,6 +26,44 @@ def load_snapshots() -> list[dict]:
     return snapshots
 
 
+def catalog() -> dict:
+    """Flatten every snapshot into one browsable payload for the frontend Catalog tab:
+    per-retailer summaries plus a lean row per product. Read-only; reloads per request like
+    every other `data/` file. A price of 0 (out-of-stock rows that drop their price) counts
+    as unpriced, matching what the UI renders."""
+    retailers: list[dict] = []
+    rows: list[dict] = []
+    for snap in load_snapshots():
+        rid = snap.get("retailer", "")
+        name = snap.get("retailer_name", rid)
+        snap_rows = snap.get("rows", [])
+        retailers.append({
+            "id": rid,
+            "name": name,
+            "count": len(snap_rows),
+            "priced": sum(1 for r in snap_rows if _priced(r.get("price_egp"))),
+            "scraped_at": snap.get("scraped_at"),
+        })
+        for r in snap_rows:
+            rows.append({
+                "title": r.get("title", ""),
+                "retailer": rid,
+                "retailerName": name,
+                "category": r.get("raw_category") or r.get("category") or "",
+                "price": r.get("price_egp") if _priced(r.get("price_egp")) else None,
+                "unit": r.get("unit") or "piece",
+                "availability": r.get("availability"),
+                "brand": r.get("brand"),
+                "image": r.get("image"),
+                "url": r.get("url", ""),
+            })
+    return {"retailers": retailers, "rows": rows}
+
+
+def _priced(value: object) -> bool:
+    return isinstance(value, (int, float)) and value > 0
+
+
 def find_by_url(url: str) -> dict | None:
     """Match a curated row's product URL to a scraped row (host + path, query ignored —
     curated links often carry tracking params)."""
