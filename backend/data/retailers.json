@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ikea_eg",
+    "name": "IKEA Egypt",
+    "adapter": "ikea",
+    "enabled": true,
+    "market": "eg/en",
+    "category": "furniture",
+    "queries": [
+      "sofa", "armchair", "coffee table", "side table", "dining table", "dining chair",
+      "bed frame", "wardrobe", "bookcase", "shelving unit", "sideboard", "tv bench",
+      "desk", "office chair", "rug", "floor lamp", "pendant lamp", "table lamp",
+      "curtains", "mirror", "kitchen unit"
+    ]
+  },
+  {
+    "id": "ariika",
+    "name": "Ariika",
+    "adapter": "shopify",
+    "enabled": true,
+    "base_url": "https://ariika.com",
+    "category": "furniture"
+  },
+  {
+    "id": "cleopatra_store",
+    "name": "Cleopatra Ceramic Store",
+    "adapter": "woocommerce",
+    "enabled": true,
+    "base_url": "https://www.cleopatraceramics.store",
+    "category": "tile",
+    "unit": "m2",
+    "brand": "Ceramica Cleopatra"
+  },
+  {
+    "id": "mazloum",
+    "name": "Mazloum",
+    "adapter": "jsonld",
+    "enabled": true,
+    "base_url": "https://www.mazloumhome.com",
+    "url_include": "/[a-z0-9-]+/\\d+-[a-z0-9-]+\\.html$",
+    "category": "tile",
+    "unit": "m2",
+    "max_products": 1500
+  },
+  {
+    "id": "elsallab",
+    "name": "Ahmed El Sallab",
+    "adapter": "jsonld",
+    "enabled": true,
+    "base_url": "https://www.ahmedelsallab.com",
+    "url_include": "/en/[a-z0-9/-]+\\.html$",
+    "category": "materials",
+    "max_products": 3000
+  },
+  {
+    "id": "homzmart",
+    "name": "Homzmart",
+    "adapter": null,
+    "enabled": false,
+    "notes": "Marketplace SPA + mobile app, no documented public API. Needs devtools recon (watch XHR on homzmart.com/en search) to find the catalog endpoint before an adapter can be written."
+  }
+]

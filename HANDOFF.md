@@ -4,6 +4,30 @@ Read with `CLAUDE.md` (stack/commands) and `CONTEXT.md` (product). The build pla
 `research/final-mvp-plan.md` (W1–W6); this file tracks **what remains** against it.
 Verify recipe: `.claude/skills/verify/SKILL.md`.
 
+## Sourcing price pipeline (2026-07-15) — scrape Egyptian retailers
+
+W4's "swap `~EGP` estimates for verified quotes" gap now has infrastructure: a scrape
+pipeline in `backend/sourcing/` (design + retailer recon in `research/sourcing-scrape.md`).
+Adapters are per-PLATFORM, retailers are config rows in `backend/data/retailers.json`:
+IKEA Egypt (public JSON search API), Ariika (Shopify `/products.json`), Cleopatra Ceramic
+Store (WooCommerce Store API), Mazloum + Ahmed El Sallab (sitemap + JSON-LD; El Sallab is
+the multi-brand jackpot — Cleopatra/Gemma/Lecico/Prima/Ideal Standard in one store).
+Homzmart deferred (SPA, needs devtools recon). `python -m sourcing.refresh` (or
+`make prices`) writes snapshots to `backend/data/prices/`; `sourcing/pricebook.py` reads
+them per-request and upgrades curated `sources.json` rows (price + image) when a row's
+URL matches a snapshot — search URLs never match by design, deep links only.
+
+**Backend now has a pytest suite** (first ever): `backend/tests/` — adapter parsers run
+offline against fixtures (`make test-backend`; deps in `requirements-dev.txt`). 10 green.
+
+⚠️ **Not yet run live** — the cloud sandbox's egress proxy 403s retailer domains, so the
+adapters were built from documented payload shapes + fixtures, not live captures. First
+live run must happen on a dev machine: `python -m sourcing.refresh --limit 20`, expect
+per-retailer parse fixes (that's normal; the tests pin the expected shapes). Then:
+recurate `sources.json` with deep product URLs from snapshots, wire tile snapshots into
+`finishes.json` grades, Homzmart recon. Full checklist at the end of
+`research/sourcing-scrape.md`.
+
 ## UI 2.0 redo (2026-07-12) — light instrument shell
 
 Full UI rebuild in the Cursor/Claude register (inspo: `C:\Users\omarl\OneDrive\Desktop\inspo`).
