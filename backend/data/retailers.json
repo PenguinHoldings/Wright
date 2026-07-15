@@ -48,6 +48,7 @@
     "adapter": "jsonld",
     "enabled": true,
     "base_url": "https://www.ahmedelsallab.com",
+    "sitemap_url": "https://www.ahmedelsallab.com/sitemap/en.xml",
     "url_include": "/en/[a-z0-9/-]+\\.html$",
     "category": "materials",
     "max_products": 3000
