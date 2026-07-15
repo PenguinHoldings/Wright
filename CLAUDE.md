@@ -39,7 +39,9 @@ cd frontend && npm run build       # tsc -b && vite build
 cd frontend && npm run lint        # eslint .
 cd frontend && npm run test        # vitest run (keep the suite green on every commit)
 
-# Backend has no test suite or linter configured yet.
+cd backend && python -m pytest tests -q   # sourcing adapters/pricebook (offline, fixture-based)
+                                          # deps: pip install -r requirements-dev.txt
+# Backend has no linter configured yet.
 ```
 
 ## Architecture
@@ -48,6 +50,7 @@ cd frontend && npm run test        # vitest run (keep the suite green on every c
 - Vite dev server proxies `/api/*` → `http://localhost:8000` (`frontend/vite.config.ts`).
 - All backend routes are prefixed `/api/` and CORS is locked to `http://localhost:5173`.
 - Backend entrypoint is `backend/app.py`. Routes live under `backend/routes/` (`chat.py`, `catalog.py`, `sourcing.py`, `render.py`), the agentic resolver under `backend/resolver/`, business logic under `backend/services/`. Add new endpoints as a router in `backend/routes/` and register it in `app.py`.
+- Price scraping is offline-only (`backend/sourcing/`, run `python -m sourcing.refresh` / `make prices`); the API just reads `backend/data/prices/*.json` snapshots via `sourcing/pricebook.py`. Retailer config: `backend/data/retailers.json`; recon + design: `research/sourcing-scrape.md`.
 
 ### The edit loop (core architecture)
 - Chat is a **client-driven agentic loop** in `frontend/src/workspace/ChatPanel.tsx` (`MAX_ITERS`-bounded rounds). The backend `/api/chat/stream` is stateless and single-round; tool calls **execute on the frontend** in `frontend/src/scene/mutators.ts`.

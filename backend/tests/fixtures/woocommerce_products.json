@@ -1,0 +1,31 @@
+[
+  {
+    "id": 9021,
+    "name": "Amazon Grey 60&times;60",
+    "permalink": "https://www.cleopatraceramics.store/product/amazon-grey-60x60/",
+    "is_in_stock": true,
+    "prices": {
+      "price": "48500",
+      "regular_price": "52000",
+      "sale_price": "48500",
+      "currency_code": "EGP",
+      "currency_minor_unit": 2
+    },
+    "images": [{"src": "https://www.cleopatraceramics.store/wp-content/uploads/amazon-grey.jpg"}],
+    "categories": [{"name": "Porcelain Floor Tiles"}]
+  },
+  {
+    "id": 9022,
+    "name": "Luna White 25&times;75 <b>Wall</b>",
+    "permalink": "https://www.cleopatraceramics.store/product/luna-white-25x75/",
+    "is_in_stock": false,
+    "prices": {
+      "price": "31000",
+      "regular_price": "31000",
+      "currency_code": "EGP",
+      "currency_minor_unit": 2
+    },
+    "images": [],
+    "categories": []
+  }
+]

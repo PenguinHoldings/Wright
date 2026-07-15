@@ -4,6 +4,8 @@ This is the provider seam for the "shoppable scene" feature. Two sources today:
 
   - **curated**: a hand-picked SKU map (`data/sources.json`), looked up by asset key. The
     map ships empty; the catalog is filled in by hand later. Returns [] until then.
+    Curated rows whose URL matches a scraped snapshot (`sourcing/pricebook.py`, refreshed
+    via `python -m sourcing.refresh`) get their price/image upgraded to live scraped data.
   - **search**: keyless free web/image search (`ddgs` / DuckDuckGo) built from the asset's
     name + description (items) or material name (surfaces). Lower precision than a paid
     shopping API, and the endpoint rate-limits, so every call is wrapped — a failure returns
@@ -19,6 +21,7 @@ import logging
 from typing import Literal, TypedDict
 
 from config import load_sources
+from sourcing import pricebook
 
 log = logging.getLogger("wright.sourcing")
 
@@ -35,23 +38,28 @@ class ProductMatch(TypedDict):
 
 
 def curated_matches(asset_key: str) -> list[ProductMatch]:
-    """Hand-picked SKUs for this asset, or [] when the asset isn't in the (empty) catalog."""
+    """Hand-picked SKUs for this asset, or [] when the asset isn't in the (empty) catalog.
+    When a curated row's URL matches a scraped price snapshot (sourcing/pricebook.py),
+    the live price/image replace the hand-typed `~EGP` estimate."""
     rows = load_sources().get(asset_key, [])
     out: list[ProductMatch] = []
     for r in rows:
         url = r.get("url")
         if not url:
             continue
-        out.append(
-            ProductMatch(
-                title=r.get("title", asset_key),
-                retailer=r.get("retailer", _domain(url)),
-                url=url,
-                image=r.get("image"),
-                price=r.get("price"),
-                source="curated",
-            )
+        match = ProductMatch(
+            title=r.get("title", asset_key),
+            retailer=r.get("retailer", _domain(url)),
+            url=url,
+            image=r.get("image"),
+            price=r.get("price"),
+            source="curated",
         )
+        live = pricebook.find_by_url(url)
+        if live and live.get("price_egp") is not None:
+            match["price"] = pricebook.format_egp(live["price_egp"])
+            match["image"] = match["image"] or live.get("image")
+        out.append(match)
     return out
 
 

@@ -1,0 +1,35 @@
+{
+  "products": [
+    {
+      "id": 7351001,
+      "title": "Capri 3-Seater Sofa",
+      "handle": "capri-3-seater-sofa",
+      "vendor": "ariika",
+      "product_type": "Sofas",
+      "variants": [
+        {"id": 1, "title": "Beige", "price": "24999.00", "compare_at_price": "29999.00", "available": true},
+        {"id": 2, "title": "Grey", "price": "23999.00", "compare_at_price": null, "available": false}
+      ],
+      "images": [{"src": "https://cdn.shopify.com/s/files/capri.jpg"}]
+    },
+    {
+      "id": 7351002,
+      "title": "Vito Bean Bag",
+      "handle": "vito-bean-bag",
+      "vendor": "ariika",
+      "product_type": "Bean Bags",
+      "variants": [
+        {"id": 3, "title": "Default", "price": "3499.00", "compare_at_price": null, "available": false}
+      ],
+      "images": []
+    },
+    {
+      "id": 7351003,
+      "title": "Gift Card",
+      "handle": "gift-card",
+      "vendor": "ariika",
+      "product_type": "",
+      "variants": []
+    }
+  ]
+}

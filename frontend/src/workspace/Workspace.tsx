@@ -11,6 +11,7 @@ import MaterialPicker from './MaterialPicker'
 import RefsTab from './RefsTab'
 import BillTab from './BillTab'
 import RendersTab from './RendersTab'
+import CatalogTab from '../sourcing/CatalogTab'
 import SourcingPanel from '../sourcing/SourcingPanel'
 import SpecSheet from '../sourcing/SpecSheet'
 import { useRenderSettings } from '../scene/render-settings'
@@ -29,6 +30,7 @@ import { DEV } from '../dev'
 const TABS: { id: StageTab; label: string }[] = [
   { id: 'viewport', label: 'Viewport' },
   { id: 'references', label: 'References' },
+  { id: 'catalog', label: 'Catalog' },
   { id: 'bill', label: 'Bill' },
   { id: 'renders', label: 'Renders' },
 ]
@@ -219,6 +221,7 @@ export default function Workspace() {
             </div>
 
             {tab === 'references' && <div className="absolute inset-0 z-10"><RefsTab /></div>}
+            {tab === 'catalog' && <div className="absolute inset-0 z-10"><CatalogTab /></div>}
             {tab === 'bill' && <div className="absolute inset-0 z-10"><BillTab /></div>}
             {tab === 'renders' && <div className="absolute inset-0 z-10"><RendersTab /></div>}
           </div>
