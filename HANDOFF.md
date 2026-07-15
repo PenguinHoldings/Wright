@@ -7,9 +7,10 @@ Verify recipe: `.claude/skills/verify/SKILL.md`.
 ## UI 2.0 redo (2026-07-12) — light instrument shell
 
 Full UI rebuild in the Cursor/Claude register (inspo: `C:\Users\omarl\OneDrive\Desktop\inspo`).
-All 97 tests green; `npm run build` + `lint` clean. **Not yet visually verified in a
-browser** (Chrome extension was down) — do a hard-reload pass over Home, all four stage
-tabs, chat flow, checkpoint Undo, and the in-viewport chips before trusting it.
+All 97 tests green; `npm run build` + `lint` clean. Visually verified live (2026-07-13):
+Home, Viewport (dollhouse renders; screenshots can catch a pre-paint black frame — zoom
+to confirm), References grid, Bill tab, and a live chat turn producing an activity group
++ checkpoint card with Undo. Renders tab + checkpoint-Undo click not yet exercised.
 
 - Light theme tokens (`ground/panel/inset/hairline/line/ink/mute/brass/gold`) in
   `index.css`; IBM Plex Sans + Plex Mono (`font-data` for measured values). Fraunces,
@@ -29,6 +30,43 @@ tabs, chat flow, checkpoint Undo, and the in-viewport chips before trusting it.
   checkpoint card per mutating turn (edits · bill delta via `billTotalSnapshot()` ·
   Undo, latest card only). Loop logic untouched.
 - Docs updated: CLAUDE.md conventions, CONTEXT.md design language.
+
+## W9 — Floor plan import (2026-07-13, first cut live)
+
+Plan: `research/floorplan-import-plan.md`. Verified end-to-end on a real Nawy plan
+(`research/floorplan-corpus/HydePark_1.png`): Home → Import floor plan → VLM read (all
+12 rooms + printed dims correct) → review UI → "Build the unit" → real 3D scene with
+derived walls/windows/doors, waypoint chips, and a live bill off the imported areas.
+
+- Backend `routes/floorplan.py` — `POST /api/floorplan/import` { image_url } → PlanRead
+  (rooms + printed dims + 0-1000 boxes, doors, windows). VLM does semantics ONLY
+  (labels/OCR/boxes, gemini-2.5-flash via fal, same pattern as refs/index).
+- Frontend `scene/from-plan.ts` — deterministic compile: median-area scale solve
+  (orientation-invariant), Manhattan edge snap (tol 0.22 m), wall derivation by
+  two-sided coverage sweep (interior vs exterior), opening snap + connectivity
+  fallback (every non-circulation room gets a door). 8 tests in `from-plan.test.ts`.
+- `home/import-store.ts` + `home/ImportReview.tsx` — the confirm gate: boxed rooms over
+  the source image, editable names/categories, measured m² total, Build resets
+  chat/undo/renders and reloads into the workspace.
+- Corpus: `research/floorplan-corpus/` (2 Hyde Park plans + hand-read ground-truth.json).
+- Iteration 2 (same day, after Omar's live test found the read weak): model upgraded
+  gemini-2.5-flash → **gemini-2.5-pro**; prompt restructured (enumerate every printed
+  label first — corridors/lobbies/terraces are errors to miss; boxes hug wall lines);
+  **L-shapes** supported via same-name multi-part entries → `groupParts` + `unionOutline`
+  in from-plan (no wall between parts of one room, true rectilinear zone polygon);
+  review gate is fully editable (drag boxes, corner-resize, edit printed dims → live
+  rescale, add missed rooms). 110 tests green.
+- Iteration 3 (Omar's call: "just have the user trace and label"): import is now
+  **tracing-first** — the editor opens on the plan immediately (no waiting on a model);
+  drag on empty plan traces a new room; the VLM read runs in the background as a
+  prefill ONLY (discarded once the user touches anything; doors/windows still merge in).
+  Build gate requires ≥1 room with printed W×D typed (scale solve needs an anchor).
+  ⚠️ `google/gemini-2.5-pro` on fal's deprecated any-llm/vision router is BROKEN
+  (silently ignores the image — returns unrelated prose). Flash routes fine and reads
+  labels/dims near-perfectly with the restructured prompt (plan 2: 10/10 rooms + dims);
+  its BOXES are what's weak, which tracing makes moot. Stay on fal (credits).
+- Known gaps: no vector-PDF path yet; scoring harness not yet scripted against
+  research/floorplan-corpus/ground-truth.json.
 
 ## Where things stand (2026-07-12)
 

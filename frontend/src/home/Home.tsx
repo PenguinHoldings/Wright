@@ -11,6 +11,8 @@ import { useLooks } from '../refs/looks'
 import { useLibrary } from '../refs/library'
 import { importImageBlob } from '../refs/import'
 import { useStage } from '../workspace/stage'
+import { useImport } from './import-store'
+import ImportReview from './ImportReview'
 
 export default function Home() {
   const setView = useView((s) => s.setView)
@@ -24,6 +26,8 @@ export default function Home() {
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const planInputRef = useRef<HTMLInputElement>(null)
+  const startImport = useImport((s) => s.start)
 
   useEffect(() => { void loadLooks() }, [loadLooks])
 
@@ -95,11 +99,29 @@ export default function Home() {
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  title="Add a floor plan or reference images"
-                  aria-label="Add images"
+                  title="Add reference images"
+                  aria-label="Add reference images"
                   className="grid h-9 w-9 place-items-center rounded-lg border border-hairline text-[18px] font-normal text-ink-soft transition-colors hover:border-line hover:text-ink"
                 >
                   +
+                </button>
+                <input
+                  ref={planInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    if (f) void startImport(f)
+                    e.target.value = ''
+                  }}
+                />
+                <button
+                  onClick={() => planInputRef.current?.click()}
+                  title="Import a developer floor plan — Wright reads rooms, dimensions, and openings"
+                  className="flex h-9 items-center rounded-lg border border-hairline px-3 text-[12px] text-ink-soft transition-colors hover:border-line hover:text-ink"
+                >
+                  Import floor plan
                 </button>
                 <div className="flex h-9 items-center rounded-lg border border-hairline px-3 transition-colors hover:border-line">
                   <div className="flex flex-col justify-center leading-none">
@@ -179,6 +201,8 @@ export default function Home() {
           <span className="rounded-lg bg-panel px-4 py-2 text-[13px] text-ink shadow-sm">Release to add to references</span>
         </div>
       )}
+
+      <ImportReview />
     </div>
   )
 }

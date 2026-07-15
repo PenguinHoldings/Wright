@@ -1,0 +1,38 @@
+{
+  "_comment": "Hand-read from the plans' own dimension labels (metres, W x D as printed). The harness scores an import against room count, name match, and stated-dimension recovery.",
+  "HydePark_1.png": {
+    "developer": "Hyde Park Developments",
+    "source": "Nawy listing (marketing plan)",
+    "rooms": [
+      { "name": "Terrace", "category": "terrace", "w": 7.65, "d": 1.6 },
+      { "name": "Bedroom 01", "category": "bedroom", "w": 3.75, "d": 3.6 },
+      { "name": "Bedroom 02", "category": "bedroom", "w": 3.7, "d": 3.55 },
+      { "name": "Master Bedroom", "category": "bedroom", "w": 3.65, "d": 3.55 },
+      { "name": "Corridor", "category": "hallway", "w": 4.65, "d": 1.1 },
+      { "name": "Reception & Dining", "category": "living", "w": 6.6, "d": 4.0 },
+      { "name": "Bathroom", "category": "bathroom", "w": 2.2, "d": 1.6 },
+      { "name": "Laundry", "category": "utility", "w": 1.6, "d": 0.75 },
+      { "name": "Guest Toilet", "category": "bathroom", "w": 1.6, "d": 1.15 },
+      { "name": "Kitchen", "category": "kitchen", "w": 3.2, "d": 2.8 },
+      { "name": "Entrance Lobby", "category": "hallway", "w": 1.5, "d": 1.4 },
+      { "name": "Master Bathroom", "category": "bathroom", "w": 2.1, "d": 1.5 }
+    ]
+  },
+  "HydePark_2.png": {
+    "developer": "Hyde Park Developments",
+    "source": "Nawy listing (marketing plan; ground floor with garden)",
+    "rooms": [
+      { "name": "Master Bathroom", "category": "bathroom", "w": 2.25, "d": 1.5 },
+      { "name": "Kitchen", "category": "kitchen", "w": 2.75, "d": 2.1 },
+      { "name": "Guest Toilet", "category": "bathroom", "w": 2.1, "d": 1.15 },
+      { "name": "Bathroom", "category": "bathroom", "w": 2.1, "d": 1.5 },
+      { "name": "Reception & Dining", "category": "living", "w": 6.3, "d": 4.0 },
+      { "name": "Lobby", "category": "hallway", "w": 1.5, "d": 1.1 },
+      { "name": "Master Bedroom", "category": "bedroom", "w": 3.7, "d": 3.6 },
+      { "name": "Master Terrace", "category": "terrace", "w": 1.6, "d": 1.6 },
+      { "name": "Bedroom", "category": "bedroom", "w": 3.6, "d": 3.6 },
+      { "name": "Terrace", "category": "terrace", "w": 3.8, "d": 1.7 }
+    ],
+    "notes": "Garden regions are landscape, not rooms — a correct import excludes them."
+  }
+}
