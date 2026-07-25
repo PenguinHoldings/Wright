@@ -1,376 +1,609 @@
 /**
  * Sheet rendering — the scene IR compiled to construction drawings.
  *
- * Each exported builder returns a complete standalone SVG string for one sheet. They share
- * a frame, a title block and a base plan; what changes is the overlay: demolition hatching,
- * power symbols, ceiling fixtures, plumbing points, or furniture footprints.
+ * Layout follows the convention every real set uses: the drawing occupies the left of the
+ * sheet, and a fixed-width data column down the right carries the legend, the schedules,
+ * the general notes and the title block. A sheet without its schedule is a picture; with
+ * it, it is a document a contractor can price and build from.
  *
- * Scope discipline: these are SCHEMATIC sheets. They carry real geometry, real quantities
- * and real product data, and they deliberately stop short of anything that needs an
- * engineer's judgement — no circuit design, no pipe sizing, no structural calls. The title
- * block says so on every sheet, matching the standing line that Wright quantifies and
- * specifies while humans certify.
+ * Scope discipline: these are SCHEMATIC sheets. Geometry, quantities and product data are
+ * real and derived from the IR. What is deliberately absent is anything requiring an
+ * engineer's judgement — no cable sizing, no load calculation, no pipe gradient design, no
+ * structural determination. Every sheet is stamped accordingly. Wright quantifies and
+ * specifies; a licensed engineer certifies.
  */
-import type { AnnotationKind, AnnotationNode, Scene } from '../scene/types'
+import type { AnnotationKind, AnnotationNode, ItemNode, Scene, Vec2, ZoneNode } from '../scene/types'
 import { ANNOTATION_META, removalArea } from '../scene/construction'
 import {
-  fitProjection, openingGeometry, wallQuad, wallAxes, wallLength, zoneArea, zoneLabelPoint,
-  type Projection,
+  fitProjection, openingGeometry, wallQuad, wallAxes, zoneArea, zoneLabelPoint,
+  pointInPolygon, type Projection,
 } from './geometry'
+import { furnitureGlyph, glyphFor, itemTag, keynote, deviceSymbol } from './symbols'
+import { renderTable, notesBlock, notesHeight, tableHeight, type Column } from './table'
 
-// A3 landscape at ~4 units/mm, the ratio a printed set is checked at.
 const SHEET = { w: 1190, h: 842 }
 const MARGIN = { top: 28, right: 28, bottom: 28, left: 28 }
-const TITLE_BLOCK = { w: 300, h: 132 }
+const COL = { w: 300, gap: 24 }
+const TITLE_BLOCK_H = 132
 
 const INK = '#1B1A17'
 const HAIRLINE = '#B9B5AD'
 const POCHE = '#2A2824'
+const GHOST = '#D8D5CF'
 const MUTE = '#8A867E'
 const DEMO_RED = '#D64545'
 
-const esc = (s: string): string =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const n = (v: number): string => v.toFixed(1)
+const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const pts = (ps: Vec2[]): string => ps.map(([x, y]) => `${n(x)},${n(y)}`).join(' ')
 
-const pts = (ps: [number, number][]): string => ps.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
-
-/** Greedy word wrap to a character budget. SVG <text> has no wrapping of its own. */
-function wrapText(s: string, chars: number): string[] {
-  const out: string[] = []
-  let line = ''
-  for (const word of s.split(' ')) {
-    if (line && (line + ' ' + word).length > chars) { out.push(line); line = word }
-    else line = line ? `${line} ${word}` : word
-  }
-  if (line) out.push(line)
-  return out
-}
+/** Product data for the schedules. Kept as an injected lookup so the renderer stays pure
+ *  and synchronous — the catalog loads asynchronously in the app. */
+export interface ProductInfo { name?: string; retailer?: string; price_egp?: number }
+export type ProductLookup = (assetKey: string) => ProductInfo | undefined
 
 export type SheetKind = 'floor' | 'demolition' | 'power' | 'ceiling' | 'plumbing' | 'furniture'
 
 export interface SheetMeta {
   kind: SheetKind
-  /** Sheet title as printed in the title block. */
   title: string
-  /** Sheet number, e.g. "A-101". */
   number: string
-  /** Annotation kinds this sheet is responsible for showing. */
+  discipline: string
   shows: AnnotationKind[]
 }
 
 export const SHEETS: Record<SheetKind, SheetMeta> = {
-  floor: { kind: 'floor', title: 'General Arrangement Plan', number: 'A-101', shows: [] },
-  demolition: { kind: 'demolition', title: 'Demolition Plan', number: 'A-102', shows: ['remove_wall'] },
-  furniture: { kind: 'furniture', title: 'Furniture Layout Plan', number: 'A-103', shows: [] },
-  power: { kind: 'power', title: 'Power & Small Power Plan', number: 'E-201', shows: ['add_outlet', 'add_switch', 'ac_unit'] },
-  ceiling: { kind: 'ceiling', title: 'Reflected Ceiling Plan', number: 'E-202', shows: ['light_point'] },
-  plumbing: { kind: 'plumbing', title: 'Plumbing & Drainage Plan', number: 'P-301', shows: ['plumbing_point', 'drainage_point'] },
+  floor: { kind: 'floor', title: 'General Arrangement Plan', number: 'A-101', discipline: 'ARCHITECTURAL', shows: [] },
+  demolition: { kind: 'demolition', title: 'Demolition Plan', number: 'A-102', discipline: 'ARCHITECTURAL', shows: ['remove_wall'] },
+  furniture: { kind: 'furniture', title: 'Furniture Layout Plan', number: 'A-103', discipline: 'ARCHITECTURAL', shows: [] },
+  power: { kind: 'power', title: 'Power & Small Power Plan', number: 'E-201', discipline: 'ELECTRICAL', shows: ['add_outlet', 'add_switch', 'ac_unit'] },
+  ceiling: { kind: 'ceiling', title: 'Reflected Ceiling Plan', number: 'E-202', discipline: 'ELECTRICAL', shows: ['light_point'] },
+  plumbing: { kind: 'plumbing', title: 'Plumbing & Drainage Plan', number: 'P-301', discipline: 'PLUMBING', shows: ['plumbing_point', 'drainage_point'] },
 }
 
 export const SHEET_ORDER: SheetKind[] = ['floor', 'demolition', 'furniture', 'power', 'ceiling', 'plumbing']
 
+/* ------------------------------------------------------------------ helpers */
+
+const zoneAt = (scene: Scene, p: Vec2): ZoneNode | undefined =>
+  scene.zones.find((z) => pointInPolygon(p, z.polygon))
+
+/** The room an annotation serves.
+ *
+ *  Wall-mounted devices sit exactly ON a wall centreline, which is a zone boundary — so a
+ *  naive point-in-polygon test finds nothing and the panel schedule prints "—" for the area
+ *  served. Probe a short way along the wall normal instead, both directions, and take
+ *  whichever side is a room. */
+function zoneOf(scene: Scene, a: AnnotationNode): ZoneNode | undefined {
+  const direct = zoneAt(scene, a.position)
+  if (direct) return direct
+
+  const wall = a.wallId ? scene.walls.find((w) => w.id === a.wallId) : undefined
+  if (!wall) return undefined
+
+  const { normal } = wallAxes(wall)
+  for (const k of [0.3, -0.3, 0.6, -0.6]) {
+    const probe: Vec2 = [a.position[0] + normal[0] * k, a.position[1] + normal[1] * k]
+    const z = zoneAt(scene, probe)
+    if (z) return z
+  }
+  return undefined
+}
+
 /* ------------------------------------------------------------------ base plan */
 
-/** Walls as poché (solid section fill), with openings knocked out and door swings drawn.
- *  This is the substrate every sheet sits on; overlays draw on top of it. */
-function basePlan(scene: Scene, p: Projection, opts: { ghost?: boolean } = {}): string {
+function basePlan(scene: Scene, p: Projection, ghost: boolean): string {
   const parts: string[] = []
-  const fill = opts.ghost ? '#D8D5CF' : POCHE
-  const stroke = opts.ghost ? '#D8D5CF' : POCHE
+  const fill = ghost ? GHOST : POCHE
 
   for (const w of scene.walls) {
-    parts.push(
-      `<polygon points="${pts(wallQuad(w).map(p.project))}" fill="${fill}" stroke="${stroke}" stroke-width="0.5"/>`,
-    )
+    parts.push(`<polygon points="${pts(wallQuad(w).map(p.project))}" fill="${fill}" stroke="${fill}" stroke-width="0.5"/>`)
   }
 
-  // Knock the openings out of the poché, then draw what sits in the gap.
   const openings = openingGeometry(scene)
-  for (const og of openings) {
-    parts.push(`<polygon points="${pts(og.quad.map(p.project))}" fill="#FFFFFF"/>`)
-  }
+  for (const og of openings) parts.push(`<polygon points="${pts(og.quad.map(p.project))}" fill="#FFFFFF"/>`)
 
+  const lineColor = ghost ? '#B4B0A9' : INK
   for (const og of openings) {
     const [j0, j1] = og.jambs
     const t = (og.wall.exterior ? 0.25 : 0.12) / 2
-    const off = (q: [number, number], k: number): [number, number] => [
-      q[0] + og.normal[0] * k, q[1] + og.normal[1] * k,
-    ]
-    // Jamb returns — the short lines closing the wall either side of the gap.
+    const off = (q: Vec2, k: number): Vec2 => [q[0] + og.normal[0] * k, q[1] + og.normal[1] * k]
+
     for (const j of [j0, j1]) {
       const a = p.project(off(j, t))
       const b = p.project(off(j, -t))
-      parts.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${INK}" stroke-width="1"/>`)
+      parts.push(`<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="${lineColor}" stroke-width="1"/>`)
     }
 
     if (og.opening.type === 'window') {
-      // Two thin lines across the gap: the conventional window glyph in plan.
       for (const k of [t * 0.45, -t * 0.45]) {
         const a = p.project(off(j0, k))
         const b = p.project(off(j1, k))
-        parts.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${INK}" stroke-width="0.8"/>`)
+        parts.push(`<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="${lineColor}" stroke-width="0.8"/>`)
       }
     } else {
-      // Door: leaf hinged at the first jamb, swung 90 degrees into the room, plus the arc.
       const width = og.opening.width
       const hinge = p.project(j0)
       const leafEnd = p.project([j0[0] + og.normal[0] * width, j0[1] + og.normal[1] * width])
       const openEdge = p.project(j1)
       const r = p.len(width)
-      parts.push(`<line x1="${hinge[0].toFixed(1)}" y1="${hinge[1].toFixed(1)}" x2="${leafEnd[0].toFixed(1)}" y2="${leafEnd[1].toFixed(1)}" stroke="${INK}" stroke-width="1.2"/>`)
-      parts.push(`<path d="M ${leafEnd[0].toFixed(1)} ${leafEnd[1].toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${openEdge[0].toFixed(1)} ${openEdge[1].toFixed(1)}" fill="none" stroke="${HAIRLINE}" stroke-width="0.8"/>`)
+      parts.push(`<line x1="${n(hinge[0])}" y1="${n(hinge[1])}" x2="${n(leafEnd[0])}" y2="${n(leafEnd[1])}" stroke="${lineColor}" stroke-width="1.2"/>`)
+      parts.push(`<path d="M ${n(leafEnd[0])} ${n(leafEnd[1])} A ${n(r)} ${n(r)} 0 0 1 ${n(openEdge[0])} ${n(openEdge[1])}" fill="none" stroke="${ghost ? '#CFCBC4' : HAIRLINE}" stroke-width="0.8"/>`)
     }
   }
-
   return parts.join('\n')
 }
 
-/** Room names, categories and areas. Areas are computed from the polygon, so they are the
- *  same numbers the Bill prices against. */
-function roomLabels(scene: Scene, p: Projection, opts: { ghost?: boolean } = {}): string {
-  const color = opts.ghost ? MUTE : INK
+/** Room names and areas. Drawn AFTER the overlays with a white halo (paint-order: stroke),
+ *  because on the furniture sheet the label point sits under the bed — a plan whose room
+ *  names disappear behind the furniture is worse than one with no names at all. */
+function roomLabels(scene: Scene, p: Projection, ghost: boolean, showArea = true): string {
+  const color = ghost ? MUTE : INK
+  const halo = 'paint-order="stroke" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"'
   return scene.zones.map((z) => {
     const [x, y] = p.project(zoneLabelPoint(z))
-    const area = zoneArea(z)
     return `<g text-anchor="middle">
-      <text x="${x.toFixed(1)}" y="${(y - 4).toFixed(1)}" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="500" fill="${color}" letter-spacing="0.4">${esc(z.name.toUpperCase())}</text>
-      <text x="${x.toFixed(1)}" y="${(y + 11).toFixed(1)}" font-family="IBM Plex Mono, monospace" font-size="10" fill="${MUTE}">${area.toFixed(1)} m²</text>
+      <text x="${n(x)}" y="${n(y - 3)}" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="500" fill="${color}" letter-spacing="0.4" ${halo}>${esc(z.name.toUpperCase())}</text>
+      ${showArea ? `<text x="${n(x)}" y="${n(y + 11)}" font-family="IBM Plex Mono, monospace" font-size="9" fill="${MUTE}" ${halo}>${zoneArea(z).toFixed(1)} m²</text>` : ''}
     </g>`
   }).join('\n')
 }
 
-/** Overall dimension strings below and left of the plan — witness lines, ticks, and the
- *  measurement in millimetres, which is what a contractor here works in. */
-function dimensions(p: Projection): string {
+/** Overall dimension strings, plus a per-room internal string across the top. */
+function dimensions(scene: Scene, p: Projection): string {
   const [minX, minY] = p.min
   const [maxX, maxY] = p.max
-  const OFF = 34
-  const parts: string[] = []
+  const OFF = 30
+  const out: string[] = []
 
   const tick = (x: number, y: number, vertical: boolean): string => {
-    const d = 4
+    const d = 3.5
     return vertical
-      ? `<line x1="${(x - d).toFixed(1)}" y1="${(y - d).toFixed(1)}" x2="${(x + d).toFixed(1)}" y2="${(y + d).toFixed(1)}" stroke="${INK}" stroke-width="1"/>`
-      : `<line x1="${(x - d).toFixed(1)}" y1="${(y + d).toFixed(1)}" x2="${(x + d).toFixed(1)}" y2="${(y - d).toFixed(1)}" stroke="${INK}" stroke-width="1"/>`
+      ? `<line x1="${n(x - d)}" y1="${n(y - d)}" x2="${n(x + d)}" y2="${n(y + d)}" stroke="${INK}" stroke-width="1"/>`
+      : `<line x1="${n(x - d)}" y1="${n(y + d)}" x2="${n(x + d)}" y2="${n(y - d)}" stroke="${INK}" stroke-width="1"/>`
   }
 
-  // Horizontal overall, under the plan.
   const bl = p.project([minX, minY])
   const br = p.project([maxX, minY])
   const hy = bl[1] + OFF
-  parts.push(`<line x1="${bl[0].toFixed(1)}" y1="${hy.toFixed(1)}" x2="${br[0].toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${INK}" stroke-width="0.7"/>`)
-  parts.push(tick(bl[0], hy, false), tick(br[0], hy, false))
-  parts.push(`<line x1="${bl[0].toFixed(1)}" y1="${(bl[1] + 6).toFixed(1)}" x2="${bl[0].toFixed(1)}" y2="${(hy + 6).toFixed(1)}" stroke="${HAIRLINE}" stroke-width="0.5"/>`)
-  parts.push(`<line x1="${br[0].toFixed(1)}" y1="${(br[1] + 6).toFixed(1)}" x2="${br[0].toFixed(1)}" y2="${(hy + 6).toFixed(1)}" stroke="${HAIRLINE}" stroke-width="0.5"/>`)
-  parts.push(`<text x="${((bl[0] + br[0]) / 2).toFixed(1)}" y="${(hy - 7).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="${INK}">${Math.round((maxX - minX) * 1000)}</text>`)
+  out.push(`<line x1="${n(bl[0])}" y1="${n(hy)}" x2="${n(br[0])}" y2="${n(hy)}" stroke="${INK}" stroke-width="0.7"/>`)
+  out.push(tick(bl[0], hy, false), tick(br[0], hy, false))
+  out.push(`<text x="${n((bl[0] + br[0]) / 2)}" y="${n(hy - 6)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="${INK}">${Math.round((maxX - minX) * 1000)}</text>`)
 
-  // Vertical overall, left of the plan.
   const tl = p.project([minX, maxY])
   const vx = tl[0] - OFF
-  parts.push(`<line x1="${vx.toFixed(1)}" y1="${tl[1].toFixed(1)}" x2="${vx.toFixed(1)}" y2="${bl[1].toFixed(1)}" stroke="${INK}" stroke-width="0.7"/>`)
-  parts.push(tick(vx, tl[1], true), tick(vx, bl[1], true))
-  parts.push(`<line x1="${(tl[0] - 6).toFixed(1)}" y1="${tl[1].toFixed(1)}" x2="${(vx - 6).toFixed(1)}" y2="${tl[1].toFixed(1)}" stroke="${HAIRLINE}" stroke-width="0.5"/>`)
-  parts.push(`<line x1="${(bl[0] - 6).toFixed(1)}" y1="${bl[1].toFixed(1)}" x2="${(vx - 6).toFixed(1)}" y2="${bl[1].toFixed(1)}" stroke="${HAIRLINE}" stroke-width="0.5"/>`)
+  out.push(`<line x1="${n(vx)}" y1="${n(tl[1])}" x2="${n(vx)}" y2="${n(bl[1])}" stroke="${INK}" stroke-width="0.7"/>`)
+  out.push(tick(vx, tl[1], true), tick(vx, bl[1], true))
   const my = (tl[1] + bl[1]) / 2
-  parts.push(`<text x="${(vx - 7).toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="${INK}" transform="rotate(-90 ${(vx - 7).toFixed(1)} ${my.toFixed(1)})">${Math.round((maxY - minY) * 1000)}</text>`)
+  out.push(`<text x="${n(vx - 6)}" y="${n(my)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="${INK}" transform="rotate(-90 ${n(vx - 6)} ${n(my)})">${Math.round((maxY - minY) * 1000)}</text>`)
 
-  return parts.join('\n')
-}
-
-/* ------------------------------------------------------------------ symbols */
-
-/** Standard plan symbols for the annotation kinds. Drawn at a fixed sheet size (not scaled
- *  with the plan) because symbols are conventional glyphs, not scaled objects. */
-function annotationSymbol(kind: AnnotationKind, x: number, y: number): string {
-  const c = ANNOTATION_META[kind].color
-  const g = (inner: string) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${inner}</g>`
-
-  switch (kind) {
-    case 'add_outlet':
-      // Duplex socket: a half-disc on the wall with two contact ticks.
-      return g(`<path d="M -7 0 A 7 7 0 0 1 7 0 Z" fill="#fff" stroke="${c}" stroke-width="1.4"/>
-        <line x1="-2.6" y1="0" x2="-2.6" y2="-4.4" stroke="${c}" stroke-width="1.4"/>
-        <line x1="2.6" y1="0" x2="2.6" y2="-4.4" stroke="${c}" stroke-width="1.4"/>
-        <line x1="-7" y1="0" x2="7" y2="0" stroke="${c}" stroke-width="1.4"/>`)
-    case 'add_switch':
-      // Single-pole switch: the conventional lever glyph.
-      return g(`<circle r="3" fill="#fff" stroke="${c}" stroke-width="1.4"/>
-        <line x1="2" y1="-2" x2="8" y2="-7" stroke="${c}" stroke-width="1.4"/>
-        <text x="10" y="-6" font-family="IBM Plex Mono, monospace" font-size="8" fill="${c}">S</text>`)
-    case 'light_point':
-      return g(`<circle r="6.5" fill="#fff" stroke="${c}" stroke-width="1.4"/>
-        <line x1="-4.6" y1="-4.6" x2="4.6" y2="4.6" stroke="${c}" stroke-width="1.2"/>
-        <line x1="4.6" y1="-4.6" x2="-4.6" y2="4.6" stroke="${c}" stroke-width="1.2"/>`)
-    case 'ac_unit':
-      return g(`<rect x="-11" y="-5" width="22" height="10" rx="1.5" fill="#fff" stroke="${c}" stroke-width="1.4"/>
-        <line x1="-6" y1="-1.5" x2="6" y2="-1.5" stroke="${c}" stroke-width="1"/>
-        <line x1="-6" y1="1.5" x2="6" y2="1.5" stroke="${c}" stroke-width="1"/>`)
-    case 'plumbing_point':
-      return g(`<circle r="6" fill="#fff" stroke="${c}" stroke-width="1.4"/>
-        <text x="0" y="3.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="${c}">W</text>`)
-    case 'drainage_point':
-      return g(`<circle r="6" fill="#fff" stroke="${c}" stroke-width="1.4"/>
-        <circle r="2.4" fill="none" stroke="${c}" stroke-width="1.2"/>
-        <text x="9" y="3" font-family="IBM Plex Mono, monospace" font-size="8" fill="${c}">FD</text>`)
-    case 'remove_wall':
-      return ''
+  // Internal string: each distinct vertical wall line becomes a running dimension.
+  const xsSet = new Set<number>([minX, maxX])
+  for (const w of scene.walls) {
+    if (Math.abs(w.start[0] - w.end[0]) < 0.01) xsSet.add(w.start[0])
   }
+  const xs = [...xsSet].sort((a, b) => a - b)
+  const dy = tl[1] - 18
+  for (let i = 0; i < xs.length - 1; i++) {
+    const a = p.project([xs[i], maxY])
+    const b = p.project([xs[i + 1], maxY])
+    if (b[0] - a[0] < 26) continue
+    out.push(`<line x1="${n(a[0])}" y1="${n(dy)}" x2="${n(b[0])}" y2="${n(dy)}" stroke="${MUTE}" stroke-width="0.6"/>`)
+    out.push(tick(a[0], dy, false), tick(b[0], dy, false))
+    out.push(`<text x="${n((a[0] + b[0]) / 2)}" y="${n(dy - 5)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="${MUTE}">${Math.round((xs[i + 1] - xs[i]) * 1000)}</text>`)
+  }
+  return out.join('\n')
 }
 
-/** Walls flagged for removal: hatched, dashed outline, and a tag with the demolition area. */
+/* ------------------------------------------------------------------ overlays */
+
+interface TaggedItem { item: ItemNode; tag: string; info?: ProductInfo }
+
+function tagItems(scene: Scene, lookup?: ProductLookup): TaggedItem[] {
+  return scene.items.map((item, i) => ({
+    item,
+    tag: `F-${String(i + 1).padStart(2, '0')}`,
+    info: lookup?.(item.assetKey),
+  }))
+}
+
+/** Furniture drawn as scaled plan glyphs with tag bubbles. Rugs draw first so solid pieces
+ *  sit on top of them, which is also how they sit in the room. */
+function furnitureOverlay(tagged: TaggedItem[], p: Projection): string {
+  const ordered = [...tagged].sort((a, b) => Number(glyphFor(b.item.assetKey) === 'rug') - Number(glyphFor(a.item.assetKey) === 'rug'))
+  return ordered.map(({ item, tag }) => {
+    const [cx, cy] = p.project(item.position)
+    const w = p.len(item.dimensions.width)
+    const d = p.len(item.dimensions.depth)
+    const glyph = glyphFor(item.assetKey)
+    // Rugs are context, not scheduled furniture, so they carry no tag bubble.
+    const tagMark = glyph === 'rug' ? '' : itemTag(tag, cx, cy - d / 2 - 11)
+    return `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(-item.rotation)})">${furnitureGlyph(glyph, w, d)}</g>${tagMark}`
+  }).join('\n')
+}
+
+/** Demolition: hatched wall, dashed outline, keynote bubble, and a dimension locating it. */
 function demolitionOverlay(scene: Scene, p: Projection): string {
   const anns = (scene.annotations ?? []).filter((a) => a.kind === 'remove_wall')
-  return anns.map((a) => {
+  return anns.map((a, i) => {
     const wall = scene.walls.find((w) => w.id === a.wallId)
     if (!wall) return ''
     const quad = wallQuad(wall).map(p.project)
-    const area = (wallLength(wall) * wall.height).toFixed(1)
-    const [cx, cy] = p.project(a.position)
     const { normal } = wallAxes(wall)
-    const tag = p.project([a.position[0] + normal[0] * 0.9, a.position[1] + normal[1] * 0.9])
+    const [cx, cy] = p.project(a.position)
+    const tag = p.project([a.position[0] + normal[0] * 1.2, a.position[1] + normal[1] * 1.2])
     return `<polygon points="${pts(quad)}" fill="url(#demoHatch)" stroke="${DEMO_RED}" stroke-width="1.4" stroke-dasharray="6 3"/>
-      <line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${tag[0].toFixed(1)}" y2="${tag[1].toFixed(1)}" stroke="${DEMO_RED}" stroke-width="0.7"/>
-      <g transform="translate(${tag[0].toFixed(1)} ${tag[1].toFixed(1)})">
-        <rect x="-30" y="-19" width="60" height="19" fill="#fff" stroke="${DEMO_RED}" stroke-width="0.8"/>
-        <text x="0" y="-11.5" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="7.5" font-weight="600" fill="${DEMO_RED}">REMOVE</text>
-        <text x="0" y="-3.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="${DEMO_RED}">${area} m²</text>
-      </g>`
+      <line x1="${n(cx)}" y1="${n(cy)}" x2="${n(tag[0])}" y2="${n(tag[1])}" stroke="${DEMO_RED}" stroke-width="0.7"/>
+      ${keynote(i + 1, tag[0], tag[1], DEMO_RED)}`
   }).join('\n')
 }
 
-/** Furniture footprints, rotated. Dimensions come from the catalog, so the plan agrees with
- *  what collision reasoned about and what the Bill charges for. */
-function furnitureOverlay(scene: Scene, p: Projection): string {
-  return scene.items.map((it) => {
-    const [cx, cy] = p.project(it.position)
-    const w = p.len(it.dimensions.width)
-    const d = p.len(it.dimensions.depth)
-    const label = it.assetKey.split('.').slice(-1)[0].replace(/_/g, ' ')
-    return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(-it.rotation).toFixed(1)})">
-      <rect x="${(-w / 2).toFixed(1)}" y="${(-d / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${d.toFixed(1)}" fill="#FFFFFF" fill-opacity="0.85" stroke="${INK}" stroke-width="0.9"/>
-      <line x1="${(-w / 2).toFixed(1)}" y1="${(-d / 2).toFixed(1)}" x2="${(w / 2).toFixed(1)}" y2="${(-d / 2).toFixed(1)}" stroke="${INK}" stroke-width="1.8"/>
-      <text y="3" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="7" fill="${MUTE}">${esc(label)}</text>
-    </g>`
+/** Circuit assignment: one small-power circuit per room, numbered in plan order. Deliberately
+ *  simple and declared as schematic — real circuit design is the engineer's, not ours. */
+function circuitsByRoom(scene: Scene, anns: AnnotationNode[]): Map<string, string> {
+  const rooms = [...new Set(anns.map((a) => zoneOf(scene, a)?.id ?? 'x'))]
+  const map = new Map<string, string>()
+  rooms.forEach((id, i) => map.set(id, `P-${i + 1}`))
+  return map
+}
+
+function powerOverlay(scene: Scene, p: Projection, shown: AnnotationNode[]): string {
+  const circuits = circuitsByRoom(scene, shown)
+  const blue = ANNOTATION_META.add_outlet.color
+  const out: string[] = []
+
+  // Distribution board in the circulation zone.
+  const hall = scene.zones.find((z) => z.category === 'hallway') ?? scene.zones[0]
+  const db = p.project(zoneLabelPoint(hall))
+  out.push(`<g transform="translate(${n(db[0])} ${n(db[1] + 30)})">
+    <rect x="-17" y="-8" width="34" height="16" fill="#FFFFFF" stroke="${INK}" stroke-width="1.3"/>
+    <line x1="-17" y1="-8" x2="17" y2="8" stroke="${INK}" stroke-width="0.8"/>
+    <text y="-12" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="${INK}">DB-1</text>
+  </g>`)
+
+  // Homeruns are drawn the way they are on a real sheet: a short arrowed tail leaving the
+  // first device of each circuit, labelled with the circuit designation — NOT a line traced
+  // all the way back to the board. Full routing is the contractor's, and drawing it across
+  // the plan just makes a mess of the architecture underneath.
+  for (const [zoneId, circuit] of circuits) {
+    const first = shown.find((a) => (zoneOf(scene, a)?.id ?? 'x') === zoneId)
+    if (!first) continue
+    const from = p.project(first.position)
+    const toDb: Vec2 = [db[0] - from[0], db[1] + 30 - from[1]]
+    const mag = Math.hypot(toDb[0], toDb[1]) || 1
+    const dir: Vec2 = [toDb[0] / mag, toDb[1] / mag]
+    const start: Vec2 = [from[0] + dir[0] * 9, from[1] + dir[1] * 9]
+    const end: Vec2 = [from[0] + dir[0] * 30, from[1] + dir[1] * 30]
+    const ang = (Math.atan2(dir[1], dir[0]) * 180) / Math.PI
+    out.push(`<line x1="${n(start[0])}" y1="${n(start[1])}" x2="${n(end[0])}" y2="${n(end[1])}" stroke="${blue}" stroke-width="0.9"/>
+      <g transform="translate(${n(end[0])} ${n(end[1])}) rotate(${n(ang)})">
+        <polygon points="0,0 -5,-2.4 -5,2.4" fill="${blue}"/>
+        <line x1="-5" y1="-3.5" x2="-5" y2="3.5" stroke="${blue}" stroke-width="0.9"/>
+      </g>
+      <text x="${n(end[0] + dir[0] * 12)}" y="${n(end[1] + dir[1] * 12 + 3)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="600" fill="${blue}">${circuit}</text>`)
+  }
+
+  for (const a of shown) {
+    const [x, y] = p.project(a.position)
+    const circuit = circuits.get(zoneOf(scene, a)?.id ?? 'x')
+    // Mounting height is the other thing an electrician reads off the sheet.
+    const h = a.height != null ? `+${Math.round(a.height * 1000)}` : undefined
+    out.push(deviceSymbol(a.kind, x, y, a.kind === 'ac_unit' ? h : circuit))
+  }
+  return out.join('\n')
+}
+
+function ceilingOverlay(scene: Scene, p: Projection, shown: AnnotationNode[]): string {
+  const out: string[] = []
+  const switches = (scene.annotations ?? []).filter((a) => a.kind === 'add_switch')
+
+  shown.forEach((a, i) => {
+    const [x, y] = p.project(a.position)
+    out.push(deviceSymbol(a.kind, x, y, `L${i + 1}`))
+    // Switch leg: the dashed arc tying a fixture to the switch that controls it.
+    const zone = zoneOf(scene, a)
+    const sw = switches.find((s) => zoneOf(scene, s)?.id === zone?.id)
+    if (sw) {
+      const [sx, sy] = p.project(sw.position)
+      out.push(`<path d="M ${n(x)} ${n(y)} Q ${n((x + sx) / 2 + 18)} ${n((y + sy) / 2)} ${n(sx)} ${n(sy)}" fill="none" stroke="${ANNOTATION_META.light_point.color}" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.8"/>`)
+    }
+  })
+  return out.join('\n')
+}
+
+/** Pipe size by kind and room: WCs take 110 mm drainage, everything else 50 mm; supply is
+ *  20 mm. These are the standard residential sizes, printed as specification not design. */
+const pipeSize = (a: AnnotationNode, zone?: ZoneNode): string =>
+  a.kind === 'plumbing_point' ? 'Ø20 CW' : zone?.category === 'bathroom' ? 'Ø110' : 'Ø50'
+
+function plumbingOverlay(scene: Scene, p: Projection, shown: AnnotationNode[]): string {
+  return shown.map((a) => {
+    const [x, y] = p.project(a.position)
+    return deviceSymbol(a.kind, x, y, pipeSize(a, zoneOf(scene, a)))
   }).join('\n')
 }
 
-/* ------------------------------------------------------------------ legend + title block */
+/* ------------------------------------------------------------------ data column */
 
-/** Legend rows carry the schedule quantity, which is what a contractor prices against.
- *  Point kinds count instances; remove_wall reports total demolition area instead, since
- *  "1 m²" for one wall would be plainly wrong. */
-function legend(
-  kinds: AnnotationKind[], quantities: Map<AnnotationKind, string>, x: number, y: number,
-  note?: string,
-): string {
+function legend(kinds: AnnotationKind[], quantities: Map<AnnotationKind, string>, x: number, y: number, w: number): string {
   if (!kinds.length) return ''
-  const noteH = note ? 18 + wrapText(note, 42).length * 9 : 0
   const rows = kinds.map((k, i) => {
-    const yy = y + 28 + i * 26
-    return `${annotationSymbol(k, x + 20, yy)}
-      <text x="${x + 44}" y="${yy + 3.5}" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="${INK}">${esc(ANNOTATION_META[k].label)}</text>
-      <text x="${x + 186}" y="${yy + 3.5}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="${MUTE}">${esc(quantities.get(k) ?? '0')}</text>`
+    const yy = y + 32 + i * 24
+    return `${deviceSymbol(k, x + 20, yy)}
+      <text x="${n(x + 44)}" y="${n(yy + 3.5)}" font-family="IBM Plex Sans, sans-serif" font-size="9" fill="${INK}">${esc(ANNOTATION_META[k].label)}</text>
+      <text x="${n(x + w - 8)}" y="${n(yy + 3.5)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="${MUTE}">${esc(quantities.get(k) ?? '0')}</text>`
   }).join('\n')
 
-  // Wrapped by hand — SVG <text> does not wrap, and the note must not run past the box.
-  const noteLines = note ? wrapText(note, 42) : []
-  const noteBlock = note
-    ? `<line x1="${x}" y1="${y + 22 + kinds.length * 26}" x2="${x + 196}" y2="${y + 22 + kinds.length * 26}" stroke="${HAIRLINE}" stroke-width="0.7"/>
-       ${noteLines.map((ln, i) => `<text x="${x + 12}" y="${y + 37 + kinds.length * 26 + i * 9}" font-family="IBM Plex Sans, sans-serif" font-size="7.5" fill="${DEMO_RED}">${esc(ln)}</text>`).join('\n')}`
-    : ''
-
-  return `<g>
-    <rect x="${x}" y="${y}" width="196" height="${28 + kinds.length * 26 + noteH}" fill="#FFFFFF" stroke="${HAIRLINE}" stroke-width="0.8"/>
-    <text x="${x + 12}" y="${y + 17}" font-family="IBM Plex Sans, sans-serif" font-size="9" font-weight="600" fill="${MUTE}" letter-spacing="1">LEGEND</text>
-    ${rows}
-    ${noteBlock}
-  </g>`
+  return `<text x="${n(x)}" y="${n(y + 12)}" font-family="IBM Plex Sans, sans-serif" font-size="9" font-weight="600" fill="${MUTE}" letter-spacing="1">LEGEND</text>
+    <rect x="${n(x)}" y="${n(y + 20)}" width="${n(w)}" height="${n(kinds.length * 24 + 10)}" fill="#FFFFFF" stroke="${INK}" stroke-width="0.9"/>
+    ${rows}`
 }
+
+const legendHeight = (kinds: AnnotationKind[]): number => (kinds.length ? 20 + kinds.length * 24 + 10 + 14 : 0)
 
 function titleBlock(scene: Scene, meta: SheetMeta, index: number, total: number): string {
-  const x = SHEET.w - MARGIN.right - TITLE_BLOCK.w
-  const y = SHEET.h - MARGIN.bottom - TITLE_BLOCK.h
+  const x = SHEET.w - MARGIN.right - COL.w
+  const y = SHEET.h - MARGIN.bottom - TITLE_BLOCK_H
   const date = new Date().toISOString().slice(0, 10)
-  const line = (yy: number) => `<line x1="${x}" y1="${yy}" x2="${x + TITLE_BLOCK.w}" y2="${yy}" stroke="${HAIRLINE}" stroke-width="0.7"/>`
+  const rule = (yy: number) => `<line x1="${n(x)}" y1="${n(yy)}" x2="${n(x + COL.w)}" y2="${n(yy)}" stroke="${HAIRLINE}" stroke-width="0.7"/>`
 
-  return `<g>
-    <rect x="${x}" y="${y}" width="${TITLE_BLOCK.w}" height="${TITLE_BLOCK.h}" fill="#FFFFFF" stroke="${INK}" stroke-width="1.2"/>
-    ${line(y + 30)}${line(y + 62)}${line(y + 92)}
-    <text x="${x + 12}" y="${y + 20}" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="${INK}" letter-spacing="0.3">Wright</text>
-    <text x="${x + TITLE_BLOCK.w - 12}" y="${y + 20}" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="8" fill="${MUTE}" letter-spacing="0.6">SCHEMATIC — NOT FOR CONSTRUCTION</text>
+  return `<rect x="${n(x)}" y="${n(y)}" width="${n(COL.w)}" height="${n(TITLE_BLOCK_H)}" fill="#FFFFFF" stroke="${INK}" stroke-width="1.2"/>
+    ${rule(y + 30)}${rule(y + 62)}${rule(y + 92)}
+    <text x="${n(x + 12)}" y="${n(y + 20)}" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="${INK}" letter-spacing="0.3">Wright</text>
+    <text x="${n(x + COL.w - 12)}" y="${n(y + 20)}" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="7.5" fill="${DEMO_RED}" letter-spacing="0.5">SCHEMATIC — NOT FOR CONSTRUCTION</text>
 
-    <text x="${x + 12}" y="${y + 46}" font-family="IBM Plex Sans, sans-serif" font-size="8" fill="${MUTE}" letter-spacing="0.6">PROJECT</text>
-    <text x="${x + 78}" y="${y + 46}" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="${INK}">${esc(scene.name)}</text>
-    <text x="${x + 12}" y="${y + 56}" font-family="IBM Plex Sans, sans-serif" font-size="7.5" fill="${MUTE}">New Cairo, Egypt</text>
+    <text x="${n(x + 12)}" y="${n(y + 46)}" font-family="IBM Plex Sans, sans-serif" font-size="7.5" fill="${MUTE}" letter-spacing="0.6">PROJECT</text>
+    <text x="${n(x + 76)}" y="${n(y + 46)}" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="${INK}">${esc(scene.name)}</text>
+    <text x="${n(x + 76)}" y="${n(y + 56)}" font-family="IBM Plex Sans, sans-serif" font-size="7.5" fill="${MUTE}">New Cairo, Egypt</text>
 
-    <text x="${x + 12}" y="${y + 78}" font-family="IBM Plex Sans, sans-serif" font-size="8" fill="${MUTE}" letter-spacing="0.6">SHEET</text>
-    <text x="${x + 78}" y="${y + 78}" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="500" fill="${INK}">${esc(meta.title)}</text>
+    <text x="${n(x + 12)}" y="${n(y + 78)}" font-family="IBM Plex Sans, sans-serif" font-size="7.5" fill="${MUTE}" letter-spacing="0.6">SHEET</text>
+    <text x="${n(x + 76)}" y="${n(y + 78)}" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="500" fill="${INK}">${esc(meta.title)}</text>
+    <text x="${n(x + COL.w - 12)}" y="${n(y + 78)}" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="7.5" fill="${MUTE}" letter-spacing="0.6">${meta.discipline}</text>
 
-    <text x="${x + 12}" y="${y + 108}" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="${INK}">${meta.number}</text>
-    <text x="${x + 78}" y="${y + 108}" font-family="IBM Plex Mono, monospace" font-size="9" fill="${MUTE}">${date}   1:50 @ A3   ${index}/${total}</text>
-    <text x="${x + 12}" y="${y + 120}" font-family="IBM Plex Sans, sans-serif" font-size="7" fill="${MUTE}">Quantities and specification by Wright.</text>
-    <text x="${x + 12}" y="${y + 128}" font-family="IBM Plex Sans, sans-serif" font-size="7" fill="${MUTE}">Structural and MEP work to be certified by a licensed engineer.</text>
-  </g>`
+    <text x="${n(x + 12)}" y="${n(y + 108)}" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="${INK}">${meta.number}</text>
+    <text x="${n(x + 76)}" y="${n(y + 108)}" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="${MUTE}">${date}   1:50 @ A3   SHEET ${index} OF ${total}</text>
+    <text x="${n(x + 12)}" y="${n(y + 120)}" font-family="IBM Plex Sans, sans-serif" font-size="7" fill="${MUTE}">Quantities and specification generated by Wright from the project model.</text>
+    <text x="${n(x + 12)}" y="${n(y + 128)}" font-family="IBM Plex Sans, sans-serif" font-size="7" fill="${MUTE}">Structural and MEP design to be certified by a licensed engineer.</text>`
 }
 
 function northArrow(x: number, y: number): string {
   return `<g transform="translate(${x} ${y})">
-    <circle r="16" fill="none" stroke="${HAIRLINE}" stroke-width="0.8"/>
-    <polygon points="0,-13 5,6 0,1.5 -5,6" fill="${INK}"/>
-    <text y="-19" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="9" font-weight="600" fill="${INK}">N</text>
+    <circle r="15" fill="none" stroke="${HAIRLINE}" stroke-width="0.8"/>
+    <polygon points="0,-12 4.5,5.5 0,1.5 -4.5,5.5" fill="${INK}"/>
+    <text y="-18" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="8.5" font-weight="600" fill="${INK}">N</text>
   </g>`
 }
 
-/* ------------------------------------------------------------------ the builder */
+/* ------------------------------------------------------------------ per-sheet data */
 
-/** Schedule quantity per kind, already formatted for the legend. Wall removals total their
- *  face area (the number a demolition crew quotes); everything else is a pluralised count. */
 function quantityByKind(scene: Scene, anns: AnnotationNode[]): Map<AnnotationKind, string> {
   const out = new Map<AnnotationKind, string>()
   const counts = new Map<AnnotationKind, number>()
   for (const a of anns) counts.set(a.kind, (counts.get(a.kind) ?? 0) + 1)
 
-  for (const [kind, n] of counts) {
+  for (const [kind, count] of counts) {
     if (kind === 'remove_wall') {
-      const area = anns
-        .filter((a) => a.kind === 'remove_wall')
-        .reduce((sum, a) => sum + removalArea(scene, a), 0)
+      const area = anns.filter((a) => a.kind === 'remove_wall').reduce((s, a) => s + removalArea(scene, a), 0)
       out.set(kind, `${area.toFixed(1)} m²`)
     } else {
       const unit = ANNOTATION_META[kind].unit
-      out.set(kind, `${n} ${unit}${n === 1 ? '' : 's'}`)
+      out.set(kind, `${count} ${unit}${count === 1 ? '' : 's'}`)
     }
   }
   return out
 }
 
-/** Render one sheet to a standalone SVG string. */
-export function renderSheet(scene: Scene, kind: SheetKind, index = 1, total = 1): string {
+const NOTES: Record<SheetKind, string[]> = {
+  floor: [
+    'All dimensions in millimetres, to structural face unless noted otherwise.',
+    'Contractor to verify all dimensions on site before ordering or fabrication.',
+    'Room areas are net internal, measured to finished wall face.',
+  ],
+  demolition: [
+    'Load-bearing status of all walls to be confirmed by a licensed structural engineer before any demolition begins.',
+    'Isolate and make safe all electrical and water services in the affected zone prior to works.',
+    'Protect all surfaces to remain. Remove debris from site daily.',
+    'Quantities shown are gross wall face area, for pricing only.',
+  ],
+  furniture: [
+    'Furniture positions are indicative and coordinated with power and lighting layouts.',
+    'Refer to the furniture schedule for specification, supplier and unit price.',
+    'Minimum 900 mm maintained to principal circulation routes.',
+  ],
+  power: [
+    'Schematic layout only. Circuit design, cable sizing and protective device selection by a licensed electrical engineer.',
+    'Mounting heights shown to centre of accessory above finished floor level.',
+    'All socket outlets to be switched, to Egyptian Code of Practice.',
+    'Final positions to be confirmed on site against the furniture layout.',
+  ],
+  ceiling: [
+    'Schematic layout only. Lighting design and circuit loading by a licensed electrical engineer.',
+    'Fixture positions set out from finished wall faces, dimensions to fixture centre.',
+    'Switch legs indicative; final switching to be agreed with the client before first fix.',
+  ],
+  plumbing: [
+    'Schematic layout only. Pipe sizing, gradients and venting by a licensed plumbing engineer.',
+    'Drainage to fall a minimum 1:40 to the nearest stack unless noted otherwise.',
+    'All supply points to be isolated individually and pressure tested before closing up.',
+  ],
+}
+
+/** The schedule that belongs on each sheet, if any. */
+function scheduleFor(
+  kind: SheetKind, scene: Scene, shown: AnnotationNode[], tagged: TaggedItem[], x: number, y: number,
+): { svg: string; height: number } | null {
+  const money = (v?: number): string => (v == null ? '—' : v.toLocaleString('en-US'))
+
+  if (kind === 'furniture') {
+    const rows = tagged.filter((t) => glyphFor(t.item.assetKey) !== 'rug')
+    const cols: Column[] = [
+      { label: 'Tag', width: 34, mono: true },
+      { label: 'Description', width: 122 },
+      { label: 'Supplier', width: 66 },
+      { label: 'EGP', width: 78, align: 'right', mono: true },
+    ]
+    const total = rows.reduce((s, t) => s + (t.info?.price_egp ?? 0), 0)
+    return {
+      svg: renderTable({
+        title: 'Furniture Schedule',
+        columns: cols,
+        x, y,
+        rows: rows.map((t) => [
+          t.tag,
+          t.info?.name ?? t.item.assetKey.split('.').slice(-1)[0].replace(/_/g, ' '),
+          t.info?.retailer ?? '—',
+          money(t.info?.price_egp),
+        ]),
+        footer: ['', 'TOTAL', '', money(total)],
+      }),
+      height: tableHeight(rows.length, true) + 14,
+    }
+  }
+
+  if (kind === 'demolition') {
+    const rows = shown.filter((a) => a.kind === 'remove_wall')
+    const cols: Column[] = [
+      { label: '#', width: 24, mono: true },
+      { label: 'Element', width: 118 },
+      { label: 'Area', width: 56, align: 'right', mono: true },
+      { label: 'Method', width: 102 },
+    ]
+    return {
+      svg: renderTable({
+        title: 'Demolition Schedule',
+        columns: cols,
+        x, y,
+        rows: rows.map((a, i) => {
+          const wall = scene.walls.find((ww) => ww.id === a.wallId)
+          return [
+            String(i + 1),
+            wall?.semantic?.replace(/_/g, ' ') ?? 'wall',
+            `${removalArea(scene, a).toFixed(1)} m²`,
+            'Strip out, cart away',
+          ]
+        }),
+        footer: ['', 'TOTAL', `${rows.reduce((s, a) => s + removalArea(scene, a), 0).toFixed(1)} m²`, ''],
+      }),
+      height: tableHeight(rows.length, true) + 14,
+    }
+  }
+
+  if (kind === 'power') {
+    const circuits = circuitsByRoom(scene, shown)
+    const cols: Column[] = [
+      { label: 'Ckt', width: 34, mono: true },
+      { label: 'Area served', width: 116 },
+      { label: 'Pts', width: 30, align: 'right', mono: true },
+      { label: 'Breaker', width: 120, mono: true },
+    ]
+    const rows = [...circuits.entries()].map(([zoneId, ckt]) => {
+      const zone = scene.zones.find((z) => z.id === zoneId)
+      const devices = shown.filter((a) => (zoneOf(scene, a)?.id ?? 'x') === zoneId)
+      const hasAc = devices.some((d) => d.kind === 'ac_unit')
+      return [ckt, zone?.name ?? '—', String(devices.length), hasAc ? '20 A — by engineer' : '16 A — by engineer']
+    })
+    return {
+      svg: renderTable({ title: 'Panel Schedule — DB-1', columns: cols, x, y, rows }),
+      height: tableHeight(rows.length, false) + 14,
+    }
+  }
+
+  if (kind === 'ceiling') {
+    const cols: Column[] = [
+      { label: 'Type', width: 38, mono: true },
+      { label: 'Location', width: 124, },
+      { label: 'Mount', width: 138 },
+    ]
+    const rows = shown.map((a, i) => [`L${i + 1}`, zoneOf(scene, a)?.name ?? '—', 'Surface, ceiling'])
+    return {
+      svg: renderTable({ title: 'Lighting Fixture Schedule', columns: cols, x, y, rows }),
+      height: tableHeight(rows.length, false) + 14,
+    }
+  }
+
+  if (kind === 'plumbing') {
+    const cols: Column[] = [
+      { label: 'Ref', width: 38, mono: true },
+      { label: 'Location', width: 108 },
+      { label: 'Service', width: 70 },
+      { label: 'Size', width: 84, align: 'right', mono: true },
+    ]
+    const rows = shown.map((a, i) => {
+      const zone = zoneOf(scene, a)
+      return [
+        `${a.kind === 'plumbing_point' ? 'W' : 'D'}${i + 1}`,
+        zone?.name ?? '—',
+        a.kind === 'plumbing_point' ? 'Cold supply' : 'Drainage',
+        pipeSize(a, zone),
+      ]
+    })
+    return {
+      svg: renderTable({ title: 'Plumbing Point Schedule', columns: cols, x, y, rows }),
+      height: tableHeight(rows.length, false) + 14,
+    }
+  }
+
+  if (kind === 'floor') {
+    const cols: Column[] = [
+      { label: 'Room', width: 130 },
+      { label: 'Floor finish', width: 110 },
+      { label: 'Area', width: 60, align: 'right', mono: true },
+    ]
+    const rows = scene.zones.map((z) => [z.name, z.floorMaterial.name, `${zoneArea(z).toFixed(1)} m²`])
+    return {
+      svg: renderTable({
+        title: 'Room Schedule',
+        columns: cols, x, y, rows,
+        footer: ['TOTAL', '', `${scene.zones.reduce((s, z) => s + zoneArea(z), 0).toFixed(1)} m²`],
+      }),
+      height: tableHeight(rows.length, true) + 14,
+    }
+  }
+
+  return null
+}
+
+/* ------------------------------------------------------------------ the builder */
+
+export function renderSheet(
+  scene: Scene, kind: SheetKind, index = 1, total = 1, lookup?: ProductLookup,
+): string {
   const meta = SHEETS[kind]
-  // Leave room for the dimension strings on the left/bottom and the legend on the right.
+  const colX = SHEET.w - MARGIN.right - COL.w
+
   const area = {
-    x: MARGIN.left + 76,
-    y: MARGIN.top + 46,
-    w: SHEET.w - MARGIN.left - MARGIN.right - 76 - 232,
-    h: SHEET.h - MARGIN.top - MARGIN.bottom - 46 - 96,
+    x: MARGIN.left + 60,
+    y: MARGIN.top + 62,
+    w: colX - COL.gap - (MARGIN.left + 60),
+    h: SHEET.h - MARGIN.top - MARGIN.bottom - 62 - 52,
   }
   const p = fitProjection(scene, area)
   const anns = scene.annotations ?? []
   const shown = anns.filter((a) => meta.shows.includes(a.kind))
-
-  // On the MEP and demolition sheets the architecture drops back to a ghost so the overlay
-  // reads first — the same convention a consultant's drawing uses.
+  const tagged = tagItems(scene, lookup)
   const ghost = kind !== 'floor' && kind !== 'furniture'
 
   const overlay =
     kind === 'demolition' ? demolitionOverlay(scene, p)
-    : kind === 'furniture' ? furnitureOverlay(scene, p)
-    : shown.map((a) => {
-        const [x, y] = p.project(a.position)
-        return annotationSymbol(a.kind, x, y)
-      }).join('\n')
+    : kind === 'furniture' ? furnitureOverlay(tagged, p)
+    : kind === 'power' ? powerOverlay(scene, p, shown)
+    : kind === 'ceiling' ? ceilingOverlay(scene, p, shown)
+    : kind === 'plumbing' ? plumbingOverlay(scene, p, shown)
+    : ''
 
-  const legendX = SHEET.w - MARGIN.right - 196
+  // Data column, stacked top-down: legend, schedule, notes. The title block is pinned to
+  // the bottom, so the notes get whatever is left.
+  let cy = MARGIN.top + 62
+  const visibleKinds = meta.shows.filter((k) => shown.some((a) => a.kind === k))
+  const legendSvg = legend(visibleKinds, quantityByKind(scene, shown), colX, cy, COL.w)
+  cy += legendHeight(visibleKinds)
+
+  const schedule = scheduleFor(kind, scene, shown, tagged, colX, cy)
+  if (schedule) cy += schedule.height
+
+  const notes = NOTES[kind]
+  const notesFits = cy + notesHeight(notes, COL.w) < SHEET.h - MARGIN.bottom - TITLE_BLOCK_H - 10
+  const notesSvg = notesFits ? notesBlock('General Notes', notes, colX, cy, COL.w) : ''
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET.w}" height="${SHEET.h}" viewBox="0 0 ${SHEET.w} ${SHEET.h}">
   <defs>
@@ -380,35 +613,29 @@ export function renderSheet(scene: Scene, kind: SheetKind, index = 1, total = 1)
   </defs>
   <rect width="${SHEET.w}" height="${SHEET.h}" fill="#FFFFFF"/>
   <rect x="${MARGIN.left}" y="${MARGIN.top}" width="${SHEET.w - MARGIN.left - MARGIN.right}" height="${SHEET.h - MARGIN.top - MARGIN.bottom}" fill="none" stroke="${INK}" stroke-width="1.2"/>
+  <line x1="${n(colX - COL.gap / 2)}" y1="${MARGIN.top}" x2="${n(colX - COL.gap / 2)}" y2="${SHEET.h - MARGIN.bottom}" stroke="${HAIRLINE}" stroke-width="0.8"/>
 
-  <text x="${MARGIN.left + 16}" y="${MARGIN.top + 30}" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="500" fill="${INK}">${esc(meta.title)}</text>
-  <text x="${MARGIN.left + 16}" y="${MARGIN.top + 45}" font-family="IBM Plex Mono, monospace" font-size="9" fill="${MUTE}">${esc(scene.name)} · ${meta.number}</text>
+  <text x="${MARGIN.left + 16}" y="${MARGIN.top + 32}" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="500" fill="${INK}">${esc(meta.title)}</text>
+  <text x="${MARGIN.left + 16}" y="${MARGIN.top + 48}" font-family="IBM Plex Mono, monospace" font-size="9" fill="${MUTE}">${esc(scene.name)} · ${meta.number} · 1:50</text>
 
-  ${basePlan(scene, p, { ghost })}
-  ${roomLabels(scene, p, { ghost })}
-  ${dimensions(p)}
+  ${basePlan(scene, p, ghost)}
+  ${dimensions(scene, p)}
   ${overlay}
-  ${northArrow(SHEET.w - MARGIN.right - 254, MARGIN.top + 52)}
-  ${legend(
-    meta.shows.filter((k) => shown.some((a) => a.kind === k)),
-    quantityByKind(scene, shown),
-    legendX,
-    MARGIN.top + 90,
-    kind === 'demolition' ? 'Load-bearing status to be confirmed by a licensed structural engineer.' : undefined,
-  )}
+  ${roomLabels(scene, p, ghost, kind === 'floor')}
+  ${northArrow(colX - COL.gap - 26, MARGIN.top + 44)}
+  ${legendSvg}
+  ${schedule?.svg ?? ''}
+  ${notesSvg}
   ${titleBlock(scene, meta, index, total)}
 </svg>`
 }
 
-/** The full set, in issue order. Sheets whose annotation kinds are all absent are skipped —
- *  an unfurnished, unannotated flat should not emit six near-empty drawings. */
-export function renderSet(scene: Scene): { meta: SheetMeta; svg: string }[] {
+export function renderSet(scene: Scene, lookup?: ProductLookup): { meta: SheetMeta; svg: string }[] {
   const anns = scene.annotations ?? []
   const wanted = SHEET_ORDER.filter((k) => {
-    const meta = SHEETS[k]
     if (k === 'floor') return true
     if (k === 'furniture') return scene.items.length > 0
-    return anns.some((a) => meta.shows.includes(a.kind))
+    return anns.some((a) => SHEETS[k].shows.includes(a.kind))
   })
-  return wanted.map((k, i) => ({ meta: SHEETS[k], svg: renderSheet(scene, k, i + 1, wanted.length) }))
+  return wanted.map((k, i) => ({ meta: SHEETS[k], svg: renderSheet(scene, k, i + 1, wanted.length, lookup) }))
 }
