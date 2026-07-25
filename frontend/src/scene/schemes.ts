@@ -102,7 +102,7 @@ const categoryOf = (assetKey: string): string => assetKey.split('.')[0] ?? asset
 
 /** One canonical surface waypoint per wall bordering the region (probe: wall centre nudged
  *  inward must land inside the region bounds), longest wall first. */
-function regionWalls(reg: WaypointRegistry, regionName: string): { name: string; surf: SurfaceWaypoint; len: number }[] {
+export function regionWalls(reg: WaypointRegistry, regionName: string): { name: string; surf: SurfaceWaypoint; len: number }[] {
   const r = reg.regions[regionName]
   if (!r) return []
   const [min, max] = r.bounds

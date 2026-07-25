@@ -21,7 +21,7 @@ import { useEditMemory } from './edit-memory'
 import { useSelection } from './selection'
 import { describeScene } from './describe'
 import { scaleObject } from './scale'
-import { furnishRoom, type GroupSpec } from './schemes'
+import { furnishRoom, regionWalls, type GroupSpec } from './schemes'
 import { useShopDrawer } from '../sourcing/shop-drawer-store'
 
 export interface ToolCall {
@@ -418,6 +418,19 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const namesWall = wallRef && (wallRef.relation || (wallRef.name?.startsWith('wall:')))
           if (meta.onWall || namesWall) {
             wallId = wallRef ? resolveWall(reg, wallRef) ?? undefined : undefined
+            // A wall-mounted kind named a ROOM rather than a wall — "put an AC unit in the
+            // master bedroom" is the natural phrasing and the resolver emits it, so pick a
+            // wall of that room instead of failing. AC goes on an exterior wall (the
+            // condenser has to reach outside); everything else takes the longest wall.
+            if (!wallId && atRef && meta.onWall && kindRaw !== 'remove_wall') {
+              const candidates = regionWalls(reg, atRef)
+              const preferExterior = kindRaw === 'ac_unit'
+              const pick =
+                (preferExterior
+                  ? candidates.find((c) => s.scene.walls.find((w) => w.id === c.surf.wallId)?.exterior)
+                  : undefined) ?? candidates[0]
+              wallId = pick?.surf.wallId
+            }
             const wall = wallId ? s.scene.walls.find((w) => w.id === wallId) : undefined
             if (!wall) {
               results.push({ tool: call.name, ok: false, error: `could not resolve a wall for ${kindRaw} from ${JSON.stringify(at)}` })
