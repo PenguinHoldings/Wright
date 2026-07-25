@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generated drawing samples (emit-samples.test.ts)
+drawing-samples/
