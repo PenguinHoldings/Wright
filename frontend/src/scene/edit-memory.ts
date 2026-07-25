@@ -25,6 +25,7 @@ export type EditRecord =
   | { kind: 'lighting_intensity'; level: number; at: number }
   | { kind: 'time_of_day';    hour: number;    at: number }
   | { kind: 'profile';        profileId: string; at: number }
+  | { kind: 'annotate_construction'; annotationId: string; annotationKind: string; where: string; at: number }
 
 const MAX_ENTRIES = 8
 

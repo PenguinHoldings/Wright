@@ -154,13 +154,11 @@ export default function Workspace() {
 
         <div className="flex items-center gap-1.5">
           <BillTotal />
-          {DEV && (
-            <button
-              onClick={resetScene}
-              className="rounded-md border border-hairline px-2.5 py-1 text-[11.5px] text-mute transition-colors hover:border-line hover:text-ink"
-              title="Reset scene + chat"
-            >Reset</button>
-          )}
+          <button
+            onClick={resetScene}
+            className="rounded-md border border-hairline px-2.5 py-1 text-[11.5px] text-mute transition-colors hover:border-line hover:text-ink"
+            title="Reset the room to the template and clear the chat (asks first)"
+          >Reset</button>
           <button
             onClick={manualRender}
             disabled={rendering}
@@ -196,9 +194,10 @@ export default function Workspace() {
 
           <div className="relative min-h-0 flex-1">
             {/* The 3D canvas stays mounted whatever tab is showing — tearing it down would
-                lose the WebGL context and texture cache. Panels cover it. */}
+                lose the WebGL context and texture cache. Panels cover it, and `active`
+                pauses its frameloop so a hidden canvas costs zero GPU. */}
             <div className={`absolute inset-0 ${tab === 'viewport' ? '' : 'invisible'}`}>
-              <SceneCanvas />
+              <SceneCanvas active={tab === 'viewport'} />
               <MaterialPicker />
               <SourcingPanel />
 

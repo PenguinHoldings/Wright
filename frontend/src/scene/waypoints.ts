@@ -183,7 +183,36 @@ export function buildWaypoints(scene: Scene): WaypointRegistry {
     return [...(c.windows ? ['window'] : []), ...(c.doors ? ['door'] : []), ...c.itemCats]
   }
 
-  /** Append width + live content to a base label, e.g. "back wall, 8.0 m wide — holds 2 windows". */
+  /** The longest stretch of this wall with no door and no furniture against it — the number
+   *  a designer actually needs ("will the 2.4 m sofa go here?"). Windows don't cut it (low
+   *  pieces sit under windows); the tall-item window rule is enforced by obstacles.ts. */
+  const freeRun = (w: WallNode): number => {
+    const L = len(w)
+    const dir = unit(sub(w.end, w.start))
+    const cuts: [number, number][] = []
+    for (const op of scene.openings) {
+      if (op.wallId !== w.id || op.type !== 'door') continue
+      const c = op.position * L
+      cuts.push([c - op.width / 2 - 0.3, c + op.width / 2 + 0.3])
+    }
+    for (const it of scene.items) {
+      if (distToSegment(it.position, w.start, w.end) >= 0.75) continue
+      const t = dot(sub(it.position, w.start), dir)
+      const half = Math.max(it.dimensions.width, it.dimensions.depth) / 2
+      cuts.push([t - half, t + half])
+    }
+    cuts.sort((a, b) => a[0] - b[0])
+    let cursor = 0.1
+    let best = 0
+    for (const [c0, c1] of cuts) {
+      if (c0 > cursor) best = Math.max(best, Math.min(c0, L - 0.1) - cursor)
+      cursor = Math.max(cursor, c1)
+    }
+    return Math.max(0, best, L - 0.1 - cursor)
+  }
+
+  /** Append width + live content + remaining free run, e.g.
+   *  "back wall, 8.0 m wide — holds 2 windows; ~4.6 m free". */
   const describe = (base: string, w: WallNode): string => {
     const c = contentByWall.get(w.id)!
     const bits: string[] = []
@@ -191,7 +220,7 @@ export function buildWaypoints(scene: Scene): WaypointRegistry {
     if (c.doors) bits.push(`${c.doors} door${c.doors > 1 ? 's' : ''}`)
     for (const cat of c.itemCats) bits.push(`a ${cat}`)
     const content = bits.length ? ` — holds ${bits.join(', ')}` : ''
-    return `${base}, ${len(w).toFixed(1)} m wide${content}`
+    return `${base}, ${len(w).toFixed(1)} m wide${content}; ~${freeRun(w).toFixed(1)} m free`
   }
 
   const mkSurface = (w: WallNode, direction: string, base: string): SurfaceWaypoint => ({
@@ -274,9 +303,14 @@ export function buildWaypoints(scene: Scene): WaypointRegistry {
     }
   }
 
-  // Regions — one per zone, keyed by category, id, and natural room name.
+  // Regions — one per zone, keyed by category, id, and natural room name. Dimensions in
+  // the description so the model can size furniture groups to the actual room.
   for (const z of scene.zones) {
-    const wp: RegionWaypoint = { zoneId: z.id, bounds: polyBounds(z.polygon), description: `${z.name} (${z.category})` }
+    const [bmin, bmax] = polyBounds(z.polygon)
+    const wp: RegionWaypoint = {
+      zoneId: z.id, bounds: [bmin, bmax],
+      description: `${z.name} (${z.category}), ${(bmax[0] - bmin[0]).toFixed(1)}×${(bmax[1] - bmin[1]).toFixed(1)} m`,
+    }
     reg.regions[`region:${z.category}`] = wp
     reg.regions[`region:${z.id}`] = wp
     const slug = z.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
@@ -322,6 +356,16 @@ export function buildWaypoints(scene: Scene): WaypointRegistry {
   for (const z of scene.zones) {
     const c = polyCentroid(z.polygon)
     reg.anchors[`anchor:center_${z.category}`] = { position: c, rotation: 180, description: `centre of the ${z.name}` }
+    // Corner anchors — where plants, floor lamps, and tall accents naturally live. Inset
+    // 0.45 m along the corner diagonal, turned to face the room.
+    z.polygon.forEach((p, i) => {
+      const toC = unit(sub(c, p))
+      const pos: Vec2 = [p[0] + toC[0] * 0.45, p[1] + toC[1] * 0.45]
+      reg.anchors[`anchor:corner_${z.category}_${i + 1}`] = {
+        position: pos, rotation: facing(pos, c),
+        description: `corner ${i + 1} of the ${z.name} (plants, floor lamps, tall accents)`,
+      }
+    })
   }
   for (const [fpName, fp] of Object.entries(reg.focalPoints)) {
     const key = fpName.split(':')[1] // window_1 | hearth | tv

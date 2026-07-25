@@ -96,6 +96,148 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "furnish_room",
+        "description": (
+            "Furnish ONE room as a composed ensemble — the preferred tool whenever the "
+            "directive is to furnish/stage/design a room (not a single-item add). Emit a "
+            "declarative spec; the editor compiles it deterministically: seating_group = "
+            "sofa on the best wall + rug under the seat fronts + coffee table + armchair(s) "
+            "angled toward the sofa + side table + lamp + corner plant; bed_wall = bed "
+            "centred + nightstands both sides + wardrobe on a windowless wall; dining_set = "
+            "table + chairs around it; corner_accents = plant + floor lamp in free corners. "
+            "Idempotent: pieces the room already has are KEPT, not duplicated — so it is "
+            "also how you re-stage a room while keeping what the user likes. Pick specific "
+            "asset keys per role in `assets` to control the look (e.g. {'sofa': "
+            "'sofa.white_linen', 'rug': 'rug.sage_wool'}); omit a role to let the compiler "
+            "choose. Do NOT hand-place staging pieces one by one with place_object."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "region": {"type": "string", "description": "Region waypoint, e.g. 'region:living_room'."},
+                "groups": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "template": {"type": "string", "enum": ["seating_group", "bed_wall", "dining_set", "corner_accents"]},
+                            "wall": {"type": "string", "description": "Optional wall waypoint for the anchor piece (sofa/bed). Omit to auto-pick (seating faces the windows)."},
+                            "seats": {"type": "integer", "description": "seating_group: total seats (default 4). dining_set: 4 or 6."},
+                            "assets": {
+                                "type": "object",
+                                "description": "Optional explicit catalog keys by role: sofa, chair, rug, coffee_table, side_table, lamp, plant, bed, nightstand, wardrobe, table.",
+                                "additionalProperties": {"type": "string"},
+                            },
+                        },
+                        "required": ["template"],
+                    },
+                },
+            },
+            "required": ["region", "groups"],
+        },
+    },
+    {
+        "name": "design_apartment",
+        "description": (
+            "Design the WHOLE apartment in one compile — the required tool for whole-space "
+            "directives ('design the apartment', 'furnish everything'). One call: an "
+            "optional palette applied to every wall and floor, plus a furnish_room spec per "
+            "room. Never paint walls one by one or stage rooms with individual place_object "
+            "calls for these directives. Rooms typically get: living → seating_group (+ "
+            "dining_set if the room is large), bedrooms → bed_wall + corner_accents, "
+            "kitchen → corner_accents."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "palette": {
+                    "type": "object",
+                    "description": "Applied to EVERY wall/floor. Omit either to leave as-is.",
+                    "properties": {
+                        "walls": {
+                            "type": "object",
+                            "properties": {"name": {"type": "string"}, "color": {"type": "string"}, "texture": {"type": "string"}},
+                            "required": ["name", "color"],
+                        },
+                        "floors": {
+                            "type": "object",
+                            "properties": {"name": {"type": "string"}, "color": {"type": "string"}, "texture": {"type": "string"}},
+                            "required": ["name", "color"],
+                        },
+                    },
+                },
+                "rooms": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "region": {"type": "string"},
+                            "groups": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "template": {"type": "string", "enum": ["seating_group", "bed_wall", "dining_set", "corner_accents"]},
+                                        "wall": {"type": "string"},
+                                        "seats": {"type": "integer"},
+                                        "assets": {"type": "object", "additionalProperties": {"type": "string"}},
+                                    },
+                                    "required": ["template"],
+                                },
+                            },
+                        },
+                        "required": ["region", "groups"],
+                    },
+                },
+            },
+            "required": ["rooms"],
+        },
+    },
+    {
+        "name": "add_to_room",
+        "description": (
+            "Add a REAL retail product from the scraped Egyptian price catalog (IKEA Egypt, "
+            "Ariika, Cleopatra…) to the room. Searches the price book by keywords, generates "
+            "the product's 3D asset from its photo on demand (Meta SAM 3D — takes ~30s and "
+            "costs ~$0.02 the first time; cached per product after), then places it exactly "
+            "like place_object. Use when the user asks for a real / buyable / branded product "
+            "('add an IKEA sofa', 'a real Ariika bean bag', 'something I can actually order'). "
+            "For generic furniture, prefer the built-in catalog with place_object — it's "
+            "instant and free. Say WHERE with `at` (same forms as place_object); omitted, the "
+            "item lands in the middle of the largest room."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Product search keywords, e.g. 'ikea 3-seat sofa dark grey'."},
+                "category": {"type": "string", "description": "Optional category filter, e.g. 'sofa', 'lamp'."},
+                "at": {
+                    "type": "object",
+                    "description": "Where to place it — same waypoint forms as place_object.",
+                    "properties": {
+                        "ref": {"type": "string", "description": "wall:* | anchor:* | focal_point:* | region:*."},
+                        "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
+                        "relative_to": {"type": "string"},
+                        "align": {"description": "Along a wall: 'left' | 'center' | 'right' or 0..1."},
+                    },
+                    "required": ["ref"],
+                },
+                "dimensions": {
+                    "type": "object",
+                    "description": "Real product dimensions in METRES if the user stated them (spec-sheet accuracy beats the category default).",
+                    "properties": {
+                        "width": {"type": "number"},
+                        "depth": {"type": "number"},
+                        "height": {"type": "number"},
+                    },
+                    "required": ["width", "depth", "height"],
+                },
+            },
+            "required": ["query"],
+        },
+    },
+    {
         "name": "move_object",
         "description": (
             "Move a placed item somewhere else. Identify it with `item_ref` (item id, "
@@ -224,6 +366,76 @@ TOOL_SCHEMAS = [
                 "factor": {"type": "number", "description": "Scale multiplier, clamped to 0.5–2.0."},
             },
             "required": ["item_ref", "factor"],
+        },
+    },
+    {
+        "name": "annotate_construction",
+        "description": (
+            "Add a CONSTRUCTION-INTENT annotation to the scene — the buildable markup a "
+            "contractor quotes against and Wright verifies (wall removals, electrical/water/AC "
+            "points). Use when the user describes structural or MEP work: 'knock down the "
+            "wall between the living room and kitchen', 'add outlets on the back wall', 'put a "
+            "light switch by the door', 'AC in the master bedroom', 'a drain for the kitchen "
+            "sink'. `kind` is one of: remove_wall, add_outlet, add_switch, light_point, "
+            "ac_unit, drainage_point, plumbing_point. Say WHERE with `at`: a wall waypoint "
+            "(wall:*, or relation+relative_to) for wall removals and wall-mounted points; a "
+            "region waypoint (region:*) for ceiling/floor points (light_point, drainage). "
+            "remove_wall is ALWAYS flagged for structural verification — Wright quantifies and "
+            "specifies, a human engineer certifies. One annotation per call."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "enum": ["remove_wall", "add_outlet", "add_switch", "light_point", "ac_unit", "drainage_point", "plumbing_point"],
+                    "description": "The construction action.",
+                },
+                "at": {
+                    "type": "object",
+                    "description": "Where — a wall waypoint (wall removals, outlets, switches, AC) or a region waypoint (light/drain points). Same forms as place_object `at`.",
+                    "properties": {
+                        "ref": {"type": "string", "description": "wall:* for wall work, region:* for room points."},
+                        "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
+                        "relative_to": {"type": "string"},
+                        "align": {"description": "Along a wall: 'left' | 'center' | 'right' or 0..1. Default center."},
+                    },
+                    "required": ["ref"],
+                },
+                "note": {"type": "string", "description": "Optional spec, e.g. 'double socket', 'split AC 1.5HP', 'confirm load-bearing'."},
+            },
+            "required": ["kind", "at"],
+        },
+    },
+    {
+        "name": "remove_annotation",
+        "description": (
+            "Remove a construction annotation. Identify it with `annotation_ref`: an exact "
+            "annotation id, a kind ('add_outlet', 'remove_wall', …) to drop the most recent of "
+            "that kind, or 'last'/'it' for the most recent. Use for 'remove that outlet', "
+            "'cancel the wall removal', 'undo the last annotation'."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"annotation_ref": {"type": "string", "description": "Annotation id, kind, or 'last'/'it'."}},
+            "required": ["annotation_ref"],
+        },
+    },
+    {
+        "name": "set_budget",
+        "description": (
+            "Set (or clear) the project's target budget in EGP. When the user names a total "
+            "fit-out budget — 'design this for 400k', 'keep the whole thing under 250,000 EGP', "
+            "'my budget is 1.2 million' — call this. Wright then fits the finish grades across "
+            "the scope to land under it (premium on the biggest/most-visible surfaces first), "
+            "and the LIVE BILL TOTAL reflects that budget-fit mix. Pass amount_egp=0 to clear "
+            "the budget and go back to a single uniform grade. Setting a budget does not change "
+            "furniture choices — swap items with swap_object if the budget still can't be met."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"amount_egp": {"type": "number", "description": "Target total in EGP, or 0 to clear."}},
+            "required": ["amount_egp"],
         },
     },
     {

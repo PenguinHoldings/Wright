@@ -16,6 +16,7 @@ import { useStyleProfile } from '../refs/profile-bridge'
 import { uploadRefImage } from '../refs/client'
 import { useDecisions } from '../refs/decisions'
 import { billTotalSnapshot } from '../sourcing/bill'
+import { addQueryToRoom } from '../sourcing/add-to-room'
 import { fmtCompact } from '../sourcing/finishes'
 import { useStage } from './stage'
 import { useRenders } from './renders'
@@ -57,15 +58,36 @@ const PROVIDERS: { value: Provider; label: string }[] = [
   { value: 'gemini', label: 'Gemini' },
 ]
 
-// OpenRouter model options for live A/B testing — current (June 2026) fast, tool-use-capable
-// instruct models (reasoning models are a poor fit here: the leverage is the tool surface, not
-// the model's chain-of-thought). The picker overrides OPENROUTER_MODEL per request.
+// OpenRouter model options — two tiers. FAST is the daily-driver edit loop (latency is the
+// product feel; reasoning models are a poor fit — the leverage is the tool surface, not
+// chain-of-thought). SOTA is for demo runs and eval: strongest tool-use frontier models.
+// Ids verified against the live OpenRouter /models endpoint (2026-07-17).
+// The picker overrides OPENROUTER_MODEL per request.
 const DEFAULT_MODEL = 'deepseek/deepseek-v4-flash'
-const MODELS: { value: string; label: string }[] = [
-  { value: 'deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash' },   // default — fast, ~free
-  { value: 'openai/gpt-5.4-nano', label: 'GPT-5.4 nano' },               // demo: fast, stronger tool-use
-  { value: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5' },    // demo: strongest tool-use
+const MODEL_GROUPS: { group: string; models: { value: string; label: string }[] }[] = [
+  {
+    group: 'Fast',
+    models: [
+      { value: 'deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash' },   // default — fast, ~free
+      { value: 'openai/gpt-5.4-nano', label: 'GPT-5.4 nano' },               // fast, stronger tool-use
+      { value: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5' },    // strongest fast tool-use
+      { value: 'google/gemini-3.5-flash', label: 'Gemini 3.5 Flash' },
+    ],
+  },
+  {
+    group: 'SOTA',
+    models: [
+      { value: 'anthropic/claude-fable-5', label: 'Claude Fable 5' },
+      { value: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5' },
+      { value: 'anthropic/claude-opus-4.8-fast', label: 'Claude Opus 4.8 (fast)' },
+      { value: 'openai/gpt-5.5', label: 'GPT-5.5' },
+      { value: 'google/gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro' },
+      { value: 'x-ai/grok-4.5', label: 'Grok 4.5' },
+      { value: 'deepseek/deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
+    ],
+  },
 ]
+const MODELS: { value: string; label: string }[] = MODEL_GROUPS.flatMap((g) => g.models)
 const MODEL_KEY = 'wright.model'
 
 // Example directives for the empty state — click to run. Doubles as a guide to what Wright does.
@@ -83,7 +105,9 @@ const HISTORY_KEY = 'wright.chat.v1'
 // short window of prior turns (older intent is already baked into the scene).
 // A normal turn now uses 2 rounds (act, then a text-only confirmation round); leave headroom
 // for one error-driven self-correction round on top of that, plus a question round (W3).
-const MAX_ITERS = 5
+// Whole-apartment directives legitimately work room-by-room across rounds — the cap allows
+// living + dining + kitchen + bedroom passes plus corrections before the loop stops.
+const MAX_ITERS = 9
 const HISTORY_TURNS = 16
 
 /** Collapse a finished assistant turn into a faithful one-line narrative for cross-turn
@@ -166,10 +190,16 @@ function chunkBlocks(blocks: Block[]): Chunk[] {
 /** A run of tool calls, collapsible. Open while the turn is live; history mounts closed. */
 function ActivityGroup({ steps, live }: { steps: Extract<Block, { kind: 'step' }>[]; live: boolean }) {
   const [open, setOpen] = useState(live)
-  const failed = steps.filter((s) => s.data.status === 'error').length
-  const label = steps.length === 1
-    ? steps[0].data.toolName.replace(/_/g, ' ')
-    : `${steps.length} changes${failed ? ` · ${failed} failed` : ''}`
+  // Outcome-first framing: the header counts what LANDED. Failed intermediate attempts are
+  // normal agent-loop feedback — visible inside the expansion, never the headline.
+  const done = steps.filter((s) => s.data.status === 'done').length
+  const scheme = steps.find((s) => (s.data.toolName === 'design_apartment' || s.data.toolName === 'furnish_room') && s.data.status === 'done')
+  const schemeRooms = scheme?.data.detail?.split('\n').filter(Boolean).length ?? 0
+  const label = scheme
+    ? `${scheme.data.toolName === 'design_apartment' ? 'Apartment scheme' : 'Room scheme'} — ${schemeRooms} ${schemeRooms === 1 ? 'line' : 'lines'}`
+    : steps.length === 1
+      ? steps[0].data.toolName.replace(/_/g, ' ')
+      : `${done || steps.length} change${(done || steps.length) === 1 ? '' : 's'}`
 
   if (steps.length === 1 && live) return <ChatStep step={steps[0].data} />
 
@@ -181,7 +211,7 @@ function ActivityGroup({ steps, live }: { steps: Extract<Block, { kind: 'step' }
       >
         <span className={`text-[10px] text-mute transition-transform ${open ? 'rotate-90' : ''}`}>›</span>
         <span className="flex-1 text-[12px] text-ink-soft">{label}</span>
-        <span className={`h-1.5 w-1.5 rounded-full ${failed ? 'bg-red-500' : 'bg-emerald-500/70'}`} />
+        <span className={`h-1.5 w-1.5 rounded-full ${done ? 'bg-emerald-500/70' : 'bg-mute/50'}`} />
       </button>
       {open && (
         <div className="border-t border-hairline px-1 py-1">
@@ -394,6 +424,9 @@ export default function ChatPanel() {
         // The round's ask_user, if any — its "result" is the user's click, awaited after
         // the stream ends (W3.2). null slot in roundResults until then.
         let ask: { blockId: string; data: QuestionData; index: number } | null = null
+        // add_to_room calls are async (SAM 3D generation, ~30s) — same null-slot pattern:
+        // collected during the stream, executed sequentially after it ends.
+        const gens: { stepId: string; index: number; args: Record<string, unknown> }[] = []
         let roundMessage = ''
         let streamError: string | null = null
 
@@ -412,6 +445,19 @@ export default function ChatPanel() {
               appendBlock(replyId, { kind: 'question', id: blockId, data })
               if (data.target) focusOnWaypoint(data.target)
               ask = { blockId, data, index: roundCalls.length }
+              roundCalls.push({ id: `call_${iter}_${roundCalls.length}`, name: call.name, arguments: call.arguments ?? {} })
+              roundResults.push(null)
+              return
+            }
+            if (call.name === 'add_to_room') {
+              if (!began && !isUndoTurn) { useUndoStack.getState().begin(); began = true }
+              const stepId = crypto.randomUUID()
+              appendBlock(replyId, {
+                kind: 'step',
+                id: stepId,
+                data: { id: stepId, toolName: call.name, args: call.arguments ?? {}, status: 'running', startedAt: Date.now() },
+              })
+              gens.push({ stepId, index: roundCalls.length, args: call.arguments ?? {} })
               roundCalls.push({ id: `call_${iter}_${roundCalls.length}`, name: call.name, arguments: call.arguments ?? {} })
               roundResults.push(null)
               return
@@ -439,6 +485,20 @@ export default function ChatPanel() {
         const err: string | null = streamError
         if (err) { updateAssistant(replyId, (m) => ({ ...m, loading: false, error: err })); break }
         if (roundCalls.length === 0) break  // model just talked → turn complete
+
+        // Run the round's asset generations (sequentially — each may mutate the scene, and
+        // FAL calls are the expensive resource here, not wall-clock parallelism).
+        for (const g of gens) {
+          const result = await addQueryToRoom(g.args)
+          patchStep(replyId, g.stepId, {
+            status: result.ok ? 'done' : 'error',
+            detail: result.detail,
+            error: result.error,
+            finishedAt: Date.now(),
+          })
+          if (result.ok) okEdits++
+          roundResults[g.index] = result
+        }
 
         // A question round pauses here until the card is clicked (or bypassed by typing).
         let bypassed = false
@@ -499,7 +559,7 @@ export default function ChatPanel() {
         inputRef.current?.focus()
       }
     }
-  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall, answerQuestion, appendBlock, appendTextDelta])
+  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall, answerQuestion, appendBlock, appendTextDelta, patchStep])
 
   // Home → Workspace handoff: a directive typed on Home fires as the first message.
   useEffect(() => {
@@ -542,14 +602,18 @@ export default function ChatPanel() {
               title="Start a new session"
             >New session</button>
           )}
-          {DEV && provider === 'openrouter' && (
+          {provider === 'openrouter' && (
             <select
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              title="Model (OpenRouter) — A/B latency & tool-use reliability"
+              title="Resolver model (OpenRouter). Fast = daily edit loop; SOTA = demo runs."
               className="rounded-md border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-soft outline-none transition-colors hover:border-line"
             >
-              {MODELS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+              {MODEL_GROUPS.map((g) => (
+                <optgroup key={g.group} label={g.group}>
+                  {g.models.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                </optgroup>
+              ))}
             </select>
           )}
           {DEV && (

@@ -18,8 +18,10 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF } from '@react-three/drei'
+import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA, Vignette } from '@react-three/postprocessing'
+import PathTracer, { PathTraceBadge } from './PathTracer'
+import { usePathTrace } from './path-trace-store'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import { useRenderSettings } from '../scene/render-settings'
@@ -28,15 +30,18 @@ import CameraRig from './CameraRig'
 import ItemGizmo from './ItemGizmo'
 import { useCameraRig } from './camera-rig'
 import { sunForHour } from '../scene/time-of-day'
-import { getMaps, mapsReady, whenMapsReady, preloadRealSets, materialKind, tileSizeFor, dispScaleFor, tintColor, type MaterialKind, type MaterialMaps } from './textures'
+import { getMaps, mapsReady, whenMapsReady, materialKind, tileSizeFor, dispScaleFor, tintColor, antiTileOnBeforeCompile, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
+import { OpeningDecor, Cornice, CeilingFixture, Kitchenette, WallPlates } from './decor'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 
 // Shader tables required for rectAreaLight — one-time module init.
 RectAreaLightUniformsLib.init()
 import { getAsset, allAssets } from '../scene/asset-catalog'
 import { setMeasuredFootprint } from '../scene/asset-metrics'
-import type { ItemNode, LightingPreset, Material, OpeningNode, WallNode, ZoneNode } from '../scene/types'
+import type { AnnotationNode, ItemNode, LightingPreset, Material, OpeningNode, Scene, WallNode, ZoneNode } from '../scene/types'
+import { ANNOTATION_META } from '../scene/construction'
+import { useMarkupLayer } from './markup-store'
 
 const WALL_THICKNESS = 0.12
 const GLASS_THICKNESS = 0.04
@@ -48,6 +53,9 @@ const TRIM_COLOR = '#F1EDE6' // painted trim — casings, mullions
 const CEILING_DEFAULT = '#EFEAE3' // white plaster
 const HIGHLIGHT = '#B5966D' // wright-accent
 const deg = (d: number) => (d * Math.PI) / 180
+
+// Module counter behind sceneVersion (see SceneCanvas) — a remount key per scene edit.
+let nextSceneVersion = 1
 
 /** Darken a hex colour by a fraction (0.08 = 8% darker) for baseboard trim off the wall colour. */
 function darken(hex: string, f: number): string {
@@ -197,6 +205,7 @@ function TexturedBox({ size, position, rotY, material, glow, outline, events, uv
         normalScale={normalScaleByKind[kind]}
         emissive={HIGHLIGHT}
         emissiveIntensity={glow ?? 0}
+        onBeforeCompile={antiTileOnBeforeCompile}
         {...pbrByKind[kind]}
       />
       {outline && <Edges color={HIGHLIGHT} lineWidth={2} />}
@@ -334,6 +343,15 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
         .map((o) => (
           <OpeningFrame key={`f${o.id}`} opening={o} wallLen={L} ux={ux} uy={uy} sx={wall.start[0]} sy={wall.start[1]} rotY={rotY} wallHeight={wall.height} />
         ))}
+      <Cornice wall={wall} thickness={WALL_THICKNESS} />
+      {/* Poché cap — architectural section convention: the CUT face of a wall reads dark
+          and deliberate (like ink poché on a section drawing), not raw glowing plaster.
+          This is what makes the ceiling-less dollhouse read as a drawing, not a foam model.
+          Hidden from below by the ceiling planes in walk mode; visible only from above. */}
+      <mesh position={[mx + 0, wall.height + 0.011, -my]} rotation={[0, rotY, 0]}>
+        <boxGeometry args={[L + 0.012, 0.022, WALL_THICKNESS + 0.012]} />
+        <meshStandardMaterial color="#39362F" roughness={0.85} metalness={0} />
+      </mesh>
       {(hovered || selected) && label && <HoverLabel text={label} datum={`${L.toFixed(1)} m`} position={[mx, wall.height + 0.4, -my]} />}
     </group>
   )
@@ -388,6 +406,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
         normalScale={normalScaleByKind[kind]}
         emissive={HIGHLIGHT}
         emissiveIntensity={glow}
+        onBeforeCompile={antiTileOnBeforeCompile}
         {...pbrByKind[kind]}
       />
       {selected && <Edges color={HIGHLIGHT} lineWidth={2} />}
@@ -433,6 +452,7 @@ function CeilingPlane({ zone, height }: { zone: ZoneNode; height: number }) {
  *  above. Only opacity is mutated per frame (a uniform — no shader recompile). */
 function Ceilings({ zones, height }: { zones: ZoneNode[]; height: number }) {
   const group = useRef<THREE.Group>(null)
+  const lastOpacity = useRef(-1)
   const FADE_BAND = 0.6
   useFrame(({ camera }) => {
     const g = group.current
@@ -440,6 +460,10 @@ function Ceilings({ zones, height }: { zones: ZoneNode[]; height: number }) {
     const t = (camera.position.y - height) / FADE_BAND // 0 at ceiling, 1 a band above
     const opacity = 1 - Math.min(1, Math.max(0, t))
     g.visible = opacity > 0.001
+    // Opacity is clamped, so outside the fade band it's a constant 0 or 1 — skip the
+    // per-frame traversal entirely except while the camera is actually crossing the band.
+    if (opacity === lastOpacity.current) return
+    lastOpacity.current = opacity
     if (!g.visible) return
     g.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | undefined
@@ -449,6 +473,7 @@ function Ceilings({ zones, height }: { zones: ZoneNode[]; height: number }) {
   return (
     <group ref={group}>
       {zones.map((z) => <CeilingPlane key={z.id} zone={z} height={height} />)}
+      {zones.map((z) => <CeilingFixture key={`cf${z.id}`} zone={z} height={height} />)}
     </group>
   )
 }
@@ -490,25 +515,38 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY, events }: { item: ItemN
   const { prepared, footprint } = useMemo(() => {
     const cloned = gltfScene.clone(true)
 
-    // Sketchfab GLBs ship at wildly different unit scales — compute the actual bbox and
-    // rescale uniformly so the asset matches the catalog dimensions the rest of the system
-    // already reasons about (waypoints, footprint, the placement detail text).
+    // GLBs ship at arbitrary unit scales AND arbitrary proportions (Sketchfab authors,
+    // SAM 3D extractions) — scale each axis independently so the rendered bbox equals the
+    // catalog dimensions exactly. Catalog dims are authoritative: they're what placement,
+    // collision, waypoints, and the BOM already reason about, so the mesh must match them,
+    // not the other way round. Scale lives on this inner group (inside the item's yaw), so
+    // it acts in mesh axes; a 90°/270° per-asset offset swaps which of width/depth lands on
+    // mesh X vs Z (same convention as the footprint below). Diagonal offsets (e.g. 225°)
+    // have no axis mapping, so they keep the old uniform longest-to-longest scale.
     const bbox = new THREE.Box3().setFromObject(cloned)
     const size = new THREE.Vector3()
     bbox.getSize(size)
     const center = new THREE.Vector3()
     bbox.getCenter(center)
-    const currentMax = Math.max(size.x, size.y, size.z) || 1
-    const targetMax = Math.max(item.dimensions.width, item.dimensions.depth, item.dimensions.height)
-    const k = targetMax / currentMax
+    const cardinal = Math.abs(Math.sin((rotationOffsetY * 2 * Math.PI) / 180)) < 1e-6
+    const swapAxes = Math.abs(Math.sin((rotationOffsetY * Math.PI) / 180)) > Math.SQRT1_2
+    let kx: number, ky: number, kz: number
+    if (cardinal) {
+      kx = (swapAxes ? item.dimensions.depth : item.dimensions.width) / (size.x || 1)
+      ky = item.dimensions.height / (size.y || 1)
+      kz = (swapAxes ? item.dimensions.width : item.dimensions.depth) / (size.z || 1)
+    } else {
+      const targetMax = Math.max(item.dimensions.width, item.dimensions.depth, item.dimensions.height)
+      kx = ky = kz = targetMax / (Math.max(size.x, size.y, size.z) || 1)
+    }
 
-    cloned.scale.setScalar(k)
+    cloned.scale.set(kx, ky, kz)
     // Recenter the footprint on the group origin so the asset sits where placement put it
     // (many GLBs author their origin at a corner, not the centroid). X/Z are centered; Y is
     // dropped so the feet rest on the floor (bbox.min.y -> 0) rather than centered.
-    cloned.position.x = -center.x * k
-    cloned.position.z = -center.z * k
-    cloned.position.y = -bbox.min.y * k
+    cloned.position.x = -center.x * kx
+    cloned.position.z = -center.z * kz
+    cloned.position.y = -bbox.min.y * ky
 
     cloned.traverse((o) => {
       const mesh = o as THREE.Mesh
@@ -533,13 +571,13 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY, events }: { item: ItemN
     })
 
     // True rendered footprint in scene metres, expressed in the placement convention
-    // (width = along-wall at rotation 0, depth = into-room). The per-asset rotationOffsetY
-    // turns the raw GLB; an offset near 90°/270° swaps the X/Z extents.
-    const swap = Math.abs(Math.sin((rotationOffsetY * Math.PI) / 180)) > Math.SQRT1_2
+    // (width = along-wall at rotation 0, depth = into-room). With per-axis scaling this
+    // equals the catalog dims exactly; the uniform (diagonal-offset) path can still drift,
+    // and collision reads the real value from here either way.
     const footprint = {
-      width: (swap ? size.z : size.x) * k,
-      depth: (swap ? size.x : size.z) * k,
-      height: size.y * k,
+      width: (swapAxes ? size.z * kz : size.x * kx),
+      depth: (swapAxes ? size.x * kx : size.z * kz),
+      height: size.y * ky,
     }
     return { prepared: cloned, footprint }
   }, [gltfScene, item.dimensions.width, item.dimensions.depth, item.dimensions.height, rotationOffsetY])
@@ -648,6 +686,105 @@ function HoverLabel({ text, datum, position }: { text: string; datum?: string; p
   )
 }
 
+/** Construction-intent markup (W7) — the buildable overlay. A point annotation is a small
+ *  emissive puck at its scene position (at mounting height for wall-mounted kinds) with a
+ *  screen-constant chip naming it; a wall removal is a translucent red slab over the wall
+ *  it deletes, hatched with a red outline. Not photoreal — this is a drawing layer on top of
+ *  the render, toggleable, so it never pollutes the finished look. */
+function AnnotationMarker({ ann, ceilingHeight }: { ann: AnnotationNode; ceilingHeight: number }) {
+  const meta = ANNOTATION_META[ann.kind]
+  const [x, y] = ann.position
+  // Mounting height: wall-mounted kinds use their metadata height; ceiling points (lights)
+  // ride the ceiling; floor points (drains) sit just above the floor.
+  const up = ann.height != null ? ann.height : ann.kind === 'light_point' ? ceilingHeight - 0.05 : 0.04
+  const pos: [number, number, number] = [x, up, -y]
+  const label = meta.label + (ann.note ? ` · ${ann.note}` : '')
+
+  return (
+    <group>
+      <mesh position={pos}>
+        <sphereGeometry args={[0.09, 16, 16]} />
+        <meshStandardMaterial color={meta.color} emissive={meta.color} emissiveIntensity={0.6} roughness={0.4} metalness={0} />
+      </mesh>
+      {/* stem to the floor so the point reads in plan even at a shallow camera angle */}
+      <mesh position={[x, up / 2, -y]}>
+        <cylinderGeometry args={[0.008, 0.008, up, 6]} />
+        <meshBasicMaterial color={meta.color} transparent opacity={0.5} />
+      </mesh>
+      <Html position={pos} zIndexRange={[100, 0]} style={{ pointerEvents: 'none' }} center>
+        <div className="translate-y-[-18px] whitespace-nowrap rounded-md px-2 py-0.5 text-[10px] font-medium tracking-tight text-white ring-1 ring-white/20 backdrop-blur"
+             style={{ backgroundColor: meta.color + 'E6' }}>
+          {label}{meta.structural ? ' ⚠' : ''}
+        </div>
+      </Html>
+    </group>
+  )
+}
+
+/** The red slab over a wall flagged for removal. */
+function WallRemovalMarker({ ann, wall }: { ann: AnnotationNode; wall: WallNode }) {
+  const dx = wall.end[0] - wall.start[0], dy = wall.end[1] - wall.start[1]
+  const L = Math.hypot(dx, dy) || 1
+  const rotY = Math.atan2(dy, dx)
+  const mx = (wall.start[0] + wall.end[0]) / 2
+  const my = (wall.start[1] + wall.end[1]) / 2
+  const pos: [number, number, number] = [mx, wall.height / 2, -my]
+  const label = 'Remove wall' + (ann.note ? ` · ${ann.note}` : '')
+  return (
+    <group>
+      <mesh position={pos} rotation={[0, rotY, 0]}>
+        <boxGeometry args={[L, wall.height, WALL_THICKNESS + 0.08]} />
+        <meshBasicMaterial color="#D64545" transparent opacity={0.28} depthWrite={false} />
+        <Edges color="#D64545" />
+      </mesh>
+      <Html position={[mx, wall.height + 0.12, -my]} zIndexRange={[100, 0]} style={{ pointerEvents: 'none' }} center>
+        <div className="whitespace-nowrap rounded-md bg-[#D64545]/90 px-2 py-0.5 text-[10px] font-medium tracking-tight text-white ring-1 ring-white/20 backdrop-blur">
+          {label} ⚠
+        </div>
+      </Html>
+    </group>
+  )
+}
+
+/** The whole markup layer — one marker per annotation, gated on the toggle. */
+function MarkupLayer({ scene, ceilingHeight }: { scene: Scene; ceilingHeight: number }) {
+  const show = useMarkupLayer((s) => s.show)
+  const anns = scene.annotations ?? []
+  if (!show || !anns.length) return null
+  return (
+    <group>
+      {anns.map((ann) => {
+        if (ann.kind === 'remove_wall') {
+          const wall = scene.walls.find((w) => w.id === ann.wallId)
+          return wall ? <WallRemovalMarker key={ann.id} ann={ann} wall={wall} /> : null
+        }
+        return <AnnotationMarker key={ann.id} ann={ann} ceilingHeight={ceilingHeight} />
+      })}
+    </group>
+  )
+}
+
+/** Overlay chip to toggle the construction-markup layer — only shown once the scene has
+ *  annotations, so it never adds chrome to a plain furnished scene. */
+function MarkupToggle({ scene }: { scene: Scene }) {
+  const show = useMarkupLayer((s) => s.show)
+  const toggle = useMarkupLayer((s) => s.toggle)
+  const count = (scene.annotations ?? []).length
+  if (!count) return null
+  return (
+    <button
+      onClick={toggle}
+      title="Toggle the construction markup layer"
+      className={`absolute left-3 top-3 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium ring-1 backdrop-blur transition-colors ${
+        show ? 'bg-black/70 text-white ring-white/20' : 'bg-black/40 text-white/60 ring-white/10'
+      }`}
+    >
+      <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: show ? '#D64545' : '#8A867E' }} />
+      Markup · {count}
+    </button>
+  )
+}
+
 /** CC0 Poly Haven HDRIs (2K) for real image-based lighting — believable glass/marble/wood
  *  reflections. Chosen per lighting mood; see pickHdri. */
 const HDRI = {
@@ -743,8 +880,12 @@ function ViewChips({ reg }: { reg: WaypointRegistry }) {
   )
 }
 
-export default function SceneCanvas() {
+export default function SceneCanvas({ active = true }: { active?: boolean }) {
   const scene = useScene((s) => s.scene)
+  const pathTracing = usePathTrace((s) => s.tracing)
+  // Adaptive resolution: step down to 1× when the GPU can't hold frame rate, back up when it
+  // recovers. The biggest lever on weak/integrated GPUs, invisible on strong ones.
+  const [dpr, setDpr] = useState(1.5)
   const selection = useSelection((s) => s.selection)
   const select = useSelection((s) => s.select)
   const clear = useSelection((s) => s.clear)
@@ -754,15 +895,23 @@ export default function SceneCanvas() {
   const guardedSelect = (s: Parameters<typeof select>[0]) => { if (!afterDrag()) select(s) }
   const [hovered, setHovered] = useState<string | null>(null)
 
-  // Warm every real PBR set + every cataloged GLB in the background so material swaps and
-  // first placements feel instant after first paint.
+  // Warm only the GLBs the scene actually places. Preloading the whole library (240 MB of
+  // texture sets + 130 MB of GLBs, ~2 GB decoded) froze the app for seconds after first paint;
+  // everything else already loads on demand behind a placeholder (useStableMaps / Suspense box).
   useEffect(() => {
     const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200))
     idle(() => {
-      preloadRealSets()
-      for (const a of allAssets()) if (a.glb_url) useGLTF.preload(a.glb_url)
+      for (const it of useScene.getState().scene.items) {
+        const a = resolveAssetForItem(it.assetKey)
+        if (a?.glb_url) useGLTF.preload(a.glb_url)
+      }
     })
   }, [])
+
+  // Monotonic scene-version — remount key for effects that should re-bake once per edit.
+  // (Skipped numbers under StrictMode double-invoke are fine; only uniqueness matters.)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- scene identity IS the trigger
+  const sceneVersion = useMemo(() => nextSceneVersion++, [scene])
 
   const reg = useMemo(() => buildWaypoints(scene), [scene])
   const wallLabels = useMemo(
@@ -793,13 +942,18 @@ export default function SceneCanvas() {
    <div className="relative h-full w-full">
     <Canvas
       shadows
-      dpr={[1, 2]}
+      dpr={dpr}
+      // The canvas stays mounted under the other stage tabs (tearing it down would lose the
+      // WebGL context); pausing the frameloop instead is what actually stops the GPU work —
+      // visibility:hidden alone keeps rendering every rAF and starves the covering tab.
+      frameloop={active ? 'always' : 'never'}
       camera={{ position: [cx - span * 0.9, span * 0.85, cy + span * 0.9], fov: 42 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15, powerPreference: 'high-performance' }}
       className="bg-ink"
       onPointerMissed={() => { if (!afterDrag()) clear() }}
     >
-      <SoftShadows size={28} samples={16} focus={0.9} />
+      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
+      <SoftShadows size={28} samples={10} focus={0.9} />
       <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />
       <GroundPlane cx={cx} cy={cy} span={span} />
 
@@ -809,7 +963,7 @@ export default function SceneCanvas() {
         intensity={L.sun}
         position={L.sunPos}
         castShadow
-        shadow-mapSize={[4096, 4096]}
+        shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0002}
         shadow-camera-near={1}
         shadow-camera-far={60}
@@ -839,15 +993,38 @@ export default function SceneCanvas() {
         {scene.items.map((it) => (
           <Item key={it.id} item={it} hovered={hovered === it.id} selected={selection?.kind === 'item' && selection.id === it.id} onHover={setHovered} onSelect={guardedSelect} />
         ))}
+        {/* Architecture dressing derived from the IR: door leaves + curtains per opening,
+            sockets/switches per wall, fitted kitchen run per kitchen zone. */}
+        {scene.openings.map((o) => {
+          const wall = scene.walls.find((w) => w.id === o.wallId)
+          if (!wall) return null
+          return <OpeningDecor key={`d${o.id}`} opening={o} wall={wall} roomCenter={[cx, cy]} />
+        })}
+        {scene.walls.map((w) => (
+          <WallPlates key={`wp${w.id}`} wall={w} openings={scene.openings} roomCenter={[cx, cy]} thickness={WALL_THICKNESS} />
+        ))}
+        {scene.zones.filter((z) => z.category === 'kitchen').map((z) => (
+          <Kitchenette key={`k${z.id}`} zone={z} walls={scene.walls} openings={scene.openings} />
+        ))}
         <Ceilings zones={scene.zones} height={ceilingHeight} />
+        {/* Construction-intent markup layer (W7) — sits above the finished render, toggleable. */}
+        <MarkupLayer scene={scene} ceilingHeight={ceilingHeight} />
       </group>
 
-      {/* Soft contact shadow grounds the whole floorplate. */}
-      <ContactShadows position={[cx, 0.01, -cy]} scale={span * 2} resolution={1024} blur={2.4} opacity={0.55} far={6} />
+      {/* Soft contact shadow grounds the whole floorplate. Re-rendered for ~1 s after each
+          scene mutation (the key remounts it), then frozen — the default renders the whole
+          scene from below EVERY frame, which is a full extra scene pass for a static shadow.
+          A GLB that decodes slower than the budget catches up on the next edit. */}
+      <ContactShadows key={sceneVersion} frames={60} position={[cx, 0.01, -cy]} scale={span * 2} resolution={512} blur={2.4} opacity={0.55} far={6} />
+
+      {/* Refine-on-rest path tracing: when the camera stops, the frame progressively
+          resolves to ground-truth GI (PathTracer.tsx). The composer stands down while the
+          tracer owns the frame — its priority-0 no-op hands the loop to the trace pass. */}
+      <PathTracer sceneVersion={sceneVersion} />
 
       {/* Post: GTAO-class ambient occlusion (corner darkening = the key interior cue),
           subtle bloom on highlights, and SMAA edge AA. */}
-      <EffectComposer enableNormalPass multisampling={0}>
+      <EffectComposer enabled={!pathTracing} enableNormalPass multisampling={0}>
         <N8AO aoRadius={1.0} distanceFalloff={1.0} intensity={1.3} quality="performance" halfRes />
         <Bloom intensity={0.11} luminanceThreshold={0.96} luminanceSmoothing={0.25} mipmapBlur />
         {/* Gentle photographic edge falloff — the "graded frame" cue. Kept subtle on purpose. */}
@@ -864,6 +1041,8 @@ export default function SceneCanvas() {
       <ItemGizmo />
     </Canvas>
     <ViewChips reg={reg} />
+    <MarkupToggle scene={scene} />
+    <PathTraceBadge />
    </div>
   )
 }

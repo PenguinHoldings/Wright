@@ -66,7 +66,39 @@ export interface ItemNode {
   placedBy?: 'user' | 'wright_ai'
 }
 
-export type SceneNode = WallNode | ZoneNode | OpeningNode | ItemNode
+/**
+ * Construction-intent annotation (W7) — the entities that make the scene *buildable*, not
+ * just furnished. These carry no photoreal geometry; they are a markup layer over the IR
+ * (wall removals, electrical/water/AC points) that (a) renders as a professional overlay,
+ * (b) contributes quantities to the Bill, and (c) becomes line items in the scope of work a
+ * contractor quotes against. "Wright quantifies and specifies; humans certify" — a
+ * remove_wall is ALWAYS flagged structural-verification-required, never a stamped drawing.
+ */
+export type AnnotationKind =
+  | 'remove_wall'
+  | 'add_outlet'
+  | 'add_switch'
+  | 'light_point'
+  | 'ac_unit'
+  | 'drainage_point'
+  | 'plumbing_point'
+
+export interface AnnotationNode {
+  id: string
+  type: 'annotation'
+  kind: AnnotationKind
+  /** Floor-plan position [x, y] in metres. For remove_wall this is the wall midpoint. */
+  position: Vec2
+  /** The wall this annotation attaches to, when it has one (always for remove_wall; set for
+   *  wall-mounted points like outlets/switches). */
+  wallId?: string
+  /** Height up the wall in metres for wall-mounted points (outlet ~0.3, switch ~1.1). */
+  height?: number
+  /** Free-text spec, e.g. "double socket", "split AC 1.5HP", "load-bearing?". */
+  note?: string
+}
+
+export type SceneNode = WallNode | ZoneNode | OpeningNode | ItemNode | AnnotationNode
 
 export type LightingPreset = 'golden_hour' | 'midday' | 'evening' | 'soft_diffuse'
 
@@ -77,6 +109,8 @@ export interface Scene {
   zones: ZoneNode[]
   openings: OpeningNode[]
   items: ItemNode[]
+  /** Construction-intent markup (W7). Optional so older persisted scenes load unchanged. */
+  annotations?: AnnotationNode[]
   lighting: LightingPreset
   /** Multiplier on the preset's sun + env intensity, 0..1. Undefined = full (1). */
   lightingIntensity?: number

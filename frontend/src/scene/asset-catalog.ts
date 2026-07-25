@@ -15,6 +15,12 @@ export interface Asset {
    *  placement in scene coordinates everywhere else. `liftY` nudges the asset up off the
    *  floor (metres) to kill z-fighting on flat pieces like rugs. */
   transform?: { rotationY?: number; liftY?: number }
+  /** Real-product commerce fields (batch-generated from the scraped pricebook, Phase 2).
+   *  When present, this asset IS a buyable Cairo product and its bill price is exact. */
+  price_egp?: number
+  retailer?: string
+  product_url?: string
+  generated?: boolean
 }
 
 let CACHE: Asset[] = []
@@ -40,3 +46,6 @@ export async function loadAssets(): Promise<void> {
 
 export const getAsset = (key: string): Asset | undefined => CACHE.find((a) => a.key === key)
 export const allAssets = (): Asset[] => CACHE
+
+/** Test-only: seed the catalog without the network (vitest has no backend). */
+export const _setCatalogForTest = (assets: Asset[]): void => { CACHE = assets }

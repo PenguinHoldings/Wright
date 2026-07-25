@@ -14,7 +14,9 @@ const oakFloor: Material = { name: 'light oak planks', color: '#C8A882', texture
 export const TEMPLATE_SCENE: Scene = {
   id: 'hyde_park_flat',
   name: 'Hyde Park Flat',
-  lighting: 'soft_diffuse',
+  // midday, not soft_diffuse: the demo default must throw real sun shadows through the
+  // windows — lightbox lighting is what made the viewport read as a miniature.
+  lighting: 'midday',
   walls: [
     { id: 'wall_top_lv', type: 'wall', start: [0, 9], end: [8, 9], height: WALL_HEIGHT, exterior: true, material: { ...plaster }, semantic: 'back_wall' },
     { id: 'wall_top_kt', type: 'wall', start: [8, 9], end: [12, 9], height: WALL_HEIGHT, exterior: true, material: { ...plaster }, semantic: 'kitchen_back_wall' },
@@ -29,15 +31,19 @@ export const TEMPLATE_SCENE: Scene = {
     { id: 'wall_mid_kb', type: 'wall', start: [8, 4], end: [12, 4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'kitchen_bath_divider' },
     { id: 'wall_mb_hw', type: 'wall', start: [6, 0], end: [6, 4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'master_hallway_divider' },
     { id: 'wall_hw_rb', type: 'wall', start: [8, 0], end: [8, 4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'hallway_right_block_divider' },
-    { id: 'wall_bt_b2', type: 'wall', start: [8, 2], end: [12, 2], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'bath_bedroom2_divider' },
+    // Bathroom is the 2×2 corner at [8,2]–[10,4]; Bedroom 2 wraps it as a 12 m² L. (The old
+    // 4×2 strip split made a corridor-shaped "bedroom" no standard bed could fit — a demo prop
+    // that forced the agent to fail in public.)
+    { id: 'wall_bt_b2', type: 'wall', start: [8, 2], end: [10, 2], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'bath_bedroom2_divider' },
+    { id: 'wall_bt_b2_e', type: 'wall', start: [10, 2], end: [10, 4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'bath_east_wall' },
   ],
   zones: [
     { id: 'zone_living', type: 'zone', name: 'Living Room', category: 'living', polygon: [[0, 4], [0, 9], [8, 9], [8, 4]], floorMaterial: { ...oakFloor } },
     { id: 'zone_kitchen', type: 'zone', name: 'Kitchen', category: 'kitchen', polygon: [[8, 4], [8, 9], [12, 9], [12, 4]], floorMaterial: { ...oakFloor } },
     { id: 'zone_master', type: 'zone', name: 'Master Bedroom', category: 'bedroom', polygon: [[0, 0], [0, 4], [6, 4], [6, 0]], floorMaterial: { ...oakFloor } },
     { id: 'zone_hallway', type: 'zone', name: 'Hallway', category: 'hallway', polygon: [[6, 0], [6, 4], [8, 4], [8, 0]], floorMaterial: { ...oakFloor } },
-    { id: 'zone_bath', type: 'zone', name: 'Bathroom', category: 'bathroom', polygon: [[8, 2], [8, 4], [12, 4], [12, 2]], floorMaterial: { ...oakFloor } },
-    { id: 'zone_bed2', type: 'zone', name: 'Bedroom 2', category: 'bedroom', polygon: [[8, 0], [8, 2], [12, 2], [12, 0]], floorMaterial: { ...oakFloor } },
+    { id: 'zone_bath', type: 'zone', name: 'Bathroom', category: 'bathroom', polygon: [[8, 2], [8, 4], [10, 4], [10, 2]], floorMaterial: { ...oakFloor } },
+    { id: 'zone_bed2', type: 'zone', name: 'Bedroom 2', category: 'bedroom', polygon: [[8, 0], [8, 2], [10, 2], [10, 4], [12, 4], [12, 0]], floorMaterial: { ...oakFloor } },
   ],
   openings: [
     { id: 'win_lv1', type: 'window', wallId: 'wall_top_lv', width: 1.5, height: 1.5, position: 0.25, sill: 0.8 },

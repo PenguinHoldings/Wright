@@ -9,11 +9,19 @@
  * don't need oriented-box precision to stop a coffee table spawning inside a sofa.
  */
 import type { ItemNode, Vec2, ZoneNode } from './types'
+import type { Obstacle } from './obstacles'
 
 export interface Footprint { width: number; depth: number }
 
 /** Breathing room between footprints (metres) — a touch of clearance reads as deliberate. */
 const PAD = 0.15
+
+/** Categories that never participate in item-vs-item collision: rugs lie UNDER furniture
+ *  (a seating group requires the sofa/table overlapping the rug), and art/mirrors hang on
+ *  walls above it. Without this, a rug placed after the sofa gets nudged out from under it. */
+const NON_BLOCKING = new Set(['rug', 'art', 'mirror'])
+export const isNonBlocking = (assetKey: string): boolean =>
+  NON_BLOCKING.has(assetKey.split('.')[0] ?? '')
 
 const unit = (v: Vec2): Vec2 => {
   const l = Math.hypot(v[0], v[1]) || 1
@@ -77,11 +85,20 @@ function aabbOverlap(aPos: Vec2, aFp: Footprint, aRot: number, bPos: Vec2, bFp: 
   return Math.abs(aPos[0] - bPos[0]) < ahx + bhx + PAD && Math.abs(aPos[1] - bPos[1]) < ahy + bhy + PAD
 }
 
-/** Does a footprint at `pos`/`rot` overlap any existing item (optionally ignoring one id)? */
+/** Does a footprint at `pos`/`rot` overlap any existing SOLID item (optionally ignoring one
+ *  id)? Rugs / wall-hung art never block (see NON_BLOCKING). */
 export function collides(items: ItemNode[], pos: Vec2, fp: Footprint, rot: number, ignoreId?: string): boolean {
   return items.some(
-    (it) => it.id !== ignoreId && aabbOverlap(pos, fp, rot, it.position, it.dimensions, it.rotation),
+    (it) => it.id !== ignoreId && !isNonBlocking(it.assetKey) && aabbOverlap(pos, fp, rot, it.position, it.dimensions, it.rotation),
   )
+}
+
+/** The label of the first static obstacle a footprint at `pos`/`rot` overlaps, or null. */
+export function blockingObstacle(obstacles: Obstacle[], pos: Vec2, fp: Footprint, rot: number): string | null {
+  for (const o of obstacles) {
+    if (aabbOverlap(pos, fp, rot, o.position, o.footprint, o.rotation)) return o.label
+  }
+  return null
 }
 
 export interface FreePositionOpts {
@@ -92,14 +109,31 @@ export interface FreePositionOpts {
   /** Room polygon the footprint must stay inside — keeps the slide from crossing a wall
    *  or leaving the room. Omit to disable containment (item-only avoidance). */
   zone?: Vec2[] | null
+  /** Static keep-clear zones (doorways, kitchen counters, window fronts for tall items). */
+  obstacles?: Obstacle[]
+  /** The item BEING placed is itself non-blocking (rug/art): skip item + obstacle checks —
+   *  a rug under the sofa or across a doorway is physically fine — keep zone containment. */
+  selfNonBlocking?: boolean
+}
+
+/** The outcome of a free-position search. `ok: false` means NOTHING within `maxDist` was
+ *  clear — `position` is still the best-effort `desired` so callers that must move
+ *  something (gizmo, swap) can, but placement should REFUSE and tell the model why. */
+export interface FreePositionResult {
+  position: Vec2
+  ok: boolean
+  /** What blocked the desired spot (an obstacle label or 'other furniture'). */
+  blockedBy?: string
 }
 
 /**
  * Return `desired` if it's a valid spot, otherwise the nearest valid position found by
  * stepping outward — first along `slideDir` (e.g. along the wall for wall-hugging pieces),
- * then along its perpendicular. "Valid" = clear of every other item AND (if a zone is
- * given) the whole footprint stays inside the room. Falls back to `desired` if nothing
- * within `maxDist` qualifies (accept the overlap rather than refuse the edit).
+ * then along its perpendicular. "Valid" = clear of every other item, clear of every static
+ * obstacle, AND (if a zone is given) the whole footprint stays inside the room.
+ *
+ * When nothing within `maxDist` qualifies the result comes back `ok: false` with the
+ * blocker named — silent overlap is how furniture ends up inside other furniture.
  */
 export function findFreePosition(
   items: ItemNode[],
@@ -108,11 +142,12 @@ export function findFreePosition(
   rot: number,
   slideDir: Vec2,
   opts: FreePositionOpts = {},
-): Vec2 {
-  const { maxDist = 3, ignoreId, zone } = opts
+): FreePositionResult {
+  const { maxDist = 3, ignoreId, zone, obstacles = [], selfNonBlocking = false } = opts
   const valid = (p: Vec2) =>
-    !collides(items, p, fp, rot, ignoreId) && (!zone || footprintInZone(zone, p, fp, rot))
-  if (valid(desired)) return desired
+    (selfNonBlocking || (!collides(items, p, fp, rot, ignoreId) && !blockingObstacle(obstacles, p, fp, rot))) &&
+    (!zone || footprintInZone(zone, p, fp, rot))
+  if (valid(desired)) return { position: desired, ok: true }
   const dir = unit(slideDir)
   const perp: Vec2 = [-dir[1], dir[0]]
   const step = 0.25
@@ -123,9 +158,11 @@ export function findFreePosition(
     for (let d = step; d <= maxDist + 1e-9; d += step) {
       for (const s of [1, -1]) {
         const cand: Vec2 = [desired[0] + base[0] * d * s, desired[1] + base[1] * d * s]
-        if (valid(cand)) return cand
+        if (valid(cand)) return { position: cand, ok: true }
       }
     }
   }
-  return desired
+  const blockedBy = blockingObstacle(obstacles, desired, fp, rot)
+    ?? (collides(items, desired, fp, rot, ignoreId) ? 'other furniture' : 'the room boundary')
+  return { position: desired, ok: false, blockedBy }
 }

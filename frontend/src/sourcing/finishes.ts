@@ -46,6 +46,9 @@ export const findFinish = (materialName: string): FinishEntry | undefined =>
 export interface PricedLine extends FinishLine {
   entry?: FinishEntry
   tier?: FinishTier
+  /** The grade this line was priced at — the uniform switch, or the per-line grade the budget
+   *  allocator chose. */
+  grade: Grade
   /** Total for this line at the chosen grade, in the entry's currency. Undefined = unpriced. */
   cost?: number
   estimate: boolean
@@ -55,10 +58,10 @@ export interface PricedLine extends FinishLine {
 /** Price one measured line at a grade. Paint lines buy litres; covering lines buy m². */
 export function priceLine(line: FinishLine, grade: Grade): PricedLine {
   const entry = findFinish(line.material)
-  if (!entry) return { ...line, estimate: false, currency: 'EGP' }
+  if (!entry) return { ...line, grade, estimate: false, currency: 'EGP' }
   const tier = entry.tiers[grade]
   const cost = Math.round(line.qty * tier.price)
-  return { ...line, entry, tier, cost, estimate: entry.estimate ?? false, currency: entry.currency }
+  return { ...line, entry, tier, grade, cost, estimate: entry.estimate ?? false, currency: entry.currency }
 }
 
 /** Sum of priced lines (unpriced lines excluded — the drawer says how many were skipped). */

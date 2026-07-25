@@ -14,6 +14,8 @@ import { useUndoStack } from '../scene/undo-stack'
 import { useLibrary } from '../refs/library'
 import { retrieve, promptLine } from '../refs/retrieve'
 import { useDecisions, decisionsPromptLines } from '../refs/decisions'
+import { billTotalSnapshot } from '../sourcing/bill'
+import { useShopDrawer } from '../sourcing/shop-drawer-store'
 
 /** W2.4 — the reference text block for this turn: pinned cards always ride along;
  *  retrieval adds the top matches for the directive. Compact, capped, text-only. */
@@ -131,6 +133,13 @@ export async function sendChatStream(
       reference_matches: referenceMatches(lastUserText(history)),
       confirmed_decisions: decisionsPromptLines(useDecisions.getState().decisions),
       attached_ref_urls: attachedRefUrls ?? [],
+      // Live bill total (finishes + furniture, current grade). The model tallies its own
+      // picks blind otherwise and declares a budget met while finishes push the real total
+      // over — this is the ground-truth number to hit for "keep it under X".
+      bill_egp: Math.round(billTotalSnapshot()),
+      // The active target budget (EGP), if the user set one. The model uses this to know a
+      // budget is in force and whether the current bill is under it.
+      budget_egp: useShopDrawer.getState().targetBudget,
     }),
   })
   if (!res.ok || !res.body) {

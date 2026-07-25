@@ -10,8 +10,9 @@ import { useScene } from '../scene/store'
 import { getAsset } from '../scene/asset-catalog'
 import type { ItemNode } from '../scene/types'
 import { fetchSources, type ProductMatch } from './client'
-import { finishLines } from './quantities'
-import { loadFinishes, finishesReady, priceLine, linesTotal, parsePrice, type PricedLine } from './finishes'
+import { finishLines, type FinishLine } from './quantities'
+import { loadFinishes, finishesReady, priceLine, linesTotal, parsePrice, type Grade, type PricedLine } from './finishes'
+import { allocateBudget, type Allocation } from './allocator'
 import { useShopDrawer } from './shop-drawer-store'
 
 /** Best buyable match per asset key — curated SKU first, else top search hit. Fetched once
@@ -55,6 +56,28 @@ export interface Bill {
   total: number
   /** True when any line is an estimate, unpriced, or still resolving — render with a ~. */
   approx: boolean
+  /** Present when a target budget is set — the grade mix fitted to it. When active, `finishes`
+   *  are priced per the allocated (per-line) grade, not the uniform grade switch. */
+  allocation?: Allocation
+}
+
+/** Price the scene's finishes. With a target budget, run the allocator (per-line grade fit);
+ *  otherwise price every line at the uniform grade. Shared by the live hook and the snapshot
+ *  so the ambient total, the drawer, and the resolver's bill figure never disagree. */
+function priceFinishes(
+  scene: Parameters<typeof finishLines>[0],
+  grade: Grade,
+  furnitureTotal: number,
+  targetBudget: number | null,
+): { finishes: PricedLine[]; allocation?: Allocation } {
+  const lines = finishLines(scene)
+  if (targetBudget && targetBudget > 0) {
+    const allocation = allocateBudget(lines, (l: FinishLine, g) => priceLine(l, g).cost ?? null, furnitureTotal, targetBudget)
+    const byMaterial = new Map(allocation.lines.map((a) => [`${a.line.surfaces}:${a.line.material}`, a.grade]))
+    const finishes = lines.map((l) => priceLine(l, byMaterial.get(`${l.surfaces}:${l.material}`) ?? grade))
+    return { finishes, allocation }
+  }
+  return { finishes: lines.map((l) => priceLine(l, grade)) }
 }
 
 /** Non-reactive total — same math as useBill, read straight off the stores. Used by the
@@ -62,10 +85,11 @@ export interface Bill {
 export function billTotalSnapshot(): number {
   const scene = useScene.getState().scene
   const grade = useShopDrawer.getState().grade
+  const targetBudget = useShopDrawer.getState().targetBudget
   const best = useBestMatches.getState().best
-  const finishesTotal = linesTotal(finishLines(scene).map((l) => priceLine(l, grade)))
   const furnitureTotal = scene.items.reduce(
-    (sum, it) => sum + (parsePrice(best[it.assetKey]?.price) ?? 0), 0)
+    (sum, it) => sum + (getAsset(it.assetKey)?.price_egp ?? parsePrice(best[it.assetKey]?.price) ?? 0), 0)
+  const finishesTotal = linesTotal(priceFinishes(scene, grade, furnitureTotal, targetBudget).finishes)
   return finishesTotal + furnitureTotal
 }
 
@@ -73,6 +97,7 @@ export function billTotalSnapshot(): number {
 export function useBill(): Bill {
   const scene = useScene((s) => s.scene)
   const grade = useShopDrawer((s) => s.grade)
+  const targetBudget = useShopDrawer((s) => s.targetBudget)
   const best = useBestMatches((s) => s.best)
   const pending = useBestMatches((s) => s.pending)
   const ensure = useBestMatches((s) => s.ensure)
@@ -82,28 +107,36 @@ export function useBill(): Bill {
 
   // Price catalog lands async once; furniture matches resolve per asset key.
   useEffect(() => { loadFinishes().then(() => setCatalogReady(finishesReady())) }, [])
-  useEffect(() => { for (const it of scene.items) ensure(it.assetKey) }, [scene.items, ensure])
+  useEffect(() => {
+    // exact-priced catalog products don't need a fuzzy pricebook match
+    for (const it of scene.items) if (getAsset(it.assetKey)?.price_egp == null) ensure(it.assetKey)
+  }, [scene.items, ensure])
 
   return useMemo(() => {
-    const finishes = finishLines(scene).map((l) => priceLine(l, grade))
-    const finishesTotal = linesTotal(finishes)
-
     const furniture: FurnitureLine[] = scene.items.map((item) => {
+      const asset = getAsset(item.assetKey)
       const match = best[item.assetKey] ?? null
+      // A batch-generated real product carries its exact retail price on the catalog
+      // entry — no fuzzy match needed, and the line is never "loading".
+      const exact = asset?.price_egp ?? null
       return {
         item,
-        name: getAsset(item.assetKey)?.name ?? item.assetKey,
+        name: asset?.name ?? item.assetKey,
         best: match,
-        price: parsePrice(match?.price),
-        loading: !(item.assetKey in best),
+        price: exact ?? parsePrice(match?.price),
+        loading: exact == null && !(item.assetKey in best),
       }
     })
     const furnitureTotal = furniture.reduce((sum, f) => sum + (f.price ?? 0), 0)
+
+    // Finishes price against the budget allocation when a target is set, else the uniform grade.
+    const { finishes, allocation } = priceFinishes(scene, grade, furnitureTotal, targetBudget)
+    const finishesTotal = linesTotal(finishes)
 
     const approx =
       finishes.some((l) => l.estimate || l.cost == null) ||
       furniture.some((f) => f.loading || f.price == null || f.best?.price?.trim().startsWith('~'))
 
-    return { finishes, finishesTotal, furniture, furnitureTotal, total: finishesTotal + furnitureTotal, approx }
-  }, [scene, grade, best, pending, catalogReady]) // eslint-disable-line react-hooks/exhaustive-deps
+    return { finishes, finishesTotal, furniture, furnitureTotal, total: finishesTotal + furnitureTotal, approx, allocation }
+  }, [scene, grade, targetBudget, best, pending, catalogReady]) // eslint-disable-line react-hooks/exhaustive-deps
 }

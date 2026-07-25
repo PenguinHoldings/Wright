@@ -7,7 +7,7 @@
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Scene, Material, ItemNode, LightingPreset, Vec2 } from './types'
+import type { Scene, Material, ItemNode, AnnotationNode, LightingPreset, Vec2 } from './types'
 import { TEMPLATE_SCENE } from './template'
 
 interface SceneState {
@@ -24,6 +24,8 @@ interface SceneState {
   updateItem: (itemId: string, patch: Partial<ItemNode>) => void
   removeItem: (itemId: string) => void
   removeItems: (itemIds: string[]) => void
+  addAnnotation: (annotation: AnnotationNode) => void
+  removeAnnotation: (annotationId: string) => void
   setLighting: (preset: LightingPreset) => void
   setLightingIntensity: (level: number) => void
   setTimeOfDay: (hour: number | undefined) => void
@@ -95,6 +97,12 @@ export const useScene = create<SceneState>()(
           const drop = new Set(itemIds)
           return { scene: { ...s.scene, items: s.scene.items.filter((it) => !drop.has(it.id)) } }
         }),
+
+      addAnnotation: (annotation) =>
+        set((s) => ({ scene: { ...s.scene, annotations: [...(s.scene.annotations ?? []), annotation] } })),
+
+      removeAnnotation: (annotationId) =>
+        set((s) => ({ scene: { ...s.scene, annotations: (s.scene.annotations ?? []).filter((n) => n.id !== annotationId) } })),
 
       // A named preset and an explicit time-of-day are mutually exclusive moods (time-of-day
       // overrides the preset in the renderer). Choosing a preset clears any time-of-day so the

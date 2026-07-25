@@ -9,13 +9,16 @@ import { useScene } from '../scene/store'
 import { useShopDrawer } from './shop-drawer-store'
 import { useBill } from './bill'
 import { fmtMoney } from './finishes'
+import { scopeOfWork, scopeItemCount, type Milestone } from './scope'
 
 export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) {
   const specOpen = useShopDrawer((s) => s.specOpen)
   const closeSpec = useShopDrawer((s) => s.closeSpec)
   const grade = useShopDrawer((s) => s.grade)
-  const projectName = useScene((s) => s.scene.name)
+  const scene = useScene((s) => s.scene)
+  const projectName = scene.name
   const bill = useBill()
+  const milestones = scopeOfWork(scene)
 
   if (!specOpen) return null
 
@@ -119,6 +122,19 @@ export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) 
           </div>
         </div>
 
+        {milestones.length > 0 && (
+          <Section title={`Scope of work — ${scopeItemCount(milestones)} items, ${milestones.length} milestones`}>
+            <p className="mb-3 text-[11px] leading-relaxed text-neutral-500">
+              The works a contractor quotes labour against, sequenced by trade. Each milestone
+              is inspected and signed off by Wright before the next begins; the client pays on
+              sign-off.
+            </p>
+            <div className="space-y-4">
+              {milestones.map((m) => <MilestoneBlock key={m.id} milestone={m} />)}
+            </div>
+          </Section>
+        )}
+
         <footer className="mt-10 border-t border-neutral-200 pt-4 text-[10px] leading-relaxed text-neutral-400">
           Quantities are measured from the scene model: paint by wall area net of openings
           ({'≈'}10 m²/L, two coats), flooring by room area +10% cutting waste. ~ marks estimated
@@ -128,6 +144,33 @@ export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) 
       </div>
     </div>,
     document.body,
+  )
+}
+
+function MilestoneBlock({ milestone }: { milestone: Milestone }) {
+  return (
+    <div className="break-inside-avoid">
+      <div className="flex items-baseline gap-2">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900 text-[10px] font-medium text-white">{milestone.order}</span>
+        <h3 className="text-[13px] font-medium text-neutral-800">{milestone.title}</h3>
+      </div>
+      <ul className="mt-2 space-y-2 border-l border-neutral-200 pl-4">
+        {milestone.items.map((it, i) => (
+          <li key={i} className="text-[11.5px]">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-medium text-neutral-800">
+                {it.title}
+                {it.structural && <span className="ml-1.5 rounded bg-[#D64545]/10 px-1 py-px text-[9px] font-medium uppercase tracking-wide text-[#B33]">verify structural</span>}
+              </span>
+              {it.detail && <span className="shrink-0 font-data text-[10.5px] text-neutral-500">{it.detail}</span>}
+            </div>
+            <div className="mt-0.5 text-[10.5px] leading-relaxed text-neutral-500">
+              <span className="text-neutral-400">Sign-off:</span> {it.acceptance}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

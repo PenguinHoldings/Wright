@@ -137,12 +137,26 @@ const fabric030 = {
 // non-zero only for floor sets (needs subdivided geometry); walls/upholstery leave it 0.
 const TEXTURE_SETS: TextureSet[] = [
   // ── wood floors — dispScale: plank bevel + seam depth ~6-8mm
-  { match: 'walnut', dir: 'dark-wood', tile: 1.3, files: ph('dark_wood', true), dispScale: 0.008 },
+  // Light species (oak/ash/maple/birch/beech/pine) all resolve to the light honey-oak
+  // laminate set — "light oak" must actually read LIGHT. Dark species get dark-wood.
+  // wood_floor_deck is stained outdoor DECKING (dark red, deep gaps) — never an interior
+  // default; reachable only by asking for 'deck'. Larger tile = fewer visible repeats at
+  // room scale (a 20 m² room at tile 1.2 showed the same plank cycling).
+  { match: 'walnut', dir: 'dark-wood', tile: 2.0, files: ph('dark_wood', true), dispScale: 0.008 },
+  { match: 'mahogany', dir: 'dark-wood', tile: 2.0, files: ph('dark_wood', true), dispScale: 0.008 },
+  { match: 'dark wood', dir: 'dark-wood', tile: 2.0, files: ph('dark_wood', true), dispScale: 0.008 },
   { match: 'parquet', dir: 'herringbone', tile: 1.1, files: ph('herringbone_parquet', true), dispScale: 0.008 },
-  { match: 'ash', dir: 'laminate', tile: 1.3, files: ph('laminate_floor_02', true), dispScale: 0.006 },
-  { match: 'oak', dir: 'wood-floor', tile: 1.3, files: ph('wood_floor_deck', true), dispScale: 0.008 },
-  { match: 'plank', dir: 'planks', tile: 1.2, files: ph('plank_flooring', true), dispScale: 0.007 },
-  { match: 'wood', dir: 'planks', tile: 1.2, files: ph('plank_flooring', true), dispScale: 0.007 }, // generic wood
+  { match: 'herringbone', dir: 'herringbone', tile: 1.1, files: ph('herringbone_parquet', true), dispScale: 0.008 },
+  { match: 'deck', dir: 'wood-floor', tile: 2.0, files: ph('wood_floor_deck', true), dispScale: 0.008 },
+  { match: 'reclaimed', dir: 'planks', tile: 2.0, files: ph('plank_flooring', true), dispScale: 0.007 },
+  { match: 'oak', dir: 'laminate', tile: 2.0, files: ph('laminate_floor_02', true), dispScale: 0.006 },
+  { match: 'ash', dir: 'laminate', tile: 2.0, files: ph('laminate_floor_02', true), dispScale: 0.006 },
+  { match: 'maple', dir: 'laminate', tile: 2.0, files: ph('laminate_floor_02', true), dispScale: 0.006 },
+  { match: 'birch', dir: 'laminate', tile: 2.0, files: ph('laminate_floor_02', true), dispScale: 0.006 },
+  { match: 'beech', dir: 'laminate', tile: 2.0, files: ph('laminate_floor_02', true), dispScale: 0.006 },
+  { match: 'pine', dir: 'laminate', tile: 2.0, files: ph('laminate_floor_02', true), dispScale: 0.006 },
+  { match: 'plank', dir: 'laminate', tile: 2.0, files: ph('laminate_floor_02', true), dispScale: 0.006 },
+  { match: 'wood', dir: 'laminate', tile: 2.0, files: ph('laminate_floor_02', true), dispScale: 0.006 }, // generic wood
   // ── stone / tile floors — dispScale: grout joint depth ~6-14mm
   { match: 'marble', dir: 'marble', tile: 1.4, files: ph('marble_01', true), dispScale: 0.006 },
   { match: 'granite', dir: 'granite', tile: 1.2, files: ph('granite_tile', true), dispScale: 0.008 },
@@ -165,10 +179,10 @@ const TEXTURE_SETS: TextureSet[] = [
   { match: 'linen', dir: 'linen', tile: 0.35, recolor: true, files: fabric030 },
   { match: 'fabric', dir: 'linen', tile: 0.35, recolor: true, files: fabric030 },
   // ── plaster / paint (paintable — albedo multiplied by the chosen colour)
-  { match: 'clay', dir: 'plastered-wall', tile: 1.6, recolor: true, files: ph('plastered_wall_03') },
-  { match: 'stucco', dir: 'beige-wall', tile: 1.6, recolor: true, files: ph('beige_wall_001') },
-  { match: 'paint', dir: 'plaster', tile: 1.6, recolor: true, files: ph('painted_plaster_wall') },
-  { match: 'plaster', dir: 'plaster', tile: 1.6, recolor: true, files: ph('painted_plaster_wall') },
+  { match: 'clay', dir: 'plastered-wall', tile: 2.4, recolor: true, files: ph('plastered_wall_03') },
+  { match: 'stucco', dir: 'beige-wall', tile: 2.4, recolor: true, files: ph('beige_wall_001') },
+  { match: 'paint', dir: 'plaster', tile: 2.4, recolor: true, files: ph('painted_plaster_wall') },
+  { match: 'plaster', dir: 'plaster', tile: 2.4, recolor: true, files: ph('painted_plaster_wall') },
 ]
 
 /** Real-world repeat size for a material — a registered set's `tile` wins over the class
@@ -359,6 +373,33 @@ function entryFor(name: string, hex: string, pbr: boolean): CachedMaps {
   return e
 }
 
+/** Breaks visible texture repetition on large surfaces: a low-frequency value-noise mottle
+ *  (±6% brightness, wavelengths of ~3 and ~11 tiles) multiplied into the albedo after the map
+ *  sample. The tile rhythm is still there but the eye stops locking onto it — the standard
+ *  archviz de-repetition trick, done in-shader so it costs nothing and needs no extra maps.
+ *  Pass as `onBeforeCompile` on wall/floor/ceiling materials. Keep this ONE shared function —
+ *  three's program cache keys on onBeforeCompile.toString(), so one function = one program. */
+export function antiTileOnBeforeCompile(shader: { fragmentShader: string }): void {
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>
+      float wrHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+      float wrNoise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+        return mix(mix(wrHash(i), wrHash(i+vec2(1.0,0.0)), u.x), mix(wrHash(i+vec2(0.0,1.0)), wrHash(i+vec2(1.0,1.0)), u.x), u.y); }`)
+    .replace('#include <map_fragment>', `#include <map_fragment>
+      #ifdef USE_MAP
+      {
+        float wrV = wrNoise(vMapUv * 0.37) * 0.65 + wrNoise(vMapUv * 0.093) * 0.35;
+        diffuseColor.rgb *= 0.94 + 0.12 * wrV;
+      }
+      #endif`)
+    // Matching low-frequency roughness drift (±8%) so the SPECULAR response stops repeating
+    // too — albedo mottle alone still leaves identical highlight patterns on every tile.
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      #ifdef USE_MAP
+      roughnessFactor = clamp(roughnessFactor * (0.92 + 0.16 * wrNoise(vMapUv * 0.21 + 7.31)), 0.03, 1.0);
+      #endif`)
+}
+
 /** Synchronous accessor — returns the (possibly still-loading) maps for this material. */
 export function getMaps(name: string, hex: string, pbr = true): MaterialMaps {
   return entryFor(name, hex, pbr).maps
@@ -372,10 +413,4 @@ export function mapsReady(name: string, hex: string, pbr = true): boolean {
 /** Promise that resolves when this material's maps have decoded. */
 export function whenMapsReady(name: string, hex: string, pbr = true): Promise<void> {
   return entryFor(name, hex, pbr).ready
-}
-
-/** Warm the cache for every registered real set so the first swap is instant (no procedural
- *  placeholder flash). Safe to call repeatedly — entries are deduped by key. */
-export function preloadRealSets(): void {
-  for (const s of TEXTURE_SETS) entryFor(s.match, '#ffffff', true)
 }

@@ -9,21 +9,25 @@
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
 import { getAsset } from '../scene/asset-catalog'
+import { constructionLines, type ConstructionLine } from '../scene/construction'
 import type { ItemNode } from '../scene/types'
 import { useSources } from '../sourcing/useSources'
 import { useShopDrawer } from '../sourcing/shop-drawer-store'
 import { useBill } from '../sourcing/bill'
 import { useStage } from './stage'
-import { GRADES, finishesReady, fmtMoney, type Grade, type PricedLine } from '../sourcing/finishes'
+import { GRADES, finishesReady, fmtMoney, fmtCompact, type Grade, type PricedLine } from '../sourcing/finishes'
 
 export default function BillTab() {
   const grade = useShopDrawer((s) => s.grade)
   const setGrade = useShopDrawer((s) => s.setGrade)
+  const targetBudget = useShopDrawer((s) => s.targetBudget)
+  const setBudget = useShopDrawer((s) => s.setBudget)
   const openSpec = useShopDrawer((s) => s.openSpec)
   const scene = useScene((s) => s.scene)
   const bill = useBill()
 
   const unpriced = bill.finishes.filter((l) => l.cost == null).length
+  const construction = constructionLines(scene)
 
   return (
     <div className="h-full overflow-y-auto bg-ground">
@@ -36,12 +40,15 @@ export default function BillTab() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            {/* Grade switch — re-prices every finish line live. */}
-            <div className="flex rounded-lg border border-hairline bg-panel p-0.5">
+            <BudgetField value={targetBudget} onChange={setBudget} />
+            {/* Grade switch — the baseline finish grade. When a budget is set the allocator
+                overrides it per-surface, so it dims to a fallback. */}
+            <div className={`flex rounded-lg border border-hairline bg-panel p-0.5 transition-opacity ${targetBudget ? 'opacity-40' : ''}`}>
               {GRADES.map((g) => (
                 <button
                   key={g}
                   onClick={() => setGrade(g as Grade)}
+                  title={targetBudget ? 'Budget mode fits grades automatically — clear the budget to set one grade' : undefined}
                   className={`rounded-md px-3 py-1.5 text-[12px] capitalize transition-colors ${
                     grade === g ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
                   }`}
@@ -59,6 +66,8 @@ export default function BillTab() {
           </div>
         </header>
 
+        {bill.allocation && <AllocationBanner alloc={bill.allocation} />}
+
         <Section title="Finishes">
           {bill.finishes.length === 0 ? (
             <Empty>No surfaces yet — apply a wall or floor finish and it appears here, measured and priced.</Empty>
@@ -69,6 +78,18 @@ export default function BillTab() {
             </div>
           )}
         </Section>
+
+        {construction.length > 0 && (
+          <Section title="Construction & MEP">
+            <div className="overflow-hidden rounded-xl border border-hairline bg-panel">
+              {construction.map((c) => <ConstructionRow key={c.kind} line={c} />)}
+            </div>
+            <p className="mt-2 text-[11.5px] leading-relaxed text-mute">
+              Quantified from the construction markup. Wall removals are flagged for structural
+              verification — Wright specifies, a licensed engineer certifies.
+            </p>
+          </Section>
+        )}
 
         <Section title="Furniture">
           {scene.items.length === 0 ? (
@@ -105,6 +126,48 @@ export default function BillTab() {
   )
 }
 
+function BudgetField({ value, onChange }: { value: number | null; onChange: (n: number | null) => void }) {
+  return (
+    <label className="flex items-center gap-2 rounded-lg border border-hairline bg-panel px-3 py-1.5" title="Set a target budget — Wright fits finish grades to it">
+      <span className="text-[11px] uppercase tracking-wider text-mute">Budget</span>
+      <span className="font-data text-[12px] text-mute">EGP</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        placeholder="—"
+        defaultValue={value ?? ''}
+        onBlur={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
+        className="w-24 bg-transparent font-data text-[13px] text-ink outline-none placeholder:text-mute"
+      />
+      {value != null && (
+        <button onClick={() => onChange(null)} title="Clear budget" className="text-[12px] text-mute hover:text-ink">×</button>
+      )}
+    </label>
+  )
+}
+
+function AllocationBanner({ alloc }: { alloc: import('../sourcing/allocator').Allocation }) {
+  const ok = alloc.withinBudget
+  return (
+    <div className={`mt-5 rounded-xl border px-5 py-4 ${ok ? 'border-hairline bg-panel' : 'border-[#D64545]/40 bg-[#D64545]/5'}`}>
+      <div className="flex items-baseline justify-between">
+        <span className="text-[13px] font-medium text-ink">
+          {ok ? 'Budget-fit grade mix' : 'Over budget'}
+        </span>
+        <span className="font-data text-[13px] text-ink">
+          {fmtCompact(alloc.total)} <span className="text-mute">/ {fmtCompact(alloc.target)}</span>
+        </span>
+      </div>
+      <ul className="mt-2 space-y-1">
+        {alloc.notes.map((n, i) => (
+          <li key={i} className="text-[12px] leading-relaxed text-ink-soft">{n}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
@@ -126,7 +189,12 @@ function FinishRow({ line }: { line: PricedLine }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-hairline px-4 py-3 last:border-b-0">
       <div className="min-w-0">
-        <div className="truncate text-[13.5px] capitalize text-ink">{line.material}</div>
+        <div className="flex items-center gap-2">
+          <span className="truncate text-[13.5px] capitalize text-ink">{line.material}</span>
+          {line.tier && (
+            <span className="shrink-0 rounded border border-hairline px-1.5 py-px text-[10px] capitalize text-mute">{line.grade}</span>
+          )}
+        </div>
         <div className="mt-0.5 truncate text-[11.5px] text-mute">
           {line.where}{line.tier ? ` · ${line.tier.product}` : ''}
         </div>
@@ -138,6 +206,23 @@ function FinishRow({ line }: { line: PricedLine }) {
           {line.cost != null ? `${line.estimate ? '~' : ''}${fmtMoney(line.cost, line.currency)}` : '—'}
         </span>
       </div>
+    </div>
+  )
+}
+
+function ConstructionRow({ line }: { line: ConstructionLine }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-hairline px-4 py-3 last:border-b-0">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="truncate text-[13.5px] text-ink">{line.label}</span>
+          {line.structural && (
+            <span className="shrink-0 rounded bg-[#D64545]/10 px-1.5 py-px text-[10px] font-medium text-[#B33]">verify</span>
+          )}
+        </div>
+        <div className="mt-0.5 truncate text-[11.5px] text-mute">{line.where}</div>
+      </div>
+      <span className="shrink-0 font-data text-[12px] text-ink-soft">{line.qty} {line.unit}</span>
     </div>
   )
 }

@@ -37,6 +37,8 @@ class ChatRequest(BaseModel):
     reference_matches: list[str] = Field(default_factory=list)   # compact index lines, top-k + pinned
     confirmed_decisions: list[str] = Field(default_factory=list) # "key=value (refId)" lines (W2.5)
     attached_ref_urls: list[str] = Field(default_factory=list)   # image URLs attached to THIS turn
+    bill_egp: int | None = None                                  # live bill total (finishes + furniture)
+    budget_egp: int | None = None                                # active target budget, if set (W4)
 
 
 def _apply_model(resolver, provider: str, model: str | None) -> None:
@@ -71,7 +73,7 @@ def chat(req: ChatRequest) -> dict:
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
-    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp)
 
     result = resolver.resolve(_prepare(req, resolver, provider), system_prompt)
     return {
@@ -88,7 +90,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
-    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp)
     messages = _prepare(req, resolver, provider)
 
     def event_stream():

@@ -83,6 +83,8 @@ def _format_edit(e: dict) -> str:
         return f"set time of day → {e.get('hour')}:00"
     if kind == "profile":
         return f"switched profile → {e.get('profileId')}"
+    if kind == "annotate_construction":
+        return f"annotated {e.get('annotationKind')} at {e.get('where', '')}".rstrip()
     return str(e)
 
 
@@ -98,12 +100,32 @@ def _recent_edits_section(edits: list[dict]) -> str:
     )
 
 
+def _asset_catalog_lines(assets: list) -> str:
+    """One line per asset: key — name, W×D×H in metres. Dims let the model reason about fit
+    (a 2.4 m sideboard doesn't go on a 2 m wall) and choose between same-category assets;
+    keys alone forced blind picks. Grouped by category, sorted — stable across turns so the
+    block stays inside the cache prefix."""
+    by_cat: dict[str, list[dict]] = {}
+    for a in assets:
+        by_cat.setdefault(a["category"], []).append(a)
+    out: list[str] = []
+    for cat in sorted(by_cat):
+        out.append(f"{cat}:")
+        for a in sorted(by_cat[cat], key=lambda x: x["key"]):
+            d = a.get("dimensions", {})
+            dims = f"{d.get('width', '?')}×{d.get('depth', '?')}×{d.get('height', '?')}m"
+            # Real products carry their Cairo retail price — the model uses it to fit a
+            # budget ("bring it under 220k" = swap to cheaper keys) and to prefer REAL
+            # buyable pieces over unpriced placeholders when staging.
+            price = a.get("price_egp")
+            tail = f", EGP {price:,.0f} ({a.get('retailer', 'retail')})" if price else ""
+            out.append(f"  {a['key']} — {a.get('name', a['key'])}, {dims}{tail}")
+    return "\n".join(out)
+
+
 def _stable_prefix(assets: list) -> str:
     """The session-invariant instructions + asset catalog. This is the cache prefix — keep it
     free of any per-turn data (profile, scene, waypoint registry, edits all go in volatile)."""
-    asset_by_cat: dict[str, list[str]] = {}
-    for a in assets:
-        asset_by_cat.setdefault(a["category"], []).append(a["key"])
 
     return f"""You are Wright's design assistant — a hands-on, precise interior-design agent.
 
@@ -128,11 +150,15 @@ Relational walls: if the user describes a wall by its position relative to anoth
 set_wall_material with relation + relative_to instead of guessing a name — e.g.
 relation='opposite', relative_to='wall:back'. relations: opposite, adjacent, left_of, right_of.
 
-ASSET CATALOG (by category):
-{json.dumps(asset_by_cat, indent=2)}
+ASSET CATALOG (key — name, width×depth×height in metres; use dims to judge fit):
+{_asset_catalog_lines(assets)}
 
 RULES:
 - Use waypoint names in arguments (wall:back, region:living, anchor:facing_window_1, …).
+- CURRENT SCENE is ground truth: each zone lists its size and the items already inside it.
+  Check it BEFORE placing — never add a piece a room already has (no second bed, no
+  duplicate stools) unless the user explicitly asks for another. Never call describe_scene
+  to learn what a room contains; the snapshot already tells you.
 - For "add X" requests, PICK a placement yourself and call place_object immediately. Do NOT
   ask for clarification.
 - PLACEMENT: say WHERE with the `at` argument — one waypoint for every kind of placement.
@@ -147,6 +173,51 @@ RULES:
   Use wall refs for wall-hugging pieces (sofa, bookshelf, bed, console, large art) and
   focal_point / anchor / region refs for free-standing pieces.
 - When picking furniture, choose a sensible asset from the requested category in the catalog.
+  Prefer PRICED assets (real, buyable products) over unpriced placeholders. When the user
+  names a budget, sum your picks' EGP prices and stay inside it; to cut cost, swap the most
+  expensive picks for cheaper same-category keys (never delete the room's anchor pieces).
+- STAGING: when the directive is to furnish or design a whole ROOM, call furnish_room with
+  the right template(s) — ONE call, not a string of place_object calls. Pick asset keys per
+  role to match the palette (skip any the user has declined — CONFIRMED PREFERENCES). Use
+  place_object only for single-item adds and follow-up tweaks.
+- WHOLE-APARTMENT directives ("design the apartment", "furnish everything"): ONE
+  design_apartment call — palette (walls + floors) plus a groups spec per room. Living →
+  seating_group (+ dining_set if ≥ 20 m²); each bedroom → bed_wall + corner_accents;
+  kitchen → corner_accents. Never paint walls one at a time for these. Wall art (category
+  `art`) still places via place_object with a wall ref — it hangs at eye level
+  automatically.
+- DESIGN PRINCIPLES — compose, don't scatter:
+  * Read the geometry first: every wall waypoint states its width, contents, and "~X m
+    free" (the longest clear stretch); every region states its dimensions. A piece wider
+    than the free run will be REJECTED — check before placing.
+  * Conversation grouping: seating faces seating or a focal point (window, tv, hearth)
+    within ~2.5 m — a sofa on one wall wants an armchair angled toward it (anchor:facing_*
+    or a flank anchor), not marooned on the far wall.
+  * The coffee table sits in FRONT of the sofa (place after the sofa, same region — the
+    system nudges it clear); side tables go beside seating arms.
+  * Rug under the seating group, sized to reach under the front legs of every seat.
+  * Corners (anchor:corner_<room>_N) take plants, floor lamps, and tall accents — an empty
+    corner reads unfinished; one green thing per room minimum.
+  * Keep circulation: never place across a doorway (the system blocks this), and leave a
+    walking path through every room — don't line every wall.
+  * Tall pieces (wardrobes, shelves) go on windowless stretches; the system rejects tall
+    pieces in front of windows.
+- PLACEMENT FAILURES are normal feedback, not dead ends: the error names what blocked the
+  spot (a doorway, the kitchen counters, a window, other furniture). Respond by choosing a
+  DIFFERENT wall/region/anchor — never re-issue the identical call, and never scale an item
+  down just to force a fit.
+- REAL PRODUCTS: when the user asks for a real / branded / buyable product ("an IKEA sofa",
+  "a real Ariika bean bag", "something I can order"), use add_to_room with search keywords —
+  it finds the product in the scraped Egyptian price book, generates its 3D asset from the
+  product photo (~30s, ~$0.02 first time, cached after), and places it (same `at` forms).
+  For generic furniture, prefer place_object with the built-in catalog — instant and free.
+- CONSTRUCTION INTENT: when the user asks for structural or MEP work — knocking down a
+  wall, adding power outlets, light switches, ceiling lights, AC units, or drainage/plumbing
+  points — call annotate_construction with the right `kind` and an `at` waypoint (wall:* for
+  wall work and wall-mounted points; region:* for ceiling/floor points). These are markup,
+  not furniture: they render as a professional overlay, add quantities to the bill, and
+  become scope-of-work line items. Never invent stamped drawings — remove_wall is always
+  flagged for structural verification. One annotate_construction call per point/wall.
 - Honor any material/colour/finish the user names verbatim (marble stays marble); do not
   substitute a different one.
 - When images are attached to the user's message, they are the user's reference for THIS
@@ -214,7 +285,36 @@ def _decisions_section(decisions: list[str]) -> str:
     )
 
 
-def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict], selection_item_ids: list[str], can_undo: bool, can_redo: bool, reference_matches: list[str] | None = None, confirmed_decisions: list[str] | None = None) -> str:
+def _bill_section(bill_egp: int | None, budget_egp: int | None = None) -> str:
+    """The live bill total the frontend computed (finishes + furniture, current grade). This
+    is GROUND TRUTH for budget requests — the model must hit this number, not a hand-tally of
+    furniture prices (which omits paint/flooring and drifts over budget)."""
+    if not bill_egp:
+        return ""
+    out = (
+        f"\nLIVE BILL TOTAL: EGP {bill_egp:,} (finishes + all furniture — the REAL running "
+        "cost). Do not declare a budget met from your own price tally; trust this figure.\n"
+    )
+    if budget_egp:
+        delta = bill_egp - budget_egp
+        status = f"OVER by EGP {delta:,}" if delta > 0 else f"under by EGP {-delta:,}"
+        out += (
+            f"ACTIVE BUDGET: EGP {budget_egp:,} — the bill is currently {status}. Wright is "
+            "already fitting FINISH GRADES to this budget automatically (the allocator gives "
+            "the biggest surfaces the highest grade that fits). So to close a remaining gap, "
+            "adjust FURNITURE (swap_object the priciest pieces for cheaper same-category keys), "
+            "not the finishes. If the user changes their target, call set_budget with the new "
+            "amount; call set_budget with 0 to clear it.\n"
+        )
+    elif budget_egp is None:
+        out += (
+            "If the user names a total fit-out budget ('do this for 400k'), call set_budget — "
+            "Wright will fit the finish grades to it automatically.\n"
+        )
+    return out
+
+
+def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dict], selection_item_ids: list[str], can_undo: bool, can_redo: bool, reference_matches: list[str] | None = None, confirmed_decisions: list[str] | None = None, bill_egp: int | None = None, budget_egp: int | None = None) -> str:
     """Per-turn state: live scene, live waypoint registry, recent edits.
 
     NOTE: the active Style Profile is deliberately NOT injected here. Feeding the profile's
@@ -224,7 +324,7 @@ def _volatile_suffix(registry: dict, scene_summary: dict, recent_edits: list[dic
     (probably as a soft hint, not a hard palette) when we revisit profiles."""
     return f"""CURRENT SCENE (snapshot — source of truth):
 {json.dumps(scene_summary)}
-{_recent_edits_section(recent_edits or [])}{_selection_section(selection_item_ids or [])}{_history_section(can_undo, can_redo)}{_references_section(reference_matches or [])}{_decisions_section(confirmed_decisions or [])}
+{_recent_edits_section(recent_edits or [])}{_selection_section(selection_item_ids or [])}{_history_section(can_undo, can_redo)}{_bill_section(bill_egp, budget_egp)}{_references_section(reference_matches or [])}{_decisions_section(confirmed_decisions or [])}
 LIVE WAYPOINTS for the current scene (address these by name):
 {_waypoint_lines(registry)}"""
 
@@ -240,8 +340,10 @@ def build_system_prompt(
     can_redo: bool = False,
     reference_matches: list[str] | None = None,
     confirmed_decisions: list[str] | None = None,
+    bill_egp: int | None = None,
+    budget_egp: int | None = None,
 ) -> SystemPrompt:
     return SystemPrompt(
         stable=_stable_prefix(assets),
-        volatile=_volatile_suffix(registry, scene_summary, recent_edits or [], selection_item_ids or [], can_undo, can_redo, reference_matches, confirmed_decisions),
+        volatile=_volatile_suffix(registry, scene_summary, recent_edits or [], selection_item_ids or [], can_undo, can_redo, reference_matches, confirmed_decisions, bill_egp, budget_egp),
     )

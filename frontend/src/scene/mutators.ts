@@ -3,13 +3,15 @@
  * edits of the Scene IR. No model in this loop, no regeneration: just state + a typed edit,
  * so nothing drifts (main.tex §3.2). Spatial references resolve through the waypoint index.
  */
-import type { ItemNode, LightingPreset, Material, Scene, Vec2 } from './types'
+import type { AnnotationNode, ItemNode, LightingPreset, Material, Scene, Vec2 } from './types'
+import { ANNOTATION_META, isAnnotationKind } from './construction'
 import { useScene } from './store'
-import { requestEditFocus, useCameraRig, type FocusBox } from '../render3d/camera-rig'
+import { useCameraRig, type FocusBox } from '../render3d/camera-rig'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
 import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placement'
-import { findFreePosition, zoneForPoint } from './collision'
+import { findFreePosition, zoneForPoint, isNonBlocking } from './collision'
+import { sceneObstacles } from './obstacles'
 import { getMeasuredFootprint } from './asset-metrics'
 import { resolveItemRef, type RefContext } from './item-ref'
 import { useUndoStack } from './undo-stack'
@@ -19,6 +21,8 @@ import { useEditMemory } from './edit-memory'
 import { useSelection } from './selection'
 import { describeScene } from './describe'
 import { scaleObject } from './scale'
+import { furnishRoom, type GroupSpec } from './schemes'
+import { useShopDrawer } from '../sourcing/shop-drawer-store'
 
 export interface ToolCall {
   name: string
@@ -35,11 +39,12 @@ export interface DispatchResult {
 
 const LIGHTING: LightingPreset[] = ['golden_hour', 'midday', 'evening', 'soft_diffuse']
 
-/** A just-edited target the camera should glide to frame (W1.2 camera-follows-edit). */
+/** A scene target the camera can be pointed at. Only `ask_user` does this — edits never move
+ *  the camera (see the note at the end of `dispatch`). */
 type FocusRef = { kind: 'item' | 'wall' | 'zone'; id: string }
 
-/** World-space AABB (three coords: scene [x, y] → world [x, up, -y]) for a just-edited target,
- *  read from the live scene. Used to nudge the camera to frame the change. */
+/** World-space AABB (three coords: scene [x, y] → world [x, up, -y]) for a focus target,
+ *  read from the live scene. */
 function editFocusBox(scene: Scene, ref: FocusRef): FocusBox | null {
   if (ref.kind === 'item') {
     const it = scene.items.find((i) => i.id === ref.id)
@@ -88,8 +93,6 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
   const reg = buildWaypoints(useScene.getState().scene)
   const s = useScene.getState()
   const results: DispatchResult[] = []
-  // The last spatial edit this turn; after the loop the camera glides to frame it once (W1.2).
-  let focusRef: FocusRef | null = null
 
   // Context for reference resolution — lets item_ref resolve by region containment
   // ("the sofa in the kitchen"), proximity ("the chair near the hearth"), ordinal, and
@@ -115,7 +118,6 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const mat = a.material_spec as Material
           s.setWallMaterial(wallId, mat)
           useEditMemory.getState().record({ kind: 'wall_material', wall: wallId, material: mat?.name })
-          focusRef = { kind: 'wall', id: wallId }
           results.push({ tool: call.name, ok: true, detail: `${label} → ${mat?.name}` })
           break
         }
@@ -125,7 +127,6 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const mat = a.material_spec as Material
           s.setZoneFloor(zoneId, mat)
           useEditMemory.getState().record({ kind: 'floor_material', region: String(a.zone_waypoint), material: mat?.name })
-          focusRef = { kind: 'zone', id: zoneId }
           results.push({ tool: call.name, ok: true, detail: `${a.zone_waypoint} → ${mat?.name}` })
           break
         }
@@ -185,14 +186,28 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const measured = getMeasuredFootprint(String(a.asset_key))
           const footprint = { width: measured?.width ?? dims.width, depth: measured?.depth ?? dims.depth }
           const liveItems = useScene.getState().scene.items
-          position = findFreePosition(
+          const found = findFreePosition(
             liveItems,
             position!,
             footprint,
             finalRotation,
             slideDir,
-            { zone: zoneForPoint(s.scene.zones, position!) },
+            {
+              zone: zoneForPoint(s.scene.zones, position!),
+              obstacles: sceneObstacles(s.scene, dims.height),
+              selfNonBlocking: isNonBlocking(String(a.asset_key)),
+            },
           )
+          // No clear spot ANYWHERE near the target → refuse, and tell the model what blocked
+          // it so the agentic loop can pick a different wall/region instead of stacking.
+          if (!found.ok) {
+            results.push({
+              tool: call.name, ok: false,
+              error: `no clear floor space for ${a.asset_key} (${footprint.width.toFixed(1)}×${footprint.depth.toFixed(1)} m) near the requested spot — blocked by ${found.blockedBy}. Pick a different wall or region, or remove something first.`,
+            })
+            break
+          }
+          position = found.position
 
           const item: ItemNode = {
             id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -204,7 +219,6 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             placedBy: 'wright_ai',
           }
           s.addItem(item)
-          focusRef = { kind: 'item', id: item.id }
           useEditMemory.getState().record({
             kind: 'place_object',
             itemId: item.id,
@@ -237,9 +251,12 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
 
           const facing: Vec2 = [Math.sin((pose.rotation * Math.PI) / 180), Math.cos((pose.rotation * Math.PI) / 180)]
           const slideDir: Vec2 = label.startsWith('against') ? [facing[1], -facing[0]] : facing
-          const dest = findFreePosition(s.scene.items, pose.position, { width: movingFp.width, depth: movingFp.depth }, pose.rotation, slideDir, { ignoreId: moving.id, zone: zoneForPoint(s.scene.zones, pose.position) })
-          s.moveItem(moving.id, dest, pose.rotation)
-          focusRef = { kind: 'item', id: moving.id }
+          const destFound = findFreePosition(s.scene.items, pose.position, { width: movingFp.width, depth: movingFp.depth }, pose.rotation, slideDir, { ignoreId: moving.id, zone: zoneForPoint(s.scene.zones, pose.position), obstacles: sceneObstacles(s.scene, moving.dimensions.height) })
+          if (!destFound.ok) {
+            results.push({ tool: call.name, ok: false, error: `no clear floor space at ${label} — blocked by ${destFound.blockedBy}. Pick a different destination.` })
+            break
+          }
+          s.moveItem(moving.id, destFound.position, pose.rotation)
           useEditMemory.getState().record({ kind: 'move_object', itemId: moving.id, target: label })
           results.push({ tool: call.name, ok: true, detail: `${moving.assetKey} → ${label}` })
           break
@@ -250,7 +267,6 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           s.rotateItem(target.id, delta)
-          focusRef = { kind: 'item', id: target.id }
           useEditMemory.getState().record({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: delta })
           results.push({ tool: call.name, ok: true, detail: `${target.assetKey} +${delta}°` })
           break
@@ -276,9 +292,10 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const fpSrc = getMeasuredFootprint(newKey) ?? dims
           const others = useScene.getState().scene.items.filter((it) => it.id !== target.id)
           const slide: Vec2 = [Math.sin((target.rotation * Math.PI) / 180), Math.cos((target.rotation * Math.PI) / 180)]
-          const pos = findFreePosition(others, target.position, { width: fpSrc.width, depth: fpSrc.depth }, target.rotation, slide, { zone: zoneForPoint(s.scene.zones, target.position) })
+          // Swap keeps the item even if the new footprint can't be made fully clear — the
+          // user asked to change THIS item, not to lose it; best-effort position is fine.
+          const pos = findFreePosition(others, target.position, { width: fpSrc.width, depth: fpSrc.depth }, target.rotation, slide, { zone: zoneForPoint(s.scene.zones, target.position), obstacles: sceneObstacles(s.scene, dims.height) }).position
           s.updateItem(target.id, { assetKey: newKey, dimensions: dims, position: pos })
-          focusRef = { kind: 'item', id: target.id }
           useEditMemory.getState().record({ kind: 'swap_object', itemId: target.id, fromAsset: target.assetKey, toAsset: newKey })
           results.push({ tool: call.name, ok: true, detail: `${target.assetKey} → ${newKey}` })
           break
@@ -301,7 +318,12 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             seed = [src.position[0] + side[0] * fpSrc.width, src.position[1] + side[1] * fpSrc.width]
           }
           const slide: Vec2 = [Math.cos((rot * Math.PI) / 180), -Math.sin((rot * Math.PI) / 180)]
-          const pos = findFreePosition(useScene.getState().scene.items, seed, { width: fpSrc.width, depth: fpSrc.depth }, rot, slide, { zone: zoneForPoint(s.scene.zones, seed) })
+          const dupFound = findFreePosition(useScene.getState().scene.items, seed, { width: fpSrc.width, depth: fpSrc.depth }, rot, slide, { zone: zoneForPoint(s.scene.zones, seed), obstacles: sceneObstacles(s.scene, src.dimensions.height) })
+          if (!dupFound.ok) {
+            results.push({ tool: call.name, ok: false, error: `no clear floor space for the copy — blocked by ${dupFound.blockedBy}. Pick a different spot with at:.` })
+            break
+          }
+          const pos = dupFound.position
           const copy: ItemNode = {
             ...src,
             id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -309,7 +331,6 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             rotation: rot,
           }
           s.addItem(copy)
-          focusRef = { kind: 'item', id: copy.id }
           useEditMemory.getState().record({ kind: 'duplicate_object', itemId: copy.id, assetKey: copy.assetKey })
           results.push({ tool: call.name, ok: true, detail: `duplicated ${src.assetKey}` })
           break
@@ -320,7 +341,6 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           if (!zone) { results.push({ tool: call.name, ok: false, error: `unknown region: ${a.region ?? a.zone_waypoint}` }); break }
           const inside = s.scene.items.filter((it) => zoneForPoint([zone], it.position))
           s.removeItems(inside.map((it) => it.id))
-          focusRef = { kind: 'zone', id: zone.id }
           useEditMemory.getState().record({ kind: 'clear_region', region: String(a.region ?? a.zone_waypoint), count: inside.length })
           results.push({ tool: call.name, ok: true, detail: `cleared ${inside.length} item${inside.length === 1 ? '' : 's'} from ${zone.name}` })
           break
@@ -333,9 +353,126 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const res = scaleObject(target, factor)
           if (!res.ok) { results.push({ tool: call.name, ok: false, error: res.error }); break }
           s.updateItem(target.id, { dimensions: res.dimensions })
-          focusRef = { kind: 'item', id: target.id }
           useEditMemory.getState().record({ kind: 'scale_object', itemId: target.id, assetKey: target.assetKey, factor })
           results.push({ tool: call.name, ok: true, detail: `scaled ${target.assetKey} ×${factor}` })
+          break
+        }
+        case 'furnish_room': {
+          // Scheme compiler: one declarative spec → a composed furniture group, expanded
+          // deterministically (schemes.ts) through this same dispatch (recursion = the
+          // ordinary place_object path, so collision/undo/edit-memory all apply).
+          const region = String(a.region ?? a.zone_waypoint ?? '')
+          const groups = (Array.isArray(a.groups) ? a.groups : []) as GroupSpec[]
+          const out = furnishRoom(reg, region, groups, (calls) => dispatch(calls, onRender))
+          results.push({ tool: call.name, ok: out.ok, detail: out.detail || undefined, error: out.error })
+          break
+        }
+        case 'design_apartment': {
+          // Whole-apartment compile: palette across every wall/floor in one pass, then one
+          // furnish_room expansion per room. The transcript shows ONE line per room.
+          const lines: string[] = []
+          const wallMat = (a.palette as Record<string, unknown> | undefined)?.walls as Material | undefined
+          const floorMat = (a.palette as Record<string, unknown> | undefined)?.floors as Material | undefined
+          if (wallMat?.name) {
+            for (const w of useScene.getState().scene.walls) s.setWallMaterial(w.id, wallMat)
+            useEditMemory.getState().record({ kind: 'wall_material', wall: 'all walls', material: wallMat.name })
+            lines.push(`walls → ${wallMat.name}`)
+          }
+          if (floorMat?.name) {
+            for (const z of useScene.getState().scene.zones) s.setZoneFloor(z.id, floorMat)
+            useEditMemory.getState().record({ kind: 'floor_material', region: 'all rooms', material: floorMat.name })
+            lines.push(`floors → ${floorMat.name}`)
+          }
+          const rooms = (Array.isArray(a.rooms) ? a.rooms : []) as { region: string; groups: GroupSpec[] }[]
+          let anyOk = lines.length > 0
+          for (const room of rooms) {
+            const out = furnishRoom(reg, String(room.region), room.groups ?? [], (calls) => dispatch(calls, onRender))
+            anyOk = anyOk || out.ok
+            lines.push(out.ok ? out.detail : `${room.region}: ${out.error ?? 'nothing placed'}`)
+          }
+          results.push({ tool: call.name, ok: anyOk, detail: lines.join('\n') || undefined, error: anyOk ? undefined : 'nothing applied' })
+          break
+        }
+        case 'annotate_construction': {
+          const kindRaw = String(a.kind ?? '')
+          if (!isAnnotationKind(kindRaw)) {
+            results.push({ tool: call.name, ok: false, error: `unknown annotation kind: ${kindRaw}. Use one of: ${Object.keys(ANNOTATION_META).join(', ')}` })
+            break
+          }
+          const meta = ANNOTATION_META[kindRaw]
+          // `at` accepts a bare waypoint string or an object with ref/relation/relative_to/align.
+          const at = a.at as string | Record<string, unknown> | undefined
+          const atRef = typeof at === 'string' ? at : at?.ref != null ? String(at.ref) : undefined
+          const relation = typeof at === 'object' && at?.relation ? (String(at.relation) as WallRelation) : undefined
+          const relativeTo = typeof at === 'object' && at?.relative_to ? String(at.relative_to) : undefined
+          const alignRaw = typeof at === 'object' ? at?.align : undefined
+          const t = alignRaw === 'left' ? 0.15 : alignRaw === 'right' ? 0.85 : typeof alignRaw === 'number' ? Math.max(0, Math.min(1, alignRaw)) : 0.5
+
+          let wallId: string | undefined
+          let position: Vec2 | null = null
+          let label = ''
+
+          const wallRef = relation && relativeTo ? { relation, relativeTo } : atRef ? { name: atRef } : null
+          // Wall-mounted kinds (and remove_wall) need a wall; point kinds prefer a region but
+          // accept a wall. Try the wall path first when a wall waypoint is named.
+          const namesWall = wallRef && (wallRef.relation || (wallRef.name?.startsWith('wall:')))
+          if (meta.onWall || namesWall) {
+            wallId = wallRef ? resolveWall(reg, wallRef) ?? undefined : undefined
+            const wall = wallId ? s.scene.walls.find((w) => w.id === wallId) : undefined
+            if (!wall) {
+              results.push({ tool: call.name, ok: false, error: `could not resolve a wall for ${kindRaw} from ${JSON.stringify(at)}` })
+              break
+            }
+            const frac = kindRaw === 'remove_wall' ? 0.5 : t
+            position = [wall.start[0] + (wall.end[0] - wall.start[0]) * frac, wall.start[1] + (wall.end[1] - wall.start[1]) * frac]
+            label = atRef ?? `${relation} ${relativeTo}`
+          } else {
+            // Point in a room — resolve a region centroid.
+            const zoneId = atRef ? resolveRegion(reg, atRef) : null
+            const zone = zoneId ? s.scene.zones.find((z) => z.id === zoneId) : undefined
+            if (!zone) {
+              results.push({ tool: call.name, ok: false, error: `could not resolve a location for ${kindRaw} from ${JSON.stringify(at)} — name a room (region:*) or a wall (wall:*)` })
+              break
+            }
+            const n = zone.polygon.length
+            position = [zone.polygon.reduce((sm, p) => sm + p[0], 0) / n, zone.polygon.reduce((sm, p) => sm + p[1], 0) / n]
+            label = atRef ?? zone.name
+          }
+
+          const ann: AnnotationNode = {
+            id: `ann_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            type: 'annotation',
+            kind: kindRaw,
+            position: position!,
+            wallId,
+            height: meta.height,
+            note: a.note != null ? String(a.note) : undefined,
+          }
+          s.addAnnotation(ann)
+          useEditMemory.getState().record({ kind: 'annotate_construction', annotationId: ann.id, annotationKind: kindRaw, where: label })
+          const flag = meta.structural ? ' — flagged for structural verification' : ''
+          results.push({ tool: call.name, ok: true, detail: `${meta.label} at ${label}${flag}` })
+          break
+        }
+        case 'remove_annotation': {
+          const ref = String(a.annotation_ref ?? a.annotation_id ?? '').trim()
+          const anns = s.scene.annotations ?? []
+          if (!anns.length) { results.push({ tool: call.name, ok: false, error: 'no construction annotations to remove' }); break }
+          // Match by exact id, else by kind (most recent of that kind), else 'last'/'it' → most recent.
+          let target = anns.find((n) => n.id === ref)
+          if (!target && isAnnotationKind(ref)) target = [...anns].reverse().find((n) => n.kind === ref)
+          if (!target && (ref === '' || ref === 'last' || ref === 'it' || ref === 'that')) target = anns[anns.length - 1]
+          if (!target) { results.push({ tool: call.name, ok: false, error: `no annotation matches "${ref}"` }); break }
+          s.removeAnnotation(target.id)
+          results.push({ tool: call.name, ok: true, detail: `removed ${ANNOTATION_META[target.kind].label}` })
+          break
+        }
+        case 'set_budget': {
+          const amount = Number(a.amount_egp)
+          if (!Number.isFinite(amount)) { results.push({ tool: call.name, ok: false, error: `invalid amount: ${a.amount_egp}` }); break }
+          const target = amount > 0 ? Math.round(amount) : null
+          useShopDrawer.getState().setBudget(target)
+          results.push({ tool: call.name, ok: true, detail: target ? `budget EGP ${target.toLocaleString('en-EG')}` : 'budget cleared' })
           break
         }
         case 'describe_scene': {
@@ -422,11 +559,8 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
     }
   }
 
-  // Camera-follows-edit (W1.2): glide once to frame the last spatial edit of the turn. Soft, so
-  // the camera stays put when the target is already comfortably on-screen.
-  if (focusRef) {
-    const box = editFocusBox(useScene.getState().scene, focusRef)
-    if (box) requestEditFocus(box)
-  }
+  // NOTE: the camera deliberately does NOT move when the agent edits. The user owns the view;
+  // an agent edit that yanks the camera reads as a cut-scene and hides what else changed.
+  // (`focusOnWaypoint` is the one exception — ask_user pointing at what it's asking about.)
   return results
 }

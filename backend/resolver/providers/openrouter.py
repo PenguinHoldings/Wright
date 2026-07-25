@@ -42,9 +42,16 @@ class OpenRouterResolver(Resolver):
             "tools": get_tool_schemas("openai"),
             "tool_choice": "auto",
             "temperature": 0.1,
-            # Tool-call resolution is short; cap output so streaming doesn't reserve the model's
-            # full (65k) budget up front — that 402s on metered/free credits.
-            "max_tokens": 2048,
+            # Cap output so streaming doesn't reserve the model's full (65k) budget up front
+            # (that 402s on metered credits) — but NOT too low: reasoning models (Sonnet 5,
+            # GPT-5.x) count their hidden thinking against max_tokens, and a whole-apartment
+            # round can emit 20+ tool calls. 2048 made SOTA models go silent (budget burned
+            # on reasoning → zero visible output) or truncate mid-tool-call.
+            "max_tokens": int(os.environ.get("OPENROUTER_MAX_TOKENS", "16384")),
+            # The resolver's leverage is the tool surface, not chain-of-thought — hidden
+            # reasoning only adds latency + spends the token budget invisibly. Models without
+            # a reasoning mode ignore this.
+            "reasoning": {"enabled": False},
             "stream": stream,
         }
         if self.sort:
@@ -115,6 +122,7 @@ class OpenRouterResolver(Resolver):
         order: list[int] = []
         flushed: set[int] = set()
         content = ""
+        finish_reason: str | None = None
 
         def make_call(idx: int) -> dict | None:
             entry = acc.get(idx)
@@ -141,7 +149,9 @@ class OpenRouterResolver(Resolver):
                         chunk = json.loads(data)
                     except Exception:
                         continue
-                    delta = (chunk.get("choices") or [{}])[0].get("delta", {}) or {}
+                    choice = (chunk.get("choices") or [{}])[0]
+                    finish_reason = choice.get("finish_reason") or finish_reason
+                    delta = choice.get("delta", {}) or {}
                     if delta.get("content"):
                         content += delta["content"]
                         # Stream the reply text token-by-token so the UI types it out live
@@ -170,5 +180,13 @@ class OpenRouterResolver(Resolver):
                 ev = make_call(idx)
                 if ev:
                     yield ev
+        # Truncation is an ERROR, not a quiet stop: a cut-off round used to end the client's
+        # agentic loop silently mid-run ("chat went quiet"). Surface it so the UI says why.
+        if finish_reason == "length":
+            yield {
+                "type": "error",
+                "detail": f"{self.model} hit the output cap (max_tokens) mid-round — output truncated. "
+                          "Raise OPENROUTER_MAX_TOKENS or retry.",
+            }
         # Note: reply text was already streamed via `message_delta` events above, so we don't
         # emit a final whole `message` here (that would double it on the client).

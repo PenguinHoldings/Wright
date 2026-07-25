@@ -22,7 +22,7 @@ def load_profiles() -> list[dict]:
 
 
 def load_assets() -> list[dict]:
-    return json.loads((DATA_DIR / "assets.json").read_text())
+    return json.loads((DATA_DIR / "assets.json").read_text(encoding="utf-8"))
 
 
 def load_finishes() -> list[dict]:

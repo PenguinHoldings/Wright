@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import ALLOWED_ORIGINS
-from routes import catalog, chat, refs, render, sourcing
+from routes import assets, catalog, chat, refs, render, sourcing
 
 app = FastAPI(title="Wright API")
 
@@ -18,6 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(assets.router)
 app.include_router(catalog.router)
 app.include_router(chat.router)
 app.include_router(refs.router)
