@@ -186,10 +186,32 @@ Ordered by how much each would improve the film.
 6. **Viewport polish** (rug-on-sofa overlap, dashed lines) — cosmetic, but Beat 6 captures
    the viewport, so defects propagate into the photoreal render.
 
-## Filming notes (undecided — needs a call)
+## Filming — settled against YC's own guidance (2026-07-26)
 
-- **Register:** launch video (voiceover, tight cuts, no cursor fumbling) reads stronger than
-  a screen-recorded walkthrough. Talk over it.
-- **Resolver latency** is the enemy. Cut on the wait, not through it.
-- Record beats separately and assemble. A single unbroken take will be held hostage by one
-  slow turn.
+YC's application asks for **two different videos**. This script serves the second one only.
+
+### 1. Founder video — 1 minute, required, NOT this script
+Introduce the founders, what you're building, why you. YC's instructions are explicit and
+unusual: **do not recite a script**, talk the way you would to a friend, and use **no
+screenshots and no postproduction**. Camera on, one take, slightly rough is correct. Writing
+and rehearsing this one makes it worse, which is why nothing in this document applies to it.
+
+### 2. Product demo — this script
+YC tells applicants to include a demo and treats it as carrying more weight than the written
+application. Register decisions, now settled:
+
+- **Plain screen recording with a voiceover. Not a launch video.** YC's line is: *if you're
+  going to spend time making something cool, put it into the demo/product instead.* Music,
+  title cards, transitions and motion graphics are the exact thing they're telling you not
+  to build — and they read as compensating for a thin product. Wright's product is not thin.
+- **Cutting dead resolver latency is fine** — that is respecting their time, not production
+  polish. Cut *on* the wait, never film through it.
+- **Record beats separately and assemble.** A single unbroken take is hostage to one slow
+  turn, and Beat 3 alone is a ~20 s wait.
+- **Trim to ~90 s if it costs nothing.** 2:15 is defensible because the drawing set earns it,
+  but every second past ~90 s should be there because it proves something. First cuts if
+  needed: Beat 6 (render) folds into Beat 5, and Beat 1's import can lose its middle.
+- **Unlisted YouTube link** is the expected delivery format.
+
+Sources: YC Startup Library, *YC Application Tips: Include a demo*; YC's application video
+instructions (1 minute, no script, no postproduction).
