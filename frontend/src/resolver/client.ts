@@ -14,6 +14,7 @@ import { useUndoStack } from '../scene/undo-stack'
 import { useLibrary } from '../refs/library'
 import { uploadRefImage } from '../refs/client'
 import { captureViewport } from '../render3d/capture'
+import { useReplay, replayTurn, type ReplayEvent } from './replay'
 import { retrieve, promptLine } from '../refs/retrieve'
 import { useDecisions, decisionsPromptLines } from '../refs/decisions'
 import { billTotalSnapshot } from '../sourcing/bill'
@@ -117,7 +118,21 @@ export async function sendChatStream(
   model?: string | null,
   attachedRefUrls?: string[],
 ): Promise<void> {
+  // Replay serves a previously RECORDED turn instead of calling the model. The tool calls
+  // it emits still run through the ordinary dispatch, so the scene, drawings and bill are
+  // computed for real — only the resolver round trip is skipped. See replay.ts.
+  const replay = useReplay.getState()
+  if (replay.mode === 'replay') {
+    const turn = replay.takeTurn()
+    if (turn) return replayTurn(turn, handlers, replay.speed)
+    // Fixture spent — fall through to the live model rather than stalling the loop.
+  }
+
   const scene = useScene.getState().scene
+  const startedAt = Date.now()
+  const recorded: ReplayEvent[] = []
+  const recording = replay.mode === 'record'
+
   const res = await fetch('/api/chat/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -165,12 +180,25 @@ export async function sendChatStream(
       if (!json) continue
       let ev: { type: string; name?: string; arguments?: Record<string, unknown>; text?: string; detail?: string }
       try { ev = JSON.parse(json) } catch { continue }
-      if (ev.type === 'tool_call' && ev.name) handlers.onToolCall({ name: ev.name, arguments: ev.arguments ?? {} })
-      else if (ev.type === 'message_delta' && ev.text) (handlers.onMessageDelta ?? handlers.onMessage)(ev.text)
-      else if (ev.type === 'message' && ev.text) handlers.onMessage(ev.text)
-      else if (ev.type === 'error') handlers.onError(ev.detail ?? 'Resolver error')
+      if (ev.type === 'tool_call' && ev.name) {
+        const call = { name: ev.name, arguments: ev.arguments ?? {} }
+        if (recording) recorded.push({ type: 'tool_call', call })
+        handlers.onToolCall(call)
+      } else if (ev.type === 'message_delta' && ev.text) {
+        if (recording) recorded.push({ type: 'message_delta', text: ev.text })
+        ;(handlers.onMessageDelta ?? handlers.onMessage)(ev.text)
+      } else if (ev.type === 'message' && ev.text) {
+        if (recording) recorded.push({ type: 'message', text: ev.text })
+        handlers.onMessage(ev.text)
+      } else if (ev.type === 'error') handlers.onError(ev.detail ?? 'Resolver error')
       // 'done' ends the stream; the loop exits when the reader is done.
     }
+  }
+
+  // Recording happens on the way out, so a failed turn is never captured — a fixture should
+  // only ever contain a round the resolver actually completed.
+  if (recording && recorded.length) {
+    useReplay.getState().pushTurn({ events: recorded, durationMs: Date.now() - startedAt })
   }
 }
 

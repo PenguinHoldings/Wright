@@ -14,6 +14,7 @@ import RendersTab from './RendersTab'
 import DrawingsTab from './DrawingsTab'
 import BuildTab from './BuildTab'
 import { sheetKindsFor } from '../drawings/sheets'
+import ReplayBar from './ReplayBar'
 import { useBuildOrder } from '../sourcing/build-order'
 import CatalogTab from '../sourcing/CatalogTab'
 import SourcingPanel from '../sourcing/SourcingPanel'
@@ -229,6 +230,8 @@ export default function Workspace() {
               <SourcingPanel />
 
               {/* Texture mode A/B toggle — dev-only diagnostic */}
+              {DEV && <ReplayBar />}
+
               {DEV && (
                 <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-lg border border-hairline bg-panel p-0.5 text-[11.5px] shadow-sm">
                   {([['PBR', true], ['Procedural', false]] as const).map(([label, on]) => (
