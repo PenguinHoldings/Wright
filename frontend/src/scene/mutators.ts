@@ -22,6 +22,8 @@ import { useSelection } from './selection'
 import { describeScene } from './describe'
 import { scaleObject } from './scale'
 import { furnishRoom, regionWalls, type GroupSpec } from './schemes'
+import { designServices } from './services'
+import { zoneFloorArea } from '../sourcing/quantities'
 import { useShopDrawer } from '../sourcing/shop-drawer-store'
 
 export interface ToolCall {
@@ -391,6 +393,22 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             lines.push(out.ok ? out.detail : `${room.region}: ${out.error ?? 'nothing placed'}`)
           }
           results.push({ tool: call.name, ok: anyOk, detail: lines.join('\n') || undefined, error: anyOk ? undefined : 'nothing applied' })
+          break
+        }
+        case 'design_services': {
+          // The MEP pass. The model decides THAT the flat needs its services designed; what
+          // each room actually needs — and where every point goes — is computed from the
+          // room's use and the scene's geometry (services.ts). Coordinates never come from
+          // the model, and the per-room reasoning rides along as the annotation note so it
+          // reaches the drawing schedules.
+          const out = designServices(reg, useScene.getState().scene, zoneFloorArea, (calls) => dispatch(calls, onRender))
+          const detail = [...out.lines, ...out.notes.map((n) => `⚠ ${n}`)].join('\n')
+          results.push({
+            tool: call.name,
+            ok: out.ok,
+            detail: detail || undefined,
+            error: out.ok ? undefined : 'no rooms to service',
+          })
           break
         }
         case 'annotate_construction': {

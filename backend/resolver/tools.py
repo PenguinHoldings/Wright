@@ -138,6 +138,24 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "design_services",
+        "description": (
+            "Design the MEP services for the WHOLE flat in one pass — power, lighting, "
+            "cooling and water. Use this for any whole-flat services directive ('do the "
+            "electrical', 'sort out the plumbing', 'design the services') and as part of a "
+            "full fit-out. It decides what each room needs from what the room is FOR — "
+            "socket density by room use and area, a light switch at every door, ceiling "
+            "points per m², a split AC on an exterior wall in every habitable room (Cairo "
+            "summer design temperature ~40 C), no general sockets in wet rooms, and supply "
+            "plus drainage at every fixture — and it places every point from the room's own "
+            "geometry. Takes no arguments; it reads the scene. "
+            "Do NOT place services with individual annotate_construction calls when the user "
+            "asks for services across the flat — use this. Keep annotate_construction for "
+            "single, specific requests ('add a socket behind the TV') and for wall removals."
+        ),
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
         "name": "design_apartment",
         "description": (
             "Design the WHOLE apartment in one compile — the required tool for whole-space "

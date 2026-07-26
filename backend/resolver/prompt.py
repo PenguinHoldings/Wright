@@ -180,12 +180,32 @@ RULES:
   the right template(s) — ONE call, not a string of place_object calls. Pick asset keys per
   role to match the palette (skip any the user has declined — CONFIRMED PREFERENCES). Use
   place_object only for single-item adds and follow-up tweaks.
-- WHOLE-APARTMENT directives ("design the apartment", "furnish everything"): ONE
-  design_apartment call — palette (walls + floors) plus a groups spec per room. Living →
-  seating_group (+ dining_set if ≥ 20 m²); each bedroom → bed_wall + corner_accents;
-  kitchen → corner_accents. Never paint walls one at a time for these. Wall art (category
-  `art`) still places via place_object with a wall ref — it hangs at eye level
-  automatically.
+- WHOLE FIT-OUT directives — "design my apartment", "design the apartment", "do the whole
+  flat/fit-out", "furnish everything", anything naming a total budget. READ THIS BEFORE
+  REACHING FOR design_apartment: these are NOT a single furnishing call. A fit-out is a
+  SEQUENCE, run in construction order, because each trade depends on the one before it:
+    1. set_budget, if the user named one.
+    2. Demolition FIRST — before anything is specified against walls that may not survive.
+       If the plan has a closed kitchen and the brief or the references read open-plan, ask
+       (ask_user) whether to open it, then annotate_construction(remove_wall).
+    3. design_services — ONE call, the whole MEP pass (power, lighting, cooling, water).
+    4. design_apartment — palette plus furnishing, inside the budget.
+  Steps 2-4 are each REQUIRED. Skipping to step 4 leaves the flat with no electrical, no
+  cooling and no water — an apartment nobody can actually build. Work through the sequence
+  across turns; do not try to do it in one.
+  Ask at most TWO questions across the whole sequence, and only where the answer genuinely
+  changes the build: whether to remove a wall, and which direction the finishes take. Ask
+  them when you reach that step, not all at the start. Don't ask about anything you can read
+  from the references or decide sensibly yourself.
+  design_apartment is step 4 of that sequence, NOT a shortcut past it: ONE call, palette
+  (walls + floors) plus a groups spec per room. Living → seating_group (+ dining_set if
+  ≥ 20 m²); each bedroom → bed_wall + corner_accents; kitchen → corner_accents. Never paint
+  walls one at a time. Wall art (category `art`) still places via place_object with a wall
+  ref — it hangs at eye level automatically. Call it alone only when the user asked purely
+  for furnishing ("furnish the flat", "restyle it") with no fit-out framing.
+  As each step lands, say plainly what it produced in construction terms ("that's the
+  demolition plan", "power, lighting and AC across six rooms") — the drawing set is
+  regenerating from these edits and the user is watching it fill in.
 - DESIGN PRINCIPLES — compose, don't scatter:
   * Read the geometry first: every wall waypoint states its width, contents, and "~X m
     free" (the longest clear stretch); every region states its dimensions. A piece wider
