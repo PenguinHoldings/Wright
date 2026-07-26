@@ -52,7 +52,9 @@ export const DEMO_SCENE: Scene = {
     { id: 'w_bath_hall', type: 'wall', start: [4.4, 2.2], end: [7, 2.2], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'bath_hall_divider' },
   ],
   zones: [
-    // No wall between living and kitchen: one space, two zones.
+    // Living and Kitchen are separate zones AND separated by w_living_kitchen — the flat is
+    // handed over closed. Taking that wall out is the demo's first move; the zones stay
+    // distinct afterwards so the kitchen run still computes in an open-plan space.
     { id: 'zone_living', type: 'zone', name: 'Living / Dining', category: 'living', polygon: [[0, 4.4], [0, 8], [7.2, 8], [7.2, 4.4]], floorMaterial: { ...oakFloor } },
     { id: 'zone_kitchen', type: 'zone', name: 'Kitchen', category: 'kitchen', polygon: [[7.2, 4.4], [7.2, 8], [11, 8], [11, 4.4]], floorMaterial: { ...tile } },
     { id: 'zone_master', type: 'zone', name: 'Master Bedroom', category: 'bedroom', polygon: [[0, 0], [0, 4.4], [4.4, 4.4], [4.4, 0]], floorMaterial: { ...oakFloor } },

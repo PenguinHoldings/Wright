@@ -51,7 +51,8 @@ describe('seating_group', () => {
     const c = cats()
     for (const want of ['sofa', 'rug', 'table', 'chair']) expect(c).toContain(want)
     expect(items().length).toBeGreaterThanOrEqual(6)
-    expect(out.detail).toContain('Living Room')
+    // The scheme card names the room it furnished, whatever the starting plan calls it.
+    expect(out.detail).toContain(useScene.getState().scene.zones.find((z) => z.category === 'living')!.name)
   })
 
   it('puts the rug under the seating (overlapping the sofa footprint)', () => {
@@ -141,7 +142,7 @@ describe('design_apartment (via dispatch)', () => {
     expect(scene.zones.every((z) => z.floorMaterial.name === 'light oak planks')).toBe(true)
     expect(cats()).toContain('sofa')
     expect(cats()).toContain('bed')
-    expect(res[0].detail).toContain('Living Room')
+    expect(res[0].detail).toContain(scene.zones.find((z) => z.category === 'living')!.name)
     expect(res[0].detail).toContain('Master Bedroom')
   })
 })

@@ -8,7 +8,13 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Scene, Material, ItemNode, AnnotationNode, LightingPreset, Vec2 } from './types'
-import { TEMPLATE_SCENE } from './template'
+// The starting apartment is the demo flat (Unit 402): every room a rectangle, an 11 m open
+// north elevation, and a CLOSED kitchen — which is how core-and-shell units are actually
+// handed over, so opening it up is a real first move rather than a contrived one.
+// TEMPLATE_SCENE (the older Hyde Park plan) is kept as the test fixture: the suite pins
+// waypoint and placement behaviour against its geometry, and repointing those at a plan
+// that will keep changing for demo reasons would make the tests fragile for no gain.
+import { DEMO_SCENE } from './demo-template'
 
 interface SceneState {
   scene: Scene
@@ -36,10 +42,10 @@ const clone = (scene: Scene): Scene => JSON.parse(JSON.stringify(scene))
 export const useScene = create<SceneState>()(
   persist(
     (set) => ({
-      scene: clone(TEMPLATE_SCENE),
+      scene: clone(DEMO_SCENE),
 
       setScene: (scene) => set({ scene }),
-      resetToTemplate: () => set({ scene: clone(TEMPLATE_SCENE) }),
+      resetToTemplate: () => set({ scene: clone(DEMO_SCENE) }),
       setName: (name) => set((s) => ({ scene: { ...s.scene, name } })),
 
       setWallMaterial: (wallId, material) =>
