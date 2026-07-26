@@ -17,8 +17,8 @@
  */
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor } from '@react-three/drei'
+import { Canvas, useFrame, useThree, useStore } from '@react-three/fiber'
+import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor, useProgress } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA, Vignette } from '@react-three/postprocessing'
 import PathTracer, { PathTraceBadge } from './PathTracer'
 import { registerCapture, clearCapture } from './capture'
@@ -875,6 +875,38 @@ function CaptureBridge() {
   return null
 }
 
+/** Hold a value steady until it has stopped changing for `ms`. Used to keep expensive
+ *  re-bakes off the per-pointer-move path during a drag. */
+function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(value), ms)
+    return () => clearTimeout(t)
+  }, [value, ms])
+  return settled
+}
+
+/** Shadow maps re-render the whole casting scene every frame by default. Nothing here needs
+ *  that: the sun is fixed, the shadow camera is fixed (it does not track the view), and the
+ *  geometry only moves when the scene is edited — so orbiting a settled room was re-rendering
+ *  every GLB into a 2048² map for no change at all.
+ *
+ *  autoUpdate follows the loader instead: on while assets are still streaming in, so shadows
+ *  appear as meshes do, then off with one final refresh, and a manual refresh per edit. */
+function ShadowScheduler({ version }: { version: number }) {
+  // The renderer is read imperatively from the r3f store rather than via useThree: this
+  // deliberately MUTATES renderer state, which is exactly what the immutability lint rule
+  // forbids doing to a hook's return value.
+  const store = useStore()
+  const { active } = useProgress()
+  useEffect(() => {
+    const { gl } = store.getState()
+    gl.shadowMap.autoUpdate = active
+    gl.shadowMap.needsUpdate = true
+  }, [store, active, version])
+  return null
+}
+
 /** Bottom-centre view chips: Orbit · Walk · named views. Named views glide (focus request) rather
  *  than jump-cut; view waypoints are scene-space so convert Z = -sceneY for the world pose. */
 function ViewChips({ reg }: { reg: WaypointRegistry }) {
@@ -939,6 +971,12 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- scene identity IS the trigger
   const sceneVersion = useMemo(() => nextSceneVersion++, [scene])
 
+  // The SETTLED version — sceneVersion once the edits stop. Anything whose remount is
+  // expensive keys off this instead. Dragging an item with the gizmo mutates the scene on
+  // every pointer-move, and keying a re-baking effect off the raw version meant tearing
+  // down and rebuilding its render target dozens of times a second for the whole drag.
+  const settledVersion = useSettled(sceneVersion, 220)
+
   const reg = useMemo(() => buildWaypoints(scene), [scene])
   const wallLabels = useMemo(
     () => Object.fromEntries(scene.walls.map((w) => [w.id, prettyLabel(surfaceLabels(reg, w.id))])),
@@ -982,6 +1020,7 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       onPointerMissed={() => { if (!afterDrag()) clear() }}
     >
       <CaptureBridge />
+      <ShadowScheduler version={settledVersion} />
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
       <SoftShadows size={28} samples={10} focus={0.9} />
       <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />
@@ -1045,7 +1084,7 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
           scene mutation (the key remounts it), then frozen — the default renders the whole
           scene from below EVERY frame, which is a full extra scene pass for a static shadow.
           A GLB that decodes slower than the budget catches up on the next edit. */}
-      <ContactShadows key={sceneVersion} frames={60} position={[cx, 0.01, -cy]} scale={span * 2} resolution={512} blur={2.4} opacity={0.55} far={6} />
+      <ContactShadows key={settledVersion} frames={60} position={[cx, 0.01, -cy]} scale={span * 2} resolution={512} blur={2.4} opacity={0.55} far={6} />
 
       {/* Refine-on-rest path tracing: when the camera stops, the frame progressively
           resolves to ground-truth GI (PathTracer.tsx). The composer stands down while the
