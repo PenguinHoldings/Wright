@@ -109,12 +109,45 @@ if (key) {
   const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
   const assetsPath = resolve(repoRoot, 'backend', 'data', 'assets.json')
   const assets = JSON.parse(await readFile(assetsPath, 'utf8'))
-  const entry = assets.find((a) => a.key === key)
-  if (!entry) {
-    console.error(`No asset with key "${key}" in ${assetsPath} — GLB was rescaled but the catalog was not updated.`)
-    process.exit(1)
+  const existing = assets.find((a) => a.key === key)
+
+  if (!existing) {
+    // A new asset needs a catalog row before it can be placed, priced or drawn. Creating one
+    // is opt-in (--create) so that a typo'd key on an EXISTING asset still fails loudly
+    // rather than quietly forking a near-duplicate entry nobody notices.
+    if (!args.includes('--create')) {
+      console.error(
+        `No asset with key "${key}" in ${assetsPath} — GLB was rescaled but the catalog was not updated.\n` +
+        `To add it, pass:  --create --name "Display Name" --category <category> ` +
+        `[--price <egp>] [--retailer <id>] [--url <product url>]`,
+      )
+      process.exit(1)
+    }
+    const entry = {
+      key,
+      name: opt('name') ?? key.split('.').slice(1).join(' '),
+      category: opt('category') ?? key.split('.')[0],
+      profile_tags: [],
+      glb_url: `/assets/${glbPath.split(/[\\/]/).pop()}`,
+      dimensions: { width, depth, height },
+      description: opt('description') ?? '',
+    }
+    // Price/retailer only when supplied. An invented price would put a fabricated number
+    // into a bill whose entire claim is that every line is a real, buyable product.
+    if (opt('price')) entry.price_egp = Number(opt('price'))
+    if (opt('retailer')) entry.retailer = opt('retailer')
+    if (opt('url')) entry.product_url = opt('url')
+    if (rotationOffset) entry.transform = { rotationY: rotationOffset }
+    assets.push(entry)
+    await writeFile(assetsPath, JSON.stringify(assets, null, 2) + '\n')
+    console.log(`  catalog: CREATED ${key} (${entry.category})` +
+      (entry.price_egp ? ` — EGP ${entry.price_egp}` : ' — unpriced'))
+  } else {
+    existing.dimensions = { width, depth, height }
+    if (opt('price')) existing.price_egp = Number(opt('price'))
+    if (opt('retailer')) existing.retailer = opt('retailer')
+    if (opt('url')) existing.product_url = opt('url')
+    await writeFile(assetsPath, JSON.stringify(assets, null, 2) + '\n')
+    console.log(`  catalog: ${key} dimensions → {width: ${width}, depth: ${depth}, height: ${height}}`)
   }
-  entry.dimensions = { width, depth, height }
-  await writeFile(assetsPath, JSON.stringify(assets, null, 2) + '\n')
-  console.log(`  catalog: ${key} dimensions → {width: ${width}, depth: ${depth}, height: ${height}}`)
 }
