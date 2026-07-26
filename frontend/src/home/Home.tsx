@@ -11,6 +11,7 @@ import { useLooks } from '../refs/looks'
 import { useLibrary } from '../refs/library'
 import { importImageBlob } from '../refs/import'
 import { useStage } from '../workspace/stage'
+import ImportOverlay from '../floorplan/ImportOverlay'
 
 export default function Home() {
   const setView = useView((s) => s.setView)
@@ -22,8 +23,10 @@ export default function Home() {
   const refCount = useLibrary((s) => s.cards.length)
   const [text, setText] = useState('')
   const [dragOver, setDragOver] = useState(false)
+  const [planFile, setPlanFile] = useState<File | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const planInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { void loadLooks() }, [loadLooks])
 
@@ -95,11 +98,30 @@ export default function Home() {
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  title="Add a floor plan or reference images"
+                  title="Add reference images"
                   aria-label="Add images"
                   className="grid h-9 w-9 place-items-center rounded-lg border border-hairline text-[18px] font-normal text-ink-soft transition-colors hover:border-line hover:text-ink"
                 >
                   +
+                </button>
+                {/* Importing a plan is its own action, not a kind of reference — it replaces
+                    the space rather than adding to the moodboard. */}
+                <input
+                  ref={planInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) setPlanFile(f); e.target.value = '' }}
+                />
+                <button
+                  onClick={() => planInputRef.current?.click()}
+                  title="Import a floor plan and build the space from it"
+                  className="flex h-9 items-center gap-1.5 rounded-lg border border-hairline px-3 text-[12px] text-ink-soft transition-colors hover:border-line hover:text-ink"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="1" /><path d="M3 10h6M9 3v18M15 21v-6M15 15h6" />
+                  </svg>
+                  Import floor plan
                 </button>
                 <div className="flex h-9 items-center rounded-lg border border-hairline px-3 transition-colors hover:border-line">
                   <div className="flex flex-col justify-center leading-none">
@@ -179,6 +201,8 @@ export default function Home() {
           <span className="rounded-lg bg-panel px-4 py-2 text-[13px] text-ink shadow-sm">Release to add to references</span>
         </div>
       )}
+
+      {planFile && <ImportOverlay file={planFile} onClose={() => setPlanFile(null)} />}
     </div>
   )
 }

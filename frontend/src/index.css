@@ -63,3 +63,11 @@
   .working-dot, .stream-caret { animation: none; }
   .step-in, .text-in { animation-duration: 0ms; }
 }
+
+/* Floor-plan import: the scan pass over the plan while extraction runs. */
+@keyframes planScan {
+  0%   { transform: translateY(0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(420px); opacity: 0; }
+}
