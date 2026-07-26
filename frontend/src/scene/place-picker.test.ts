@@ -84,24 +84,33 @@ describe('dropArmedAt', () => {
 })
 
 describe('exportItemsAsCode', () => {
-  it('emits every placed item with its key, position and rotation', () => {
+  it('emits a CURATED block keyed by zone id, with position and rotation', () => {
     usePlacePicker.getState().arm(someKey())
     usePlacePicker.getState().setRotation(180)
-    dropArmedAt([4.5, 2.25])
+    // Inside zone_living of the demo plan (x 0-7.2, y 4.4-8).
+    dropArmedAt([4.5, 6.25])
     const code = exportItemsAsCode()
-    expect(code).toContain('items: [')
-    expect(code).toContain(someKey())
-    expect(code).toContain('position: [4.50, 2.25]')
+    expect(code).toContain('zone_living: [')
+    expect(code).toContain(`assetKey: '${someKey()}'`)
+    expect(code).toContain('position: [4.50, 6.25]')
     expect(code).toContain('rotation: 180')
   })
 
-  it('round-trips a hand-composed layout back into a scene', () => {
+  it('groups pieces under the room they stand in', () => {
     usePlacePicker.getState().arm(someKey())
-    dropArmedAt([1, 1])
-    dropArmedAt([2, 2])
+    dropArmedAt([4.5, 6.25])   // living
+    dropArmedAt([2.0, 2.0])    // master bedroom
     const code = exportItemsAsCode()
-    // Two entries, and the count in the header comment agrees with them.
-    expect(code.match(/assetKey:/g)).toHaveLength(2)
-    expect(code).toContain('2 items')
+    expect(code).toContain('zone_living: [')
+    expect(code).toContain('zone_master: [')
+  })
+
+  it('surfaces items outside every room instead of dropping them', () => {
+    usePlacePicker.getState().arm(someKey())
+    dropArmedAt([-50, -50])
+    const code = exportItemsAsCode()
+    expect(code).toContain('outside every room')
+    // Commented out, so a bad export can never silently become valid config.
+    expect(code).toContain("// { assetKey:")
   })
 })

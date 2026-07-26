@@ -9,6 +9,7 @@
  */
 import { create } from 'zustand'
 import { useScene } from './store'
+import { zoneNodeForPoint } from './collision'
 import { useSelection } from './selection'
 import { useUndoStack } from './undo-stack'
 import { getAsset } from './asset-catalog'
@@ -63,22 +64,48 @@ export function dropArmedAt(point: Vec2): ItemNode | null {
 }
 
 /**
- * The current furniture layout as TypeScript, ready to paste into demo-template.ts.
+ * The current layout as a CURATED block, grouped by room, ready to paste into
+ * curated-layout.ts. Emitting the exact shape the consumer wants makes art-directing a room
+ * copy-paste-done, rather than a hand-transcription step where coordinates get fat-fingered.
  *
- * Hand-composing a room and then losing it to a Reset is the failure mode this avoids: once
- * a layout is worth keeping it should live in the repo as the demo's starting state, not in
- * one browser's localStorage.
+ * Items that fall outside every zone are listed commented-out rather than dropped, so a
+ * piece nudged off the floorplate is visible instead of silently missing from the export.
  */
 export function exportItemsAsCode(): string {
-  const items = useScene.getState().scene.items
-  const lines = items.map((i) => {
-    const d = i.dimensions
-    return (
-      `  { id: '${i.id}', type: 'item', assetKey: '${i.assetKey}', ` +
+  const scene = useScene.getState().scene
+  const byZone = new Map<string, string[]>()
+
+  for (const i of scene.items) {
+    const key = zoneNodeForPoint(scene.zones, i.position)?.id ?? '__outside__'
+    const line =
+      `    { assetKey: '${i.assetKey}', ` +
       `position: [${i.position[0].toFixed(2)}, ${i.position[1].toFixed(2)}], ` +
-      `rotation: ${Math.round(i.rotation)}, ` +
-      `dimensions: { width: ${d.width}, depth: ${d.depth}, height: ${d.height} } },`
+      `rotation: ${Math.round(i.rotation)} },`
+    const list = byZone.get(key)
+    if (list) list.push(line)
+    else byZone.set(key, [line])
+  }
+
+  const blocks: string[] = []
+  // Iterate the scene's zones rather than the map, so rooms come out in plan order.
+  for (const zone of scene.zones) {
+    const lines = byZone.get(zone.id)
+    if (!lines?.length) continue
+    const n = lines.length
+    blocks.push(
+      `  // ${zone.name} — ${n} piece${n === 1 ? '' : 's'}\n  ${zone.id}: [\n${lines.join('\n')}\n  ],`,
     )
-  })
-  return `// ${items.length} items — exported from the asset picker\nitems: [\n${lines.join('\n')}\n],\n`
+  }
+
+  const orphans = byZone.get('__outside__')
+  if (orphans?.length) {
+    blocks.push(
+      `  // WARNING: ${orphans.length} item(s) outside every room — reposition or delete:\n` +
+        orphans.map((l) => `  // ${l.trim()}`).join('\n'),
+    )
+  }
+
+  const header = '// Exported from the asset picker — paste into CURATED in scene/curated-layout.ts'
+  return `${header}\n${blocks.join('\n')}\n`
 }
+

@@ -23,6 +23,7 @@ import { zoneForPoint } from './collision'
 import type { WaypointRegistry, SurfaceWaypoint } from './waypoints'
 import { getAsset, allAssets, type Asset } from './asset-catalog'
 import type { ToolCall, DispatchResult } from './mutators'
+import { curatedFor } from './curated-layout'
 
 /** Runs tool calls through the ordinary mutator dispatch (injected to avoid a cycle). */
 export type Exec = (calls: ToolCall[]) => DispatchResult[]
@@ -419,6 +420,52 @@ export interface FurnishOutcome {
   error?: string
 }
 
+
+/** Place a curated room verbatim (curated-layout.ts).
+ *
+ *  Idempotent the same way the templates are: a piece already standing within 30 cm of its
+ *  pinned spot is reused rather than duplicated, so re-running the compile — or running it
+ *  over a room the user has already been editing — does not stack furniture.
+ *
+ *  These go through the scene store rather than the place_object dispatch because the whole
+ *  point is an exact coordinate, and place_object addresses waypoints, not coordinates. The
+ *  call still happens inside the dispatch batch, so undo covers it. */
+function placeCurated(zone: ZoneNode, pinned: { assetKey: string; position: Vec2; rotation: number }[]): FurnishOutcome {
+  const existing = itemsInZone(zone)
+  const placed: string[] = []
+  const reused: string[] = []
+  const skipped: string[] = []
+
+  for (const p of pinned) {
+    const asset = getAsset(p.assetKey)
+    if (!asset) { skipped.push(`${p.assetKey} (not in catalog)`); continue }
+    const already = existing.find(
+      (it) => it.assetKey === p.assetKey && Math.hypot(it.position[0] - p.position[0], it.position[1] - p.position[1]) < 0.3,
+    )
+    if (already) { reused.push(asset.name); continue }
+    useScene.getState().addItem({
+      id: `item_${crypto.randomUUID().slice(0, 8)}`,
+      type: 'item',
+      assetKey: p.assetKey,
+      position: [...p.position] as Vec2,
+      rotation: p.rotation,
+      dimensions: { ...asset.dimensions },
+    })
+    placed.push(asset.name)
+  }
+
+  const parts: string[] = []
+  if (placed.length) parts.push(`${placed.length} piece${placed.length === 1 ? '' : 's'}: ${placed.join(', ')}`)
+  if (reused.length) parts.push(`kept: ${reused.join(', ')}`)
+  if (skipped.length) parts.push(`skipped: ${skipped.join(', ')}`)
+  return {
+    ok: placed.length > 0 || reused.length > 0,
+    roomName: zone.name,
+    groups: [],
+    detail: `${zone.name} — ${parts.join(' · ') || 'nothing to place'}`,
+  }
+}
+
 export function furnishRoom(
   reg: WaypointRegistry,
   regionName: string,
@@ -429,6 +476,11 @@ export function furnishRoom(
   if (!zone) {
     return { ok: false, roomName: regionName, groups: [], detail: '', error: `unknown region '${regionName}'` }
   }
+  // An art-directed room is placed verbatim; the rules are for rooms nobody has composed.
+  // Per-room, so an un-curated room in the same flat still compiles normally.
+  const pinned = curatedFor(zone.id)
+  if (pinned) return placeCurated(zone, pinned)
+
   // Same room + same catalog => same arrangement, whatever ran before it this session.
   _resetJitter()
   const ctx: RoomCtx = { reg, regionName, zone, exec }

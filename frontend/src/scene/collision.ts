@@ -57,6 +57,12 @@ export function zoneForPoint(zones: ZoneNode[], p: Vec2): Vec2[] | null {
   return zones.find((z) => pointInPolygon(z.polygon, p))?.polygon ?? null
 }
 
+/** The zone containing a point — the same test as zoneForPoint, but returning the room
+ *  rather than its outline, for callers that need its id or name. */
+export function zoneNodeForPoint(zones: ZoneNode[], p: Vec2): ZoneNode | null {
+  return zones.find((z) => pointInPolygon(z.polygon, p)) ?? null
+}
+
 /**
  * Is the whole footprint inside the room? Each corner is pulled 5 cm toward the centre
  * before the test so a piece sitting flush against a wall (back corners on the zone's
