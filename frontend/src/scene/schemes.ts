@@ -59,7 +59,12 @@ const at = (p: Vec2, v: Vec2, k: number): Vec2 => [p[0] + v[0] * k, p[1] + v[1] 
 const JITTER = [2.5, -3, 3.5, -2, 2]
 let jitterIdx = 0
 const nextJitter = (): number => JITTER[jitterIdx++ % JITTER.length]
-/** Test hook: restart the jitter cycle so expansions are reproducible. */
+/** Restart the jitter cycle. Called at the top of every room expansion (not just from
+ *  tests): the counter is module-global, so without this a room's angles depend on how many
+ *  pieces happened to be placed before it in the same page session — the same brief would
+ *  furnish the same room differently on a second run, and a demo that is supposed to land on
+ *  a curated layout would drift off it. Per-room reset makes an arrangement a function of the
+ *  room alone. */
 export const _resetJitter = (): void => { jitterIdx = 0 }
 
 // ── catalog picks ────────────────────────────────────────────────────────────
@@ -424,6 +429,8 @@ export function furnishRoom(
   if (!zone) {
     return { ok: false, roomName: regionName, groups: [], detail: '', error: `unknown region '${regionName}'` }
   }
+  // Same room + same catalog => same arrangement, whatever ran before it this session.
+  _resetJitter()
   const ctx: RoomCtx = { reg, regionName, zone, exec }
   const outcomes = groups
     .filter((g) => TEMPLATES[g.template])
