@@ -43,6 +43,7 @@ import { setMeasuredFootprint } from '../scene/asset-metrics'
 import type { AnnotationNode, ItemNode, LightingPreset, Material, OpeningNode, Scene, WallNode, ZoneNode } from '../scene/types'
 import { ANNOTATION_META } from '../scene/construction'
 import { useMarkupLayer } from './markup-store'
+import { usePlacePicker, dropArmedAt } from '../scene/place-picker'
 
 const WALL_THICKNESS = 0.12
 const GLASS_THICKNESS = 0.04
@@ -907,6 +908,29 @@ function ShadowScheduler({ version }: { version: number }) {
   return null
 }
 
+/** Invisible ground catcher, live only while the asset picker has something armed. Clicking
+ *  it drops that asset at the clicked point. It sits just above the floor and spans well past
+ *  the floorplate so a click near a wall still lands, and it unmounts when nothing is armed so
+ *  it can never intercept normal selection clicks. */
+function PlacementPlane({ cx, cy, span }: { cx: number; cy: number; span: number }) {
+  const armed = usePlacePicker((s) => s.armed)
+  if (!armed) return null
+  return (
+    <mesh
+      position={[cx, 0.006, -cy]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      onClick={(e: { stopPropagation: () => void; point: THREE.Vector3 }) => {
+        e.stopPropagation()
+        // World Z is -sceneY (see the module header), so invert on the way back into IR space.
+        dropArmedAt([e.point.x, -e.point.z])
+      }}
+    >
+      <planeGeometry args={[span * 3, span * 3]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
+  )
+}
+
 /** Bottom-centre view chips: Orbit · Walk · named views. Named views glide (focus request) rather
  *  than jump-cut; view waypoints are scene-space so convert Z = -sceneY for the world pose. */
 function ViewChips({ reg }: { reg: WaypointRegistry }) {
@@ -1020,6 +1044,7 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       onPointerMissed={() => { if (!afterDrag()) clear() }}
     >
       <CaptureBridge />
+      <PlacementPlane cx={cx} cy={cy} span={span} />
       <ShadowScheduler version={settledVersion} />
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
       <SoftShadows size={28} samples={10} focus={0.9} />

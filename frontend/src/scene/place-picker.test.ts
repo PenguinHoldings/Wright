@@ -1,0 +1,107 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { usePlacePicker, dropArmedAt, exportItemsAsCode } from './place-picker'
+import { useScene } from './store'
+import { useSelection } from './selection'
+import { useUndoStack } from './undo-stack'
+import { DEMO_SCENE } from './demo-template'
+import { _setCatalogForTest, allAssets, type Asset } from './asset-catalog'
+
+// The picker places from the catalog, so the catalog has to be populated. A small fixture
+// rather than the real file: these tests are about the placement contract, not the catalog.
+const FIXTURE: Asset[] = [
+  {
+    key: 'armchair.test', name: 'Test Armchair', category: 'armchair',
+    profile_tags: [], glb_url: '/assets/test.glb',
+    dimensions: { width: 0.85, depth: 0.77, height: 1.06 },
+    description: 'test',
+  } as Asset,
+]
+
+beforeEach(() => {
+  _setCatalogForTest(FIXTURE)
+  useScene.setState({ scene: { ...structuredClone(DEMO_SCENE), items: [] } })
+  useSelection.getState().clear()
+  useUndoStack.getState().clear()
+  usePlacePicker.setState({ armed: null, rotation: 0 })
+})
+
+const someKey = () => allAssets()[0].key
+
+describe('dropArmedAt', () => {
+  it('places nothing when nothing is armed', () => {
+    expect(dropArmedAt([3, 3])).toBeNull()
+    expect(useScene.getState().scene.items).toHaveLength(0)
+  })
+
+  it('places the armed asset at exactly the point given', () => {
+    usePlacePicker.getState().arm(someKey())
+    const item = dropArmedAt([3.25, 6.5])
+    expect(item).not.toBeNull()
+    // Exactly — the human pointed at a spot, so nothing may nudge it.
+    expect(item!.position).toEqual([3.25, 6.5])
+    expect(useScene.getState().scene.items).toHaveLength(1)
+  })
+
+  it('applies the picker rotation', () => {
+    usePlacePicker.getState().arm(someKey())
+    usePlacePicker.getState().setRotation(90)
+    expect(dropArmedAt([1, 1])!.rotation).toBe(90)
+  })
+
+  it('normalises rotation into 0..359', () => {
+    usePlacePicker.getState().setRotation(-90)
+    expect(usePlacePicker.getState().rotation).toBe(270)
+    usePlacePicker.getState().setRotation(450)
+    expect(usePlacePicker.getState().rotation).toBe(90)
+  })
+
+  it('takes its dimensions from the catalog, so collision and the bill agree', () => {
+    const key = someKey()
+    usePlacePicker.getState().arm(key)
+    const item = dropArmedAt([2, 2])!
+    expect(item.dimensions).toEqual(allAssets().find((a) => a.key === key)!.dimensions)
+  })
+
+  it('selects what it just placed, so the gizmo is already on it', () => {
+    usePlacePicker.getState().arm(someKey())
+    const item = dropArmedAt([2, 2])!
+    expect(useSelection.getState().selection).toEqual({ kind: 'item', id: item.id })
+  })
+
+  it('is undoable like any other edit', () => {
+    usePlacePicker.getState().arm(someKey())
+    dropArmedAt([2, 2])
+    expect(useScene.getState().scene.items).toHaveLength(1)
+    useUndoStack.getState().undo()
+    expect(useScene.getState().scene.items).toHaveLength(0)
+  })
+
+  it('ignores an unknown asset key rather than placing a broken item', () => {
+    usePlacePicker.getState().arm('nope.not_a_real_asset')
+    expect(dropArmedAt([2, 2])).toBeNull()
+    expect(useScene.getState().scene.items).toHaveLength(0)
+  })
+})
+
+describe('exportItemsAsCode', () => {
+  it('emits every placed item with its key, position and rotation', () => {
+    usePlacePicker.getState().arm(someKey())
+    usePlacePicker.getState().setRotation(180)
+    dropArmedAt([4.5, 2.25])
+    const code = exportItemsAsCode()
+    expect(code).toContain('items: [')
+    expect(code).toContain(someKey())
+    expect(code).toContain('position: [4.50, 2.25]')
+    expect(code).toContain('rotation: 180')
+  })
+
+  it('round-trips a hand-composed layout back into a scene', () => {
+    usePlacePicker.getState().arm(someKey())
+    dropArmedAt([1, 1])
+    dropArmedAt([2, 2])
+    const code = exportItemsAsCode()
+    // Two entries, and the count in the header comment agrees with them.
+    expect(code.match(/assetKey:/g)).toHaveLength(2)
+    expect(code).toContain('2 items')
+  })
+})

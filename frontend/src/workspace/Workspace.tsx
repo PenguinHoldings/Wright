@@ -15,6 +15,7 @@ import DrawingsTab from './DrawingsTab'
 import BuildTab from './BuildTab'
 import { sheetKindsFor } from '../drawings/sheets'
 import ReplayBar from './ReplayBar'
+import AssetPicker from './AssetPicker'
 import { useBuildOrder } from '../sourcing/build-order'
 import CatalogTab from '../sourcing/CatalogTab'
 import SourcingPanel from '../sourcing/SourcingPanel'
@@ -237,6 +238,7 @@ export default function Workspace() {
 
               {/* Texture mode A/B toggle — dev-only diagnostic */}
               {DEV && <ReplayBar />}
+              {DEV && <AssetPicker />}
 
               {DEV && (
                 <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-lg border border-hairline bg-panel p-0.5 text-[11.5px] shadow-sm">
