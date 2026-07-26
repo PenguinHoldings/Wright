@@ -23,6 +23,7 @@ import { useRenderSettings } from '../scene/render-settings'
 import { useStyleProfile } from '../refs/profile-bridge'
 import { useScene } from '../scene/store'
 import { useEditMemory } from '../scene/edit-memory'
+import { useDecisions } from '../refs/decisions'
 import { useUndoStack } from '../scene/undo-stack'
 import { useView } from '../app-view'
 import { useStage, type StageTab } from './stage'
@@ -141,6 +142,11 @@ export default function Workspace() {
     // specification, so letting the reservation outlive it would leave the Build tab
     // claiming a scheduled job for a room that no longer exists.
     useBuildOrder.getState().cancel()
+    // Confirmed decisions ride into every prompt, and the resolver correctly declines to
+    // re-ask something already settled. Keeping them across a reset means the second run of
+    // a demo silently skips the questions the first run answered — the flat gets its wall
+    // taken out with no one asked. A reset of the room is a reset of what was decided in it.
+    useDecisions.getState().clear()
     useRenders.getState().clear()
     try { localStorage.removeItem('wright.chat.v1') } catch { /* ignore */ }
     // Force ChatPanel to rehydrate from the now-empty key.
