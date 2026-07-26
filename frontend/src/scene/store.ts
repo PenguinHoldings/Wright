@@ -121,6 +121,22 @@ export const useScene = create<SceneState>()(
       setTimeOfDay: (hour) =>
         set((s) => ({ scene: { ...s.scene, timeOfDay: hour == null ? undefined : ((hour % 24) + 24) % 24 } })),
     }),
-    { name: 'wright.scene' },
+    {
+      name: 'wright.scene',
+      // v1 = the starting plan became the demo flat (Unit 402). Changing the store's default
+      // is not enough on its own: persist rehydrates whatever is in localStorage, so any
+      // browser that has ever opened Wright keeps the old Hyde Park plan forever and the
+      // scripted demo silently runs against the wrong apartment.
+      //
+      // Migrating means dropping an unversioned scene rather than translating it. That is
+      // the right call while the only persisted scenes are demo state — and it is why this
+      // is a version bump and not a silent overwrite: bumping again later will need a real
+      // migration if anyone's work is worth keeping.
+      version: 1,
+      migrate: (persisted, from) => {
+        if (from < 1) return { scene: clone(DEMO_SCENE) }
+        return persisted as { scene: Scene }
+      },
+    },
   ),
 )

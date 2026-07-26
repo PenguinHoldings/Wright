@@ -245,14 +245,15 @@
     "name": "KIVIK 4-seat sofa",
     "category": "sofa",
     "profile_tags": [],
-    "glb_url": "/assets/kivik_4_seat_sofa.glb",
+    "glb_url": "/assets/ph_sofa_03.glb",
     "dimensions": {
-      "width": 2.2,
-      "depth": 0.95,
-      "height": 0.85
+      "width": 2.57,
+      "depth": 0.87,
+      "height": 1.052
     },
     "description": "KIVIK 4-seat sofa — generated from the retailer product photo (SAM 3D)",
-    "generated": true
+    "generated": true,
+    "mesh_source": "polyhaven_cc0"
   },
   {
     "key": "bed.malm_bed_frame_160x200",
@@ -596,17 +597,18 @@
     "name": "KLIPPAN 2-seat sofa",
     "category": "sofa",
     "profile_tags": [],
-    "glb_url": "/assets/klippan_2_seat_sofa.glb",
+    "glb_url": "/assets/ph_sofa_02.glb",
     "dimensions": {
-      "width": 2.2,
-      "depth": 0.95,
-      "height": 0.85
+      "width": 1.8,
+      "depth": 0.815,
+      "height": 0.706
     },
     "description": "KLIPPAN 2-seat sofa — generated from the retailer product photo (SAM 3D)",
     "generated": true,
     "price_egp": 30995.0,
     "retailer": "ikea_eg",
-    "product_url": "https://www.ikea.com/eg/en/p/klippan-2-seat-sofa-bomstad-black-40399314/"
+    "product_url": "https://www.ikea.com/eg/en/p/klippan-2-seat-sofa-bomstad-black-40399314/",
+    "mesh_source": "polyhaven_cc0"
   },
   {
     "key": "sofa.vimle_2_seat_sofa",
@@ -647,17 +649,18 @@
     "name": "EKTORP 3-seat sofa",
     "category": "sofa",
     "profile_tags": [],
-    "glb_url": "/assets/ektorp_3_seat_sofa.glb",
+    "glb_url": "/assets/ph_sofa_03.glb",
     "dimensions": {
-      "width": 2.2,
-      "depth": 0.95,
-      "height": 0.85
+      "width": 2.18,
+      "depth": 0.738,
+      "height": 0.892
     },
     "description": "EKTORP 3-seat sofa — generated from the retailer product photo (SAM 3D)",
     "generated": true,
     "price_egp": 31995.0,
     "retailer": "ikea_eg",
-    "product_url": "https://www.ikea.com/eg/en/p/ektorp-3-seat-sofa-hakebo-grey-green-s59509001/"
+    "product_url": "https://www.ikea.com/eg/en/p/ektorp-3-seat-sofa-hakebo-grey-green-s59509001/",
+    "mesh_source": "polyhaven_cc0"
   },
   {
     "key": "chair.salno_armchair",
@@ -1508,5 +1511,192 @@
     "price_egp": 6654.0,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/smarty-desk"
+  },
+  {
+    "key": "armchair.ph_classic",
+    "name": "Upholstered Armchair",
+    "category": "armchair",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_ArmChair_01.glb",
+    "dimensions": {
+      "width": 0.848,
+      "depth": 0.766,
+      "height": 1.065
+    },
+    "description": "Deep buttoned armchair, warm neutral upholstery",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "stool.ph_ottoman",
+    "name": "Ottoman Footstool",
+    "category": "stool",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_Ottoman_01.glb",
+    "dimensions": {
+      "width": 0.885,
+      "depth": 0.621,
+      "height": 0.624
+    },
+    "description": "Low upholstered ottoman, doubles as a footstool",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "table.coffee_round",
+    "name": "Round Coffee Table",
+    "category": "table",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_coffee_table_round_01.glb",
+    "dimensions": {
+      "width": 1.301,
+      "depth": 1.301,
+      "height": 0.491
+    },
+    "description": "Round low coffee table, pale timber",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "nightstand.ph_classic",
+    "name": "Classic Nightstand",
+    "category": "nightstand",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_ClassicNightstand_01.glb",
+    "dimensions": {
+      "width": 0.568,
+      "depth": 0.424,
+      "height": 0.7
+    },
+    "description": "Two-drawer bedside table in warm wood",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "lamp.ceiling_modern",
+    "name": "Modern Ceiling Lamp",
+    "category": "lamp",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_modern_ceiling_lamp_01.glb",
+    "dimensions": {
+      "width": 0.432,
+      "depth": 0.432,
+      "height": 0.952
+    },
+    "description": "Pendant ceiling lamp, matte shade",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "lamp.desk_arm",
+    "name": "Angled Desk Lamp",
+    "category": "lamp",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_desk_lamp_arm_01.glb",
+    "dimensions": {
+      "width": 0.202,
+      "depth": 0.614,
+      "height": 0.893
+    },
+    "description": "Articulated arm desk lamp",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "shelf.steel_frame_tall",
+    "name": "Tall Steel Frame Shelves",
+    "category": "shelf",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_steel_frame_shelves_02.glb",
+    "dimensions": {
+      "width": 0.593,
+      "depth": 0.502,
+      "height": 2.142
+    },
+    "description": "Slim steel-framed open shelving, full height",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "shelf.wooden_display",
+    "name": "Wooden Display Shelves",
+    "category": "shelf",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_wooden_display_shelves_01.glb",
+    "dimensions": {
+      "width": 0.372,
+      "depth": 1.078,
+      "height": 1.556
+    },
+    "description": "Open timber display shelving",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "mirror.ph_framed",
+    "name": "Framed Wall Mirror",
+    "category": "mirror",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_ornate_mirror_01.glb",
+    "dimensions": {
+      "width": 0.486,
+      "depth": 0.026,
+      "height": 0.744
+    },
+    "description": "Framed wall mirror, portrait",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "stool.wooden_low",
+    "name": "Low Wooden Stool",
+    "category": "stool",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_wooden_stool_01.glb",
+    "dimensions": {
+      "width": 0.425,
+      "depth": 0.442,
+      "height": 0.437
+    },
+    "description": "Small solid timber stool",
+    "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "bed.ph_day_bed",
+    "name": "Day Bed",
+    "category": "bed",
+    "profile_tags": [
+      "japandi",
+      "warm_minimal"
+    ],
+    "glb_url": "/assets/ph_vintage_day_bed.glb",
+    "dimensions": {
+      "width": 1.973,
+      "depth": 0.855,
+      "height": 1.127
+    },
+    "description": "Upholstered day bed with a low back",
+    "mesh_source": "polyhaven_cc0"
   }
 ]
