@@ -256,11 +256,18 @@ function FurnitureRow({ item }: { item: ItemNode }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13.5px] text-ink">{name}</div>
         <div className="truncate text-[11.5px] text-mute">
-          {loading ? 'Finding…' : best ? best.retailer : 'No match yet'}
+          {asset?.retailer ?? (loading ? 'Finding…' : best ? best.retailer : 'No match yet')}
         </div>
       </div>
       <div className="shrink-0 text-right">
-        <div className="font-data text-[13px] text-ink">{best?.price ?? (best ? 'Price on site' : '—')}</div>
+        {/* Catalog price FIRST, exactly as the total computes it (bill.ts). Reading the fuzzy
+            sourcing match here instead meant a row could read "Price on site" while the very
+            same product was contributing a real number to the total above it. */}
+        <div className="font-data text-[13px] text-ink">
+          {asset?.price_egp != null
+            ? fmtMoney(asset.price_egp)
+            : best?.price ?? (loading ? 'Finding…' : best ? 'Price on site' : '—')}
+        </div>
         {best && (
           <a
             href={best.url}

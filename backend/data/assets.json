@@ -238,7 +238,9 @@
       "height": 1.5
     },
     "description": "Luna Floor Lamp — generated from the retailer product photo (SAM 3D)",
-    "generated": true
+    "generated": true,
+    "price_egp": 17420.0,
+    "retailer": "ariika"
   },
   {
     "key": "sofa.kivik_4_seat_sofa",
@@ -267,7 +269,9 @@
       "height": 1
     },
     "description": "MALM Bed Frame 160x200 — generated from the retailer product photo (SAM 3D)",
-    "generated": true
+    "generated": true,
+    "price_egp": 15695.0,
+    "retailer": "ikea_eg"
   },
   {
     "key": "wardrobe.kleppstad_wardrobe_2_doors",
@@ -281,7 +285,9 @@
       "height": 1.76
     },
     "description": "KLEPPSTAD Wardrobe 2 Doors — generated from the retailer product photo (SAM 3D)",
-    "generated": true
+    "generated": true,
+    "price_egp": 9995.0,
+    "retailer": "ikea_eg"
   },
   {
     "key": "table.dining_wood",
@@ -411,7 +417,9 @@
       "height": 1.05
     },
     "description": "SLATTUM Upholstered Bed 160x200 — generated from the retailer product photo (SAM 3D)",
-    "generated": true
+    "generated": true,
+    "price_egp": 14995.0,
+    "retailer": "ikea_eg"
   },
   {
     "key": "table.coffee_modern",
