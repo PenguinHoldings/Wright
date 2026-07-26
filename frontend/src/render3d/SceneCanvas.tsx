@@ -17,10 +17,11 @@
  */
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA, Vignette } from '@react-three/postprocessing'
 import PathTracer, { PathTraceBadge } from './PathTracer'
+import { registerCapture, clearCapture } from './capture'
 import { usePathTrace } from './path-trace-store'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
@@ -849,6 +850,31 @@ function GroundPlane({ cx, cy, span }: { cx: number; cy: number; span: number })
   )
 }
 
+/** Publishes a capture of the composited frame to the render seam (see capture.ts). Lives
+ *  inside the Canvas purely to reach `gl`; renders nothing. `toBlob` reads the last frame
+ *  the compositor drew — post included — which is why the context asks for
+ *  `preserveDrawingBuffer`. JPEG at 0.92: the image model sees no difference and the
+ *  upload stays a few hundred KB instead of several MB. */
+function CaptureBridge() {
+  const gl = useThree((s) => s.gl)
+  const advance = useThree((s) => s.advance)
+  const frameloop = useThree((s) => s.frameloop)
+  useEffect(() => {
+    const fn = () => {
+      // Under another stage tab the loop is parked ('never'), so the buffer still holds
+      // whatever was drawn before the scene last changed. Step one frame first, or the
+      // render would be of a room that no longer exists.
+      if (frameloop === 'never') advance(performance.now())
+      return new Promise<Blob | null>((resolve) => {
+        gl.domElement.toBlob((b) => resolve(b), 'image/jpeg', 0.92)
+      })
+    }
+    registerCapture(fn)
+    return () => clearCapture(fn)
+  }, [gl, advance, frameloop])
+  return null
+}
+
 /** Bottom-centre view chips: Orbit · Walk · named views. Named views glide (focus request) rather
  *  than jump-cut; view waypoints are scene-space so convert Z = -sceneY for the world pose. */
 function ViewChips({ reg }: { reg: WaypointRegistry }) {
@@ -948,10 +974,14 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       // visibility:hidden alone keeps rendering every rAF and starves the covering tab.
       frameloop={active ? 'always' : 'never'}
       camera={{ position: [cx - span * 0.9, span * 0.85, cy + span * 0.9], fov: 42 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15, powerPreference: 'high-performance' }}
+      // preserveDrawingBuffer keeps the composited frame readable after the compositor is
+      // done with it — that's what makes the Render button able to hand the image model the
+      // exact frame on screen (capture.ts). Costs a little VRAM bandwidth, nothing visible.
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15, powerPreference: 'high-performance', preserveDrawingBuffer: true }}
       className="bg-ink"
       onPointerMissed={() => { if (!afterDrag()) clear() }}
     >
+      <CaptureBridge />
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
       <SoftShadows size={28} samples={10} focus={0.9} />
       <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />

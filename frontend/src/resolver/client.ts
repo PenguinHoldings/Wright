@@ -12,6 +12,8 @@ import { useEditMemory } from '../scene/edit-memory'
 import { useSelection } from '../scene/selection'
 import { useUndoStack } from '../scene/undo-stack'
 import { useLibrary } from '../refs/library'
+import { uploadRefImage } from '../refs/client'
+import { captureViewport } from '../render3d/capture'
 import { retrieve, promptLine } from '../refs/retrieve'
 import { useDecisions, decisionsPromptLines } from '../refs/decisions'
 import { billTotalSnapshot } from '../sourcing/bill'
@@ -172,9 +174,42 @@ export async function sendChatStream(
   }
 }
 
+/** Hosted URLs for the references that should steer the look — pinned cards first, then the
+ *  most recent. Capped at 3: past that, Nano Banana starts averaging them into mush. Local
+ *  seed paths (/refs/*) are skipped — fal can't fetch them. */
+function renderReferenceUrls(): string[] {
+  const cards = useLibrary.getState().cards
+  const hosted = (c: { src: string }) => /^https?:\/\//.test(c.src)
+  const pinned = cards.filter((c) => c.pinned && hosted(c))
+  const rest = cards.filter((c) => !c.pinned && hosted(c)).sort((a, b) => b.addedAt - a.addedAt)
+  return [...pinned, ...rest].slice(0, 3).map((c) => c.src)
+}
+
+/**
+ * Render the current view photoreal (W5).
+ *
+ * The viewport capture is the load-bearing input: it carries the geometry, the camera and
+ * every furniture placement, so the render shows the apartment that was actually specified
+ * and priced rather than a plausible different one. Capture → upload → the backend hands it
+ * to nano-banana-2/edit as the base image.
+ *
+ * If either the capture or its upload fails, this falls back to the text-only path (a
+ * pretty, unfaithful room) rather than failing the render outright — a demo that degrades
+ * beats a demo that throws. `mode` in the response says which path ran.
+ */
 export async function renderScene(profileId: string, viewWaypoint?: string | null): Promise<string> {
   const scene = useScene.getState().scene
   const view = viewWaypoint ? resolveView(buildWaypoints(scene), viewWaypoint) : null
+
+  // A selection ring or hover label baked into the capture would come back as a glowing
+  // ellipse on the floor of the "photograph". Clear it before reading the frame.
+  useSelection.getState().clear()
+  await new Promise(requestAnimationFrame)
+
+  let viewportImageUrl: string | null = null
+  const blob = await captureViewport()
+  if (blob) viewportImageUrl = await uploadRefImage(blob)
+
   const res = await fetch('/api/render', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -182,6 +217,8 @@ export async function renderScene(profileId: string, viewWaypoint?: string | nul
       description: renderDescription(scene),
       profile_id: profileId,
       view_hint: view?.description ?? null,
+      viewport_image_url: viewportImageUrl,
+      reference_urls: viewportImageUrl ? renderReferenceUrls() : [],
     }),
   })
   if (!res.ok) throw new Error(`render failed (${res.status})`)

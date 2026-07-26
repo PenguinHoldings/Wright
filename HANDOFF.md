@@ -348,19 +348,32 @@ print-to-PDF spec sheet). Frontend suite 97 tests green; backend has no test run
 
 ## NOT DONE — the remaining plan
 
-### W5 — Render seam ★ next up (demo-critical)
-The Render button still calls text-only `fal-ai/flux/dev` from a scene description —
-no viewport image, no references, so photoreal output drifts from the built room.
-- [ ] Grow `POST /api/render` to `{ description, viewport_image_url?, reference_urls?,
-      camera?, look_id }` (`backend/routes/render.py`) — the swappable contract for the
-      co-founder's pipeline.
-- [ ] Viewport capture: store gl/scene/camera refs via `onCreated` in `SceneCanvas.tsx`;
-      on render, `gl.render()` then `toBlob()` synchronously; upload via the existing
-      `/api/refs/upload`; ship URL + top pinned/attached reference URLs +
-      `renderDescription()`.
-- [ ] Fallback integration on the same contract: `fal-ai/nano-banana-2/edit` with the
-      viewport image + references (the tested winner — see
-      `memory/feedback_nano_banana_best_model.md`). ~1 day once the contract exists.
+### W5 — Render seam ← BUILT 2026-07-26, NEEDS A REAL-BROWSER SIGNOFF
+- [x] `POST /api/render` grown to `{ description, profile_id, view_hint,
+      viewport_image_url?, reference_urls[] }` (`backend/routes/render.py`). Returns
+      `mode: 'viewport' | 'text'` so you can tell which path ran.
+- [x] Viewport capture (`frontend/src/render3d/capture.ts` + `CaptureBridge` inside the
+      Canvas). Reads the *composited* frame via `toBlob` — post included — which needs
+      `preserveDrawingBuffer: true` on the gl context. Calling `gl.render()` ourselves
+      would have bypassed the EffectComposer and captured a different image than the one
+      on screen. Steps one frame first if the loop is parked under another stage tab.
+      Uploads through `/api/refs/upload`, ships up to 3 hosted reference URLs (pinned
+      first) alongside `renderDescription()`. Clears the selection before reading, or the
+      SelectionRing bakes a glowing ellipse into the "photograph".
+- [x] `fal-ai/nano-banana-2/edit` on that contract (`render/fal.py:render_from_viewport`),
+      16:9, 2K. The prompt leads with a structure rule: keep camera, geometry, openings and
+      every furniture placement EXACTLY; change only what a camera changes. A model that
+      "improves" the layout breaks the product — the bill underneath would be a lie.
+      Falls back to the text path when capture or upload fails.
+- [ ] **Visual signoff outstanding.** Verified live only as far as the contract: a real
+      `/api/render` call with an image returned `mode: 'viewport'` + a fal URL, so model
+      id, arg names and response shape are right. Structural *fidelity* is unverified —
+      the embedded pane doesn't composite the WebGL canvas (it reports "not displayed",
+      rAF never ticks, the capture reads pure black), so the test used a stock photo, not
+      a real frame. Open the app in a real browser, hit Render, and confirm the output
+      matches the built room. Related: the same pane wedge blocks the path-tracer signoff.
+      (Workaround found for the 300×150 canvas: nudging the parent's height fires the
+      ResizeObserver — but it still won't composite.)
 - [ ] `look_id` → `render_style_prompt` via looks.json (render currently bridges
       through the legacy profile).
 
