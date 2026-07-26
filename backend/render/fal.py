@@ -55,9 +55,20 @@ def render_from_viewport(
             f"The remaining {len(refs)} image(s) are style references — take materials, "
             "colour and mood cues from them only. They do NOT describe this room's layout."
         )
+    # "Photorealistic architectural render" reliably produces an architectural RENDER —
+    # clean, evenly lit, plastic. The way out is to stop describing the output as a render
+    # at all and describe the camera that took it: a real photograph has a lens, an
+    # exposure, and imperfections, and naming those is what pushes it off the CG look.
     parts.append(
-        "Output: a single photorealistic architectural interior photograph. Natural light, "
-        "physically plausible global illumination, real material grain. "
+        "Output: a photograph of this room, taken on a full-frame camera with a 24mm lens "
+        "at f/4. Directional daylight through the windows with visible falloff into the "
+        "room, warm bounce off the floor, soft contact shadows under every object. "
+        "Real material detail: fabric weave and slight slouch in upholstery, grain and "
+        "subtle sheen variation in the timber, faint unevenness in the plaster. "
+        "Slight lens vignetting and a natural, slightly imperfect white balance. "
+        "It must look like an interior photograph a person took, NOT a 3D render, NOT an "
+        "architectural visualisation, NOT CGI — no perfectly even lighting, no plastic "
+        "surfaces, no artificial cleanliness. "
         "No text, no labels, no watermarks, no floor plan, no collage."
     )
 
