@@ -630,12 +630,19 @@ export function renderSheet(
 </svg>`
 }
 
-export function renderSet(scene: Scene, lookup?: ProductLookup): { meta: SheetMeta; svg: string }[] {
+/** Which sheets this scene warrants — the drawing register, without drawing anything.
+ *  Split out so chrome that only needs the count (the tab badge) doesn't pay to rasterise
+ *  six A3 sheets on every scene mutation. */
+export function sheetKindsFor(scene: Scene): SheetKind[] {
   const anns = scene.annotations ?? []
-  const wanted = SHEET_ORDER.filter((k) => {
+  return SHEET_ORDER.filter((k) => {
     if (k === 'floor') return true
     if (k === 'furniture') return scene.items.length > 0
     return anns.some((a) => SHEETS[k].shows.includes(a.kind))
   })
+}
+
+export function renderSet(scene: Scene, lookup?: ProductLookup): { meta: SheetMeta; svg: string }[] {
+  const wanted = sheetKindsFor(scene)
   return wanted.map((k, i) => ({ meta: SHEETS[k], svg: renderSheet(scene, k, i + 1, wanted.length, lookup) }))
 }

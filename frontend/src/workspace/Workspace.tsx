@@ -12,6 +12,9 @@ import RefsTab from './RefsTab'
 import BillTab from './BillTab'
 import RendersTab from './RendersTab'
 import DrawingsTab from './DrawingsTab'
+import BuildTab from './BuildTab'
+import { sheetKindsFor } from '../drawings/sheets'
+import { useBuildOrder } from '../sourcing/build-order'
 import CatalogTab from '../sourcing/CatalogTab'
 import SourcingPanel from '../sourcing/SourcingPanel'
 import SpecSheet from '../sourcing/SpecSheet'
@@ -29,8 +32,9 @@ import { renderScene } from '../resolver/client'
 import { DEV } from '../dev'
 
 // Order follows the project's own sequence: see the space, gather references, source it,
-// price it, draw it, render it. Drawings sits next to Bill because they are the two
-// contract artifacts and they carry the same numbers.
+// price it, draw it, render it, build it. Drawings sits next to Bill because they are the two
+// contract artifacts and they carry the same numbers; Build is last because it is the
+// terminal state — everything before it is what Build commits to.
 const TABS: { id: StageTab; label: string }[] = [
   { id: 'viewport', label: 'Viewport' },
   { id: 'references', label: 'References' },
@@ -38,7 +42,20 @@ const TABS: { id: StageTab; label: string }[] = [
   { id: 'bill', label: 'Bill' },
   { id: 'drawings', label: 'Drawings' },
   { id: 'renders', label: 'Renders' },
+  { id: 'build', label: 'Build' },
 ]
+
+/** Live sheet count on the Drawings tab.
+ *
+ *  The set is never "generated" — it recompiles from the scene on every edit. That is the
+ *  most interesting thing about it and it was completely invisible while it happened behind
+ *  a closed tab. The badge makes it visible: describe a wall removal and the register goes
+ *  from three sheets to four while you are still looking at the room. */
+function SheetCount() {
+  const count = useScene((s) => sheetKindsFor(s.scene).length)
+  if (!count) return null
+  return <span className="ml-1.5 font-data text-[10.5px] text-mute tabular-nums">{count}</span>
+}
 
 /** Inline-editable project name — click to rename, Enter/blur commits, Esc reverts. Persisted in
  *  scene.name so it survives reloads and reads back into renders and the spec sheet. */
@@ -119,6 +136,10 @@ export default function Workspace() {
     useScene.getState().resetToTemplate()
     useEditMemory.getState().clear()
     useUndoStack.getState().clear()
+    // A reservation is a commitment to a specific specification. Reset destroys that
+    // specification, so letting the reservation outlive it would leave the Build tab
+    // claiming a scheduled job for a room that no longer exists.
+    useBuildOrder.getState().cancel()
     useRenders.getState().clear()
     try { localStorage.removeItem('wright.chat.v1') } catch { /* ignore */ }
     // Force ChatPanel to rehydrate from the now-empty key.
@@ -192,6 +213,7 @@ export default function Workspace() {
                 }`}
               >
                 {t.label}
+                {t.id === 'drawings' && <SheetCount />}
                 {tab === t.id && <span className="absolute inset-x-2.5 -bottom-px h-[2px] rounded-full bg-ink" />}
               </button>
             ))}
@@ -229,6 +251,7 @@ export default function Workspace() {
             {tab === 'bill' && <div className="absolute inset-0 z-10"><BillTab /></div>}
             {tab === 'drawings' && <div className="absolute inset-0 z-10"><DrawingsTab /></div>}
             {tab === 'renders' && <div className="absolute inset-0 z-10"><RendersTab /></div>}
+            {tab === 'build' && <div className="absolute inset-0 z-10"><BuildTab /></div>}
           </div>
         </main>
       </div>
