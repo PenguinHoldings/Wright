@@ -7,11 +7,15 @@
  * noise, and in a drawing set it costs a third of the sheet to L-shaped label placement.
  *
  * This plan is deliberately legible:
- *   - One 11 m open-plan living/dining/kitchen along the whole north elevation, with three
- *     windows into it. That is the hero room the walk-through and the render both use, and
- *     it is wide enough for a real seating group plus a dining set without crowding.
- *   - Living and Kitchen are separate ZONES with no wall between them, so the kitchen run
- *     still computes (kitchen-run.ts keys off zone.category) while the space reads open.
+ *   - A living/dining room and a kitchen running the whole north elevation, with three
+ *     windows into them. That is the hero space the walk-through and the render both use,
+ *     and it is wide enough for a real seating group plus a dining set without crowding.
+ *   - The kitchen is CLOSED, divided from the living room by w_living_kitchen. This is how
+ *     a core-and-shell unit is actually handed over here, and knocking that wall through to
+ *     get an open plan is the most common fit-out move in the market — so the demolition
+ *     the demo performs is the one a real buyer would ask for, and the plan visibly
+ *     transforms when it happens. Removing it leaves two zones and no divider, which is
+ *     exactly the open-plan end state.
  *   - Two rectangular bedrooms, both with a south window, both big enough for a bed wall
  *     plus wardrobe — no room where the agent has to refuse a bed for want of 20 cm.
  *   - A compact bath and hall core in the middle, which keeps circulation legible in plan.
@@ -40,6 +44,8 @@ export const DEMO_SCENE: Scene = {
     { id: 'w_master_living', type: 'wall', start: [0, 4.4], end: [4.4, 4.4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'master_living_divider' },
     { id: 'w_hall_living', type: 'wall', start: [4.4, 4.4], end: [7, 4.4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'hall_living_divider' },
     { id: 'w_bed2_kitchen', type: 'wall', start: [7, 4.4], end: [11, 4.4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'bedroom2_kitchen_divider' },
+    // The wall the demo takes out. 3.6 x 2.9 m = 10.4 m² of demolition.
+    { id: 'w_living_kitchen', type: 'wall', start: [7.2, 4.4], end: [7.2, 8], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'living_kitchen_divider' },
     // Bath + hall core.
     { id: 'w_master_core', type: 'wall', start: [4.4, 0], end: [4.4, 4.4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'master_core_divider' },
     { id: 'w_bed2_core', type: 'wall', start: [7, 0], end: [7, 4.4], height: WALL_HEIGHT, exterior: false, material: { ...plaster }, semantic: 'bedroom2_core_divider' },
@@ -64,6 +70,8 @@ export const DEMO_SCENE: Scene = {
     // Bedrooms.
     { id: 'win_mb_1', type: 'window', wallId: 'w_south', width: 1.6, height: 1.7, position: 0.2, sill: 0.75 },
     { id: 'win_b2_1', type: 'window', wallId: 'w_south', width: 1.6, height: 1.7, position: 0.82, sill: 0.75 },
+    // Kitchen door, near the living-room end — redundant once the divider comes out.
+    { id: 'door_living_kitchen', type: 'door', wallId: 'w_living_kitchen', width: 0.9, height: 2.1, position: 0.18 },
     // Doors, all off the hall.
     { id: 'door_hall_living', type: 'door', wallId: 'w_hall_living', width: 1.1, height: 2.1, position: 0.5 },
     { id: 'door_hall_master', type: 'door', wallId: 'w_master_core', width: 0.9, height: 2.1, position: 0.75 },

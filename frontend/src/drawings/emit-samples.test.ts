@@ -46,8 +46,8 @@ function demoScene(): Scene {
   return {
     ...structuredClone(DEMO_SCENE),
     annotations: [
-      // Open the kitchen to the living space.
-      ann('a1', 'remove_wall', [9, 4.4], 'w_bed2_kitchen'),
+      // Open the closed kitchen to the living space — the move a real buyer here asks for.
+      ann('a1', 'remove_wall', [7.2, 6.2], 'w_living_kitchen'),
       // Power.
       ann('a2', 'add_outlet', [1.9, 8], 'w_north', 0.3),
       ann('a3', 'add_outlet', [4.8, 8], 'w_north', 0.3),
