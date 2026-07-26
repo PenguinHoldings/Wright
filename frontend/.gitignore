@@ -25,3 +25,6 @@ dist-ssr
 
 # Generated drawing samples (emit-samples.test.ts)
 drawing-samples/
+
+# Scene seed served for local verification only
+public/__demo-scene.json

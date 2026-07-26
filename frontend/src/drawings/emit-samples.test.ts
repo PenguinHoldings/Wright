@@ -107,6 +107,9 @@ describe.skipIf(!process.env.EMIT)('drawing set samples', () => {
     for (const { meta, svg } of set) {
       writeFileSync(resolve(OUT, `${meta.number}-${meta.kind}.svg`), svg, 'utf8')
     }
+    // Also dump the scene in the shape zustand persists, so a browser session can be seeded
+    // with exactly the flat these sheets describe.
+    writeFileSync(resolve(OUT, 'scene.json'), JSON.stringify({ state: { scene }, version: 0 }), 'utf8')
 
     console.log(`\nWrote ${set.length} sheets to ${OUT}:`)
     for (const { meta } of set) console.log(`  ${meta.number}  ${meta.title}`)

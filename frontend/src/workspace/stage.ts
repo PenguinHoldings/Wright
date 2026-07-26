@@ -7,7 +7,7 @@
  */
 import { create } from 'zustand'
 
-export type StageTab = 'viewport' | 'references' | 'catalog' | 'bill' | 'renders'
+export type StageTab = 'viewport' | 'references' | 'catalog' | 'bill' | 'drawings' | 'renders'
 
 interface StageState {
   tab: StageTab

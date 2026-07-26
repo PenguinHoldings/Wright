@@ -11,6 +11,7 @@ import MaterialPicker from './MaterialPicker'
 import RefsTab from './RefsTab'
 import BillTab from './BillTab'
 import RendersTab from './RendersTab'
+import DrawingsTab from './DrawingsTab'
 import CatalogTab from '../sourcing/CatalogTab'
 import SourcingPanel from '../sourcing/SourcingPanel'
 import SpecSheet from '../sourcing/SpecSheet'
@@ -27,11 +28,15 @@ import { fmtCompact } from '../sourcing/finishes'
 import { renderScene } from '../resolver/client'
 import { DEV } from '../dev'
 
+// Order follows the project's own sequence: see the space, gather references, source it,
+// price it, draw it, render it. Drawings sits next to Bill because they are the two
+// contract artifacts and they carry the same numbers.
 const TABS: { id: StageTab; label: string }[] = [
   { id: 'viewport', label: 'Viewport' },
   { id: 'references', label: 'References' },
   { id: 'catalog', label: 'Catalog' },
   { id: 'bill', label: 'Bill' },
+  { id: 'drawings', label: 'Drawings' },
   { id: 'renders', label: 'Renders' },
 ]
 
@@ -222,6 +227,7 @@ export default function Workspace() {
             {tab === 'references' && <div className="absolute inset-0 z-10"><RefsTab /></div>}
             {tab === 'catalog' && <div className="absolute inset-0 z-10"><CatalogTab /></div>}
             {tab === 'bill' && <div className="absolute inset-0 z-10"><BillTab /></div>}
+            {tab === 'drawings' && <div className="absolute inset-0 z-10"><DrawingsTab /></div>}
             {tab === 'renders' && <div className="absolute inset-0 z-10"><RendersTab /></div>}
           </div>
         </main>
