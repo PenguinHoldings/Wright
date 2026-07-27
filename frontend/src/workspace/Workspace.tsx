@@ -21,6 +21,7 @@ import CatalogTab from '../sourcing/CatalogTab'
 import SourcingPanel from '../sourcing/SourcingPanel'
 import SpecSheet from '../sourcing/SpecSheet'
 import { useRenderSettings } from '../scene/render-settings'
+import { usePathTrace } from '../render3d/path-trace-store'
 import { useStyleProfile } from '../refs/profile-bridge'
 import { useScene } from '../scene/store'
 import { useEditMemory } from '../scene/edit-memory'
@@ -116,6 +117,8 @@ export default function Workspace() {
   const activeProfileId = useStyleProfile((s) => s.activeId)
   const texturePbr = useRenderSettings((s) => s.texturePbr)
   const setTexturePbr = useRenderSettings((s) => s.setTexturePbr)
+  const pathTracing = usePathTrace((s) => s.enabled)
+  const setPathTrace = usePathTrace((s) => s.setEnabled)
   const setView = useView((s) => s.setView)
   const tab = useStage((s) => s.tab)
   const setTab = useStage((s) => s.setTab)
@@ -253,6 +256,19 @@ export default function Workspace() {
                       {label}
                     </button>
                   ))}
+                  {/* Path tracer, off by default and reachable only from here. It has never
+                      had a visual signoff: it takes the frame black, resets on every camera
+                      move, and recompiles its megakernel on every scene edit. Only turn it on
+                      if you are working ON the tracer. */}
+                  <button
+                    onClick={() => setPathTrace(!pathTracing)}
+                    title="Path tracer — unfinished; takes the frame black and stalls on every edit"
+                    className={`ml-1 rounded-md px-2.5 py-1 transition-colors ${
+                      pathTracing ? 'bg-ink text-white' : 'text-mute hover:text-ink'
+                    }`}
+                  >
+                    Trace
+                  </button>
                 </div>
               )}
             </div>
