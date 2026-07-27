@@ -9,7 +9,7 @@
  * Dev-gated on purpose: it is a tool for the half hour before filming, and it must never
  * appear in the film.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { allAssets } from '../scene/asset-catalog'
 import { usePlacePicker, exportItemsAsCode } from '../scene/place-picker'
 import { useScene } from '../scene/store'
@@ -39,6 +39,19 @@ export default function AssetPicker() {
       // Priced first: a piece that carries a real SKU is the one worth putting on camera.
       .sort((a, b) => Number(b.price_egp != null) - Number(a.price_egp != null) || a.name.localeCompare(b.name))
   }, [assets, q, cat])
+
+  // Escape always gets you out. Arming mounts an invisible plane across the whole floorplate
+  // to catch the placement click, and while it is up it swallows every other click in the
+  // viewport — so without a reliable way to disarm, a mis-click reads as the app freezing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (armed) arm(null)
+      else setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [armed, arm])
 
   const copyLayout = async () => {
     try {

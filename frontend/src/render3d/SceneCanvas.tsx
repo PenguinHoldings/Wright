@@ -926,7 +926,10 @@ function PlacementPlane({ cx, cy, span }: { cx: number; cy: number; span: number
       }}
     >
       <planeGeometry args={[span * 3, span * 3]} />
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      {/* Faintly tinted rather than fully invisible: while this plane is up it swallows every
+          click in the viewport, and a mode that silently eats input is indistinguishable from
+          a frozen app. */}
+      <meshBasicMaterial transparent opacity={0.06} color="#B5966D" depthWrite={false} />
     </mesh>
   )
 }
