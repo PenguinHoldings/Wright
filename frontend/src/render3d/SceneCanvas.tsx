@@ -45,6 +45,18 @@ import { ANNOTATION_META } from '../scene/construction'
 import { useMarkupLayer } from './markup-store'
 import { usePlacePicker, dropArmedAt } from '../scene/place-picker'
 
+/**
+ * Top of the finished floor, in metres. Every zone's floor plane sits here and everything
+ * that stands in a room is grounded to it.
+ *
+ * It is not zero, and that used to be a silent bug: floors were drawn at 0.02 while furniture
+ * was grounded at 0, so every piece in the flat was sunk 2 cm into its own floor. Invisible on
+ * a sofa with legs; fatal for a rug, which is only 2 cm thick — the floor swallowed it whole,
+ * and where the floor's displacement map (±3 mm) crossed the rug it punched through in
+ * patches. Both symptoms, one number.
+ */
+const FLOOR_Y = 0.02
+
 const WALL_THICKNESS = 0.12
 const GLASS_THICKNESS = 0.04
 const BASEBOARD_H = 0.1 // skirting height (m)
@@ -389,7 +401,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
   return (
     <mesh
       geometry={geo}
-      position={[(minX + maxX) / 2, 0.02, -(minY + maxY) / 2]}
+      position={[(minX + maxX) / 2, FLOOR_Y, -(minY + maxY) / 2]}
       rotation={[-Math.PI / 2, 0, 0]}
       receiveShadow
       onPointerOver={(e) => { e.stopPropagation(); onHover(zone.id) }}
@@ -488,7 +500,7 @@ function ItemBox({ item, glow = 0, events }: { item: ItemNode; glow?: number; ev
   return (
     <TexturedBox
       size={[width, height, depth]}
-      position={[item.position[0], height / 2, -item.position[1]]}
+      position={[item.position[0], FLOOR_Y + height / 2, -item.position[1]]}
       rotY={deg(item.rotation)}
       material={material}
       glow={glow}
@@ -589,7 +601,7 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY, events }: { item: ItemN
 
   return (
     <group
-      position={[item.position[0], liftY, -item.position[1]]}
+      position={[item.position[0], FLOOR_Y + liftY, -item.position[1]]}
       rotation={[0, deg(item.rotation + rotationOffsetY), 0]}
       {...events}
     >
@@ -644,7 +656,7 @@ function Item({ item, hovered, selected, onHover, onSelect }: {
     <group>
       {body}
       {(hovered || selected) && (
-        <SelectionRing position={[item.position[0], 0.03, -item.position[1]]} radius={Math.max(width, depth) * 0.62} strong={selected} />
+        <SelectionRing position={[item.position[0], FLOOR_Y + 0.01, -item.position[1]]} radius={Math.max(width, depth) * 0.62} strong={selected} />
       )}
       {(hovered || selected) && <HoverLabel text={label} datum={`${width.toFixed(1)}×${depth.toFixed(1)} m`} position={[item.position[0], height + 0.35, -item.position[1]]} />}
     </group>
