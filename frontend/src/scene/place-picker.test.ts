@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { usePlacePicker, dropArmedAt, exportItemsAsCode } from './place-picker'
+import { usePlacePicker, dropArmedAt, exportItemsAsCode, deleteItem } from './place-picker'
 import { useScene } from './store'
 import { useSelection } from './selection'
 import { useUndoStack } from './undo-stack'
@@ -112,5 +112,36 @@ describe('exportItemsAsCode', () => {
     expect(code).toContain('outside every room')
     // Commented out, so a bad export can never silently become valid config.
     expect(code).toContain("// { assetKey:")
+  })
+})
+
+describe('deleteItem', () => {
+  it('removes the item and is undoable', () => {
+    usePlacePicker.getState().arm(someKey())
+    const item = dropArmedAt([3, 6])!
+    expect(useScene.getState().scene.items).toHaveLength(1)
+    deleteItem(item.id)
+    expect(useScene.getState().scene.items).toHaveLength(0)
+    useUndoStack.getState().undo()
+    expect(useScene.getState().scene.items).toHaveLength(1)
+  })
+
+  it('clears the selection when the deleted item was the selected one', () => {
+    usePlacePicker.getState().arm(someKey())
+    const item = dropArmedAt([3, 6])!
+    // dropArmedAt selects what it placed.
+    expect(useSelection.getState().selection).toEqual({ kind: 'item', id: item.id })
+    deleteItem(item.id)
+    // Otherwise the gizmo would point at something that no longer exists.
+    expect(useSelection.getState().selection).toBeNull()
+  })
+
+  it('leaves a selection alone when a different item is deleted', () => {
+    usePlacePicker.getState().arm(someKey())
+    const a = dropArmedAt([3, 6])!
+    const b = dropArmedAt([4, 6])!
+    expect(useSelection.getState().selection).toEqual({ kind: 'item', id: b.id })
+    deleteItem(a.id)
+    expect(useSelection.getState().selection).toEqual({ kind: 'item', id: b.id })
   })
 })

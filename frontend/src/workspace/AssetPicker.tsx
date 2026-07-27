@@ -10,9 +10,11 @@
  * appear in the film.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { allAssets } from '../scene/asset-catalog'
-import { usePlacePicker, exportItemsAsCode } from '../scene/place-picker'
+import { allAssets, getAsset } from '../scene/asset-catalog'
+import { usePlacePicker, exportItemsAsCode, preloadAsset, deleteItem } from '../scene/place-picker'
 import { useScene } from '../scene/store'
+import { useSelection } from '../scene/selection'
+import { useStage } from './stage'
 import { fmtMoney } from '../sourcing/finishes'
 
 /** Rows mounted at once. Narrow the list with search or a category chip to reach the rest. */
@@ -23,11 +25,16 @@ export default function AssetPicker() {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [tab, setTab] = useState<'catalog' | 'placed'>('catalog')
   const armed = usePlacePicker((s) => s.armed)
   const arm = usePlacePicker((s) => s.arm)
   const rotation = usePlacePicker((s) => s.rotation)
   const setRotation = usePlacePicker((s) => s.setRotation)
-  const itemCount = useScene((s) => s.scene.items.length)
+  const items = useScene((s) => s.scene.items)
+  const itemCount = items.length
+  const selection = useSelection((s) => s.selection)
+  const select = useSelection((s) => s.select)
+  const stageTab = useStage((s) => s.tab)
 
   const assets = allAssets()
   const categories = useMemo(
@@ -54,13 +61,29 @@ export default function AssetPicker() {
   // viewport — so without a reliable way to disarm, a mis-click reads as the app freezing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      if (armed) arm(null)
-      else setOpen(false)
+      // Never steal keys from a text field — Escape should blur a search box, and Delete
+      // must delete characters, not furniture.
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+
+      if (e.key === 'Escape') {
+        if (armed) arm(null)
+        else setOpen(false)
+        return
+      }
+      // Delete the selected piece. Only while the viewport is the visible stage — the same
+      // key means something else entirely over the Bill or the Drawings.
+      if ((e.key === 'Delete' || e.key === 'Backspace') && stageTab === 'viewport') {
+        const sel = useSelection.getState().selection
+        if (sel?.kind === 'item') {
+          e.preventDefault()
+          deleteItem(sel.id)
+        }
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [armed, arm])
+  }, [armed, arm, stageTab])
 
   const copyLayout = async () => {
     try {
@@ -108,6 +131,57 @@ export default function AssetPicker() {
         </div>
       )}
 
+      <div className="flex border-b border-hairline">
+        {(['catalog', 'placed'] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`flex-1 px-3 py-1.5 text-[11.5px] capitalize transition-colors ${
+              tab === t ? 'bg-inset text-ink' : 'text-mute hover:text-ink'
+            }`}
+          >
+            {t}{t === 'placed' ? ` (${itemCount})` : ''}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'placed' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {items.length === 0 ? (
+            <p className="px-3 py-6 text-center text-[12px] text-mute">Nothing placed yet.</p>
+          ) : items.map((it) => {
+            const asset = getAsset(it.assetKey)
+            const isSelected = selection?.kind === 'item' && selection.id === it.id
+            return (
+              <div
+                key={it.id}
+                className={`group flex items-center gap-2 border-b border-hairline px-3 py-2 last:border-b-0 ${
+                  isSelected ? 'bg-gold-wash' : 'hover:bg-inset/60'
+                }`}
+              >
+                <button
+                  onClick={() => select({ kind: 'item', id: it.id })}
+                  title="Select in the room"
+                  className="min-w-0 flex-1 text-left"
+                >
+                  <span className="block truncate text-[12.5px] text-ink">{asset?.name ?? it.assetKey}</span>
+                  <span className="block truncate font-data text-[10.5px] text-mute">
+                    {it.position[0].toFixed(1)}, {it.position[1].toFixed(1)} m · {Math.round(it.rotation)}°
+                  </span>
+                </button>
+                <button
+                  onClick={() => deleteItem(it.id)}
+                  title="Delete from the room"
+                  className="shrink-0 rounded px-1.5 py-0.5 text-[12px] text-mute transition-colors hover:bg-inset hover:text-[#D64545]"
+                >
+                  ×
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+      <>
       <div className="border-b border-hairline px-3 py-2">
         <input
           value={q}
@@ -130,6 +204,10 @@ export default function AssetPicker() {
           <button
             key={a.key}
             onClick={() => arm(armed === a.key ? null : a.key)}
+            // Start the GLB fetch on hover, before the piece is even armed. By the time the
+            // pointer reaches the floor the mesh is usually decoded, which is the difference
+            // between a placement that appears instantly and one that stalls.
+            onPointerEnter={() => preloadAsset(a.key)}
             className={`flex w-full items-center gap-2 border-b border-hairline px-3 py-2 text-left transition-colors last:border-b-0 ${
               armed === a.key ? 'bg-gold-wash' : 'hover:bg-inset/60'
             }`}
@@ -148,12 +226,16 @@ export default function AssetPicker() {
           </button>
         ))}
       </div>
+      </>
+      )}
 
       <div className="flex items-center justify-between border-t border-hairline px-3 py-2">
         <span className="font-data text-[10.5px] text-mute">
-          {matched.length > shown.length
-            ? `${shown.length} of ${matched.length} — search to narrow`
-            : `${matched.length} of ${assets.length}`}
+          {tab === 'placed'
+            ? `${itemCount} in the room · Del to remove`
+            : matched.length > shown.length
+              ? `${shown.length} of ${matched.length} — search to narrow`
+              : `${matched.length} of ${assets.length}`}
         </span>
         <button onClick={copyLayout} className="text-[11.5px] text-brass hover:text-brass-deep">
           {copied ? 'copied ✓' : 'copy layout'}

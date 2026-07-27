@@ -8,6 +8,7 @@
  * there, which is precisely why hand-curation and agent placement can share one room.
  */
 import { create } from 'zustand'
+import { useGLTF } from '@react-three/drei'
 import { useScene } from './store'
 import { zoneNodeForPoint } from './collision'
 import { useSelection } from './selection'
@@ -27,9 +28,38 @@ interface PlacePickerState {
 export const usePlacePicker = create<PlacePickerState>((set) => ({
   armed: null,
   rotation: 0,
-  arm: (armed) => set({ armed }),
+  arm: (armed) => {
+    // Start fetching the mesh the instant it is armed, not when the floor is clicked. The
+    // GLB is the whole latency budget — several MB over the network, then decode — and doing
+    // it after the click means every placement stalls with nothing on screen. Arming happens
+    // seconds earlier, and by the time the click lands the mesh is usually already warm.
+    if (armed) preloadAsset(armed)
+    set({ armed })
+  },
   setRotation: (rotation) => set({ rotation: ((rotation % 360) + 360) % 360 }),
 }))
+
+/** Warm drei's GLTF cache for an asset. Safe to call repeatedly — the cache dedupes, so
+ *  hovering a row and then arming it costs one fetch, not two. */
+export function preloadAsset(assetKey: string): void {
+  const url = getAsset(assetKey)?.glb_url
+  if (!url) return
+  try {
+    useGLTF.preload(url)
+  } catch {
+    /* a preload failure is never worth breaking placement over — the real load will retry */
+  }
+}
+
+/** Delete a placed item. Undoable like any other edit, and clears the selection if it was
+ *  the selected one, so the gizmo never points at something that no longer exists. */
+export function deleteItem(itemId: string): void {
+  useUndoStack.getState().begin()
+  useScene.getState().removeItem(itemId)
+  useUndoStack.getState().commit()
+  const sel = useSelection.getState().selection
+  if (sel?.kind === 'item' && sel.id === itemId) useSelection.getState().clear()
+}
 
 /**
  * Drop the armed asset at a scene-space point. Returns the new item, or null if nothing was
