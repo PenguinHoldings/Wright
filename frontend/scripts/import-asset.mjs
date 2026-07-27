@@ -79,8 +79,15 @@ const s = [target.x / (size.x || 1), target.y / (size.y || 1), target.z / (size.
 // the vertex data, then flatten all node transforms to identity. Baking into vertices
 // (rather than leaving a non-uniform scale on a node) keeps the file self-describing for
 // any consumer. Shared meshes would be double-transformed, so instancing is rejected.
+// Collect every (mesh, worldMatrix) pair BEFORE touching a single transform. Flattening as
+// we walk would corrupt every nested model: getWorldMatrix() derives from the parent chain,
+// so zeroing a parent before descending makes its children compute their world matrix
+// against an identity ancestor and silently lose that ancestor's scale and rotation. Shallow
+// files survive it; a Sketchfab export, which nests the mesh several levels under a scaled
+// root, comes out orders of magnitude wrong.
 const seen = new Set()
-const bake = (node) => {
+const pending = []
+const collect = (node) => {
   const mesh = node.getMesh()
   if (mesh) {
     if (seen.has(mesh)) {
@@ -88,16 +95,25 @@ const bake = (node) => {
       process.exit(1)
     }
     seen.add(mesh)
-    const w = node.getWorldMatrix()
-    // m = S ⋅ W with S diagonal: scale each output row of the world matrix.
-    const m = [...w]
-    for (let col = 0; col < 4; col++) for (let row = 0; row < 3; row++) m[col * 4 + row] = w[col * 4 + row] * s[row]
-    for (const prim of mesh.listPrimitives()) transformPrimitive(prim, m)
+    pending.push([mesh, node.getWorldMatrix()])
   }
-  node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-  for (const child of node.listChildren()) bake(child)
+  for (const child of node.listChildren()) collect(child)
 }
-for (const node of scene.listChildren()) bake(node)
+for (const node of scene.listChildren()) collect(node)
+
+for (const [mesh, w] of pending) {
+  // m = S ⋅ W with S diagonal: scale each output row of the world matrix.
+  const m = [...w]
+  for (let col = 0; col < 4; col++) for (let row = 0; row < 3; row++) m[col * 4 + row] = w[col * 4 + row] * s[row]
+  for (const prim of mesh.listPrimitives()) transformPrimitive(prim, m)
+}
+
+// Only now flatten — the vertex data already carries every transform.
+const flatten = (node) => {
+  node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
+  for (const child of node.listChildren()) flatten(child)
+}
+for (const node of scene.listChildren()) flatten(node)
 
 const after = getBounds(scene)
 const fmt = (b) =>

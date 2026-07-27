@@ -239,7 +239,7 @@
     },
     "description": "Luna Floor Lamp — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 17420.0,
+    "price_egp": 17420,
     "retailer": "ariika"
   },
   {
@@ -270,7 +270,7 @@
     },
     "description": "MALM Bed Frame 160x200 — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 15695.0,
+    "price_egp": 15695,
     "retailer": "ikea_eg"
   },
   {
@@ -286,7 +286,7 @@
     },
     "description": "KLEPPSTAD Wardrobe 2 Doors — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 9995.0,
+    "price_egp": 9995,
     "retailer": "ikea_eg"
   },
   {
@@ -418,7 +418,7 @@
     },
     "description": "SLATTUM Upholstered Bed 160x200 — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 14995.0,
+    "price_egp": 14995,
     "retailer": "ikea_eg"
   },
   {
@@ -579,7 +579,7 @@
     },
     "description": "Aldea 3 Seater Sofa — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 30862.0,
+    "price_egp": 30862,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/aldea-3-seater-sofa"
   },
@@ -596,7 +596,7 @@
     },
     "description": "Capilano 2 Seater Sofa — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 30989.0,
+    "price_egp": 30989,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/capilano-2-seater-furniture"
   },
@@ -613,7 +613,7 @@
     },
     "description": "KLIPPAN 2-seat sofa — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 30995.0,
+    "price_egp": 30995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/klippan-2-seat-sofa-bomstad-black-40399314/",
     "mesh_source": "polyhaven_cc0"
@@ -631,7 +631,7 @@
     },
     "description": "VIMLE 2-seat sofa — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 31095.0,
+    "price_egp": 31095,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/vimle-2-seat-sofa-saxemara-black-blue-s69399016/"
   },
@@ -648,7 +648,7 @@
     },
     "description": "Rio 3 Seater Sofa — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 31941.0,
+    "price_egp": 31941,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/rio-3-seater-sofa"
   },
@@ -665,7 +665,7 @@
     },
     "description": "EKTORP 3-seat sofa — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 31995.0,
+    "price_egp": 31995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/ektorp-3-seat-sofa-hakebo-grey-green-s59509001/",
     "mesh_source": "polyhaven_cc0"
@@ -683,7 +683,7 @@
     },
     "description": "SALNÖ Armchair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 10995.0,
+    "price_egp": 10995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/salnoe-armchair-rattan-60500778/"
   },
@@ -700,7 +700,7 @@
     },
     "description": "Puro Armchair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 11261.0,
+    "price_egp": 11261,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/puro-armchair"
   },
@@ -717,7 +717,7 @@
     },
     "description": "ULRIKSBERG Armchair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 11495.0,
+    "price_egp": 11495,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/ulriksberg-armchair-rattan-anthracite-90434310/"
   },
@@ -734,7 +734,7 @@
     },
     "description": "LILLESÄTER Swivel easy chair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 11995.0,
+    "price_egp": 11995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/lillesaeter-swivel-easy-chair-gunnared-dark-blue-10618488/"
   },
@@ -751,7 +751,7 @@
     },
     "description": "Cloud Haven Footstool — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12043.0,
+    "price_egp": 12043,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/cloud-haven-footstool"
   },
@@ -768,7 +768,7 @@
     },
     "description": "Oak Middle Table Set — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 6815.0,
+    "price_egp": 6815,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/oak-middle-table-set"
   },
@@ -785,7 +785,7 @@
     },
     "description": "ÄNGESBYN Storage table 60 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 6995.0,
+    "price_egp": 6995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/aengesbyn-storage-table-black-pine-light-brown-stained-30492275/"
   },
@@ -802,7 +802,7 @@
     },
     "description": "KRAGSTA Coffee table 90 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 6995.0,
+    "price_egp": 6995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/kragsta-coffee-table-white-20286638/"
   },
@@ -815,11 +815,11 @@
     "dimensions": {
       "width": 1.7,
       "depth": 2.1,
-      "height": 1.0
+      "height": 1
     },
     "description": "HEMNES Bedside table 46x35 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 2995.0,
+    "price_egp": 2995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/hemnes-bedside-table-white-stain-20200456/"
   },
@@ -836,7 +836,7 @@
     },
     "description": "TINGBY Side table on castors 50x50 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 3195.0,
+    "price_egp": 3195,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/tingby-side-table-on-castors-grey-00349444/"
   },
@@ -853,7 +853,7 @@
     },
     "description": "STOCKHOLM 2025 Side table 40 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 3495.0,
+    "price_egp": 3495,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/stockholm-2025-side-table-pine-veneer-natural-90586563/"
   },
@@ -870,7 +870,7 @@
     },
     "description": "PINNTORP Table 125x75 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12995.0,
+    "price_egp": 12995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/pinntorp-table-light-brown-stained-blue-stained-pine-20635171/"
   },
@@ -887,7 +887,7 @@
     },
     "description": "NÄSINGE Gateleg table with storage 48/104/159x85 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 13995.0,
+    "price_egp": 13995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/naesinge-gateleg-table-with-storage-white-20587537/"
   },
@@ -904,7 +904,7 @@
     },
     "description": "SKÅLSTA Chair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 4995.0,
+    "price_egp": 4995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/skalsta-chair-plastic-beige-tubular-metal-light-grey-beige-s99590768/"
   },
@@ -921,7 +921,7 @@
     },
     "description": "MÅNHULT Chair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 4995.0,
+    "price_egp": 4995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/manhult-chair-black-hakebo-grey-green-00547057/"
   },
@@ -938,7 +938,7 @@
     },
     "description": "NÄSINGE Chair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 5495.0,
+    "price_egp": 5495,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/naesinge-chair-dark-brown-stained-kilanda-light-beige-40587503/"
   },
@@ -951,11 +951,11 @@
     "dimensions": {
       "width": 1.7,
       "depth": 2.1,
-      "height": 1.0
+      "height": 1
     },
     "description": "SLÄKT Bed frame with slatted bed base 90x200 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12295.0,
+    "price_egp": 12295,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/slaekt-bed-frame-with-slatted-bed-base-white-s79227755/"
   },
@@ -968,11 +968,11 @@
     "dimensions": {
       "width": 1.7,
       "depth": 2.1,
-      "height": 1.0
+      "height": 1
     },
     "description": "VIHALS Bed frame with 2 storage boxes 160x200 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12295.0,
+    "price_egp": 12295,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/vihals-bed-frame-with-2-storage-boxes-white-s99634729/"
   },
@@ -985,11 +985,11 @@
     "dimensions": {
       "width": 1.7,
       "depth": 2.1,
-      "height": 1.0
+      "height": 1
     },
     "description": "RÅDMANSÖ Bed frame 160x200 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12495.0,
+    "price_egp": 12495,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/radmansoe-bed-frame-brown-walnut-effect-80599170/"
   },
@@ -1002,11 +1002,11 @@
     "dimensions": {
       "width": 1.7,
       "depth": 2.1,
-      "height": 1.0
+      "height": 1
     },
     "description": "MELLGRUND Bed frame 160x200 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 13595.0,
+    "price_egp": 13595,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/mellgrund-bed-frame-off-white-20603759/"
   },
@@ -1017,13 +1017,13 @@
     "profile_tags": [],
     "glb_url": "/assets/sunken_nightstand.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.6,
       "height": 0.9
     },
     "description": "Sunken Nightstand — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 6144.0,
+    "price_egp": 6144,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/sunken-night-stand"
   },
@@ -1034,13 +1034,13 @@
     "profile_tags": [],
     "glb_url": "/assets/flapper_nightstand.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.6,
       "height": 0.9
     },
     "description": "Flapper Nightstand — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 6144.0,
+    "price_egp": 6144,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/flapper-night-stand"
   },
@@ -1051,13 +1051,13 @@
     "profile_tags": [],
     "glb_url": "/assets/eska_nightstand_simple.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.6,
       "height": 0.9
     },
     "description": "Eska Nightstand Simple — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 6289.0,
+    "price_egp": 6289,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/eska-nightstand-commode-simple-marketplace"
   },
@@ -1074,7 +1074,7 @@
     },
     "description": "PAX / FORSAND Corner wardrobe 111/88x201 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 23800.0,
+    "price_egp": 23800,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/pax-forsand-corner-wardrobe-white-white-s39600044/"
   },
@@ -1091,7 +1091,7 @@
     },
     "description": "PAX / FORSAND Wardrobe 100x60x201 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 23800.0,
+    "price_egp": 23800,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/pax-forsand-wardrobe-white-white-s79503017/"
   },
@@ -1108,7 +1108,7 @@
     },
     "description": "Plumii Wardrobe — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 25872.0,
+    "price_egp": 25872,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/plumii-wardrobe"
   },
@@ -1119,13 +1119,13 @@
     "profile_tags": [],
     "glb_url": "/assets/stoense_rug_low_pile_130_cm.glb",
     "dimensions": {
-      "width": 2.0,
+      "width": 2,
       "depth": 1.4,
       "height": 0.02
     },
     "description": "STOENSE Rug, low pile 130 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1799.0,
+    "price_egp": 1799,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/stoense-rug-low-pile-off-white-70426801/"
   },
@@ -1136,13 +1136,13 @@
     "profile_tags": [],
     "glb_url": "/assets/mavinn_runner_flatwoven_70x200_cm.glb",
     "dimensions": {
-      "width": 2.0,
+      "width": 2,
       "depth": 1.4,
       "height": 0.02
     },
     "description": "MÄVINN Runner, flatwoven 70x200 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1799.0,
+    "price_egp": 1799,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/maevinn-runner-flatwoven-beige-blue-stripe-80601012/"
   },
@@ -1153,13 +1153,13 @@
     "profile_tags": [],
     "glb_url": "/assets/ridstig_rug_flatwoven_80x180_cm.glb",
     "dimensions": {
-      "width": 2.0,
+      "width": 2,
       "depth": 1.4,
       "height": 0.02
     },
     "description": "RIDSTIG Rug, flatwoven 80x180 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1899.0,
+    "price_egp": 1899,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/ridstig-rug-flatwoven-grey-off-white-20600968/"
   },
@@ -1170,13 +1170,13 @@
     "profile_tags": [],
     "glb_url": "/assets/lindknud_rug_high_pile_60x90_cm.glb",
     "dimensions": {
-      "width": 2.0,
+      "width": 2,
       "depth": 1.4,
       "height": 0.02
     },
     "description": "LINDKNUD Rug, high pile 60x90 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1899.0,
+    "price_egp": 1899,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/lindknud-rug-high-pile-pink-60426279/"
   },
@@ -1187,13 +1187,13 @@
     "profile_tags": [],
     "glb_url": "/assets/little_sunshine_rug.glb",
     "dimensions": {
-      "width": 2.0,
+      "width": 2,
       "depth": 1.4,
       "height": 0.02
     },
     "description": "Little Sunshine Rug — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1936.0,
+    "price_egp": 1936,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/little-sunshine-rug"
   },
@@ -1210,7 +1210,7 @@
     },
     "description": "LERSTA Floor/reading lamp — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 2699.0,
+    "price_egp": 2699,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/lersta-floor-reading-lamp-aluminium-chrome-effect-60110901/"
   },
@@ -1227,7 +1227,7 @@
     },
     "description": "SJÖMAKT Floor lamp with 2-spot — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 2799.0,
+    "price_egp": 2799,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/sjoemakt-floor-lamp-with-2-spot-beige-ash-70595672/"
   },
@@ -1244,7 +1244,7 @@
     },
     "description": "FOLKBÅT Floor lamp with 2-spot — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 2799.0,
+    "price_egp": 2799,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/folkbat-floor-lamp-with-2-spot-black-80566674/"
   },
@@ -1261,7 +1261,7 @@
     },
     "description": "ÖKENSAND Floor lamp — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 2999.0,
+    "price_egp": 2999,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/oekensand-floor-lamp-beech-white-00541531/"
   },
@@ -1278,7 +1278,7 @@
     },
     "description": "VINDKAST Table lamp 26 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1699.0,
+    "price_egp": 1699,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/vindkast-table-lamp-white-00539203/"
   },
@@ -1295,7 +1295,7 @@
     },
     "description": "TOMELILLA Table lamp 36 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1699.0,
+    "price_egp": 1699,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/tomelilla-table-lamp-nickel-plated-white-50463998/"
   },
@@ -1312,7 +1312,7 @@
     },
     "description": "FORSÅ Work lamp — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1699.0,
+    "price_egp": 1699,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/forsa-work-lamp-nickel-plated-10146766/"
   },
@@ -1323,13 +1323,13 @@
     "profile_tags": [],
     "glb_url": "/assets/rabbit_shelf.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.4,
       "height": 1.8
     },
     "description": "Rabbit Shelf — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 4032.0,
+    "price_egp": 4032,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/rabbit-shelf"
   },
@@ -1340,13 +1340,13 @@
     "profile_tags": [],
     "glb_url": "/assets/billy_bookcase_40x28x202_cm.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.4,
       "height": 1.8
     },
     "description": "BILLY Bookcase 40x28x202 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 4295.0,
+    "price_egp": 4295,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/billy-bookcase-white-50263838/"
   },
@@ -1357,13 +1357,13 @@
     "profile_tags": [],
     "glb_url": "/assets/barrosa_tv_unit.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.6,
       "height": 0.9
     },
     "description": "Barrosa TV Unit — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12927.0,
+    "price_egp": 12927,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/barrosa-tv-unit"
   },
@@ -1374,13 +1374,13 @@
     "profile_tags": [],
     "glb_url": "/assets/havsta_glass_door_cabinet_121x35x123_cm.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.6,
       "height": 0.9
     },
     "description": "HAVSTA Glass-door cabinet 121x35x123 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12995.0,
+    "price_egp": 12995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/havsta-glass-door-cabinet-black-50529254/"
   },
@@ -1391,13 +1391,13 @@
     "profile_tags": [],
     "glb_url": "/assets/jattesta_tv_bench_160x40x49_cm.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.6,
       "height": 0.9
     },
     "description": "JÄTTESTA TV bench 160x40x49 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12995.0,
+    "price_egp": 12995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/jaettesta-tv-bench-black-70508934/"
   },
@@ -1408,13 +1408,13 @@
     "profile_tags": [],
     "glb_url": "/assets/lira_console.glb",
     "dimensions": {
-      "width": 1.0,
+      "width": 1,
       "depth": 0.6,
       "height": 0.9
     },
     "description": "Lira Console — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 13389.0,
+    "price_egp": 13389,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/lira-console"
   },
@@ -1431,7 +1431,7 @@
     },
     "description": "Tovi Bar Chair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 8805.0,
+    "price_egp": 8805,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/arta-bar-chair-copy"
   },
@@ -1448,7 +1448,7 @@
     },
     "description": "Rayo Bar Chair — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 10233.0,
+    "price_egp": 10233,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/rayo-marketplace"
   },
@@ -1465,7 +1465,7 @@
     },
     "description": "Plush Footstool — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 12408.0,
+    "price_egp": 12408,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/plush-footstool"
   },
@@ -1482,7 +1482,7 @@
     },
     "description": "DAGGKAPRIFOL Mirror 60 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 1999.0,
+    "price_egp": 1999,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/daggkaprifol-mirror-dark-green-30617925/"
   },
@@ -1499,7 +1499,7 @@
     },
     "description": "SMÅGÖRA Desk 93x51 cm — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 5995.0,
+    "price_egp": 5995,
     "retailer": "ikea_eg",
     "product_url": "https://www.ikea.com/eg/en/p/smagoera-desk-white-90489883/"
   },
@@ -1516,7 +1516,7 @@
     },
     "description": "Smarty Desk — generated from the retailer product photo (SAM 3D)",
     "generated": true,
-    "price_egp": 6654.0,
+    "price_egp": 6654,
     "retailer": "ariika",
     "product_url": "https://ariika.com/products/smarty-desk"
   },
@@ -1706,5 +1706,57 @@
     },
     "description": "Upholstered day bed with a low back",
     "mesh_source": "polyhaven_cc0"
+  },
+  {
+    "key": "sofa.sectional_l",
+    "name": "L-Shaped Sectional Sofa",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/sofa_sectional.glb",
+    "dimensions": {
+      "width": 2.93,
+      "depth": 1.95,
+      "height": 0.88
+    },
+    "description": "Large L-shaped sectional in soft neutral upholstery"
+  },
+  {
+    "key": "rug.boho_large",
+    "name": "Boho Wool Rug 1.8×3.0 m",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/rug_boho_large.glb",
+    "dimensions": {
+      "width": 1.84,
+      "depth": 3.02,
+      "height": 0.02
+    },
+    "description": "Large flatweave boho rug"
+  },
+  {
+    "key": "rug.vintage_asia",
+    "name": "Vintage Persian Rug 2.2×1.5 m",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/rug_vintage_asia.glb",
+    "dimensions": {
+      "width": 2.24,
+      "depth": 1.45,
+      "height": 0.04
+    },
+    "description": "Old decorative hand-knotted carpet"
+  },
+  {
+    "key": "console.tv_wall_unit",
+    "name": "TV Wall Unit",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/tv_wall_unit.glb",
+    "dimensions": {
+      "width": 2.21,
+      "depth": 0.29,
+      "height": 1.48
+    },
+    "description": "Wall-mounted media unit with open shelving"
   }
 ]

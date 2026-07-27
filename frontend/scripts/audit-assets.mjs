@@ -6,13 +6,16 @@
  * Usage (from frontend/): node scripts/audit-assets.mjs
  */
 import { NodeIO, getBounds } from '@gltf-transform/core'
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { readFile } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const assets = JSON.parse(await readFile(resolve(here, '..', '..', 'backend', 'data', 'assets.json'), 'utf8'))
-const io = new NodeIO()
+// Optimized assets carry EXT_texture_webp; without the extensions registered every one of
+// them fails to read and the audit reports an error for the files it most needs to check.
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
 
 const rows = []
 for (const a of assets) {
