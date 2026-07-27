@@ -51,6 +51,26 @@ export const CURATED: Record<string, PinnedItem[]> = {
     // not as placed by a machine.
     { assetKey: 'rug.vintage_asia', position: [3.50, 5.98], rotation: 359 },
   ],
+
+  zone_kitchen: [
+    // The cabinetry is procedural (kitchen-run.ts); this is the table in the open half.
+    { assetKey: 'dining_table.pinntorp_table_125x75_cm', position: [9.20, 5.88], rotation: 0 },
+  ],
+
+  zone_master: [
+    { assetKey: 'bed.slattum_upholstered_bed_160x200', position: [2.08, 1.33], rotation: 180 },
+    { assetKey: 'nightstand.ph_classic', position: [3.43, 0.51], rotation: 0 },
+    { assetKey: 'wardrobe.pax_forsand_wardrobe_100x60x201_cm', position: [0.67, 1.19], rotation: 90 },
+    { assetKey: 'plant.potted_medium', position: [0.49, 3.23], rotation: 0 },
+  ],
+
+  zone_bed2: [
+    { assetKey: 'nightstand.painted_wood', position: [10.50, 2.20], rotation: 270 },
+    { assetKey: 'wardrobe.kleppstad_wardrobe_2_doors', position: [10.64, 3.44], rotation: 88 },
+    { assetKey: 'floor_lamps.folkbat_floor_lamp_with_2_spot', position: [7.51, 0.44], rotation: 0 },
+    { assetKey: 'bed.slattum_upholstered_bed_160x200', position: [9.80, 0.89], rotation: 271 },
+    { assetKey: 'rug.white_round', position: [8.78, 3.09], rotation: 0 },
+  ],
 }
 
 /** The curated layout for a zone, or null to fall through to the rule-based expanders. */

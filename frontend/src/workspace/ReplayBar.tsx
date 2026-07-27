@@ -7,6 +7,8 @@
  * risking the model choosing differently.
  */
 import { useReplay, exportFixture, type ReplayFixture } from '../resolver/replay'
+import { useCannedRenders } from './canned-renders'
+import { useRenders } from './renders'
 
 export default function ReplayBar() {
   const mode = useReplay((s) => s.mode)
@@ -19,6 +21,13 @@ export default function ReplayBar() {
   const setFixture = useReplay((s) => s.setFixture)
 
   const turns = fixture?.turns.length ?? 0
+
+  const gallery = useRenders((s) => s.renders)
+  const cannedUrls = useCannedRenders((s) => s.urls)
+  const cannedOn = useCannedRenders((s) => s.enabled)
+  const pinRenders = useCannedRenders((s) => s.pin)
+  const clearCanned = useCannedRenders((s) => s.clear)
+  const setCannedOn = useCannedRenders((s) => s.setEnabled)
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportFixture()], { type: 'application/json' }))
@@ -78,6 +87,32 @@ export default function ReplayBar() {
           <button onClick={download} className="text-brass hover:text-brass-deep">save</button>
         </>
       )}
+      {/* Canned renders: pin the frames already in the gallery so Render serves those
+          instantly instead of paying 20 s and $0.12 mid-take. Survives Reset, which the
+          live gallery deliberately does not. */}
+      <span className="ml-1 border-l border-hairline pl-2 font-data text-mute">renders</span>
+      {cannedUrls.length > 0 ? (
+        <>
+          <button
+            onClick={() => setCannedOn(!cannedOn)}
+            title={`${cannedUrls.length} pinned — click to ${cannedOn ? 'go live' : 'serve pinned'}`}
+            className={`rounded-md px-2 py-1 transition-colors ${cannedOn ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'}`}
+          >
+            {cannedOn ? `pinned ${cannedUrls.length}` : 'live'}
+          </button>
+          <button onClick={clearCanned} className="text-mute hover:text-ink" title="Forget the pinned renders">unpin</button>
+        </>
+      ) : (
+        <button
+          onClick={() => pinRenders(gallery.map((r) => r.url))}
+          disabled={gallery.length === 0}
+          title={gallery.length ? `Pin the ${gallery.length} render(s) in the gallery` : 'Render something first'}
+          className="rounded-md px-2 py-1 text-ink-soft transition-colors hover:text-ink disabled:text-mute/50"
+        >
+          pin {gallery.length || ''}
+        </button>
+      )}
+
       <label className="cursor-pointer text-ink-soft hover:text-ink">
         load
         <input

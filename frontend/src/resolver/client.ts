@@ -15,6 +15,7 @@ import { useLibrary } from '../refs/library'
 import { uploadRefImage } from '../refs/client'
 import { captureViewport } from '../render3d/capture'
 import { useReplay, replayTurn, type ReplayEvent } from './replay'
+import { useCannedRenders } from '../workspace/canned-renders'
 import { retrieve, promptLine } from '../refs/retrieve'
 import { useDecisions, decisionsPromptLines } from '../refs/decisions'
 import { billTotalSnapshot } from '../sourcing/bill'
@@ -226,6 +227,16 @@ function renderReferenceUrls(): string[] {
  * beats a demo that throws. `mode` in the response says which path ran.
  */
 export async function renderScene(profileId: string, viewWaypoint?: string | null): Promise<string> {
+  // A pinned frame short-circuits the model. It can only have got there by being generated
+  // by this same pipeline and then pinned, so nothing is invented — what is skipped is the
+  // 20-second round trip, which is not something to spend mid-take. See canned-renders.ts.
+  const canned = useCannedRenders.getState().take()
+  if (canned) {
+    // A beat of latency: an instant render reads as a stock image rather than as work.
+    await new Promise((r) => setTimeout(r, 900))
+    return canned
+  }
+
   const scene = useScene.getState().scene
   const view = viewWaypoint ? resolveView(buildWaypoints(scene), viewWaypoint) : null
 

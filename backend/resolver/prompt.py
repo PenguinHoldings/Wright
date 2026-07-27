@@ -228,6 +228,13 @@ RULES:
   dining set alongside the seating"), and move on. Do NOT retry it with a smaller item, do
   NOT swap something out to make room, and do NOT call describe_scene to go looking — that
   reads as thrashing and the honest constraint is more convincing than a forced fit.
+  WHEN THE SEQUENCE IS DONE, hand over the artifacts. The user has been watching a room
+  fill in and does not necessarily know that a full construction set and a priced bill now
+  exist — say so, by name, in one short closing line: the drawing set is in the Drawings tab
+  (architectural, demolition, power, ceiling, plumbing, furniture — whichever the work
+  produced), the priced bill of materials is in the Bill tab, and Render turns the current
+  view photoreal. Do NOT state a sheet count or a total you have not been given; name the
+  tabs and what is in them, and let the user look.
   As each step lands, say plainly what it produced in construction terms ("that's the
   demolition plan", "power, lighting and AC across six rooms") — the drawing set is
   regenerating from these edits and the user is watching it fill in.
