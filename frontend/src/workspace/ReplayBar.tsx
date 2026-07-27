@@ -9,6 +9,7 @@
 import { useReplay, exportFixture, type ReplayFixture } from '../resolver/replay'
 import { useCannedRenders } from './canned-renders'
 import { useRenders } from './renders'
+import { useScene } from '../scene/store'
 
 export default function ReplayBar() {
   const mode = useReplay((s) => s.mode)
@@ -23,11 +24,13 @@ export default function ReplayBar() {
   const turns = fixture?.turns.length ?? 0
 
   const gallery = useRenders((s) => s.renders)
-  const cannedUrls = useCannedRenders((s) => s.urls)
+  const pins = useCannedRenders((s) => s.pins)
   const cannedOn = useCannedRenders((s) => s.enabled)
-  const pinRenders = useCannedRenders((s) => s.pin)
+  const pinRenders = useCannedRenders((s) => s.pinAll)
+  const tagPin = useCannedRenders((s) => s.tag)
   const clearCanned = useCannedRenders((s) => s.clear)
   const setCannedOn = useCannedRenders((s) => s.setEnabled)
+  const zones = useScene((s) => s.scene.zones)
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportFixture()], { type: 'application/json' }))
@@ -91,15 +94,32 @@ export default function ReplayBar() {
           instantly instead of paying 20 s and $0.12 mid-take. Survives Reset, which the
           live gallery deliberately does not. */}
       <span className="ml-1 border-l border-hairline pl-2 font-data text-mute">renders</span>
-      {cannedUrls.length > 0 ? (
+      {pins.length > 0 ? (
         <>
           <button
             onClick={() => setCannedOn(!cannedOn)}
-            title={`${cannedUrls.length} pinned — click to ${cannedOn ? 'go live' : 'serve pinned'}`}
+            title={`${pins.length} pinned — click to ${cannedOn ? 'go live' : 'serve pinned'}`}
             className={`rounded-md px-2 py-1 transition-colors ${cannedOn ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'}`}
           >
-            {cannedOn ? `pinned ${cannedUrls.length}` : 'live'}
+            {cannedOn ? `pinned ${pins.length}` : 'live'}
           </button>
+          {/* One selector per pin: which room does this frame belong to. Untagged pins stay
+              wildcards and rotate, which is the right behaviour for a single hero render but
+              wrong the moment the demo walks through more than one room. */}
+          {pins.map((p, i) => (
+            <select
+              key={p.url}
+              value={p.zoneId ?? ''}
+              onChange={(e) => tagPin(i, e.target.value || null)}
+              title={p.url}
+              className="rounded border border-hairline bg-inset px-1 py-0.5 text-[10.5px] text-ink-soft"
+            >
+              <option value="">any</option>
+              {zones.map((z) => (
+                <option key={z.id} value={z.id}>{z.name}</option>
+              ))}
+            </select>
+          ))}
           <button onClick={clearCanned} className="text-mute hover:text-ink" title="Forget the pinned renders">unpin</button>
         </>
       ) : (

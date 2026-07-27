@@ -21,7 +21,7 @@ import { Canvas, useFrame, useThree, useStore } from '@react-three/fiber'
 import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor, useProgress } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA, Vignette } from '@react-three/postprocessing'
 import PathTracer, { PathTraceBadge } from './PathTracer'
-import { registerCapture, clearCapture } from './capture'
+import { registerCapture, clearCapture, registerCameraProbe, clearCameraProbe } from './capture'
 import { usePathTrace } from './path-trace-store'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
@@ -898,6 +898,19 @@ function CaptureBridge() {
     registerCapture(fn)
     return () => clearCapture(fn)
   }, [gl, advance, frameloop])
+  return <CameraProbe />
+}
+
+/** Publishes the camera's scene-space position (world Z = -sceneY) so code outside the
+ *  Canvas can ask which room the view is standing in — the render seam uses it to serve the
+ *  pinned frame for THIS room rather than the next one in a list. */
+function CameraProbe() {
+  const camera = useThree((s) => s.camera)
+  useEffect(() => {
+    const fn = (): [number, number] => [camera.position.x, -camera.position.z]
+    registerCameraProbe(fn)
+    return () => clearCameraProbe(fn)
+  }, [camera])
   return null
 }
 

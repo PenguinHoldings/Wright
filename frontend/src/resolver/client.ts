@@ -6,6 +6,7 @@
  * description serialized from the current scene.
  */
 import { useScene } from '../scene/store'
+import { zoneNodeForPoint } from '../scene/collision'
 import { sceneSummary, renderDescription } from '../scene/serialize'
 import { buildWaypoints, resolveView } from '../scene/waypoints'
 import { useEditMemory } from '../scene/edit-memory'
@@ -13,7 +14,7 @@ import { useSelection } from '../scene/selection'
 import { useUndoStack } from '../scene/undo-stack'
 import { useLibrary } from '../refs/library'
 import { uploadRefImage } from '../refs/client'
-import { captureViewport } from '../render3d/capture'
+import { captureViewport, cameraScenePos } from '../render3d/capture'
 import { useReplay, replayTurn, type ReplayEvent } from './replay'
 import { useCannedRenders } from '../workspace/canned-renders'
 import { retrieve, promptLine } from '../refs/retrieve'
@@ -230,7 +231,9 @@ export async function renderScene(profileId: string, viewWaypoint?: string | nul
   // A pinned frame short-circuits the model. It can only have got there by being generated
   // by this same pipeline and then pinned, so nothing is invented — what is skipped is the
   // 20-second round trip, which is not something to spend mid-take. See canned-renders.ts.
-  const canned = useCannedRenders.getState().take()
+  const here = cameraScenePos()
+  const room = here ? zoneNodeForPoint(useScene.getState().scene.zones, here)?.id ?? null : null
+  const canned = useCannedRenders.getState().take(room)
   if (canned) {
     // A beat of latency: an instant render reads as a stock image rather than as work.
     await new Promise((r) => setTimeout(r, 900))

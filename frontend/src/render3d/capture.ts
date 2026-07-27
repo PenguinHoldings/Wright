@@ -30,6 +30,34 @@ export function canCapture(): boolean {
   return capture !== null
 }
 
+/**
+ * Where the camera is standing, in SCENE coordinates (x east, y north) — not world, so
+ * callers can hand it straight to zone lookups without re-deriving the Z flip.
+ *
+ * Registered from inside the Canvas for the same reason the capture is: the camera lives in
+ * r3f's state and there is otherwise no way to ask "which room am I looking at" from outside.
+ */
+type CameraProbe = () => [number, number]
+
+let cameraProbe: CameraProbe | null = null
+
+export function registerCameraProbe(fn: CameraProbe) {
+  cameraProbe = fn
+}
+
+export function clearCameraProbe(fn: CameraProbe) {
+  if (cameraProbe === fn) cameraProbe = null
+}
+
+/** The camera's scene-space position, or null when the canvas isn't mounted. */
+export function cameraScenePos(): [number, number] | null {
+  try {
+    return cameraProbe ? cameraProbe() : null
+  } catch {
+    return null
+  }
+}
+
 /** The composited frame as a JPEG blob, or null if the canvas isn't mounted / the read failed. */
 export async function captureViewport(): Promise<Blob | null> {
   if (!capture) return null
