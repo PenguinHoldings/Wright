@@ -15,6 +15,9 @@ import { usePlacePicker, exportItemsAsCode } from '../scene/place-picker'
 import { useScene } from '../scene/store'
 import { fmtMoney } from '../sourcing/finishes'
 
+/** Rows mounted at once. Narrow the list with search or a category chip to reach the rest. */
+const PAGE = 30
+
 export default function AssetPicker() {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
@@ -31,7 +34,7 @@ export default function AssetPicker() {
     () => [...new Set(assets.map((a) => a.category))].sort(),
     [assets],
   )
-  const shown = useMemo(() => {
+  const matched = useMemo(() => {
     const needle = q.trim().toLowerCase()
     return assets
       .filter((a) => (cat ? a.category === cat : true))
@@ -39,6 +42,12 @@ export default function AssetPicker() {
       // Priced first: a piece that carries a real SKU is the one worth putting on camera.
       .sort((a, b) => Number(b.price_egp != null) - Number(a.price_egp != null) || a.name.localeCompare(b.name))
   }, [assets, q, cat])
+
+  // Only ever mount a page of rows. Rendering the whole catalog in one synchronous commit
+  // competes with the live WebGL canvas for the main thread, and on a full-size viewport that
+  // reads as the tab locking up rather than as a slow list. Search and the category chips are
+  // the real navigation anyway — scrolling 100 rows never was.
+  const shown = useMemo(() => matched.slice(0, PAGE), [matched])
 
   // Escape always gets you out. Arming mounts an invisible plane across the whole floorplate
   // to catch the placement click, and while it is up it swallows every other click in the
@@ -115,7 +124,7 @@ export default function AssetPicker() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {shown.length === 0 ? (
+        {matched.length === 0 ? (
           <p className="px-3 py-6 text-center text-[12px] text-mute">Nothing matches.</p>
         ) : shown.map((a) => (
           <button
@@ -141,7 +150,11 @@ export default function AssetPicker() {
       </div>
 
       <div className="flex items-center justify-between border-t border-hairline px-3 py-2">
-        <span className="font-data text-[10.5px] text-mute">{shown.length} of {assets.length}</span>
+        <span className="font-data text-[10.5px] text-mute">
+          {matched.length > shown.length
+            ? `${shown.length} of ${matched.length} — search to narrow`
+            : `${matched.length} of ${assets.length}`}
+        </span>
         <button onClick={copyLayout} className="text-[11.5px] text-brass hover:text-brass-deep">
           {copied ? 'copied ✓' : 'copy layout'}
         </button>
