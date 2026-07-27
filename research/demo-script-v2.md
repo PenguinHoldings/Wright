@@ -1,27 +1,45 @@
-# Wright — YC demo, scripted flow (2026-07-26)
+# Wright — YC demo, shooting script (2026-07-27)
 
-Supersedes `research/demo-script.md`, which is stale (old floor plan, old arc, no drawings,
-no build beat). This is the shooting script: every beat has the exact line to type, what the
-app does, and what to say over it.
+Supersedes `research/demo-script.md`, which is stale in every dimension.
 
 **The claim being proved:** you describe an apartment fit-out in plain language, and Wright
 compiles it — drawings, quantities, prices, programme — into something you can buy and
 someone can build. Coding agents for architecture and design.
 
-**Runtime:** ~2:15. The old 60–90s target is dead; the drawing set alone is worth 30 seconds
-and it is the strongest thing in the product.
+**Runtime target:** 2:00–2:15. The drawing reveal earns its 30 seconds; everything else is
+cut to the bone.
+
+---
+
+## Scope decision (2026-07-27): the living room is the only room that must be beautiful
+
+Time is short, so **only the living/dining is art-directed and rendered.** This costs less
+than it sounds:
+
+- **The drawing set is line work.** A-103 draws furniture as glyphs against a schedule, and
+  the MEP sheets never reference furniture at all. The centrepiece is unaffected by mesh
+  quality.
+- **The agent still furnishes the whole flat.** The bill stays rich, the programme stays
+  real, A-103 stays full. The camera simply never enters the bedrooms. That is framing, not
+  faking — nothing false is claimed.
+- **Only two beats need beauty:** the walk-through (Beat 5) and the render (Beat 6). Both are
+  in the living room.
+
+What this makes non-negotiable: the living room's rug, sofa, armchair and coffee table.
+Everything else can stay as-is.
 
 ---
 
 ## The spine
 
 ```
-plan in → demolish → MEP → finish → furnish → price → drawings → render → build
-   A-101    A-102     E-201/202/P-301   —      A-103    —        6 sheets    —      job
+bare shell → one brief → [Q1 demolish] → services → [Q2 palette] → furnish
+                                                                      ↓
+                              build ← render ← walk ← DRAWINGS (6 sheets)
 ```
 
-The drawing register is the running scoreboard. It sits in the tab bar and climbs
-**1 → 2 → 4 → 5 → 6** as you talk. Never announce it. Let the viewer notice.
+The **drawing register** in the tab bar is the running scoreboard: it climbs
+**1 → 2 → 4 → 5 → 6** as the agent works. Never announce it. Let the viewer notice.
 
 ### Sheet triggers (`frontend/src/drawings/sheets.ts:55`)
 
@@ -34,184 +52,173 @@ The drawing register is the running scoreboard. It sits in the tab bar and climb
 | E-202 Reflected Ceiling | `light_point` |
 | P-301 Plumbing & Drainage | `plumbing_point` / `drainage_point` |
 
-⚠️ **The trap:** a single "sort out the electrical" turn usually yields sockets only — that's
-E-201 and no E-202. Ceiling is its own trigger. The script names light points explicitly.
-
 ---
 
 ## Pre-flight
 
-- Reset the project (clears scene, chat, renders, and any build reservation).
-- No `?dev` — product surface, not developer chrome.
-- Model picker on a fast resolver. Rehearse the exact one; a slow turn kills the pacing.
-- Mouse **off** the viewport before each cut — hovering draws the gold SelectionRing on the
-  floor and it looks like a bug.
-- Have the floor-plan image ready to drop.
-- Hard reload (Ctrl+Shift+R) before the take. HMR-damaged canvas is the classic false alarm.
+- **Reset** (top bar) — now also clears decisions, so both questions actually fire.
+- No `?dev`. The Assets picker and replay bar must not appear on camera.
+- Hard reload (Ctrl+Shift+R) before the take — HMR leaves the r3f canvas in a bad state.
+- Mouse **off** the viewport before each cut — hovering draws the gold selection ring.
+- Model: rehearse on whatever you'll record with. Everything verified so far ran on
+  DeepSeek V4 Flash.
 
 ---
 
-## Beat 1 — Floor plan in (0:00–0:20)
+# The beats
 
-**Do:** Home screen → *Import floor plan* → drop the plan image. Scan pass runs, extraction
-steps tick, rooms and areas land, confirm gate. → *Open in Wright*.
+## Beat 1 — The bare unit (0:00–0:15)
 
-**Lands on:** Unit 402, New Cairo. 88 m², six rooms, bare shell. Kitchen **closed** — which is
-how these units are actually handed over, and the reason the next beat exists.
+**On screen:** Orbit dollhouse. Unit 402, New Cairo. Bare walls, bare floors, **closed
+kitchen**. Poché-capped cut walls read as a drawing, not a foam model.
 
-**Say:** *"This is a core-and-shell apartment in New Cairo. Bare walls, bare floors, closed
-kitchen — the way millions of units are handed over across the region. I give Wright the
-developer's floor plan."*
+**Say:**
+> "This is a core-and-shell apartment in New Cairo. Bare walls, bare floors, a closed
+> kitchen — the way millions of units are handed over across the region. Today you'd spend
+> months and a lot of money getting from this to somewhere you can live."
 
-> ⚠️ **Honesty line.** The extractor is staged — it imports exactly one apartment
-> (`floorplan/extract.ts` says so at the top). Never say "works on any plan." If asked:
-> "the extractor is the part we're finishing; the plan semantics are a vision-model read
-> and the geometry is deterministic."
-
-**Register: 1 sheet.**
+**Why it opens here:** the "before" needs no visual quality, and the closed kitchen sets up
+Beat 2. Register reads **1**.
 
 ---
 
-## Beat 2 — Demolition (0:20–0:40)
+## Beat 2 — One brief, and the first real question (0:15–0:40)
 
-**Type:** `Knock down the wall between the living room and the kitchen.`
+**Type:**
+```
+Design my apartment. Budget is EGP 400,000.
+```
 
-**Watch:** the wall is marked in the viewport, flagged for structural verification. The tab
-register ticks **1 → 2**.
+⚠️ Do **not** say "warm minimal, open plan" — that pre-answers both questions and the agent
+will correctly ask nothing.
 
-**Say:** *"Opening the kitchen into the living space is the single most common fit-out move
-here. Notice it didn't just delete a wall — it flagged it for a structural engineer. Wright
-specifies. A licensed human certifies."*
+**What happens:** sets the budget, reads the plan, then stops and asks whether to open the
+kitchen into the living space.
 
----
+**Say, over the question:**
+> "It's not guessing at this. Taking a wall out is structural and it costs real money, so
+> that's my call, not its call."
 
-## Beat 3 — MEP, in one breath (0:40–1:05)
-
-**Type:** `Add sockets and switches through the flat, ceiling lights in every room, and a
-water and drainage point for the kitchen sink.`
-
-**Watch:** register **2 → 4 → 5** (power, then ceiling, then plumbing). This is the beat that
-proves the set is generated from intent, not a template.
-
-**Say:** *"Now the services. Sockets, switches, lighting, water. I'm describing what I want,
-not drafting anything."*
-
-> ✅ **Dry-run 2026-07-26, DeepSeek V4 Flash:** this exact line landed all three triggers in a
-> single turn — 19 annotations, register 2 → 5. One sample, so still rehearse it, but the
-> phrasing works. Naming all four services explicitly ("sockets and switches", "ceiling
-> lights in every room", "water and drainage") is what does it; don't shorten to
-> "sort out the electrical".
->
-> ⏱️ It took ~20 s. That is a long silence on camera — **cut on the wait.**
-
-> ⚠️ If a trigger misses, follow up narrowly rather than repeating the whole line:
-> `Add a ceiling light in each bedroom.` / `Add a drain for the kitchen sink.`
+**Click:** *Yes — open it up.* Register **1 → 2**.
 
 ---
 
-## Beat 4 — Finish and furnish (1:05–1:30)
+## Beat 3 — It does the work it's qualified to do (0:40–1:05)
 
-**Type:** `Design and furnish the whole apartment — warm minimal, sage and cream, under
-EGP 250,000.`
+**What happens, unprompted:** demolition marked and flagged for structural verification →
+`design_services` → power, lighting, cooling, water across all six rooms. Register
+**2 → 5**.
 
-**Watch:** one `design_apartment` call. Scheme cards, one line per room — not twenty tool
-rows. Rooms fill in. The bill in the header climbs to its total. Register **5 → 6**.
+**Say:**
+> "And now watch what it doesn't ask me. It's not asking where the sockets go, because
+> that's the job. Every habitable room gets a split unit — this is Cairo, forty degrees in
+> summer. Wet rooms get supply and drainage, and no general sockets. That's a real MEP
+> design, and it came from knowing what each room is *for*."
 
-**Say:** *"One instruction. It didn't place furniture piece by piece — it compiled a scheme:
-layout, materials, and a priced bill of real products, against a budget."*
-
----
-
-## Beat 5 — The drawing set (1:30–1:55) — **the centrepiece**
-
-**Do:** *Now* click **Drawings**. Page through A-102 demolition → E-201 power → P-301
-plumbing → A-103 furniture.
-
-**Say:** *"Everything I just said in plain English came out as this. Six sheets. Hatched
-demolition with keynotes and a method schedule. Circuits P-1 to P-4, homerun arrows, mounting
-heights, and a panel schedule for DB-1. Pipe sizes. A furniture schedule tagged F-01 against
-real SKUs and real prices. Nobody drew these. They recompile every time I change the model,
-so they cannot drift from the design or the bill."*
-
-**This is the moment the pitch lands.** Slow down. Let a sheet sit on screen.
+**This is the beat that separates Wright from a chat wrapper.** Don't rush it.
 
 ---
 
-## Beat 6 — Photoreal (1:55–2:05)
+## Beat 4 — The second question, then the flat fills in (1:05–1:25)
 
-**Do:** Drop to **Walk**, frame the open living/kitchen along the 11 m north elevation.
-Hit **Render**.
+**What happens:** it stops again and offers two named palettes drawn from the brief.
 
-**Say:** *"And the same model, photoreal — from this exact camera. It's re-lighting the
-apartment I specified, not inventing a nicer one."*
+**Say:**
+> "Two questions in the whole job. The wall, and how it should feel. Those are the two a
+> client actually has an opinion about."
 
-> ⚠️ Structural fidelity is the risk here. Rehearse it. If the render drifts from the built
-> room, tighten `_STRUCTURE_RULE` in `backend/render/fal.py` — that string is the lever.
+**Click:** *Warm Minimal.* The flat furnishes; the header bill climbs to its total.
+Register **5 → 6**.
+
+**Say:**
+> "One instruction. It didn't place furniture piece by piece — it compiled a scheme, against
+> a budget, out of real products."
 
 ---
 
-## Beat 7 — Build (2:05–2:25) — the close
+## Beat 5 — The drawing set (1:25–1:50) — **THE CENTREPIECE**
+
+**Do:** click **Drawings**. Page through **A-102 demolition → E-201 power → P-301 plumbing →
+A-103 furniture.** Let each sheet sit. Slow down here.
+
+**Say:**
+> "Everything I just said in plain English came out as this. Six sheets. Hatched demolition
+> with keynotes and a method schedule. Circuits P-1 to P-4, homerun arrows, mounting heights,
+> a panel schedule for DB-1. Pipe sizes. A furniture schedule tagged against real SKUs at
+> real Cairo prices. Nobody drew these. They recompile every time the model changes, so they
+> can't drift from the design or the bill."
+
+**If you cut one thing for time, do not cut this.**
+
+---
+
+## Beat 6 — Walk in, and make it photoreal (1:50–2:05)
+
+**Do:** **Walk** mode → stand in the living/dining looking along the north elevation →
+**Render**.
+
+**Say:**
+> "And the same model, photoreal — from this exact camera. It's re-lighting the apartment I
+> specified, not inventing a nicer one."
+
+⚠️ **The one beat with no fallback.** Rehearse it. Stay in the living room — it is the only
+art-directed room.
+
+---
+
+## Beat 7 — Build (2:05–2:20)
 
 **Do:** **Build** tab. Contract value, weeks, the three tiles, documents issued, the
-programme with the engineer sign-off chip. Click **Build this** → **Confirm**.
+programme with its engineer sign-off chip. **Build this → Confirm.**
 
-**Say:** *"Price, programme, and the documents that get issued with the contract. Demolition
-needs an engineer's certificate before Wright will release it. I reserve the build — the spec
-locks, a site lead is assigned, the trades are booked in sequence, and every milestone gets
-verified against those drawings before it's signed off."*
+**Say:**
+> "Price, programme, and the documents that get issued with the contract. Demolition needs an
+> engineer's certificate before Wright releases it, and every milestone is verified against
+> those drawings before it's signed off."
 
-**Final line:** *"Floor plan to a built apartment. Wright is the operating system for
-apartment fit-out."*
+**Closing line:**
+> "Floor plan to a built apartment. Wright is the operating system for apartment fit-out."
 
 ---
 
-## What to optimize, per beat
+## Honesty constraints — narration, not production
 
-Ordered by how much each would improve the film.
+Fake the timing, the takes, the pre-warmed renders freely. These four sentences must not be
+said, because each is a claim the product cannot support under questioning:
 
-1. **Beat 6 fidelity (highest value).** Unverified end-to-end on a real frame. The one beat
-   with no graceful fallback on camera. Rehearse before the take; the lever is
-   `_STRUCTURE_RULE` in `backend/render/fal.py`.
-2. **Beat 3 reliability.** Downgraded after the dry-run above landed 3/3 triggers in one
-   turn — but it's one sample and three sheets ride on it. Rehearse 5×. If it ever skips,
-   the durable fix is widening the `annotate_construction` prompt so "lighting" implies a
-   `light_point` per room and "sink" implies both `plumbing_point` and `drainage_point`.
-3. **Beat 4 budget accuracy.** Known gap: repeated "make it cheaper" turns accumulate
-   duplicate dressing pieces and the bill drops only modestly. The script asks for a budget
-   **once** and never negotiates — deliberately. Don't improvise a haggling beat on camera.
-4. **Register visibility.** The badge is small. If it doesn't read on video, consider a brief
-   highlight when the count changes. Do NOT add a "generate drawings" button — the set being
-   continuous, not exported, is the whole point.
-5. **Beat 1 honesty.** Staged extractor. Fine to show, fatal to oversell.
-6. **Viewport polish** (rug-on-sofa overlap, dashed lines) — cosmetic, but Beat 6 captures
-   the viewport, so defects propagate into the photoreal render.
+1. **"It reads any developer's floor plan."** The extractor is staged and imports exactly one
+   apartment (`floorplan/extract.ts` says so at the top). If Beat 1 shows the import overlay
+   at all, describe it as importing *this* plan.
+2. **"That's the EKTORP."** The bill line is a real SKU at a real price; the mesh underneath
+   is a Poly Haven CC0 model. "Real products at real Cairo prices" is true — it's a claim
+   about the bill. Pointing at the screen and naming the SKU is not.
+3. **"It worked out where every piece goes."** Not for a room in `CURATED` — there the
+   placement is a lookup. "It furnished it" is fine; "it composed it" is not.
+4. **"No payment is taken in the app"** — this one you *should* say, and it's already in the
+   Build tab copy. It's true and it pre-empts the obvious question.
 
-## Filming — settled against YC's own guidance (2026-07-26)
+---
 
-YC's application asks for **two different videos**. This script serves the second one only.
+## Filming
 
-### 1. Founder video — 1 minute, required, NOT this script
-Introduce the founders, what you're building, why you. YC's instructions are explicit and
-unusual: **do not recite a script**, talk the way you would to a friend, and use **no
-screenshots and no postproduction**. Camera on, one take, slightly rough is correct. Writing
-and rehearsing this one makes it worse, which is why nothing in this document applies to it.
+YC asks for two videos and they are different things.
 
-### 2. Product demo — this script
-YC tells applicants to include a demo and treats it as carrying more weight than the written
-application. Register decisions, now settled:
+**Founder video — 1 min, required, NOT this script.** No script, no postproduction, talk like
+you would to a friend. Rehearsing it makes it worse.
 
-- **Plain screen recording with a voiceover. Not a launch video.** YC's line is: *if you're
-  going to spend time making something cool, put it into the demo/product instead.* Music,
-  title cards, transitions and motion graphics are the exact thing they're telling you not
-  to build — and they read as compensating for a thin product. Wright's product is not thin.
-- **Cutting dead resolver latency is fine** — that is respecting their time, not production
-  polish. Cut *on* the wait, never film through it.
-- **Record beats separately and assemble.** A single unbroken take is hostage to one slow
-  turn, and Beat 3 alone is a ~20 s wait.
-- **Trim to ~90 s if it costs nothing.** 2:15 is defensible because the drawing set earns it,
-  but every second past ~90 s should be there because it proves something. First cuts if
-  needed: Beat 6 (render) folds into Beat 5, and Beat 1's import can lose its middle.
-- **Unlisted YouTube link** is the expected delivery format.
+**Product demo — this script.** Plain screen recording with a voiceover. YC's own line is
+that if you're going to spend time making something cool, put it into the product instead —
+so music, title cards and transitions read as compensating for a thin demo. Cut dead resolver
+latency (that's respecting their time, not production). Record beats separately and assemble;
+a single take is hostage to one slow turn. Deliver as an unlisted YouTube link.
 
-Sources: YC Startup Library, *YC Application Tips: Include a demo*; YC's application video
-instructions (1 minute, no script, no postproduction).
+---
+
+## Open decisions
+
+- **Import overlay in Beat 1?** Cut for time and honesty risk, or keep as a 6-second opener.
+  Currently written as cut — Beat 1 starts in the flat.
+- **Replay or live?** Record a take you like, replay it for the shoot. Freeze it LAST, after
+  the living room is art-directed.
+- **Model for the recorded take.** Replay decouples cost from the shoot, so use the best
+  model for the recording and judge it on transcript prose.
