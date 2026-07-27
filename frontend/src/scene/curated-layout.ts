@@ -38,9 +38,19 @@ export interface PinnedItem {
  * scheme compiler while this is empty, so the demo behaves exactly as before.
  */
 export const CURATED: Record<string, PinnedItem[]> = {
-  // e.g. zone_living: [
-  //   { assetKey: 'sofa.ektorp_3_seat_sofa', position: [3.20, 6.10], rotation: 180 },
-  // ],
+  // Living / Dining — art-directed 2026-07-27, the one room the demo shoots.
+  // Every other room is absent on purpose and still compiles from the rules.
+  zone_living: [
+    { assetKey: 'sofa.white_linen', position: [3.38, 7.33], rotation: 180 },
+    { assetKey: 'table.coffee_glass', position: [3.40, 5.94], rotation: 0 },
+    { assetKey: 'plant.potted_large', position: [0.76, 4.86], rotation: 180 },
+    { assetKey: 'plant.potted_large', position: [6.52, 7.39], rotation: 270 },
+    { assetKey: 'chair.arm_modern', position: [1.50, 5.90], rotation: 90 },
+    { assetKey: 'art.framed_photo', position: [3.10, 4.48], rotation: 0 },
+    // 359° rather than 0 is deliberate — a rug that is a degree off-square reads as laid,
+    // not as placed by a machine.
+    { assetKey: 'rug.vintage_asia', position: [3.50, 5.98], rotation: 359 },
+  ],
 }
 
 /** The curated layout for a zone, or null to fall through to the rule-based expanders. */
