@@ -57,6 +57,19 @@ import { usePlacePicker, dropArmedAt } from '../scene/place-picker'
  */
 const FLOOR_Y = 0.02
 
+/**
+ * Extra lift for things that lie flat ON the floor — rugs.
+ *
+ * Floor planes carry a displacement map applied about FLOOR_Y with a -half bias, so the
+ * finished surface can stand up to half of `dispScale` proud of it. The largest set in
+ * textures.ts is 0.014, i.e. the floor can reach 7 mm above FLOOR_Y. A scanned carpet is
+ * mostly a thin sheet with its visible face barely above its own base, so resting one exactly
+ * on FLOOR_Y lets the floor punch through it in patches wherever the displacement rises.
+ *
+ * 12 mm clears the worst case with margin and is still far too little to read as floating.
+ */
+const RUG_LIFT = 0.012
+
 const WALL_THICKNESS = 0.12
 const GLASS_THICKNESS = 0.04
 const BASEBOARD_H = 0.1 // skirting height (m)
@@ -645,7 +658,7 @@ function Item({ item, hovered, selected, onHover, onSelect }: {
   const body = glbUrl ? (
     <GLBErrorBoundary fallback={<ItemBox item={item} glow={glow} events={events} />}>
       <Suspense fallback={<ItemBox item={item} glow={glow} events={events} />}>
-        <GLBMesh item={item} glbUrl={glbUrl} rotationOffsetY={asset?.transform?.rotationY ?? 0} liftY={asset?.transform?.liftY ?? 0} events={events} />
+        <GLBMesh item={item} glbUrl={glbUrl} rotationOffsetY={asset?.transform?.rotationY ?? 0} liftY={(asset?.transform?.liftY ?? 0) + (asset?.category === 'rug' ? RUG_LIFT : 0)} events={events} />
       </Suspense>
     </GLBErrorBoundary>
   ) : (
