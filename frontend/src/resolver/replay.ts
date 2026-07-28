@@ -89,7 +89,15 @@ export const useReplay = create<ReplayState>()(
         return turn
       },
     }),
-    { name: 'wright.replay.v1', partialize: (s) => ({ fixture: s.fixture, speed: s.speed }) },
+    {
+      name: 'wright.replay.v1',
+      // `mode` persists deliberately. Arming replay happens in the dev bar behind ?dev, and
+      // filming happens WITHOUT ?dev so the bar is off camera — which is a reload. If mode
+      // reset on load, that reload would silently drop the take back onto the live model,
+      // exactly when it matters most. `cursor` is not persisted: a fresh load should start
+      // the take from the beginning.
+      partialize: (s) => ({ fixture: s.fixture, speed: s.speed, mode: s.mode }),
+    },
   ),
 )
 
