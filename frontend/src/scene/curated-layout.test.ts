@@ -30,8 +30,10 @@ afterEach(() => { delete CURATED.zone_living })
 
 describe('curated layouts', () => {
   it('falls through to the rule-based compiler when a room is not curated', () => {
-    expect(hasCuratedLayout('zone_living')).toBe(false)
-    expect(curatedFor('zone_living')).toBeNull()
+    // The living room ships an art-directed layout now, so test with a room that does not:
+    // the hall has no pinned layout, so it must fall through to the compiler.
+    expect(hasCuratedLayout('zone_hall')).toBe(false)
+    expect(curatedFor('zone_hall')).toBeNull()
   })
 
   it('places the pinned pieces at exactly their pinned coordinates', () => {

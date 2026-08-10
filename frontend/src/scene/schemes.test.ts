@@ -2,13 +2,14 @@
  * Scheme compiler tests — templates expand into composed groups on the seed flat, through
  * the REAL dispatch path (collision, obstacles, waypoints all live).
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { useScene } from './store'
 import { buildWaypoints } from './waypoints'
 import { dispatch } from './mutators'
 import { furnishRoom, _resetJitter, type GroupSpec } from './schemes'
 import { _setCatalogForTest, type Asset } from './asset-catalog'
 import { isNonBlocking } from './collision'
+import { CURATED } from './curated-layout'
 
 const A = (key: string, category: string, w: number, d: number, h: number): Asset => ({
   key, name: key.split('.')[1]?.replace(/_/g, ' ') ?? key, category,
@@ -32,10 +33,23 @@ const CATALOG: Asset[] = [
 
 const exec = (calls: Parameters<typeof dispatch>[0]) => dispatch(calls)
 
+// The default flat ships art-directed rooms (CURATED holds zone_living, zone_kitchen,
+// zone_master, zone_bed2), and furnishRoom places a curated room verbatim rather than
+// running the compiler. These tests exercise the RULE-BASED compiler, so they clear the
+// curation for the rooms they touch and restore it afterward. Vitest isolates modules per
+// test file, so this mutation never reaches curated-layout.test.ts.
+const CURATED_BACKUP = { ...CURATED }
+
 beforeEach(() => {
   useScene.getState().resetToTemplate()
   _setCatalogForTest(CATALOG)
   _resetJitter()
+  for (const id of Object.keys(CURATED)) delete CURATED[id]
+})
+
+afterEach(() => {
+  for (const id of Object.keys(CURATED)) delete CURATED[id]
+  Object.assign(CURATED, CURATED_BACKUP)
 })
 
 const reg = () => buildWaypoints(useScene.getState().scene)
