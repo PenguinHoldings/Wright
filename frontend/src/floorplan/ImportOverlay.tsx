@@ -35,6 +35,11 @@ export default function ImportOverlay({ file, onClose }: { file: File; onClose: 
   const accept = () => {
     if (!result) return
     useScene.getState().setScene(result.scene)
+    // A fresh plan is a fresh project, so the transcript should start clean — otherwise the
+    // previous run's chat rides along into the new one (and into a replayed take). The
+    // Workspace remounts on the Home->workspace switch, so clearing the persisted history
+    // here means ChatPanel loads empty. (App.tsx renders Home XOR Workspace.)
+    try { localStorage.removeItem('wright.chat.v1') } catch { /* ignore */ }
     useStage.getState().setTab('viewport')
     useView.getState().setView('workspace')
     onClose()

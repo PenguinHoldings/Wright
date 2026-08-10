@@ -58,7 +58,7 @@ export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) 
         </header>
 
         {renderUrl && (
-          <img src={renderUrl} alt="Latest render" className="mt-6 w-full rounded-md object-cover" />
+          <img src={renderUrl} alt="Latest render" referrerPolicy="no-referrer" className="mt-6 w-full rounded-md object-cover" />
         )}
 
         <Section title="Finishes — measured from the scene">

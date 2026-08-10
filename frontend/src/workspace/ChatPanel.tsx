@@ -10,6 +10,7 @@ import Markdown from './Markdown'
 import WorkingIndicator from './WorkingIndicator'
 import { sendChatStream, renderScene, type Provider, type ToolCall, type ResolverMessage } from '../resolver/client'
 import { dispatch, focusOnWaypoint, type DispatchResult } from '../scene/mutators'
+import { useReplay } from '../resolver/replay'
 import { useScene } from '../scene/store'
 import { useUndoStack } from '../scene/undo-stack'
 import { useStyleProfile } from '../refs/profile-bridge'
@@ -443,7 +444,10 @@ export default function ChatPanel() {
                 options: Array.isArray(a.options) ? (a.options as QuestionOption[]) : [],
               }
               appendBlock(replyId, { kind: 'question', id: blockId, data })
-              if (data.target) focusOnWaypoint(data.target)
+              // Pointing the camera at what it's asking about is helpful when a human is
+              // driving, but during a replayed take it yanks the orbit off the dollhouse and
+              // hides the rest of the flat filling in — so keep the wide view during replay.
+              if (data.target && useReplay.getState().mode !== 'replay') focusOnWaypoint(data.target)
               ask = { blockId, data, index: roundCalls.length }
               roundCalls.push({ id: `call_${iter}_${roundCalls.length}`, name: call.name, arguments: call.arguments ?? {} })
               roundResults.push(null)

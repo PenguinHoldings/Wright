@@ -350,7 +350,7 @@
   },
   {
     "key": "plant.potted_large",
-    "name": "Large Potted Plant",
+    "name": "FEJKA Artificial potted plant, in/outdoor",
     "category": "plant",
     "profile_tags": [],
     "glb_url": "/assets/ph_potted_plant_01.glb",
@@ -359,11 +359,14 @@
       "depth": 0.634,
       "height": 1.35
     },
-    "description": "Tall leafy potted plant, ~1.4 m — corner greenery (Poly Haven CC0)"
+    "description": "Tall leafy potted plant, ~1.4 m — corner greenery (Poly Haven CC0)",
+    "price_egp": 1290,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/search/?q=fejka"
   },
   {
     "key": "plant.potted_small",
-    "name": "Small Potted Plant",
+    "name": "FEJKA Artificial potted plant",
     "category": "plant",
     "profile_tags": [],
     "glb_url": "/assets/ph_potted_plant_04.glb",
@@ -372,7 +375,10 @@
       "depth": 0.185,
       "height": 0.267
     },
-    "description": "Small tabletop potted plant (Poly Haven CC0)"
+    "description": "Small tabletop potted plant (Poly Haven CC0)",
+    "price_egp": 199,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/search/?q=fejka"
   },
   {
     "key": "chair.lounge_midcentury",
@@ -527,7 +533,7 @@
   },
   {
     "key": "plant.potted_medium",
-    "name": "Medium Potted Plant",
+    "name": "FEJKA Artificial potted plant",
     "category": "plant",
     "profile_tags": [],
     "glb_url": "/assets/ph_potted_plant_02.glb",
@@ -536,7 +542,10 @@
       "depth": 0.657,
       "height": 0.841
     },
-    "description": "Bushy medium potted plant (Poly Haven CC0)"
+    "description": "Bushy medium potted plant (Poly Haven CC0)",
+    "price_egp": 549,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/search/?q=fejka"
   },
   {
     "key": "wardrobe.armoire_painted",

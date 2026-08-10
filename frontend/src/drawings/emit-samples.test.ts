@@ -85,7 +85,7 @@ function demoScene(): Scene {
       item('i8', 'dining_chair.skalsta_chair', [6.4, 7.1], 180, 0.45, 0.5, 0.9),
       item('i9', 'dining_chair.nasinge_chair', [5.4, 5.7], 0, 0.45, 0.5, 0.9),
       item('i10', 'dining_chair.manhult_chair', [6.4, 5.7], 0, 0.45, 0.5, 0.9),
-      item('i11', 'plant.ph_potted_plant_01', [6.8, 7.5], 0, 0.6, 0.6, 1.1),
+      item('i11', 'plant.potted_large', [6.8, 7.5], 0, 0.6, 0.6, 1.1),
       // Master bedroom.
       item('i12', 'bed.radmanso_bed_frame_160x200_cm', [2.2, 3.2], 180, 1.6, 2.0, 0.9),
       item('i13', 'nightstand.eska_nightstand_simple', [1.1, 4.0], 180, 0.46, 0.35, 0.6),

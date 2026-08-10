@@ -29,7 +29,10 @@ export default function RendersTab() {
             {renders.map((r) => (
               <figure key={r.id} className="group overflow-hidden rounded-xl border border-hairline bg-panel">
                 <a href={r.url} target="_blank" rel="noopener noreferrer" title="Open full size">
-                  <img src={r.url} alt="Render" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                  {/* referrerPolicy="no-referrer": the fal CDN rejects hot-linked <img> requests
+                      that carry a localhost referer, so the inline image 403s while the link
+                      (which sends no referrer) loads fine. Same fix CatalogTab uses. */}
+                  <img src={r.url} alt="Render" referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-cover" />
                 </a>
                 <figcaption className="flex items-center justify-between px-3.5 py-2.5">
                   <span className="font-data text-[11px] text-mute">
