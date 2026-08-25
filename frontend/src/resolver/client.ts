@@ -15,6 +15,7 @@ import { useUndoStack } from '../scene/undo-stack'
 import { useLibrary } from '../refs/library'
 import { uploadRefImage } from '../refs/client'
 import { captureViewport, cameraScenePos } from '../render3d/capture'
+import { useCameraRig } from '../render3d/camera-rig'
 import { useReplay, replayTurn, type ReplayEvent } from './replay'
 import { useCannedRenders } from '../workspace/canned-renders'
 import { runRenderJob } from '../jobs/client'
@@ -230,6 +231,12 @@ function renderReferenceUrls(): string[] {
  * beats a demo that throws. `mode` in the response says which path ran.
  */
 export async function renderScene(profileId: string, viewWaypoint?: string | null): Promise<string> {
+  // Render only makes sense from a walked-in, first-person view: the capture is the structure,
+  // and an orbit/dollhouse capture photorealizes into a confusing bird's-eye. Require walking
+  // into a space first. (Orbit/dollhouse rendering is a later, separate flow.)
+  if (useCameraRig.getState().mode !== 'firstperson') {
+    throw new Error('Walk into a room to render.')
+  }
   // A pinned frame short-circuits the model. It can only have got there by being generated
   // by this same pipeline and then pinned, so nothing is invented — what is skipped is the
   // 20-second round trip, which is not something to spend mid-take. See canned-renders.ts.

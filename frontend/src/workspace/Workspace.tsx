@@ -23,6 +23,7 @@ import SourcingPanel from '../sourcing/SourcingPanel'
 import SpecSheet from '../sourcing/SpecSheet'
 import { useRenderSettings } from '../scene/render-settings'
 import { usePathTrace } from '../render3d/path-trace-store'
+import { useCameraRig } from '../render3d/camera-rig'
 import { useStyleProfile } from '../refs/profile-bridge'
 import { useScene } from '../scene/store'
 import { useProjects } from '../projects/store'
@@ -139,6 +140,8 @@ export default function Workspace() {
   const [rendering, setRendering] = useState(false)
   const [showBuilder, setShowBuilder] = useState(false)
   const zoneCount = useScene((s) => s.scene.zones.length)
+  const camMode = useCameraRig((s) => s.mode)
+  const canRender = camMode === 'firstperson'
   const activeProfileId = useStyleProfile((s) => s.activeId)
   const texturePbr = useRenderSettings((s) => s.texturePbr)
   const setTexturePbr = useRenderSettings((s) => s.setTexturePbr)
@@ -224,7 +227,8 @@ export default function Workspace() {
           >Reset</button>
           <button
             onClick={manualRender}
-            disabled={rendering}
+            disabled={rendering || !canRender}
+            title={canRender ? 'Render the current view' : 'Walk into a room to render'}
             className="rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-40"
           >
             {rendering ? 'Rendering…' : 'Render'}
