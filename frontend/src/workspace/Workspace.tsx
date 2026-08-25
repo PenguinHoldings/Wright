@@ -141,6 +141,7 @@ export default function Workspace() {
   const [showBuilder, setShowBuilder] = useState(false)
   const zoneCount = useScene((s) => s.scene.zones.length)
   const camMode = useCameraRig((s) => s.mode)
+  const setCamMode = useCameraRig((s) => s.setMode)
   const canRender = camMode === 'firstperson'
   const activeProfileId = useStyleProfile((s) => s.activeId)
   const texturePbr = useRenderSettings((s) => s.texturePbr)
@@ -225,13 +226,15 @@ export default function Workspace() {
             className="rounded-md border border-hairline px-2.5 py-1 text-[11.5px] text-mute transition-colors hover:border-line hover:text-ink"
             title="Reset the room to the template and clear the chat (asks first)"
           >Reset</button>
+          {/* In orbit the button guides you in instead of sitting dead: one click walks into
+              the room so you can frame the shot, then it becomes Render. */}
           <button
-            onClick={manualRender}
-            disabled={rendering || !canRender}
-            title={canRender ? 'Render the current view' : 'Walk into a room to render'}
+            onClick={canRender ? manualRender : () => setCamMode('firstperson')}
+            disabled={rendering}
+            title={canRender ? 'Render the view you’re framing' : 'Walk into the room and frame your shot, then Render'}
             className="rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-40"
           >
-            {rendering ? 'Rendering…' : 'Render'}
+            {rendering ? 'Rendering…' : canRender ? 'Render' : 'Walk in to render'}
           </button>
         </div>
       </header>

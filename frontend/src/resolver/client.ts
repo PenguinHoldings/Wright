@@ -235,7 +235,9 @@ export async function renderScene(profileId: string, viewWaypoint?: string | nul
   // and an orbit/dollhouse capture photorealizes into a confusing bird's-eye. Require walking
   // into a space first. (Orbit/dollhouse rendering is a later, separate flow.)
   if (useCameraRig.getState().mode !== 'firstperson') {
-    throw new Error('Walk into a room to render.')
+    throw new Error(
+      'Walk into a room and frame the shot first — render turns the view you’re looking at into a photo, so it needs a first-person view, not the orbit/dollhouse one.',
+    )
   }
   // A pinned frame short-circuits the model. It can only have got there by being generated
   // by this same pipeline and then pinned, so nothing is invented — what is skipped is the

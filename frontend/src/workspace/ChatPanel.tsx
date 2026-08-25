@@ -351,7 +351,10 @@ export default function ChatPanel() {
       useRenders.getState().add(url)
       appendBlock(assistantId, { kind: 'render', id: crypto.randomUUID(), url })
       return url
-    } catch {
+    } catch (e) {
+      // Don't swallow it — surface why (e.g. "walk into a room first") as a visible note.
+      const text = e instanceof Error ? e.message : 'Render failed — try again.'
+      appendBlock(assistantId, { kind: 'note', id: crypto.randomUUID(), text })
       return null
     }
   }, [appendBlock])
