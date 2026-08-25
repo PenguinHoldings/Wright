@@ -18,6 +18,7 @@ from config import DEFAULT_PROVIDER, VISION_MODEL, get_profile, load_assets
 from db import get_session
 from resolver.base import get_resolver
 from resolver.prompt import build_system_prompt
+from services.quota import enforce_quota
 from services.usage import record_usage
 
 router = APIRouter(prefix="/api")
@@ -78,6 +79,7 @@ def chat(
     db: Session = Depends(get_session),
     user: models.User = Depends(get_current_user),
 ) -> dict:
+    enforce_quota(db, user.id, "resolver")
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
@@ -100,6 +102,7 @@ def chat_stream(
     db: Session = Depends(get_session),
     user: models.User = Depends(get_current_user),
 ) -> StreamingResponse:
+    enforce_quota(db, user.id, "resolver")
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)

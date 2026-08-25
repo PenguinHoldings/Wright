@@ -32,6 +32,7 @@ from sqlalchemy.orm import Session
 import models
 from auth import get_current_user
 from db import get_session
+from services.quota import enforce_quota
 from services.usage import record_usage
 
 router = APIRouter(prefix="/api/refs")
@@ -166,6 +167,7 @@ def index(
 ) -> RefIndex:
     """One factual read per reference; one retry on parse failure; 502 on give-up
     (the card stays unindexed — import is never blocked)."""
+    enforce_quota(db, user.id, "index")
     last_exc: Exception | None = None
     for _ in range(2):
         try:

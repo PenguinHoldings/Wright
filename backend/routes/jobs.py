@@ -17,6 +17,7 @@ import models
 from auth import get_current_user
 from db import get_session
 from jobs import enqueue
+from services.quota import enforce_quota
 
 router = APIRouter(prefix="/api/jobs")
 
@@ -57,6 +58,7 @@ def create_render_job(
         if existing is not None:
             return existing  # dedup: same request -> same job, no re-run, no double-bill
 
+    enforce_quota(db, user.id, "render")
     job = models.Job(
         user_id=user.id,
         kind="render",

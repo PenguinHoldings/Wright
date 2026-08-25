@@ -16,6 +16,13 @@ def _env_list(name: str, default: str) -> list[str]:
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
 
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, str(default)))
+    except ValueError:
+        return default
+
+
 # --- Deploy-time config (Stage B: config, not constants) --------------------------------
 # Everything a host sets differs per environment, so nothing here is hardcoded. Local dev
 # gets working defaults; production overrides via env.
@@ -41,6 +48,21 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 # Vision-capable model for turns with attached reference images (OpenRouter id). Text-only
 # turns keep the cheap default model; this routes ONLY the multimodal turns.
 VISION_MODEL = os.environ.get("VISION_MODEL", "google/gemini-2.5-flash")
+
+# --- Stage C: per-user quotas + rate limits ------------------------------------------
+# The one hard gate before a public URL: bound each user's spend on the paid APIs. Counts
+# come from usage_events, so no extra store is needed. Defaults are generous (a real design
+# session stays well under them); tune per env. Set QUOTAS_ENABLED=0 to disable entirely.
+QUOTAS_ENABLED = os.environ.get("QUOTAS_ENABLED", "1") != "0"
+# Rolling 24h cap per metered action.
+QUOTA_PER_DAY = {
+    "resolver": _env_int("QUOTA_RESOLVER_PER_DAY", 300),
+    "render": _env_int("QUOTA_RENDER_PER_DAY", 50),
+    "index": _env_int("QUOTA_INDEX_PER_DAY", 150),
+    "sam3d": _env_int("QUOTA_SAM3D_PER_DAY", 30),
+}
+# Burst limit across all metered actions, per rolling minute (0 disables).
+RATE_PER_MIN = _env_int("RATE_PER_MIN", 30)
 
 
 def load_profiles() -> list[dict]:

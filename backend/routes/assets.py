@@ -3,10 +3,16 @@
 Called by the Catalog tab's "Add to room" button and by the Resolver's add_to_room tool.
 Generation is cached by asset key, so repeat requests for the same product are free.
 """
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
+import models
+from auth import get_current_user
+from db import get_session
 from services.asset_gen import SAM3D_COST_USD, generate_asset
+from services.quota import enforce_quota
+from services.usage import record_usage
 
 router = APIRouter(prefix="/api/assets")
 
@@ -26,9 +32,14 @@ class GenerateRequest(BaseModel):
 
 
 @router.post("/generate")
-def generate(req: GenerateRequest) -> dict:
+def generate(
+    req: GenerateRequest,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> dict:
+    enforce_quota(db, user.id, "sam3d")
     try:
-        return generate_asset(
+        result = generate_asset(
             image_url=req.image_url,
             name=req.name,
             category=req.category,
@@ -39,6 +50,8 @@ def generate(req: GenerateRequest) -> dict:
         raise HTTPException(status_code=502, detail=str(e))
     except Exception as e:  # FAL/network failures → a readable message, not a 500 trace
         raise HTTPException(status_code=502, detail=f"asset generation failed: {e}")
+    record_usage(db, user.id, "sam3d", cost_usd=SAM3D_COST_USD)
+    return result
 
 
 @router.get("/generate/cost")

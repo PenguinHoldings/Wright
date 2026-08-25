@@ -10,6 +10,7 @@
  * `getAsset(key)` (and therefore place_object) resolves the new key immediately.
  */
 import { loadAssets, type Asset } from '../scene/asset-catalog'
+import { bearerHeader } from '../auth/store'
 import type { CatalogRow } from './catalog'
 
 export interface GenerateResult {
@@ -30,7 +31,7 @@ export async function generateAsset(req: {
 }): Promise<GenerateResult> {
   const res = await fetch('/api/assets/generate', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...bearerHeader() },
     body: JSON.stringify(req),
   })
   if (!res.ok) {
