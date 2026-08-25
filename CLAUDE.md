@@ -12,15 +12,17 @@ Wright → vetted execution with Wright verifying milestones against the spec.
 
 - **Vision document**: `main.tex` (the compiler-for-design-intent thesis: Resolver → Mutator → Scene → Render). Note: its Style Profile sections predate the July 2026 decision to kill the taste object.
 - **Product context + design language**: `CONTEXT.md`.
-- **Active build plan**: `research/fitout-plan.md` (settled 2026-07-11) — direction, workstreams, proof plan. `research/final-mvp-plan.md` holds the implementation specs for the surviving W1–W6 workstreams.
+- **Current direction (2026-08-25)**: pivot from YC/demo focus to getting users. Deploy a lightweight consumer demo on a real infra spine; sequenced plan + system design in the "Path to Users" readiness dossier (Artifact). Older `research/*` docs (incl. `fitout-plan.md`, `final-mvp-plan.md`) predate this pivot — treat as reference, verify against code before trusting.
 - **Engineering log + gotchas**: `HANDOFF.md` (latest session first).
+
+> **Reality check (2026-08-25):** some features the older docs call "shipped" are demo scaffolding. Floor-plan import is a **fake** (`frontend/src/floorplan/extract.ts` returns the demo flat regardless of upload). Every user boots the same `DEMO_SCENE` (`scene/store.ts`). Reference library/index and the render/edit loop are wired but **imperfect and need iteration**. No auth, no persistence beyond `localStorage`, no deploy config, no cost caps yet.
 
 ## Stack
 - **Frontend**: `frontend/` — React 19 + TypeScript + Tailwind CSS v4 + Vite (port 5173)
 - **3D viewport**: `@react-three/fiber` + drei + postprocessing — a **deterministic PBR viewport** (real scanned texture sets, HDRI IBL, ACES, N8AO). No diffusion in the core edit loop; WebGL2, no WebGPU requirement.
 - **Backend**: `backend/` — FastAPI + uvicorn (port 8000), stateless (the scene lives in the frontend)
-- **Resolver LLM**: OpenRouter only in practice (`backend/resolver/providers/openrouter.py`); default model set via `OPENROUTER_MODEL`. Ignore the Anthropic provider file.
-- **Photoreal render**: FAL.ai (`backend/render/fal.py`) — currently text-only `flux/dev`; the W5 seam (viewport capture + references) is the planned contract.
+- **Resolver LLM**: OpenRouter only in practice (`backend/resolver/providers/openrouter.py`); default model set via `OPENROUTER_MODEL`. Ignore the Anthropic provider file. Note: `config.DEFAULT_PROVIDER` still defaults to `anthropic` — set `LLM_PROVIDER=openrouter` in env (a deploy-time fix candidate).
+- **Photoreal render**: FAL.ai (`backend/render/fal.py`). The viewport-capture path IS wired: `render_from_viewport` uses `nano-banana-2/edit` (image-to-image, capture as load-bearing structure, references as look guidance); `render_scene` (`flux/dev`, text-only) is the fallback when there's no capture. Quality is real but imperfect — needs iteration.
 - **State**: browser `localStorage` only — no database
 
 ## Running locally (PowerShell)
