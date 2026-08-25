@@ -22,6 +22,8 @@ export default function Home() {
   const chooseLook = useLooks((s) => s.choose)
   const loadLooks = useLooks((s) => s.load)
   const refCount = useLibrary((s) => s.cards.length)
+  const projects = useProjects((s) => s.list)
+  const currentId = useProjects((s) => s.currentId)
   const [text, setText] = useState('')
   const [dragOver, setDragOver] = useState(false)
   const [showBuilder, setShowBuilder] = useState(false)
@@ -45,7 +47,6 @@ export default function Home() {
     importFiles(Array.from(e.dataTransfer.files))
   }, [importFiles])
 
-  const activeLook = looks.find((l) => l.id === activeLookId)
   const itemCount = scene.items.length
   const hasWork = itemCount > 0
   const canStart = !!text.trim() || hasWork || refCount > 0
@@ -178,21 +179,35 @@ export default function Home() {
             </section>
           )}
 
-          {hasWork && (
+          {projects.length > 0 && (
             <section className="mt-12">
-              <h2 className="mb-3 text-[13px] font-medium text-ink-soft">Projects</h2>
-              <button
-                onClick={() => openWorkspace()}
-                className="flex w-full items-center justify-between rounded-xl border border-hairline bg-panel px-5 py-4 text-left transition-colors hover:border-line"
-              >
-                <div>
-                  <div className="text-[14px] font-medium text-ink">{scene.name}</div>
-                  <div className="mt-0.5 font-data text-[11.5px] text-mute">
-                    {scene.zones.length} rooms · {itemCount} items placed{activeLook ? ` · ${activeLook.name}` : ''}
-                  </div>
-                </div>
-                <span className="text-[13px] text-brass">Open →</span>
-              </button>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-[13px] font-medium text-ink-soft">Projects</h2>
+                <button
+                  onClick={() => { void useProjects.getState().newProject(); openWorkspace() }}
+                  className="text-[12.5px] text-brass transition-colors hover:underline"
+                >
+                  + New project
+                </button>
+              </div>
+              <div className="flex flex-col gap-2">
+                {projects.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => { void useProjects.getState().open(p.id); openWorkspace() }}
+                    className={`flex w-full items-center justify-between rounded-xl border bg-panel px-5 py-4 text-left transition-colors ${p.id === currentId ? 'border-line' : 'border-hairline hover:border-line'}`}
+                  >
+                    <div>
+                      <div className="text-[14px] font-medium text-ink">{p.name || 'Untitled'}</div>
+                      <div className="mt-0.5 font-data text-[11.5px] text-mute">
+                        updated {new Date(p.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                        {p.id === currentId ? ' · current' : ''}
+                      </div>
+                    </div>
+                    <span className="text-[13px] text-brass">Open →</span>
+                  </button>
+                ))}
+              </div>
             </section>
           )}
         </div>
