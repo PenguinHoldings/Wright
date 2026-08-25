@@ -15,15 +15,18 @@ import json
 import re
 import unicodedata
 
+import os
+
 import fal_client
 import httpx
 
 from config import DATA_DIR, load_assets
 
-SAM3D_MODEL = "fal-ai/sam-3/3d-objects"
+SAM3D_MODEL = os.environ.get("FAL_SAM3D_MODEL", "fal-ai/sam-3/3d-objects")
 # FAL's published price per SAM 3D generation (USD) — surfaced in API responses so the
-# UI can show an honest cost disclaimer next to the generate button.
-SAM3D_COST_USD = 0.02
+# UI can show an honest cost disclaimer next to the generate button. Env-overridable so a
+# price change is a config edit, not a code change.
+SAM3D_COST_USD = float(os.environ.get("FAL_SAM3D_COST_USD", "0.02"))
 
 ASSETS_JSON = DATA_DIR / "assets.json"
 # The dev server serves frontend/public/; backend and frontend are sibling dirs.

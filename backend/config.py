@@ -10,8 +10,30 @@ load_dotenv()
 BACKEND_DIR = Path(__file__).parent
 DATA_DIR = BACKEND_DIR / "data"
 
-ALLOWED_ORIGINS = ["http://localhost:5173"]
-DEFAULT_PROVIDER = os.environ.get("LLM_PROVIDER", "anthropic")
+
+def _env_list(name: str, default: str) -> list[str]:
+    """Comma-separated env var → list, blanks stripped. Deploy config, not constants."""
+    return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
+
+
+# --- Deploy-time config (Stage B: config, not constants) --------------------------------
+# Everything a host sets differs per environment, so nothing here is hardcoded. Local dev
+# gets working defaults; production overrides via env.
+
+APP_ENV = os.environ.get("APP_ENV", "development")  # "development" | "production"
+
+# CORS allowlist. Comma-separated origins; NEVER a wildcard once auth cookies exist. Local
+# dev defaults to the Vite dev server; production passes its real origin(s).
+ALLOWED_ORIGINS = _env_list("ALLOWED_ORIGINS", "http://localhost:5173")
+
+# Resolver provider. OpenRouter in practice (see CLAUDE.md); default fixed here so a deploy
+# that forgets to set LLM_PROVIDER doesn't fall back to the ignored Anthropic path.
+DEFAULT_PROVIDER = os.environ.get("LLM_PROVIDER", "openrouter")
+
+# Persistence (Stage B). Defaults to a local SQLite file so `make dev` and the test suite run
+# with zero setup; production sets DATABASE_URL to its managed Postgres.
+DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'wright.db'}")
+
 # Vision-capable model for turns with attached reference images (OpenRouter id). Text-only
 # turns keep the cheap default model; this routes ONLY the multimodal turns.
 VISION_MODEL = os.environ.get("VISION_MODEL", "google/gemini-2.5-flash")

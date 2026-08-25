@@ -20,6 +20,7 @@ from __future__ import annotations
 import html
 import json
 import logging
+import os
 import re
 
 import fal_client
@@ -31,7 +32,7 @@ router = APIRouter(prefix="/api/refs")
 log = logging.getLogger("wright.refs")
 
 # Same family the resolver's vision turns use; called once per reference, cost ≈ nothing.
-INDEX_MODEL = "google/gemini-2.5-flash"
+INDEX_MODEL = os.environ.get("FAL_INDEX_MODEL", "google/gemini-2.5-flash")
 
 FETCH_HEADERS = {
     # Pinterest & friends serve og tags to browser-looking agents only.

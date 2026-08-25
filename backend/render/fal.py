@@ -14,10 +14,13 @@ Two paths behind one contract (W5):
   the room from a description, so it will not match the built geometry. Never prefer it
   when an image exists.
 """
+import os
+
 import fal_client
 
-RENDER_MODEL = "fal-ai/flux/dev"
-EDIT_MODEL = "fal-ai/nano-banana-2/edit"
+# Config, not constants — a deploy can retarget models without a code change.
+RENDER_MODEL = os.environ.get("FAL_RENDER_MODEL", "fal-ai/flux/dev")
+EDIT_MODEL = os.environ.get("FAL_EDIT_MODEL", "fal-ai/nano-banana-2/edit")
 
 # The whole point of the image-to-image path: the capture is load-bearing structure, not a
 # suggestion. Said plainly and up front, because a model that "improves" the layout has

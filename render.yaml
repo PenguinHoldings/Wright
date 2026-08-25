@@ -1,0 +1,32 @@
+# Render blueprint — Stage B consolidated deploy target (web + Postgres in one dashboard).
+# Assets stay on Cloudflare R2 (zero egress); the frontend deploys to Cloudflare Pages
+# separately. Secrets marked `sync: false` are set in the Render dashboard, never committed.
+services:
+  - type: web
+    name: wright-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LLM_PROVIDER
+        value: openrouter
+      - key: ALLOWED_ORIGINS       # the deployed frontend origin(s), comma-separated
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: FAL_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wright-db
+          property: connectionString
+
+databases:
+  - name: wright-db
+    plan: free
