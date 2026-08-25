@@ -17,6 +17,7 @@ import { uploadRefImage } from '../refs/client'
 import { captureViewport, cameraScenePos } from '../render3d/capture'
 import { useReplay, replayTurn, type ReplayEvent } from './replay'
 import { useCannedRenders } from '../workspace/canned-renders'
+import { runRenderJob } from '../jobs/client'
 import { retrieve, promptLine } from '../refs/retrieve'
 import { useDecisions, decisionsPromptLines } from '../refs/decisions'
 import { billTotalSnapshot } from '../sourcing/bill'
@@ -252,18 +253,13 @@ export async function renderScene(profileId: string, viewWaypoint?: string | nul
   const blob = await captureViewport()
   if (blob) viewportImageUrl = await uploadRefImage(blob)
 
-  const res = await fetch('/api/render', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      description: renderDescription(scene),
-      profile_id: profileId,
-      view_hint: view?.description ?? null,
-      viewport_image_url: viewportImageUrl,
-      reference_urls: viewportImageUrl ? renderReferenceUrls() : [],
-    }),
+  // Async job path: the render runs off the backend request thread; we poll to completion.
+  // Same result (a durable image URL), no blocked worker — see jobs/client.ts.
+  return runRenderJob({
+    description: renderDescription(scene),
+    profile_id: profileId,
+    view_hint: view?.description ?? null,
+    viewport_image_url: viewportImageUrl,
+    reference_urls: viewportImageUrl ? renderReferenceUrls() : [],
   })
-  if (!res.ok) throw new Error(`render failed (${res.status})`)
-  const data = await res.json()
-  return data.image_url as string
 }
