@@ -1,0 +1,5 @@
+# Cloudflare Pages SPA fallback. Client routes — including public share links at
+# /s/<token> — must serve the app shell, not 404. Static files (assets, /_redirects) are
+# served directly before this rule applies. API calls go to the backend's own origin
+# (see DEPLOY.md), so they never reach this rewrite.
+/*    /index.html   200
