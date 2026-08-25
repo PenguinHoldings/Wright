@@ -7,13 +7,18 @@ first-token latency instead of after the whole batch."""
 import dataclasses
 import json
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
+import models
+from auth import get_current_user
 from config import DEFAULT_PROVIDER, VISION_MODEL, get_profile, load_assets
+from db import get_session
 from resolver.base import get_resolver
 from resolver.prompt import build_system_prompt
+from services.usage import record_usage
 
 router = APIRouter(prefix="/api")
 
@@ -68,7 +73,11 @@ def _prepare(req: "ChatRequest", resolver, provider: str) -> list[dict]:
 
 
 @router.post("/chat")
-def chat(req: ChatRequest) -> dict:
+def chat(
+    req: ChatRequest,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> dict:
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
@@ -76,6 +85,7 @@ def chat(req: ChatRequest) -> dict:
     system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp)
 
     result = resolver.resolve(_prepare(req, resolver, provider), system_prompt)
+    record_usage(db, user.id, "resolver", meta={"provider": provider})
     return {
         "trace": [dataclasses.asdict(t) for t in result.trace],
         "tool_calls": [dataclasses.asdict(tc) for tc in result.tool_calls],
@@ -85,13 +95,19 @@ def chat(req: ChatRequest) -> dict:
 
 
 @router.post("/chat/stream")
-def chat_stream(req: ChatRequest) -> StreamingResponse:
+def chat_stream(
+    req: ChatRequest,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> StreamingResponse:
     provider = req.provider or DEFAULT_PROVIDER
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
     system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp)
     messages = _prepare(req, resolver, provider)
+    # One /chat/stream call == one resolver (OpenRouter) round == one metered unit.
+    record_usage(db, user.id, "resolver", meta={"provider": provider, "stream": True})
 
     def event_stream():
         try:

@@ -25,8 +25,14 @@ import re
 
 import fal_client
 import httpx
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+import models
+from auth import get_current_user
+from db import get_session
+from services.usage import record_usage
 
 router = APIRouter(prefix="/api/refs")
 log = logging.getLogger("wright.refs")
@@ -153,13 +159,19 @@ def _index_once(image_url: str) -> RefIndex:
 
 
 @router.post("/index")
-def index(req: IndexRequest) -> RefIndex:
+def index(
+    req: IndexRequest,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> RefIndex:
     """One factual read per reference; one retry on parse failure; 502 on give-up
     (the card stays unindexed — import is never blocked)."""
     last_exc: Exception | None = None
     for _ in range(2):
         try:
-            return _index_once(req.image_url)
+            result = _index_once(req.image_url)
+            record_usage(db, user.id, "index")  # one metered vision read
+            return result
         except Exception as exc:  # noqa: BLE001 — model output is untrusted; retry once
             last_exc = exc
     log.warning("refs index failed for %r: %s", req.image_url, last_exc)
