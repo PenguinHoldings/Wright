@@ -1,0 +1,140 @@
+"""Projects API (Stage B) — durable scenes, off localStorage.
+
+Every query is scoped to the authenticated user. Ownership is enforced on every read: a
+project that isn't yours returns 404 (not 403 — don't leak that the id exists). Saving a
+scene snapshots the previous state into scene_versions, capped per project.
+"""
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+import models
+from auth import get_current_user
+from db import get_session
+
+router = APIRouter(prefix="/api/projects")
+
+# Capped snapshot history per project — keeps scene_versions bounded (day-one retention call).
+MAX_HISTORY = 30
+
+
+class ProjectIn(BaseModel):
+    name: str = "Untitled"
+    scene: dict = Field(default_factory=dict)
+
+
+class ProjectUpdate(BaseModel):
+    name: str | None = None
+    scene: dict | None = None
+
+
+class ProjectSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    schema_version: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class ProjectOut(ProjectSummary):
+    scene: dict
+
+
+def _owned(db: Session, user: models.User, project_id: str) -> models.Project:
+    """Fetch a project only if it belongs to the caller. 404 on miss OR foreign owner."""
+    p = db.get(models.Project, project_id)
+    if p is None or p.user_id != user.id:
+        raise HTTPException(status_code=404, detail="project not found")
+    return p
+
+
+@router.get("", response_model=list[ProjectSummary])
+def list_projects(
+    db: Session = Depends(get_session), user: models.User = Depends(get_current_user)
+) -> list[models.Project]:
+    stmt = (
+        select(models.Project)
+        .where(models.Project.user_id == user.id)
+        .order_by(models.Project.updated_at.desc())
+    )
+    return list(db.scalars(stmt))
+
+
+@router.post("", response_model=ProjectOut, status_code=201)
+def create_project(
+    body: ProjectIn,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> models.Project:
+    p = models.Project(
+        user_id=user.id,
+        name=body.name,
+        scene=body.scene,
+        schema_version=models.CURRENT_SCHEMA_VERSION,
+    )
+    db.add(p)
+    db.commit()
+    db.refresh(p)
+    return p
+
+
+@router.get("/{project_id}", response_model=ProjectOut)
+def get_project(
+    project_id: str,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> models.Project:
+    return _owned(db, user, project_id)
+
+
+@router.put("/{project_id}", response_model=ProjectOut)
+def update_project(
+    project_id: str,
+    body: ProjectUpdate,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> models.Project:
+    p = _owned(db, user, project_id)
+    if body.name is not None:
+        p.name = body.name
+    if body.scene is not None:
+        # Snapshot the outgoing scene before overwriting, then cap history.
+        db.add(
+            models.SceneVersion(
+                project_id=p.id, scene=p.scene, schema_version=p.schema_version
+            )
+        )
+        p.scene = body.scene
+        p.schema_version = models.CURRENT_SCHEMA_VERSION
+        _cap_history(db, p.id)
+    db.commit()
+    db.refresh(p)
+    return p
+
+
+@router.delete("/{project_id}", status_code=204)
+def delete_project(
+    project_id: str,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> None:
+    db.delete(_owned(db, user, project_id))
+    db.commit()
+
+
+def _cap_history(db: Session, project_id: str) -> None:
+    """Keep only the most recent MAX_HISTORY snapshots for a project."""
+    old = list(
+        db.scalars(
+            select(models.SceneVersion)
+            .where(models.SceneVersion.project_id == project_id)
+            .order_by(models.SceneVersion.created_at.desc())
+            .offset(MAX_HISTORY)
+        )
+    )
+    for v in old:
+        db.delete(v)

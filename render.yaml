@@ -1,6 +1,9 @@
-# Render blueprint — Stage B consolidated deploy target (web + Postgres in one dashboard).
-# Assets stay on Cloudflare R2 (zero egress); the frontend deploys to Cloudflare Pages
-# separately. Secrets marked `sync: false` are set in the Render dashboard, never committed.
+# Render blueprint — Stage B deploy target for the FastAPI backend only.
+# Data + auth live in Supabase (Postgres + Auth); the heavy GLB/texture assets live on
+# Cloudflare R2 (zero egress); the frontend deploys to Cloudflare Pages. Secrets marked
+# `sync: false` are set in the Render dashboard, never committed.
+#   - DATABASE_URL      → Supabase Postgres connection string (use the pooler URL)
+#   - SUPABASE_JWT_SECRET / SUPABASE_URL → for verifying Supabase auth JWTs in the backend
 services:
   - type: web
     name: wright-api
@@ -16,17 +19,15 @@ services:
         value: openrouter
       - key: ALLOWED_ORIGINS       # the deployed frontend origin(s), comma-separated
         sync: false
+      - key: DATABASE_URL          # Supabase Postgres (pooler) connection string
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_JWT_SECRET   # verifies Supabase-issued auth JWTs
+        sync: false
       - key: OPENROUTER_API_KEY
         sync: false
       - key: FAL_KEY
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      - key: DATABASE_URL
-        fromDatabase:
-          name: wright-db
-          property: connectionString
-
-databases:
-  - name: wright-db
-    plan: free
