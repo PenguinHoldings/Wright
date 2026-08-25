@@ -105,3 +105,26 @@ class UsageEvent(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, index=True
     )
+
+
+class Job(Base):
+    """A slow/paid action run off the request thread (render, photo->3D). The durable record
+    behind the request -> job id -> poll contract. `idempotency_key` dedups retries so an
+    identical request never double-bills (day-one card 05)."""
+
+    __tablename__ = "jobs"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(40), index=True)  # render | sam3d
+    status: Mapped[str] = mapped_column(String(20), default="queued", index=True)  # queued|running|done|error
+    params: Mapped[dict] = mapped_column(SceneJSON, default=dict)
+    result: Mapped[dict | None] = mapped_column(SceneJSON, nullable=True)
+    error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
