@@ -6,6 +6,7 @@
  * `localStorage` is the only persistence.
  */
 import { getAsset } from '../scene/asset-catalog'
+import { apiUrl } from '../api-base'
 
 export interface ProductMatch {
   title: string
@@ -71,7 +72,7 @@ export async function fetchSources(req: SourceRequest): Promise<SourceResult> {
       : { kind: 'material', query: req.query }
 
   try {
-    const res = await fetch('/api/source', {
+    const res = await fetch(apiUrl('/api/source'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

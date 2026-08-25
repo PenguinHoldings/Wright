@@ -3,6 +3,7 @@
  * response carries only the render + room label — never the owner's private work.
  */
 import { bearerHeader } from '../auth/store'
+import { apiUrl } from '../api-base'
 
 export interface ShareCreated {
   token: string
@@ -22,7 +23,7 @@ export async function createShare(body: {
   subtitle?: string
   project_id?: string
 }): Promise<ShareCreated> {
-  const res = await fetch('/api/share', {
+  const res = await fetch(apiUrl('/api/share'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...bearerHeader() },
     body: JSON.stringify(body),
@@ -32,7 +33,7 @@ export async function createShare(body: {
 }
 
 export async function getShare(token: string): Promise<SharePublic | null> {
-  const res = await fetch(`/api/share/${token}`)
+  const res = await fetch(apiUrl(`/api/share/${token}`))
   if (!res.ok) return null
   return (await res.json()) as SharePublic
 }

@@ -24,6 +24,7 @@ export interface Job {
 }
 
 import { bearerHeader } from '../auth/store'
+import { apiUrl } from '../api-base'
 
 /** Auth header seam — dev/signed-out: none; signed in: the Supabase bearer token. */
 function authHeaders(): Record<string, string> {
@@ -31,7 +32,7 @@ function authHeaders(): Record<string, string> {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(apiUrl(`/api${path}`), {
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
     ...init,
   })

@@ -8,6 +8,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useDecisions } from './decisions'
 import { useStyleProfile } from './profile-bridge'
+import { apiUrl } from '../api-base'
 
 export interface Look {
   id: string
@@ -31,7 +32,7 @@ export const useLooks = create<LooksState>()(
       activeId: null,
       load: async () => {
         try {
-          const res = await fetch('/api/catalog/looks')
+          const res = await fetch(apiUrl('/api/catalog/looks'))
           if (res.ok) {
             const looks = (await res.json()) as Look[]
             if (Array.isArray(looks)) set({ looks })

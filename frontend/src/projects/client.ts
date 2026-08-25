@@ -6,6 +6,7 @@
  */
 import type { Scene } from '../scene/types'
 import { bearerHeader } from '../auth/store'
+import { apiUrl } from '../api-base'
 
 export interface ProjectSummary {
   id: string
@@ -26,7 +27,7 @@ function authHeaders(): Record<string, string> {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(apiUrl(`/api${path}`), {
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
     ...init,
   })

@@ -20,6 +20,7 @@ import { useReplay, replayTurn, type ReplayEvent } from './replay'
 import { useCannedRenders } from '../workspace/canned-renders'
 import { runRenderJob } from '../jobs/client'
 import { bearerHeader } from '../auth/store'
+import { apiUrl } from '../api-base'
 import { retrieve, promptLine } from '../refs/retrieve'
 import { useDecisions, decisionsPromptLines } from '../refs/decisions'
 import { billTotalSnapshot } from '../sourcing/bill'
@@ -79,7 +80,7 @@ export interface ChatTurn { role: 'user' | 'assistant'; content: string }
 
 export async function sendChat(history: ChatTurn[], profileId: string, provider: Provider): Promise<ChatResult> {
   const scene = useScene.getState().scene
-  const res = await fetch('/api/chat', {
+  const res = await fetch(apiUrl('/api/chat'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...bearerHeader() },
     body: JSON.stringify({
@@ -138,7 +139,7 @@ export async function sendChatStream(
   const recorded: ReplayEvent[] = []
   const recording = replay.mode === 'record'
 
-  const res = await fetch('/api/chat/stream', {
+  const res = await fetch(apiUrl('/api/chat/stream'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...bearerHeader() },
     body: JSON.stringify({

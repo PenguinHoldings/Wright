@@ -2,6 +2,8 @@
  * Asset catalog — the furniture vocabulary the Resolver places (loaded from the backend).
  * Boxes stand in for GLBs in the 3D view; dimensions drive the placeholder geometry.
  */
+import { apiUrl } from '../api-base'
+
 export interface Asset {
   key: string
   name: string
@@ -27,7 +29,7 @@ let CACHE: Asset[] = []
 
 export async function loadAssets(): Promise<void> {
   try {
-    const res = await fetch('/api/catalog/assets')
+    const res = await fetch(apiUrl('/api/catalog/assets'))
     if (!res.ok) {
       console.error(`[catalog] /api/catalog/assets returned ${res.status}`, await res.text())
       return

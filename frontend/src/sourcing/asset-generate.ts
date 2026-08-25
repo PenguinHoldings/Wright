@@ -12,6 +12,7 @@
 import { loadAssets, type Asset } from '../scene/asset-catalog'
 import { bearerHeader } from '../auth/store'
 import type { CatalogRow } from './catalog'
+import { apiUrl } from '../api-base'
 
 export interface GenerateResult {
   asset: Asset
@@ -29,7 +30,7 @@ export async function generateAsset(req: {
   dimensions?: { width: number; depth: number; height: number }
   prompt?: string
 }): Promise<GenerateResult> {
-  const res = await fetch('/api/assets/generate', {
+  const res = await fetch(apiUrl('/api/assets/generate'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...bearerHeader() },
     body: JSON.stringify(req),

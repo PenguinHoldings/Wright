@@ -5,6 +5,7 @@
  * flagged `estimate` render with a ~ prefix until scraped/distributor numbers land.
  */
 import type { FinishLine } from './quantities'
+import { apiUrl } from '../api-base'
 
 export type Grade = 'economy' | 'standard' | 'premium'
 export const GRADES: Grade[] = ['economy', 'standard', 'premium']
@@ -29,7 +30,7 @@ let CACHE: FinishEntry[] = []
 let loadedPromise: Promise<void> | null = null
 
 export function loadFinishes(): Promise<void> {
-  loadedPromise ??= fetch('/api/catalog/finishes')
+  loadedPromise ??= fetch(apiUrl('/api/catalog/finishes'))
     .then((r) => (r.ok ? r.json() : []))
     .then((data) => { if (Array.isArray(data)) CACHE = data })
     .catch(() => { /* backend down — finishes rows show unpriced, never throw */ })

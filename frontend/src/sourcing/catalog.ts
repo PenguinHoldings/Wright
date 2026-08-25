@@ -5,6 +5,8 @@
  * A hard reload re-pulls it, which is the only time prices could have changed (refresh is an
  * offline job). Per the no-DB rule there's no other persistence.
  */
+import { apiUrl } from '../api-base'
+
 export interface CatalogRow {
   title: string
   retailer: string
@@ -35,7 +37,7 @@ let cache: Promise<Catalog> | null = null
 
 export function fetchCatalog(): Promise<Catalog> {
   if (!cache) {
-    cache = fetch('/api/catalog/pricebook')
+    cache = fetch(apiUrl('/api/catalog/pricebook'))
       .then((r) => {
         if (!r.ok) throw new Error(`catalog ${r.status}`)
         return r.json() as Promise<Catalog>

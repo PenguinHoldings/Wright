@@ -6,6 +6,7 @@
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { apiUrl } from '../api-base'
 
 export interface StyleProfile {
   id: string
@@ -34,7 +35,7 @@ export const useStyleProfile = create<StyleProfileState>()(
       profiles: [],
       activeId: 'japandi',
       load: async () => {
-        const res = await fetch('/api/catalog/profiles')
+        const res = await fetch(apiUrl('/api/catalog/profiles'))
         if (res.ok) {
           const profiles: StyleProfile[] = await res.json()
           set((s) => ({ profiles, activeId: profiles.some((p) => p.id === s.activeId) ? s.activeId : profiles[0]?.id ?? s.activeId }))
