@@ -1,7 +1,7 @@
 /**
- * Public share view (Stage E) — the mobile-first billboard a stranger opens from a link.
- * One render, the room label, one CTA back into the funnel. No auth, no app state; rendered
- * directly from main.tsx for /s/<token> so it never touches the workspace or the auth gate.
+ * Public share view (Stage E) — a render shared by link. Presented in Wright's own quiet
+ * shell (the same framed-figure treatment as the Renders tab), not a marketing billboard.
+ * No auth, no app state; rendered directly from main.tsx for /s/<token>.
  */
 import { useEffect, useState } from 'react'
 import { getShare, type SharePublic } from './client'
@@ -14,40 +14,62 @@ export default function ShareView({ token }: { token: string }) {
   }, [token])
 
   return (
-    <div className="flex min-h-screen w-screen flex-col items-center bg-ground text-ink">
-      <div className="w-full max-w-[460px] px-4 py-6">
-        <div className="mb-4 text-[15px] font-semibold tracking-tight">Wright</div>
+    <div className="min-h-screen w-screen bg-ground text-ink">
+      <header className="flex items-center justify-between px-6 py-4 sm:px-8">
+        <span className="text-[18px] font-semibold tracking-tight">Wright</span>
+        <a
+          href="/"
+          className="rounded-md px-2.5 py-1 text-[12.5px] text-ink-soft transition-colors hover:bg-inset hover:text-ink"
+        >
+          Design your own space →
+        </a>
+      </header>
 
-        {share === undefined && <div className="py-20 text-center text-[13px] text-mute">Loading…</div>}
+      <main className="mx-auto max-w-[760px] px-6 pb-24 pt-2 sm:px-8">
+        {share === undefined && (
+          <div className="py-24 text-center text-[13px] text-mute">Loading…</div>
+        )}
         {share === null && (
-          <div className="py-20 text-center text-[13px] text-mute">This link isn't available.</div>
+          <div className="mt-6 rounded-xl border border-dashed border-line bg-panel/50 px-6 py-20 text-center">
+            <p className="text-[14px] text-ink-soft">This link isn’t available.</p>
+            <p className="mt-1 text-[12.5px] text-mute">It may have been removed by its owner.</p>
+          </div>
         )}
 
         {share && (
           <>
-            <div className="overflow-hidden rounded-2xl border border-hairline bg-panel shadow-sm">
+            <figure className="overflow-hidden rounded-xl border border-hairline bg-panel shadow-sm">
               <img
                 src={share.image_url}
                 alt={share.title}
                 referrerPolicy="no-referrer"
-                className="w-full object-cover"
+                className="block w-full object-cover"
               />
-              <div className="px-4 py-3.5">
-                <div className="text-[15px] font-semibold tracking-tight">{share.title}</div>
-                {share.subtitle && <div className="mt-0.5 text-[12.5px] text-mute">{share.subtitle}</div>}
-              </div>
-            </div>
+              <figcaption className="flex items-center justify-between gap-4 border-t border-hairline px-5 py-3.5">
+                <div className="min-w-0">
+                  <div className="truncate text-[14px] font-medium text-ink">{share.title}</div>
+                  {share.subtitle && (
+                    <div className="mt-0.5 truncate font-data text-[11.5px] text-mute">{share.subtitle}</div>
+                  )}
+                </div>
+                <span className="whitespace-nowrap font-data text-[11px] text-mute">
+                  {new Date(share.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                </span>
+              </figcaption>
+            </figure>
 
-            <a
-              href="/"
-              className="mt-4 block rounded-xl bg-brass px-4 py-3 text-center text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
-            >
-              Design your own room — free
-            </a>
-            <div className="mt-3 text-center text-[11.5px] text-mute">Made with Wright</div>
+            <div className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-hairline bg-inset px-5 py-4">
+              <div className="text-[13px] text-ink-soft">Designed in Wright — your apartment, in 3D.</div>
+              <a
+                href="/"
+                className="whitespace-nowrap rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-85"
+              >
+                Design your space
+              </a>
+            </div>
           </>
         )}
-      </div>
+      </main>
     </div>
   )
 }
