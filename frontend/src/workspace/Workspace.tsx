@@ -33,6 +33,7 @@ import { useUndoStack } from '../scene/undo-stack'
 import { useView } from '../app-view'
 import { useStage, type StageTab } from './stage'
 import { useRenders } from './renders'
+import { useRenderProgress } from './render-progress'
 import { useBill } from '../sourcing/bill'
 import { fmtCompact } from '../sourcing/finishes'
 import { renderScene } from '../resolver/client'
@@ -156,11 +157,13 @@ export default function Workspace() {
   const manualRender = useCallback(async () => {
     if (rendering) return
     setRendering(true)
+    useRenderProgress.getState().begin()
+    useStage.getState().setTab('renders') // surface the staged progress card right away
     try {
       useRenders.getState().add(await renderScene(activeProfileId))
-      useStage.getState().setTab('renders')
     } catch { /* non-fatal */ } finally {
       setRendering(false)
+      useRenderProgress.getState().end()
     }
   }, [rendering, activeProfileId])
 

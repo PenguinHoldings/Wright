@@ -64,6 +64,12 @@
   .step-in, .text-in { animation-duration: 0ms; }
 }
 
+/* Render progress: an indeterminate bar that eases toward ~92% over the ~20s render, so the
+   wait reads as motion. It never reaches 100% — the real render replaces the card on finish. */
+@keyframes renderfill { from { width: 4%; } to { width: 92%; } }
+.renderfill { animation: renderfill 22s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .renderfill { animation: none; width: 60%; } }
+
 /* Floor-plan import: the scan pass over the plan while extraction runs. */
 @keyframes planScan {
   0%   { transform: translateY(0); opacity: 0; }

@@ -21,6 +21,7 @@ import { addQueryToRoom } from '../sourcing/add-to-room'
 import { fmtCompact } from '../sourcing/finishes'
 import { useStage } from './stage'
 import { useRenders } from './renders'
+import { useRenderProgress } from './render-progress'
 import QuestionCard, { type QuestionData, type QuestionOption, type Answer } from './QuestionCard'
 import { DEV } from '../dev'
 
@@ -346,6 +347,7 @@ export default function ChatPanel() {
 
   /** Render request inline — shows in the chat AND lands in the Renders tab. */
   const handleRender = useCallback(async (assistantId: string, viewWaypoint?: string | null): Promise<string | null> => {
+    useRenderProgress.getState().begin()
     try {
       const url = await renderScene(useStyleProfile.getState().activeId, viewWaypoint)
       useRenders.getState().add(url)
@@ -356,6 +358,8 @@ export default function ChatPanel() {
       const text = e instanceof Error ? e.message : 'Render failed — try again.'
       appendBlock(assistantId, { kind: 'note', id: crypto.randomUUID(), text })
       return null
+    } finally {
+      useRenderProgress.getState().end()
     }
   }, [appendBlock])
 
