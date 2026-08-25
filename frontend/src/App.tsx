@@ -9,6 +9,7 @@ import Home from './home/Home'
 import { useStyleProfile } from './refs/profile-bridge'
 import { loadAssets } from './scene/asset-catalog'
 import { useView } from './app-view'
+import { useProjects, startAutoSave } from './projects/store'
 
 export default function App() {
   const loadProfiles = useStyleProfile((s) => s.load)
@@ -18,6 +19,13 @@ export default function App() {
     loadProfiles()
     loadAssets()
   }, [loadProfiles])
+
+  // Back the live scene with a durable project (Stage B): load the active project on boot,
+  // then debounce-save edits. Degrades to localStorage-only if the backend is unreachable.
+  useEffect(() => {
+    void useProjects.getState().boot()
+    return startAutoSave()
+  }, [])
 
   return view === 'home' ? <Home /> : <Workspace />
 }

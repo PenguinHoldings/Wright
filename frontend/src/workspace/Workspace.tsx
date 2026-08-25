@@ -24,6 +24,7 @@ import { useRenderSettings } from '../scene/render-settings'
 import { usePathTrace } from '../render3d/path-trace-store'
 import { useStyleProfile } from '../refs/profile-bridge'
 import { useScene } from '../scene/store'
+import { useProjects } from '../projects/store'
 import { useEditMemory } from '../scene/edit-memory'
 import { useDecisions } from '../refs/decisions'
 import { useUndoStack } from '../scene/undo-stack'
@@ -112,6 +113,27 @@ function BillTotal() {
   )
 }
 
+/** Autosave state for the current project — quiet, ambient confirmation that work is being
+ *  persisted to the backend (Stage B). Renders nothing until the projects layer has booted. */
+function SaveStatus() {
+  const status = useProjects((s) => s.status)
+  const label =
+    status === 'saving' ? 'Saving…'
+    : status === 'saved' ? 'Saved'
+    : status === 'offline' ? 'Offline'
+    : status === 'error' ? 'Save failed'
+    : ''
+  if (!label) return null
+  return (
+    <span
+      className="px-1.5 text-[11.5px] text-mute"
+      title={status === 'offline' ? 'Backend unreachable — working from local cache' : 'Project autosave'}
+    >
+      {label}
+    </span>
+  )
+}
+
 export default function Workspace() {
   const [rendering, setRendering] = useState(false)
   const activeProfileId = useStyleProfile((s) => s.activeId)
@@ -190,6 +212,7 @@ export default function Workspace() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <SaveStatus />
           <BillTotal />
           <button
             onClick={resetScene}
