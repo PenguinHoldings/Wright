@@ -18,6 +18,7 @@ import { captureViewport, cameraScenePos } from '../render3d/capture'
 import { useReplay, replayTurn, type ReplayEvent } from './replay'
 import { useCannedRenders } from '../workspace/canned-renders'
 import { runRenderJob } from '../jobs/client'
+import { bearerHeader } from '../auth/store'
 import { retrieve, promptLine } from '../refs/retrieve'
 import { useDecisions, decisionsPromptLines } from '../refs/decisions'
 import { billTotalSnapshot } from '../sourcing/bill'
@@ -79,7 +80,7 @@ export async function sendChat(history: ChatTurn[], profileId: string, provider:
   const scene = useScene.getState().scene
   const res = await fetch('/api/chat', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...bearerHeader() },
     body: JSON.stringify({
       messages: history,
       profile_id: profileId,
@@ -138,7 +139,7 @@ export async function sendChatStream(
 
   const res = await fetch('/api/chat/stream', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...bearerHeader() },
     body: JSON.stringify({
       messages: history,
       profile_id: profileId,

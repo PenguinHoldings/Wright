@@ -23,9 +23,11 @@ export interface Job {
   error: string | null
 }
 
-/** Auth header seam — dev needs none; the Supabase bearer token slots in here later. */
+import { bearerHeader } from '../auth/store'
+
+/** Auth header seam — dev/signed-out: none; signed in: the Supabase bearer token. */
 function authHeaders(): Record<string, string> {
-  return {}
+  return bearerHeader()
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

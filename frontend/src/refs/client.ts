@@ -4,6 +4,7 @@
  * preview / stays unindexed) instead of throwing into React.
  */
 import type { RefIndex } from './types'
+import { bearerHeader } from '../auth/store'
 
 /** Upload an image blob → stable hosted URL (never store base64 in localStorage). */
 export async function uploadRefImage(blob: Blob): Promise<string | null> {
@@ -40,7 +41,7 @@ export async function indexRef(imageUrl: string): Promise<RefIndex | null> {
   try {
     const res = await fetch('/api/refs/index', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...bearerHeader() },
       body: JSON.stringify({ image_url: imageUrl }),
     })
     if (!res.ok) return null

@@ -5,6 +5,7 @@
  * changes. localStorage stays as an offline cache (the scene store still persists locally).
  */
 import type { Scene } from '../scene/types'
+import { bearerHeader } from '../auth/store'
 
 export interface ProjectSummary {
   id: string
@@ -18,9 +19,10 @@ export interface Project extends ProjectSummary {
   scene: Scene
 }
 
-/** Auth header seam. Dev: none (backend uses a local user). Prod: `Bearer <supabase jwt>`. */
+/** Auth header seam. Dev / signed-out: none (backend uses a local user). Signed in:
+ *  `Bearer <supabase jwt>` from the auth store. */
 function authHeaders(): Record<string, string> {
-  return {}
+  return bearerHeader()
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
