@@ -34,6 +34,10 @@ DEFAULT_PROVIDER = os.environ.get("LLM_PROVIDER", "openrouter")
 # with zero setup; production sets DATABASE_URL to its managed Postgres.
 DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'wright.db'}")
 
+# Supabase — auth token verification fetches the project's public JWKS (ECC/RS signing keys),
+# so no secret is needed. Empty in dev, where auth short-circuits to a local user.
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+
 # Vision-capable model for turns with attached reference images (OpenRouter id). Text-only
 # turns keep the cheap default model; this routes ONLY the multimodal turns.
 VISION_MODEL = os.environ.get("VISION_MODEL", "google/gemini-2.5-flash")
