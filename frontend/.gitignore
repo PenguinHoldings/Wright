@@ -28,3 +28,6 @@ drawing-samples/
 
 # Scene seed served for local verification only
 public/__demo-scene.json
+
+# Optimized asset build output (CDN-bound, not committed)
+.asset-build/
