@@ -128,3 +128,25 @@ class Job(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now
     )
+
+
+class ShareLink(Base):
+    """A public, read-only pointer to one render (the growth surface). Deliberately holds ONLY
+    the render + room label — never references, bill, or account — so the public endpoint
+    can't leak the owner's private work. Reached by an unguessable token; revocable."""
+
+    __tablename__ = "share_links"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    project_id: Mapped[str | None] = mapped_column(
+        ForeignKey("projects.id", ondelete="SET NULL"), nullable=True
+    )
+    image_url: Mapped[str] = mapped_column(String(1000))
+    title: Mapped[str] = mapped_column(String(200), default="A room in Wright")
+    subtitle: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    revoked: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

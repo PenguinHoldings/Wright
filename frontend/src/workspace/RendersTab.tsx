@@ -3,11 +3,31 @@
  * first. The render is downstream of the scene: don't like one, edit the room and
  * render again.
  */
+import { useState } from 'react'
 import { useRenders } from './renders'
+import { useScene } from '../scene/store'
+import { createShare } from '../share/client'
 
 export default function RendersTab() {
   const renders = useRenders((s) => s.renders)
   const remove = useRenders((s) => s.remove)
+  const sceneName = useScene((s) => s.scene.name)
+  const [sharing, setSharing] = useState<string | null>(null)
+  const [copied, setCopied] = useState<string | null>(null)
+
+  const share = async (id: string, url: string) => {
+    setSharing(id)
+    try {
+      const { path } = await createShare({ image_url: url, title: sceneName || 'A room in Wright' })
+      try {
+        await navigator.clipboard.writeText(window.location.origin + path)
+      } catch { /* clipboard blocked — the link is still created */ }
+      setCopied(id)
+      setTimeout(() => setCopied(null), 2500)
+    } catch { /* non-fatal */ } finally {
+      setSharing(null)
+    }
+  }
 
   return (
     <div className="h-full overflow-y-auto bg-ground">
@@ -39,6 +59,9 @@ export default function RendersTab() {
                     {new Date(r.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   </span>
                   <span className="flex gap-3 opacity-0 transition-opacity group-hover:opacity-100">
+                    <button onClick={() => void share(r.id, r.url)} className="text-[11.5px] text-brass hover:text-brass-deep">
+                      {sharing === r.id ? 'Sharing…' : copied === r.id ? 'Link copied!' : 'Share'}
+                    </button>
                     <a href={r.url} download target="_blank" rel="noopener noreferrer" className="text-[11.5px] text-brass hover:text-brass-deep">Download</a>
                     <button onClick={() => remove(r.id)} className="text-[11.5px] text-mute hover:text-ink">Remove</button>
                   </span>
