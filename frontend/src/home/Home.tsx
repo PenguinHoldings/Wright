@@ -83,7 +83,7 @@ export default function Home() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey && canStart) { e.preventDefault(); openWorkspace(text) }
               }}
-              placeholder="Drop a floor plan, add references, or describe the space you want to make"
+              placeholder="Describe your space or add references — or use Build rooms to lay it out"
               rows={2}
               className="w-full resize-none bg-transparent px-1 py-1 text-[15px] leading-relaxed text-ink placeholder-mute outline-none"
             />
@@ -181,15 +181,7 @@ export default function Home() {
 
           {projects.length > 0 && (
             <section className="mt-12">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-[13px] font-medium text-ink-soft">Projects</h2>
-                <button
-                  onClick={() => { void useProjects.getState().newProject(); openWorkspace() }}
-                  className="text-[12.5px] text-brass transition-colors hover:underline"
-                >
-                  + New project
-                </button>
-              </div>
+              <h2 className="mb-3 text-[13px] font-medium text-ink-soft">Your projects</h2>
               <div className="flex flex-col gap-2">
                 {projects.map((p) => (
                   <button

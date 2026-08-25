@@ -6,6 +6,7 @@
  */
 import { useState, useCallback, useEffect } from 'react'
 import SceneCanvas from '../render3d/SceneCanvas'
+import RoomBuilder from '../scene/RoomBuilder'
 import ChatPanel from './ChatPanel'
 import MaterialPicker from './MaterialPicker'
 import RefsTab from './RefsTab'
@@ -136,6 +137,8 @@ function SaveStatus() {
 
 export default function Workspace() {
   const [rendering, setRendering] = useState(false)
+  const [showBuilder, setShowBuilder] = useState(false)
+  const zoneCount = useScene((s) => s.scene.zones.length)
   const activeProfileId = useStyleProfile((s) => s.activeId)
   const texturePbr = useRenderSettings((s) => s.texturePbr)
   const setTexturePbr = useRenderSettings((s) => s.setTexturePbr)
@@ -262,6 +265,33 @@ export default function Workspace() {
               <MaterialPicker />
               <SourcingPanel />
 
+              {/* Empty project — guide the user to lay out a space instead of staring at a
+                  blank viewport. Rooms are the starting point; chat edits from there. */}
+              {zoneCount === 0 && (
+                <div className="absolute inset-0 z-20 grid place-items-center bg-ground/85 backdrop-blur-[2px]">
+                  <div className="max-w-[340px] text-center">
+                    <div className="text-[19px] font-semibold tracking-tight text-ink">Let’s build your space</div>
+                    <p className="mx-auto mt-2 max-w-[300px] text-[13px] leading-relaxed text-mute">
+                      This project is empty. Lay out your rooms to start — then describe changes to Wright in chat.
+                    </p>
+                    <div className="mt-5 flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => setShowBuilder(true)}
+                        className="rounded-lg bg-brass px-4 py-2 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90"
+                      >
+                        Build rooms
+                      </button>
+                      <button
+                        onClick={() => void useProjects.getState().newExample()}
+                        className="rounded-lg border border-hairline px-4 py-2 text-[13.5px] text-ink-soft transition-colors hover:border-line hover:text-ink"
+                      >
+                        Try an example
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Texture mode A/B toggle — dev-only diagnostic */}
               {DEV && <ReplayBar />}
               {DEV && <AssetPicker />}
@@ -306,6 +336,7 @@ export default function Workspace() {
         </main>
       </div>
 
+      {showBuilder && <RoomBuilder onClose={() => setShowBuilder(false)} />}
       <SpecSheet renderUrl={latestRender} />
     </div>
   )
