@@ -21,12 +21,10 @@ live in host env, never in git.
 - Build: `npm run build` in `frontend/`, output dir `dist/`.
 - `public/_redirects` ships the SPA fallback so `/s/<token>` share links resolve.
 - Env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (turns sign-in on).
-- **API routing** — the frontend calls relative `/api/*`. In production, route that to the
-  backend one of two ways:
-  - **Same origin (recommended):** put the backend behind the frontend domain at `/api`
-    (Cloudflare custom domain / a Pages Function proxy), so relative calls just work.
-  - **Separate origin:** add a small `VITE_API_BASE_URL` indirection (a ~30-min follow-up)
-    and set backend `ALLOWED_ORIGINS` to the frontend origin for CORS. *(Not wired yet.)*
+- **API routing** — set **`VITE_API_BASE_URL`** to the backend origin (e.g.
+  `https://wright-api.onrender.com`). All calls go through `apiUrl()` and target it. Also set
+  the backend's `ALLOWED_ORIGINS` to the frontend origin for CORS. (Leave `VITE_API_BASE_URL`
+  unset only for a single-origin deploy where the backend serves the frontend.)
 
 ## 3 · Supabase (Postgres + Auth)
 
