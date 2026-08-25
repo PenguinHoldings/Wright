@@ -11,6 +11,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Scene } from '../scene/types'
 import { useScene } from '../scene/store'
+import { emptyScene } from '../scene/build-rooms'
+import { DEMO_SCENE } from '../scene/demo-template'
 import * as api from './client'
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'offline'
@@ -23,6 +25,8 @@ interface ProjectsState {
   boot: () => Promise<void>
   open: (id: string) => Promise<void>
   newProject: (name?: string) => Promise<void>
+  newExample: () => Promise<void>
+  startProject: (scene: Scene, name: string) => Promise<void>
   save: () => Promise<void>
   rename: (name: string) => Promise<void>
   remove: (id: string) => Promise<void>
@@ -59,10 +63,9 @@ export const useProjects = create<ProjectsState>()(
           if (id) {
             await get().open(id)
           } else {
-            // No project yet — back the scene currently loaded (demo/local) with a real row.
-            const scene = useScene.getState().scene
-            const p = await api.createProject(scene.name || 'Untitled', scene)
-            set({ currentId: p.id, list: [summary(p)] })
+            // No project yet — start BLANK (the honest default), not the demo flat. The demo
+            // is reachable on the home screen via "try an example".
+            await get().startProject(emptyScene('Untitled'), 'Untitled')
           }
           set({ booted: true, status: 'saved' })
         } catch {
@@ -79,13 +82,23 @@ export const useProjects = create<ProjectsState>()(
         set({ currentId: id, status: 'saved' })
       },
 
-      newProject: async (name = 'Untitled') => {
+      // Create a project backed by a given scene, load it, and make it current.
+      startProject: async (scene, name) => {
         hydrating = true
-        useScene.getState().resetToTemplate()
+        useScene.getState().setScene(scene)
         hydrating = false
-        const scene = useScene.getState().scene
         const p = await api.createProject(name, scene)
         set((s) => ({ currentId: p.id, list: [summary(p), ...s.list], status: 'saved' }))
+      },
+
+      // A new project starts BLANK — no more booting everyone into the demo flat.
+      newProject: async (name = 'Untitled') => {
+        await get().startProject(emptyScene(name), name)
+      },
+
+      // The demo is now an explicit choice, not the default.
+      newExample: async () => {
+        await get().startProject(structuredClone(DEMO_SCENE), DEMO_SCENE.name || 'Example flat')
       },
 
       save: async () => {

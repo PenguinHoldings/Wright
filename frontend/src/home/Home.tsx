@@ -11,7 +11,8 @@ import { useLooks } from '../refs/looks'
 import { useLibrary } from '../refs/library'
 import { importImageBlob } from '../refs/import'
 import { useStage } from '../workspace/stage'
-import ImportOverlay from '../floorplan/ImportOverlay'
+import { useProjects } from '../projects/store'
+import RoomBuilder from '../scene/RoomBuilder'
 
 export default function Home() {
   const setView = useView((s) => s.setView)
@@ -23,10 +24,9 @@ export default function Home() {
   const refCount = useLibrary((s) => s.cards.length)
   const [text, setText] = useState('')
   const [dragOver, setDragOver] = useState(false)
-  const [planFile, setPlanFile] = useState<File | null>(null)
+  const [showBuilder, setShowBuilder] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const planInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { void loadLooks() }, [loadLooks])
 
@@ -104,24 +104,16 @@ export default function Home() {
                 >
                   +
                 </button>
-                {/* Importing a plan is its own action, not a kind of reference — it replaces
-                    the space rather than adding to the moodboard. */}
-                <input
-                  ref={planInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => { const f = e.target.files?.[0]; if (f) setPlanFile(f); e.target.value = '' }}
-                />
+                {/* Build the space by hand — the honest path (no faked plan extraction). */}
                 <button
-                  onClick={() => planInputRef.current?.click()}
-                  title="Import a floor plan and build the space from it"
+                  onClick={() => setShowBuilder(true)}
+                  title="Enter your rooms and their sizes to build the space"
                   className="flex h-9 items-center gap-1.5 rounded-lg border border-hairline px-3 text-[12px] text-ink-soft transition-colors hover:border-line hover:text-ink"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="1" /><path d="M3 10h6M9 3v18M15 21v-6M15 15h6" />
                   </svg>
-                  Import floor plan
+                  Build rooms
                 </button>
                 <div className="flex h-9 items-center rounded-lg border border-hairline px-3 transition-colors hover:border-line">
                   <div className="flex flex-col justify-center leading-none">
@@ -152,6 +144,16 @@ export default function Home() {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
               </button>
             </div>
+          </div>
+
+          <div className="mt-3 text-center text-[12.5px] text-mute">
+            New here?{' '}
+            <button
+              onClick={() => { void useProjects.getState().newExample(); openWorkspace() }}
+              className="text-brass transition-colors hover:underline"
+            >
+              try an example flat
+            </button>
           </div>
 
           {looks.length > 0 && (
@@ -202,7 +204,7 @@ export default function Home() {
         </div>
       )}
 
-      {planFile && <ImportOverlay file={planFile} onClose={() => setPlanFile(null)} />}
+      {showBuilder && <RoomBuilder onClose={() => setShowBuilder(false)} />}
     </div>
   )
 }
