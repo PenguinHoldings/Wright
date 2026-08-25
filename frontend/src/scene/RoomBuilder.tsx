@@ -35,19 +35,17 @@ export default function RoomBuilder({ onClose }: { onClose: () => void }) {
     setRooms((rs) => rs.map((r, idx) => (idx === i ? { ...r, ...p } : r)))
 
   const addRoom = () => {
-    setRooms((rs) => {
-      const n = rs.length
-      const room: RoomRect = {
-        name: `Room ${n + 1}`,
-        category: 'bedroom',
-        x: clamp(1 + n * 0.5, 0, PLAN_W - 3),
-        y: clamp(1 + n * 0.5, 0, PLAN_H - 3),
-        w: 3,
-        h: 3,
-      }
-      setSel(n)
-      return [...rs, room]
-    })
+    const n = rooms.length
+    const room: RoomRect = {
+      name: `Room ${n + 1}`,
+      category: 'bedroom',
+      x: clamp(1 + n * 0.5, 0, PLAN_W - 3),
+      y: clamp(1 + n * 0.5, 0, PLAN_H - 3),
+      w: 3,
+      h: 3,
+    }
+    setRooms((rs) => [...rs, room])
+    setSel(n)
   }
 
   const removeRoom = (i: number) => {
@@ -55,18 +53,22 @@ export default function RoomBuilder({ onClose }: { onClose: () => void }) {
     setSel((s) => (s >= i ? Math.max(0, s - 1) : s))
   }
 
-  const toMetres = (e: React.PointerEvent): { x: number; y: number } => {
-    const svg = svgRef.current!
+  const toMetres = (e: React.PointerEvent): { x: number; y: number } | null => {
+    const svg = svgRef.current
+    const ctm = svg?.getScreenCTM()
+    if (!svg || !ctm) return null
     const pt = svg.createSVGPoint()
     pt.x = e.clientX
     pt.y = e.clientY
-    const m = pt.matrixTransform(svg.getScreenCTM()!.inverse())
+    const m = pt.matrixTransform(ctm.inverse())
     return { x: m.x, y: m.y }
   }
 
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current) return
-    const { x, y } = toMetres(e)
+    const p = toMetres(e)
+    if (!p) return
+    const { x, y } = p
     setRooms((rs) =>
       rs.map((r, idx) => {
         if (idx !== drag.current!.id) return r
@@ -85,8 +87,8 @@ export default function RoomBuilder({ onClose }: { onClose: () => void }) {
   const startMove = (e: React.PointerEvent, i: number) => {
     e.stopPropagation()
     setSel(i)
-    const { x, y } = toMetres(e)
-    drag.current = { mode: 'move', id: i, dx: x - rooms[i].x, dy: y - rooms[i].y }
+    const p = toMetres(e)
+    drag.current = { mode: 'move', id: i, dx: p ? p.x - rooms[i].x : 0, dy: p ? p.y - rooms[i].y : 0 }
     ;(e.target as Element).setPointerCapture?.(e.pointerId)
   }
   const startResize = (e: React.PointerEvent, i: number) => {
