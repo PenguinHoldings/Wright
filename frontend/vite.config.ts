@@ -13,13 +13,16 @@ export default defineConfig({
     // in its own chunk. Order matters: @react-three matches "react", so check it first.
     rollupOptions: {
       output: {
+        // Only split the heavy 3D stack into its own cacheable chunks. React (and everything
+        // else) is left to Rollup's default chunking — manually splitting React into its own
+        // chunk created a circular vendor↔react dependency that broke init order (white screen:
+        // "Cannot set properties of undefined (setting 'Activity')").
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined
           if (id.includes('three-gpu-pathtracer')) return 'pathtracer'
           if (id.includes('@react-three') || id.includes('postprocessing') || id.includes('n8ao')) return 'r3f'
           if (id.includes('/three/') || id.includes('three-stdlib') || id.includes('/three-mesh')) return 'three'
-          if (id.includes('/react') || id.includes('/scheduler/')) return 'react'
-          return 'vendor'
+          return undefined
         },
       },
     },
