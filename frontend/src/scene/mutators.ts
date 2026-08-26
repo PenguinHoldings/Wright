@@ -10,6 +10,8 @@ import { useCameraRig, type FocusBox } from '../render3d/camera-rig'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
 import { makeOpening, openingFits, clampOpeningPosition, openingsOnWall } from './openings'
+import { kitchenItemsFromRun, pointInPolygon } from './kitchen-layout'
+import { isCabinetItem } from './kitchen-assets'
 import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placement'
 import { findFreePosition, zoneForPoint, isNonBlocking } from './collision'
 import { sceneObstacles } from './obstacles'
@@ -198,6 +200,19 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           }
           s.updateOpening(target.id, patch)
           results.push({ tool: call.name, ok: true, detail: `resized ${target.type} on ${wallLabel(a)}` })
+          break
+        }
+        case 'layout_kitchen': {
+          const zoneId = resolveRegion(reg, String(a.zone_waypoint))
+          const zone = zoneId ? useScene.getState().scene.zones.find((z) => z.id === zoneId) : undefined
+          if (!zone) { results.push({ tool: call.name, ok: false, error: `unknown kitchen region: ${a.zone_waypoint}` }); break }
+          const items = kitchenItemsFromRun(zone, useScene.getState().scene.walls, useScene.getState().scene.openings)
+          if (!items.length) { results.push({ tool: call.name, ok: false, error: `no wall in ${zone.name} has a long enough clear run for cabinets` }); break }
+          // Re-layout: drop any cabinet items already inside this zone, then place the fresh run.
+          const existing = useScene.getState().scene.items.filter((it) => isCabinetItem(it.assetKey) && pointInPolygon(it.position, zone.polygon))
+          if (existing.length) s.removeItems(existing.map((it) => it.id))
+          for (const it of items) s.addItem(it)
+          results.push({ tool: call.name, ok: true, detail: `laid out ${items.length} cabinet units in ${zone.name}` })
           break
         }
         case 'place_object': {

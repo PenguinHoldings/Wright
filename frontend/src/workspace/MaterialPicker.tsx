@@ -12,6 +12,7 @@ import { useSources } from '../sourcing/useSources'
 import ProductRow from '../sourcing/ProductRow'
 import { useDecisions } from '../refs/decisions'
 import OpeningsEditor from './OpeningsEditor'
+import KitchenActions from './KitchenActions'
 
 interface Preset { label: string; name: string; color: string }
 interface Group { title: string; swatches: Preset[] }
@@ -193,6 +194,7 @@ export default function MaterialPicker() {
       </p>
 
       {isWall && <OpeningsEditor wallId={selection.id} />}
+      {!isWall && <KitchenActions zoneId={selection.id} />}
 
       <ShopFinish materialName={current.name} />
     </div>

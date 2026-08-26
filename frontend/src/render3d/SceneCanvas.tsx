@@ -38,6 +38,9 @@ import { sunForHour } from '../scene/time-of-day'
 import { getMaps, mapsReady, whenMapsReady, materialKind, tileSizeFor, dispScaleFor, tintColor, antiTileOnBeforeCompile, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
 import { OpeningDecor, Cornice, CeilingFixture, Kitchenette, WallPlates } from './decor'
+import CabinetUnit from './cabinet'
+import { isCabinetItem } from '../scene/kitchen-assets'
+import { zoneHasCabinets } from '../scene/kitchen-layout'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 
 // Shader tables required for rectAreaLight — one-time module init.
@@ -673,7 +676,9 @@ const Item = memo(function Item({ item, hovered, selected, onHover, onSelect }: 
   const glow = 0
   const { width, depth, height } = item.dimensions
 
-  const body = glbUrl ? (
+  const body = isCabinetItem(item.assetKey) ? (
+    <CabinetUnit item={item} events={events} />
+  ) : glbUrl ? (
     <GLBErrorBoundary fallback={<ItemBox item={item} glow={glow} events={events} />}>
       <Suspense fallback={<ItemBox item={item} glow={glow} events={events} />}>
         <GLBMesh item={item} glbUrl={glbUrl} rotationOffsetY={asset?.transform?.rotationY ?? 0} liftY={(asset?.transform?.liftY ?? 0) + (asset?.category === 'rug' ? RUG_LIFT : 0)} events={events} />
@@ -1186,9 +1191,13 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
         {scene.walls.map((w) => (
           <WallPlates key={`wp${w.id}`} wall={w} openings={scene.openings} roomCenter={roomCenter} thickness={WALL_THICKNESS} />
         ))}
-        {scene.zones.filter((z) => z.category === 'kitchen').map((z) => (
-          <Kitchenette key={`k${z.id}`} zone={z} walls={scene.walls} openings={scene.openings} />
-        ))}
+        {/* Baked kitchen run — the instant default. Steps aside for a zone the moment it holds
+            real cabinet items (laid out or placed), so the two never double up. */}
+        {scene.zones
+          .filter((z) => z.category === 'kitchen' && !zoneHasCabinets(scene, z))
+          .map((z) => (
+            <Kitchenette key={`k${z.id}`} zone={z} walls={scene.walls} openings={scene.openings} />
+          ))}
         <Ceilings zones={scene.zones} height={ceilingHeight} />
         {/* Construction-intent markup layer (W7) — sits above the finished render, toggleable. */}
         <MarkupLayer scene={scene} ceilingHeight={ceilingHeight} />

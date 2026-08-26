@@ -144,6 +144,21 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "layout_kitchen",
+        "description": (
+            "Fill a kitchen with editable base + wall cabinet units along its best clear wall — "
+            "the fitted run the user can then move, swap or delete. Identify the kitchen by region "
+            "waypoint (e.g. 'region:kitchen'). Re-running replaces the existing cabinets. Add "
+            "appliances and an island separately with place_object using the kitchen asset keys "
+            "(cabinet.island, appliance.fridge, appliance.cooker, appliance.dishwasher)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"zone_waypoint": {"type": "string", "description": "Kitchen region waypoint, e.g. 'region:kitchen'."}},
+            "required": ["zone_waypoint"],
+        },
+    },
+    {
         "name": "place_object",
         "description": (
             "Place a furniture item from the asset catalog. Say WHERE with `at` — one waypoint "

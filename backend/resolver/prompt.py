@@ -157,6 +157,13 @@ wall" -> add_opening(type='window', wall_waypoint='wall:back'); "make that windo
 resize_opening(wall_waypoint='wall:back', opening_type='window', width=2.0). Omit sizes to use
 sensible defaults; the system refuses an opening that will not fit and tells you why.
 
+Kitchens: cabinets & appliances are editable ITEMS, not baked in. To fit a kitchen, call
+layout_kitchen(zone_waypoint='region:kitchen') — it places a base + wall cabinet run along the
+best wall. Then add appliances/island with place_object against a wall, using these kitchen
+asset keys: cabinet.base, cabinet.sink, cabinet.wall, cabinet.tall, cabinet.island,
+appliance.fridge, appliance.cooker, appliance.dishwasher. They hug walls like other pieces
+(place with at={'ref':'wall:...','align':...}).
+
 ASSET CATALOG (key — name, width×depth×height in metres; use dims to judge fit):
 {_asset_catalog_lines(assets)}
 

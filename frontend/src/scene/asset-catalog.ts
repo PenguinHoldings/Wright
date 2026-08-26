@@ -4,6 +4,7 @@
  */
 import { apiUrl } from '../api-base'
 import { assetUrl } from '../asset-base'
+import { KITCHEN_ASSETS } from './kitchen-assets'
 
 export interface Asset {
   key: string
@@ -26,7 +27,10 @@ export interface Asset {
   generated?: boolean
 }
 
-let CACHE: Asset[] = []
+// Kitchen cabinets/appliances are parametric (no GLB) and always available — independent of the
+// backend fetch — so a kitchen is editable even offline and in tests. Backend furniture is
+// merged on top when it loads.
+let CACHE: Asset[] = [...KITCHEN_ASSETS]
 
 export async function loadAssets(): Promise<void> {
   try {
@@ -40,9 +44,11 @@ export async function loadAssets(): Promise<void> {
       console.error('[catalog] expected array, got', data)
       return
     }
-    // Point GLB URLs at the asset base (R2/CDN in prod; unchanged relative /assets in dev).
-    CACHE = (data as Asset[]).map((a) => ({ ...a, glb_url: assetUrl(a.glb_url) }))
-    console.info(`[catalog] loaded ${CACHE.length} assets`, CACHE.map((a) => a.key))
+    // Point GLB URLs at the asset base (R2/CDN in prod; unchanged relative /assets in dev), then
+    // keep the parametric kitchen assets alongside the fetched furniture.
+    const fetched = (data as Asset[]).map((a) => ({ ...a, glb_url: assetUrl(a.glb_url) }))
+    CACHE = [...fetched, ...KITCHEN_ASSETS]
+    console.info(`[catalog] loaded ${fetched.length} assets (+${KITCHEN_ASSETS.length} kitchen)`)
   } catch (err) {
     console.error('[catalog] fetch failed (backend down? proxy misconfigured?):', err)
   }
