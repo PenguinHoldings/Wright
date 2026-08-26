@@ -59,6 +59,91 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "add_opening",
+        "description": (
+            "Add a door or window to a wall. Address the wall the SAME way as set_wall_material: "
+            "a direct 'wall_waypoint' (e.g. 'wall:back', 'wall:left'), or 'relation'+'relative_to'. "
+            "Omit width/height/position to use sensible defaults (door 0.9x2.1 m, window 1.2x1.4 m "
+            "with a 0.9 m sill) placed in the first free spot on the wall. Give 'position' (0..1 "
+            "along the wall) and 'width'/'height'/'sill' (metres) only when the user is specific. "
+            "The edit is refused if it will not fit clear of the wall ends and other openings."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "type": {"type": "string", "enum": ["door", "window"]},
+                "wall_waypoint": {"type": "string", "description": "Direct surface waypoint, e.g. 'wall:back'. Omit if using relation+relative_to."},
+                "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
+                "relative_to": {"type": "string", "description": "Reference surface for 'relation'."},
+                "position": {"type": "number", "description": "Centre along the wall, 0 (start) to 1 (end). Optional."},
+                "width": {"type": "number", "description": "Metres. Optional."},
+                "height": {"type": "number", "description": "Metres. Optional."},
+                "sill": {"type": "number", "description": "Window sill height in metres (ignored for doors). Optional."},
+            },
+            "required": ["type"],
+        },
+    },
+    {
+        "name": "move_opening",
+        "description": (
+            "Slide an existing door/window along its wall to a new 'position' (0..1). Address the "
+            "wall like set_wall_material, then pick the opening with 'opening_type' (door|window) "
+            "and 'index' (0 = first from the wall start; default 0). Refused if it would collide."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "wall_waypoint": {"type": "string"},
+                "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
+                "relative_to": {"type": "string"},
+                "opening_type": {"type": "string", "enum": ["door", "window"], "description": "Narrow to doors or windows on the wall. Optional."},
+                "index": {"type": "integer", "description": "Which one along the wall (0-based from the start). Default 0."},
+                "position": {"type": "number", "description": "New centre, 0..1 along the wall."},
+            },
+            "required": ["position"],
+        },
+    },
+    {
+        "name": "resize_opening",
+        "description": (
+            "Change the size of an existing door/window. Address the wall + opening like "
+            "move_opening (wall_waypoint/relation, opening_type, index), then give any of 'width', "
+            "'height', 'sill' (metres). Refused if the new width no longer fits the wall."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "wall_waypoint": {"type": "string"},
+                "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
+                "relative_to": {"type": "string"},
+                "opening_type": {"type": "string", "enum": ["door", "window"]},
+                "index": {"type": "integer"},
+                "width": {"type": "number"},
+                "height": {"type": "number"},
+                "sill": {"type": "number"},
+            },
+            "required": [],
+        },
+    },
+    {
+        "name": "remove_opening",
+        "description": (
+            "Remove an existing door/window. Address the wall + opening like move_opening "
+            "(wall_waypoint/relation, opening_type, index)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "wall_waypoint": {"type": "string"},
+                "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
+                "relative_to": {"type": "string"},
+                "opening_type": {"type": "string", "enum": ["door", "window"]},
+                "index": {"type": "integer"},
+            },
+            "required": [],
+        },
+    },
+    {
         "name": "place_object",
         "description": (
             "Place a furniture item from the asset catalog. Say WHERE with `at` — one waypoint "

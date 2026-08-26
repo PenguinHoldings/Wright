@@ -9,6 +9,7 @@ import { useScene } from './store'
 import { useCameraRig, type FocusBox } from '../render3d/camera-rig'
 import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
+import { makeOpening, openingFits, clampOpeningPosition, openingsOnWall } from './openings'
 import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placement'
 import { findFreePosition, zoneForPoint, isNonBlocking } from './collision'
 import { sceneObstacles } from './obstacles'
@@ -106,6 +107,16 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
     selectionItemId: sel?.kind === 'item' ? sel.id : null,
   })
 
+  // Resolve the wall an opening tool targets: either a named waypoint (`wall_waypoint`) or a
+  // relation (`relation` + `relative_to`), the same two forms set_wall_material accepts.
+  const resolveWallArg = (a: Record<string, unknown>): string | null => {
+    const relation = a.relation ? (String(a.relation) as WallRelation) : undefined
+    const relativeTo = a.relative_to ? String(a.relative_to) : undefined
+    return resolveWall(reg, relation && relativeTo ? { relation, relativeTo } : { name: String(a.wall_waypoint) })
+  }
+  const wallLabel = (a: Record<string, unknown>): string =>
+    a.relation && a.relative_to ? `${a.relation} ${a.relative_to}` : String(a.wall_waypoint ?? 'wall')
+
   for (const call of calls) {
     const a = call.arguments ?? {}
     try {
@@ -130,6 +141,63 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           s.setZoneFloor(zoneId, mat)
           useEditMemory.getState().record({ kind: 'floor_material', region: String(a.zone_waypoint), material: mat?.name })
           results.push({ tool: call.name, ok: true, detail: `${a.zone_waypoint} → ${mat?.name}` })
+          break
+        }
+        case 'add_opening': {
+          const wallId = resolveWallArg(a)
+          if (!wallId) { results.push({ tool: call.name, ok: false, error: `could not resolve wall: ${wallLabel(a)}` }); break }
+          const wall = useScene.getState().scene.walls.find((w) => w.id === wallId)!
+          const type = a.type === 'door' ? 'door' : 'window'
+          const opening = makeOpening(type, wall, useScene.getState().scene.openings, {
+            width: typeof a.width === 'number' ? a.width : undefined,
+            height: typeof a.height === 'number' ? a.height : undefined,
+            sill: typeof a.sill === 'number' ? a.sill : undefined,
+            position: typeof a.position === 'number' ? a.position : undefined,
+          })
+          if (!opening) { results.push({ tool: call.name, ok: false, error: `no room on ${wallLabel(a)} for a ${type} that size — try a smaller width or a different wall` }); break }
+          s.addOpening(opening)
+          results.push({ tool: call.name, ok: true, detail: `added ${type} on ${wallLabel(a)}` })
+          break
+        }
+        case 'move_opening':
+        case 'resize_opening':
+        case 'remove_opening': {
+          const wallId = resolveWallArg(a)
+          if (!wallId) { results.push({ tool: call.name, ok: false, error: `could not resolve wall: ${wallLabel(a)}` }); break }
+          const scene = useScene.getState().scene
+          const wall = scene.walls.find((w) => w.id === wallId)!
+          const type = a.opening_type === 'door' || a.opening_type === 'window' ? a.opening_type : undefined
+          const list = openingsOnWall(scene.openings, wallId, type)
+          const idx = typeof a.index === 'number' ? a.index : 0
+          const target = list[idx]
+          if (!target) { results.push({ tool: call.name, ok: false, error: `no ${type ?? 'opening'} #${idx} on ${wallLabel(a)}` }); break }
+
+          if (call.name === 'remove_opening') {
+            s.removeOpening(target.id)
+            results.push({ tool: call.name, ok: true, detail: `removed ${target.type} on ${wallLabel(a)}` })
+            break
+          }
+          if (call.name === 'move_opening') {
+            const pos = clampOpeningPosition(wall, target.width, typeof a.position === 'number' ? a.position : target.position)
+            if (!openingFits(wall, scene.openings, { position: pos, width: target.width }, target.id)) {
+              results.push({ tool: call.name, ok: false, error: `can't move the ${target.type} there — it would hit another opening or the wall end` }); break
+            }
+            s.updateOpening(target.id, { position: pos })
+            results.push({ tool: call.name, ok: true, detail: `moved ${target.type} on ${wallLabel(a)}` })
+            break
+          }
+          // resize_opening
+          const width = typeof a.width === 'number' ? a.width : target.width
+          const patch: Partial<typeof target> = { width }
+          if (typeof a.height === 'number') patch.height = a.height
+          if (target.type === 'window' && typeof a.sill === 'number') patch.sill = a.sill
+          const pos = clampOpeningPosition(wall, width, target.position)
+          patch.position = pos
+          if (!openingFits(wall, scene.openings, { position: pos, width }, target.id)) {
+            results.push({ tool: call.name, ok: false, error: `can't resize the ${target.type} to ${width.toFixed(2)} m there — not enough clear wall` }); break
+          }
+          s.updateOpening(target.id, patch)
+          results.push({ tool: call.name, ok: true, detail: `resized ${target.type} on ${wallLabel(a)}` })
           break
         }
         case 'place_object': {

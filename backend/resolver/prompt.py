@@ -150,6 +150,13 @@ Relational walls: if the user describes a wall by its position relative to anoth
 set_wall_material with relation + relative_to instead of guessing a name — e.g.
 relation='opposite', relative_to='wall:back'. relations: opposite, adjacent, left_of, right_of.
 
+Doors & windows are EDITABLE, not fixed. To match the user's real space or change the light,
+call add_opening / move_opening / resize_opening / remove_opening. Address the wall the same
+way as set_wall_material (wall_waypoint or relation+relative_to). "add a window to the back
+wall" -> add_opening(type='window', wall_waypoint='wall:back'); "make that window wider" ->
+resize_opening(wall_waypoint='wall:back', opening_type='window', width=2.0). Omit sizes to use
+sensible defaults; the system refuses an opening that will not fit and tells you why.
+
 ASSET CATALOG (key — name, width×depth×height in metres; use dims to judge fit):
 {_asset_catalog_lines(assets)}
 

@@ -11,6 +11,7 @@ import type { Material } from '../scene/types'
 import { useSources } from '../sourcing/useSources'
 import ProductRow from '../sourcing/ProductRow'
 import { useDecisions } from '../refs/decisions'
+import OpeningsEditor from './OpeningsEditor'
 
 interface Preset { label: string; name: string; color: string }
 interface Group { title: string; swatches: Preset[] }
@@ -190,6 +191,8 @@ export default function MaterialPicker() {
       <p className="mt-3 text-[11px] leading-relaxed text-mute">
         Custom colour keeps the current finish ({textureClass(current.name)}). Pick a preset to change the material.
       </p>
+
+      {isWall && <OpeningsEditor wallId={selection.id} />}
 
       <ShopFinish materialName={current.name} />
     </div>

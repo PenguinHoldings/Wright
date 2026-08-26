@@ -7,7 +7,7 @@
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Scene, Material, ItemNode, AnnotationNode, LightingPreset, Vec2 } from './types'
+import type { Scene, Material, ItemNode, OpeningNode, AnnotationNode, LightingPreset, Vec2 } from './types'
 // The starting apartment is the demo flat (Unit 402): every room a rectangle, an 11 m open
 // north elevation, and a CLOSED kitchen — which is how core-and-shell units are actually
 // handed over, so opening it up is a real first move rather than a contrived one.
@@ -30,6 +30,9 @@ interface SceneState {
   updateItem: (itemId: string, patch: Partial<ItemNode>) => void
   removeItem: (itemId: string) => void
   removeItems: (itemIds: string[]) => void
+  addOpening: (opening: OpeningNode) => void
+  updateOpening: (openingId: string, patch: Partial<OpeningNode>) => void
+  removeOpening: (openingId: string) => void
   addAnnotation: (annotation: AnnotationNode) => void
   removeAnnotation: (annotationId: string) => void
   setLighting: (preset: LightingPreset) => void
@@ -103,6 +106,22 @@ export const useScene = create<SceneState>()(
           const drop = new Set(itemIds)
           return { scene: { ...s.scene, items: s.scene.items.filter((it) => !drop.has(it.id)) } }
         }),
+
+      addOpening: (opening) =>
+        set((s) => ({ scene: { ...s.scene, openings: [...s.scene.openings, opening] } })),
+
+      updateOpening: (openingId, patch) =>
+        set((s) => ({
+          scene: {
+            ...s.scene,
+            openings: s.scene.openings.map((o) =>
+              o.id === openingId ? { ...o, ...patch, id: o.id, type: patch.type ?? o.type } : o,
+            ),
+          },
+        })),
+
+      removeOpening: (openingId) =>
+        set((s) => ({ scene: { ...s.scene, openings: s.scene.openings.filter((o) => o.id !== openingId) } })),
 
       addAnnotation: (annotation) =>
         set((s) => ({ scene: { ...s.scene, annotations: [...(s.scene.annotations ?? []), annotation] } })),
