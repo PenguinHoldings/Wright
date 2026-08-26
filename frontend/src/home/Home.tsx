@@ -24,8 +24,19 @@ export default function Home() {
   const [text, setText] = useState('')
   const [showBuilder, setShowBuilder] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const warmed = useRef(false)
 
   useEffect(() => { void loadLooks() }, [loadLooks])
+
+  // Warm the workspace chunk (the 3D stack — three/r3f/drei, ~640 KB gz) on the FIRST intent
+  // signal: focusing the composer or hovering a primary CTA. By the time the user actually
+  // opens the workspace the module is decoded, so entry is instant — yet a visitor who bounces
+  // off the landing page never downloads it (the page itself stays ~70 KB of JS). Idempotent.
+  const warmWorkspace = useCallback(() => {
+    if (warmed.current) return
+    warmed.current = true
+    void import('../workspace/Workspace')
+  }, [])
 
   const openWorkspace = useCallback((directive?: string) => {
     if (directive?.trim()) useStage.getState().setPendingDirective(directive.trim())
@@ -42,6 +53,7 @@ export default function Home() {
         <span className="text-[21px] font-semibold tracking-tight">Wright</span>
         <button
           onClick={() => openWorkspace()}
+          onMouseEnter={warmWorkspace}
           className="rounded-md px-2.5 py-1 text-[12.5px] text-ink-soft transition-colors hover:bg-inset hover:text-ink"
         >
           Open workspace
@@ -60,6 +72,7 @@ export default function Home() {
               ref={inputRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
+              onFocus={warmWorkspace}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey && canStart) { e.preventDefault(); openWorkspace(text) }
               }}
@@ -110,6 +123,7 @@ export default function Home() {
             New here?{' '}
             <button
               onClick={() => { void useProjects.getState().newExample(); openWorkspace() }}
+              onMouseEnter={warmWorkspace}
               className="text-brass transition-colors hover:underline"
             >
               try an example flat
@@ -124,6 +138,7 @@ export default function Home() {
                   <button
                     key={l.id}
                     onClick={() => { chooseLook(l.id); openWorkspace() }}
+                    onMouseEnter={warmWorkspace}
                     className={`group rounded-xl border p-4 text-left transition-colors ${
                       l.id === activeLookId
                         ? 'border-brass bg-gold-wash'
@@ -146,6 +161,7 @@ export default function Home() {
                   <button
                     key={p.id}
                     onClick={() => { void useProjects.getState().open(p.id); openWorkspace() }}
+                    onMouseEnter={warmWorkspace}
                     className={`flex w-full items-center justify-between rounded-xl border bg-panel px-5 py-4 text-left transition-colors ${p.id === currentId ? 'border-line' : 'border-hairline hover:border-line'}`}
                   >
                     <div>
