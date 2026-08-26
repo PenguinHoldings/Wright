@@ -274,9 +274,10 @@ RULES:
   down just to force a fit.
 - REAL PRODUCTS: when the user asks for a real / branded / buyable product ("an IKEA sofa",
   "a real Ariika bean bag", "something I can order"), use add_to_room with search keywords —
-  it finds the product in the scraped Egyptian price book, generates its 3D asset from the
-  product photo (~30s, ~$0.02 first time, cached after), and places it (same `at` forms).
-  For generic furniture, prefer place_object with the built-in catalog — instant and free.
+  it finds the product in the scraped Egyptian price book, places a clean category proxy, and
+  binds the real product so the bill prices it EXACTLY with a retailer link. It is now instant
+  and free (no 3D generation), so prefer it whenever a real, priced piece matters; use
+  place_object with the built-in catalog for quick generic staging.
 - CONSTRUCTION INTENT: when the user asks for structural or MEP work — knocking down a
   wall, adding power outlets, light switches, ceiling lights, AC units, or drainage/plumbing
   points — call annotate_construction with the right `kind` and an `at` waypoint (wall:* for

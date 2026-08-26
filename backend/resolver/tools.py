@@ -315,15 +315,14 @@ TOOL_SCHEMAS = [
     {
         "name": "add_to_room",
         "description": (
-            "Add a REAL retail product from the scraped Egyptian price catalog (IKEA Egypt, "
-            "Ariika, Cleopatra…) to the room. Searches the price book by keywords, generates "
-            "the product's 3D asset from its photo on demand (Meta SAM 3D — takes ~30s and "
-            "costs ~$0.02 the first time; cached per product after), then places it exactly "
-            "like place_object. Use when the user asks for a real / buyable / branded product "
-            "('add an IKEA sofa', 'a real Ariika bean bag', 'something I can actually order'). "
-            "For generic furniture, prefer the built-in catalog with place_object — it's "
-            "instant and free. Say WHERE with `at` (same forms as place_object); omitted, the "
-            "item lands in the middle of the largest room."
+            "Add a REAL, buyable retail product from the scraped Egyptian price catalog (IKEA "
+            "Egypt, Ariika, Cleopatra…) to the room. Searches the price book by keywords, places "
+            "a clean category proxy INSTANTLY (no cost), and BINDS the real product so the bill "
+            "prices it exactly and links to the retailer. Prefer this whenever the user wants "
+            "something they can actually buy ('add a real 3-seat sofa', 'an IKEA wardrobe', "
+            "'something I can order') — it is now just as fast as place_object but with a real "
+            "price attached. Say WHERE with `at` (same forms as place_object); omitted, the item "
+            "lands in the middle of the largest room."
         ),
         "input_schema": {
             "type": "object",

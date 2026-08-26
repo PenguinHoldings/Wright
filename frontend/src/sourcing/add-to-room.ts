@@ -1,16 +1,18 @@
 /**
- * Catalog → room bridge: turn a scraped retailer product into a placed scene item.
+ * Catalog → room bridge (pillar B): turn a scraped retailer product into a placed scene item.
  *
- * Shared by the Catalog tab's "Add to room" button and the Resolver's add_to_room tool:
- * generate the product's 3D asset on demand (SAM 3D via the backend, cached per product),
- * refresh the asset catalog, then place it through the normal place_object mutator so
- * collision, undo, edit-memory, and camera-follow all behave exactly like any other edit.
+ * Proxy-first: classify the product to a clean 3D PROXY and place that instantly (no per-product
+ * 3D generation, no cost), then BIND the real product for the exact price/link. The viewport
+ * shows a good category proxy; the bill and the "View product" link are the real thing. On-demand
+ * SAM-3D generation is no longer the critical path (it stays available as an optional "exact 3D"
+ * upgrade elsewhere). Shared by the Catalog tab's button and the Resolver's add_to_room tool.
  */
 import { dispatch, type DispatchResult } from '../scene/mutators'
 import { useScene } from '../scene/store'
 import type { Vec2 } from '../scene/types'
 import { fetchCatalog, type CatalogRow } from './catalog'
-import { generateAsset, matchCatalogRow, type GenerateResult } from './asset-generate'
+import { matchCatalogRow } from './asset-generate'
+import { proxyForProduct } from './product-classifier'
 
 function polygonArea(poly: Vec2[]): number {
   let a = 0
@@ -30,61 +32,46 @@ export function defaultRegionRef(): string | null {
 
 export interface AddOutcome {
   result: DispatchResult
-  gen?: GenerateResult
   row?: CatalogRow
 }
 
-/** Generate the asset for a specific catalog row and place it. `at` takes the same
- *  waypoint forms as place_object; omitted → the middle of the largest room. */
-export async function addRowToRoom(
-  row: CatalogRow,
-  at?: unknown,
-  dimensions?: { width: number; depth: number; height: number },
-): Promise<AddOutcome> {
-  if (!row.image) {
-    return { result: { tool: 'add_to_room', ok: false, error: `"${row.title}" has no product image to generate from` }, row }
-  }
-  let gen: GenerateResult
-  try {
-    gen = await generateAsset({
-      image_url: row.image,
-      name: row.title,
-      category: row.category,
-      dimensions,
-    })
-  } catch (e) {
-    return { result: { tool: 'add_to_room', ok: false, error: e instanceof Error ? e.message : String(e) }, row }
-  }
-  const target = at ?? (defaultRegionRef() ? { ref: defaultRegionRef() } : undefined)
-  if (!target) {
-    return { result: { tool: 'add_to_room', ok: false, error: 'no room to place into (scene has no zones)' }, gen, row }
-  }
-  const [placed] = dispatch([{ name: 'place_object', arguments: { asset_key: gen.asset.key, at: target } }])
-  if (!placed.ok) return { result: { ...placed, tool: 'add_to_room' }, gen, row }
-  // Bind the real product to the just-placed item so the bill prices it EXACTLY (pillar B) —
-  // the generated GLB is only the proxy; these are the commerce facts. place_object appends,
-  // so the new item is the last one.
+/** Bind a scraped product's commerce facts onto the just-placed item (place_object appends). */
+function bindProductToLastItem(row: CatalogRow): void {
   const items = useScene.getState().scene.items
-  const placedItem = items[items.length - 1]
-  if (placedItem) {
-    useScene.getState().updateItem(placedItem.id, {
+  const placed = items[items.length - 1]
+  if (placed) {
+    useScene.getState().updateItem(placed.id, {
       product: { title: row.title, price_egp: row.price, url: row.url, retailer: row.retailerName, image: row.image },
     })
   }
+}
+
+/** Place a proxy for a specific catalog row and bind the real product. `at` takes the same
+ *  waypoint forms as place_object; omitted → the middle of the largest room. Instant, no cost. */
+export async function addRowToRoom(row: CatalogRow, at?: unknown): Promise<AddOutcome> {
+  const target = at ?? (defaultRegionRef() ? { ref: defaultRegionRef() } : undefined)
+  if (!target) {
+    return { result: { tool: 'add_to_room', ok: false, error: 'no room to place into (scene has no zones)' }, row }
+  }
+  const proxy = proxyForProduct(row.title)
+  if (!proxy) {
+    return {
+      result: { tool: 'add_to_room', ok: false, error: `couldn't tell what kind of piece "${row.title}" is — it may not be a placeable furniture item` },
+      row,
+    }
+  }
+  const [placed] = dispatch([{ name: 'place_object', arguments: { asset_key: proxy.key, at: target } }])
+  if (!placed.ok) return { result: { ...placed, tool: 'add_to_room' }, row }
+  bindProductToLastItem(row)
   const price = row.price != null ? ` · EGP ${Math.round(row.price).toLocaleString('en-US')}` : ''
-  const genNote = gen.cached ? 'cached asset' : `generated for ~$${gen.cost_usd.toFixed(2)}`
   return {
-    result: {
-      tool: 'add_to_room',
-      ok: true,
-      detail: `${row.title} (${row.retailerName}${price}) — ${genNote}; ${placed.detail ?? 'placed'}`,
-    },
-    gen,
+    result: { tool: 'add_to_room', ok: true, detail: `${row.title} (${row.retailerName}${price}) — placed` },
     row,
   }
 }
 
-/** Resolver tool entry: search the price book by keywords, then generate + place. */
+/** Resolver tool entry: search the price book by keywords, then place a proxy + bind the real
+ *  product. Instant (no generation) — lets the model add a real, exactly-priced piece. */
 export async function addQueryToRoom(args: Record<string, unknown>): Promise<DispatchResult> {
   const query = String(args.query ?? '').trim()
   if (!query) return { tool: 'add_to_room', ok: false, error: 'add_to_room needs a `query`' }
@@ -98,6 +85,5 @@ export async function addQueryToRoom(args: Record<string, unknown>): Promise<Dis
   if (!row) {
     return { tool: 'add_to_room', ok: false, error: `no catalog product matched "${query}" — try different keywords or place a built-in asset instead` }
   }
-  const dims = args.dimensions as { width: number; depth: number; height: number } | undefined
-  return (await addRowToRoom(row, args.at, dims)).result
+  return (await addRowToRoom(row, args.at)).result
 }
