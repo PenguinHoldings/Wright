@@ -31,3 +31,7 @@ public/__demo-scene.json
 
 # Optimized asset build output (CDN-bound, not committed)
 .asset-build/
+
+# 3D assets are served from R2/CDN, never committed (they bloat git to >1GB)
+frontend/public/assets/
+frontend/public/textures/
