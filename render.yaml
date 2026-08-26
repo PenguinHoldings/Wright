@@ -10,8 +10,8 @@ services:
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: starter
-    healthCheckPath: /api/health
+    plan: free               # $0; spins down after ~15 min idle (cold start on next hit).
+    healthCheckPath: /api/health   # Upgrade to `starter` (~$7/mo) for always-on, no cold start.
     envVars:
       - key: APP_ENV
         value: production
