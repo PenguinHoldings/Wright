@@ -53,6 +53,21 @@ export interface OpeningNode {
   sill?: number
 }
 
+/**
+ * A real, buyable product bound to a placed item (pillar B). This is the explicit link that
+ * makes the bill exact BY CONSTRUCTION — the price/URL come from a specific scraped retailer
+ * product the user or AI chose, never a fuzzy guess. The 3D in the viewport stays a proxy; only
+ * the commerce facts are bound here.
+ */
+export interface BoundProduct {
+  title: string
+  /** Exact retail price in EGP, or null when the listing had no price. */
+  price_egp: number | null
+  url: string
+  retailer: string
+  image?: string | null
+}
+
 export interface ItemNode {
   id: string
   type: 'item'
@@ -64,6 +79,8 @@ export interface ItemNode {
   dimensions: { width: number; depth: number; height: number }
   color?: string
   placedBy?: 'user' | 'wright_ai'
+  /** The real product this item is bought as (pillar B). When set, the bill prices it exactly. */
+  product?: BoundProduct
 }
 
 /**

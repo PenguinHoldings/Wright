@@ -102,9 +102,9 @@ export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) 
               {bill.furniture.map((f) => (
                 <tr key={f.item.id} className="border-b border-neutral-200">
                   <td className="py-2 pr-3">{f.name}</td>
-                  <td className="py-2 pr-3 text-neutral-500">{f.best?.title ?? '—'}</td>
-                  <td className="py-2 pr-3 text-neutral-500">{f.best?.retailer ?? '—'}</td>
-                  <td className="py-2 text-right">{f.best?.price ?? (f.loading ? '…' : '—')}</td>
+                  <td className="py-2 pr-3 text-neutral-500">{f.productUrl ? f.name : '—'}</td>
+                  <td className="py-2 pr-3 text-neutral-500">{f.retailer ?? '—'}</td>
+                  <td className="py-2 text-right">{f.price != null ? fmtMoney(f.price) : 'no product'}</td>
                 </tr>
               ))}
             </tbody>

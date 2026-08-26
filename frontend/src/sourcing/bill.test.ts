@@ -1,5 +1,53 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { parsePrice, fmtCompact } from './finishes'
+import { priceItem } from './bill'
+import { _setCatalogForTest } from '../scene/asset-catalog'
+import type { ItemNode } from '../scene/types'
+
+const item = (over: Partial<ItemNode>): ItemNode => ({
+  id: 'i', type: 'item', assetKey: 'sofa.generic', position: [0, 0], rotation: 0,
+  dimensions: { width: 1, depth: 1, height: 1 }, ...over,
+})
+
+describe('priceItem — exact, no fuzzy guessing (pillar B)', () => {
+  beforeEach(() => {
+    _setCatalogForTest([
+      { key: 'sofa.priced', name: 'Priced sofa', category: 'sofa', profile_tags: [], glb_url: '', dimensions: { width: 2, depth: 1, height: 1 }, description: '', price_egp: 5000, retailer: 'X', product_url: 'http://x/1' },
+      { key: 'sofa.generic', name: 'Generic sofa', category: 'sofa', profile_tags: [], glb_url: '', dimensions: { width: 2, depth: 1, height: 1 }, description: '' },
+    ])
+  })
+
+  it('prices a bound product exactly, and it wins over the asset', () => {
+    const line = priceItem(item({ assetKey: 'sofa.priced', product: { title: 'Real sofa', price_egp: 7000, url: 'http://r/9', retailer: 'Retailer' } }))
+    expect(line.price).toBe(7000)
+    expect(line.unpriced).toBe(false)
+    expect(line.name).toBe('Real sofa')
+    expect(line.productUrl).toBe('http://r/9')
+    expect(line.retailer).toBe('Retailer')
+  })
+
+  it('falls back to the asset price when the asset itself is a real product', () => {
+    const line = priceItem(item({ assetKey: 'sofa.priced' }))
+    expect(line.price).toBe(5000)
+    expect(line.unpriced).toBe(false)
+    expect(line.productUrl).toBe('http://x/1')
+  })
+
+  it('is honestly unpriced (never guessed) when nothing buyable is bound', () => {
+    const line = priceItem(item({ assetKey: 'sofa.generic' }))
+    expect(line.price).toBeNull()
+    expect(line.unpriced).toBe(true)
+    expect(line.name).toBe('Generic sofa')
+  })
+
+  it('treats a bound product with a null price as unpriced', () => {
+    const line = priceItem(item({ assetKey: 'sofa.generic', product: { title: 'On-request sofa', price_egp: null, url: 'http://r/0', retailer: 'R' } }))
+    expect(line.price).toBeNull()
+    expect(line.unpriced).toBe(true)
+    // but the commerce facts still bind (link/name shown)
+    expect(line.productUrl).toBe('http://r/0')
+  })
+})
 
 describe('parsePrice', () => {
   it('parses plain EGP price strings', () => {

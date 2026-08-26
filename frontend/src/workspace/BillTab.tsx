@@ -6,16 +6,15 @@
  *   FURNITURE — every placed item with its best buyable match.
  * A grade switch re-prices finishes live; the spec sheet prints from here.
  */
+import { useState } from 'react'
 import { useScene } from '../scene/store'
 import { useSelection } from '../scene/selection'
-import { getAsset } from '../scene/asset-catalog'
 import { constructionLines, type ConstructionLine } from '../scene/construction'
-import type { ItemNode } from '../scene/types'
-import { useSources } from '../sourcing/useSources'
 import { useShopDrawer } from '../sourcing/shop-drawer-store'
-import { useBill } from '../sourcing/bill'
+import { useBill, type FurnitureLine } from '../sourcing/bill'
 import { useStage } from './stage'
 import { GRADES, finishesReady, fmtMoney, fmtCompact, type Grade, type PricedLine } from '../sourcing/finishes'
+import ProductPicker from './ProductPicker'
 
 export default function BillTab() {
   const grade = useShopDrawer((s) => s.grade)
@@ -27,6 +26,7 @@ export default function BillTab() {
   const bill = useBill()
 
   const unpriced = bill.finishes.filter((l) => l.cost == null).length
+  const unpricedFurniture = bill.furniture.filter((f) => f.unpriced).length
   const construction = constructionLines(scene)
 
   return (
@@ -92,11 +92,11 @@ export default function BillTab() {
         )}
 
         <Section title="Furniture">
-          {scene.items.length === 0 ? (
-            <Empty>Nothing placed yet. Add furniture in the session and it lands here with a buyable match.</Empty>
+          {bill.furniture.length === 0 ? (
+            <Empty>Nothing placed yet. Add pieces in the session — each one prices exactly once you pick the real product.</Empty>
           ) : (
             <div className="overflow-hidden rounded-xl border border-hairline bg-panel">
-              {scene.items.map((it) => <FurnitureRow key={it.id} item={it} />)}
+              {bill.furniture.map((f) => <FurnitureRow key={f.item.id} line={f} />)}
             </div>
           )}
         </Section>
@@ -118,7 +118,8 @@ export default function BillTab() {
           </div>
           <p className="mt-3 text-[11.5px] leading-relaxed text-mute">
             {unpriced > 0 && `${unpriced} finish${unpriced === 1 ? '' : 'es'} not yet priced. `}
-            ~ marks estimated market prices pending real quotes. Furniture prices are per retailer listing.
+            {unpricedFurniture > 0 && `${unpricedFurniture} piece${unpricedFurniture === 1 ? '' : 's'} need a product — pick one to price it exactly. `}
+            Furniture prices are the exact retail price of the bound product; ~ marks estimated finish prices pending real quotes.
           </p>
         </footer>
       </div>
@@ -227,58 +228,72 @@ function ConstructionRow({ line }: { line: ConstructionLine }) {
   )
 }
 
-function FurnitureRow({ item }: { item: ItemNode }) {
+function FurnitureRow({ line }: { line: FurnitureLine }) {
+  const item = line.item
   const select = useSelection((s) => s.select)
   const setTab = useStage((s) => s.setTab)
-  const { result, loading } = useSources({ kind: 'item', assetKey: item.assetKey })
-  const asset = getAsset(item.assetKey)
-  const name = asset?.name ?? item.assetKey
-  const best = result?.exact[0] ?? result?.similar[0]
+  const [picking, setPicking] = useState(false)
+  const image = item.product?.image
 
   return (
-    <div className="group flex items-center gap-4 border-b border-hairline px-4 py-3 last:border-b-0">
-      <button
-        onClick={() => { select({ kind: 'item', id: item.id }); setTab('viewport') }}
-        title="Show in the room"
-        className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-inset ring-1 ring-hairline"
-      >
-        {best?.image && (
-          <img
-            src={best.image}
-            alt={name}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-            onError={(e) => { (e.currentTarget.style.visibility = 'hidden') }}
-          />
-        )}
-      </button>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[13.5px] text-ink">{name}</div>
-        <div className="truncate text-[11.5px] text-mute">
-          {asset?.retailer ?? (loading ? 'Finding…' : best ? best.retailer : 'No match yet')}
+    <>
+      <div className="group flex items-center gap-4 border-b border-hairline px-4 py-3 last:border-b-0">
+        <button
+          onClick={() => { select({ kind: 'item', id: item.id }); setTab('viewport') }}
+          title="Show in the room"
+          className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-inset ring-1 ring-hairline"
+        >
+          {image && (
+            <img
+              src={image}
+              alt={line.name}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover"
+              onError={(e) => { (e.currentTarget.style.visibility = 'hidden') }}
+            />
+          )}
+        </button>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[13.5px] text-ink">{line.name}</div>
+          <div className="truncate text-[11.5px] text-mute">
+            {line.retailer ?? (line.unpriced ? 'No product picked' : '')}
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          {line.unpriced ? (
+            <button
+              onClick={() => setPicking(true)}
+              className="rounded-md border border-line bg-panel px-2.5 py-1 text-[11.5px] text-brass transition-colors hover:border-brass"
+            >
+              Pick a product
+            </button>
+          ) : (
+            <>
+              <div className="font-data text-[13px] text-ink">{fmtMoney(line.price!)}</div>
+              <div className="flex items-center justify-end gap-2">
+                {line.productUrl && (
+                  <a
+                    href={line.productUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] text-brass opacity-0 transition-opacity hover:text-brass-deep group-hover:opacity-100"
+                  >
+                    View product
+                  </a>
+                )}
+                <button
+                  onClick={() => setPicking(true)}
+                  className="text-[11px] text-mute opacity-0 transition-opacity hover:text-ink group-hover:opacity-100"
+                >
+                  Change
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </div>
-      <div className="shrink-0 text-right">
-        {/* Catalog price FIRST, exactly as the total computes it (bill.ts). Reading the fuzzy
-            sourcing match here instead meant a row could read "Price on site" while the very
-            same product was contributing a real number to the total above it. */}
-        <div className="font-data text-[13px] text-ink">
-          {asset?.price_egp != null
-            ? fmtMoney(asset.price_egp)
-            : best?.price ?? (loading ? 'Finding…' : best ? 'Price on site' : '—')}
-        </div>
-        {best && (
-          <a
-            href={best.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] text-brass opacity-0 transition-opacity hover:text-brass-deep group-hover:opacity-100"
-          >
-            View product
-          </a>
-        )}
-      </div>
-    </div>
+      {picking && <ProductPicker item={item} onClose={() => setPicking(false)} />}
+    </>
   )
 }

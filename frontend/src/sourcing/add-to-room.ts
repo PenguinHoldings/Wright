@@ -61,6 +61,16 @@ export async function addRowToRoom(
   }
   const [placed] = dispatch([{ name: 'place_object', arguments: { asset_key: gen.asset.key, at: target } }])
   if (!placed.ok) return { result: { ...placed, tool: 'add_to_room' }, gen, row }
+  // Bind the real product to the just-placed item so the bill prices it EXACTLY (pillar B) —
+  // the generated GLB is only the proxy; these are the commerce facts. place_object appends,
+  // so the new item is the last one.
+  const items = useScene.getState().scene.items
+  const placedItem = items[items.length - 1]
+  if (placedItem) {
+    useScene.getState().updateItem(placedItem.id, {
+      product: { title: row.title, price_egp: row.price, url: row.url, retailer: row.retailerName, image: row.image },
+    })
+  }
   const price = row.price != null ? ` · EGP ${Math.round(row.price).toLocaleString('en-US')}` : ''
   const genNote = gen.cached ? 'cached asset' : `generated for ~$${gen.cost_usd.toFixed(2)}`
   return {
