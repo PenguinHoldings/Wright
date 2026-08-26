@@ -15,7 +15,7 @@
  * The canvas also TEACHES the spatial vocabulary: hovering a wall/floor highlights it and
  * labels it ("back wall", "living room") so the frame of reference is learned by looking.
  */
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, Suspense, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree, useStore } from '@react-three/fiber'
 import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor, useProgress } from '@react-three/drei'
@@ -244,7 +244,7 @@ function TexturedBox({ size, position, rotY, material, glow, outline, events, uv
  *  room. This fakes the dominant interior GI path (sky light bouncing in through openings)
  *  that flat env light cannot produce — rooms get a bright-near-window gradient. No shadows
  *  (rectAreaLight can't cast them), so it layers cleanly under the shadow-casting sun. */
-function WindowLight({ opening, wall, roomCenter, intensity, color }: {
+const WindowLight = memo(function WindowLight({ opening, wall, roomCenter, intensity, color }: {
   opening: OpeningNode; wall: WallNode; roomCenter: [number, number]; intensity: number; color: string
 }) {
   const dx = wall.end[0] - wall.start[0], dy = wall.end[1] - wall.start[1]
@@ -271,7 +271,7 @@ function WindowLight({ opening, wall, roomCenter, intensity, color }: {
       color={color}
     />
   )
-}
+})
 
 /** Casing + sash for one opening — the geometry that makes a hole read as architecture.
  *  Rendered in the wall's local frame (positions along the wall via ux/uy, like wall pieces).
@@ -312,7 +312,10 @@ function OpeningFrame({ opening, wallLen, ux, uy, sx, sy, rotY, wallHeight }: {
   )
 }
 
-function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
+// memo: the store preserves each unchanged node's reference across an edit, so moving one
+// item must not re-reconcile every wall. Props are all ref-stable (openings array identity is
+// kept when only items change; label is a stable string; callbacks are stabilized upstream).
+const Wall = memo(function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
   wall: WallNode; openings: OpeningNode[]; label: string | null; hovered: boolean; selected: boolean
   onHover: (id: string | null) => void; onSelect: (s: { kind: 'wall'; id: string }) => void
 }) {
@@ -382,13 +385,13 @@ function Wall({ wall, openings, label, hovered, selected, onHover, onSelect }: {
       {(hovered || selected) && label && <HoverLabel text={label} datum={`${L.toFixed(1)} m`} position={[mx, wall.height + 0.4, -my]} />}
     </group>
   )
-}
+})
 
 // ~6 segments/metre — enough for plank/grout displacement to read at normal viewing angles
 // without blowing up vertex count (a 5x6m room = 30x36 = 1080 quads, well within budget).
 const FLOOR_SEGS_PER_METRE = 6
 
-function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
+const Floor = memo(function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
   zone: ZoneNode; label: string | null; hovered: boolean; selected: boolean
   onHover: (id: string | null) => void; onSelect: (s: { kind: 'zone'; id: string }) => void
 }) {
@@ -440,7 +443,7 @@ function Floor({ zone, label, hovered, selected, onHover, onSelect }: {
       {(hovered || selected) && label && <HoverLabel text={label} datum={`${area.toFixed(1)} m²`} position={[0, 0, 0.6]} />}
     </mesh>
   )
-}
+})
 
 /** One ceiling plane per zone at ceiling height, white-plaster finish facing down. Casts no
  *  shadow (a sun-lit ceiling would turn every room into a cave); receives shadow so lamps read.
@@ -629,20 +632,28 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY, events }: { item: ItemN
 /** Look up the asset by exact key, or fall back to the first asset whose category matches
  *  the key's leading segment (e.g. "sofa.unknown_foo" -> any "sofa"). Catches model-emitted
  *  keys that don't exist verbatim in the catalog. */
+// Warn/inform at most once per key — this runs per item on every render, and a synchronous
+// console call per furniture piece per frame is real jank (DevTools open makes it far worse).
+const loggedAssetKeys = new Set<string>()
 function resolveAssetForItem(assetKey: string) {
   const exact = getAsset(assetKey)
   if (exact) return exact
   const category = assetKey.split('.')[0]
   const fallback = allAssets().find((a) => a.category === category)
-  if (!fallback) {
-    console.warn(`[asset] no GLB for "${assetKey}" — catalog has ${allAssets().length} entries. Categories:`, allAssets().map((a) => a.category))
-  } else {
-    console.info(`[asset] "${assetKey}" not in catalog, falling back to "${fallback.key}"`)
+  if (!loggedAssetKeys.has(assetKey)) {
+    loggedAssetKeys.add(assetKey)
+    if (!fallback) {
+      console.warn(`[asset] no GLB for "${assetKey}" — catalog has ${allAssets().length} entries. Categories:`, allAssets().map((a) => a.category))
+    } else {
+      console.info(`[asset] "${assetKey}" not in catalog, falling back to "${fallback.key}"`)
+    }
   }
   return fallback
 }
 
-function Item({ item, hovered, selected, onHover, onSelect }: {
+// memo: the heaviest node (GLB clone + primitive). Unchanged items keep their reference across
+// an edit, so this skips re-reconciling every piece of furniture when only one moved.
+const Item = memo(function Item({ item, hovered, selected, onHover, onSelect }: {
   item: ItemNode; hovered: boolean; selected: boolean
   onHover: (id: string | null) => void; onSelect: (s: { kind: 'item'; id: string }) => void
 }) {
@@ -677,7 +688,7 @@ function Item({ item, hovered, selected, onHover, onSelect }: {
       {(hovered || selected) && <HoverLabel text={label} datum={`${width.toFixed(1)}×${depth.toFixed(1)} m`} position={[item.position[0], height + 0.35, -item.position[1]]} />}
     </group>
   )
-}
+})
 
 /** Flat accent ring drawn on the floor under a hovered/selected item — the GLB's own
  *  materials can't take the emissive glow the boxes do, so this gives furniture a consistent
@@ -1018,7 +1029,11 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
   // A gizmo drop fires a click on the same pointer-up; ignore selection changes for a beat after
   // a drag so the drop doesn't re-select the floor/wall behind the item (or clear on empty space).
   const afterDrag = () => performance.now() - useCameraRig.getState().dragEndAt < 250
-  const guardedSelect = (s: Parameters<typeof select>[0]) => { if (!afterDrag()) select(s) }
+  // Stable identity so the memo'd node components (Item/Wall/Floor) don't re-render every edit
+  // just because this callback was re-created. `select` is a stable store action.
+  const guardedSelect = useCallback((s: Parameters<typeof select>[0]) => {
+    if (performance.now() - useCameraRig.getState().dragEndAt >= 250) select(s)
+  }, [select])
   const [hovered, setHovered] = useState<string | null>(null)
 
   // Warm only the GLBs the scene actually places. Preloading the whole library (240 MB of
@@ -1062,6 +1077,8 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
   const cx = (minX + maxX) / 2
   const cy = (minY + maxY) / 2
   const span = Math.max(maxX - minX, maxY - minY)
+  // Stable tuple identity (changes only when the shell moves) so memo'd decor doesn't churn.
+  const roomCenter = useMemo(() => [cx, cy] as [number, number], [cx, cy])
   // Ceiling sits at the tallest wall so it caps the whole volume (rooms share a height).
   const ceilingHeight = scene.walls.length ? Math.max(...scene.walls.map((w) => w.height)) : 2.7
   // Lighting: a time-of-day hour (if set) overrides the named preset's fixed sun; then the
@@ -1086,6 +1103,19 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15, powerPreference: 'high-performance', preserveDrawingBuffer: true }}
       className="bg-ink"
       onPointerMissed={() => { if (!afterDrag()) clear() }}
+      onCreated={({ gl, invalidate }) => {
+        // Context-loss recovery. This pipeline (preserved drawing buffer, 2048² shadow map,
+        // N8AO + bloom + SMAA, path-tracer module) is heavy enough that a weak/backgrounded
+        // GPU can drop the WebGL context — and without preventDefault() the browser tears it
+        // down for good, leaving the canvas permanently black (the "it crashed" report).
+        // preventDefault() tells the browser we'll restore; three re-inits its resources on
+        // 'webglcontextrestored', and we kick a frame so the scene repaints immediately.
+        const canvas = gl.domElement
+        const onLost = (e: Event) => { e.preventDefault(); console.warn('[webgl] context lost — attempting restore') }
+        const onRestored = () => { console.info('[webgl] context restored'); invalidate() }
+        canvas.addEventListener('webglcontextlost', onLost as EventListener, false)
+        canvas.addEventListener('webglcontextrestored', onRestored as EventListener, false)
+      }}
     >
       <CaptureBridge />
       <PlacementPlane cx={cx} cy={cy} span={span} />
@@ -1118,7 +1148,7 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
         .map((o) => {
           const wall = scene.walls.find((w) => w.id === o.wallId)
           if (!wall) return null
-          return <WindowLight key={`wl${o.id}`} opening={o} wall={wall} roomCenter={[cx, cy]} intensity={2.2 * L.env + 0.4} color={L.envColor} />
+          return <WindowLight key={`wl${o.id}`} opening={o} wall={wall} roomCenter={roomCenter} intensity={2.2 * L.env + 0.4} color={L.envColor} />
         })}
 
       <group>
@@ -1136,10 +1166,10 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
         {scene.openings.map((o) => {
           const wall = scene.walls.find((w) => w.id === o.wallId)
           if (!wall) return null
-          return <OpeningDecor key={`d${o.id}`} opening={o} wall={wall} roomCenter={[cx, cy]} />
+          return <OpeningDecor key={`d${o.id}`} opening={o} wall={wall} roomCenter={roomCenter} />
         })}
         {scene.walls.map((w) => (
-          <WallPlates key={`wp${w.id}`} wall={w} openings={scene.openings} roomCenter={[cx, cy]} thickness={WALL_THICKNESS} />
+          <WallPlates key={`wp${w.id}`} wall={w} openings={scene.openings} roomCenter={roomCenter} thickness={WALL_THICKNESS} />
         ))}
         {scene.zones.filter((z) => z.category === 'kitchen').map((z) => (
           <Kitchenette key={`k${z.id}`} zone={z} walls={scene.walls} openings={scene.openings} />

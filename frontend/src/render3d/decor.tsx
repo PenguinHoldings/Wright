@@ -8,7 +8,7 @@
  * Coordinate conventions match SceneCanvas: scene [x, y] → world [x, up, -y]; a wall's local
  * frame runs along its unit vector (ux, uy) with yaw rotY = atan2(dy, dx).
  */
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import * as THREE from 'three'
 import type { OpeningNode, WallNode, ZoneNode } from '../scene/types'
 import { KITCHEN, computeKitchenRun } from '../scene/kitchen-run'
@@ -119,14 +119,14 @@ function WindowCurtains({ opening, wall, roomCenter }: { opening: OpeningNode; w
 }
 
 /** Per-opening decoration dispatcher — door leaf for doors, curtains for windows. */
-export function OpeningDecor({ opening, wall, roomCenter }: { opening: OpeningNode; wall: WallNode; roomCenter: [number, number] }) {
+function OpeningDecorBase({ opening, wall, roomCenter }: { opening: OpeningNode; wall: WallNode; roomCenter: [number, number] }) {
   return opening.type === 'door'
     ? <DoorLeaf opening={opening} wall={wall} roomCenter={roomCenter} />
     : <WindowCurtains opening={opening} wall={wall} roomCenter={roomCenter} />
 }
 
 /** Painted cornice strip where the wall meets the ceiling — same voice as the baseboard. */
-export function Cornice({ wall, thickness }: { wall: WallNode; thickness: number }) {
+function CorniceBase({ wall, thickness }: { wall: WallNode; thickness: number }) {
   const { L, rotY } = wallFrame(wall)
   const mx = (wall.start[0] + wall.end[0]) / 2
   const my = (wall.start[1] + wall.end[1]) / 2
@@ -147,7 +147,7 @@ export function Cornice({ wall, thickness }: { wall: WallNode; thickness: number
  *  A core-and-shell kitchen zone with bare walls fails the "someone could live here" read
  *  harder than anything else; this gives it fitted joinery deterministically from the IR.
  *  Base runs split around door clearances; uppers additionally clear window spans. */
-export function Kitchenette({ zone, walls, openings }: { zone: ZoneNode; walls: WallNode[]; openings: OpeningNode[] }) {
+function KitchenetteBase({ zone, walls, openings }: { zone: ZoneNode; walls: WallNode[]; openings: OpeningNode[] }) {
   const K = KITCHEN
   const run = useMemo(() => computeKitchenRun(zone, walls, openings), [zone, walls, openings])
 
@@ -232,7 +232,7 @@ export function Kitchenette({ zone, walls, openings }: { zone: ZoneNode; walls: 
 /** Sockets + a light switch — the tiny wall furniture that makes plaster read inhabited.
  *  A switch lands beside each door's latch jamb at 1.15 m; two sockets sit low on long
  *  opening-free stretches. Plates render on the room side only. */
-export function WallPlates({ wall, openings, roomCenter, thickness }: {
+function WallPlatesBase({ wall, openings, roomCenter, thickness }: {
   wall: WallNode; openings: OpeningNode[]; roomCenter: [number, number]; thickness: number
 }) {
   const { ux, uy, L, rotY } = wallFrame(wall)
@@ -275,7 +275,7 @@ export function WallPlates({ wall, openings, roomCenter, thickness }: {
 /** Flush-mount ceiling light at a zone's centre: white base + warm emissive diffuser. Emissive
  *  only (no real light — the preset rig already lights the room); bloom catches the glow.
  *  Materials are transparent so the Ceilings fade group can dissolve fixtures with the ceiling. */
-export function CeilingFixture({ zone, height }: { zone: ZoneNode; height: number }) {
+function CeilingFixtureBase({ zone, height }: { zone: ZoneNode; height: number }) {
   const xs = zone.polygon.map((p) => p[0])
   const ys = zone.polygon.map((p) => p[1])
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2
@@ -293,3 +293,13 @@ export function CeilingFixture({ zone, height }: { zone: ZoneNode; height: numbe
     </group>
   )
 }
+
+// Memo wrappers: these are rendered one-per-opening / per-wall / per-zone inside the scene map,
+// which re-runs on every edit. Their props are ref-stable across an unrelated edit (the store
+// preserves each node's identity; roomCenter is a memoized tuple), so memo skips rebuilding the
+// door leaves, curtains, sockets and cabinet runs when something elsewhere moved.
+export const OpeningDecor = memo(OpeningDecorBase)
+export const Cornice = memo(CorniceBase)
+export const Kitchenette = memo(KitchenetteBase)
+export const WallPlates = memo(WallPlatesBase)
+export const CeilingFixture = memo(CeilingFixtureBase)
