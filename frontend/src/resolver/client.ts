@@ -6,7 +6,6 @@
  * description serialized from the current scene.
  */
 import { useScene } from '../scene/store'
-import { zoneNodeForPoint } from '../scene/collision'
 import { sceneSummary, renderDescription } from '../scene/serialize'
 import { buildWaypoints, resolveView } from '../scene/waypoints'
 import { useEditMemory } from '../scene/edit-memory'
@@ -14,10 +13,8 @@ import { useSelection } from '../scene/selection'
 import { useUndoStack } from '../scene/undo-stack'
 import { useLibrary } from '../refs/library'
 import { uploadRefImage } from '../refs/client'
-import { captureViewport, cameraScenePos } from '../render3d/capture'
+import { captureViewport } from '../render3d/capture'
 import { useCameraRig } from '../render3d/camera-rig'
-import { useReplay, replayTurn, type ReplayEvent } from './replay'
-import { useCannedRenders } from '../workspace/canned-renders'
 import { runRenderJob } from '../jobs/client'
 import { bearerHeader } from '../auth/store'
 import { apiUrl } from '../api-base'
@@ -124,20 +121,7 @@ export async function sendChatStream(
   model?: string | null,
   attachedRefUrls?: string[],
 ): Promise<void> {
-  // Replay serves a previously RECORDED turn instead of calling the model. The tool calls
-  // it emits still run through the ordinary dispatch, so the scene, drawings and bill are
-  // computed for real — only the resolver round trip is skipped. See replay.ts.
-  const replay = useReplay.getState()
-  if (replay.mode === 'replay') {
-    const turn = replay.takeTurn()
-    if (turn) return replayTurn(turn, handlers, replay.speed)
-    // Fixture spent — fall through to the live model rather than stalling the loop.
-  }
-
   const scene = useScene.getState().scene
-  const startedAt = Date.now()
-  const recorded: ReplayEvent[] = []
-  const recording = replay.mode === 'record'
 
   const res = await fetch(apiUrl('/api/chat/stream'), {
     method: 'POST',
@@ -187,25 +171,16 @@ export async function sendChatStream(
       let ev: { type: string; name?: string; arguments?: Record<string, unknown>; text?: string; detail?: string }
       try { ev = JSON.parse(json) } catch { continue }
       if (ev.type === 'tool_call' && ev.name) {
-        const call = { name: ev.name, arguments: ev.arguments ?? {} }
-        if (recording) recorded.push({ type: 'tool_call', call })
-        handlers.onToolCall(call)
+        handlers.onToolCall({ name: ev.name, arguments: ev.arguments ?? {} })
       } else if (ev.type === 'message_delta' && ev.text) {
-        if (recording) recorded.push({ type: 'message_delta', text: ev.text })
         ;(handlers.onMessageDelta ?? handlers.onMessage)(ev.text)
       } else if (ev.type === 'message' && ev.text) {
-        if (recording) recorded.push({ type: 'message', text: ev.text })
         handlers.onMessage(ev.text)
       } else if (ev.type === 'error') handlers.onError(ev.detail ?? 'Resolver error')
       // 'done' ends the stream; the loop exits when the reader is done.
     }
   }
 
-  // Recording happens on the way out, so a failed turn is never captured — a fixture should
-  // only ever contain a round the resolver actually completed.
-  if (recording && recorded.length) {
-    useReplay.getState().pushTurn({ events: recorded, durationMs: Date.now() - startedAt })
-  }
 }
 
 /** Hosted URLs for the references that should steer the look — pinned cards first, then the
@@ -240,18 +215,6 @@ export async function renderScene(profileId: string, viewWaypoint?: string | nul
       'Walk into a room and frame the shot first — render turns the view you’re looking at into a photo, so it needs a first-person view, not the orbit/dollhouse one.',
     )
   }
-  // A pinned frame short-circuits the model. It can only have got there by being generated
-  // by this same pipeline and then pinned, so nothing is invented — what is skipped is the
-  // 20-second round trip, which is not something to spend mid-take. See canned-renders.ts.
-  const here = cameraScenePos()
-  const room = here ? zoneNodeForPoint(useScene.getState().scene.zones, here)?.id ?? null : null
-  const canned = useCannedRenders.getState().take(room)
-  if (canned) {
-    // A beat of latency: an instant render reads as a stock image rather than as work.
-    await new Promise((r) => setTimeout(r, 900))
-    return canned
-  }
-
   const scene = useScene.getState().scene
   const view = viewWaypoint ? resolveView(buildWaypoints(scene), viewWaypoint) : null
 

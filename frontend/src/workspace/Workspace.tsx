@@ -9,13 +9,11 @@ import SceneCanvas from '../render3d/SceneCanvas'
 import RoomBuilder from '../scene/RoomBuilder'
 import ChatPanel from './ChatPanel'
 import MaterialPicker from './MaterialPicker'
-import RefsTab from './RefsTab'
 import BillTab from './BillTab'
 import RendersTab from './RendersTab'
 import DrawingsTab from './DrawingsTab'
 import BuildTab from './BuildTab'
 import { sheetKindsFor } from '../drawings/sheets'
-import ReplayBar from './ReplayBar'
 import AssetPicker from './AssetPicker'
 import { useBuildOrder } from '../sourcing/build-order'
 import CatalogTab from '../sourcing/CatalogTab'
@@ -45,7 +43,6 @@ import { DEV } from '../dev'
 // terminal state — everything before it is what Build commits to.
 const TABS: { id: StageTab; label: string }[] = [
   { id: 'viewport', label: 'Viewport' },
-  { id: 'references', label: 'References' },
   { id: 'catalog', label: 'Catalog' },
   { id: 'bill', label: 'Bill' },
   { id: 'drawings', label: 'Drawings' },
@@ -303,7 +300,6 @@ export default function Workspace() {
               )}
 
               {/* Texture mode A/B toggle — dev-only diagnostic */}
-              {DEV && <ReplayBar />}
               {DEV && <AssetPicker />}
 
               {DEV && (
@@ -336,7 +332,6 @@ export default function Workspace() {
               )}
             </div>
 
-            {tab === 'references' && <div className="absolute inset-0 z-10"><RefsTab /></div>}
             {tab === 'catalog' && <div className="absolute inset-0 z-10"><CatalogTab /></div>}
             {tab === 'bill' && <div className="absolute inset-0 z-10"><BillTab /></div>}
             {tab === 'drawings' && <div className="absolute inset-0 z-10"><DrawingsTab /></div>}

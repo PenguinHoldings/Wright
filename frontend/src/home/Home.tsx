@@ -8,8 +8,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useView } from '../app-view'
 import { useScene } from '../scene/store'
 import { useLooks } from '../refs/looks'
-import { useLibrary } from '../refs/library'
-import { importImageBlob } from '../refs/import'
 import { useStage } from '../workspace/stage'
 import { useProjects } from '../projects/store'
 import RoomBuilder from '../scene/RoomBuilder'
@@ -21,14 +19,11 @@ export default function Home() {
   const activeLookId = useLooks((s) => s.activeId)
   const chooseLook = useLooks((s) => s.choose)
   const loadLooks = useLooks((s) => s.load)
-  const refCount = useLibrary((s) => s.cards.length)
   const projects = useProjects((s) => s.list)
   const currentId = useProjects((s) => s.currentId)
   const [text, setText] = useState('')
-  const [dragOver, setDragOver] = useState(false)
   const [showBuilder, setShowBuilder] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { void loadLooks() }, [loadLooks])
 
@@ -37,27 +32,12 @@ export default function Home() {
     setView('workspace')
   }, [setView])
 
-  const importFiles = useCallback((files: File[]) => {
-    files.filter((f) => f.type.startsWith('image/')).forEach((f) => { void importImageBlob(f, 'upload') })
-  }, [])
-
-  const onDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    setDragOver(false)
-    importFiles(Array.from(e.dataTransfer.files))
-  }, [importFiles])
-
   const itemCount = scene.items.length
   const hasWork = itemCount > 0
-  const canStart = !!text.trim() || hasWork || refCount > 0
+  const canStart = !!text.trim() || hasWork
 
   return (
-    <div
-      className="flex h-screen w-screen flex-col bg-ground text-ink"
-      onDrop={onDrop}
-      onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
-      onDragLeave={(e) => { if (e.currentTarget === e.target) setDragOver(false) }}
-    >
+    <div className="flex h-screen w-screen flex-col bg-ground text-ink">
       <header className="flex items-center justify-between px-8 py-5">
         <span className="text-[21px] font-semibold tracking-tight">Wright</span>
         <button
@@ -83,28 +63,12 @@ export default function Home() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey && canStart) { e.preventDefault(); openWorkspace(text) }
               }}
-              placeholder="Describe your space or add references — or use Build rooms to lay it out"
+              placeholder="Describe your space — or use Build rooms to lay it out"
               rows={2}
               className="w-full resize-none bg-transparent px-1 py-1 text-[15px] leading-relaxed text-ink placeholder-mute outline-none"
             />
             <div className="mt-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => { importFiles(Array.from(e.target.files ?? [])); e.target.value = '' }}
-                />
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  title="Add reference images"
-                  aria-label="Add images"
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-hairline text-[18px] font-normal text-ink-soft transition-colors hover:border-line hover:text-ink"
-                >
-                  +
-                </button>
                 {/* Build the space by hand — the honest path (no faked plan extraction). */}
                 <button
                   onClick={() => setShowBuilder(true)}
@@ -129,11 +93,6 @@ export default function Home() {
                     </select>
                   </div>
                 </div>
-                {refCount > 0 && (
-                  <span className="px-1 text-[12px] text-mute">
-                    {refCount} reference{refCount === 1 ? '' : 's'}
-                  </span>
-                )}
               </div>
               <button
                 onClick={() => openWorkspace(text)}
@@ -204,12 +163,6 @@ export default function Home() {
           )}
         </div>
       </main>
-
-      {dragOver && (
-        <div className="pointer-events-none fixed inset-3 z-40 grid place-items-center rounded-xl border-2 border-dashed border-brass/60 bg-gold-wash/60">
-          <span className="rounded-lg bg-panel px-4 py-2 text-[13px] text-ink shadow-sm">Release to add to references</span>
-        </div>
-      )}
 
       {showBuilder && <RoomBuilder onClose={() => setShowBuilder(false)} />}
     </div>
