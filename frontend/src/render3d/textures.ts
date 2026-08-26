@@ -16,6 +16,7 @@
  * tiling is baked into geometry UVs, so the cached, shared texture objects stay immutable.
  */
 import * as THREE from 'three'
+import { assetUrl } from '../asset-base'
 
 const SIZE = 512
 
@@ -202,7 +203,8 @@ export function dispScaleFor(name: string, pbr = true): number {
 
 function loadReal(set: TextureSet): CachedMaps {
   const loader = new THREE.TextureLoader()
-  const base = `${import.meta.env.BASE_URL}textures/${set.dir}/`
+  // Served from the asset base (R2/CDN in prod; relative /textures in dev).
+  const base = assetUrl(`/textures/${set.dir}/`)
   const f = set.files ?? {}
   const pending: Promise<void>[] = []
   // load each map, tracking a promise that resolves once the image has decoded (or errored — we

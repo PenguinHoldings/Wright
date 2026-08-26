@@ -3,6 +3,7 @@
  * Boxes stand in for GLBs in the 3D view; dimensions drive the placeholder geometry.
  */
 import { apiUrl } from '../api-base'
+import { assetUrl } from '../asset-base'
 
 export interface Asset {
   key: string
@@ -39,7 +40,8 @@ export async function loadAssets(): Promise<void> {
       console.error('[catalog] expected array, got', data)
       return
     }
-    CACHE = data
+    // Point GLB URLs at the asset base (R2/CDN in prod; unchanged relative /assets in dev).
+    CACHE = (data as Asset[]).map((a) => ({ ...a, glb_url: assetUrl(a.glb_url) }))
     console.info(`[catalog] loaded ${CACHE.length} assets`, CACHE.map((a) => a.key))
   } catch (err) {
     console.error('[catalog] fetch failed (backend down? proxy misconfigured?):', err)
