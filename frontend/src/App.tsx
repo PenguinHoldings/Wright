@@ -1,7 +1,10 @@
-import { useEffect } from 'react'
-import Workspace from './workspace/Workspace'
+import { Suspense, lazy, useEffect } from 'react'
 import Home from './home/Home'
 import SignIn from './auth/SignIn'
+// The workspace carries the entire 3D stack (three + r3f + drei + postprocessing). Lazy-load it
+// so the landing/auth/Home screens paint on just the app shell and the 3D chunks download only
+// when the user actually opens the workspace.
+const Workspace = lazy(() => import('./workspace/Workspace'))
 import { useStyleProfile } from './refs/profile-bridge'
 import { loadAssets } from './scene/asset-catalog'
 import { useView } from './app-view'
@@ -38,5 +41,10 @@ export default function App() {
     if (!token) return <SignIn />
   }
 
-  return view === 'home' ? <Home /> : <Workspace />
+  if (view === 'home') return <Home />
+  return (
+    <Suspense fallback={<div className="h-screen w-screen bg-ground" />}>
+      <Workspace />
+    </Suspense>
+  )
 }
