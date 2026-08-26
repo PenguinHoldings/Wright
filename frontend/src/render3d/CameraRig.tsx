@@ -43,7 +43,7 @@ const EDIT_GLIDE_SMOOTHTIME = 0.55
 const EDIT_GLIDE_MS = 1200 // walk-mode camera-follows-edit glide (slower than a mode flip)
 
 export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, worldCenter }: Props) {
-  const { camera, gl } = useThree()
+  const { camera, gl, invalidate } = useThree()
   const mode = useCameraRig((s) => s.mode)
   const focus = useCameraRig((s) => s.focusRequest)
   const setAnimating = useCameraRig((s) => s.setAnimating)
@@ -133,6 +133,43 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
     controls.current?.setLookAt(defaultPosition[0], defaultPosition[1], defaultPosition[2], defaultTarget[0], defaultTarget[1], defaultTarget[2], false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // FOV is set instantly on mode change (no per-frame easing — that kept the render loop awake
+  // every frame). Orbit uses a narrow lens for the dollhouse; walk opens to an interior FOV.
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera
+    const targetFov = mode === 'firstperson' ? WALK_FOV : ORBIT_FOV
+    if (cam.fov !== targetFov) { cam.fov = targetFov; cam.updateProjectionMatrix() }
+    invalidate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode])
+
+  // In demand mode the render loop sleeps at rest, so camera-controls' damping AND its
+  // programmatic setLookAt glides need frames pumped or they never paint (a one-shot invalidate
+  // can't self-drive: no frame → no controls.update() → no next 'update' event). camera-controls
+  // fires 'wake' when it starts needing updates (user drag, dolly, or a setLookAt transition)
+  // and 'sleep' when it comes to rest — so drive a rAF invalidate loop between the two. At rest
+  // the pump is off and the GPU sleeps; during any camera motion it paints every frame.
+  useEffect(() => {
+    const c = controls.current
+    if (!c || mode !== 'orbit') return
+    let raf = 0
+    const pump = () => { invalidate(); raf = requestAnimationFrame(pump) }
+    const wake = () => { if (!raf) pump() }
+    const sleep = () => { if (raf) { cancelAnimationFrame(raf); raf = 0 } }
+    c.addEventListener('wake', wake as () => void)
+    c.addEventListener('sleep', sleep as () => void)
+    // Belt-and-suspenders: single-shot events that should always force at least one paint.
+    c.addEventListener('update', invalidate as () => void)
+    c.addEventListener('transitionstart', wake as () => void)
+    return () => {
+      c.removeEventListener('wake', wake as () => void)
+      c.removeEventListener('sleep', sleep as () => void)
+      c.removeEventListener('update', invalidate as () => void)
+      c.removeEventListener('transitionstart', wake as () => void)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [mode, invalidate])
 
   // Transition on mode flip: walk = manual glide; orbit = camera-controls glide.
   useEffect(() => {
@@ -236,16 +273,14 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
     pitch.current = e.x
   }
 
-  useFrame((_, delta) => {
-    // 0) Ease FOV toward the mode's target every frame (independent of pose transitions).
-    const cam = camera as THREE.PerspectiveCamera
-    const targetFov = mode === 'firstperson' ? WALK_FOV : ORBIT_FOV
-    if (Math.abs(cam.fov - targetFov) > 0.01) {
-      cam.fov += (targetFov - cam.fov) * Math.min(1, delta * 6)
-      cam.updateProjectionMatrix()
-    }
+  // Per-frame work is WALK-ONLY now. Orbit does nothing here, so in demand mode the loop
+  // genuinely sleeps at rest (orbit interaction/transitions repaint via the camera-controls
+  // 'update' → invalidate wiring above). Walk mode runs frameloop="always" (see SceneCanvas),
+  // so this drives look, the walk-entry/step glides, and the ground indicator continuously.
+  useFrame(() => {
+    if (mode !== 'firstperson') return
 
-    // 1) Transition in progress → ease pose, ignore controls/input.
+    // Walk-entry / step glide in progress → ease pose, ignore look input.
     if (anim.current) {
       const t = easeInOutCubic((performance.now() - anim.current.t0) / anim.current.dur)
       const p = lerpVec3(anim.current.from.position, anim.current.to.position, t)
@@ -260,24 +295,22 @@ export default function CameraRig({ defaultPosition, defaultTarget, zonePolys, w
       return
     }
 
-    // 2) Walk mode → apply drag-look; position changes come from click-to-move glides.
-    if (mode === 'firstperson') {
-      camera.rotation.set(pitch.current, yaw.current, 0, 'YXZ')
-      camera.position.y = EYE_HEIGHT
-      // Ground indicator follows the cursor to preview where a click will walk to.
-      if (indicator.current) {
-        let show = false
-        if (hover.current) {
-          tmp.ndc.set(hover.current.x, hover.current.y)
-          tmp.ray.setFromCamera(tmp.ndc, camera)
-          const hit = tmp.ray.ray.intersectPlane(tmp.plane, tmp.hit)
-          if (hit && insideFloorplate([hit.x, -hit.z], zonePolys)) {
-            indicator.current.position.set(hit.x, 0.02, hit.z)
-            show = true
-          }
+    // Drag-look; position changes come from click-to-move glides / wheel dolly.
+    camera.rotation.set(pitch.current, yaw.current, 0, 'YXZ')
+    camera.position.y = EYE_HEIGHT
+    // Ground indicator follows the cursor to preview where a click will walk to.
+    if (indicator.current) {
+      let show = false
+      if (hover.current) {
+        tmp.ndc.set(hover.current.x, hover.current.y)
+        tmp.ray.setFromCamera(tmp.ndc, camera)
+        const hit = tmp.ray.ray.intersectPlane(tmp.plane, tmp.hit)
+        if (hit && insideFloorplate([hit.x, -hit.z], zonePolys)) {
+          indicator.current.position.set(hit.x, 0.02, hit.z)
+          show = true
         }
-        indicator.current.visible = show
       }
+      indicator.current.visible = show
     }
   })
 

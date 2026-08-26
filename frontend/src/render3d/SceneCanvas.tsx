@@ -1026,6 +1026,11 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
   const pathTracing = usePathTrace((s) => s.tracing)
   // Only mount (and therefore lazy-load) the tracer when a dev has explicitly enabled it.
   const pathTraceEnabled = usePathTrace((s) => s.enabled)
+  // Walk mode drives the camera every frame (look, glides, ground indicator) and the tracer
+  // needs continuous frames to detect stillness — both force an always-on loop. Orbit does no
+  // per-frame work, so it runs on demand: the GPU sleeps at rest and only paints on an edit or
+  // a camera interaction. This is the single biggest idle-cost win (idle draws → ~0).
+  const camMode = useCameraRig((s) => s.mode)
   // Adaptive resolution: step down to 1× when the GPU can't hold frame rate, back up when it
   // recovers. The biggest lever on weak/integrated GPUs, invisible on strong ones.
   const [dpr, setDpr] = useState(1.5)
@@ -1085,6 +1090,10 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
   const span = Math.max(maxX - minX, maxY - minY)
   // Stable tuple identity (changes only when the shell moves) so memo'd decor doesn't churn.
   const roomCenter = useMemo(() => [cx, cy] as [number, number], [cx, cy])
+  // Default orbit pose — pulled in closer than the old span*0.9 framing (the flat read too
+  // small/far). Lower and nearer so the dollhouse fills the frame on open.
+  const defaultOrbitPos = useMemo(() => [cx - span * 0.62, span * 0.68, cy + span * 0.62] as [number, number, number], [cx, cy, span])
+  const defaultOrbitTarget = useMemo(() => [cx, 0.8, -cy] as [number, number, number], [cx, cy])
   // Ceiling sits at the tallest wall so it caps the whole volume (rooms share a height).
   const ceilingHeight = scene.walls.length ? Math.max(...scene.walls.map((w) => w.height)) : 2.7
   // Lighting: a time-of-day hour (if set) overrides the named preset's fixed sun; then the
@@ -1101,8 +1110,8 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       // The canvas stays mounted under the other stage tabs (tearing it down would lose the
       // WebGL context); pausing the frameloop instead is what actually stops the GPU work —
       // visibility:hidden alone keeps rendering every rAF and starves the covering tab.
-      frameloop={active ? 'always' : 'never'}
-      camera={{ position: [cx - span * 0.9, span * 0.85, cy + span * 0.9], fov: 42 }}
+      frameloop={!active ? 'never' : camMode === 'firstperson' || pathTraceEnabled ? 'always' : 'demand'}
+      camera={{ position: defaultOrbitPos, fov: 42 }}
       // preserveDrawingBuffer keeps the composited frame readable after the compositor is
       // done with it — that's what makes the Render button able to hand the image model the
       // exact frame on screen (capture.ts). Costs a little VRAM bandwidth, nothing visible.
@@ -1207,8 +1216,8 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       </EffectComposer>
 
       <CameraRig
-        defaultPosition={[cx - span * 0.9, span * 0.85, cy + span * 0.9]}
-        defaultTarget={[cx, 1.0, -cy]}
+        defaultPosition={defaultOrbitPos}
+        defaultTarget={defaultOrbitTarget}
         worldCenter={[cx, 1.2, -cy]}
         zonePolys={scene.zones.map((z) => z.polygon)}
       />
