@@ -126,20 +126,3 @@ export default function PathTracer({ sceneVersion }: { sceneVersion: number }) {
 
   return tracing ? <TraceLoop pt={pt} /> : null
 }
-
-/** Overlay chip: quiet "developing" progress while the frame refines. Render OUTSIDE the
- *  canvas. Shows nothing in plain raster; a brass dot + sample count while tracing. */
-export function PathTraceBadge() {
-  const tracing = usePathTrace((s) => s.tracing)
-  const samples = usePathTrace((s) => s.samples)
-  if (!tracing) return null
-  const done = samples >= MAX_SAMPLES
-  return (
-    <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-full border border-hairline bg-panel/90 px-3 py-1 shadow-sm backdrop-blur">
-      <span className={`h-1.5 w-1.5 rounded-full ${done ? 'bg-emerald-500/80' : 'bg-brass animate-pulse'}`} />
-      <span className="font-data text-[10.5px] text-ink-soft">
-        {done ? 'render settled' : `rendering · ${Math.min(99, Math.round((samples / MAX_SAMPLES) * 100))}%`}
-      </span>
-    </div>
-  )
-}

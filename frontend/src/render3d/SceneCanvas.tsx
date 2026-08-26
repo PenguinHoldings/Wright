@@ -15,12 +15,16 @@
  * The canvas also TEACHES the spatial vocabulary: hovering a wall/floor highlights it and
  * labels it ("back wall", "living room") so the frame of reference is learned by looking.
  */
-import { Component, Suspense, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree, useStore } from '@react-three/fiber'
 import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor, useProgress } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA, Vignette } from '@react-three/postprocessing'
-import PathTracer, { PathTraceBadge } from './PathTracer'
+// Path tracing is dev-only and OFF for everyone by default (path-trace-store). Lazy-load it so
+// the heavy `three-gpu-pathtracer` dependency never enters a normal user's bundle and no
+// WebGLPathTracer is constructed at startup — it's pulled in only if a dev enables the tracer.
+const PathTracer = lazy(() => import('./PathTracer'))
+import PathTraceBadge from './PathTraceBadge'
 import { registerCapture, clearCapture, registerCameraProbe, clearCameraProbe } from './capture'
 import { usePathTrace } from './path-trace-store'
 import { useScene } from '../scene/store'
@@ -1020,6 +1024,8 @@ function ViewChips({ reg }: { reg: WaypointRegistry }) {
 export default function SceneCanvas({ active = true }: { active?: boolean }) {
   const scene = useScene((s) => s.scene)
   const pathTracing = usePathTrace((s) => s.tracing)
+  // Only mount (and therefore lazy-load) the tracer when a dev has explicitly enabled it.
+  const pathTraceEnabled = usePathTrace((s) => s.enabled)
   // Adaptive resolution: step down to 1× when the GPU can't hold frame rate, back up when it
   // recovers. The biggest lever on weak/integrated GPUs, invisible on strong ones.
   const [dpr, setDpr] = useState(1.5)
@@ -1188,7 +1194,7 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       {/* Refine-on-rest path tracing: when the camera stops, the frame progressively
           resolves to ground-truth GI (PathTracer.tsx). The composer stands down while the
           tracer owns the frame — its priority-0 no-op hands the loop to the trace pass. */}
-      <PathTracer sceneVersion={sceneVersion} />
+      {pathTraceEnabled && <Suspense fallback={null}><PathTracer sceneVersion={sceneVersion} /></Suspense>}
 
       {/* Post: GTAO-class ambient occlusion (corner darkening = the key interior cue),
           subtle bloom on highlights, and SMAA edge AA. */}
