@@ -37,17 +37,26 @@ live in host env, never in git.
 
 - `R2_*` env in the backend → renders copy off FAL's ephemeral URLs into the bucket.
 - Enable the bucket's public dev URL (or a custom domain) → `R2_PUBLIC_BASE_URL`.
+- **CORS is REQUIRED** — the browser won't use a cross-origin asset as a WebGL texture/model
+  without it (everything renders **black**). In R2 → bucket → Settings → CORS Policy, add:
+  ```json
+  [{ "AllowedOrigins": ["*"], "AllowedMethods": ["GET", "HEAD"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }]
+  ```
+  (Tighten `AllowedOrigins` to your Pages + localhost origins if you prefer.)
 - Optional: a 30-day object lifecycle rule on `renders/` to bound storage.
 
-## 5 · 3D asset delivery (perf — separate track, needs a live pass)
+## 5 · 3D asset delivery (DONE)
 
-The 111 GLBs + textures are ~1.2 GB. Do NOT ship them from the app origin. Plan:
-- Run `frontend/scripts/optimize-assets.mjs` (Draco + meshopt) → compressed GLBs.
-- Upload the optimized set to R2; set `VITE_ASSET_BASE_URL` to the CDN base.
-- Wire the DRACO/KTX2 loaders into the viewport and confirm the 3D still renders.
+Assets are out of git (purged from history) and served from R2:
+- `npm run optimize:assets` Draco-compresses the GLBs (222 MB → ~39 MB) into `.asset-build/`.
+- `python scripts/upload_assets_r2.py` uploads the compressed GLBs + textures to R2.
+- The app loads them via `VITE_ASSET_BASE_URL` (set to `R2_PUBLIC_BASE_URL`); the Draco
+  decoder is enabled in the viewport (`useGLTF(url, true)`), backward-compatible with the
+  uncompressed local files used in dev.
+- **Remember the R2 CORS policy (§4)** or assets render black.
 
-The bundle is already code-split (`vite.config.ts`): app ≈ 280 KB, three/r3f/pathtracer in
-separate cacheable chunks.
+Bundle is code-split (`vite.config.ts`): app ≈ 280 KB, three/r3f/pathtracer as separate
+cacheable chunks. (Textures are still uncompressed — KTX2 is a later win.)
 
 ## Pre-flight
 - [ ] `cd backend && docker build -t wright-api .`
