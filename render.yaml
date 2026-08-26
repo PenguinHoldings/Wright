@@ -19,15 +19,23 @@ services:
         value: openrouter
       - key: ALLOWED_ORIGINS       # the deployed frontend origin(s), comma-separated
         sync: false
-      - key: DATABASE_URL          # Supabase Postgres (pooler) connection string
+      - key: DATABASE_URL          # Supabase Postgres (session pooler) connection string
         sync: false
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_JWT_SECRET   # verifies Supabase-issued auth JWTs
+      - key: SUPABASE_URL          # auth JWTs verified via its JWKS — no secret needed
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
       - key: FAL_KEY
         sync: false
       - key: GEMINI_API_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ENDPOINT
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
         sync: false
