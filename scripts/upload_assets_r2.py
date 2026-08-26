@@ -52,7 +52,11 @@ def _exists_same_size(key: str, size: int) -> bool:
 
 
 def _iter_targets():
-    for glb in sorted((PUBLIC_DIR / "assets").glob("*.glb")):
+    # Prefer the Draco-compressed build (frontend/.asset-build, produced by
+    # `npm run optimize:assets`); fall back to the raw GLBs if it's not there.
+    build = ROOT / "frontend" / ".asset-build"
+    glb_dir = build if any(build.glob("*.glb")) else (PUBLIC_DIR / "assets")
+    for glb in sorted(glb_dir.glob("*.glb")):
         yield glb, f"assets/{glb.name}"
     tex = PUBLIC_DIR / "textures"
     for f in sorted(tex.rglob("*")):

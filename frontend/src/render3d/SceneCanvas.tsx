@@ -536,7 +536,10 @@ class GLBErrorBoundary extends Component<{ fallback: ReactNode; children: ReactN
  *  the scene-requested rotation with any per-asset corrective offset (Sketchfab GLBs face
  *  arbitrary axes; the offset lives in the catalog so we author once and reason once). */
 function GLBMesh({ item, glbUrl, rotationOffsetY, liftY, events }: { item: ItemNode; glbUrl: string; rotationOffsetY: number; liftY: number; events?: PointerEvts }) {
-  const { scene: gltfScene } = useGLTF(glbUrl) as unknown as { scene: THREE.Group }
+  // `true` enables the Draco decoder — the R2/CDN GLBs are Draco-compressed (~85% smaller);
+  // uncompressed local GLBs (dev) still load unchanged since the decoder only runs on
+  // Draco-compressed meshes.
+  const { scene: gltfScene } = useGLTF(glbUrl, true) as unknown as { scene: THREE.Group }
 
   // Clone once per (asset, item) so each placement is independent (rotation, material edits…).
   const { prepared, footprint } = useMemo(() => {
@@ -1026,7 +1029,7 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
     idle(() => {
       for (const it of useScene.getState().scene.items) {
         const a = resolveAssetForItem(it.assetKey)
-        if (a?.glb_url) useGLTF.preload(a.glb_url)
+        if (a?.glb_url) useGLTF.preload(a.glb_url, true)
       }
     })
   }, [])
