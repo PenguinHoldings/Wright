@@ -12,6 +12,7 @@ import { useStage } from '../workspace/stage'
 import { useProjects } from '../projects/store'
 import { track } from '../analytics/track'
 import RoomBuilder from '../scene/RoomBuilder'
+import Credits from '../workspace/Credits'
 
 export default function Home() {
   const setView = useView((s) => s.setView)
@@ -24,6 +25,7 @@ export default function Home() {
   const currentId = useProjects((s) => s.currentId)
   const [text, setText] = useState('')
   const [showBuilder, setShowBuilder] = useState(false)
+  const [showCredits, setShowCredits] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const warmed = useRef(false)
 
@@ -181,10 +183,17 @@ export default function Home() {
               </div>
             </section>
           )}
+
+          <footer className="mt-16 border-t border-hairline pt-5 text-[11.5px] text-mute">
+            <button onClick={() => setShowCredits(true)} className="transition-colors hover:text-ink-soft">
+              3D model credits
+            </button>
+          </footer>
         </div>
       </main>
 
       {showBuilder && <RoomBuilder onClose={() => setShowBuilder(false)} />}
+      {showCredits && <Credits onClose={() => setShowCredits(false)} />}
     </div>
   )
 }
