@@ -7,6 +7,31 @@
  *    exactly what the designer built (main.tex §3.4: "render reads from the scene").
  */
 import type { Scene, Vec2 } from './types'
+import { getAsset } from './asset-catalog'
+
+/** Coarse hex → colour word, so the render prompt can say "a sofa in tan" instead of leaving
+ *  the model to guess. Nearest of a small named palette in RGB space — a hint, not a spec. */
+const NAMED_COLORS: [string, [number, number, number]][] = [
+  ['white', [245, 245, 245]], ['off-white', [232, 228, 220]], ['cream', [238, 226, 200]],
+  ['beige', [214, 196, 165]], ['tan', [190, 150, 110]], ['brown', [120, 85, 60]],
+  ['dark brown', [70, 50, 38]], ['terracotta', [180, 95, 70]], ['rust', [150, 70, 45]],
+  ['grey', [150, 150, 150]], ['light grey', [200, 200, 200]], ['charcoal', [70, 72, 76]],
+  ['black', [30, 30, 30]], ['navy', [40, 55, 90]], ['blue', [70, 110, 175]],
+  ['teal', [55, 120, 120]], ['green', [90, 130, 85]], ['olive', [120, 120, 70]],
+  ['mustard', [190, 155, 60]], ['pink', [210, 150, 160]], ['red', [170, 60, 55]],
+]
+function colorName(hex?: string): string | null {
+  if (!hex) return null
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
+  if (!m) return null
+  const r = parseInt(m[1].slice(0, 2), 16), g = parseInt(m[1].slice(2, 4), 16), b = parseInt(m[1].slice(4, 6), 16)
+  let best = NAMED_COLORS[0][0], bestD = Infinity
+  for (const [name, [cr, cg, cb]] of NAMED_COLORS) {
+    const d = (r - cr) ** 2 + (g - cg) ** 2 + (b - cb) ** 2
+    if (d < bestD) { bestD = d; best = name }
+  }
+  return best
+}
 
 export interface SceneSummary {
   name: string
@@ -70,7 +95,12 @@ const LIGHTING_PHRASE: Record<string, string> = {
 export function renderDescription(scene: Scene): string {
   const parts: string[] = []
 
-  const floors = scene.zones.map((z) => `${z.name} with ${z.floorMaterial.name} floor`)
+  // Name the bound floor product when there is one (B.3) — "porcelain tile floor (Pisa Grey)"
+  // — so the render's largest surface tracks the actual tile the bill is buying.
+  const floors = scene.zones.map((z) => {
+    const p = z.floorMaterial.product
+    return `${z.name} with ${z.floorMaterial.name} floor${p ? ` (${p.title})` : ''}`
+  })
   parts.push(`A residential apartment. Rooms: ${floors.join('; ')}.`)
 
   const finishedWalls = scene.walls.filter((w) => w.material.name !== 'white plaster')
@@ -80,7 +110,18 @@ export function renderDescription(scene: Scene): string {
   }
 
   if (scene.items.length) {
-    const itemDesc = scene.items.map((it) => it.assetKey.split('.').pop()?.replace(/_/g, ' ') ?? it.assetKey)
+    // Prefer the real bound product's title (carries its actual model + colour), else the
+    // asset's descriptive name ("Grey Modular Chaise Sofa"), else the bare key. Append a colour
+    // word from the item's override colour so the render draws the piece the user is buying,
+    // not a generic stand-in (B.3 render steering).
+    const itemDesc = scene.items.map((it) => {
+      const base = it.product?.title
+        ?? getAsset(it.assetKey)?.name
+        ?? it.assetKey.split('.').pop()?.replace(/_/g, ' ')
+        ?? it.assetKey
+      const tint = colorName(it.color)
+      return tint && !base.toLowerCase().includes(tint) ? `${base} in ${tint}` : base
+    })
     parts.push(`Furnished with: ${itemDesc.join(', ')}.`)
   }
 

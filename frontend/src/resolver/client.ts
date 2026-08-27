@@ -6,6 +6,7 @@
  * description serialized from the current scene.
  */
 import { useScene } from '../scene/store'
+import type { Scene } from '../scene/types'
 import { sceneSummary, renderDescription } from '../scene/serialize'
 import { buildWaypoints, resolveView } from '../scene/waypoints'
 import { useEditMemory } from '../scene/edit-memory'
@@ -183,15 +184,26 @@ export async function sendChatStream(
 
 }
 
-/** Hosted URLs for the references that should steer the look — pinned cards first, then the
- *  most recent. Capped at 3: past that, Nano Banana starts averaging them into mush. Local
- *  seed paths (/refs/*) are skipped — fal can't fetch them. */
-function renderReferenceUrls(): string[] {
+/** Hosted URLs for the references that should steer the look — bound FINISH swatches first
+ *  (the tiles the bill is actually buying; a material photo is exactly what nano-banana uses
+ *  well to key a surface's colour/texture), then pinned library cards, then the most recent.
+ *  Capped at 3: past that, Nano Banana averages them into mush. Local seed paths (/refs/*) are
+ *  skipped — fal can't fetch them. Furniture product photos are deliberately NOT sent as refs:
+ *  they read as whole-room look guidance and muddy the palette; furniture colour rides in the
+ *  text description instead (B.3). */
+function renderReferenceUrls(scene: Scene): string[] {
+  const hosted = (u: string | null | undefined): u is string => !!u && /^https?:\/\//.test(u)
+  // At most two finish swatches (floors dominate, then walls) — leave room for a look card.
+  const finishImgs = [
+    ...scene.zones.map((z) => z.floorMaterial.product?.image),
+    ...scene.walls.map((w) => w.material.product?.image),
+  ].filter(hosted)
+  const swatches = [...new Set(finishImgs)].slice(0, 2)
+
   const cards = useLibrary.getState().cards
-  const hosted = (c: { src: string }) => /^https?:\/\//.test(c.src)
-  const pinned = cards.filter((c) => c.pinned && hosted(c))
-  const rest = cards.filter((c) => !c.pinned && hosted(c)).sort((a, b) => b.addedAt - a.addedAt)
-  return [...pinned, ...rest].slice(0, 3).map((c) => c.src)
+  const pinned = cards.filter((c) => c.pinned && hosted(c.src)).map((c) => c.src)
+  const rest = cards.filter((c) => !c.pinned && hosted(c.src)).sort((a, b) => b.addedAt - a.addedAt).map((c) => c.src)
+  return [...new Set([...swatches, ...pinned, ...rest])].slice(0, 3)
 }
 
 /**
@@ -234,6 +246,6 @@ export async function renderScene(profileId: string, viewWaypoint?: string | nul
     profile_id: profileId,
     view_hint: view?.description ?? null,
     viewport_image_url: viewportImageUrl,
-    reference_urls: viewportImageUrl ? renderReferenceUrls() : [],
+    reference_urls: viewportImageUrl ? renderReferenceUrls(scene) : [],
   })
 }
