@@ -80,4 +80,19 @@ describe('proxyAssetFor — archetype → placeable asset', () => {
     expect(proxyAssetFor('unknown')).toBeNull()
     expect(proxyAssetFor('mirror')).toBeNull() // none seeded
   })
+
+  it('prefers a curated proxy over a SAM-generated one (best-by-look)', () => {
+    _setCatalogForTest([
+      { key: 'bed.sam', name: 'SAM bed', category: 'bed', profile_tags: [], glb_url: 'a.glb', dimensions: { width: 1.6, depth: 2, height: 0.5 }, description: '', generated: true },
+      { key: 'bed.curated', name: 'Curated bed', category: 'bed', profile_tags: [], glb_url: 'b.glb', dimensions: { width: 1.6, depth: 2, height: 0.5 }, description: '' },
+    ])
+    expect(proxyAssetFor('bed')?.key).toBe('bed.curated')
+  })
+
+  it('falls back to a SAM asset when no curated proxy exists for the category', () => {
+    _setCatalogForTest([
+      { key: 'desk.sam', name: 'SAM desk', category: 'desk', profile_tags: [], glb_url: 'd.glb', dimensions: { width: 1.2, depth: 0.6, height: 0.75 }, description: '', generated: true },
+    ])
+    expect(proxyAssetFor('desk')?.key).toBe('desk.sam')
+  })
 })

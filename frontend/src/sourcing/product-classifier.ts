@@ -119,13 +119,17 @@ const PROXY: Record<Archetype, { assetKey?: string; category?: string }> = {
 }
 
 /** Resolve an archetype to a real placeable asset, or null when no proxy fits (unknown, or the
- *  catalog has no GLB of that category yet). Prefers a category asset that actually has a GLB. */
+ *  catalog has no GLB of that category yet). Chooses by LOOK: a hand-curated GLB is consistently
+ *  clean, while SAM-generated ones are hit-or-miss (some are featureless boxes), so we prefer a
+ *  curated (`!generated`) asset of the category and only fall back to a generated one when there
+ *  is no curated proxy for that category. Grounded in the full visual proxy audit (2026-08-27). */
 export function proxyAssetFor(archetype: Archetype): Asset | null {
   const m = PROXY[archetype]
   if (m.assetKey) return getAsset(m.assetKey) ?? null
   if (m.category) {
-    const of = allAssets().filter((a) => a.category === m.category)
-    return of.find((a) => a.glb_url) ?? of[0] ?? null
+    const withGlb = allAssets().filter((a) => a.category === m.category && a.glb_url)
+    return withGlb.find((a) => !a.generated) ?? withGlb[0]
+      ?? allAssets().find((a) => a.category === m.category) ?? null
   }
   return null
 }
