@@ -18,10 +18,11 @@ field in `assets.json`. CC-BY requires visible credit, so surface this list in t
 Attribution is only strictly required for the CC-BY models, but we credit all of them.
 
 ## Notes
-- GLB files live in `frontend/public/assets/` locally and MUST be uploaded to R2 for production
-  (assets are served from R2 via `VITE_ASSET_BASE_URL`; the repo gitignores the asset trees).
-  Files to upload: `web_wardrobe.glb`, `web_writing_desk.glb`, `web_floor_lamp.glb`,
-  `web_table_lamp.glb`, `web_bookcase.glb`.
+- GLB files live in `frontend/public/assets/` locally and are served from R2 in production
+  (via `VITE_ASSET_BASE_URL`; the repo gitignores the asset trees). All five web pulls are
+  Draco-optimized and uploaded to R2 (2026-08-27) — verified live at
+  `${R2_PUBLIC_BASE_URL}/assets/{web_wardrobe,web_writing_desk,web_floor_lamp,web_table_lamp,web_bookcase}.glb`.
+  To add more: `npm run optimize:assets` then `python scripts/upload_assets_r2.py` (resumable).
 - To add more: find a model on poly.pizza, read its `model-viewer` `src` for the `{uuid}.glb.br`
   URL, `curl` it (curl auto-decompresses the Brotli into a valid GLB), drop it in
   `frontend/public/assets/`, register it in `assets.json` with the right `category` + real
