@@ -105,7 +105,10 @@ export function renderDescription(scene: Scene): string {
 
   const finishedWalls = scene.walls.filter((w) => w.material.name !== 'white plaster')
   if (finishedWalls.length) {
-    const wallDesc = finishedWalls.map((w) => `the ${(w.semantic ?? w.id).replace(/_/g, ' ')} in ${w.material.texture ?? w.material.name}`)
+    const wallDesc = finishedWalls.map((w) => {
+      const p = w.material.product
+      return `the ${(w.semantic ?? w.id).replace(/_/g, ' ')} in ${w.material.texture ?? w.material.name}${p ? ` (${p.title})` : ''}`
+    })
     parts.push(`Wall finishes: ${wallDesc.join('; ')}.`)
   }
 

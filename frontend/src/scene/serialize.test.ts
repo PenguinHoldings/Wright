@@ -18,6 +18,13 @@ const base = (over: Partial<Scene> = {}): Scene => ({
 } as unknown as Scene)
 
 describe('renderDescription — B.3 product/colour steering', () => {
+  it('names a bound wall product next to its material', () => {
+    const s = base({
+      walls: [{ id: 'w1', type: 'wall', semantic: 'back_wall', start: [0, 0], end: [4, 0], height: 2.7, exterior: false, material: { name: 'red brick', color: '#8E3B2F', product: { title: 'Sylva Grey Brick', price_egp: 318, url: 'x', retailer: 'cleopatra_store', unit: 'm²' } } }] as Scene['walls'],
+    })
+    expect(renderDescription(s)).toContain('back wall in red brick (Sylva Grey Brick)')
+  })
+
   it('names a bound floor product next to its material', () => {
     const s = base({
       zones: [{ ...base().zones[0], floorMaterial: { name: 'porcelain tile', color: '#999', product: { title: 'Pisa Grey', price_egp: 399, url: 'x', retailer: 'cleopatra_store', unit: 'm²' } } }] as Scene['zones'],
