@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { parsePrice, fmtCompact } from './finishes'
+import { parsePrice, fmtCompact, priceLine, linesTotal } from './finishes'
+import { finishLines } from './quantities'
 import { priceItem } from './bill'
 import { _setCatalogForTest } from '../scene/asset-catalog'
-import type { ItemNode } from '../scene/types'
+import type { ItemNode, Scene } from '../scene/types'
 
 const item = (over: Partial<ItemNode>): ItemNode => ({
   id: 'i', type: 'item', assetKey: 'sofa.generic', position: [0, 0], rotation: 0,
@@ -46,6 +47,33 @@ describe('priceItem — exact, no fuzzy guessing (pillar B)', () => {
     expect(line.unpriced).toBe(true)
     // but the commerce facts still bind (link/name shown)
     expect(line.productUrl).toBe('http://r/0')
+  })
+})
+
+describe('finishes total — a bound tile flows an exact price end-to-end (B.3)', () => {
+  // A scene with one bound floor and no finishes catalog loaded: only the bound line prices,
+  // and it prices EXACTLY (area × per-m² price), so the finishes total is that exact figure —
+  // proving scene → finishLines → priceLine → linesTotal carries the binding through.
+  const scene = (): Scene => ({
+    id: 's', name: 'T', lighting: 'soft_diffuse',
+    walls: [{ id: 'w1', type: 'wall', start: [0, 0], end: [5, 0], height: 2.7, exterior: false, material: { name: 'white plaster', color: '#eee' } }],
+    zones: [{
+      id: 'z1', type: 'zone', name: 'Living', category: 'living',
+      polygon: [[0, 0], [5, 0], [5, 4], [0, 4]], // 20 m²
+      floorMaterial: { name: 'porcelain tile', color: '#999', product: { title: 'Pisa Grey', price_egp: 399, url: 'x', retailer: 'cleopatra_store', unit: 'm²' } },
+    }],
+    openings: [], items: [], annotations: [],
+  } as unknown as Scene)
+
+  it('finishes total equals the bound floor line, exact and not an estimate', () => {
+    const lines = finishLines(scene())
+    const floor = lines.find((l) => l.surfaces === 'floors')!
+    const priced = lines.map((l) => priceLine(l, 'standard'))
+    const floorPriced = priced.find((l) => l.surfaces === 'floors')!
+    expect(floorPriced.bound).toBe(true)
+    expect(floorPriced.cost).toBe(floor.qty * 399) // qty includes the 10% flooring waste
+    // The unbound plaster wall stays unpriced without a catalog, so the total is just the tile.
+    expect(linesTotal(priced)).toBe(floor.qty * 399)
   })
 })
 

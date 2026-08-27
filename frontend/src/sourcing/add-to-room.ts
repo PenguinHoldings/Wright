@@ -42,6 +42,9 @@ function bindProductToLastItem(row: CatalogRow): void {
   if (placed) {
     useScene.getState().updateItem(placed.id, {
       product: { title: row.title, price_egp: row.price, url: row.url, retailer: row.retailerName, image: row.image },
+      // Carry the product's dominant colour so the render describes the piece in its real colour
+      // (B.3), consistent with the manual ProductPicker path. Only when known.
+      ...(row.color ? { color: row.color } : {}),
     })
   }
 }
