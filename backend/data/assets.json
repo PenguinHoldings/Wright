@@ -1801,5 +1801,50 @@
     "description": "A writing desk with a small hutch.",
     "generated": false,
     "attribution": "Doug North Cook - CC-BY via Poly Pizza"
+  },
+  {
+    "key": "floor_lamps.web_modern",
+    "name": "Modern Floor Lamp",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/web_floor_lamp.glb",
+    "dimensions": {
+      "width": 0.4,
+      "depth": 0.4,
+      "height": 1.6
+    },
+    "description": "Slim floor lamp with a shade on a tall pole and round base.",
+    "generated": false,
+    "attribution": "Zsky - CC-BY via Poly Pizza"
+  },
+  {
+    "key": "lamp.web_table",
+    "name": "Table Lamp",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/web_table_lamp.glb",
+    "dimensions": {
+      "width": 0.3,
+      "depth": 0.31,
+      "height": 0.46
+    },
+    "description": "Ceramic table lamp with a drum shade.",
+    "generated": false,
+    "attribution": "Zsky - CC-BY via Poly Pizza"
+  },
+  {
+    "key": "shelf.web_bookcase",
+    "name": "Bookcase",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/web_bookcase.glb",
+    "dimensions": {
+      "width": 1.1,
+      "depth": 0.4,
+      "height": 2.0
+    },
+    "description": "Wooden bookcase with open shelves and a lower cabinet.",
+    "generated": false,
+    "attribution": "Quaternius - CC0 (Public Domain) via Poly Pizza"
   }
 ]

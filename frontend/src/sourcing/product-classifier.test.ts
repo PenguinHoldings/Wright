@@ -95,4 +95,21 @@ describe('proxyAssetFor — archetype → placeable asset', () => {
     ])
     expect(proxyAssetFor('desk')?.key).toBe('desk.sam')
   })
+
+  it('pins lighting + bookcase archetypes to the clean curated web pulls', () => {
+    // floor_lamps had no curated proxy (all SAM), the curated lamp pool was the wrong TYPE
+    // for table lamps, and the only bookcase proxy was a featureless box — so these three
+    // route to fixed keys regardless of catalog order (audit 2026-08-27).
+    _setCatalogForTest([
+      { key: 'floor_lamps.web_modern', name: 'Floor lamp', category: 'floor_lamps', profile_tags: [], glb_url: 'fl.glb', dimensions: { width: 0.4, depth: 0.4, height: 1.6 }, description: '' },
+      { key: 'lamp.web_table', name: 'Table lamp', category: 'lamp', profile_tags: [], glb_url: 'tl.glb', dimensions: { width: 0.3, depth: 0.31, height: 0.46 }, description: '' },
+      { key: 'shelf.web_bookcase', name: 'Bookcase', category: 'shelf', profile_tags: [], glb_url: 'bc.glb', dimensions: { width: 1.1, depth: 0.4, height: 2 }, description: '' },
+      // decoys that must NOT win despite matching category
+      { key: 'floor_lamps.sam', name: 'SAM floor lamp', category: 'floor_lamps', profile_tags: [], glb_url: 'x.glb', dimensions: { width: 0.4, depth: 0.4, height: 1.5 }, description: '', generated: true },
+      { key: 'shelf.open', name: 'Open shelf', category: 'shelf', profile_tags: [], glb_url: 'y.glb', dimensions: { width: 0.9, depth: 0.4, height: 1.8 }, description: '' },
+    ])
+    expect(proxyForProduct('Brass Floor Lamp')?.key).toBe('floor_lamps.web_modern')
+    expect(proxyForProduct('Ceramic Table Lamp')?.key).toBe('lamp.web_table')
+    expect(proxyForProduct('Oak Bookcase')?.key).toBe('shelf.web_bookcase')
+  })
 })

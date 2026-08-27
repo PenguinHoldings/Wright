@@ -100,11 +100,16 @@ const PROXY: Record<Archetype, { assetKey?: string; category?: string }> = {
   console: { category: 'console' },
   tv_unit: { category: 'console' },
   table: { category: 'table' },
-  bookshelf: { category: 'shelf' },
+  // A closed bookcase reads far better than the open-shelf/steel proxies for "bookcase"
+  // products, so route bookshelves at the curated web bookcase directly.
+  bookshelf: { assetKey: 'shelf.web_bookcase' },
   shelf: { category: 'shelf' },
   rug: { category: 'rug' },
-  floor_lamp: { category: 'floor_lamps' },
-  lamp: { category: 'lamp' },
+  // floor_lamps has no other curated proxy (all SAM), and the curated table lamp is the
+  // only type-correct lamp — pin both to the clean web pulls so lighting products always
+  // get a guaranteed-clean, type-matched proxy. Grounded in the full audit (2026-08-27).
+  floor_lamp: { assetKey: 'floor_lamps.web_modern' },
+  lamp: { assetKey: 'lamp.web_table' },
   mirror: { category: 'mirror' },
   art: { category: 'art' },
   plant: { category: 'plant' },
