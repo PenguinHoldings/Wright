@@ -22,9 +22,9 @@ import json
 import logging
 import os
 import re
+from urllib.parse import urljoin
 
 import fal_client
-import httpx
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -33,6 +33,7 @@ import models
 from auth import get_current_user
 from db import get_session
 from services.quota import enforce_quota
+from services.safe_fetch import BlockedURLError, safe_get
 from services.usage import record_usage
 
 router = APIRouter(prefix="/api/refs")
@@ -90,34 +91,39 @@ _OG_IMAGE = re.compile(
 
 @router.post("/fetch")
 def fetch(req: FetchRequest) -> dict:
-    """Turn a pasted page URL into a hosted reference image URL."""
+    """Turn a pasted page URL into a hosted reference image URL. Every outbound request goes
+    through the SSRF guard (scheme allowlist + no private/link-local/loopback hosts, redirects
+    re-validated) — a user-pasted URL is attacker-controlled, so the page fetch AND the
+    extracted og:image fetch are both guarded."""
     target = req.url.strip()
-    if not target.startswith(("http://", "https://")):
-        raise HTTPException(422, "not a URL")
     try:
-        with httpx.Client(follow_redirects=True, timeout=20, headers=FETCH_HEADERS) as client:
-            resp = client.get(target)
-            resp.raise_for_status()
-            ctype = resp.headers.get("content-type", "").split(";")[0].strip()
-            if ctype.startswith("image/"):
-                data, image_type = resp.content, ctype
-            else:
-                m = _OG_IMAGE.search(resp.text)
-                image_url = html.unescape((m.group(1) or m.group(2))) if m else None
-                if not image_url:
-                    raise HTTPException(422, "no image found at that URL")
-                img = client.get(image_url)
-                img.raise_for_status()
-                data = img.content
-                image_type = img.headers.get("content-type", "image/jpeg").split(";")[0].strip()
+        page, ctype, _ = safe_get(target, headers=FETCH_HEADERS, timeout=20, max_bytes=MAX_IMAGE_BYTES)
+        if ctype.startswith("image/"):
+            data, image_type = page, ctype
+        else:
+            m = _OG_IMAGE.search(page.decode("utf-8", "replace"))
+            image_url = html.unescape((m.group(1) or m.group(2))) if m else None
+            if not image_url:
+                raise HTTPException(422, "no image found at that URL")
+            image_url = urljoin(target, image_url)  # og:image may be a relative path
+            data, image_type, _ = safe_get(
+                image_url, headers=FETCH_HEADERS, timeout=20, max_bytes=MAX_IMAGE_BYTES
+            )
+            image_type = image_type or "image/jpeg"
+    except BlockedURLError as exc:
+        # Refused before/at request time — this is user input, not a server fault.
+        log.info("refs fetch blocked %r: %s", target, exc)
+        raise HTTPException(422, "that URL isn't allowed") from exc
+    except ValueError as exc:  # response too large (streamed cap)
+        raise HTTPException(413, "image too large (15 MB max)") from exc
     except HTTPException:
         raise
     except Exception as exc:  # noqa: BLE001 — network/parse failures are expected inputs here
         log.warning("refs fetch failed for %r: %s", target, exc)
         raise HTTPException(502, "could not fetch that URL") from exc
 
-    if len(data) > MAX_IMAGE_BYTES:
-        raise HTTPException(413, "image too large (15 MB max)")
+    if not (image_type or "").startswith("image/"):
+        raise HTTPException(422, "no image found at that URL")
     try:
         url = fal_client.upload(data, image_type or "image/jpeg")
     except Exception as exc:  # noqa: BLE001
