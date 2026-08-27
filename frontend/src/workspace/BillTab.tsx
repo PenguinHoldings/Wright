@@ -15,6 +15,7 @@ import { useBill, type FurnitureLine } from '../sourcing/bill'
 import { useStage } from './stage'
 import { GRADES, finishesReady, fmtMoney, fmtCompact, type Grade, type PricedLine } from '../sourcing/finishes'
 import ProductPicker from './ProductPicker'
+import FinishProductPicker from './FinishProductPicker'
 
 export default function BillTab() {
   const grade = useShopDrawer((s) => s.grade)
@@ -119,7 +120,7 @@ export default function BillTab() {
           <p className="mt-3 text-[11.5px] leading-relaxed text-mute">
             {unpriced > 0 && `${unpriced} finish${unpriced === 1 ? '' : 'es'} not yet priced. `}
             {unpricedFurniture > 0 && `${unpricedFurniture} piece${unpricedFurniture === 1 ? '' : 's'} need a product — pick one to price it exactly. `}
-            Furniture prices are the exact retail price of the bound product; ~ marks estimated finish prices pending real quotes.
+            Furniture and “exact” finishes are the real retail price of the bound product; ~ marks graded finish estimates — pick a tile to price a surface exactly.
           </p>
         </footer>
       </div>
@@ -187,17 +188,33 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 function FinishRow({ line }: { line: PricedLine }) {
+  const [picking, setPicking] = useState(false)
+  // Coverings (m²) can bind a real tile for an exact price; paint (L) has no scraped product.
+  const canBind = line.unit === 'm²'
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-hairline px-4 py-3 last:border-b-0">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="truncate text-[13.5px] capitalize text-ink">{line.material}</span>
-          {line.tier && (
+          {line.bound ? (
+            <span className="shrink-0 rounded border border-brass/40 bg-gold/10 px-1.5 py-px text-[10px] text-brass">exact</span>
+          ) : line.tier ? (
             <span className="shrink-0 rounded border border-hairline px-1.5 py-px text-[10px] capitalize text-mute">{line.grade}</span>
-          )}
+          ) : null}
         </div>
-        <div className="mt-0.5 truncate text-[11.5px] text-mute">
-          {line.where}{line.tier ? ` · ${line.tier.product}` : ''}
+        <div className="mt-0.5 flex items-center gap-2 truncate text-[11.5px] text-mute">
+          <span className="truncate">
+            {line.where}
+            {line.bound && line.product ? ` · ${line.product.title}` : line.tier ? ` · ${line.tier.product}` : ''}
+          </span>
+          {canBind && (
+            <button
+              onClick={() => setPicking(true)}
+              className="shrink-0 rounded border border-hairline px-1.5 py-px text-[10.5px] text-ink-soft transition-colors hover:border-brass hover:text-brass"
+            >
+              {line.bound ? 'Change tile' : 'Pick a tile'}
+            </button>
+          )}
         </div>
       </div>
       <div className="flex shrink-0 items-baseline gap-6">
@@ -207,6 +224,14 @@ function FinishRow({ line }: { line: PricedLine }) {
           {line.cost != null ? `${line.estimate ? '~' : ''}${fmtMoney(line.cost, line.currency)}` : '—'}
         </span>
       </div>
+      {picking && (
+        <FinishProductPicker
+          surfaces={line.surfaces}
+          material={line.material}
+          hasBinding={!!line.bound}
+          onClose={() => setPicking(false)}
+        />
+      )}
     </div>
   )
 }

@@ -88,4 +88,15 @@ describe('finishLines', () => {
     expect(oak?.where).toContain('Kitchen')
     expect(oak?.areaM2).toBeCloseTo(20 + 15, 0)
   })
+
+  it('carries a bound product from the material onto its finish line (B.3)', () => {
+    const tile = { title: 'Pisa Grey', price_egp: 399, url: 'https://x', retailer: 'cleopatra_store', unit: 'm²' }
+    const bound = {
+      ...scene,
+      zones: [zone({ floorMaterial: { name: 'porcelain tile', color: '#9a9a9a', product: tile } })],
+    } as unknown as Scene
+    const line = finishLines(bound).find((l) => l.surfaces === 'floors')
+    expect(line?.product?.title).toBe('Pisa Grey')
+    expect(line?.product?.price_egp).toBe(399)
+  })
 })

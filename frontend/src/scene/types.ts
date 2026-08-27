@@ -15,6 +15,11 @@ export interface Material {
   name: string
   color: string
   texture?: string
+  /** Real buyable product bound to this finish (pillar B.3) — a scraped tile/paint/covering.
+   *  When set, the Bill prices this surface EXACTLY (area × the product's per-unit price) instead
+   *  of the graded market estimate. The rendered look stays the texture/color; only the commerce
+   *  facts are bound, exactly as ItemNode.product does for furniture. */
+  product?: BoundProduct
 }
 
 export interface WallNode {
@@ -61,11 +66,15 @@ export interface OpeningNode {
  */
 export interface BoundProduct {
   title: string
-  /** Exact retail price in EGP, or null when the listing had no price. */
+  /** Exact retail price in EGP, or null when the listing had no price. For furniture this is a
+   *  per-item price; for a finish (B.3) it is per `unit` (e.g. per m² of tile, per litre of paint). */
   price_egp: number | null
   url: string
   retailer: string
   image?: string | null
+  /** Price basis for a finish binding: 'm²' | 'L' | 'each'. Absent = 'each' (furniture). The Bill
+   *  multiplies a finish line's measured quantity by this per-unit price. */
+  unit?: string
 }
 
 export interface ItemNode {

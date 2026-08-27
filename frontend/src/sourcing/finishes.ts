@@ -48,16 +48,25 @@ export interface PricedLine extends FinishLine {
   entry?: FinishEntry
   tier?: FinishTier
   /** The grade this line was priced at — the uniform switch, or the per-line grade the budget
-   *  allocator chose. */
+   *  allocator chose. Irrelevant when a real product is bound (its price is fixed). */
   grade: Grade
   /** Total for this line at the chosen grade, in the entry's currency. Undefined = unpriced. */
   cost?: number
   estimate: boolean
   currency: string
+  /** True when `cost` came from a bound real product (B.3) rather than the graded estimate. */
+  bound?: boolean
 }
 
-/** Price one measured line at a grade. Paint lines buy litres; covering lines buy m². */
+/** Price one measured line at a grade. A bound real product wins — its price is exact by
+ *  construction (area × the product's per-unit price), so the finishes half of the Bill stops
+ *  being a grade estimate. Otherwise fall back to the graded market list; paint lines buy
+ *  litres, covering lines buy m². */
 export function priceLine(line: FinishLine, grade: Grade): PricedLine {
+  if (line.product && line.product.price_egp != null) {
+    const cost = Math.round(line.qty * line.product.price_egp)
+    return { ...line, grade, cost, estimate: false, currency: 'EGP', bound: true }
+  }
   const entry = findFinish(line.material)
   if (!entry) return { ...line, grade, estimate: false, currency: 'EGP' }
   const tier = entry.tiers[grade]

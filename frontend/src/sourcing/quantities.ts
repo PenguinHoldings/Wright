@@ -4,7 +4,7 @@
  * (wall solid area net of openings, floor polygon area), so every EGP figure downstream
  * is a real quantity a contractor can be held to.
  */
-import type { Scene, WallNode, ZoneNode, OpeningNode } from '../scene/types'
+import type { Scene, WallNode, ZoneNode, OpeningNode, BoundProduct } from '../scene/types'
 import { materialKind } from '../render3d/textures'
 import { wallPieces } from '../render3d/wall-segments'
 
@@ -52,6 +52,9 @@ export interface FinishLine {
    *  paintable (plaster/paint) → litres; everything else → m² of covering. */
   qty: number
   unit: 'L' | 'm²'
+  /** Real product bound to this surface's material (B.3). When present the Bill prices the line
+   *  exactly (qty × product per-unit price) instead of the graded estimate. */
+  product?: BoundProduct
 }
 
 /** Aggregate the scene into purchasable finish lines, grouped by material name.
@@ -60,7 +63,7 @@ export interface FinishLine {
 export function finishLines(scene: Scene): FinishLine[] {
   const lines: FinishLine[] = []
 
-  const wallsByMat = new Map<string, { area: number; count: number }>()
+  const wallsByMat = new Map<string, { area: number; count: number; product?: BoundProduct }>()
   for (const wall of scene.walls) {
     const area = wallSolidArea(wall, scene.openings)
     if (area <= 0.01) continue
@@ -68,9 +71,10 @@ export function finishLines(scene: Scene): FinishLine[] {
     const cur = wallsByMat.get(key) ?? { area: 0, count: 0 }
     cur.area += area
     cur.count += 1
+    cur.product ??= wall.material.product  // first bound product for this material wins
     wallsByMat.set(key, cur)
   }
-  for (const [material, { area, count }] of wallsByMat) {
+  for (const [material, { area, count, product }] of wallsByMat) {
     const paintable = materialKind(material) === 'plaster'
     lines.push({
       material,
@@ -79,10 +83,11 @@ export function finishLines(scene: Scene): FinishLine[] {
       areaM2: Math.round(area * 10) / 10,
       qty: paintable ? paintLitres(area) : Math.ceil(area * 10) / 10,
       unit: paintable ? 'L' : 'm²',
+      product,
     })
   }
 
-  const floorsByMat = new Map<string, { area: number; zones: string[] }>()
+  const floorsByMat = new Map<string, { area: number; zones: string[]; product?: BoundProduct }>()
   for (const zone of scene.zones) {
     const area = zoneFloorArea(zone)
     if (area <= 0.01) continue
@@ -90,9 +95,10 @@ export function finishLines(scene: Scene): FinishLine[] {
     const cur = floorsByMat.get(key) ?? { area: 0, zones: [] }
     cur.area += area
     cur.zones.push(zone.name)
+    cur.product ??= zone.floorMaterial.product
     floorsByMat.set(key, cur)
   }
-  for (const [material, { area, zones }] of floorsByMat) {
+  for (const [material, { area, zones, product }] of floorsByMat) {
     lines.push({
       material,
       surfaces: 'floors',
@@ -100,6 +106,7 @@ export function finishLines(scene: Scene): FinishLine[] {
       areaM2: Math.round(area * 10) / 10,
       qty: flooringM2(area),
       unit: 'm²',
+      product,
     })
   }
 

@@ -7,7 +7,7 @@
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Scene, Material, ItemNode, OpeningNode, AnnotationNode, LightingPreset, Vec2 } from './types'
+import type { Scene, Material, ItemNode, OpeningNode, AnnotationNode, LightingPreset, Vec2, BoundProduct } from './types'
 // The starting apartment is the demo flat (Unit 402): every room a rectangle, an 11 m open
 // north elevation, and a CLOSED kitchen — which is how core-and-shell units are actually
 // handed over, so opening it up is a real first move rather than a contrived one.
@@ -24,6 +24,9 @@ interface SceneState {
 
   setWallMaterial: (wallId: string, material: Material) => void
   setZoneFloor: (zoneId: string, material: Material) => void
+  /** Bind (or clear, with undefined) a real product to every surface using a material — the
+   *  Bill groups finishes by material name, so binding applies to the whole line (B.3). */
+  bindFinishProduct: (surfaces: 'walls' | 'floors', materialName: string, product: BoundProduct | undefined) => void
   addItem: (item: ItemNode) => void
   moveItem: (itemId: string, position: Vec2, rotation?: number) => void
   rotateItem: (itemId: string, deltaDegrees: number) => void
@@ -66,6 +69,23 @@ export const useScene = create<SceneState>()(
             zones: s.scene.zones.map((z) => (z.id === zoneId ? { ...z, floorMaterial: material } : z)),
           },
         })),
+
+      bindFinishProduct: (surfaces, materialName, product) =>
+        set((s) => surfaces === 'walls'
+          ? {
+              scene: {
+                ...s.scene,
+                walls: s.scene.walls.map((w) =>
+                  w.material.name === materialName ? { ...w, material: { ...w.material, product } } : w),
+              },
+            }
+          : {
+              scene: {
+                ...s.scene,
+                zones: s.scene.zones.map((z) =>
+                  z.floorMaterial.name === materialName ? { ...z, floorMaterial: { ...z.floorMaterial, product } } : z),
+              },
+            }),
 
       addItem: (item) =>
         set((s) => ({ scene: { ...s.scene, items: [...s.scene.items, item] } })),
