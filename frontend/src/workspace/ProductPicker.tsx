@@ -48,6 +48,9 @@ export default function ProductPicker({ item, onClose }: { item: ItemNode; onClo
     useUndoStack.getState().begin()
     useScene.getState().updateItem(item.id, {
       product: { title: row.title, price_egp: row.price, url: row.url, retailer: row.retailerName, image: row.image },
+      // Carry the product's dominant colour onto the item so the render prompt describes the piece
+      // in its real colour (B.3), without tinting the viewport proxy. Only when known.
+      ...(row.color ? { color: row.color } : {}),
     })
     useUndoStack.getState().commit()
     onClose()

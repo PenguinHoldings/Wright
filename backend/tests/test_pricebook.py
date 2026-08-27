@@ -56,3 +56,16 @@ def test_curated_rows_get_live_price(snapshot_dir, monkeypatch):
 def test_format_egp():
     assert pricebook.format_egp(41500.0) == "EGP 41,500"
     assert pricebook.format_egp(485.0) == "EGP 485"
+
+
+def test_catalog_rows_carry_dominant_color(snapshot_dir, monkeypatch):
+    # The offline colour map is keyed by product-photo URL; the catalog joins it onto each row
+    # (B.3 render steering). A row with no colour entry simply reports color=None.
+    monkeypatch.setattr(pricebook, "_colors_cache", {
+        "https://www.ikea.com/eg/en/images/products/soederhamn.jpg": "#8a5a3c",
+    })
+    row = pricebook.catalog()["rows"][0]
+    assert row["color"] == "#8a5a3c"
+    # Unknown image → None, never a crash.
+    monkeypatch.setattr(pricebook, "_colors_cache", {})
+    assert pricebook.catalog()["rows"][0]["color"] is None

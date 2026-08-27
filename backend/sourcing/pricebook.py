@@ -12,6 +12,23 @@ from urllib.parse import urlparse
 from config import DATA_DIR
 
 PRICES_DIR = DATA_DIR / "prices"
+COLORS_FILE = DATA_DIR / "product-colors.json"
+
+_colors_cache: dict[str, str] | None = None
+
+
+def _product_colors() -> dict[str, str]:
+    """Dominant colour per product photo (image URL → hex), precomputed offline. Lets the Bill
+    steer the render toward a bound piece's real colour (B.3) without any runtime vision call.
+    Loaded once; missing/torn file just means no colours (rows omit the field)."""
+    global _colors_cache
+    if _colors_cache is None:
+        try:
+            data = json.loads(COLORS_FILE.read_text(encoding="utf-8"))
+            _colors_cache = data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            _colors_cache = {}
+    return _colors_cache
 
 
 def load_snapshots() -> list[dict]:
@@ -33,6 +50,7 @@ def catalog() -> dict:
     as unpriced, matching what the UI renders."""
     retailers: list[dict] = []
     rows: list[dict] = []
+    colors = _product_colors()
     for snap in load_snapshots():
         rid = snap.get("retailer", "")
         name = snap.get("retailer_name", rid)
@@ -56,6 +74,8 @@ def catalog() -> dict:
                 "brand": r.get("brand"),
                 "image": r.get("image"),
                 "url": r.get("url", ""),
+                # Dominant colour of the product photo (B.3 render steering); absent when unknown.
+                "color": colors.get(r.get("image") or ""),
             })
     return {"retailers": retailers, "rows": rows}
 

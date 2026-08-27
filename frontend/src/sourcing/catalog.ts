@@ -18,6 +18,9 @@ export interface CatalogRow {
   brand: string | null
   image: string | null
   url: string
+  /** Dominant colour of the product photo (hex), when known — used to tint the render prompt so
+   *  a bound piece comes out its real colour (B.3). */
+  color?: string | null
 }
 
 export interface CatalogRetailer {
