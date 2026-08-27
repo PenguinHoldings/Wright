@@ -10,6 +10,7 @@ import { useScene } from '../scene/store'
 import { useLooks } from '../refs/looks'
 import { useStage } from '../workspace/stage'
 import { useProjects } from '../projects/store'
+import { track } from '../analytics/track'
 import RoomBuilder from '../scene/RoomBuilder'
 
 export default function Home() {
@@ -27,6 +28,9 @@ export default function Home() {
   const warmed = useRef(false)
 
   useEffect(() => { void loadLooks() }, [loadLooks])
+
+  // Top of the funnel — one event per Home visit (the denominator every downstream rate uses).
+  useEffect(() => { track('home_viewed') }, [])
 
   // Warm the workspace chunk (the 3D stack — three/r3f/drei, ~640 KB gz) on the FIRST intent
   // signal: focusing the composer or hovering a primary CTA. By the time the user actually

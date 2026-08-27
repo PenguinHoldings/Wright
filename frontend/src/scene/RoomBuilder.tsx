@@ -7,6 +7,7 @@ import { useRef, useState } from 'react'
 import { buildScene, type RoomRect } from './build-rooms'
 import { useProjects } from '../projects/store'
 import { useView } from '../app-view'
+import { track } from '../analytics/track'
 
 const PLAN_W = 14 // metres of plan width
 const PLAN_H = 10 // metres of plan height
@@ -102,6 +103,7 @@ export default function RoomBuilder({ onClose }: { onClose: () => void }) {
   const build = async () => {
     if (rooms.length === 0 || busy) return
     setBusy(true)
+    track('room_built', { rooms: rooms.length })
     await useProjects.getState().startProject(buildScene(rooms, name), name)
     setBusy(false)
     useView.getState().setView('workspace')

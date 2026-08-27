@@ -23,6 +23,7 @@ import { useRenders } from './renders'
 import { useRenderProgress } from './render-progress'
 import QuestionCard, { type QuestionData, type QuestionOption, type Answer } from './QuestionCard'
 import { DEV } from '../dev'
+import { track } from '../analytics/track'
 
 /** An image attached to the next directive (W2.3). `url` is the hosted URL the resolver
  *  receives; `preview` is the local object URL the chip shows while/after upload. */
@@ -397,6 +398,7 @@ export default function ChatPanel() {
       answerQuestion(p.assistantId, p.blockId, p.data, { label: '', cancelled: true })
     }
 
+    track('chat_sent', { chars: text.length, refs: attached.length })
     const refUrls = attached.map((a) => a.url)
     const userMsg: ChatMsg = { id: crypto.randomUUID(), role: 'user', content: text, blocks: [] }
     const replyId = crypto.randomUUID()

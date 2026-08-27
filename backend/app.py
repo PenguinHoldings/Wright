@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import ALLOWED_ORIGINS, APP_ENV
 import job_handlers  # noqa: F401 — registers the job handlers on import
-from routes import assets, catalog, chat, jobs, projects, refs, render, share, sourcing
+from routes import assets, catalog, chat, events, jobs, projects, refs, render, share, sourcing
 
 
 @asynccontextmanager
@@ -36,6 +36,7 @@ app.add_middleware(
 app.include_router(assets.router)
 app.include_router(catalog.router)
 app.include_router(chat.router)
+app.include_router(events.router)
 app.include_router(jobs.router)
 app.include_router(projects.router)
 app.include_router(refs.router)

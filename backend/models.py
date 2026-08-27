@@ -107,6 +107,27 @@ class UsageEvent(Base):
     )
 
 
+class AnalyticsEvent(Base):
+    """One product/funnel event — distinct from UsageEvent (which meters *paid* actions for
+    quotas/billing). This is the drop-off instrument: home viewed → project created → room built
+    → chat sent → rendered → shared → share opened. `user_id` is nullable because the top of the
+    funnel (a stranger opening a share link) is unauthenticated; `session_id` stitches a visitor's
+    events together without needing an account. First-party only — no third-party trackers."""
+
+    __tablename__ = "analytics_events"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    session_id: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(64), index=True)
+    props: Mapped[dict] = mapped_column(SceneJSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, index=True
+    )
+
+
 class Job(Base):
     """A slow/paid action run off the request thread (render, photo->3D). The durable record
     behind the request -> job id -> poll contract. `idempotency_key` dedups retries so an

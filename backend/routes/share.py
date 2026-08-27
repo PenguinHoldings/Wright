@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 import models
 from auth import get_current_user
 from db import get_session
+from routes.events import record_event
 
 router = APIRouter(prefix="/api/share")
 
@@ -66,6 +67,9 @@ def get_share(token: str, db: Session = Depends(get_session)) -> models.ShareLin
     link = db.scalar(select(models.ShareLink).where(models.ShareLink.token == token))
     if link is None or link.revoked:
         raise HTTPException(status_code=404, detail="not found")
+    # Top-of-funnel signal, captured server-side because a share viewer's client can't be
+    # trusted to report it (Stage E). session_id = the token: one share, one funnel thread.
+    record_event(db, "share_opened", session_id=token, user_id=link.user_id, props={"token": token})
     return link
 
 

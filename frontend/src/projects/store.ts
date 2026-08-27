@@ -13,6 +13,7 @@ import type { Scene } from '../scene/types'
 import { useScene } from '../scene/store'
 import { emptyScene } from '../scene/build-rooms'
 import { DEMO_SCENE } from '../scene/demo-template'
+import { track } from '../analytics/track'
 import * as api from './client'
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'offline'
@@ -93,11 +94,13 @@ export const useProjects = create<ProjectsState>()(
 
       // A new project starts BLANK — no more booting everyone into the demo flat.
       newProject: async (name = 'Untitled') => {
+        track('project_created')
         await get().startProject(emptyScene(name), name)
       },
 
       // The demo is now an explicit choice, not the default.
       newExample: async () => {
+        track('example_opened')
         await get().startProject(structuredClone(DEMO_SCENE), DEMO_SCENE.name || 'Example flat')
       },
 

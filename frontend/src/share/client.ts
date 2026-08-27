@@ -4,6 +4,7 @@
  */
 import { bearerHeader } from '../auth/store'
 import { apiUrl } from '../api-base'
+import { track } from '../analytics/track'
 
 export interface ShareCreated {
   token: string
@@ -29,6 +30,7 @@ export async function createShare(body: {
     body: JSON.stringify(body),
   })
   if (!res.ok) throw new Error(`share failed (${res.status})`)
+  track('share_created')
   return (await res.json()) as ShareCreated
 }
 

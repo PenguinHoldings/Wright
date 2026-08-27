@@ -92,3 +92,27 @@ def get_current_user(
     return _get_or_create(
         db, email, name=claims.get("name"), provider="supabase", subject=claims.get("sub")
     )
+
+
+def get_optional_user(
+    authorization: str | None = Header(default=None),
+    x_dev_user: str | None = Header(default=None),
+    db: Session = Depends(get_session),
+) -> models.User | None:
+    """Like get_current_user but never raises — returns None for anonymous callers. Used by the
+    analytics endpoint, whose top-of-funnel events (a stranger opening a share link) have no
+    session. Any auth failure degrades to anonymous rather than a 401."""
+    try:
+        if APP_ENV != "production":
+            return _get_or_create(db, x_dev_user, name="Dev User") if x_dev_user else None
+        if not authorization or not authorization.startswith("Bearer "):
+            return None
+        claims = _verify_token(authorization[len("Bearer ") :])
+        email = claims.get("email")
+        if not email:
+            return None
+        return _get_or_create(
+            db, email, name=claims.get("name"), provider="supabase", subject=claims.get("sub")
+        )
+    except Exception:  # noqa: BLE001 — analytics must never break on auth; fall back to anonymous
+        return None

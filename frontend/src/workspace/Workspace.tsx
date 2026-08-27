@@ -35,6 +35,7 @@ import { useRenderProgress } from './render-progress'
 import { useBill } from '../sourcing/bill'
 import { fmtCompact } from '../sourcing/finishes'
 import { renderScene } from '../resolver/client'
+import { track } from '../analytics/track'
 import { DEV } from '../dev'
 
 // Order follows the project's own sequence: see the space, gather references, source it,
@@ -156,9 +157,13 @@ export default function Workspace() {
     setRendering(true)
     useRenderProgress.getState().begin()
     useStage.getState().setTab('renders') // surface the staged progress card right away
+    track('render_started')
     try {
       useRenders.getState().add(await renderScene(activeProfileId))
-    } catch { /* non-fatal */ } finally {
+      track('render_done')
+    } catch {
+      track('render_failed')
+    } finally {
       setRendering(false)
       useRenderProgress.getState().end()
     }
