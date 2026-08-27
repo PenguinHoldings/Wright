@@ -35,6 +35,14 @@ from db import get_session
 from services.quota import enforce_quota
 from services.safe_fetch import BlockedURLError, safe_get
 from services.usage import record_usage
+from storage import store_bytes
+
+
+def _host_image(data: bytes, content_type: str) -> str:
+    """Host a user image and return its URL. Prefers our own R2 — content-addressed (so the key
+    is non-enumerable), on storage we control and can delete — over FAL's public, uncontrollable
+    upload (§04 High). Falls back to fal_client.upload only when R2 isn't configured (dev)."""
+    return store_bytes(data, content_type, key_prefix="user-content") or fal_client.upload(data, content_type)
 
 router = APIRouter(prefix="/api/refs")
 log = logging.getLogger("wright.refs")
@@ -71,7 +79,7 @@ async def upload(file: UploadFile) -> dict:
     if not content_type.startswith("image/"):
         raise HTTPException(415, "only images can be added to the library")
     try:
-        url = fal_client.upload(data, content_type)
+        url = _host_image(data, content_type)
     except Exception as exc:  # noqa: BLE001 — surface as a clean 502, not a stack trace
         log.warning("refs upload failed: %s", exc)
         raise HTTPException(502, "upload failed") from exc
@@ -125,7 +133,7 @@ def fetch(req: FetchRequest) -> dict:
     if not (image_type or "").startswith("image/"):
         raise HTTPException(422, "no image found at that URL")
     try:
-        url = fal_client.upload(data, image_type or "image/jpeg")
+        url = _host_image(data, image_type or "image/jpeg")
     except Exception as exc:  # noqa: BLE001
         log.warning("refs fetch re-host failed: %s", exc)
         raise HTTPException(502, "upload failed") from exc

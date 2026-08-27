@@ -27,9 +27,13 @@ class _Resp:
 class _FakeClient:
     def __init__(self):
         self.calls = []
+        self.deletes = []
 
     def put_object(self, **kw):
         self.calls.append(kw)
+
+    def delete_object(self, **kw):
+        self.deletes.append(kw)
 
 
 def _unset_r2(monkeypatch):
@@ -70,3 +74,33 @@ def test_falls_back_to_source_on_error(monkeypatch):
 
     monkeypatch.setattr(storage.httpx, "get", _boom)
     assert storage.persist_external_url("https://fal/r.jpg", "renders") == "https://fal/r.jpg"
+
+
+def test_store_bytes_content_addressed(monkeypatch):
+    for k, v in R2_ENV.items():
+        monkeypatch.setenv(k, v)
+    fake = _FakeClient()
+    monkeypatch.setattr(storage, "_client", lambda cfg: fake)
+    data = b"\xff\xd8user-photo-bytes"
+    url = storage.store_bytes(data, "image/jpeg", "user-content")
+    sha = hashlib.sha256(data).hexdigest()
+    assert url == f"https://pub-x.r2.dev/user-content/{sha}.jpg"
+    assert fake.calls[0]["Key"] == f"user-content/{sha}.jpg"
+
+
+def test_store_bytes_none_when_unconfigured(monkeypatch):
+    _unset_r2(monkeypatch)
+    assert storage.store_bytes(b"x", "image/png", "user-content") is None
+
+
+def test_delete_stored_only_our_urls(monkeypatch):
+    for k, v in R2_ENV.items():
+        monkeypatch.setenv(k, v)
+    fake = _FakeClient()
+    monkeypatch.setattr(storage, "_client", lambda cfg: fake)
+    # Ours → deleted.
+    assert storage.delete_stored("https://pub-x.r2.dev/user-content/abc.jpg") is True
+    assert fake.deletes[0]["Key"] == "user-content/abc.jpg"
+    # Someone else's URL → refused, no delete issued.
+    assert storage.delete_stored("https://evil.example/abc.jpg") is False
+    assert len(fake.deletes) == 1

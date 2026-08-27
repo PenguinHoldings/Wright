@@ -29,8 +29,10 @@ app = FastAPI(title="Wright API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    # Explicit surface, not "*", per §04 hygiene — only the verbs and headers the app actually
+    # uses. Authorization carries the Supabase bearer; X-Dev-User is the dev/test identity seam.
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Dev-User"],
 )
 
 app.include_router(assets.router)

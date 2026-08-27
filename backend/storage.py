@@ -59,6 +59,46 @@ def _extension(url: str, content_type: str | None) -> str:
     return path[dot:] if 0 <= dot and len(path) - dot <= 5 else ".bin"
 
 
+def store_bytes(data: bytes, content_type: str | None, key_prefix: str = "") -> str | None:
+    """Put raw bytes into R2 under a content-addressed key and return the durable public URL,
+    or None when R2 isn't configured (dev). Content-addressing (sha256) makes the key
+    non-enumerable — you can't guess it without already holding the exact bytes — which is how
+    user photos on our bucket stay private-by-obscurity while remaining durable (references and
+    renders must outlive any short signed-URL TTL). We own the object, so it is also deletable
+    (`delete_stored`), unlike a third-party upload."""
+    cfg = _config()
+    if cfg is None:
+        return None
+    digest = hashlib.sha256(data).hexdigest()
+    ext = _extension("", content_type)
+    key = f"{key_prefix.strip('/')}/{digest}{ext}" if key_prefix else f"{digest}{ext}"
+    _client(cfg).put_object(
+        Bucket=cfg["bucket"],
+        Key=key,
+        Body=data,
+        ContentType=content_type or "application/octet-stream",
+    )
+    return f"{cfg['public_base']}/{key}"
+
+
+def delete_stored(url: str) -> bool:
+    """Delete an object we previously stored, addressed by its public URL. Returns True on a
+    real deletion, False if R2 is unconfigured or the URL isn't ours (never raises). The
+    deletion path §04 asks for so a user's reference/capture can actually be removed."""
+    cfg = _config()
+    if cfg is None:
+        return False
+    prefix = cfg["public_base"] + "/"
+    if not url.startswith(prefix):
+        return False
+    key = url[len(prefix):]
+    try:
+        _client(cfg).delete_object(Bucket=cfg["bucket"], Key=key)
+        return True
+    except Exception:  # noqa: BLE001 — deletion is best-effort
+        return False
+
+
 def persist_external_url(source_url: str, key_prefix: str = "") -> str:
     """Copy an external URL into R2 and return the durable public URL. Content-addressed:
     identical bytes reuse the same key, so retries never duplicate. Best-effort — on any
@@ -70,18 +110,8 @@ def persist_external_url(source_url: str, key_prefix: str = "") -> str:
     try:
         resp = httpx.get(source_url, follow_redirects=True, timeout=60)
         resp.raise_for_status()
-        data = resp.content
         content_type = (resp.headers.get("content-type") or "").split(";")[0].strip() or None
-
-        digest = hashlib.sha256(data).hexdigest()
-        key = f"{key_prefix.strip('/')}/{digest}{_extension(source_url, content_type)}" if key_prefix else f"{digest}{_extension(source_url, content_type)}"
-
-        _client(cfg).put_object(
-            Bucket=cfg["bucket"],
-            Key=key,
-            Body=data,
-            ContentType=content_type or "application/octet-stream",
-        )
-        return f"{cfg['public_base']}/{key}"
+        stored = store_bytes(resp.content, content_type, key_prefix)
+        return stored or source_url
     except Exception:  # noqa: BLE001 — storage must not lose a render; fall back to source
         return source_url
