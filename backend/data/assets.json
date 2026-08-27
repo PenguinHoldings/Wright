@@ -1767,5 +1767,39 @@
       "height": 1.48
     },
     "description": "Wall-mounted media unit with open shelving"
+  },
+  {
+    "key": "wardrobe.web_modern",
+    "name": "Modern Wardrobe",
+    "category": "wardrobe",
+    "profile_tags": [
+      "bedroom"
+    ],
+    "glb_url": "/assets/web_wardrobe.glb",
+    "dimensions": {
+      "width": 1.8,
+      "depth": 0.6,
+      "height": 2.05
+    },
+    "description": "A four-door wardrobe with drawers.",
+    "generated": false,
+    "attribution": "Zsky - CC-BY via Poly Pizza"
+  },
+  {
+    "key": "desk.web_writing",
+    "name": "Writing Desk",
+    "category": "desk",
+    "profile_tags": [
+      "office"
+    ],
+    "glb_url": "/assets/web_writing_desk.glb",
+    "dimensions": {
+      "width": 1.1,
+      "depth": 0.55,
+      "height": 0.75
+    },
+    "description": "A writing desk with a small hutch.",
+    "generated": false,
+    "attribution": "Doug North Cook - CC-BY via Poly Pizza"
   }
 ]

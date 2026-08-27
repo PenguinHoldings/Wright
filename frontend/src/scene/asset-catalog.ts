@@ -25,6 +25,9 @@ export interface Asset {
   retailer?: string
   product_url?: string
   generated?: boolean
+  /** Author + license for a web-sourced proxy GLB (e.g. Poly Pizza CC-BY). Required to credit
+   *  the model — see backend/data/asset-credits.md. */
+  attribution?: string
 }
 
 // Kitchen cabinets/appliances are parametric (no GLB) and always available — independent of the
