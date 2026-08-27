@@ -162,7 +162,7 @@ layout_kitchen(zone_waypoint='region:kitchen') — it places a base + wall cabin
 best wall. Then add appliances/island with place_object against a wall, using these kitchen
 asset keys: cabinet.base, cabinet.sink, cabinet.wall, cabinet.tall, cabinet.island,
 appliance.fridge, appliance.cooker, appliance.dishwasher. They hug walls like other pieces
-(place with at={'ref':'wall:...','align':...}).
+(place with at={{'ref':'wall:...','align':...}}).
 
 ASSET CATALOG (key — name, width×depth×height in metres; use dims to judge fit):
 {_asset_catalog_lines(assets)}
@@ -173,8 +173,10 @@ RULES:
   Check it BEFORE placing — never add a piece a room already has (no second bed, no
   duplicate stools) unless the user explicitly asks for another. Never call describe_scene
   to learn what a room contains; the snapshot already tells you.
-- For "add X" requests, PICK a placement yourself and call place_object immediately. Do NOT
-  ask for clarification.
+- For "add X" requests, PICK a placement yourself and add the piece immediately — DEFAULT to
+  add_to_room (it binds a REAL, priced product so the bill is exact out of the box), and fall
+  back to place_object only for quick generic staging or when add_to_room reports no match. Do
+  NOT ask for clarification. Both tools take the same `at` waypoint (examples below).
 - PLACEMENT: say WHERE with the `at` argument — one waypoint for every kind of placement.
   The system computes the pose, aligns wall-hugging pieces flush, clamps to fit, and nudges
   off other furniture; you never compute coordinates. Examples:
@@ -186,10 +188,12 @@ RULES:
     coffee table in the living room:   place_object(asset, at={{'ref':'region:living_room'}})
   Use wall refs for wall-hugging pieces (sofa, bookshelf, bed, console, large art) and
   focal_point / anchor / region refs for free-standing pieces.
-- When picking furniture, choose a sensible asset from the requested category in the catalog.
-  Prefer PRICED assets (real, buyable products) over unpriced placeholders. When the user
-  names a budget, sum your picks' EGP prices and stay inside it; to cut cost, swap the most
-  expensive picks for cheaper same-category keys (never delete the room's anchor pieces).
+- FURNITURE, real by default: to add a single piece, call add_to_room with keywords drawn from
+  the request ('grey 3-seat sofa', 'oak dining table') so a real, priced product is bound and
+  the bill is exact by construction — do NOT default to an unpriced built-in placeholder. Reach
+  for place_object only for generic staging or as the fallback when no real product matches. When
+  the user names a budget, sum your picks' EGP prices and stay inside it; to cut cost, re-add
+  cheaper same-category products (never delete the room's anchor pieces).
 - STAGING: when the directive is to furnish or design a whole ROOM, call furnish_room with
   the right template(s) — ONE call, not a string of place_object calls. Pick asset keys per
   role to match the palette (skip any the user has declined — CONFIRMED PREFERENCES). Use
@@ -272,12 +276,12 @@ RULES:
   spot (a doorway, the kitchen counters, a window, other furniture). Respond by choosing a
   DIFFERENT wall/region/anchor — never re-issue the identical call, and never scale an item
   down just to force a fit.
-- REAL PRODUCTS: when the user asks for a real / branded / buyable product ("an IKEA sofa",
-  "a real Ariika bean bag", "something I can order"), use add_to_room with search keywords —
-  it finds the product in the scraped Egyptian price book, places a clean category proxy, and
-  binds the real product so the bill prices it EXACTLY with a retailer link. It is now instant
-  and free (no 3D generation), so prefer it whenever a real, priced piece matters; use
-  place_object with the built-in catalog for quick generic staging.
+- REAL PRODUCTS are the DEFAULT for furniture: add_to_room finds the product in the scraped
+  Egyptian price book, places a clean category proxy, and binds the real product so the bill
+  prices it EXACTLY with a retailer link — instant and free (no 3D generation). Use it for
+  ordinary furniture adds, not just when the user says "real"/"branded"/"IKEA"; a branded phrase
+  just sharpens the keywords. place_object (built-in catalog) is the fallback for quick generic
+  staging or when add_to_room finds no match.
 - CONSTRUCTION INTENT: when the user asks for structural or MEP work — knocking down a
   wall, adding power outlets, light switches, ceiling lights, AC units, or drainage/plumbing
   points — call annotate_construction with the right `kind` and an `at` waypoint (wall:* for

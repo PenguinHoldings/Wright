@@ -161,8 +161,10 @@ TOOL_SCHEMAS = [
     {
         "name": "place_object",
         "description": (
-            "Place a furniture item from the asset catalog. Say WHERE with `at` — one waypoint "
-            "for every kind of placement:\n"
+            "Place a generic built-in furniture item from the asset catalog — the fallback for "
+            "quick staging or when add_to_room finds no real product (add_to_room is the default "
+            "for furniture, since it binds a real, priced product). Say WHERE with `at` — one "
+            "waypoint for every kind of placement:\n"
             "  • against a wall:        at={'ref':'wall:window_wall','align':'center'}  (align: "
             "'left'/'center'/'right' or 0..1; back face goes flush, clamped to fit)\n"
             "  • a relational wall:     at={'ref':'wall:back','relation':'opposite'}\n"
@@ -315,14 +317,15 @@ TOOL_SCHEMAS = [
     {
         "name": "add_to_room",
         "description": (
-            "Add a REAL, buyable retail product from the scraped Egyptian price catalog (IKEA "
-            "Egypt, Ariika, Cleopatra…) to the room. Searches the price book by keywords, places "
-            "a clean category proxy INSTANTLY (no cost), and BINDS the real product so the bill "
-            "prices it exactly and links to the retailer. Prefer this whenever the user wants "
-            "something they can actually buy ('add a real 3-seat sofa', 'an IKEA wardrobe', "
-            "'something I can order') — it is now just as fast as place_object but with a real "
-            "price attached. Say WHERE with `at` (same forms as place_object); omitted, the item "
-            "lands in the middle of the largest room."
+            "The DEFAULT way to add furniture: bind a REAL, buyable retail product from the "
+            "scraped Egyptian price catalog (IKEA Egypt, Ariika, Cleopatra…). Searches the price "
+            "book by keywords, places a clean category proxy INSTANTLY (no cost), and BINDS the "
+            "real product so the bill prices it EXACTLY and links to the retailer. Use it for any "
+            "furniture add ('add a 3-seat sofa', 'an oak dining table', 'an IKEA wardrobe') so the "
+            "bill is exact out of the box — just as fast as place_object but with a real price "
+            "attached. If it reports no product matched, fall back to place_object. Say WHERE with "
+            "`at` (same forms as place_object); omitted, the item lands in the middle of the "
+            "largest room."
         ),
         "input_schema": {
             "type": "object",
