@@ -16,12 +16,14 @@ export default function SpecSheet({ renderUrl }: { renderUrl?: string | null }) 
   const closeSpec = useShopDrawer((s) => s.closeSpec)
   const grade = useShopDrawer((s) => s.grade)
   const scene = useScene((s) => s.scene)
-  const projectName = scene.name
   const bill = useBill()
-  const milestones = scopeOfWork(scene)
 
+  // Nothing below is computed until the sheet is actually opened — the scope-of-work walk was
+  // running on every scene edit while the sheet was closed.
   if (!specOpen) return null
 
+  const projectName = scene.name
+  const milestones = scopeOfWork(scene)
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
   return createPortal(
