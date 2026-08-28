@@ -9,6 +9,7 @@ import { persist } from 'zustand/middleware'
 import { useDecisions } from './decisions'
 import { useStyleProfile } from './profile-bridge'
 import { apiUrl } from '../api-base'
+import { once } from '../once'
 
 export interface Look {
   id: string
@@ -30,7 +31,8 @@ export const useLooks = create<LooksState>()(
     (set, get) => ({
       looks: [],
       activeId: null,
-      load: async () => {
+      // Deduped: Home mounts this and StrictMode doubles every effect in dev.
+      load: once(async () => {
         try {
           const res = await fetch(apiUrl('/api/catalog/looks'))
           if (res.ok) {
@@ -38,7 +40,7 @@ export const useLooks = create<LooksState>()(
             if (Array.isArray(looks)) set({ looks })
           }
         } catch { /* backend down — Looks simply don't render */ }
-      },
+      }),
       choose: (id) => {
         const look = get().looks.find((l) => l.id === id)
         if (!look) return

@@ -7,6 +7,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { apiUrl } from '../api-base'
+import { once } from '../once'
 
 export interface StyleProfile {
   id: string
@@ -34,13 +35,14 @@ export const useStyleProfile = create<StyleProfileState>()(
     (set, get) => ({
       profiles: [],
       activeId: 'japandi',
-      load: async () => {
+      // Deduped: App boots this and StrictMode doubles every effect in dev.
+      load: once(async () => {
         const res = await fetch(apiUrl('/api/catalog/profiles'))
         if (res.ok) {
           const profiles: StyleProfile[] = await res.json()
           set((s) => ({ profiles, activeId: profiles.some((p) => p.id === s.activeId) ? s.activeId : profiles[0]?.id ?? s.activeId }))
         }
-      },
+      }),
       setActive: (id) => set({ activeId: id }),
       active: () => get().profiles.find((p) => p.id === get().activeId),
     }),

@@ -36,3 +36,7 @@ public/__demo-scene.json
 # Paths are relative to this file (frontend/), so no `frontend/` prefix.
 public/assets/
 public/textures/
+
+# env backups (never commit — even public keys)
+.env.local.*
+*.authbak

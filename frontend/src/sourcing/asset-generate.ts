@@ -44,7 +44,10 @@ export async function generateAsset(req: {
     throw new Error(detail)
   }
   const out = (await res.json()) as GenerateResult
-  await loadAssets() // the new key must resolve for place_object in this same turn
+  // The new key must resolve for place_object in this same turn, so bypass the dedup cache
+  // and genuinely refetch — the cached catalog predates the asset we just generated.
+  loadAssets.reset()
+  await loadAssets()
   return out
 }
 

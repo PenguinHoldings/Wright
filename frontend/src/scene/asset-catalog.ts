@@ -5,6 +5,7 @@
 import { apiUrl } from '../api-base'
 import { assetUrl } from '../asset-base'
 import { KITCHEN_ASSETS } from './kitchen-assets'
+import { once } from '../once'
 
 export interface Asset {
   key: string
@@ -35,7 +36,7 @@ export interface Asset {
 // merged on top when it loads.
 let CACHE: Asset[] = [...KITCHEN_ASSETS]
 
-export async function loadAssets(): Promise<void> {
+async function fetchAssets(): Promise<void> {
   try {
     const res = await fetch(apiUrl('/api/catalog/assets'))
     if (!res.ok) {
@@ -56,6 +57,11 @@ export async function loadAssets(): Promise<void> {
     console.error('[catalog] fetch failed (backend down? proxy misconfigured?):', err)
   }
 }
+
+/** Load the backend furniture catalog. Deduped: App, Home and the pickers all boot it, and
+ *  StrictMode doubles every effect in dev. `loadAssets.reset()` forces a refetch (used after
+ *  generating a new asset, which must resolve in the same turn). */
+export const loadAssets = once(fetchAssets)
 
 export const getAsset = (key: string): Asset | undefined => CACHE.find((a) => a.key === key)
 export const allAssets = (): Asset[] => CACHE
