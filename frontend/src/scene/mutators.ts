@@ -243,7 +243,18 @@ export function dispatch(
         }
         case 'place_object': {
           const asset = getAsset(String(a.asset_key))
-          const dims = asset?.dimensions ?? { width: 1, depth: 1, height: 1 }
+          // An asset key outside the catalog cannot render. Falling back to a 1x1x1 box used
+          // to report ok:true and leave an invisible phantom in the scene -- so the model was
+          // told a hallucinated key had worked, and never got the failure feedback that would
+          // let it pick a real one.
+          if (!asset) {
+            results.push({
+              tool: call.name, ok: false,
+              error: `no asset '${a.asset_key}' in the catalog -- pick a key from the ASSET CATALOG`,
+            })
+            break
+          }
+          const dims = asset.dimensions
 
           // Resolve the pose. Preferred: the unified `at:` waypoint arg. Legacy (still
           // supported): `against` (surface) or `anchor_waypoint`.
