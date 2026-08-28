@@ -1026,6 +1026,88 @@ function ViewChips({ reg }: { reg: WaypointRegistry }) {
   )
 }
 
+/** Viewport-scoped error boundary. A transient asset failure inside the Canvas (a raced HDRI
+ *  fetch during a StrictMode/remount, a momentarily-unreachable GLB) used to throw to the ROOT
+ *  boundary and white-screen the whole app. Here it stays scoped to the viewport: remount the
+ *  Canvas a few times (each retry re-attempts the load), and only after that give a quiet retry
+ *  card — the rest of the app (chat, bill, tabs) never goes down with it. */
+class CanvasErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean; tries: number; key: number }> {
+  state = { failed: false, tries: 0, key: 0 }
+  private timer?: ReturnType<typeof setTimeout>
+  static getDerivedStateFromError(): Partial<{ failed: boolean }> { return { failed: true } }
+  componentDidCatch(err: Error) {
+    console.warn('[viewport] canvas error — recovering:', err?.message)
+    if (this.state.tries < 3) {
+      this.timer = setTimeout(() => this.setState((s) => ({ failed: false, tries: s.tries + 1, key: s.key + 1 })), 450)
+    }
+  }
+  componentWillUnmount() { clearTimeout(this.timer) }
+  render() {
+    if (this.state.failed && this.state.tries >= 3) {
+      return (
+        <div className="absolute inset-0 z-30 grid place-items-center bg-ground">
+          <div className="text-center">
+            <div className="text-[14px] font-medium text-ink">The viewport hit a snag</div>
+            <p className="mx-auto mt-1.5 max-w-[280px] text-[12.5px] text-mute">A 3D asset failed to load. Your work is saved.</p>
+            <button
+              onClick={() => this.setState({ failed: false, tries: 0, key: this.state.key + 1 })}
+              className="mt-3 rounded-lg bg-brass px-4 py-1.5 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-90"
+            >Reload viewport</button>
+          </div>
+        </div>
+      )
+    }
+    // While a retry is scheduled, hold on the ground colour (the loader overlay covers it too).
+    if (this.state.failed) return <div className="absolute inset-0 z-30 bg-ground" />
+    return <div key={this.state.key} className="h-full w-full">{this.props.children}</div>
+  }
+}
+
+/** Loading gate — an opaque, on-brand cover over the viewport that lifts only once the scene's
+ *  assets (HDRI, textures, GLBs) have finished loading and a beat has passed, so the user sees a
+ *  settled, snappy room instead of watching it assemble. Only the INITIAL load is gated; later
+ *  per-item adds resolve behind their own placeholder box, so this never flashes mid-session.
+ *  `useProgress` reads drei's global loader store, so it works here outside the Canvas. */
+function ViewportLoader() {
+  const { active, progress } = useProgress()
+  const started = useRef(false)
+  const [fading, setFading] = useState(false)
+  const [gone, setGone] = useState(false)
+
+  useEffect(() => {
+    if (gone) return
+    if (active) started.current = true
+    // Reveal once a real load has finished (or, as a safety net, after a grace period even if
+    // nothing reported progress — an empty scene must not stay covered forever).
+    const finished = started.current && !active
+    const t = setTimeout(() => setFading(true), finished ? 300 : 5000)
+    return () => clearTimeout(t)
+  }, [active, gone])
+
+  useEffect(() => {
+    if (!fading) return
+    const t = setTimeout(() => setGone(true), 520)
+    return () => clearTimeout(t)
+  }, [fading])
+
+  if (gone) return null
+  const pct = Math.min(100, Math.round(progress))
+  return (
+    <div
+      className={`pointer-events-none absolute inset-0 z-20 grid place-items-center bg-ground transition-opacity duration-500 ${fading ? 'opacity-0' : 'opacity-100'}`}
+      aria-hidden={fading}
+    >
+      <div className="flex flex-col items-center gap-4">
+        <div className="text-[19px] font-semibold tracking-tight text-ink">Wright</div>
+        <div className="h-[3px] w-[168px] overflow-hidden rounded-full bg-inset">
+          <div className="h-full rounded-full bg-brass transition-[width] duration-300 ease-out" style={{ width: `${Math.max(8, pct)}%` }} />
+        </div>
+        <div className="font-data text-[11px] tracking-wide text-mute">Preparing your space…</div>
+      </div>
+    </div>
+  )
+}
+
 export default function SceneCanvas({ active = true }: { active?: boolean }) {
   const scene = useScene((s) => s.scene)
   const pathTracing = usePathTrace((s) => s.tracing)
@@ -1109,6 +1191,7 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
 
   return (
    <div className="relative h-full w-full">
+    <CanvasErrorBoundary>
     <Canvas
       shadows
       dpr={dpr}
@@ -1142,7 +1225,11 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       <ShadowScheduler version={settledVersion} />
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
       <SoftShadows size={28} samples={10} focus={0.9} />
-      <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />
+      {/* Suspense so the HDRI loads async without blocking the tree; a load FAILURE still throws,
+          which the CanvasErrorBoundary catches and retries instead of crashing the whole app. */}
+      <Suspense fallback={null}>
+        <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />
+      </Suspense>
       <GroundPlane cx={cx} cy={cy} span={span} />
 
       {/* Sun — the only shadow-caster; IBL handles fill. */}
@@ -1232,6 +1319,10 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       />
       <ItemGizmo />
     </Canvas>
+    </CanvasErrorBoundary>
+    {/* Covers the viewport until the scene has actually loaded + settled — the room appears
+        assembled and snappy rather than building itself in front of the user. */}
+    <ViewportLoader />
     <ViewChips reg={reg} />
     <MarkupToggle scene={scene} />
     <PathTraceBadge />
