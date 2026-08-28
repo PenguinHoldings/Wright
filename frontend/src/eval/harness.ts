@@ -112,6 +112,20 @@ export const assetsExist = (calls: ToolCall[]): Check => {
   return { pass: bogus.length === 0, message: `unknown asset keys: ${bogus.join(', ')}` }
 }
 
+/** Passes if ANY of the given checks passes — for briefs with more than one right answer
+ *  ("late afternoon" is legitimately either a lighting preset or a time of day). */
+export const anyOf = (...cs: Check[]): Check => ({
+  pass: cs.some((c) => c.pass),
+  message: `none of the alternatives held: ${cs.map((c) => c.message).join(' | ')}`,
+})
+
+/** The turn called `tool` exactly n times — catches a compound request half-answered
+ *  ("add a sofa AND a coffee table" that places only the sofa). */
+export const calledNTimes = (calls: ToolCall[], tool: string, n: number): Check => {
+  const got = calls.filter((c) => c.name === tool).length
+  return { pass: got === n, message: `expected ${n} x ${tool}, got ${got}` }
+}
+
 /** A fully specified directive must act, not ask. */
 export const didNotAsk = (calls: ToolCall[]): Check => avoidedTool(calls, 'ask_user')
 

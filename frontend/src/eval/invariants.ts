@@ -11,6 +11,10 @@
  * This runs on the scene IR, not the viewport. It reuses the exact geometry the placement
  * system already trusts in production (collides / zoneForPoint / sceneObstacles), so it is
  * cheap and it cannot disagree with what the editor itself considers a legal placement.
+ *
+ * "Empty room" was tried here and removed: it fired on every single-edit turn, because a
+ * turn asked to widen a window is not failing by leaving the room unfurnished. Completeness
+ * is a property of a whole session, not of a scene, and belongs in the preference tier.
  */
 import type { ItemNode, Scene } from '../scene/types'
 import { collides, isNonBlocking, zoneForPoint, zoneNodeForPoint, blockingObstacle } from '../scene/collision'
@@ -26,7 +30,6 @@ export type InvariantId =
   | 'unknown_asset_key'
   | 'orphan_opening'
   | 'duplicate_anchor_piece'
-  | 'empty_room'
 
 export interface Violation {
   id: InvariantId
@@ -107,10 +110,6 @@ export function checkInvariants(scene: Scene): Violation[] {
   // --- per-room checks --------------------------------------------------------------
   for (const z of scene.zones) {
     const inZone = scene.items.filter((it) => zoneNodeForPoint(scene.zones, it.position)?.id === z.id)
-
-    if (inZone.length === 0) {
-      v.push({ id: 'empty_room', detail: `${z.name} has no furniture`, zoneId: z.id })
-    }
 
     const anchor = ANCHOR_BY_ROOM[(z.category ?? '').toLowerCase()]
     if (anchor) {

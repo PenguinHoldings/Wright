@@ -103,8 +103,11 @@ describe('tier 2a invariants — real breakage', () => {
     expect(ids(s)).not.toContain('duplicate_anchor_piece')
   })
 
-  it('flags a room with nothing in it', () => {
-    expect(ids(base({ items: [] }))).toContain('empty_room')
+  it('does NOT flag an unfurnished room', () => {
+    // Tried and removed: "empty room" fired on every single-edit turn. A turn asked to
+    // widen a window is not failing because the room has no sofa in it. Completeness is a
+    // property of a session, not of a scene.
+    expect(ids(base({ items: [] }))).toEqual([])
   })
 
   it('names the offending item so a failure is debuggable', () => {
