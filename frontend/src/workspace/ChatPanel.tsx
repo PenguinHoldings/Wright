@@ -258,10 +258,20 @@ export default function ChatPanel() {
     return stored && MODELS.some((m) => m.value === stored) ? stored : DEFAULT_MODEL
   })
   const bottomRef = useRef<HTMLDivElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const activeProfileId = useStyleProfile((s) => s.activeId)
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  // Follow the newest content, but only when the user is already near the bottom — never yank
+  // them down while they've scrolled up to read. Instant (not smooth) so a stream of tokens
+  // doesn't restart a scroll animation on every delta (the old 'smooth' made streaming judder).
+  useEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 140) {
+      bottomRef.current?.scrollIntoView({ block: 'end' })
+    }
+  }, [messages])
 
   useEffect(() => {
     try { localStorage.setItem(HISTORY_KEY, JSON.stringify(persistableMessages(messages))) } catch { /* quota — ignore */ }
@@ -608,7 +618,7 @@ export default function ChatPanel() {
         </div>
       </header>
 
-      <div className="flex-1 space-y-6 overflow-y-auto px-5 py-6">
+      <div ref={scrollerRef} className="flex-1 space-y-6 overflow-y-auto px-5 py-6">
         {messages.length === 0 && (
           <div className="flex h-full flex-col justify-end gap-6 pb-2">
             <div>

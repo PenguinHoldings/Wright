@@ -21,6 +21,7 @@ import { sheetKindsFor } from '../drawings/sheets'
 import AssetPicker from './AssetPicker'
 import { useBuildOrder } from '../sourcing/build-order'
 import { fetchCatalog } from '../sourcing/catalog'
+import ChunkBoundary from '../ui/ChunkBoundary'
 import SourcingPanel from '../sourcing/SourcingPanel'
 import SpecSheet from '../sourcing/SpecSheet'
 import { useRenderSettings } from '../scene/render-settings'
@@ -169,7 +170,9 @@ function TabPanel({ active, keepAlive = false, children }: { active: boolean; ke
   if (keepAlive ? !visited : !active) return null
   return (
     <div className={`absolute inset-0 z-10 ${active ? '' : 'invisible pointer-events-none'}`} aria-hidden={!active}>
-      <Suspense fallback={<TabSkeleton />}>{children}</Suspense>
+      <ChunkBoundary>
+        <Suspense fallback={<TabSkeleton />}>{children}</Suspense>
+      </ChunkBoundary>
     </div>
   )
 }
