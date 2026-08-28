@@ -16,9 +16,12 @@ export default function Img({
 }) {
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
+  const empty = !src || failed
   return (
     <div className={`relative overflow-hidden bg-inset ${className}`}>
-      {!loaded && !failed && <div className="absolute inset-0 animate-pulse bg-inset" />}
+      {/* Shimmer only while a real src is still decoding — a missing/failed image shows the
+          calm 'no image' state instead of pulsing forever. */}
+      {!loaded && !empty && <div className="absolute inset-0 animate-pulse bg-inset" />}
       {src && !failed && (
         <img
           src={src}
@@ -31,7 +34,7 @@ export default function Img({
           className={`h-full w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
         />
       )}
-      {failed && (
+      {empty && (
         <div className="absolute inset-0 grid place-items-center text-[11px] text-mute">no image</div>
       )}
     </div>

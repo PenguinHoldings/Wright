@@ -22,6 +22,7 @@ import { useRenders } from './renders'
 import { useRenderProgress } from './render-progress'
 import QuestionCard, { type QuestionData, type QuestionOption, type Answer } from './QuestionCard'
 import { DEV } from '../dev'
+import Img from '../ui/Img'
 import { track } from '../analytics/track'
 
 /** An image attached to the next directive (W2.3). `url` is the hosted URL the resolver
@@ -709,7 +710,7 @@ export default function ChatPanel() {
                   if (b.kind === 'render') {
                     return (
                       <div key={b.id} className="step-in overflow-hidden rounded-xl border border-hairline">
-                        <img src={b.url} alt="Render" className="w-full object-cover" />
+                        <Img src={b.url} alt="Render" className="aspect-[4/3] w-full" />
                         <div className="bg-panel px-3 py-1.5">
                           <span className="text-[11px] text-mute">Render</span>
                         </div>

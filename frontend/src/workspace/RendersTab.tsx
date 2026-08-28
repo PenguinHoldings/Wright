@@ -8,6 +8,7 @@ import { useRenders } from './renders'
 import { useScene } from '../scene/store'
 import { createShare } from '../share/client'
 import { useRenderProgress } from './render-progress'
+import Img from '../ui/Img'
 
 const RENDER_STAGES = ['Framing the shot', 'Lighting the room', 'Rendering materials & shadows', 'Developing the photograph']
 
@@ -81,10 +82,9 @@ export default function RendersTab() {
             {renders.map((r) => (
               <figure key={r.id} className="group overflow-hidden rounded-xl border border-hairline bg-panel">
                 <a href={r.url} target="_blank" rel="noopener noreferrer" title="Open full size">
-                  {/* referrerPolicy="no-referrer": the fal CDN rejects hot-linked <img> requests
-                      that carry a localhost referer, so the inline image 403s while the link
-                      (which sends no referrer) loads fine. Same fix CatalogTab uses. */}
-                  <img src={r.url} alt="Render" referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-cover" />
+                  {/* Img sends no referrer (the fal CDN 403s a localhost referer) and fades the
+                      render in on decode instead of a hard pop — renders are the hero image here. */}
+                  <Img src={r.url} alt="Render" className="aspect-[4/3] w-full" />
                 </a>
                 <figcaption className="flex items-center justify-between px-3.5 py-2.5">
                   <span className="font-data text-[11px] text-mute">
