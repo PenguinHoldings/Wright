@@ -4,19 +4,23 @@
  * strip: Viewport · References · Bill · Renders. The 3D canvas stays mounted under the
  * other tabs (unmounting would tear down the WebGL context); panels cover it.
  */
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, lazy, Suspense, type ReactNode } from 'react'
 import SceneCanvas from '../render3d/SceneCanvas'
 import RoomBuilder from '../scene/RoomBuilder'
 import ChatPanel from './ChatPanel'
 import MaterialPicker from './MaterialPicker'
-import BillTab from './BillTab'
-import RendersTab from './RendersTab'
-import DrawingsTab from './DrawingsTab'
-import BuildTab from './BuildTab'
+// Stage tabs are code-split: each is its own chunk that loads on first visit (skeleton while it
+// arrives), then stays mounted-but-hidden so re-switching is instant and its state (scroll,
+// filters) survives. Keeps the workspace's first paint light.
+const BillTab = lazy(() => import('./BillTab'))
+const RendersTab = lazy(() => import('./RendersTab'))
+const DrawingsTab = lazy(() => import('./DrawingsTab'))
+const BuildTab = lazy(() => import('./BuildTab'))
+const CatalogTab = lazy(() => import('../sourcing/CatalogTab'))
 import { sheetKindsFor } from '../drawings/sheets'
 import AssetPicker from './AssetPicker'
 import { useBuildOrder } from '../sourcing/build-order'
-import CatalogTab from '../sourcing/CatalogTab'
+import { fetchCatalog } from '../sourcing/catalog'
 import SourcingPanel from '../sourcing/SourcingPanel'
 import SpecSheet from '../sourcing/SpecSheet'
 import { useRenderSettings } from '../scene/render-settings'
@@ -135,6 +139,41 @@ function SaveStatus() {
   )
 }
 
+/** A subtle shimmer placeholder shown while a lazy tab chunk is still downloading — better than
+ *  a blank panel or a jump. Matches the stage's ground so the swap is calm. */
+function TabSkeleton() {
+  return (
+    <div className="absolute inset-0 z-10 bg-ground">
+      <div className="mx-auto max-w-[1180px] px-8 py-9">
+        <div className="h-7 w-40 animate-pulse rounded-md bg-inset" />
+        <div className="mt-3 h-4 w-72 animate-pulse rounded bg-inset" />
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="aspect-square animate-pulse rounded-xl bg-inset" style={{ animationDelay: `${i * 60}ms` }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Tab host. All tabs lazy-load their chunk (skeleton while it arrives). `keepAlive` tabs mount on
+ *  first visit and thereafter stay in the tree, hidden — instant re-switch, and scroll/filter/input
+ *  state survives (worth it for the Catalog's thousands of rows). Non-keepAlive tabs unmount when
+ *  hidden: cheaper than keeping them re-rendering off every scene edit in the background (the
+ *  Drawings sheets regenerate on each edit — that must NOT run while the tab is closed). */
+function TabPanel({ active, keepAlive = false, children }: { active: boolean; keepAlive?: boolean; children: ReactNode }) {
+  const [visited, setVisited] = useState(active)
+  // "Adjust state during render" — allowed, and avoids a mount-then-effect flash on first visit.
+  if (active && !visited) setVisited(true)
+  if (keepAlive ? !visited : !active) return null
+  return (
+    <div className={`absolute inset-0 z-10 ${active ? '' : 'invisible pointer-events-none'}`} aria-hidden={!active}>
+      <Suspense fallback={<TabSkeleton />}>{children}</Suspense>
+    </div>
+  )
+}
+
 export default function Workspace() {
   const [rendering, setRendering] = useState(false)
   const [showBuilder, setShowBuilder] = useState(false)
@@ -204,6 +243,21 @@ export default function Workspace() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Warm what the user reaches for next, on idle after the workspace settles: the scraped
+  // catalog (a few-thousand-row fetch) and every lazy tab chunk. First tab open is then instant
+  // rather than a fetch/download wait.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 400))
+    idle(() => {
+      void fetchCatalog().catch(() => { /* offline is fine — the tab shows its own error */ })
+      void import('../sourcing/CatalogTab')
+      void import('./BillTab')
+      void import('./DrawingsTab')
+      void import('./RendersTab')
+      void import('./BuildTab')
+    })
   }, [])
 
   return (
@@ -337,11 +391,13 @@ export default function Workspace() {
               )}
             </div>
 
-            {tab === 'catalog' && <div className="absolute inset-0 z-10"><CatalogTab /></div>}
-            {tab === 'bill' && <div className="absolute inset-0 z-10"><BillTab /></div>}
-            {tab === 'drawings' && <div className="absolute inset-0 z-10"><DrawingsTab /></div>}
-            {tab === 'renders' && <div className="absolute inset-0 z-10"><RendersTab /></div>}
-            {tab === 'build' && <div className="absolute inset-0 z-10"><BuildTab /></div>}
+            {/* Catalog keeps its scroll + filters alive across switches; the rest are light to
+                remount and must not recompute (Drawings) while hidden. */}
+            <TabPanel active={tab === 'catalog'} keepAlive><CatalogTab /></TabPanel>
+            <TabPanel active={tab === 'bill'}><BillTab /></TabPanel>
+            <TabPanel active={tab === 'drawings'}><DrawingsTab /></TabPanel>
+            <TabPanel active={tab === 'renders'}><RendersTab /></TabPanel>
+            <TabPanel active={tab === 'build'}><BuildTab /></TabPanel>
           </div>
         </main>
       </div>

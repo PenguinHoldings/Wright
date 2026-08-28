@@ -9,6 +9,7 @@ import { useScene } from '../scene/store'
 import { getAsset } from '../scene/asset-catalog'
 import { useUndoStack } from '../scene/undo-stack'
 import { fetchCatalog, type Catalog, type CatalogRow } from '../sourcing/catalog'
+import Img from '../ui/Img'
 import type { ItemNode } from '../scene/types'
 
 export default function ProductPicker({ item, onClose }: { item: ItemNode; onClose: () => void }) {
@@ -104,18 +105,7 @@ export default function ProductPicker({ item, onClose }: { item: ItemNode; onClo
                   title={r.title}
                   className="group flex flex-col overflow-hidden rounded-xl border border-hairline bg-ground text-left transition-colors hover:border-brass"
                 >
-                  <div className="aspect-square w-full overflow-hidden bg-inset">
-                    {r.image && (
-                      <img
-                        src={r.image}
-                        alt={r.title}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                        onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
-                      />
-                    )}
-                  </div>
+                  <Img src={r.image} alt={r.title} className="aspect-square w-full" imgClassName="transition-transform duration-300 group-hover:scale-[1.04]" />
                   <div className="flex flex-1 flex-col gap-1 px-2 py-2">
                     <div className="line-clamp-2 text-[11.5px] leading-snug text-ink">{r.title}</div>
                     <div className="mt-auto flex items-center justify-between pt-1">
