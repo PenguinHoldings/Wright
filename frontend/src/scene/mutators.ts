@@ -21,7 +21,7 @@ import { resolveItemRef, type RefContext } from './item-ref'
 import { useUndoStack } from './undo-stack'
 import { getAsset } from './asset-catalog'
 import { useStyleProfile } from '../refs/profile-bridge'
-import { useEditMemory } from './edit-memory'
+import { useEditMemory, type EditActor, type EditBody } from './edit-memory'
 import { useSelection } from './selection'
 import { describeScene } from './describe'
 import { scaleObject } from './scale'
@@ -94,8 +94,16 @@ export function focusOnWaypoint(target: string): void {
   if (box) useCameraRig.getState().requestFocus({ box })
 }
 
-/** Apply tool calls in order. `onRender` fires when a render_view tool is dispatched. */
-export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | null) => void): DispatchResult[] {
+/** Apply tool calls in order. `onRender` fires when a render_view tool is dispatched.
+ *  `actor` says who drove them: the agent (chat) or the user (canvas gizmo). Both paths run
+ *  through here, so the edit log needs telling apart -- see EditActor. */
+export function dispatch(
+  calls: ToolCall[],
+  onRender?: (viewWaypoint?: string | null) => void,
+  actor: EditActor = 'agent',
+): DispatchResult[] {
+  // Every edit recorded in this dispatch is attributed to the caller.
+  const rec = (e: EditBody) => useEditMemory.getState().record(e, actor)
   const reg = buildWaypoints(useScene.getState().scene)
   const s = useScene.getState()
   const results: DispatchResult[] = []
@@ -133,7 +141,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           if (!wallId) { results.push({ tool: call.name, ok: false, error: `could not resolve wall: ${label}` }); break }
           const mat = a.material_spec as Material
           s.setWallMaterial(wallId, mat)
-          useEditMemory.getState().record({ kind: 'wall_material', wall: wallId, material: mat?.name })
+          rec({ kind: 'wall_material', wall: wallId, material: mat?.name })
           results.push({ tool: call.name, ok: true, detail: `${label} → ${mat?.name}` })
           break
         }
@@ -142,7 +150,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           if (!zoneId) { results.push({ tool: call.name, ok: false, error: `unknown region waypoint: ${a.zone_waypoint}` }); break }
           const mat = a.material_spec as Material
           s.setZoneFloor(zoneId, mat)
-          useEditMemory.getState().record({ kind: 'floor_material', region: String(a.zone_waypoint), material: mat?.name })
+          rec({ kind: 'floor_material', region: String(a.zone_waypoint), material: mat?.name })
           results.push({ tool: call.name, ok: true, detail: `${a.zone_waypoint} → ${mat?.name}` })
           break
         }
@@ -322,7 +330,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             placedBy: 'wright_ai',
           }
           s.addItem(item)
-          useEditMemory.getState().record({
+          rec({
             kind: 'place_object',
             itemId: item.id,
             assetKey: String(a.asset_key),
@@ -360,7 +368,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             break
           }
           s.moveItem(moving.id, destFound.position, pose.rotation)
-          useEditMemory.getState().record({ kind: 'move_object', itemId: moving.id, target: label })
+          rec({ kind: 'move_object', itemId: moving.id, target: label })
           results.push({ tool: call.name, ok: true, detail: `${moving.assetKey} → ${label}` })
           break
         }
@@ -370,7 +378,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           s.rotateItem(target.id, delta)
-          useEditMemory.getState().record({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: delta })
+          rec({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: delta })
           results.push({ tool: call.name, ok: true, detail: `${target.assetKey} +${delta}°` })
           break
         }
@@ -379,7 +387,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
           s.removeItem(target.id)
-          useEditMemory.getState().record({ kind: 'delete_object', itemId: target.id, assetKey: target.assetKey })
+          rec({ kind: 'delete_object', itemId: target.id, assetKey: target.assetKey })
           results.push({ tool: call.name, ok: true, detail: `removed ${target.assetKey}` })
           break
         }
@@ -399,7 +407,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           // user asked to change THIS item, not to lose it; best-effort position is fine.
           const pos = findFreePosition(others, target.position, { width: fpSrc.width, depth: fpSrc.depth }, target.rotation, slide, { zone: zoneForPoint(s.scene.zones, target.position), obstacles: sceneObstacles(s.scene, dims.height) }).position
           s.updateItem(target.id, { assetKey: newKey, dimensions: dims, position: pos })
-          useEditMemory.getState().record({ kind: 'swap_object', itemId: target.id, fromAsset: target.assetKey, toAsset: newKey })
+          rec({ kind: 'swap_object', itemId: target.id, fromAsset: target.assetKey, toAsset: newKey })
           results.push({ tool: call.name, ok: true, detail: `${target.assetKey} → ${newKey}` })
           break
         }
@@ -434,7 +442,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             rotation: rot,
           }
           s.addItem(copy)
-          useEditMemory.getState().record({ kind: 'duplicate_object', itemId: copy.id, assetKey: copy.assetKey })
+          rec({ kind: 'duplicate_object', itemId: copy.id, assetKey: copy.assetKey })
           results.push({ tool: call.name, ok: true, detail: `duplicated ${src.assetKey}` })
           break
         }
@@ -444,7 +452,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           if (!zone) { results.push({ tool: call.name, ok: false, error: `unknown region: ${a.region ?? a.zone_waypoint}` }); break }
           const inside = s.scene.items.filter((it) => zoneForPoint([zone], it.position))
           s.removeItems(inside.map((it) => it.id))
-          useEditMemory.getState().record({ kind: 'clear_region', region: String(a.region ?? a.zone_waypoint), count: inside.length })
+          rec({ kind: 'clear_region', region: String(a.region ?? a.zone_waypoint), count: inside.length })
           results.push({ tool: call.name, ok: true, detail: `cleared ${inside.length} item${inside.length === 1 ? '' : 's'} from ${zone.name}` })
           break
         }
@@ -456,7 +464,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const res = scaleObject(target, factor)
           if (!res.ok) { results.push({ tool: call.name, ok: false, error: res.error }); break }
           s.updateItem(target.id, { dimensions: res.dimensions })
-          useEditMemory.getState().record({ kind: 'scale_object', itemId: target.id, assetKey: target.assetKey, factor })
+          rec({ kind: 'scale_object', itemId: target.id, assetKey: target.assetKey, factor })
           results.push({ tool: call.name, ok: true, detail: `scaled ${target.assetKey} ×${factor}` })
           break
         }
@@ -478,12 +486,12 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const floorMat = (a.palette as Record<string, unknown> | undefined)?.floors as Material | undefined
           if (wallMat?.name) {
             for (const w of useScene.getState().scene.walls) s.setWallMaterial(w.id, wallMat)
-            useEditMemory.getState().record({ kind: 'wall_material', wall: 'all walls', material: wallMat.name })
+            rec({ kind: 'wall_material', wall: 'all walls', material: wallMat.name })
             lines.push(`walls → ${wallMat.name}`)
           }
           if (floorMat?.name) {
             for (const z of useScene.getState().scene.zones) s.setZoneFloor(z.id, floorMat)
-            useEditMemory.getState().record({ kind: 'floor_material', region: 'all rooms', material: floorMat.name })
+            rec({ kind: 'floor_material', region: 'all rooms', material: floorMat.name })
             lines.push(`floors → ${floorMat.name}`)
           }
           const rooms = (Array.isArray(a.rooms) ? a.rooms : []) as { region: string; groups: GroupSpec[] }[]
@@ -581,7 +589,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
             note: a.note != null ? String(a.note) : undefined,
           }
           s.addAnnotation(ann)
-          useEditMemory.getState().record({ kind: 'annotate_construction', annotationId: ann.id, annotationKind: kindRaw, where: label })
+          rec({ kind: 'annotate_construction', annotationId: ann.id, annotationKind: kindRaw, where: label })
           const flag = meta.structural ? ' — flagged for structural verification' : ''
           results.push({ tool: call.name, ok: true, detail: `${meta.label} at ${label}${flag}` })
           break
@@ -617,7 +625,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           const preset = String(a.preset) as LightingPreset
           if (!LIGHTING.includes(preset)) { results.push({ tool: call.name, ok: false, error: `unknown preset: ${a.preset}` }); break }
           s.setLighting(preset)
-          useEditMemory.getState().record({ kind: 'lighting', preset })
+          rec({ kind: 'lighting', preset })
           results.push({ tool: call.name, ok: true, detail: preset })
           break
         }
@@ -626,7 +634,7 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           if (!Number.isFinite(level)) { results.push({ tool: call.name, ok: false, error: `invalid level: ${a.level}` }); break }
           const clamped = Math.max(0, Math.min(1, level))
           s.setLightingIntensity(clamped)
-          useEditMemory.getState().record({ kind: 'lighting_intensity', level: clamped })
+          rec({ kind: 'lighting_intensity', level: clamped })
           results.push({ tool: call.name, ok: true, detail: `intensity ${Math.round(clamped * 100)}%` })
           break
         }
@@ -635,13 +643,13 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           if (!Number.isFinite(hour)) { results.push({ tool: call.name, ok: false, error: `invalid hour: ${a.hour}` }); break }
           const h = ((hour % 24) + 24) % 24
           s.setTimeOfDay(h)
-          useEditMemory.getState().record({ kind: 'time_of_day', hour: h })
+          rec({ kind: 'time_of_day', hour: h })
           results.push({ tool: call.name, ok: true, detail: `${h.toFixed(0)}:00` })
           break
         }
         case 'apply_style_profile': {
           useStyleProfile.getState().setActive(String(a.profile_id))
-          useEditMemory.getState().record({ kind: 'profile', profileId: String(a.profile_id) })
+          rec({ kind: 'profile', profileId: String(a.profile_id) })
           results.push({ tool: call.name, ok: true, detail: String(a.profile_id) })
           break
         }

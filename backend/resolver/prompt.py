@@ -91,10 +91,20 @@ def _format_edit(e: dict) -> str:
 def _recent_edits_section(edits: list[dict]) -> str:
     if not edits:
         return ""
-    lines = [f"  - {_format_edit(e)}" for e in edits[-8:]]
+    # Attribute each edit. The user drives the same mutators as the model (the canvas gizmo
+    # dispatches real tool calls), so an unattributed log reads as if the model did all of
+    # it — and a manual correction right after a model placement is precisely the thing not
+    # to quietly undo.
+    lines = []
+    for e in edits[-8:]:
+        who = "the user, by hand" if e.get("actor") == "user" else "you"
+        lines.append(f"  - [{who}] {_format_edit(e)}")
     return (
         "\nRECENT EDITS (oldest first — use these to resolve back-references like "
-        "'the wall I just painted', 'the sofa', 'it', 'that wall', 'the one I added'):\n"
+        "'the wall I just painted', 'the sofa', 'it', 'that wall', 'the one I added'). "
+        "Each is tagged with who made it. Edits by the user are their own direct "
+        "manipulation on the canvas: treat them as intent, and never revert one unless "
+        "they ask:\n"
         + "\n".join(lines)
         + "\n"
     )

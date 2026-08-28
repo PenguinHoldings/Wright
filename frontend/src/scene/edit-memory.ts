@@ -10,31 +10,36 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type EditRecord =
-  | { kind: 'wall_material';  wall: string;    material: string;   at: number }
-  | { kind: 'floor_material'; region: string;  material: string;   at: number }
-  | { kind: 'place_object';   itemId: string;  assetKey: string;   category: string; where: string; at: number }
-  | { kind: 'move_object';    itemId: string;  target: string;     at: number }
-  | { kind: 'rotate_object';  itemId: string;  assetKey: string;   degrees: number; at: number }
-  | { kind: 'delete_object';  itemId: string;  assetKey: string;   at: number }
-  | { kind: 'swap_object';    itemId: string;  fromAsset: string;  toAsset: string; at: number }
-  | { kind: 'duplicate_object'; itemId: string; assetKey: string;  at: number }
-  | { kind: 'clear_region';   region: string;  count: number;      at: number }
-  | { kind: 'scale_object';   itemId: string;  assetKey: string;   factor: number; at: number }
-  | { kind: 'lighting';       preset: string;  at: number }
-  | { kind: 'lighting_intensity'; level: number; at: number }
-  | { kind: 'time_of_day';    hour: number;    at: number }
-  | { kind: 'profile';        profileId: string; at: number }
-  | { kind: 'annotate_construction'; annotationId: string; annotationKind: string; where: string; at: number }
+export type EditBody =
+  | { kind: 'wall_material';  wall: string;    material: string }
+  | { kind: 'floor_material'; region: string;  material: string }
+  | { kind: 'place_object';   itemId: string;  assetKey: string;   category: string; where: string }
+  | { kind: 'move_object';    itemId: string;  target: string }
+  | { kind: 'rotate_object';  itemId: string;  assetKey: string;   degrees: number }
+  | { kind: 'delete_object';  itemId: string;  assetKey: string }
+  | { kind: 'swap_object';    itemId: string;  fromAsset: string;  toAsset: string }
+  | { kind: 'duplicate_object'; itemId: string; assetKey: string }
+  | { kind: 'clear_region';   region: string;  count: number }
+  | { kind: 'scale_object';   itemId: string;  assetKey: string;   factor: number }
+  | { kind: 'lighting';       preset: string }
+  | { kind: 'lighting_intensity'; level: number }
+  | { kind: 'time_of_day';    hour: number }
+  | { kind: 'profile';        profileId: string }
+  | { kind: 'annotate_construction'; annotationId: string; annotationKind: string; where: string }
+
+/** Who made the edit. The agent and the user both drive the same mutators (ItemGizmo
+ *  dispatches real tool calls), so without this the log cannot tell "you moved the sofa"
+ *  from "the user moved the sofa by hand" -- and a manual correction right after an agent
+ *  placement is exactly the signal worth not overwriting. */
+export type EditActor = 'user' | 'agent'
+
+export type EditRecord = EditBody & { at: number; actor: EditActor }
 
 const MAX_ENTRIES = 8
 
-// Distributive Omit so each variant of the discriminated union keeps its own fields.
-type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never
-
 interface EditMemoryState {
   entries: EditRecord[]
-  record: (entry: DistributiveOmit<EditRecord, 'at'>) => void
+  record: (entry: EditBody, actor?: EditActor) => void
   recent: () => EditRecord[]
   clear: () => void
 }
@@ -43,9 +48,9 @@ export const useEditMemory = create<EditMemoryState>()(
   persist(
     (set, get) => ({
       entries: [],
-      record: (entry) =>
+      record: (entry, actor = 'agent') =>
         set((s) => {
-          const withTs = { ...entry, at: Date.now() } as EditRecord
+          const withTs = { ...entry, at: Date.now(), actor } as EditRecord
           const next = [...s.entries, withTs]
           if (next.length > MAX_ENTRIES) next.splice(0, next.length - MAX_ENTRIES)
           return { entries: next }

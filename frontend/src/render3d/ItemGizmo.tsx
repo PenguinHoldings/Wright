@@ -48,7 +48,7 @@ type DragState = {
 }
 
 function dispatchMove(id: string, position: Vec2, rotation: number) {
-  dispatch([{ name: 'move_object', arguments: { item_id: id, at: { position, rotation } } }])
+  dispatch([{ name: 'move_object', arguments: { item_id: id, at: { position, rotation } } }], undefined, 'user')
 }
 
 export default function ItemGizmo() {
@@ -137,7 +137,7 @@ export default function ItemGizmo() {
       useCameraRig.getState().endDrag()
 
       if (d.kind === 'rotate') {
-        dispatch([{ name: 'rotate_object', arguments: { item_id: d.id, degrees: d.rot - d.baseRot } }])
+        dispatch([{ name: 'rotate_object', arguments: { item_id: d.id, degrees: d.rot - d.baseRot } }], undefined, 'user')
         useUndoStack.getState().commit()
         setPreview(null)
         return
@@ -203,14 +203,14 @@ export default function ItemGizmo() {
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault()
         useUndoStack.getState().begin()
-        dispatch([{ name: 'rotate_object', arguments: { item_id: cur.id, degrees: ROTATE_STEP } }])
+        dispatch([{ name: 'rotate_object', arguments: { item_id: cur.id, degrees: ROTATE_STEP } }], undefined, 'user')
         useUndoStack.getState().commit()
         return
       }
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault()
         useUndoStack.getState().begin()
-        dispatch([{ name: 'delete_object', arguments: { item_id: cur.id } }])
+        dispatch([{ name: 'delete_object', arguments: { item_id: cur.id } }], undefined, 'user')
         useUndoStack.getState().commit()
         useSelection.getState().clear()
         return
