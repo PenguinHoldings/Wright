@@ -10,6 +10,7 @@ import { getAsset } from '../scene/asset-catalog'
 import { useUndoStack } from '../scene/undo-stack'
 import { fetchCatalog, type Catalog, type CatalogRow } from '../sourcing/catalog'
 import Img from '../ui/Img'
+import GridSkeleton from '../ui/GridSkeleton'
 import type { ItemNode } from '../scene/types'
 
 export default function ProductPicker({ item, onClose }: { item: ItemNode; onClose: () => void }) {
@@ -93,7 +94,7 @@ export default function ProductPicker({ item, onClose }: { item: ItemNode; onClo
           {error ? (
             <p className="py-10 text-center text-[13px] text-mute">Couldn't load the catalog — is the backend running?</p>
           ) : !data ? (
-            <p className="py-10 text-center text-[13px] text-mute">Loading products…</p>
+            <GridSkeleton count={12} />
           ) : results.length === 0 ? (
             <p className="py-10 text-center text-[13px] text-mute">No products match — try different words.</p>
           ) : (

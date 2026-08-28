@@ -10,6 +10,7 @@ import { useScene } from '../scene/store'
 import { useUndoStack } from '../scene/undo-stack'
 import { fetchCatalog, type Catalog, type CatalogRow } from '../sourcing/catalog'
 import Img from '../ui/Img'
+import GridSkeleton from '../ui/GridSkeleton'
 
 export default function FinishProductPicker({
   surfaces, material, hasBinding, onClose,
@@ -94,7 +95,7 @@ export default function FinishProductPicker({
           {error ? (
             <p className="py-10 text-center text-[13px] text-mute">Couldn't load the catalog — is the backend running?</p>
           ) : !data ? (
-            <p className="py-10 text-center text-[13px] text-mute">Loading tiles…</p>
+            <GridSkeleton count={12} />
           ) : results.length === 0 ? (
             <p className="py-10 text-center text-[13px] text-mute">No priced tiles match — try different words.</p>
           ) : (
