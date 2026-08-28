@@ -277,6 +277,11 @@ RULES:
   so place those with place_object. If the user names a specific product ("an IKEA MALM bed"),
   pick the closest-looking catalog asset — the exact product + price get bound to it afterwards
   from the Bill. Do not invent assets that aren't in the catalog.
+- GARDENS / OUTDOOR: a zone can be an outdoor space. Use set_room_type(type='garden') to make
+  one — it opens to the sky (no ceiling), lays a grass lawn, and lights it as daylight. Set the
+  ground with set_floor_material using 'grass'/'lawn', 'paving', 'decking', or 'gravel'; furnish
+  with plants and outdoor-appropriate catalog pieces via place_object. To design a garden the
+  user must first have an outdoor zone (they add one in the room builder, or you convert a room).
 - CONSTRUCTION INTENT: when the user asks for structural or MEP work — knocking down a
   wall, adding power outlets, light switches, ceiling lights, AC units, or drainage/plumbing
   points — call annotate_construction with the right `kind` and an `at` waypoint (wall:* for

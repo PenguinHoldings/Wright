@@ -11,6 +11,7 @@ import { useSceneHistory } from './history'
 import { buildWaypoints, resolveWall, resolveRegion, resolveAnchor, queryRegion, type WallRelation } from './waypoints'
 import { makeOpening, openingFits, clampOpeningPosition, openingsOnWall } from './openings'
 import { kitchenItemsFromRun, pointInPolygon } from './kitchen-layout'
+import { isOutdoorZone, DEFAULT_GARDEN_FLOOR } from './outdoor'
 import { isCabinetItem } from './kitchen-assets'
 import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placement'
 import { findFreePosition, zoneForPoint, isNonBlocking } from './collision'
@@ -143,6 +144,23 @@ export function dispatch(calls: ToolCall[], onRender?: (viewWaypoint?: string | 
           s.setZoneFloor(zoneId, mat)
           useEditMemory.getState().record({ kind: 'floor_material', region: String(a.zone_waypoint), material: mat?.name })
           results.push({ tool: call.name, ok: true, detail: `${a.zone_waypoint} → ${mat?.name}` })
+          break
+        }
+        case 'set_room_type': {
+          const zoneId = resolveRegion(reg, String(a.zone_waypoint))
+          if (!zoneId) { results.push({ tool: call.name, ok: false, error: `unknown region waypoint: ${a.zone_waypoint}` }); break }
+          const type = String(a.type || '').toLowerCase()
+          s.setZoneCategory(zoneId, type)
+          // Turning a room into a garden should also lay a ground (grass) if it still has an
+          // interior floor, so it reads as open-air immediately — the ceiling drops and the sky
+          // shows from the zone's category alone.
+          if (isOutdoorZone({ category: type })) {
+            const z = useScene.getState().scene.zones.find((zz) => zz.id === zoneId)
+            if (z && !/grass|lawn|paving|deck|gravel|patio|flagstone/.test(z.floorMaterial.name.toLowerCase())) {
+              s.setZoneFloor(zoneId, { ...DEFAULT_GARDEN_FLOOR })
+            }
+          }
+          results.push({ tool: call.name, ok: true, detail: `${a.zone_waypoint} → ${type}` })
           break
         }
         case 'add_opening': {

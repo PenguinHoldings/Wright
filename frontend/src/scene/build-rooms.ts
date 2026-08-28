@@ -8,6 +8,7 @@
  * positions, never a model — which is what lets it be honest about what it produces.
  */
 import type { Material, OpeningNode, Scene, Vec2, WallNode, ZoneNode } from './types'
+import { isOutdoorZone, DEFAULT_GARDEN_FLOOR } from './outdoor'
 
 /** A room rectangle placed on the plan. All values in metres; (x,y) is the SW corner. */
 export interface RoomRect {
@@ -21,8 +22,10 @@ export interface RoomRect {
 }
 
 const WALL_MAT: Material = { name: 'Plaster', color: '#E8E4DC' }
+const GARDEN_WALL_MAT: Material = { name: 'garden wall', color: '#CFC7B8' }
 const FLOOR_MAT: Material = { name: 'Oak', color: '#B89A73' }
 const WALL_HEIGHT = 2.8
+const GARDEN_WALL_HEIGHT = 1.2 // a low boundary wall for the open edges of a garden
 const EPS = 0.02
 
 const uid = (): string =>
@@ -73,8 +76,15 @@ export function buildScene(rooms: RoomRect[], name = 'My space'): Scene {
   let wn = 0
   let on = 0
 
-  const wall = (start: Vec2, end: Vec2, exterior: boolean, semantic: string): WallNode => {
-    const w: WallNode = { id: `wall-${wn++}`, type: 'wall', start, end, height: WALL_HEIGHT, exterior, material: WALL_MAT, semantic }
+  const wall = (start: Vec2, end: Vec2, exterior: boolean, semantic: string, garden = false): WallNode => {
+    // A garden's OPEN (exterior) edges are a low boundary wall; a shared edge to an indoor room
+    // stays full height so a patio door fits. Indoor rooms are always full height.
+    const low = garden && exterior
+    const w: WallNode = {
+      id: `wall-${wn++}`, type: 'wall', start, end,
+      height: low ? GARDEN_WALL_HEIGHT : WALL_HEIGHT, exterior,
+      material: garden ? GARDEN_WALL_MAT : WALL_MAT, semantic,
+    }
     walls.push(w)
     return w
   }
@@ -89,6 +99,7 @@ export function buildScene(rooms: RoomRect[], name = 'My space'): Scene {
 
   rooms.forEach((room, i) => {
     const x0 = room.x, x1 = room.x + room.w, y0 = room.y, y1 = room.y + room.h
+    const garden = isOutdoorZone(room)
 
     zones.push({
       id: `zone-${i}`,
@@ -96,7 +107,7 @@ export function buildScene(rooms: RoomRect[], name = 'My space'): Scene {
       name: room.name || `Room ${i + 1}`,
       category: room.category,
       polygon: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]],
-      floorMaterial: FLOOR_MAT,
+      floorMaterial: garden ? { ...DEFAULT_GARDEN_FLOOR } : FLOOR_MAT,
     })
 
     const southShared = isShared({ axis: 'h', at: y0, lo: x0, hi: x1 }, i, rooms)
@@ -104,24 +115,27 @@ export function buildScene(rooms: RoomRect[], name = 'My space'): Scene {
     const westShared = isShared({ axis: 'v', at: x0, lo: y0, hi: y1 }, i, rooms)
     const eastShared = isShared({ axis: 'v', at: x1, lo: y0, hi: y1 }, i, rooms)
 
-    const south = wall([x0, y0], [x1, y0], !southShared, `${room.name}_south`)
-    const north = wall([x0, y1], [x1, y1], !northShared, `${room.name}_north`)
-    const west = wall([x0, y0], [x0, y1], !westShared, `${room.name}_west`)
-    const east = wall([x1, y0], [x1, y1], !eastShared, `${room.name}_east`)
+    const south = wall([x0, y0], [x1, y0], !southShared, `${room.name}_south`, garden)
+    const north = wall([x0, y1], [x1, y1], !northShared, `${room.name}_north`, garden)
+    const west = wall([x0, y0], [x0, y1], !westShared, `${room.name}_west`, garden)
+    const east = wall([x1, y0], [x1, y1], !eastShared, `${room.name}_east`, garden)
 
-    // A window on the first available outer wall (prefer the longer street-facing ones).
-    if (!northShared) window(north.id, room.w)
-    else if (!southShared && i !== frontRoom) window(south.id, room.w)
-    else if (!eastShared) window(east.id, room.h)
-    else if (!westShared) window(west.id, room.h)
+    // Gardens are open to the sky — no windows punched in their low boundary walls.
+    if (!garden) {
+      // A window on the first available outer wall (prefer the longer street-facing ones).
+      if (!northShared) window(north.id, room.w)
+      else if (!southShared && i !== frontRoom) window(south.id, room.w)
+      else if (!eastShared) window(east.id, room.h)
+      else if (!westShared) window(west.id, room.h)
+    }
 
     // A connecting door on each shared wall — but only the east/north sides, so a shared edge
     // between two rooms yields exactly one door (the neighbour handles its own other sides).
     if (eastShared) door(east.id)
     if (northShared) door(north.id)
 
-    // The entry.
-    if (i === frontRoom) door(south.id)
+    // The entry — never on a garden's low open wall.
+    if (i === frontRoom && !garden) door(south.id)
   })
 
   return { id: uid(), name, walls, zones, openings, items: [], lighting: 'soft_diffuse' }

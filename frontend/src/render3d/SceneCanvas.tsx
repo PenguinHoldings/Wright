@@ -18,7 +18,7 @@
 import { Component, Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree, useStore } from '@react-three/fiber'
-import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor, useProgress } from '@react-three/drei'
+import { Html, Environment, Lightformer, ContactShadows, SoftShadows, Edges, useGLTF, PerformanceMonitor, useProgress, Sky } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, SMAA, Vignette } from '@react-three/postprocessing'
 // Path tracing is dev-only and OFF for everyone by default (path-trace-store). Lazy-load it so
 // the heavy `three-gpu-pathtracer` dependency never enters a normal user's bundle and no
@@ -28,6 +28,7 @@ import PathTraceBadge from './PathTraceBadge'
 import { registerCapture, clearCapture, registerCameraProbe, clearCameraProbe } from './capture'
 import { usePathTrace } from './path-trace-store'
 import { useScene } from '../scene/store'
+import { isOutdoorZone, hasOutdoor } from '../scene/outdoor'
 import { useSelection } from '../scene/selection'
 import { useRenderSettings } from '../scene/render-settings'
 import { buildWaypoints, surfaceLabels, regionLabels, prettyLabel, type WaypointRegistry } from '../scene/waypoints'
@@ -507,10 +508,12 @@ function Ceilings({ zones, height }: { zones: ZoneNode[]; height: number }) {
       if (m && 'opacity' in m) (m as THREE.MeshPhysicalMaterial).opacity = opacity
     })
   })
+  // Outdoor zones (gardens) are open to the sky — no ceiling plane, no ceiling light.
+  const roofed = zones.filter((z) => !isOutdoorZone(z))
   return (
     <group ref={group}>
-      {zones.map((z) => <CeilingPlane key={z.id} zone={z} height={height} />)}
-      {zones.map((z) => <CeilingFixture key={`cf${z.id}`} zone={z} height={height} />)}
+      {roofed.map((z) => <CeilingPlane key={z.id} zone={z} height={height} />)}
+      {roofed.map((z) => <CeilingFixture key={`cf${z.id}`} zone={z} height={height} />)}
     </group>
   )
 }
@@ -1188,6 +1191,9 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
   const base = scene.timeOfDay != null ? sunForHour(scene.timeOfDay) : LIGHTING[scene.lighting]
   const k = scene.lightingIntensity ?? 1
   const L = { ...base, sun: base.sun * k, env: base.env * k }
+  // A garden opens the scene to the sky: show a procedural sky dome (aligned to the sun) behind
+  // the open-topped zones and through windows. Only when at least one zone is outdoor.
+  const outdoor = hasOutdoor(scene.zones)
 
   return (
    <div className="relative h-full w-full">
@@ -1230,6 +1236,9 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
       <Suspense fallback={null}>
         <StudioEnvironment intensity={L.env} color={L.envColor} file={pickHdri(scene.lighting, scene.timeOfDay)} />
       </Suspense>
+      {/* Open-air sky for gardens — a procedural dome aligned to the scene sun, drawn behind the
+          open zone tops and through windows. */}
+      {outdoor && <Sky distance={450000} sunPosition={L.sunPos} turbidity={5} rayleigh={1.4} mieCoefficient={0.006} mieDirectionalG={0.85} />}
       <GroundPlane cx={cx} cy={cy} span={span} />
 
       {/* Sun — the only shadow-caster; IBL handles fill. */}

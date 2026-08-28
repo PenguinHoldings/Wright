@@ -137,6 +137,17 @@ const fabric030 = {
 // 'terracotta tile' stays distinct from the 'terracotta plaster' wall preset). dispScale is
 // non-zero only for floor sets (needs subdivided geometry); walls/upholstery leave it 0.
 const TEXTURE_SETS: TextureSet[] = [
+  // ── outdoor ground (gardens) — matched before interior floors so "grass"/"lawn" never falls
+  // through to a wood/stone default. Large tile + displacement for a natural, non-repeating lawn.
+  { match: 'grass', dir: 'grass', tile: 3.0, files: ph('aerial_grass_rock', true), dispScale: 0.012 },
+  { match: 'lawn', dir: 'grass', tile: 3.0, files: ph('aerial_grass_rock', true), dispScale: 0.012 },
+  { match: 'turf', dir: 'grass', tile: 3.0, files: ph('aerial_grass_rock', true), dispScale: 0.012 },
+  // Garden hard-landscaping reuses interior stone/wood sets: paving/flagstone → stone tiles,
+  // patio decking → the outdoor deck set (both already below), gravel → concrete as a grey stand-in.
+  { match: 'gravel', dir: 'concrete', tile: 1.2, files: ph('smooth_concrete_floor', true), dispScale: 0.004 },
+  { match: 'paving', dir: 'stone-tiles', tile: 1.2, files: ph('stone_tiles_02', true), dispScale: 0.012 },
+  { match: 'flagstone', dir: 'stone-tiles', tile: 1.4, files: ph('stone_tiles_02', true), dispScale: 0.012 },
+  { match: 'patio', dir: 'stone-tiles', tile: 1.2, files: ph('stone_tiles_02', true), dispScale: 0.012 },
   // ── wood floors — dispScale: plank bevel + seam depth ~6-8mm
   // Light species (oak/ash/maple/birch/beech/pine) all resolve to the light honey-oak
   // laminate set — "light oak" must actually read LIGHT. Dark species get dark-wood.

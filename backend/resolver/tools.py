@@ -59,6 +59,24 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "set_room_type",
+        "description": (
+            "Change a zone's room type. Use type 'garden' to make a zone an OUTDOOR space — it "
+            "renders open to the sky (no ceiling/roof), gets a grass lawn by default, and shows a "
+            "daylight sky. Then set the ground with set_floor_material ('grass', 'paving', "
+            "'decking', 'gravel') and add outdoor pieces with place_object. Other types: living, "
+            "bedroom, kitchen, bathroom, hallway, office."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "zone_waypoint": {"type": "string", "description": "Region waypoint, e.g. 'region:back_room'."},
+                "type": {"type": "string", "description": "living | bedroom | kitchen | bathroom | hallway | office | garden"},
+            },
+            "required": ["zone_waypoint", "type"],
+        },
+    },
+    {
         "name": "add_opening",
         "description": (
             "Add a door or window to a wall. Address the wall the SAME way as set_wall_material: "

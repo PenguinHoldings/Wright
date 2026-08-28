@@ -57,4 +57,18 @@ describe('buildScene (positioned rooms)', () => {
   it('returns an empty scene for no rooms', () => {
     expect(buildScene([]).zones).toEqual([])
   })
+
+  it('a garden gets a grass floor, low open boundary walls, and no windows', () => {
+    const garden: RoomRect = { name: 'Garden', category: 'garden', x: 20, y: 20, w: 4, h: 4 }
+    const s = buildScene([garden])
+    const zone = s.zones[0]
+    expect(zone.category).toBe('garden')
+    expect(zone.floorMaterial.name.toLowerCase()).toContain('grass')
+    // Open (exterior) garden edges are low boundary walls, not full-height room walls.
+    const exterior = s.walls.filter((w) => w.exterior)
+    expect(exterior.length).toBeGreaterThan(0)
+    expect(exterior.every((w) => w.height < 2)).toBe(true)
+    // Gardens are open to the sky — no windows punched in the boundary.
+    expect(s.openings.some((o) => o.type === 'window')).toBe(false)
+  })
 })

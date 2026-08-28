@@ -12,7 +12,7 @@ import { track } from '../analytics/track'
 const PLAN_W = 14 // metres of plan width
 const PLAN_H = 10 // metres of plan height
 const MIN = 1
-const CATEGORIES = ['living', 'bedroom', 'kitchen', 'bathroom', 'hallway', 'office']
+const CATEGORIES = ['living', 'bedroom', 'kitchen', 'bathroom', 'hallway', 'office', 'garden']
 
 const snap = (v: number) => Math.round(v * 2) / 2
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))

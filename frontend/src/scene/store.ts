@@ -24,6 +24,8 @@ interface SceneState {
 
   setWallMaterial: (wallId: string, material: Material) => void
   setZoneFloor: (zoneId: string, material: Material) => void
+  /** Change a zone's room type (e.g. to 'garden', which renders it open-air). */
+  setZoneCategory: (zoneId: string, category: string) => void
   /** Bind (or clear, with undefined) a real product to every surface using a material — the
    *  Bill groups finishes by material name, so binding applies to the whole line (B.3). */
   bindFinishProduct: (surfaces: 'walls' | 'floors', materialName: string, product: BoundProduct | undefined) => void
@@ -67,6 +69,14 @@ export const useScene = create<SceneState>()(
           scene: {
             ...s.scene,
             zones: s.scene.zones.map((z) => (z.id === zoneId ? { ...z, floorMaterial: material } : z)),
+          },
+        })),
+
+      setZoneCategory: (zoneId, category) =>
+        set((s) => ({
+          scene: {
+            ...s.scene,
+            zones: s.scene.zones.map((z) => (z.id === zoneId ? { ...z, category } : z)),
           },
         })),
 
