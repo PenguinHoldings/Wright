@@ -161,10 +161,10 @@ TOOL_SCHEMAS = [
     {
         "name": "place_object",
         "description": (
-            "Place a generic built-in furniture item from the asset catalog — the fallback for "
-            "quick staging or when add_to_room finds no real product (add_to_room is the default "
-            "for furniture, since it binds a real, priced product). Say WHERE with `at` — one "
-            "waypoint for every kind of placement:\n"
+            "Place a furniture item from the asset catalog — the ONLY way to add a piece to the "
+            "room. Pick an asset whose look matches the request; every item in the scene is a real "
+            "3D asset from this catalog (a real product is bound later for the exact price). Say "
+            "WHERE with `at` — one waypoint for every kind of placement:\n"
             "  • against a wall:        at={'ref':'wall:window_wall','align':'center'}  (align: "
             "'left'/'center'/'right' or 0..1; back face goes flush, clamped to fit)\n"
             "  • a relational wall:     at={'ref':'wall:back','relation':'opposite'}\n"
@@ -312,49 +312,6 @@ TOOL_SCHEMAS = [
                 },
             },
             "required": ["rooms"],
-        },
-    },
-    {
-        "name": "add_to_room",
-        "description": (
-            "The DEFAULT way to add furniture: bind a REAL, buyable retail product from the "
-            "scraped Egyptian price catalog (IKEA Egypt, Ariika, Cleopatra…). Searches the price "
-            "book by keywords, places a clean category proxy INSTANTLY (no cost), and BINDS the "
-            "real product so the bill prices it EXACTLY and links to the retailer. Use it for any "
-            "furniture add ('add a 3-seat sofa', 'an oak dining table', 'an IKEA wardrobe') so the "
-            "bill is exact out of the box — just as fast as place_object but with a real price "
-            "attached. If it reports no product matched, fall back to place_object. Say WHERE with "
-            "`at` (same forms as place_object); omitted, the item lands in the middle of the "
-            "largest room."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string", "description": "Product search keywords, e.g. 'ikea 3-seat sofa dark grey'."},
-                "category": {"type": "string", "description": "Optional category filter, e.g. 'sofa', 'lamp'."},
-                "at": {
-                    "type": "object",
-                    "description": "Where to place it — same waypoint forms as place_object.",
-                    "properties": {
-                        "ref": {"type": "string", "description": "wall:* | anchor:* | focal_point:* | region:*."},
-                        "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"]},
-                        "relative_to": {"type": "string"},
-                        "align": {"description": "Along a wall: 'left' | 'center' | 'right' or 0..1."},
-                    },
-                    "required": ["ref"],
-                },
-                "dimensions": {
-                    "type": "object",
-                    "description": "Real product dimensions in METRES if the user stated them (spec-sheet accuracy beats the category default).",
-                    "properties": {
-                        "width": {"type": "number"},
-                        "depth": {"type": "number"},
-                        "height": {"type": "number"},
-                    },
-                    "required": ["width", "depth", "height"],
-                },
-            },
-            "required": ["query"],
         },
     },
     {

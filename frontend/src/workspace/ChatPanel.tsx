@@ -16,7 +16,6 @@ import { useStyleProfile } from '../refs/profile-bridge'
 import { uploadRefImage } from '../refs/client'
 import { useDecisions } from '../refs/decisions'
 import { billTotalSnapshot } from '../sourcing/bill'
-import { addQueryToRoom } from '../sourcing/add-to-room'
 import { fmtCompact } from '../sourcing/finishes'
 import { useStage } from './stage'
 import { useRenders } from './renders'
@@ -433,9 +432,6 @@ export default function ChatPanel() {
         // The round's ask_user, if any — its "result" is the user's click, awaited after
         // the stream ends (W3.2). null slot in roundResults until then.
         let ask: { blockId: string; data: QuestionData; index: number } | null = null
-        // add_to_room calls are async (SAM 3D generation, ~30s) — same null-slot pattern:
-        // collected during the stream, executed sequentially after it ends.
-        const gens: { stepId: string; index: number; args: Record<string, unknown> }[] = []
         let roundMessage = ''
         let streamError: string | null = null
 
@@ -455,19 +451,6 @@ export default function ChatPanel() {
               // Point the camera at what it's asking about.
               if (data.target) focusOnWaypoint(data.target)
               ask = { blockId, data, index: roundCalls.length }
-              roundCalls.push({ id: `call_${iter}_${roundCalls.length}`, name: call.name, arguments: call.arguments ?? {} })
-              roundResults.push(null)
-              return
-            }
-            if (call.name === 'add_to_room') {
-              if (!began && !isUndoTurn) { useUndoStack.getState().begin(); began = true }
-              const stepId = crypto.randomUUID()
-              appendBlock(replyId, {
-                kind: 'step',
-                id: stepId,
-                data: { id: stepId, toolName: call.name, args: call.arguments ?? {}, status: 'running', startedAt: Date.now() },
-              })
-              gens.push({ stepId, index: roundCalls.length, args: call.arguments ?? {} })
               roundCalls.push({ id: `call_${iter}_${roundCalls.length}`, name: call.name, arguments: call.arguments ?? {} })
               roundResults.push(null)
               return
@@ -495,20 +478,6 @@ export default function ChatPanel() {
         const err: string | null = streamError
         if (err) { updateAssistant(replyId, (m) => ({ ...m, loading: false, error: err })); break }
         if (roundCalls.length === 0) break  // model just talked → turn complete
-
-        // Run the round's asset generations (sequentially — each may mutate the scene, and
-        // FAL calls are the expensive resource here, not wall-clock parallelism).
-        for (const g of gens) {
-          const result = await addQueryToRoom(g.args)
-          patchStep(replyId, g.stepId, {
-            status: result.ok ? 'done' : 'error',
-            detail: result.detail,
-            error: result.error,
-            finishedAt: Date.now(),
-          })
-          if (result.ok) okEdits++
-          roundResults[g.index] = result
-        }
 
         // A question round pauses here until the card is clicked (or bypassed by typing).
         let bypassed = false
@@ -569,7 +538,7 @@ export default function ChatPanel() {
         inputRef.current?.focus()
       }
     }
-  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall, answerQuestion, appendBlock, appendTextDelta, patchStep])
+  }, [input, loading, attached, messages, activeProfileId, provider, model, updateAssistant, runToolCall, answerQuestion, appendBlock, appendTextDelta])
 
   // Home → Workspace handoff: a directive typed on Home fires as the first message.
   useEffect(() => {

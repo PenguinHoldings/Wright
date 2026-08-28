@@ -1,7 +1,9 @@
 """POST /api/assets/generate — on-demand catalog-product → 3D asset (SAM 3D via FAL).
 
-Called by the Catalog tab's "Add to room" button and by the Resolver's add_to_room tool.
-Generation is cached by asset key, so repeat requests for the same product are free.
+The product-accurate-3D path: reconstruct a real product's geometry from its photo so a placed
+piece looks like the actual product. Generation is cached by asset key, so repeat requests for
+the same product are free. (Not on the critical path today — placement uses the curated asset
+catalog; this is the intended way to grow that catalog with product-accurate models.)
 """
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel

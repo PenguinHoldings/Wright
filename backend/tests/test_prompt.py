@@ -23,7 +23,10 @@ def test_full_prompt_builds_with_minimal_inputs():
     assert p.stable and p.volatile is not None
 
 
-def test_furniture_defaults_to_real_products():
+def test_furniture_is_placed_from_the_real_asset_catalog():
+    # Placement is constrained to real 3D assets — no proxy/add_to_room path. The prompt must
+    # steer place_object off the ASSET CATALOG, not invent products.
     s = _stable_prefix(load_assets())
-    assert "add_to_room" in s
-    assert "real, priced product" in s or "real by default" in s.lower()
+    assert "add_to_room" not in s
+    assert "ASSET CATALOG" in s
+    assert "place_object" in s
