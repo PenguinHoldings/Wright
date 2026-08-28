@@ -17,7 +17,7 @@ from auth import get_current_user
 from config import DEFAULT_PROVIDER, VISION_MODEL, get_profile, load_assets
 from db import get_session
 from resolver.base import get_resolver
-from resolver.prompt import build_system_prompt
+from resolver.prompt import build_system_prompt, is_fitout_turn
 from services.quota import enforce_quota
 from services.usage import record_usage
 
@@ -45,6 +45,20 @@ class ChatRequest(BaseModel):
     attached_ref_urls: list[str] = Field(default_factory=list)   # image URLs attached to THIS turn
     bill_egp: int | None = None                                  # live bill total (finishes + furniture)
     budget_egp: int | None = None                                # active target budget, if set (W4)
+
+
+def _fitout(messages: list[dict]) -> bool:
+    """Does the newest user turn call for the construction sequence? The full sequence is
+    injected into the VOLATILE tail only when it does, so ordinary styling turns no longer
+    pay ~450 tokens for a workflow they will never run. The capability itself stays
+    advertised in the cached prefix, so the features remain discoverable either way."""
+    for m in reversed(messages or []):
+        if m.get("role") == "user":
+            c = m.get("content")
+            if isinstance(c, list):  # multimodal turn: concatenate the text parts
+                c = " ".join(p.get("text", "") for p in c if isinstance(p, dict))
+            return is_fitout_turn(str(c or ""))
+    return False
 
 
 def _apply_model(resolver, provider: str, model: str | None) -> None:
@@ -84,7 +98,7 @@ def chat(
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
-    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp, _fitout(req.messages))
 
     result = resolver.resolve(_prepare(req, resolver, provider), system_prompt)
     record_usage(db, user.id, "resolver", meta={"provider": provider})
@@ -107,7 +121,7 @@ def chat_stream(
     resolver = get_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
-    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp)
+    system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp, _fitout(req.messages))
     messages = _prepare(req, resolver, provider)
     # One /chat/stream call == one resolver (OpenRouter) round == one metered unit.
     record_usage(db, user.id, "resolver", meta={"provider": provider, "stream": True})

@@ -54,3 +54,43 @@ def test_unattributed_edits_default_to_the_model():
 
     s = _recent_edits_section([{"kind": "lighting", "preset": "soft_diffuse"}])
     assert "[you] set lighting" in s
+
+
+def test_fitout_turns_are_detected_and_styling_turns_are_not():
+    from resolver.prompt import is_fitout_turn
+
+    for t in ["design my apartment for 400k", "add sockets to the living room",
+              "knock down the kitchen wall", "I need the electrical drawings"]:
+        assert is_fitout_turn(t), t
+    for t in ["move the lamp left", "add a white sofa", "make the back wall red brick",
+              "turn the bedroom into a garden"]:
+        assert not is_fitout_turn(t), t
+
+
+def test_the_construction_sequence_is_gated_to_fitout_turns():
+    # It used to sit in the cached prefix and cost ~1,200 tokens on EVERY turn, including
+    # "move the lamp". Gated into the volatile tail, an ordinary styling turn pays nothing.
+    from config import get_profile
+    args = (get_profile("japandi"), load_assets(), {}, {"zones": [], "walls": [], "items": []})
+    off = build_system_prompt(*args, fitout=False)
+    on = build_system_prompt(*args, fitout=True)
+
+    assert "FIT-OUT SEQUENCE" not in off.volatile
+    assert "FIT-OUT SEQUENCE" in on.volatile
+    assert "design_services" in on.volatile
+    assert len(on.volatile) > len(off.volatile)
+
+
+def test_the_capability_stays_discoverable_even_on_a_styling_turn():
+    # Gating the SEQUENCE must not hide the FEATURES -- otherwise the model never offers
+    # construction work and the Drawings tab quietly stops being fed.
+    s = _stable_prefix(load_assets())
+    for tool in ("design_apartment", "design_services", "annotate_construction"):
+        assert tool in s, tool
+    assert "Drawings tab" in s
+
+
+def test_the_fitout_essay_is_no_longer_in_the_cached_prefix():
+    s = _stable_prefix(load_assets())
+    assert "FIT-OUT SEQUENCE" not in s
+    assert "ask_user EXACTLY TWICE" not in s
