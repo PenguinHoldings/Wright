@@ -24,6 +24,7 @@ import QuestionCard, { type QuestionData, type QuestionOption, type Answer } fro
 import { DEV } from '../dev'
 import Img from '../ui/Img'
 import { track } from '../analytics/track'
+import { prewarmForBrief } from '../scene/asset-prewarm'
 
 /** An image attached to the next directive (W2.3). `url` is the hosted URL the resolver
  *  receives; `preview` is the local object URL the chip shows while/after upload. */
@@ -416,6 +417,12 @@ export default function ChatPanel() {
     // down, the old loop's cleanup must not clobber this turn's loading state.
     turnIdRef.current = replyId
     setMessages((prev) => [...prev, userMsg, { id: replyId, role: 'assistant', content: null, blocks: [], loading: true }])
+
+    // Warm the GLBs this brief is likely to need while the model thinks. A turn spends ~2.7s
+    // waiting on the resolver with the network idle, and a sofa is ~1.5s of download AFTER
+    // the tool call lands -- so overlapping the two is worth more than any further prompt
+    // tuning. Fire-and-forget; a wrong guess costs only bandwidth.
+    prewarmForBrief(text)
     setInput('')
     setAttached([])
     attached.forEach((a) => URL.revokeObjectURL(a.preview))
