@@ -1,65 +1,60 @@
 /**
- * Decimate + Draco-compress the GLB catalog.
+ * Asset optimizer (perf track) — shrink the GLB library so the 3D assets stop being an
+ * anchor on load. Reads public/assets/*.glb and writes the optimized set to an out dir
+ * (default: .asset-build/, gitignored — this is what scripts/upload_assets_r2.py uploads).
  *
- *   node scripts/optimize-assets.mjs [--in public/assets] [--out ../dist-assets] [--target 20000]
- *   node scripts/optimize-assets.mjs --dry              # report only, write nothing
+ * Two stages:
  *
- * WHY, measured rather than assumed. Placing a piece is not finished when the tool call
- * lands -- the GLB still has to arrive, and against R2 a sofa is ~1.5s of download after a
- * ~2.4s turn. Inspecting the shipped files showed the obvious levers were already pulled:
- * KHR_draco_mesh_compression is on and textures are WebP at 7% of the file. The remaining
- * 93% is Draco-compressed GEOMETRY, because the meshes are extremely dense -- a median of
- * 40k triangles, a TV unit at 145k, and a flat rug at 127k.
+ *   1. dedup + prune + weld + Draco — LOSSLESS. This is the original pipeline (06f5d0b) and
+ *      it produced what is on R2 today: ~83% off the raw sources.
  *
- * So the lever is decimation, not compression. On the worst offender:
+ *   2. simplify — LOSSY mesh decimation, added 2026-08-29 after measuring where the weight
+ *      actually was. The shipped files were already Draco-compressed with WebP textures at
+ *      7% of the file; the other 93% was Draco-compressed GEOMETRY, because the meshes are
+ *      enormous. Median 40k triangles, a TV unit at 145k, a flat rug at 127k.
  *
- *   original           5.31 MB   85,230 tris
- *   shipping on R2     2.16 MB   85,230 tris   (draco + webp)
- *   this script        0.43 MB   18,896 tris   -- 5x smaller than production
+ * Measured against what R2 ACTUALLY SERVES, not the raw sources (comparing to the sources
+ * overstates the production win badly -- they are uncompressed):
  *
- * That is ~1.83s of download turned into ~0.37s, and 4.5x fewer triangles for the GPU.
+ *   a furnished living room   5.13 MB -> 3.62 MB   (29%, ~1.3s at observed R2 throughput)
+ *   catalog-wide average      15%
  *
- * Assets already under the target keep their geometry (nothing to gain from decimating a
- * 3k-triangle lamp, and something to lose) but still get Draco.
+ * The average is lower than the room figure because only 19 of 116 assets are dense enough
+ * to decimate -- but those 19 are disproportionately the COMMON pieces (sofa, rug, armchair,
+ * plant, floor lamp), so a real scene gains far more than the average suggests.
  *
- * Across the catalog: 233 MB -> 37.5 MB, 84% smaller, 3.45M -> 2.65M triangles.
+ *   node scripts/optimize-assets.mjs [--out <dir>] [--limit N] [--target 20000] [--no-simplify]
  *
- * Output is written to a SEPARATE directory. Nothing in public/ or on R2 is overwritten --
- * the decimation is lossy and wants a human to look at a few before it ships.
+ * `--no-simplify` reproduces the original lossless pipeline exactly.
  */
+import { readdirSync, statSync, mkdirSync } from 'node:fs'
+import { join, basename } from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-// No prune(): it removes UNUSED materials and textures, which is usually right but is a
-// judgement this pipeline cannot verify visually. The size win is Draco and simplify, and
-// prune contributed almost nothing, so it stays out.
-//
-// dedup() does stay. A validation pass against the sources flagged three assets whose
-// material/texture counts changed (one wardrobe went 21 materials -> 3) -- that is dedup
-// merging BYTE-IDENTICAL properties, which is lossless. The other 113 matched exactly.
-import { simplify, weld, draco, dedup } from '@gltf-transform/functions'
+import { dedup, prune, weld, draco, simplify } from '@gltf-transform/functions'
 import { MeshoptSimplifier } from 'meshoptimizer'
 import draco3d from 'draco3dgltf'
-import { readdir, mkdir, stat, writeFile } from 'node:fs/promises'
-import { join, basename } from 'node:path'
 
-const arg = (name, fallback) => {
-  const i = process.argv.indexOf(`--${name}`)
-  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback
+const args = process.argv.slice(2)
+const flag = (name, fallback) => {
+  const i = args.indexOf(`--${name}`)
+  return i >= 0 && args[i + 1] ? args[i + 1] : fallback
 }
-const IN = arg('in', 'public/assets')
-const OUT = arg('out', '../dist-assets')
+const outDir = flag('out', '.asset-build')
+const limit = Number(flag('limit', Infinity))
 /** Triangle budget per asset. Furniture at room viewing distance does not need more. */
-const TARGET = Number(arg('target', '20000'))
-/** Simplification error bound, as a fraction of mesh extent. Conservative on purpose. */
-const ERROR = Number(arg('error', '0.005'))
-const DRY = process.argv.includes('--dry')
+const TARGET = Number(flag('target', '20000'))
+/** Simplification error bound as a fraction of mesh extent — conservative on purpose. */
+const ERROR = Number(flag('error', '0.005'))
+const SIMPLIFY = !args.includes('--no-simplify')
 
-const io = new NodeIO()
-  .registerExtensions(ALL_EXTENSIONS)
-  .registerDependencies({
-    'draco3d.decoder': await draco3d.createDecoderModule(),
-    'draco3d.encoder': await draco3d.createEncoderModule(),
-  })
+const SRC = 'public/assets'
+const kb = (n) => (n / 1024).toFixed(0).padStart(6) + ' KB'
+
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+  'draco3d.decoder': await draco3d.createDecoderModule(),
+  'draco3d.encoder': await draco3d.createEncoderModule(),
+})
 
 const triangles = (doc) => {
   let n = 0
@@ -72,82 +67,51 @@ const triangles = (doc) => {
   return Math.round(n)
 }
 
-await MeshoptSimplifier.ready
+if (SIMPLIFY) await MeshoptSimplifier.ready
+mkdirSync(outDir, { recursive: true })
+const files = readdirSync(SRC).filter((f) => f.toLowerCase().endsWith('.glb')).slice(0, limit)
 
-const files = (await readdir(IN)).filter((f) => f.toLowerCase().endsWith('.glb'))
-if (!DRY) await mkdir(OUT, { recursive: true })
-
-const rows = []
-let beforeBytes = 0, afterBytes = 0, beforeTris = 0, afterTris = 0
+let before = 0, after = 0, failed = 0, trisBefore = 0, trisAfter = 0, decimated = 0
 
 for (const file of files) {
-  const src = join(IN, file)
-  const dst = join(OUT, file)
-  const inBytes = (await stat(src)).size
-
-  let doc
+  const inPath = join(SRC, file)
+  const outPath = join(outDir, file)
+  const inSize = statSync(inPath).size
+  before += inSize
   try {
-    doc = await io.read(src)
+    const doc = await io.read(inPath)
+    const t0 = triangles(doc)
+    trisBefore += t0
+
+    const steps = [dedup(), prune(), weld()]
+    // Decimate only where there is something to gain: cutting a 3k-triangle lamp costs
+    // silhouette and saves nothing.
+    if (SIMPLIFY && t0 > TARGET) {
+      steps.push(simplify({ simplifier: MeshoptSimplifier, ratio: TARGET / t0, error: ERROR }))
+      decimated += 1
+    }
+    steps.push(draco())
+    await doc.transform(...steps)
+
+    const t1 = triangles(doc)
+    trisAfter += t1
+    await io.write(outPath, doc)
+    const outSize = statSync(outPath).size
+    after += outSize
+    const tri = t1 < t0 ? `  ${t0.toLocaleString()} -> ${t1.toLocaleString()} tris` : ''
+    console.log(`${kb(inSize)} -> ${kb(outSize)}  (${((1 - outSize / inSize) * 100).toFixed(0)}%)  ${basename(file)}${tri}`)
   } catch (err) {
-    rows.push({ file, note: `SKIPPED (unreadable: ${String(err).slice(0, 60)})` })
-    continue
+    failed += 1
+    after += inSize // count the original if we couldn't compress it
+    console.warn(`SKIP (${err.message})  ${basename(file)}`)
   }
-
-  const tris0 = triangles(doc)
-  beforeBytes += inBytes
-  beforeTris += tris0
-
-  if (tris0 <= TARGET) {
-    // Already light enough: decimating buys nothing and can only cost silhouette. It still
-    // gets Draco, because the local sources are uncompressed and shipping them raw would be
-    // a regression against what is already on R2.
-    await doc.transform(dedup(), draco())
-    const only = await io.writeBinary(doc)
-    if (!DRY) await writeFile(dst, only)
-    afterBytes += only.byteLength
-    afterTris += tris0
-    rows.push({ file, tris0, tris1: tris0, in: inBytes, out: only.byteLength, note: 'under target' })
-    continue
-  }
-
-  const ratio = Math.min(1, TARGET / tris0)
-  try {
-    // weld first: simplification needs shared vertices to collapse edges across seams.
-    // Draco on write is where the size win actually lives: the first run of this script
-    // decimated correctly and still produced LARGER files, because it wrote uncompressed.
-    await doc.transform(
-      dedup(), weld(),
-      simplify({ simplifier: MeshoptSimplifier, ratio, error: ERROR }),
-      draco(),
-    )
-  } catch (err) {
-    afterBytes += inBytes; afterTris += tris0
-    rows.push({ file, tris0, tris1: tris0, in: inBytes, out: inBytes, note: `SKIPPED (${String(err).slice(0, 50)})` })
-    continue
-  }
-
-  const tris1 = triangles(doc)
-  const bytes = await io.writeBinary(doc)
-  if (!DRY) await writeFile(dst, bytes)
-
-  afterBytes += bytes.byteLength
-  afterTris += tris1
-  rows.push({ file, tris0, tris1, in: inBytes, out: bytes.byteLength })
 }
 
-const mb = (b) => (b / 1e6).toFixed(2)
-rows.sort((a, b) => (b.in ?? 0) - (a.in ?? 0))
-console.log(`\n${'file'.padEnd(46)}${'tris'.padStart(9)} -> ${'tris'.padStart(7)}  ${'MB'.padStart(6)} -> ${'MB'.padStart(6)}  note`)
-for (const r of rows.slice(0, 20)) {
-  console.log(
-    `${r.file.slice(0, 45).padEnd(46)}${(r.tris0 ?? 0).toLocaleString().padStart(9)} -> ` +
-    `${(r.tris1 ?? 0).toLocaleString().padStart(7)}  ${mb(r.in ?? 0).padStart(6)} -> ${mb(r.out ?? 0).padStart(6)}  ${r.note ?? ''}`,
-  )
-}
-console.log(
-  `\n${files.length} assets` +
-  `\n  bytes     ${mb(beforeBytes)} MB -> ${mb(afterBytes)} MB  (${(100 * (1 - afterBytes / beforeBytes)).toFixed(0)}% smaller)` +
-  `\n  triangles ${beforeTris.toLocaleString()} -> ${afterTris.toLocaleString()}` +
-  `\n  target    ${TARGET.toLocaleString()} tris/asset, error bound ${ERROR}` +
-  (DRY ? '\n  (dry run -- nothing written)' : `\n  written to ${OUT}`) + '\n',
-)
+console.log('\n' + '─'.repeat(56))
+console.log(`files:     ${files.length}  (${failed} skipped, ${decimated} decimated)`)
+console.log(`before:    ${(before / 1024 / 1024).toFixed(1)} MB`)
+console.log(`after:     ${(after / 1024 / 1024).toFixed(1)} MB`)
+console.log(`triangles: ${trisBefore.toLocaleString()} -> ${trisAfter.toLocaleString()}`)
+console.log(`saved:     ${((1 - after / before) * 100).toFixed(0)}% vs the RAW sources  ->  out: ${outDir}/`)
+console.log('\nThat % is against the raw sources and OVERSTATES the production win: R2 already')
+console.log('serves Draco-compressed files. Measure against R2 before believing a number.')
