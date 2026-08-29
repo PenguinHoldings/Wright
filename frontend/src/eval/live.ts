@@ -34,6 +34,7 @@ export interface LiveTurn {
   calls: ToolCall[]
   message: string
   error: string | null
+  timing: StreamTiming
   ms: number
 }
 
@@ -107,46 +108,11 @@ export async function streamOnce(
   }
 }
 
-/** One user turn against the live resolver. Returns everything the assertions need. */
+/** One user turn against the live resolver -- a single round, for the simple fixtures.
+ *  Delegates to streamOnce so timing and SSE handling live in exactly one place. */
 export async function liveTurn(scene: Scene, brief: string, opts: LiveOptions = {}): Promise<LiveTurn> {
-  const started = Date.now()
-  const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 120_000)
-
-  try {
-    const res = await fetch(`${BASE}/api/chat/stream`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        messages: [{ role: 'user', content: brief }],
-        profile_id: opts.profileId ?? 'japandi',
-        model: opts.model ?? null,
-        scene: sceneSummary(scene),
-        waypoints: buildWaypoints(scene),
-        // Held constant and empty on purpose -- see rule 1 above.
-        recent_edits: [], selection_item_ids: [],
-        can_undo: false, can_redo: false,
-        reference_matches: [], confirmed_decisions: [], attached_ref_urls: [],
-        bill_egp: null, budget_egp: null,
-      }),
-    })
-    if (!res.ok) throw new Error(`chat/stream ${res.status}: ${await res.text()}`)
-
-    const calls: ToolCall[] = []
-    let message = ''
-    let error: string | null = null
-
-    for await (const evt of sseEvents(res)) {
-      if (evt.type === 'tool_call') calls.push({ name: String(evt.name), arguments: (evt.arguments ?? {}) as Record<string, unknown> })
-      else if (evt.type === 'message_delta') message += String(evt.text ?? '')
-      else if (evt.type === 'message') message = String(evt.text ?? '')
-      else if (evt.type === 'error') error = String(evt.detail ?? 'unknown error')
-    }
-    return { calls, message, error, ms: Date.now() - started }
-  } finally {
-    clearTimeout(timer)
-  }
+  const r = await streamOnce([{ role: 'user', content: brief }], scene, opts)
+  return { calls: r.calls, message: r.message, error: r.error, timing: r.timing, ms: r.timing.total }
 }
 
 /** Parse an SSE body into decoded `data:` payloads. */

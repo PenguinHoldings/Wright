@@ -5,6 +5,7 @@ import type { ToolCall } from '../resolver/client'
 const turn = (names: string[], ms = 1000): LiveTurn => ({
   calls: names.map((n) => ({ name: n, arguments: {} }) as ToolCall),
   message: '', error: null, ms,
+  timing: { ttfb: 100, ttfc: names.length ? 200 : null, ttft: 150, total: ms },
 })
 
 describe('shape', () => {
