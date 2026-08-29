@@ -19,6 +19,19 @@ DEFAULT_MODEL = "deepseek/deepseek-v4-flash"
 DEFAULT_SORT = "throughput"
 
 
+def _mandates_reasoning(status: int, body: str) -> bool:
+    """Newer models 400 on `reasoning: {enabled: false}` with 'Reasoning is mandatory for this
+    endpoint'. Hard-coding the flag off therefore locked the picker out of an entire class of
+    current models, with an error that reads like the model is broken."""
+    return status == 400 and "reasoning" in body.lower() and "mandatory" in body.lower()
+
+
+def _without_reasoning(payload: dict) -> dict:
+    out = dict(payload)
+    out.pop("reasoning", None)
+    return out
+
+
 class OpenRouterResolver(Resolver):
     def __init__(self) -> None:
         self.api_key = os.environ.get("OPENROUTER_API_KEY", "")
@@ -50,8 +63,9 @@ class OpenRouterResolver(Resolver):
             "max_tokens": int(os.environ.get("OPENROUTER_MAX_TOKENS", "16384")),
             # The resolver's leverage is the tool surface, not chain-of-thought — hidden
             # reasoning only adds latency + spends the token budget invisibly. Models without
-            # a reasoning mode ignore this.
-            "reasoning": {"enabled": False},
+            # a reasoning mode ignore this; models that MANDATE it reject the request, which
+            # _without_reasoning() below recovers from. Set OPENROUTER_REASONING=1 to opt in.
+            "reasoning": {"enabled": os.environ.get("OPENROUTER_REASONING", "0") == "1"},
             "stream": stream,
         }
         if self.sort:
@@ -73,6 +87,8 @@ class OpenRouterResolver(Resolver):
 
         with httpx.Client(timeout=120) as client:
             resp = client.post(f"{OPENROUTER_BASE}/chat/completions", json=payload, headers=headers)
+            if _mandates_reasoning(resp.status_code, resp.text):
+                resp = client.post(f"{OPENROUTER_BASE}/chat/completions", json=_without_reasoning(payload), headers=headers)
             if not resp.is_success:
                 detail = resp.text
                 try:
@@ -138,7 +154,23 @@ class OpenRouterResolver(Resolver):
             return {"type": "tool_call", "name": entry["name"], "arguments": args}
 
         with httpx.Client(timeout=120) as client:
-            with client.stream("POST", f"{OPENROUTER_BASE}/chat/completions", json=payload, headers=self._headers) as resp:
+            # A model that MANDATES reasoning rejects `reasoning: {enabled: false}` outright.
+            # Retry once without the flag rather than surfacing a 400 that reads like the
+            # model is unavailable. No pre-flight probe: the happy path pays nothing, and the
+            # retry only runs on the specific failure.
+            def _open(p: dict):
+                cm = client.stream("POST", f"{OPENROUTER_BASE}/chat/completions", json=p, headers=self._headers)
+                return cm, cm.__enter__()
+
+            stream_cm, resp = _open(payload)
+            # Only touch the body on a failure — reading a healthy stream would consume it.
+            if resp.status_code == 400:
+                resp.read()
+                if _mandates_reasoning(resp.status_code, resp.text):
+                    stream_cm.__exit__(None, None, None)
+                    stream_cm, resp = _open(_without_reasoning(payload))
+
+            try:
                 if not resp.is_success:
                     resp.read()
                     raise RuntimeError(f"OpenRouter {resp.status_code} ({self.model}): {resp.text}")
@@ -185,6 +217,8 @@ class OpenRouterResolver(Resolver):
                             acc[idx]["name"] = fn["name"]
                         if fn.get("arguments"):
                             acc[idx]["args"] += fn["arguments"]
+            finally:
+                stream_cm.__exit__(None, None, None)
 
         for idx in order:
             if idx not in flushed:
