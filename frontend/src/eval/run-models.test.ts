@@ -30,6 +30,25 @@ const median = (xs: number[]) => {
   return Math.round(s[Math.floor(s.length / 2)])
 }
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
+const quantile = (xs: number[], q: number) => {
+  if (!xs.length) return 0
+  const s = [...xs].sort((a, b) => a - b)
+  return Math.round(s[Math.min(s.length - 1, Math.floor(q * s.length))])
+}
+
+/**
+ * Latency here is NOISY in a way the quality scores are not.
+ *
+ * Quality came back with zero variance -- the same model scores the same on repeat. Latency
+ * did not: across two runs the default arm moved 423ms on identical fixtures, and a model
+ * that looked 537ms FASTER at one repeat came out 216ms slower at three. Provider routing and
+ * load move this more than the models differ.
+ *
+ * So a bare median invites exactly the mistake it nearly caused here: recommending a 7.5x
+ * price increase off a single run. Report the spread, and refuse to call a winner when the
+ * gap sits inside it.
+ */
+const NOISE_MS = 500
 
 /** Multi-turn sessions exercising the co-editing loop. */
 const SESSIONS: { id: string; briefs: string[] }[] = [
@@ -136,7 +155,8 @@ describe.skipIf(!LIVE_ENABLED || MODELS.length === 0)('model bake-off (full loop
       table.push(
         `${label.padEnd(36)}${String(pct).padStart(4)}% (${String(s.passed).padStart(3)}/${String(s.total).padEnd(3)})  ` +
         `conv ${String(conv).padStart(3)}%  spoke ${String(spoke).padStart(3)}%  ` +
-        `rounds ${mean(s.rounds).toFixed(2)}  turn ${String(median(s.turnMs)).padStart(5)}ms  ` +
+        `rounds ${mean(s.rounds).toFixed(2)}  turn ${String(median(s.turnMs)).padStart(5)}ms ` +
+        `[p10 ${String(quantile(s.turnMs, 0.1)).padStart(4)} p90 ${String(quantile(s.turnMs, 0.9)).padStart(5)}]  ` +
         `co-edit ${resp}  ${s.errors ? `${s.errors} err` : ''}`,
       )
       if (s.misses.length) {
@@ -148,6 +168,8 @@ describe.skipIf(!LIVE_ENABLED || MODELS.length === 0)('model bake-off (full loop
 
     console.log(
       `\n=== full-loop bake-off (${FIXTURES.length} edits + ${SESSIONS.length} sessions + co-edit, x${REPEATS}) ===\n` +
+      `NOTE: turn-time drifts ~${NOISE_MS}ms run to run on identical fixtures. A gap smaller than\n` +
+      `that is NO DIFFERENCE; quality, conv and co-edit are the stable columns.\n` +
       `${'model'.padEnd(36)}score        conv       spoke      rounds  turn      co-edit\n` +
       table.join('\n') + (detail.length ? `\n\nmisses:${detail.join('')}` : '') + '\n',
     )

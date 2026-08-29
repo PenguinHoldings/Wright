@@ -49,7 +49,7 @@ describe('rankAssetsForBrief', () => {
 
 describe('prewarmForBrief', () => {
   it('fetches the likely assets at low priority', () => {
-    const f = vi.fn((_url: string, _init?: RequestInit) => Promise.resolve(new Response()))
+    const f = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() => Promise.resolve(new Response()))
     vi.stubGlobal('fetch', f)
 
     const warmed = prewarmForBrief('add a white sofa')
