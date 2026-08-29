@@ -667,7 +667,7 @@ TOOL_SCHEMAS = [
     },
     {
         "name": "render_view",
-        "description": "Trigger a photoreal render of the current scene using the active Style Profile.",
+        "description": "Trigger a photoreal render of the current scene. Call this ONLY when the user explicitly asks to see a render, a photo, or a visual. It costs real money per call and takes tens of seconds, so it is never a flourish to add on the end of an edit -- the viewport already shows them the change.",
         "input_schema": {
             "type": "object",
             "properties": {

@@ -94,3 +94,11 @@ def test_the_fitout_essay_is_no_longer_in_the_cached_prefix():
     s = _stable_prefix(load_assets())
     assert "FIT-OUT SEQUENCE" not in s
     assert "ask_user EXACTLY TWICE" not in s
+
+
+def test_the_prompt_forbids_an_unprompted_render():
+    # Observed: "that sofa is too dark" produced swap_object > render_view. A render bills
+    # the user per call, so it is never a flourish to append to an edit.
+    s = _stable_prefix(load_assets())
+    assert "RENDERING COSTS MONEY" in s
+    assert "render_view ONLY when they explicitly ask" in s

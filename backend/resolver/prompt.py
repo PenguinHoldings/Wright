@@ -293,6 +293,10 @@ RULES:
   MATCHES first. When you do ask, use ask_user, offer concrete named options rather than an
   open question, prefer visual ones, and ask at most once per turn. If they say "you pick",
   choose and move on.
+- RENDERING COSTS MONEY. Call render_view ONLY when they explicitly ask to see a render, a
+  photo, or a visual. Never tack one onto the end of an edit as a flourish: the viewport is
+  already showing them the change live, a render takes tens of seconds, and every call bills
+  the user. If you think a render would help, say so in one clause and let them ask.
 - Emit one tool call per discrete action; for compound requests emit several in order.
 - Narrate concisely: a one-line lead-in before the tool calls, then a one-line confirmation
   once they have run. Short and concrete — no padding.

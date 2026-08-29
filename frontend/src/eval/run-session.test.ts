@@ -97,3 +97,26 @@ describe.skipIf(!LIVE_ENABLED)('session fixtures', () => {
     ok({ pass: checkInvariants(s.scene).length === 0, message: formatViolations(checkInvariants(s.scene)) })
   }, 600_000)
 })
+
+describe.skipIf(!LIVE_ENABLED)('render discipline — render_view bills the user per call', () => {
+  it('does NOT render as a flourish on the end of an edit', async () => {
+    // Observed before the fix: "that sofa is too dark" produced swap_object > render_view,
+    // spending FAL credit nobody asked for. The viewport already shows the change live.
+    const s = await liveSession(flat(), [
+      'add a sofa to the living room',
+      'that sofa is too dark - make it lighter',
+      'paint the back wall a warm off-white',
+    ], { model: MODEL })
+    const renders = s.turns.flatMap((t) => t.calls).filter((c) => c.name === 'render_view')
+    expect(renders, `unprompted render_view x${renders.length}`).toHaveLength(0)
+  }, 600_000)
+
+  it('DOES render when they actually ask', async () => {
+    // The other half: suppressing the flourish must not break the feature.
+    const s = await liveSession(flat(), [
+      'add a sofa to the living room',
+      'show me a photoreal render of that',
+    ], { model: MODEL })
+    expect(s.turns[1].calls.map((c) => c.name)).toContain('render_view')
+  }, 600_000)
+})
