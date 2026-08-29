@@ -37,6 +37,54 @@ export interface LiveTurn {
   ms: number
 }
 
+export interface StreamResult { calls: ToolCall[]; message: string; error: string | null }
+
+/**
+ * ONE round against the resolver, with an arbitrary conversation. This is the primitive the
+ * agentic runner in session.ts loops over; liveTurn below is the single-round convenience
+ * the simple fixtures use.
+ */
+export async function streamOnce(
+  messages: unknown[],
+  scene: Scene,
+  opts: LiveOptions & { recentEdits?: unknown[] } = {},
+): Promise<StreamResult> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 120_000)
+  try {
+    const res = await fetch(`${BASE}/api/chat/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        messages,
+        profile_id: opts.profileId ?? 'japandi',
+        model: opts.model ?? null,
+        scene: sceneSummary(scene),
+        waypoints: buildWaypoints(scene),
+        // Held constant except recent_edits, which the co-editing fixtures depend on.
+        recent_edits: opts.recentEdits ?? [],
+        selection_item_ids: [], can_undo: false, can_redo: false,
+        reference_matches: [], confirmed_decisions: [], attached_ref_urls: [],
+        bill_egp: null, budget_egp: null,
+      }),
+    })
+    if (!res.ok) throw new Error(`chat/stream ${res.status}: ${await res.text()}`)
+    const calls: ToolCall[] = []
+    let message = ''
+    let error: string | null = null
+    for await (const evt of sseEvents(res)) {
+      if (evt.type === 'tool_call') calls.push({ name: String(evt.name), arguments: (evt.arguments ?? {}) as Record<string, unknown> })
+      else if (evt.type === 'message_delta') message += String(evt.text ?? '')
+      else if (evt.type === 'message') message = String(evt.text ?? '')
+      else if (evt.type === 'error') error = String(evt.detail ?? 'unknown error')
+    }
+    return { calls, message, error }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /** One user turn against the live resolver. Returns everything the assertions need. */
 export async function liveTurn(scene: Scene, brief: string, opts: LiveOptions = {}): Promise<LiveTurn> {
   const started = Date.now()

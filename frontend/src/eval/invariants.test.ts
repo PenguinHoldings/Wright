@@ -117,3 +117,17 @@ describe('tier 2a invariants — real breakage', () => {
     expect(v.detail).toContain('sofa.grey')
   })
 })
+
+describe('tier 2a invariants — exemptions that reality forced', () => {
+  it('does NOT flag a rug lying across a doorway', () => {
+    // Caught by a live session fixture: a 2m rug in a 6x5 room cannot avoid the door
+    // clearance strip, and walking on a rug is not a blocked doorway.
+    const s = base({ items: [item('i1', 'rug.white_round', [3, 0.5])] })
+    expect(ids(s)).not.toContain('blocked_circulation')
+  })
+
+  it('still flags a SOFA across the same doorway', () => {
+    const s = base({ items: [item('i1', 'sofa.grey', [3, 0.4])] })
+    expect(ids(s)).toContain('blocked_circulation')
+  })
+})

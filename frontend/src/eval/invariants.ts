@@ -93,9 +93,15 @@ export function checkInvariants(scene: Scene): Violation[] {
     }
 
     // Doorways and the kitchen run: blocking these makes a room unusable, not unfashionable.
-    const blocked = blockingObstacle(sceneObstacles(scene, 0), it.position, fp, it.rotation)
-    if (blocked) {
-      v.push({ id: 'blocked_circulation', detail: `item ${it.id} (${it.assetKey}) blocks ${blocked}`, itemId: it.id })
+    // Rugs, art and mirrors are exempt for the same reason they are exempt from item
+    // collision -- they lie flat underfoot or hang on a wall, so they obstruct nobody. A
+    // session fixture caught this: a 2m rug in a 6x5 room cannot miss the door clearance
+    // strip, and a rug across a threshold is something you walk on, not a blockage.
+    if (!isNonBlocking(it.assetKey)) {
+      const blocked = blockingObstacle(sceneObstacles(scene, 0), it.position, fp, it.rotation)
+      if (blocked) {
+        v.push({ id: 'blocked_circulation', detail: `item ${it.id} (${it.assetKey}) blocks ${blocked}`, itemId: it.id })
+      }
     }
 
     // A tall piece across a window kills the daylight the room was designed around.
