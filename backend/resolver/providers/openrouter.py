@@ -11,9 +11,13 @@ from ..tools import get_tool_schemas
 from ..trace import build_trace
 
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
-# Current fast, tool-capable default (June 2026). Override per-request from the UI picker or
-# globally via OPENROUTER_MODEL.
-DEFAULT_MODEL = "deepseek/deepseek-v4-flash"
+# Default model, chosen by measurement rather than reputation (2026-08-29). Beat every other
+# arm of a full-loop bake-off -- 12 single edits + 4 multi-turn sessions + a co-editing check,
+# 3 repeats, 120 assertions -- scoring 100% with 1.00 rounds/turn, 2750ms/turn and 3/3 on
+# respecting a correction the user made by hand. Against the previous default that is 496ms
+# faster per turn at less than half the price. See frontend/src/eval/run-models.test.ts.
+# Override per-request from the UI picker or globally via OPENROUTER_MODEL.
+DEFAULT_MODEL = "deepseek/deepseek-v4-flash-0731"
 # Provider routing preference. "throughput" picks the fastest-serving backend for the model;
 # set OPENROUTER_PROVIDER_SORT="" (or "price") to opt out / favour cost instead.
 DEFAULT_SORT = "throughput"
