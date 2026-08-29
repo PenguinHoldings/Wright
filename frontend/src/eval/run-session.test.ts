@@ -120,3 +120,25 @@ describe.skipIf(!LIVE_ENABLED)('render discipline — render_view bills the user
     expect(s.turns[1].calls.map((c) => c.name)).toContain('render_view')
   }, 600_000)
 })
+
+describe.skipIf(!LIVE_ENABLED)('narration hygiene', () => {
+  it('no reply opens with blank lines', async () => {
+    // Models habitually start with two newlines, which renders as a gap above EVERY reply.
+    // Suppressed at the provider boundary; this guards the user-visible result.
+    const s = await liveSession(flat(), [
+      'add a sofa to the living room',
+      'that sofa is too dark - make it lighter',
+    ], { model: MODEL })
+    for (const t of s.turns) {
+      expect(t.message, `message starts with whitespace: ${JSON.stringify(t.message.slice(0, 20))}`)
+        .toBe(t.message.replace(/^\s+/, ''))
+    }
+  }, 600_000)
+
+  it('a turn is ONE round when everything succeeds', async () => {
+    // The closing-confirmation round cost ~2.6s and a full prompt round-trip while the
+    // composer stayed disabled. Guard against it coming back.
+    const s = await liveSession(flat(), ['add a sofa to the living room'], { model: MODEL })
+    expect(s.turns[0].rounds).toHaveLength(1)
+  }, 300_000)
+})

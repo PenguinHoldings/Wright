@@ -37,7 +37,24 @@ export interface LiveTurn {
   ms: number
 }
 
-export interface StreamResult { calls: ToolCall[]; message: string; error: string | null }
+export interface StreamTiming {
+  /** ms to the first SSE event of any kind — the model's think time before it says anything. */
+  ttfb: number | null
+  /** ms to the first tool_call event. THIS is when the viewport updates, so it is the
+   *  latency the user actually feels in a co-editing loop. */
+  ttfc: number | null
+  /** ms to the first narration token. */
+  ttft: number | null
+  /** ms to stream close. */
+  total: number
+}
+
+export interface StreamResult {
+  calls: ToolCall[]
+  message: string
+  error: string | null
+  timing: StreamTiming
+}
 
 /**
  * ONE round against the resolver, with an arbitrary conversation. This is the primitive the
@@ -49,6 +66,7 @@ export async function streamOnce(
   scene: Scene,
   opts: LiveOptions & { recentEdits?: unknown[] } = {},
 ): Promise<StreamResult> {
+  const t0 = Date.now()
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 120_000)
   try {
@@ -73,13 +91,17 @@ export async function streamOnce(
     const calls: ToolCall[] = []
     let message = ''
     let error: string | null = null
+    let ttfb: number | null = null, ttfc: number | null = null, ttft: number | null = null
     for await (const evt of sseEvents(res)) {
-      if (evt.type === 'tool_call') calls.push({ name: String(evt.name), arguments: (evt.arguments ?? {}) as Record<string, unknown> })
-      else if (evt.type === 'message_delta') message += String(evt.text ?? '')
-      else if (evt.type === 'message') message = String(evt.text ?? '')
+      ttfb ??= Date.now() - t0
+      if (evt.type === 'tool_call') {
+        ttfc ??= Date.now() - t0
+        calls.push({ name: String(evt.name), arguments: (evt.arguments ?? {}) as Record<string, unknown> })
+      } else if (evt.type === 'message_delta') { ttft ??= Date.now() - t0; message += String(evt.text ?? '') }
+      else if (evt.type === 'message') { ttft ??= Date.now() - t0; message = String(evt.text ?? '') }
       else if (evt.type === 'error') error = String(evt.detail ?? 'unknown error')
     }
-    return { calls, message, error }
+    return { calls, message, error, timing: { ttfb, ttfc, ttft, total: Date.now() - t0 } }
   } finally {
     clearTimeout(timer)
   }

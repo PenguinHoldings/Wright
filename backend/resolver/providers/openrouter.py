@@ -108,7 +108,10 @@ class OpenRouterResolver(Resolver):
             trace.extend(build_trace(name, args))
             tool_calls.append(ToolCall(name=name, arguments=args))
 
-        return ResolverResponse(trace=trace, tool_calls=tool_calls, message=content if not tool_calls else None)
+        return ResolverResponse(
+            trace=trace, tool_calls=tool_calls,
+            message=(content.strip() if isinstance(content, str) else content) if not tool_calls else None,
+        )
 
     def resolve_stream(self, messages: list[dict], system_prompt: SystemPrompt):
         """True token streaming. Tool-call arguments arrive as JSON fragments keyed by index;
@@ -153,10 +156,18 @@ class OpenRouterResolver(Resolver):
                     finish_reason = choice.get("finish_reason") or finish_reason
                     delta = choice.get("delta", {}) or {}
                     if delta.get("content"):
-                        content += delta["content"]
+                        chunk = delta["content"]
+                        # Models habitually open with a couple of blank lines, which render
+                        # as a gap above every reply in the transcript. Swallow leading
+                        # whitespace until the first real character, then stream verbatim.
+                        if not content:
+                            chunk = chunk.lstrip()
+                            if not chunk:
+                                continue
+                        content += chunk
                         # Stream the reply text token-by-token so the UI types it out live
                         # (Claude-style) instead of popping the whole message at the end.
-                        yield {"type": "message_delta", "text": delta["content"]}
+                        yield {"type": "message_delta", "text": chunk}
                     for tc in delta.get("tool_calls") or []:
                         idx = tc.get("index", 0)
                         if idx not in acc:

@@ -19,7 +19,7 @@ import type { Scene } from '../scene/types'
 import { dispatch } from '../scene/mutators'
 import { useScene } from '../scene/store'
 import { useEditMemory, type EditActor } from '../scene/edit-memory'
-import { streamOnce, type StreamResult } from './live'
+import { streamOnce, type StreamResult, type StreamTiming } from './live'
 
 /** Mirrors ChatPanel's MAX_ITERS — the harness must not be more patient than production. */
 export const MAX_ITERS = 9
@@ -27,6 +27,7 @@ export const MAX_ITERS = 9
 export interface Round {
   calls: ToolCall[]
   message: string
+  timing: StreamTiming
   /** Per-call dispatch outcome, in call order. */
   results: { ok: boolean; detail?: string; error?: string }[]
 }
@@ -83,7 +84,7 @@ export async function agenticTurn(
 
     // A round with no tool calls is the model's closing line: the turn is done.
     if (res.calls.length === 0) {
-      rounds.push({ calls: [], message: res.message, results: [] })
+      rounds.push({ calls: [], message: res.message, results: [], timing: res.timing })
       converged = true
       break
     }
@@ -92,6 +93,7 @@ export async function agenticTurn(
     rounds.push({
       calls: res.calls,
       message: res.message,
+      timing: res.timing,
       results: dispatched.map((d) => ({ ok: d.ok, detail: d.detail, error: d.error })),
     })
 
@@ -111,6 +113,13 @@ export async function agenticTurn(
         content: !d ? 'ok' : d.ok ? `ok: ${d.detail ?? 'done'}` : `error: ${d.error ?? 'failed'}`,
       })
     })
+
+    // Mirrors ChatPanel: a clean, narrated round ends the turn. The harness must not be
+    // more patient than production, or its latency numbers describe a different product.
+    if (dispatched.every((d) => d.ok) && res.message.trim().length > 0) {
+      converged = true
+      break
+    }
   }
 
   const calls = rounds.flatMap((r) => r.calls)
@@ -188,5 +197,19 @@ export const respectedUserEdit = (scene: Scene, itemId: string, at: [number, num
   return { pass: moved < 0.05, message: `item ${itemId} moved ${moved.toFixed(2)}m from where the user put it` }
 }
 
-/** Rounds actually spent — the latency the user feels is roughly this times a round. */
+/** Rounds actually spent. */
 export const roundCount = (t: TurnOutcome): number => t.rounds.length
+
+/**
+ * Time until the viewport first changed — ChatPanel dispatches inside onToolCall, so this is
+ * when the user SEES their edit. In a co-editing loop this matters far more than the total:
+ * everything after it is narration the user reads while already looking at the result.
+ */
+export const timeToFirstEdit = (t: TurnOutcome): number | null => {
+  let acc = 0
+  for (const r of t.rounds) {
+    if (r.timing.ttfc != null) return acc + r.timing.ttfc
+    acc += r.timing.total
+  }
+  return null
+}

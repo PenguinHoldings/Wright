@@ -102,3 +102,20 @@ def test_the_prompt_forbids_an_unprompted_render():
     s = _stable_prefix(load_assets())
     assert "RENDERING COSTS MONEY" in s
     assert "render_view ONLY when they explicitly ask" in s
+
+
+def test_the_prompt_tells_the_model_it_gets_one_round():
+    # The client now ends a turn as soon as a round succeeds and the model has spoken, so a
+    # prompt promising a separate closing sentence would describe a round that never runs.
+    s = _stable_prefix(load_assets())
+    assert "SAME BREATH" in s
+    assert "only round" in s
+    assert "another round only when something FAILS" in s
+
+
+def test_the_prompt_permits_a_no_op_turn():
+    # Regression: telling the model "assume this is your only round" biased it into acting,
+    # and it started adding a SECOND bed to a room that already had one rather than saying so.
+    s = _stable_prefix(load_assets())
+    assert "DOING NOTHING IS SOMETIMES THE RIGHT MOVE" in s
+    assert "emit NO tool calls" in s

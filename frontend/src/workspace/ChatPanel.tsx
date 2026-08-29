@@ -521,9 +521,17 @@ export default function ChatPanel() {
         })
         if (bypassed) break  // the user's new message owns the session now
 
-        // Don't stop on success: loop once more so the model sees the results and either
-        // self-corrects (on error) or emits its closing confirmation line (a text-only round,
-        // which exits via the `roundCalls.length === 0` check above). Capped by MAX_ITERS.
+        // STOP HERE when the round fully succeeded and the model already spoke. Looping
+        // again for a closing confirmation costs a whole extra round-trip -- measured at
+        // ~2.6s and a full ~12k-token prompt -- during which `loading` keeps the composer
+        // disabled. The user is then staring at a finished change they cannot act on, which
+        // is precisely the sluggishness a co-editing loop must not have. They have already
+        // seen the lead-in line, the change itself in the viewport, and the checkpoint card.
+        //
+        // We DO loop when it matters: a failed call (so the model can self-correct against
+        // the error), or a round that acted without saying anything.
+        const allOk = roundResults.every((r) => r == null || r.ok)
+        if (allOk && roundMessage.trim().length > 0 && !ask) break
       }
       // commit() keeps the step only if the scene actually changed (drops render-only turns).
       if (began) useUndoStack.getState().commit()
