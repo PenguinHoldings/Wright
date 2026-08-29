@@ -795,7 +795,11 @@ export default function ChatPanel() {
             onKeyDown={onKeyDown}
             onPaste={onComposerPaste}
             placeholder={awaitingAnswer ? 'Pick an option above, or just reply…' : 'Describe a change…'}
-            disabled={loading && !awaitingAnswer}
+            // Never disabled. A turn takes ~3.4s and people iterate fast in this loop -- being
+            // unable to even START composing the next instruction is felt as the app being
+            // slow, when it is only busy. Submission is still gated below, so nothing is sent
+            // mid-turn; the draft simply waits with them.
+            disabled={false}
             rows={1}
             className="flex-1 resize-none bg-transparent px-1 py-1.5 text-[13.5px] leading-relaxed text-ink placeholder-mute outline-none disabled:opacity-50"
             style={{ maxHeight: '140px' }}

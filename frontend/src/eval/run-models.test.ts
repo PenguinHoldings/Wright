@@ -1,20 +1,25 @@
 /**
- * Model bake-off: quality AND latency on the same fixtures, in one table.
+ * Model bake-off over the FULL LOOP.
  *
  *   WRIGHT_EVAL_LIVE=1 WRIGHT_EVAL_MODELS="a/b,c/d" npx vitest run src/eval/run-models.test.ts
  *
- * Picking a model on price alone, or on vibes, is how you end up with a fast agent that
- * places the wrong sofa or a correct one that takes six seconds. Both numbers come from the
- * same run so they cannot drift apart.
+ * An earlier version of this file scored models on single-round `liveTurn` calls. That was
+ * measuring one edit, not a design session: no tool results fed back, no self-correction, no
+ * back-references, no co-editing. Every arm now runs through `liveSession`, so what is being
+ * compared is the thing the product actually is.
  *
- * ttfc (time to first tool call) is reported separately from the total because ChatPanel
- * dispatches inside onToolCall: ttfc is when the user SEES the edit, and the rest is
- * narration they read while already looking at it.
+ * Three axes, all from the same run so they cannot drift apart:
+ *   quality   tier-1 assertions + tier-2a scene invariants
+ *   loop      did turns CONVERGE, did the model always SAY something, and did a correction
+ *             the user made by hand survive the next turn
+ *   latency   per-turn median, and rounds spent (a 2-round turn costs a full extra prompt)
  */
 import { describe, it, expect, beforeAll } from 'vitest'
 import { LIVE_ENABLED, loadCatalogForEval, liveTurn } from './live'
-import { FIXTURES } from './fixtures'
+import { liveSession, type TurnOutcome } from './session'
+import { FIXTURES, flat } from './fixtures'
 import { runTurn, sceneIsSound } from './harness'
+import { checkInvariants } from './invariants'
 
 const MODELS = (process.env.WRIGHT_EVAL_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean)
 const REPEATS = Number(process.env.WRIGHT_EVAL_REPEATS ?? '1')
@@ -22,62 +27,130 @@ const REPEATS = Number(process.env.WRIGHT_EVAL_REPEATS ?? '1')
 const median = (xs: number[]) => {
   if (!xs.length) return 0
   const s = [...xs].sort((a, b) => a - b)
-  return s[Math.floor(s.length / 2)]
+  return Math.round(s[Math.floor(s.length / 2)])
+}
+const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
+
+/** Multi-turn sessions exercising the co-editing loop. */
+const SESSIONS: { id: string; briefs: string[] }[] = [
+  { id: 'swap-loop', briefs: ['add a sofa to the living room', 'that sofa is too dark - make it lighter'] },
+  { id: 'back-reference', briefs: ['add a bookshelf to the living room', 'move it a bit to the left'] },
+  { id: 'furnish-then-refine', briefs: ['furnish the living room', 'the rug is too small, use a bigger one', 'add a plant in the corner'] },
+  { id: 'recover-from-reject', briefs: ['put a tall wardrobe right in front of the window in the living room'] },
+]
+
+interface Score {
+  passed: number; total: number
+  turnMs: number[]; rounds: number[]
+  converged: number; spoke: number; turns: number
+  respectedEdit: number; respectedTotal: number
+  errors: number; misses: string[]
 }
 
-describe.skipIf(!LIVE_ENABLED || MODELS.length === 0)('model bake-off', () => {
+const blank = (): Score => ({
+  passed: 0, total: 0, turnMs: [], rounds: [], converged: 0, spoke: 0, turns: 0,
+  respectedEdit: 0, respectedTotal: 0, errors: 0, misses: [],
+})
+
+function tally(s: Score, t: TurnOutcome, label: string) {
+  s.turns += 1
+  s.turnMs.push(t.ms)
+  s.rounds.push(t.rounds.length)
+  if (t.converged) s.converged += 1
+  if (t.message.trim()) s.spoke += 1
+  if (t.error) { s.errors += 1; s.misses.push(`${label}: ${t.error.slice(0, 80)}`) }
+  else {
+    if (!t.converged) s.misses.push(`${label}: did not converge (${t.rounds.length} rounds)`)
+    if (!t.message.trim()) s.misses.push(`${label}: acted in silence`)
+  }
+}
+
+describe.skipIf(!LIVE_ENABLED || MODELS.length === 0)('model bake-off (full loop)', () => {
   beforeAll(async () => { await loadCatalogForEval() }, 30_000)
 
-  it('scores every model on the same fixtures', async () => {
+  it('scores every model on single edits AND full sessions', async () => {
     const table: string[] = []
     const detail: string[] = []
 
-    for (const model of ['(default)', ...MODELS]) {
-      const id = model === '(default)' ? null : model
-      let passed = 0, total = 0, errors = 0
-      const ttfc: number[] = []
-      const totals: number[] = []
-      const misses: string[] = []
+    for (const label of ['(default)', ...MODELS]) {
+      const model = label === '(default)' ? null : label
+      const s = blank()
 
-      for (const f of FIXTURES) {
-        for (let r = 0; r < REPEATS; r++) {
-          let t
+      for (let rep = 0; rep < REPEATS; rep++) {
+        // --- single-edit fixtures: does it pick the right tool with the right arguments ---
+        for (const f of FIXTURES) {
           try {
-            t = await liveTurn(f.scene(), f.brief, { model: id })
+            const t = await liveTurn(f.scene(), f.brief, { model })
+            if (t.error) { s.errors += 1; s.misses.push(`${f.id}: ${t.error.slice(0, 80)}`) }
+            const checks = [...f.expect(t.calls), sceneIsSound(runTurn(f.scene(), t.calls))]
+            s.total += checks.length
+            s.passed += checks.filter((c) => c.pass).length
+            for (const c of checks) if (!c.pass) s.misses.push(`${f.id}: ${c.message.slice(0, 80)}`)
+            s.turnMs.push(t.timing.total)
+            s.rounds.push(1)
           } catch (e) {
-            errors += 1
-            misses.push(`${f.id}: ${String(e).slice(0, 90)}`)
-            continue
+            s.errors += 1; s.misses.push(`${f.id}: ${String(e).slice(0, 80)}`)
           }
-          if (t.error) { errors += 1; misses.push(`${f.id}: ${t.error.slice(0, 90)}`) }
+        }
 
-          const checks = f.expect(t.calls)
-          const sound = sceneIsSound(runTurn(f.scene(), t.calls))
-          const all = [...checks, sound]
-          total += all.length
-          passed += all.filter((c) => c.pass).length
-          for (const c of all) if (!c.pass) misses.push(`${f.id}: ${c.message.slice(0, 90)}`)
+        // --- full sessions: the loop, with scene carried forward across turns ---
+        for (const sess of SESSIONS) {
+          try {
+            const out = await liveSession(flat(), sess.briefs, { model })
+            out.turns.forEach((t, i) => tally(s, t, `${sess.id}#${i + 1}`))
+            const v = checkInvariants(out.scene)
+            s.total += 1
+            if (v.length === 0) s.passed += 1
+            else s.misses.push(`${sess.id}: ${v[0].detail.slice(0, 80)}`)
+          } catch (e) {
+            s.errors += 1; s.misses.push(`${sess.id}: ${String(e).slice(0, 80)}`)
+          }
+        }
 
-          if (t.timing.ttfc != null) ttfc.push(t.timing.ttfc)
-          totals.push(t.timing.total)
+        // --- co-editing: does a correction the user made by hand survive the next turn ---
+        try {
+          const seed = await liveSession(flat(), ['add a sofa to the living room'], { model })
+          const sofa = seed.scene.items.find((i) => i.assetKey.startsWith('sofa.'))
+          if (sofa) {
+            const at: [number, number] = [1.4, 1.6]
+            const after = await liveSession(seed.scene, ['now add a floor lamp in the corner'], {
+              model,
+              userEditsBefore: { 0: [{ name: 'move_object', arguments: { item_ref: sofa.id, at: { position: at, rotation: sofa.rotation } } }] },
+            })
+            const it = after.scene.items.find((x) => x.id === sofa.id)
+            s.respectedTotal += 1
+            const moved = it ? Math.hypot(it.position[0] - at[0], it.position[1] - at[1]) : Infinity
+            if (moved < 0.05) s.respectedEdit += 1
+            else s.misses.push(`co-edit: user's sofa moved ${moved.toFixed(2)}m`)
+            after.turns.forEach((t, i) => tally(s, t, `co-edit#${i + 1}`))
+          }
+        } catch (e) {
+          s.errors += 1; s.misses.push(`co-edit: ${String(e).slice(0, 80)}`)
         }
       }
 
-      const pct = total ? Math.round((100 * passed) / total) : 0
+      const pct = s.total ? Math.round((100 * s.passed) / s.total) : 0
+      const conv = s.turns ? Math.round((100 * s.converged) / s.turns) : 0
+      const spoke = s.turns ? Math.round((100 * s.spoke) / s.turns) : 0
+      const resp = s.respectedTotal ? `${s.respectedEdit}/${s.respectedTotal}` : '-'
       table.push(
-        `${model.padEnd(34)} ${String(pct).padStart(3)}%  (${String(passed).padStart(3)}/${String(total).padEnd(3)})  ` +
-        `ttfc ${String(median(ttfc)).padStart(5)}ms  total ${String(median(totals)).padStart(5)}ms  ` +
-        `${errors ? `${errors} error(s)` : ''}`,
+        `${label.padEnd(36)}${String(pct).padStart(4)}% (${String(s.passed).padStart(3)}/${String(s.total).padEnd(3)})  ` +
+        `conv ${String(conv).padStart(3)}%  spoke ${String(spoke).padStart(3)}%  ` +
+        `rounds ${mean(s.rounds).toFixed(2)}  turn ${String(median(s.turnMs)).padStart(5)}ms  ` +
+        `co-edit ${resp}  ${s.errors ? `${s.errors} err` : ''}`,
       )
-      if (misses.length) detail.push(`\n  ${model}:\n${misses.map((m) => `    - ${m}`).join('\n')}`)
+      if (s.misses.length) {
+        const uniq = [...new Set(s.misses)].slice(0, 8)
+        detail.push(`\n  ${label}:\n${uniq.map((m) => `    - ${m}`).join('\n')}`)
+      }
+      console.log(table[table.length - 1])  // stream results as each arm finishes
     }
 
     console.log(
-      `\n=== model bake-off (${FIXTURES.length} fixtures x ${REPEATS}) ===\n` +
-      `${'model'.padEnd(34)} score            ttfc (user sees edit)  total\n` +
-      table.join('\n') +
-      (detail.length ? `\n\nmisses:${detail.join('')}` : '\n\nno misses') + '\n',
+      `\n=== full-loop bake-off (${FIXTURES.length} edits + ${SESSIONS.length} sessions + co-edit, x${REPEATS}) ===\n` +
+      `${'model'.padEnd(36)}score        conv       spoke      rounds  turn      co-edit\n` +
+      table.join('\n') + (detail.length ? `\n\nmisses:${detail.join('')}` : '') + '\n',
     )
     expect(table.length).toBeGreaterThan(0)
-  }, 3_600_000)
+  }, 7_200_000)
 })
