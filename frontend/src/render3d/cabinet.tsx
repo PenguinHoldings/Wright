@@ -7,11 +7,11 @@
  */
 import { KITCHEN } from '../scene/kitchen-run'
 import type { ItemNode } from '../scene/types'
+import { yawToThree } from './orientation'
 
 const FLOOR_Y = 0.02
 const BRASS = '#8C6F4A'
 const METAL = '#c9ccd0'
-const deg = (d: number) => (d * Math.PI) / 180
 
 type PointerEvts = {
   onPointerOver?: (e: { stopPropagation: () => void }) => void
@@ -33,7 +33,7 @@ export default function CabinetUnit({ item, events }: { item: ItemNode; events?:
   // Group grounded exactly like ItemBox: origin on the floor at the item's position, rotated
   // about up. Local frame: X = width (along wall), Z = depth (into room), Y = up from 0.
   const group = (children: React.ReactNode) => (
-    <group position={[item.position[0], FLOOR_Y, -item.position[1]]} rotation={[0, deg(item.rotation), 0]} {...events}>
+    <group position={[item.position[0], FLOOR_Y, -item.position[1]]} rotation={[0, yawToThree(item.rotation), 0]} {...events}>
       {children}
     </group>
   )

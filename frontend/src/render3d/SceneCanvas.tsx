@@ -39,6 +39,7 @@ import { sunForHour } from '../scene/time-of-day'
 import { getMaps, mapsReady, whenMapsReady, materialKind, tileSizeFor, dispScaleFor, tintColor, antiTileOnBeforeCompile, type MaterialKind, type MaterialMaps } from './textures'
 import { wallPieces } from './wall-segments'
 import { OpeningDecor, Cornice, CeilingFixture, Kitchenette, WallPlates } from './decor'
+import { FixtureLights } from './fixtures'
 import CabinetUnit from './cabinet'
 import { isCabinetItem } from '../scene/kitchen-assets'
 import { zoneHasCabinets } from '../scene/kitchen-layout'
@@ -52,6 +53,7 @@ import type { AnnotationNode, ItemNode, LightingPreset, Material, OpeningNode, S
 import { ANNOTATION_META } from '../scene/construction'
 import { useMarkupLayer } from './markup-store'
 import { usePlacePicker, dropArmedAt } from '../scene/place-picker'
+import { yawToThree } from './orientation'
 
 /**
  * Top of the finished floor, in metres. Every zone's floor plane sits here and everything
@@ -87,7 +89,6 @@ const MULLION_W = 0.032 // sash bar width (m)
 const TRIM_COLOR = '#F1EDE6' // painted trim — casings, mullions
 const CEILING_DEFAULT = '#EFEAE3' // white plaster
 const HIGHLIGHT = '#B5966D' // wright-accent
-const deg = (d: number) => (d * Math.PI) / 180
 
 // Module counter behind sceneVersion (see SceneCanvas) — a remount key per scene edit.
 let nextSceneVersion = 1
@@ -526,8 +527,8 @@ function ItemBox({ item, glow = 0, events }: { item: ItemNode; glow?: number; ev
   return (
     <TexturedBox
       size={[width, height, depth]}
-      position={[item.position[0], FLOOR_Y + height / 2, -item.position[1]]}
-      rotY={deg(item.rotation)}
+      position={[item.position[0], FLOOR_Y + (item.elevation ?? 0) + height / 2, -item.position[1]]}
+      rotY={yawToThree(item.rotation)}
       material={material}
       glow={glow}
       events={events}
@@ -630,8 +631,8 @@ function GLBMesh({ item, glbUrl, rotationOffsetY, liftY, events }: { item: ItemN
 
   return (
     <group
-      position={[item.position[0], FLOOR_Y + liftY, -item.position[1]]}
-      rotation={[0, deg(item.rotation + rotationOffsetY), 0]}
+      position={[item.position[0], FLOOR_Y + (item.elevation ?? 0) + liftY, -item.position[1]]}
+      rotation={[0, yawToThree(item.rotation, rotationOffsetY), 0]}
       {...events}
     >
       <primitive object={prepared} />
@@ -926,6 +927,7 @@ function CaptureBridge() {
   }, [gl, advance, frameloop])
   return <CameraProbe />
 }
+
 
 /** Publishes the camera's scene-space position (world Z = -sceneY) so code outside the
  *  Canvas can ask which room the view is standing in — the render seam uses it to serve the
@@ -1277,6 +1279,9 @@ export default function SceneCanvas({ active = true }: { active?: boolean }) {
         {scene.items.map((it) => (
           <Item key={it.id} item={it} hovered={hovered === it.id} selected={selection?.kind === 'item' && selection.id === it.id} onHover={setHovered} onSelect={guardedSelect} />
         ))}
+        {/* Lamps emit. Until now they were furniture-shaped geometry and the room's only lights
+            were the sun and the windows, so placing one changed nothing you could see. */}
+        <FixtureLights />
         {/* Architecture dressing derived from the IR: door leaves + curtains per opening,
             sockets/switches per wall, fitted kitchen run per kitchen zone. */}
         {scene.openings.map((o) => {

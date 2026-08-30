@@ -26,6 +26,7 @@ import { collides, zoneForPoint } from '../scene/collision'
 import { getMeasuredFootprint } from '../scene/asset-metrics'
 import { snapToWall, bearing, detent } from '../scene/gizmo-math'
 import type { Vec2 } from '../scene/types'
+import { yawToThree } from './orientation'
 
 const ACCENT = '#B5966D'
 const INVALID = '#C0532F'
@@ -223,7 +224,7 @@ export default function ItemGizmo() {
 
   if (!item || !footprint) return null
 
-  const rad = (item.rotation * Math.PI) / 180
+  const rad = yawToThree(item.rotation)   // grab volume must sit exactly on the rendered mesh
   const ringR = Math.max(footprint.width, footprint.depth) * 0.62
   const snapWall = snapWallId ? walls.find((w) => w.id === snapWallId) ?? null : null
 
@@ -252,14 +253,14 @@ export default function ItemGizmo() {
   }
 
   const pose = preview ?? { position: item.position, rotation: item.rotation }
-  const prad = (pose.rotation * Math.PI) / 180
+  const prad = yawToThree(pose.rotation)
   const color = invalid ? INVALID : ACCENT
 
   return (
     <group>
       {/* Invisible grab volume over the selected item — receives the move pointer-down. */}
       <mesh
-        position={[item.position[0], item.dimensions.height / 2, -item.position[1]]}
+        position={[item.position[0], (item.elevation ?? 0) + item.dimensions.height / 2, -item.position[1]]}
         rotation={[0, rad, 0]}
         onPointerDown={onMoveDown}
       >
@@ -268,7 +269,7 @@ export default function ItemGizmo() {
       </mesh>
 
       {/* Rotate handle: a knob just outside the selection ring, spins with the item. */}
-      <group position={[item.position[0], 0, -item.position[1]]} rotation={[0, prad, 0]}>
+      <group position={[item.position[0], item.elevation ?? 0, -item.position[1]]} rotation={[0, prad, 0]}>
         <mesh position={[ringR + 0.14, 0.14, 0]} onPointerDown={onRotateDown}>
           <sphereGeometry args={[0.11, 16, 16]} />
           <meshBasicMaterial color={ACCENT} toneMapped={false} />
