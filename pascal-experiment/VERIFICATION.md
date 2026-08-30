@@ -50,5 +50,7 @@ condition, not a migration strategy.
 - Native wall creation persisted into the separate experiment envelope; undo persisted as well.
 - Bill, drawings, build, references, renders, viewport, and Wright AI surfaces all render while
   the single canvas stays mounted.
-- A live resolver/provider call and paid render are intentionally left for an explicit user-run
-  experiment; the store-level mixed AI tool sequence is automated and passing.
+- A live `openai/gpt-5.6-luna` fixture run completed in 24.7 seconds: Luna called
+  `set_floor_material`, verified with `describe_scene`, preserved the kitchen finish, and the
+  change survived reload with one canvas and no console errors. The request used only the
+  synthetic `?fixture=1` scene; a paid render remains intentionally unexecuted.

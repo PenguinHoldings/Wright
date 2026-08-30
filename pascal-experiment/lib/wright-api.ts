@@ -4,6 +4,7 @@ import { pascalToWright, wrightToPascal } from './wright-pascal'
 import type { WrightAsset, WrightScene } from './wright-types'
 
 const STORAGE_KEY = 'wright.pascal.experiment.v1'
+const FIXTURE_STORAGE_KEY = 'wright.pascal.fixture.v1'
 const PROJECT_PREFIX = '[Pascal experiment]'
 
 export interface ExperimentEnvelope {
@@ -21,6 +22,10 @@ interface Project extends ProjectSummary { scene: unknown }
 
 let remoteProjectId: string | null = null
 let sourceProjectId: string | undefined
+
+function fixtureMode(): boolean {
+  return typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('fixture') === '1'
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, {
@@ -55,6 +60,14 @@ function isWrightScene(value: unknown): value is WrightScene {
 }
 
 export async function loadExperiment(assets: WrightAsset[]): Promise<{ graph: SceneGraph; source: string }> {
+  if (fixtureMode()) {
+    const saved = sessionStorage.getItem(FIXTURE_STORAGE_KEY)
+    if (saved) {
+      const parsed = JSON.parse(saved)
+      if (isEnvelope(parsed)) return { graph: parsed.graph, source: 'synthetic Luna smoke fixture' }
+    }
+    return { graph: wrightToPascal(DEFAULT_SCENE, assets), source: 'synthetic Luna smoke fixture' }
+  }
   try {
     const local = localStorage.getItem(STORAGE_KEY)
     if (local) {
@@ -102,6 +115,10 @@ function envelope(graph: SceneGraph): ExperimentEnvelope {
 
 export async function saveExperiment(graph: SceneGraph, options?: { keepalive?: boolean }): Promise<void> {
   const document = envelope(graph)
+  if (fixtureMode()) {
+    sessionStorage.setItem(FIXTURE_STORAGE_KEY, JSON.stringify(document))
+    return
+  }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(document))
   try {
     if (remoteProjectId) {
@@ -124,5 +141,6 @@ export async function saveExperiment(graph: SceneGraph, options?: { keepalive?: 
 }
 
 export function clearLocalExperiment(): void {
-  localStorage.removeItem(STORAGE_KEY)
+  if (fixtureMode()) sessionStorage.removeItem(FIXTURE_STORAGE_KEY)
+  else localStorage.removeItem(STORAGE_KEY)
 }

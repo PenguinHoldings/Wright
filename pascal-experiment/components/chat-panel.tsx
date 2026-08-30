@@ -15,11 +15,16 @@ type ResolverMessage =
 type PendingQuestion = { question: string; options: string[]; key?: string } | null
 
 const CHAT_KEY = 'wright.pascal.chat.v1'
+const FIXTURE_CHAT_KEY = 'wright.pascal.fixture.chat.v1'
+const OPENROUTER_MODEL = process.env.NEXT_PUBLIC_OPENROUTER_MODEL || 'openai/gpt-5.6-luna'
 const newId = () => `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+const isFixture = () => new URLSearchParams(window.location.search).get('fixture') === '1'
+const chatKey = () => isFixture() ? FIXTURE_CHAT_KEY : CHAT_KEY
+const chatStorage = () => isFixture() ? sessionStorage : localStorage
 
 function loadHistory(): ChatMessage[] {
   try {
-    const value = JSON.parse(localStorage.getItem(CHAT_KEY) ?? '[]')
+    const value = JSON.parse(chatStorage().getItem(chatKey()) ?? '[]')
     return Array.isArray(value) ? value : []
   } catch { return [] }
 }
@@ -33,7 +38,7 @@ async function streamRound(messages: ResolverMessage[], payload: Record<string, 
   const response = await fetch('/api/chat/stream', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     signal,
-    body: JSON.stringify({ messages, profile_id: localStorage.getItem('wright.pascal.profile') || 'japandi', provider: 'openrouter', ...payload }),
+    body: JSON.stringify({ messages, profile_id: localStorage.getItem('wright.pascal.profile') || 'japandi', provider: 'openrouter', model: OPENROUTER_MODEL, ...payload }),
   })
   if (!response.ok || !response.body) throw new Error((await response.json().catch(() => null))?.detail ?? `chat returned ${response.status}`)
   const reader = response.body.getReader()
@@ -70,7 +75,7 @@ export default function ChatPanel() {
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setMessages(loadHistory()) }, [])
-  useEffect(() => { if (messages.length) localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80))) }, [messages])
+  useEffect(() => { if (messages.length) chatStorage().setItem(chatKey(), JSON.stringify(messages.slice(-80))) }, [messages])
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, draft, reasoning, question])
 
   const send = async (text: string) => {
@@ -164,7 +169,7 @@ export default function ChatPanel() {
     <section className="flex h-full min-h-0 flex-col bg-background text-foreground">
       <header className="border-b border-border px-4 py-3">
         <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4" /> Wright AI</div>
-        <p className="mt-1 text-[11px] text-muted-foreground">Edits the same Pascal scene you edit by hand.</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">OpenRouter · GPT-5.6 Luna · edits the same Pascal scene you edit by hand.</p>
       </header>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
         {!messages.length && <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">Try “Place a sofa against the window wall, add warm oak flooring, then add outlets and AC.”</div>}

@@ -23,6 +23,10 @@ npm run dev
 Open `http://localhost:5190`. For a production check, use `npm run build` followed by
 `npm start`. The Pascal route rewrites `/api/*` to the Wright backend on port 8000.
 
+For a provider smoke test that cannot read or overwrite a saved Wright project, open
+`http://localhost:5190/?fixture=1`. It uses a synthetic apartment, session-only persistence,
+an isolated chat history, and explicitly requests `openai/gpt-5.6-luna` from OpenRouter.
+
 ## Phase boundaries implemented
 
 1. **Isolated boot:** pinned Pascal beta packages, one editor, one canvas, a loading boundary,
