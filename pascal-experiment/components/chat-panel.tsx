@@ -166,28 +166,35 @@ export default function ChatPanel() {
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-background text-foreground">
-      <header className="border-b border-border px-4 py-3">
-        <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4" /> Wright AI</div>
-        <p className="mt-1 text-[11px] text-muted-foreground">OpenRouter · GPT-5.6 Luna · edits the same Pascal scene you edit by hand.</p>
+    <section className="flex h-full min-h-0 flex-col bg-ground text-ink">
+      <header className="border-b border-hairline px-4 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-[13px] font-semibold"><Sparkles className="h-3.5 w-3.5 text-brass" /> Wright AI</div>
+          <span className="rounded-md border border-hairline bg-panel px-1.5 py-0.5 font-data text-[9px] text-mute">Luna</span>
+        </div>
+        <p className="mt-1 text-[10.5px] leading-4 text-mute">Describe an outcome. Wright edits the same Pascal model you edit by hand.</p>
       </header>
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
-        {!messages.length && <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">Try “Place a sofa against the window wall, add warm oak flooring, then add outlets and AC.”</div>}
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4">
+        {!messages.length && <div className="space-y-3 px-1 py-2"><div><p className="text-[13px] font-medium">What should change?</p><p className="mt-1 text-[11px] leading-5 text-mute">Start with a precise edit. Wright will ask before making an ambiguous design decision.</p></div><div className="space-y-1.5">{['Place a sofa against the living room window wall', 'Change the living room floor to warm oak', 'Add outlets and AC to the living room'].map((suggestion) => <button key={suggestion} onClick={() => void send(suggestion)} className="block w-full rounded-lg border border-hairline bg-panel px-3 py-2 text-left text-[11.5px] leading-4 text-ink-soft transition-colors hover:border-line hover:text-ink">{suggestion}</button>)}</div></div>}
         {messages.map((message) => (
-          <article key={message.id} className={message.role === 'user' ? 'ml-7 rounded-xl bg-primary px-3 py-2 text-xs text-primary-foreground' : 'mr-3 text-xs leading-5'}>
+          <article key={message.id} className={message.role === 'user' ? 'ml-8 rounded-lg bg-ink px-3 py-2 text-[12px] leading-5 text-white' : 'mr-2 text-[12px] leading-5 text-ink-soft'}>
             {message.text && <p className="whitespace-pre-wrap">{message.text}</p>}
-            {message.tools?.length ? <div className="mt-2 space-y-1">{message.tools.map((tool, index) => <div key={`${tool.name}-${index}`} className={`rounded-md border px-2 py-1 text-[10px] ${tool.ok ? 'border-emerald-500/20 bg-emerald-500/8 text-emerald-700' : 'border-red-500/20 bg-red-500/8 text-red-600'}`}><span className="font-medium">{tool.name}</span>{tool.detail ? ` · ${tool.detail}` : ''}</div>)}</div> : null}
+            {message.tools?.length ? <details className="mt-2 rounded-md border border-hairline bg-panel" open={message.tools.some((tool) => !tool.ok)}><summary className="cursor-pointer px-2 py-1 text-[10px] text-mute">{message.tools.length} {message.tools.length === 1 ? 'action' : 'actions'} completed</summary><div className="space-y-1 border-t border-hairline px-2 py-1.5">{message.tools.map((tool, index) => <div key={`${tool.name}-${index}`} className={`text-[10px] leading-4 ${tool.ok ? 'text-ink-soft' : 'text-destructive'}`}><span className="font-data font-medium">{tool.name}</span>{tool.detail ? ` · ${tool.detail}` : ''}</div>)}</div></details> : null}
           </article>
         ))}
-        {reasoning && <p className="animate-pulse text-[11px] text-muted-foreground">{reasoning}</p>}
-        {draft && <p className="mr-3 whitespace-pre-wrap text-xs leading-5">{draft}</p>}
-        {question && <div className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/8 p-3"><p className="text-xs font-medium">{question.question}</p><div className="flex flex-wrap gap-1.5">{question.options.map((option) => <button key={option} onClick={() => answerQuestion(option)} className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] hover:bg-muted">{option}</button>)}</div></div>}
+        {reasoning && <div className="flex items-center gap-2 text-[10.5px] text-mute"><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="truncate">{reasoning}</span></div>}
+        {running && !reasoning && !draft && <div className="flex items-center gap-2 text-[10.5px] text-mute"><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span>Working on the model</span></div>}
+        {draft && <p className="mr-2 whitespace-pre-wrap text-[12px] leading-5 text-ink-soft">{draft}<span className="stream-caret" /></p>}
+        {question && <div className="space-y-2 rounded-lg border border-line bg-gold-wash p-3"><p className="text-[12px] font-medium">{question.question}</p><div className="flex flex-wrap gap-1.5">{question.options.map((option) => <button key={option} onClick={() => answerQuestion(option)} className="rounded-md border border-line bg-panel px-2.5 py-1 text-[10.5px] text-ink-soft hover:text-ink">{option}</button>)}</div></div>}
         <div ref={endRef} />
       </div>
-      <form onSubmit={(event) => { event.preventDefault(); void send(input) }} className="border-t border-border p-3">
-        <div className="flex items-end gap-2 rounded-xl border border-border bg-muted/30 p-2">
-          <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(input) } }} rows={2} placeholder="Describe an edit…" className="min-h-10 flex-1 resize-none bg-transparent text-xs outline-none placeholder:text-muted-foreground" />
-          <button type={running ? 'button' : 'submit'} onClick={running ? () => abortRef.current?.abort() : undefined} className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-40" disabled={!running && !input.trim()}>{running ? <Square className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}</button>
+      <form onSubmit={(event) => { event.preventDefault(); void send(input) }} className="border-t border-hairline bg-panel p-3">
+        <div className="rounded-xl border border-line bg-panel p-2 shadow-hairline focus-within:ring-1 focus-within:ring-brass/25">
+          <div className="flex items-end gap-2">
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(input) } }} rows={2} placeholder="Describe an edit…" aria-label="Describe an edit" className="min-h-10 flex-1 resize-none bg-transparent text-[12px] leading-5 outline-none placeholder:text-mute" />
+            <button type={running ? 'button' : 'submit'} onClick={running ? () => abortRef.current?.abort() : undefined} aria-label={running ? 'Stop Wright AI' : 'Send edit'} className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-white transition-opacity hover:opacity-85 disabled:opacity-30" disabled={!running && !input.trim()}>{running ? <Square className="h-3 w-3" /> : <Send className="h-3.5 w-3.5" />}</button>
+          </div>
+          <div className="mt-1 flex items-center justify-between px-0.5 font-data text-[9px] text-mute"><span>Enter to send · Shift Enter for a new line</span><span>same scene</span></div>
         </div>
       </form>
     </section>

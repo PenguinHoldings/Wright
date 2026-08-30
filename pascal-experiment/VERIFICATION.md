@@ -55,6 +55,23 @@ condition, not a migration strategy.
   change survived reload with one canvas and no console errors. The request used only the
   synthetic `?fixture=1` scene; a paid render remains intentionally unexecuted.
 
+## 2026-08-30 frontend pass
+
+- Replaced the prototype shell with Wright's paper/ink/brass tokens, IBM Plex typography,
+  compact instrument header, ambient save state, bill total, and Cursor-inspired AI rail.
+- Added a branded architectural plan-trace cold loader, root retry screen, deferred-view
+  skeletons, scoped chunk retry boundaries, actionable empty states, import errors, keyboard
+  focus treatment, and reduced-motion behavior.
+- Wright AI, build/catalog panels, and artifact stages are separate deferred chunks. Measured
+  production gzip sizes: AI 3.9 KiB, build/catalog 1.9 KiB, artifact stages 4.4 KiB.
+- Secondary surfaces warm during browser idle only after the Pascal scene becomes interactive.
+- Desktop browser sweep: Viewport, References, Bill, Drawings, Renders, and Build all opened
+  while the live canvas count remained exactly one.
+- Mobile browser sweep at 390 × 844: cold loader rendered, viewport became interactive, and the
+  mobile stage selector opened References through the host-owned overlay.
+- Final production page: zero console errors and zero broken images. Pascal beta still emits
+  upstream Three.js `Clock` and BVH `maxLeafSize` deprecation warnings.
+
 ### Browser evidence
 
 Before the Luna edit:

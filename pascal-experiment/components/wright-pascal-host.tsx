@@ -1,25 +1,62 @@
 'use client'
 
 import '@/lib/bootstrap'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
 import { Editor, ViewerToolbarLeft, ViewerToolbarRight } from '@pascal-app/editor'
 import { emitter, useScene, type SceneGraph } from '@pascal-app/core'
 import { Bot, Box, Hammer, PackageSearch, RotateCcw } from 'lucide-react'
 import { ExperimentContext, type ReferenceCard, type RenderCard, type Stage } from './experiment-context'
-import { BuildPanel, CatalogPanel, ChatPanel } from './sidebar-panels'
-import { BillStage, BuildStage, DrawingsStage, ReferencesStage, RendersStage } from './stage-panels'
+import ChunkBoundary from './chunk-boundary'
+import { EditorBootScreen, PanelSkeleton } from './loading-states'
 import { DEFAULT_SCENE } from '@/lib/default-scene'
 import { clearLocalExperiment, loadAssets, loadExperiment, saveExperiment } from '@/lib/wright-api'
 import { pascalToWright } from '@/lib/wright-pascal'
-import { describeScene } from '@/lib/wright-scene'
+import { billFor, describeScene } from '@/lib/wright-scene'
 import { setToolCatalog } from '@/lib/wright-tools'
 import type { WrightAsset } from '@/lib/wright-types'
 
+const LazyChatPanel = lazy(() => import('./chat-panel'))
+const LazyBuildPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.BuildPanel })))
+const LazyCatalogPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.CatalogPanel })))
+const LazyReferencesStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.ReferencesStage })))
+const LazyBillStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.BillStage })))
+const LazyDrawingsStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.DrawingsStage })))
+const LazyRendersStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.RendersStage })))
+const LazyBuildStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.BuildStage })))
+
+function DeferredSidebar({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <ChunkBoundary label={label}>
+      <Suspense fallback={<div className="absolute inset-0 animate-pulse bg-ground p-4"><div className="h-4 w-28 rounded bg-inset" /><div className="mt-5 h-20 rounded-xl border border-hairline bg-panel" /><div className="mt-2 h-20 rounded-xl border border-hairline bg-panel" /></div>}>
+        {children}
+      </Suspense>
+    </ChunkBoundary>
+  )
+}
+
+function WrightAiSidebar() { return <DeferredSidebar label="Wright AI"><LazyChatPanel /></DeferredSidebar> }
+function PascalBuildSidebar() { return <DeferredSidebar label="Build tools"><LazyBuildPanel /></DeferredSidebar> }
+function WrightCatalogSidebar() { return <DeferredSidebar label="Catalog"><LazyCatalogPanel /></DeferredSidebar> }
+
 const SIDEBAR_TABS = [
-  { id: 'wright-ai', label: 'Wright AI', component: ChatPanel, icon: <Bot className="h-5 w-5" />, mobileIcon: <Bot className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
-  { id: 'build', label: 'Build', component: BuildPanel, icon: <Hammer className="h-5 w-5" />, mobileIcon: <Hammer className="h-5 w-5" />, mobileDefaultSnap: 0.65 },
-  { id: 'catalog', label: 'Catalog', component: CatalogPanel, icon: <PackageSearch className="h-5 w-5" />, mobileIcon: <PackageSearch className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
+  { id: 'wright-ai', label: 'Wright AI', component: WrightAiSidebar, icon: <Bot className="h-5 w-5" />, mobileIcon: <Bot className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
+  { id: 'build', label: 'Build', component: PascalBuildSidebar, icon: <Hammer className="h-5 w-5" />, mobileIcon: <Hammer className="h-5 w-5" />, mobileDefaultSnap: 0.65 },
+  { id: 'catalog', label: 'Catalog', component: WrightCatalogSidebar, icon: <PackageSearch className="h-5 w-5" />, mobileIcon: <PackageSearch className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
 ]
+
+function StageOverlay({ stage }: { stage: Stage }) {
+  if (stage === 'viewport') return null
+  const content = stage === 'references' ? <LazyReferencesStage />
+    : stage === 'bill' ? <LazyBillStage />
+    : stage === 'drawings' ? <LazyDrawingsStage />
+    : stage === 'renders' ? <LazyRendersStage />
+    : <LazyBuildStage />
+  return (
+    <ChunkBoundary label={`${stage[0]?.toUpperCase()}${stage.slice(1)}`}>
+      <Suspense fallback={<PanelSkeleton label={`Loading ${stage}`} />}>{content}</Suspense>
+    </ChunkBoundary>
+  )
+}
 
 async function uploadCapture(blob: Blob): Promise<string> {
   const form = new FormData()
@@ -68,6 +105,8 @@ export default function WrightPascalHost() {
   })
   const [source, setSource] = useState('loading project…')
   const [saveStatus, setSaveStatus] = useState('loading')
+  const [editorLoading, setEditorLoading] = useState(true)
+  const [loadMessage, setLoadMessage] = useState('Loading product catalog')
   const loadRef = useRef<Promise<SceneGraph> | null>(null)
   const captureIntent = useRef<'viewport' | 'ai' | null>(null)
 
@@ -77,9 +116,9 @@ export default function WrightPascalHost() {
   const onLoad = useCallback(async () => {
     if (!loadRef.current) {
       loadRef.current = loadAssets().then(async (catalog) => {
-        setAssets(catalog); setToolCatalog(catalog)
+        setAssets(catalog); setToolCatalog(catalog); setLoadMessage('Opening your project')
         const loaded = await loadExperiment(catalog)
-        setSource(loaded.source); setSaveStatus('saved')
+        setSource(loaded.source); setSaveStatus('saved'); setLoadMessage('Preparing the 3D workspace')
         return loaded.graph
       })
     }
@@ -88,9 +127,34 @@ export default function WrightPascalHost() {
 
   const onSave = useCallback(async (next: SceneGraph, options?: { keepalive?: boolean }) => {
     setSaveStatus('saving')
-    await saveExperiment(next, options)
-    setSaveStatus('saved')
+    try {
+      await saveExperiment(next, options)
+      setSaveStatus('saved')
+    } catch (error) {
+      setSaveStatus('error')
+      throw error
+    }
   }, [])
+
+  // Once the expensive 3D scene is interactive, quietly warm the secondary surfaces. This is
+  // the same balance as Wright's original frontend: small first paint, instant likely-next tabs.
+  useEffect(() => {
+    if (editorLoading) return
+    const warm = () => {
+      void import('./sidebar-panels')
+      void import('./stage-panels')
+    }
+    const idleApi = window as unknown as {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (idleApi.requestIdleCallback) {
+      const id = idleApi.requestIdleCallback(warm, { timeout: 2500 })
+      return () => idleApi.cancelIdleCallback?.(id)
+    }
+    const id = globalThis.setTimeout(warm, 700)
+    return () => globalThis.clearTimeout(id)
+  }, [editorLoading])
 
   const requestCapture = useCallback((withAi = false) => {
     if (withAi && !window.confirm('This submits one paid FAL image render. Expected external cost is typically a few cents; allow up to US$0.15 for this experiment run. Continue?')) return
@@ -121,13 +185,6 @@ export default function WrightPascalHost() {
     }
   }, [references])
 
-  const stageOverlay = stage === 'references' ? <ReferencesStage />
-    : stage === 'bill' ? <BillStage />
-    : stage === 'drawings' ? <DrawingsStage />
-    : stage === 'renders' ? <RendersStage />
-    : stage === 'build' ? <BuildStage />
-    : undefined
-
   const context = useMemo(() => ({ scene, assets, stage, setStage, references, setReferences: (next: React.SetStateAction<ReferenceCard[]>) => setReferences((current) => {
     const value = typeof next === 'function' ? next(current) : next
     localStorage.setItem('wright.pascal.references', JSON.stringify(value))
@@ -136,30 +193,76 @@ export default function WrightPascalHost() {
 
   return (
     <ExperimentContext.Provider value={context}>
-      <main className="relative h-screen w-screen overflow-hidden bg-background text-foreground">
+      <main className="wright-pascal-shell relative h-dvh w-screen overflow-hidden bg-ground text-ink" data-stage={stage}>
         <Editor
           layoutVersion="v2"
           projectId="wright-pascal-experiment"
           sidebarTabs={SIDEBAR_TABS}
-          navbarSlot={<WrightNavbar stage={stage} setStage={setStage} source={source} saveStatus={saveStatus} />}
-          viewerToolbarLeft={<ViewerToolbarLeft />}
-          viewerToolbarRight={<ViewerToolbarRight />}
-          stageOverlay={stageOverlay}
+          navbarSlot={<WrightNavbar stage={stage} setStage={setStage} source={source} saveStatus={saveStatus} total={billFor(scene).total} />}
+          viewerToolbarLeft={stage === 'viewport' ? <ViewerToolbarLeft /> : undefined}
+          viewerToolbarRight={stage === 'viewport' ? <ViewerToolbarRight /> : undefined}
+          stageOverlay={stage === 'viewport' ? undefined : <StageOverlay stage={stage} />}
           onLoad={onLoad}
           onSave={(next, options) => onSave(next as unknown as SceneGraph, options)}
           onSaveStatusChange={(status) => setSaveStatus(status)}
+          onLoaderChange={setEditorLoading}
           onThumbnailCapture={onThumbnailCapture}
         />
+        {stage !== 'viewport' && (
+          <div className="absolute inset-x-0 bottom-0 top-12 z-[80] md:hidden">
+            <StageOverlay stage={stage} />
+          </div>
+        )}
+        {editorLoading && <EditorBootScreen message={loadMessage} />}
       </main>
     </ExperimentContext.Provider>
   )
 }
 
-function WrightNavbar({ stage, setStage, source, saveStatus }: { stage: Stage; setStage: (stage: Stage) => void; source: string; saveStatus: string }) {
+function WrightNavbar({ stage, setStage, source, saveStatus, total }: { stage: Stage; setStage: (stage: Stage) => void; source: string; saveStatus: string; total: number }) {
+  const [isPending, startTransition] = useTransition()
   const tabs: { id: Stage; label: string }[] = [
     { id: 'viewport', label: 'Viewport' }, { id: 'references', label: 'References' },
     { id: 'bill', label: 'Bill' }, { id: 'drawings', label: 'Drawings' },
     { id: 'renders', label: 'Renders' }, { id: 'build', label: 'Build' },
   ]
-  return <nav className="flex h-full min-w-0 flex-1 items-center gap-4 px-2"><div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-lg bg-[#d76840] text-white"><Box className="h-4 w-4" /></span><div className="leading-none"><p className="text-xs font-semibold">Wright × Pascal</p><p className="mt-1 max-w-36 truncate text-[9px] text-muted-foreground" title={source}>{source}</p></div></div><div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto">{tabs.map((tab) => <button key={tab.id} onClick={() => setStage(tab.id)} className={`rounded-lg px-2.5 py-1.5 text-[11px] transition ${stage === tab.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>{tab.label}</button>)}</div><span className="whitespace-nowrap text-[10px] text-muted-foreground">{saveStatus}</span><button onClick={() => { if (window.confirm('Discard only the local Pascal experiment cache and reload from the isolated backend copy?')) { clearLocalExperiment(); location.reload() } }} title="Restart experiment import" className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><RotateCcw className="h-3.5 w-3.5" /></button></nav>
+  const saveLabel = saveStatus === 'saving' ? 'Saving…' : saveStatus === 'error' ? 'Save failed' : saveStatus === 'offline' ? 'Offline' : saveStatus === 'saved' ? 'Saved' : ''
+  const sourceLabel = source.replace(/^synthetic Luna smoke fixture$/, 'Synthetic fixture').replace(/^built-in experiment apartment$/, 'Example apartment')
+  return (
+    <nav className="relative flex h-12 min-w-0 flex-none items-center border-b border-hairline bg-panel px-3 text-ink">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="grid h-7 w-7 flex-none place-items-center rounded-md border border-line bg-panel text-brass shadow-hairline"><Box className="h-3.5 w-3.5" strokeWidth={1.7} /></span>
+        <div className="min-w-0 leading-none">
+          <p className="text-[13px] font-semibold tracking-[-0.015em]">Wright</p>
+          <p className="mt-1 max-w-32 truncate text-[9.5px] text-mute sm:max-w-44" title={source}>{sourceLabel}</p>
+        </div>
+      </div>
+
+      <div className="absolute left-1/2 hidden -translate-x-1/2 items-stretch self-stretch md:flex">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => startTransition(() => setStage(tab.id))}
+            aria-current={stage === tab.id ? 'page' : undefined}
+            className={`relative px-3 text-[12px] transition-colors ${stage === tab.id ? 'text-ink' : 'text-mute hover:text-ink-soft'}`}
+          >
+            {tab.label}
+            {stage === tab.id && <span className="absolute inset-x-2.5 bottom-0 h-0.5 rounded-full bg-ink" />}
+          </button>
+        ))}
+      </div>
+
+      <div className="ml-auto flex items-center gap-1.5">
+        {isPending && <span className="hidden text-[10px] text-mute lg:inline">Opening…</span>}
+        {!!total && <button onClick={() => startTransition(() => setStage('bill'))} className="hidden rounded-md px-2 py-1 font-data text-[11px] text-ink-soft hover:bg-inset sm:block">EGP {Math.round(total).toLocaleString()}</button>}
+        {saveLabel && <span className={`hidden whitespace-nowrap px-1 text-[10.5px] sm:inline ${saveStatus === 'error' ? 'text-destructive' : 'text-mute'}`}>{saveLabel}</span>}
+        <button onClick={() => { if (window.confirm('Discard only the local Pascal experiment cache and reload from the isolated backend copy?')) { clearLocalExperiment(); location.reload() } }} title="Restart experiment import" aria-label="Restart experiment import" className="rounded-md p-2 text-mute transition-colors hover:bg-inset hover:text-ink"><RotateCcw className="h-3.5 w-3.5" /></button>
+      </div>
+
+      <label className="sr-only" htmlFor="mobile-stage">Workspace view</label>
+      <select id="mobile-stage" value={stage} onChange={(event) => startTransition(() => setStage(event.target.value as Stage))} className="ml-2 max-w-28 rounded-md border border-hairline bg-panel px-2 py-1 text-[11px] text-ink md:hidden">
+        {tabs.map((tab) => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
+      </select>
+    </nav>
+  )
 }

@@ -24,6 +24,17 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-inset: var(--inset);
+  --color-hairline: var(--hairline);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-mute: var(--mute-ink);
+  --color-brass: var(--brass);
+  --color-brass-deep: var(--brass-deep);
+  --color-gold-wash: var(--gold-wash);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -35,36 +46,48 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  --radius: 0.7rem;
-  --background: #faf9f6;
-  --foreground: #1d1c19;
-  --card: #fff;
-  --card-foreground: #1d1c19;
+  --radius: 0.625rem;
+  --ground: #fafaf8;
+  --panel: #ffffff;
+  --inset: #f1f0ec;
+  --hairline: #e8e6e1;
+  --line: #dad7d0;
+  --ink: #1b1a17;
+  --ink-soft: #4e4b45;
+  --mute-ink: #8a867e;
+  --brass: #8c6f4a;
+  --brass-deep: #74593a;
+  --gold-wash: #f5f0e7;
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --card: var(--panel);
+  --card-foreground: var(--ink);
   --popover: #fff;
   --popover-foreground: #1d1c19;
-  --primary: #272522;
+  --primary: var(--ink);
   --primary-foreground: #fffdf8;
-  --secondary: #ede9e1;
-  --secondary-foreground: #272522;
-  --muted: #efebe4;
-  --muted-foreground: #736e66;
-  --accent: #eee9e1;
-  --accent-foreground: #272522;
+  --secondary: var(--inset);
+  --secondary-foreground: var(--ink);
+  --muted: var(--inset);
+  --muted-foreground: var(--mute-ink);
+  --accent: var(--gold-wash);
+  --accent-foreground: var(--ink);
   --destructive: #b43b2f;
-  --border: #ded8cf;
-  --input: #d8d1c7;
-  --ring: #b36b49;
-  --sidebar: #faf9f6;
-  --sidebar-foreground: #1d1c19;
-  --sidebar-primary: #272522;
+  --border: var(--hairline);
+  --input: var(--line);
+  --ring: var(--brass);
+  --sidebar: var(--ground);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
   --sidebar-primary-foreground: #fffdf8;
-  --sidebar-accent: #eee9e1;
-  --sidebar-accent-foreground: #272522;
-  --sidebar-border: #ded8cf;
+  --sidebar-accent: var(--inset);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--hairline);
   --shadow-color: rgb(0 0 0 / 0.07);
   --shadow-elevation-0: 0 0 0 1px var(--shadow-color);
   --shadow-elevation-1: 0 0 0 1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
@@ -78,11 +101,67 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   html, body { width: 100%; height: 100%; overflow: hidden; }
-  body { @apply bg-background text-foreground; margin: 0; }
+  body { @apply bg-background font-sans text-foreground antialiased; margin: 0; }
   button, [role="button"], a { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 }
 
-@layer utilities { .corner-smooth { corner-shape: squircle; } }
+@layer utilities {
+  .corner-smooth { corner-shape: squircle; }
+  .font-data { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+  .shadow-hairline { box-shadow: 0 0 0 1px rgb(27 26 23 / 0.035), 0 4px 14px -10px rgb(27 26 23 / 0.18); }
+}
+
+@keyframes plan-scan {
+  from { left: 0; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  to { left: 100%; opacity: 0; }
+}
+
+@keyframes load-line {
+  from { width: 8%; transform: translateX(-100%); }
+  50% { width: 42%; }
+  to { width: 16%; transform: translateX(625%); }
+}
+
+@keyframes working-dot {
+  0%, 60%, 100% { opacity: 0.24; }
+  30% { opacity: 1; }
+}
+
+@keyframes caret-blink {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+.plan-scan { animation: plan-scan 2.2s ease-in-out infinite; }
+.load-line { animation: load-line 1.7s ease-in-out infinite; }
+.working-dot { animation: working-dot 1.2s ease-in-out infinite; }
+.working-dot:nth-child(2) { animation-delay: 150ms; }
+.working-dot:nth-child(3) { animation-delay: 300ms; }
+.stream-caret { display: inline-block; width: 0.45em; height: 1em; margin-left: 2px; vertical-align: text-bottom; border-radius: 1px; background: var(--brass); animation: caret-blink 1s step-end infinite; }
+
+/* Pascal owns the modeling surface; Wright owns the surrounding instrument shell. */
+.wright-pascal-shell [data-slot="sidebar"] { border-color: var(--hairline); }
+.wright-pascal-shell .pascal-loader-1,
+.wright-pascal-shell .pascal-loader-2,
+.wright-pascal-shell .pascal-loader-3,
+.wright-pascal-shell .pascal-loader-4,
+.wright-pascal-shell .pascal-loader-5 { color: var(--brass); }
+
+/* Pascal keeps the canvas mounted under Wright's stage views. Suppress modeling-only floating
+   controls while an artifact is covering that canvas; they return without remounting WebGL. */
+.wright-pascal-shell:not([data-stage="viewport"]) .fixed.bottom-6,
+.wright-pascal-shell:not([data-stage="viewport"]) .absolute.bottom-3.left-3.z-30,
+.wright-pascal-shell:not([data-stage="viewport"]) [aria-label="Camera controls hint"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+  .plan-scan, .load-line, .working-dot, .stream-caret, .animate-pulse { animation: none !important; }
+}
 
 @media print {
   body * { visibility: hidden !important; }

@@ -42,6 +42,14 @@ an isolated chat history, and explicitly requests `openai/gpt-5.6-luna` from Ope
 6. **Native editing:** Pascal's parametric architecture/MEP palette, selection, camera, history,
    and inspector remain available alongside Wright's semantic tools.
 
+## Frontend architecture
+
+The shell follows Wright's quiet paper/ink/brass design language and keeps the Pascal canvas
+mounted while artifact views cover it. Wright AI, catalog/build panels, and artifact stages are
+independently lazy-loaded, then warmed during idle time after the 3D scene becomes interactive.
+Failed chunks retry in place instead of taking down the editor, and the same stage navigation
+works at desktop and mobile widths.
+
 ## Deliberate constraints
 
 - The surrounding route is lazy and small, but opening the complete Pascal editor downloads a
