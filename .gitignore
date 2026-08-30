@@ -2,3 +2,14 @@ Demo/
 Floor plans/
 product refrences/
 
+
+# Dependencies (root-level; frontend/.gitignore covers frontend/)
+node_modules/
+
+# Catalogue rebuild backups
+backend/data/assets.json.*.bak
+
+# Local capture/eval byproducts
+frontend/facing-check/
+frontend/facing-shots/
+frontend/facing-shots-walk/
