@@ -25,6 +25,10 @@ import { DEV } from '../dev'
 import Img from '../ui/Img'
 import { track } from '../analytics/track'
 import { prewarmForBrief } from '../scene/asset-prewarm'
+import { useProjects } from '../projects/store'
+import { reviewPrompt } from './review'
+import { compositionReport } from '../scene/composition'
+import { lookAtRoom } from './look'
 
 /** An image attached to the next directive (W2.3). `url` is the hosted URL the resolver
  *  receives; `preview` is the local object URL the chip shows while/after upload. */
@@ -53,6 +57,9 @@ interface ChatMsg {
   blocks: Block[]
   loading?: boolean
   error?: string
+  /** Hosted reference-image URLs this user turn carried. Kept so the images stay in the
+   *  conversation instead of informing one turn and vanishing -- see buildBaseHistory. */
+  refUrls?: string[]
 }
 
 const PROVIDERS: { value: Provider; label: string }[] = [
@@ -62,31 +69,36 @@ const PROVIDERS: { value: Provider; label: string }[] = [
 ]
 
 // OpenRouter model options — two tiers. FAST is the daily-driver edit loop (latency is the
-// product feel; reasoning models are a poor fit — the leverage is the tool surface, not
-// chain-of-thought). SOTA is for demo runs and eval: strongest tool-use frontier models.
-// Ids verified against the live OpenRouter /models endpoint (2026-07-17).
-// The picker overrides OPENROUTER_MODEL per request.
-const DEFAULT_MODEL = 'deepseek/deepseek-v4-flash'
+// product feel); SOTA is for demo runs and eval.
+//
+// EVERY ENTRY MUST SUPPORT TOOL CALLING **AND** IMAGE INPUT. The loop is tool-driven and a
+// reference is a photograph, so a text-only model cannot do the job — and it fails silently,
+// looking exactly like a model that will not follow a reference. The previous default,
+// deepseek-v4-flash, is text-only: every reference pinned while it was selected was ignored.
+//
+// Labels carry the measured cost of a ten-turn session (~15 calls against a 14.7k-token
+// input floor), because the difference between the cheapest and dearest here is 50x.
+// Ids and modalities verified against the live OpenRouter /models endpoint (2026-08-30).
+const DEFAULT_MODEL = 'openai/gpt-5.6-luna'
 const MODEL_GROUPS: { group: string; models: { value: string; label: string }[] }[] = [
   {
     group: 'Fast',
     models: [
-      { value: 'deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash' },   // default — fast, ~free
-      { value: 'openai/gpt-5.4-nano', label: 'GPT-5.4 nano' },               // fast, stronger tool-use
-      { value: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5' },    // strongest fast tool-use
-      { value: 'google/gemini-3.5-flash', label: 'Gemini 3.5 Flash' },
+      { value: 'openai/gpt-5.6-luna', label: 'GPT-5.6 Luna — $0.04' },        // default
+      { value: 'z-ai/glm-5.3-flash', label: 'GLM 5.3 Flash — $0.01' },        // cheapest; ~46s/turn
+      { value: 'qwen/qwen3.8-flash', label: 'Qwen 3.8 Flash — $0.03' },       // fastest
+      { value: 'google/gemini-3.7-flash', label: 'Gemini 3.7 Flash — $0.15' },
+      { value: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5 — $0.20' },
     ],
   },
   {
     group: 'SOTA',
     models: [
-      { value: 'anthropic/claude-fable-5', label: 'Claude Fable 5' },
-      { value: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5' },
-      { value: 'anthropic/claude-opus-4.8-fast', label: 'Claude Opus 4.8 (fast)' },
-      { value: 'openai/gpt-5.5', label: 'GPT-5.5' },
-      { value: 'google/gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro' },
-      { value: 'x-ai/grok-4.5', label: 'Grok 4.5' },
-      { value: 'deepseek/deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
+      { value: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5 — $0.41' },
+      { value: 'x-ai/grok-4.6', label: 'Grok 4.6 — $0.41' },
+      { value: 'openai/gpt-5.6-terra', label: 'GPT-5.6 Terra — $0.43' },
+      { value: 'google/gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro — $0.43' },
+      { value: 'anthropic/claude-opus-5', label: 'Claude Opus 5 — $1.02' },
     ],
   },
 ]
@@ -101,16 +113,46 @@ const SUGGESTIONS = [
   'Lay an oak floor in the living room',
 ]
 
+/**
+ * Chat history is stored PER PROJECT. It used to live under one global key, so opening a new
+ * project inherited the previous one's transcript — the model then resolved "the sofa" and
+ * "undo that" against a room that no longer existed.
+ */
 const HISTORY_KEY = 'wright.chat.v1'
+const historyKey = (projectId: string | null) => (projectId ? `${HISTORY_KEY}:${projectId}` : HISTORY_KEY)
 
 // Agentic loop limits. The model gets to see its tool results and self-correct on error,
 // capped so a stubborn miss can't spin. The scene snapshot carries state, so we only resend a
 // short window of prior turns (older intent is already baked into the scene).
-// A normal turn now uses 2 rounds (act, then a text-only confirmation round); leave headroom
-// for one error-driven self-correction round on top of that, plus a question round (W3).
-// Whole-apartment directives legitimately work room-by-room across rounds — the cap allows
-// living + dining + kitchen + bedroom passes plus corrections before the loop stops.
-const MAX_ITERS = 9
+// A turn now ends when a round changes nothing (see REVIEW_ENABLED), so this is no longer the
+// normal stopping mechanism — it is the runaway guard for a model that keeps editing without
+// ever settling. Raised from 9 because review passes are unbounded and a whole-apartment
+// directive legitimately works room-by-room, fixing as it goes.
+const MAX_ITERS = 24
+
+/**
+ * Whether a turn shows the model the room it just built and lets it revise.
+ *
+ * There is deliberately NO pass limit. While a round is still changing the room the model
+ * gets another look; the moment a round changes nothing, the turn ends. A directive that was
+ * right first time costs one confirming round; one that needs six fixes gets six. A fixed cap
+ * would stop a design mid-fix, which is the failure this exists to remove. MAX_ITERS remains
+ * as the runaway guard, nothing more.
+ *
+ * Set to false to restore the old behaviour, where a turn ended the moment one round
+ * succeeded and the model never saw its own output.
+ */
+const REVIEW_ENABLED = true
+
+/**
+ * How many times the model may peek in one turn.
+ *
+ * Looking is cheap but not free — each peek is a round-trip and an image in the context — and
+ * an unbounded looker can trade every round for another look and never finish. This is a
+ * budget it is told about, not a silent cut-off.
+ */
+const MAX_PEEKS = 8
+
 const HISTORY_TURNS = 16
 
 /** Collapse a finished assistant turn into a faithful one-line narrative for cross-turn
@@ -140,11 +182,21 @@ function buildBaseHistory(messages: ChatMsg[]): ResolverMessage[] {
   return messages
     .filter((m) => !m.loading)
     .slice(-HISTORY_TURNS)
-    .map((m): ResolverMessage =>
-      m.role === 'user'
-        ? { role: 'user', content: m.content ?? '' }
-        : { role: 'assistant', content: assistantSummary(m) },
-    )
+    .map((m): ResolverMessage => {
+      if (m.role !== 'user') return { role: 'assistant', content: assistantSummary(m) }
+      // A reference the user pinned is not a one-turn instruction -- it anchors the rest of
+      // the session ("match the second pin", "warmer than that one"). Flattening history to
+      // plain strings dropped every image after the turn it arrived on, leaving the model to
+      // work from text index lines alone. Rebuild those turns as multimodal content parts.
+      if (!m.refUrls?.length) return { role: 'user', content: m.content ?? '' }
+      return {
+        role: 'user',
+        content: [
+          { type: 'text', text: m.content ?? '' },
+          ...m.refUrls.map((url) => ({ type: 'image_url' as const, image_url: { url } })),
+        ],
+      }
+    })
 }
 
 /** Strip volatile fields so a reload never resurrects a stuck "loading" turn. */
@@ -154,9 +206,9 @@ function persistableMessages(msgs: ChatMsg[]): ChatMsg[] {
     .map((m) => ({ ...m, loading: false }))
 }
 
-function loadHistory(): ChatMsg[] {
+function loadHistory(projectId: string | null): ChatMsg[] {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY)
+    const raw = localStorage.getItem(historyKey(projectId))
     if (!raw) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
@@ -226,7 +278,8 @@ function ActivityGroup({ steps, live }: { steps: Extract<Block, { kind: 'step' }
 }
 
 export default function ChatPanel() {
-  const [messages, setMessages] = useState<ChatMsg[]>(() => loadHistory())
+  const projectId = useProjects((s) => s.currentId)
+  const [messages, setMessages] = useState<ChatMsg[]>(() => loadHistory(useProjects.getState().currentId))
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [attached, setAttached] = useState<Attachment[]>([])
@@ -275,15 +328,24 @@ export default function ChatPanel() {
   }, [messages])
 
   useEffect(() => {
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(persistableMessages(messages))) } catch { /* quota — ignore */ }
-  }, [messages])
+    try { localStorage.setItem(historyKey(projectId), JSON.stringify(persistableMessages(messages))) } catch { /* quota — ignore */ }
+  }, [messages, projectId])
+
+  // Switching project swaps the transcript with it. Without this the previous project's chat
+  // stayed on screen and went on being sent to the model as history for the new room.
+  const loadedFor = useRef(projectId)
+  useEffect(() => {
+    if (loadedFor.current === projectId) return
+    loadedFor.current = projectId
+    setMessages(loadHistory(projectId))
+  }, [projectId])
 
   useEffect(() => { try { localStorage.setItem(MODEL_KEY, model) } catch { /* ignore */ } }, [model])
 
   const clearSession = useCallback(() => {
     setMessages([])
-    try { localStorage.removeItem(HISTORY_KEY) } catch { /* ignore */ }
-  }, [])
+    try { localStorage.removeItem(historyKey(projectId)) } catch { /* ignore */ }
+  }, [projectId])
 
   const updateAssistant = useCallback((id: string, patch: (m: ChatMsg) => ChatMsg) => {
     setMessages((prev) => prev.map((m) => (m.id === id ? patch(m) : m)))
@@ -377,6 +439,8 @@ export default function ChatPanel() {
   /** Apply one tool call as it streams in: running step → dispatch → outcome. The agent's own
    *  streamed narration (not a canned chip) is what precedes the step now.
    *  Returns the dispatch result so the agentic loop can feed it back to the model. */
+  const pendingLooks = useRef<{ zoneId: string; zoneName: string }[]>([])
+
   const runToolCall = useCallback((assistantId: string, call: ToolCall): DispatchResult => {
     const stepId = crypto.randomUUID()
     appendBlock(assistantId, {
@@ -385,7 +449,12 @@ export default function ChatPanel() {
       data: { id: stepId, toolName: call.name, args: call.arguments ?? {}, status: 'running', startedAt: Date.now() },
     })
 
-    const [result] = dispatch([call], (vw) => { void handleRender(assistantId, vw) })
+    const [result] = dispatch(
+      [call],
+      (vw) => { void handleRender(assistantId, vw) },
+      'agent',
+      (zoneId, zoneName) => { pendingLooks.current.push({ zoneId, zoneName }) },
+    )
     const status: StepStatus = result.ok ? 'done' : 'error'
     patchStep(assistantId, stepId, { status, detail: result.detail, error: result.error, finishedAt: Date.now() })
 
@@ -411,7 +480,11 @@ export default function ChatPanel() {
 
     track('chat_sent', { chars: text.length, refs: attached.length })
     const refUrls = attached.map((a) => a.url)
-    const userMsg: ChatMsg = { id: crypto.randomUUID(), role: 'user', content: text, blocks: [] }
+    const userMsg: ChatMsg = {
+      id: crypto.randomUUID(), role: 'user', content: text, blocks: [],
+      // Recorded so the reference stays in the conversation on later turns, not just this one.
+      ...(refUrls.length ? { refUrls } : {}),
+    }
     const replyId = crypto.randomUUID()
     // Turn token: if a question-bypass starts a new turn while the old loop is winding
     // down, the old loop's cleanup must not clobber this turn's loading state.
@@ -442,6 +515,9 @@ export default function ChatPanel() {
     let began = false
     let isUndoTurn = false
     let okEdits = 0
+    let reviews = 0
+    let peeks = 0
+    const peekedRooms: string[] = []
 
     try {
       for (let iter = 0; iter < MAX_ITERS; iter++) {
@@ -452,6 +528,8 @@ export default function ChatPanel() {
         let ask: { blockId: string; data: QuestionData; index: number } | null = null
         let roundMessage = ''
         let streamError: string | null = null
+        /** okEdits is cumulative across the turn; the loop needs THIS round's count. */
+        const editsAtRoundStart = okEdits
 
         await sendChatStream(convo, activeProfileId, provider, {
           onToolCall: (call) => {
@@ -477,7 +555,7 @@ export default function ChatPanel() {
             if (!began && !isUndoTurn) { useUndoStack.getState().begin(); began = true }
             const id = `call_${iter}_${roundCalls.length}`
             const result = runToolCall(replyId, call)
-            if (result.ok && !['describe_scene', 'render_view', 'undo', 'redo'].includes(call.name)) okEdits++
+            if (result.ok && !['describe_scene', 'render_view', 'peek_room', 'undo', 'redo'].includes(call.name)) okEdits++
             roundCalls.push({ id, name: call.name, arguments: call.arguments ?? {} })
             roundResults.push(result)
           },
@@ -526,6 +604,35 @@ export default function ChatPanel() {
           const r = roundResults[i]
           convo.push({ role: 'tool', tool_call_id: c.id, content: !r ? 'ok' : r.ok ? `ok: ${r.detail ?? 'done'}` : `error: ${r.error ?? 'failed'}` })
         })
+
+        // ANSWER ANY peek_room WITH THE ACTUAL PICTURE. A tool result is a string, so the
+        // image arrives as a follow-up image message — the same shape a pinned reference takes,
+        // which every model in the picker already reads. Rendered off-screen from that room's
+        // fixed dollhouse camera, so the user's own view never moves while the model looks.
+        if (pendingLooks.current.length) {
+          const looks = pendingLooks.current.splice(0)
+          for (const l of looks) {
+            if (peeks >= MAX_PEEKS) {
+              convo.push({ role: 'user', content: `You have looked ${peeks} times this turn, which is the limit. Decide from what you have already seen and finish the room.` })
+              break
+            }
+            peeks++
+            if (!peekedRooms.includes(l.zoneName)) peekedRooms.push(l.zoneName)
+            const shot = await lookAtRoom(l.zoneId, l.zoneName)
+            convo.push(shot
+              ? {
+                  role: 'user',
+                  content: [
+                    { type: 'text', text: `${l.zoneName}, as it stands right now:` },
+                    { type: 'image_url', image_url: { url: shot.url } },
+                  ],
+                }
+              // Say so plainly rather than staying silent: a model that asked to look and got
+              // nothing back will otherwise assume it saw an empty room.
+              : { role: 'user', content: `Could not render ${l.zoneName} just now — judge it from the PLAN and the scene instead.` })
+          }
+          continue   // let it look before it decides anything else
+        }
         if (bypassed) break  // the user's new message owns the session now
 
         // STOP HERE when the round fully succeeded and the model already spoke. Looping
@@ -538,7 +645,35 @@ export default function ChatPanel() {
         // We DO loop when it matters: a failed call (so the model can self-correct against
         // the error), or a round that acted without saying anything.
         const allOk = roundResults.every((r) => r == null || r.ok)
-        if (allOk && roundMessage.trim().length > 0 && !ask) break
+        if (allOk && roundMessage.trim().length > 0 && !ask) {
+          // ...unless the round CHANGED THE ROOM. Then give the model one look at what it
+          // actually produced before letting the turn end.
+          //
+          // Until now a turn was one shot: the model emitted its calls, narrated, and the
+          // loop stopped — so it never saw the arrangement it had just made, and could not
+          // tell that a sofa had ended up facing a doorway or a rug had landed beside the
+          // seating instead of under it. Every call already ships a fresh scene snapshot, so
+          // the next round shows it the real result, with every piece's true position and
+          // size; the only thing missing was a reason to take that round.
+          //
+          // THE MODEL DECIDES WHEN IT IS DONE, not a counter. While a round is still changing
+          // the room, it gets another look; the moment a round changes nothing — it answers
+          // the review with a sentence and no tool calls — the turn ends. So a directive that
+          // was right first time costs exactly one extra round to confirm, and one that needs
+          // six passes gets six. A fixed cap would stop a design mid-fix, which is the whole
+          // failure being fixed here.
+          //
+          // Gated on THIS round's edits, not the turn's total: okEdits is cumulative, so
+          // testing it would keep requesting reviews after the model had already gone quiet
+          // and spin until MAX_ITERS.
+          const roundEdits = okEdits - editsAtRoundStart
+          if (REVIEW_ENABLED && roundEdits > 0) {
+            reviews++
+            convo.push({ role: 'user', content: reviewPrompt(useScene.getState().scene, peekedRooms, compositionReport(useScene.getState().scene)) })
+            continue
+          }
+          break
+        }
       }
       // commit() keeps the step only if the scene actually changed (drops render-only turns).
       if (began) useUndoStack.getState().commit()
