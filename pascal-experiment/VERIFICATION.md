@@ -54,3 +54,13 @@ condition, not a migration strategy.
   `set_floor_material`, verified with `describe_scene`, preserved the kitchen finish, and the
   change survived reload with one canvas and no console errors. The request used only the
   synthetic `?fixture=1` scene; a paid render remains intentionally unexecuted.
+
+### Browser evidence
+
+Before the Luna edit:
+
+![Pascal Editor before the Luna edit](verification-evidence/pascal-luna-before.png)
+
+After the Luna edit and production reload:
+
+![Pascal Editor after the Luna edit](verification-evidence/pascal-luna-final.png)
