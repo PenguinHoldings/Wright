@@ -101,16 +101,38 @@ def test_the_prompt_forbids_an_unprompted_render():
     # the user per call, so it is never a flourish to append to an edit.
     s = _stable_prefix(load_assets())
     assert "RENDERING COSTS MONEY" in s
-    assert "render_view ONLY when they explicitly ask" in s
+    assert "Call render_view only when they ask to see a render" in s
 
 
-def test_the_prompt_tells_the_model_it_gets_one_round():
-    # The client now ends a turn as soon as a round succeeds and the model has spoken, so a
-    # prompt promising a separate closing sentence would describe a round that never runs.
+def test_the_prompt_matches_how_the_loop_actually_runs():
+    # The client used to end a turn as soon as one round succeeded, and the prompt said so
+    # ("assume this is your only round"). It now keeps going while rounds keep changing the
+    # scene, stopping when the model makes no more calls. The prompt has to describe THAT, or
+    # the model plans for a turn it is not having: told it had one shot, it front-loaded a
+    # confident summary of a finished room and then rubber-stamped its own work.
     s = _stable_prefix(load_assets())
-    assert "SAME BREATH" in s
-    assert "only round" in s
-    assert "another round only when something FAILS" in s
+    assert "one short, concrete sentence" in s
+    assert "only round" not in s
+    assert "another round only when something FAILS" not in s
+    assert "YOU ITERATE UNTIL IT IS RIGHT" in s
+    assert "The turn ends when you emit no tool calls" in s
+
+
+def test_the_prompt_forbids_describing_what_was_not_placed():
+    # A model shown an empty room replied that it was "genuinely right: seating is composed
+    # around the rug and coffee table" — furniture it had never placed. The review message
+    # states the inventory as fact; this is the prompt half of the same rule.
+    s = _stable_prefix(load_assets())
+    assert "Describe only what the scene actually contains" in s
+
+
+def test_the_prompt_does_not_ban_coordinates():
+    # place_object accepts at={'x','y','rotation'}, but the prompt used to say "never emit raw
+    # coordinates" and "you never compute coordinates" — a flat ban in the CACHED prefix that
+    # outranked the permission in the volatile tail, so models always chose waypoints.
+    s = _stable_prefix(load_assets())
+    assert "Never emit raw coordinates" not in s
+    assert "you never compute coordinates" not in s
 
 
 def test_the_prompt_permits_a_no_op_turn():
@@ -118,4 +140,4 @@ def test_the_prompt_permits_a_no_op_turn():
     # and it started adding a SECOND bed to a room that already had one rather than saying so.
     s = _stable_prefix(load_assets())
     assert "DOING NOTHING IS SOMETIMES THE RIGHT MOVE" in s
-    assert "emit NO tool calls" in s
+    assert "emit NO\ntool calls" in s

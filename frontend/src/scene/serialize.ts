@@ -41,9 +41,21 @@ export interface SceneSummary {
   /** `size_m` is "W×D"; `items` is the asset keys INSIDE this zone — the resolver's room
    *  awareness. Without it the model can't tell which room a raw [x, y] falls in, so it
    *  places duplicates ("the kitchen already had a stool") and can't reason about fit. */
-  zones: { id: string; name: string; category: string; floor: string; size_m: string; items: string[] }[]
-  walls: { id: string; semantic?: string; exterior: boolean; material: string }[]
-  items: { id: string; asset: string; zone: string | null; position: [number, number]; rotation: number }[]
+  /** `bounds` is [minX, minY, maxX, maxY] in metres — the room's actual extent in the plan
+   *  frame. Without it the model knows a room is "6.0×5.0" but not WHERE, so a coordinate it
+   *  invents cannot be trusted to land inside it, and it has no option but to address space
+   *  through waypoints. */
+  zones: { id: string; name: string; category: string; floor: string; size_m: string; bounds: [number, number, number, number]; items: string[] }[]
+  /** Walls carry their endpoints for the same reason: "wall lN" means nothing in a
+   *  coordinate frame, but [0,5]->[6,5] can be reasoned against. */
+  walls: { id: string; semantic?: string; exterior: boolean; material: string; from: [number, number]; to: [number, number] }[]
+  /** Doors and windows AS COORDINATES. They were absent entirely, so a model composing by
+   *  position could not know where the light comes from or which floor it must leave clear to
+   *  open a door — the two facts that decide where seating goes. */
+  openings: { id: string; type: string; wall: string; at: [number, number]; width: number }[]
+  /** `size` is the piece's [width, depth] footprint. A position alone does not say how much
+   *  room a piece takes, so overlap and clearance were unanswerable from the snapshot. */
+  items: { id: string; asset: string; zone: string | null; position: [number, number]; rotation: number; size: [number, number] }[]
   /** Construction-intent markup already on the scene — so the model doesn't re-annotate the
    *  same wall/point twice. Omitted when there are none. */
   annotations?: { id: string; kind: string; wall: string | null; note?: string }[]
@@ -72,14 +84,34 @@ export function sceneSummary(scene: Scene): SceneSummary {
     time_of_day: scene.timeOfDay,
     zones: scene.zones.map((z) => {
       const xs = z.polygon.map((p) => p[0]), ys = z.polygon.map((p) => p[1])
+      const r = (v: number) => Math.round(v * 100) / 100
       return {
         id: z.id, name: z.name, category: z.category, floor: z.floorMaterial.name,
         size_m: `${(Math.max(...xs) - Math.min(...xs)).toFixed(1)}×${(Math.max(...ys) - Math.min(...ys)).toFixed(1)}`,
+        bounds: [r(Math.min(...xs)), r(Math.min(...ys)), r(Math.max(...xs)), r(Math.max(...ys))] as [number, number, number, number],
         items: scene.items.filter((it) => inPolygon(it.position, z.polygon)).map((it) => it.assetKey),
       }
     }),
-    walls: scene.walls.map((w) => ({ id: w.id, semantic: w.semantic, exterior: w.exterior, material: w.material.name })),
-    items: scene.items.map((it) => ({ id: it.id, asset: it.assetKey, zone: zoneOf(it.position), position: it.position, rotation: it.rotation })),
+    walls: scene.walls.map((w) => ({
+      id: w.id, semantic: w.semantic, exterior: w.exterior, material: w.material.name,
+      from: w.start, to: w.end,
+    })),
+    // An opening's stored position is a FRACTION along its wall; on its own that is unusable
+    // in a coordinate frame, so resolve it to a point here.
+    openings: (scene.openings ?? []).flatMap((o) => {
+      const w = scene.walls.find((x) => x.id === o.wallId)
+      if (!w) return []
+      const t = o.position
+      const at: [number, number] = [
+        Math.round((w.start[0] + (w.end[0] - w.start[0]) * t) * 100) / 100,
+        Math.round((w.start[1] + (w.end[1] - w.start[1]) * t) * 100) / 100,
+      ]
+      return [{ id: o.id, type: o.type, wall: o.wallId, at, width: o.width }]
+    }),
+    items: scene.items.map((it) => ({
+      id: it.id, asset: it.assetKey, zone: zoneOf(it.position), position: it.position, rotation: it.rotation,
+      size: [Math.round(it.dimensions.width * 100) / 100, Math.round(it.dimensions.depth * 100) / 100] as [number, number],
+    })),
     ...(annotations.length ? { annotations } : {}),
   }
 }
