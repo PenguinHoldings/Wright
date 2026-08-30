@@ -66,16 +66,22 @@ export default function RoomBuilder({ onClose }: { onClose: () => void }) {
   }
 
   const onMove = (e: React.PointerEvent) => {
-    if (!drag.current) return
+    // Snapshot the drag BEFORE the state updater closes over it. The updater does not run
+    // synchronously, so `drag.current` could be nulled by endDrag (a pointerup arriving between
+    // this handler and the render, or StrictMode replaying the updater) before the closure read
+    // it — which threw `can't access property "id", drag.current is null` and took down the
+    // whole plan builder mid-drag. The guard above cannot help: it tests a different moment.
+    const d = drag.current
+    if (!d) return
     const p = toMetres(e)
     if (!p) return
     const { x, y } = p
     setRooms((rs) =>
       rs.map((r, idx) => {
-        if (idx !== drag.current!.id) return r
-        if (drag.current!.mode === 'move') {
-          const nx = clamp(snap(x - drag.current!.dx), 0, PLAN_W - r.w)
-          const ny = clamp(snap(y - drag.current!.dy), 0, PLAN_H - r.h)
+        if (idx !== d.id) return r
+        if (d.mode === 'move') {
+          const nx = clamp(snap(x - d.dx), 0, PLAN_W - r.w)
+          const ny = clamp(snap(y - d.dy), 0, PLAN_H - r.h)
           return { ...r, x: nx, y: ny }
         }
         const nw = clamp(snap(x - r.x), MIN, PLAN_W - r.x)
