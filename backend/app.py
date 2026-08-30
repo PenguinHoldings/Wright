@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import ALLOWED_ORIGINS, APP_ENV
+import os
 import job_handlers  # noqa: F401 — registers the job handlers on import
 from routes import assets, catalog, chat, events, jobs, projects, refs, render, share, sourcing
 
@@ -21,6 +22,29 @@ async def lifespan(app: FastAPI):
         from db import init_db
 
         init_db()
+
+    # Announce the settings that actually shape model behaviour. They live in env vars, so
+    # "is reasoning on?" was unanswerable from outside the process: with several uvicorns
+    # running there was no way to tell which one was serving or how it had been started, and
+    # the honest answer was a guess. (This has to live in the lifespan — FastAPI ignores
+    # @app.on_event once a lifespan is passed, so a startup hook there is dead code.)
+    import logging
+
+    _reasoning = os.environ.get("OPENROUTER_REASONING", "0").strip().lower() in ("1", "true", "yes", "on")
+    from resolver import tools as _tools
+
+    logging.getLogger("uvicorn.error").warning(
+        "resolver config | reasoning=%s effort=%s temperature=%s max_tokens=%s | tools=%d "
+        "schemes=%s coords_only=%s quotas=%s",
+        "ON" if _reasoning else "off",
+        os.environ.get("OPENROUTER_REASONING_EFFORT", "medium") if _reasoning else "-",
+        os.environ.get("OPENROUTER_TEMPERATURE", "0.1"),
+        os.environ.get("OPENROUTER_MAX_TOKENS", "16384"),
+        len(_tools.get_tool_schemas("openai")),
+        "off" if _tools.NO_SCHEMES else "ON",
+        os.environ.get("WRIGHT_COORDS_ONLY", "0"),
+        "off" if os.environ.get("QUOTAS_ENABLED", "1") == "0" else "on",
+    )
     yield
 
 

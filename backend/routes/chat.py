@@ -68,13 +68,39 @@ def _apply_model(resolver, provider: str, model: str | None) -> None:
         resolver.model = model
 
 
+def _history_has_images(messages: list[dict]) -> bool:
+    """Does any earlier turn carry an image?
+
+    A reference the user pinned anchors the whole session, so the client keeps those turns as
+    multimodal content parts rather than flattening them to text. That means a LATER turn can
+    be text-only and still need a vision model -- routing on `attached_ref_urls` alone sent
+    such a turn to the text default, which then received image parts it cannot read.
+    """
+    for m in messages or []:
+        c = m.get("content")
+        if isinstance(c, list) and any(
+            isinstance(p, dict) and p.get("type") == "image_url" for p in c
+        ):
+            return True
+    return False
+
+
 def _prepare(req: "ChatRequest", resolver, provider: str) -> list[dict]:
     """W2.3 — when reference images are attached, the last user message becomes multimodal
-    content parts and the turn routes to the vision model. Text-only turns pass through
-    untouched on the cheap default model."""
+    content parts and the turn routes to the vision model. A turn whose HISTORY holds images
+    routes there too. Genuinely text-only turns pass through on the cheap default model."""
+    # An explicitly requested model is honoured as-is. Overriding it here silently defeated
+    # the UI's model picker on any turn with an image, and made it impossible to evaluate a
+    # multimodal model on image turns at all -- every such turn was quietly rerouted.
+    # VISION_MODEL is empty unless someone pins a text-only default, so normally nothing is
+    # rerouted and the session stays on ONE model start to finish.
+    may_route = bool(VISION_MODEL) and provider == "openrouter" and hasattr(resolver, "model") and not req.model
+
     if not req.attached_ref_urls:
+        if may_route and _history_has_images(req.messages):
+            resolver.model = VISION_MODEL
         return req.messages
-    if provider == "openrouter" and hasattr(resolver, "model"):
+    if may_route:
         resolver.model = VISION_MODEL
     messages = [dict(m) for m in req.messages]
     for m in reversed(messages):

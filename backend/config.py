@@ -18,9 +18,28 @@ def _env_list(name: str, default: str) -> list[str]:
 
 def _env_int(name: str, default: int) -> int:
     try:
-        return int(os.environ.get(name, str(default)))
+        return int(os.environ.get(name, str(default)).strip())
     except ValueError:
         return default
+
+
+def _env_flag(name: str, default: bool) -> bool:
+    """A boolean env var, read forgivingly.
+
+    `QUOTAS_ENABLED != "0"` looked exact and correct and was neither: on Windows cmd,
+    `set QUOTAS_ENABLED=0 && uvicorn ...` assigns the string "0 " -- the space before the &&
+    is part of the value -- so the flag silently stayed ON and the daily cap kept firing with
+    no way to tell from the outside. Strip, lowercase, and accept the obvious spellings.
+    """
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    v = raw.strip().lower()
+    if v in ("0", "false", "no", "off"):
+        return False
+    if v in ("1", "true", "yes", "on"):
+        return True
+    return default
 
 
 # --- Deploy-time config (Stage B: config, not constants) --------------------------------
@@ -45,15 +64,22 @@ DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'wright
 # so no secret is needed. Empty in dev, where auth short-circuits to a local user.
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 
-# Vision-capable model for turns with attached reference images (OpenRouter id). Text-only
-# turns keep the cheap default model; this routes ONLY the multimodal turns.
-VISION_MODEL = os.environ.get("VISION_MODEL", "google/gemini-2.5-flash")
+# Fallback vision model for image turns, used ONLY when the default model cannot read
+# images. Empty by default because the default IS multimodal (see resolver/providers/
+# openrouter.py) -- one model for the whole session, no mid-conversation switch.
+#
+# Set it to an OpenRouter id to re-enable routing if you pin a text-only default. It used to
+# default to google/gemini-2.5-flash, which measured 0/2 on the co-editing check: it moved a
+# piece the user had positioned by hand, both runs, while scoring 100% on everything else.
+# Since a pinned reference stays in history, that model was handling EVERY later turn of a
+# reference-led session -- at $0.30/$2.50 per M against the default's $0.03/$0.13.
+VISION_MODEL = os.environ.get("VISION_MODEL", "")
 
 # --- Stage C: per-user quotas + rate limits ------------------------------------------
 # The one hard gate before a public URL: bound each user's spend on the paid APIs. Counts
 # come from usage_events, so no extra store is needed. Defaults are generous (a real design
 # session stays well under them); tune per env. Set QUOTAS_ENABLED=0 to disable entirely.
-QUOTAS_ENABLED = os.environ.get("QUOTAS_ENABLED", "1") != "0"
+QUOTAS_ENABLED = _env_flag("QUOTAS_ENABLED", True)
 # Rolling 24h cap per metered action.
 QUOTA_PER_DAY = {
     "resolver": _env_int("QUOTA_RESOLVER_PER_DAY", 300),
