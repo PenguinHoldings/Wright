@@ -84,24 +84,26 @@ const PROVIDERS: { value: Provider; label: string }[] = [
 // Ids and modalities verified against the live OpenRouter /models endpoint (2026-08-30).
 const DEFAULT_MODEL = 'openai/gpt-5.6-luna'
 const MODEL_GROUPS: { group: string; models: { value: string; label: string }[] }[] = [
+  // TRIMMED TO THREE, DELIBERATELY. The picker had ten entries, which is a testing rig, not a
+  // product surface: every extra model is another combination whose behaviour nobody checks,
+  // and a user picking one at random gets whatever that model happens to do with the tool
+  // surface. These three cover the range that matters — cheap/fast, cheapest-with-vision, and
+  // a SOTA reference to measure the other two against.
+  //
+  // Every one of them must be VISION-CAPABLE: references are photographs and peek_room hands
+  // back an image, so a text-only model fails silently, looking exactly like a model that
+  // ignores references. That is what the previous default did.
   {
     group: 'Fast',
     models: [
       { value: 'openai/gpt-5.6-luna', label: 'GPT-5.6 Luna — $0.04' },        // default
-      { value: 'z-ai/glm-5.3-flash', label: 'GLM 5.3 Flash — $0.01' },        // cheapest; ~46s/turn
       { value: 'qwen/qwen3.8-flash', label: 'Qwen 3.8 Flash — $0.03' },       // fastest
-      { value: 'google/gemini-3.7-flash', label: 'Gemini 3.7 Flash — $0.15' },
-      { value: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5 — $0.20' },
     ],
   },
   {
     group: 'SOTA',
     models: [
       { value: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5 — $0.41' },
-      { value: 'x-ai/grok-4.6', label: 'Grok 4.6 — $0.41' },
-      { value: 'openai/gpt-5.6-terra', label: 'GPT-5.6 Terra — $0.43' },
-      { value: 'google/gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro — $0.43' },
-      { value: 'anthropic/claude-opus-5', label: 'Claude Opus 5 — $1.02' },
     ],
   },
 ]
