@@ -23,7 +23,7 @@
  * to decimate -- but those 19 are disproportionately the COMMON pieces (sofa, rug, armchair,
  * plant, floor lamp), so a real scene gains far more than the average suggests.
  *
- *   node scripts/optimize-assets.mjs [--out <dir>] [--limit N] [--target 20000] [--no-simplify]
+ *   node scripts/optimize-assets.mjs [--in <dir>] [--out <dir>] [--limit N] [--target 20000] [--no-simplify]
  *
  * `--no-simplify` reproduces the original lossless pipeline exactly.
  */
@@ -31,7 +31,8 @@ import { readdirSync, statSync, mkdirSync } from 'node:fs'
 import { join, basename } from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import { dedup, prune, weld, draco, simplify } from '@gltf-transform/functions'
+import { dedup, prune, weld, draco, simplify, textureCompress } from '@gltf-transform/functions'
+import sharp from 'sharp'
 import { MeshoptSimplifier } from 'meshoptimizer'
 import draco3d from 'draco3dgltf'
 
@@ -47,8 +48,12 @@ const TARGET = Number(flag('target', '20000'))
 /** Simplification error bound as a fraction of mesh extent — conservative on purpose. */
 const ERROR = Number(flag('error', '0.005'))
 const SIMPLIFY = !args.includes('--no-simplify')
+const TEXTURES = !args.includes('--no-textures')
+/** Longest edge for a furniture texture. IKEA authors at 1200-2000px; at room distance in a
+ *  viewport that is invisible, and textures are 82-92% of every file they publish. */
+const TEXTURE_MAX = Number(flag('texture-max', '1024'))
 
-const SRC = 'public/assets'
+const SRC = flag('in', 'public/assets')
 const kb = (n) => (n / 1024).toFixed(0).padStart(6) + ' KB'
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
@@ -90,6 +95,10 @@ for (const file of files) {
       steps.push(simplify({ simplifier: MeshoptSimplifier, ratio: TARGET / t0, error: ERROR }))
       decimated += 1
     }
+    // Textures, not geometry, are the weight in manufacturer-published models: IKEA ships
+    // 1200-2000px JPEGs that are 82-92% of the file, and none of that resolution survives
+    // being viewed as a sofa across a room. Resize to a sane cap and re-encode as WebP.
+    if (TEXTURES) steps.push(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEXTURE_MAX, TEXTURE_MAX], quality: 82 }))
     steps.push(draco())
     await doc.transform(...steps)
 
