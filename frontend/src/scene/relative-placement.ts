@@ -57,6 +57,9 @@ export const headingToward = (at: Vec2, target: Vec2): number =>
 
 /** Gaps that read as deliberate rather than accidental. */
 const DEFAULT_GAP = 0.2
+/** Seating at a surface sits CLOSE to it. 0.2 m reads as pulled out and abandoned; a set
+ *  table has its chairs almost touching. */
+const AROUND_GAP = 0.06
 
 /** Resolve a shorthand to a bearing in the anchor's frame. */
 function bearingFor(spec: RelativeSpec): number {
@@ -80,6 +83,46 @@ function bearingFor(spec: RelativeSpec): number {
  * beside a long sofa clears its length and one placed in front clears its depth — without the
  * caller knowing which dimension applies.
  */
+/**
+ * `around`, distributed along the anchor's PERIMETER rather than around an ellipse.
+ *
+ * The ellipse version spread pieces evenly by ANGLE, so six chairs at a 1.8 x 0.9 m table
+ * came out ringing it — spaced off the corners, angled at the centre, each one standing clear
+ * of the edge. Correct facing, wrong arrangement: nobody sets a table that way. The shape a
+ * table dictates is its own outline, so the seats belong on the sides, squared to them.
+ *
+ * Even spacing by ARC LENGTH does that for free and stays general: a long side gets
+ * proportionally more seats than a short one, which for six at a rectangular table is the
+ * familiar two-per-side-plus-one-at-each-end without anything here knowing what a table is.
+ * A square anchor gets one per side; a round-ish one degenerates to even spacing, as before.
+ *
+ * Returns the slot in the ANCHOR'S frame, with the outward normal of the side it sits on —
+ * the normal is what squares the piece to the side instead of aiming it at the centre.
+ */
+function perimeterSlot(anchorFp: Footprint, me: Footprint, index: number, count: number, gap: number) {
+  const hw = anchorFp.width / 2
+  const hd = anchorFp.depth / 2
+  const sides: { len: number; at: (u: number) => Vec2; normal: Vec2; out: number }[] = [
+    { len: anchorFp.width, at: (u) => [-hw + u, hd], normal: [0, 1], out: me.depth / 2 },
+    { len: anchorFp.depth, at: (u) => [hw, hd - u], normal: [1, 0], out: me.depth / 2 },
+    { len: anchorFp.width, at: (u) => [hw - u, -hd], normal: [0, -1], out: me.depth / 2 },
+    { len: anchorFp.depth, at: (u) => [-hw, -hd + u], normal: [-1, 0], out: me.depth / 2 },
+  ]
+  const perimeter = sides.reduce((t, s) => t + s.len, 0) || 1
+  // The half-step offset centres the seats on their sides rather than parking one on a corner.
+  let t = (((index % count) + 0.5) / count) * perimeter
+  for (const side of sides) {
+    if (t > side.len) { t -= side.len; continue }
+    const base = side.at(t)
+    const push = gap + side.out
+    return {
+      local: [base[0] + side.normal[0] * push, base[1] + side.normal[1] * push] as Vec2,
+      normal: side.normal,
+    }
+  }
+  return { local: [0, hd + gap + me.depth / 2] as Vec2, normal: [0, 1] as Vec2 }
+}
+
 export function relativePosition(
   anchor: ItemNode,
   anchorFp: Footprint,
@@ -108,6 +151,14 @@ export function relativePosition(
     across = Math.max(-limX, Math.min(limX, across))
     along = Math.max(-limY, Math.min(limY, along))
     return [p[0] + r[0] * across + f[0] * along, p[1] + r[1] * across + f[1] * along]
+  }
+
+  // AROUND: sit on the anchor's outline. A raw `bearing` still means the radial form below —
+  // asking for a direction is asking to be put in that direction.
+  if (spec.relation === 'around' && spec.bearing == null && !spec.offset) {
+    const slot = perimeterSlot(anchorFp, me, spec.index ?? 0, Math.max(1, spec.count ?? 4), spec.gap ?? AROUND_GAP)
+    return [p[0] + r[0] * slot.local[0] + f[0] * slot.local[1],
+            p[1] + r[1] * slot.local[0] + f[1] * slot.local[1]]
   }
 
   let across: number
@@ -153,9 +204,23 @@ export function relativePose(
 ): Pose {
   const position = relativePosition(anchor, anchorFp, me, spec)
   const base = anchor.elevation ?? 0
+
+  // A seat on the anchor's perimeter faces SQUARE TO ITS SIDE, not at the anchor's centre.
+  // Pointing it at the centre is subtly wrong for every seat that is not on a centreline: at
+  // a long table the outer chairs end up splayed inward, which is exactly the look of a room
+  // that was arranged by arithmetic rather than by eye.
+  let rotation: number
+  if (spec.relation === 'around' && spec.bearing == null && !spec.offset) {
+    const slot = perimeterSlot(anchorFp, me, spec.index ?? 0, Math.max(1, spec.count ?? 4), spec.gap ?? AROUND_GAP)
+    // Inward is the negated outward normal, expressed back in scene axes.
+    rotation = anchor.rotation + headingToward([0, 0], [-slot.normal[0], -slot.normal[1]])
+  } else {
+    rotation = impliedFacing(anchor, position, spec)
+  }
+
   return {
     position,
-    rotation: impliedFacing(anchor, position, spec),
+    rotation,
     elevation: spec.relation === 'on' ? base + anchor.dimensions.height : base,
   }
 }

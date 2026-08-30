@@ -313,6 +313,8 @@ export function dispatch(
           let position: Vec2 | null = null
           let rotation: number | null = null
           let elevation = 0
+          /** For a relational placement, the piece it was placed against. */
+          let relAnchorId: string | null = null
           let placementLabel = ''
           let wallPlacement = false
 
@@ -358,6 +360,7 @@ export function dispatch(
             position = pose.position
             rotation = pose.rotation
             elevation = pose.elevation
+            relAnchorId = anchorItem.id
             placementLabel = relKind === 'on'
               ? `on ${getAsset(anchorItem.assetKey)?.name?.split(',')[0] ?? anchorItem.assetKey}`
               : `${relKind} ${getAsset(anchorItem.assetKey)?.name?.split(',')[0] ?? anchorItem.assetKey}`
@@ -429,6 +432,13 @@ export function dispatch(
               // that surface, so re-applying them would push it off the edge.
               zone: elevation ? undefined : zoneForPoint(s.scene.zones, position!),
               obstacles: elevation ? [] : sceneObstacles(s.scene, dims.height),
+              // The ANCHOR of a relational placement is not an obstacle — it is the thing the
+              // position was measured from, with its clearance already in the gap. Treating it
+              // as something to avoid pushed every chair a further 0.25 m off the table, so a
+              // set of six read as pulled out and abandoned rather than tucked in; and it
+              // shoved a rug placed `under` a sofa out from under it. Everything ELSE in the
+              // room still blocks normally.
+              ignoreId: relAnchorId ?? undefined,
               selfNonBlocking: isNonBlocking(String(a.asset_key)),
             },
           )
