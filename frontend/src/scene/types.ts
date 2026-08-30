@@ -85,6 +85,10 @@ export interface ItemNode {
   position: Vec2
   /** rotation about the up axis, degrees (0 = facing north / +Y) */
   rotation: number
+  /** metres from the floor to the piece's BASE. Absent/0 = standing on the floor. Set when a
+   *  piece sits on another (a lamp on a console), so height is part of a placement rather than
+   *  a separate concept. */
+  elevation?: number
   dimensions: { width: number; depth: number; height: number }
   color?: string
   placedBy?: 'user' | 'wright_ai'

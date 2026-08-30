@@ -4,6 +4,7 @@ Spatial arguments are always waypoint NAMES (e.g. 'wall:back'), never raw coordi
 the frontend resolves names → geometry through the deterministic waypoint index.
 """
 
+import os
 TOOL_SCHEMAS = [
     {
         "name": "set_wall_material",
@@ -190,8 +191,31 @@ TOOL_SCHEMAS = [
             "  • flanking a focal point:at={'ref':'focal_point:hearth','relation':'left_of'}\n"
             "  • a named anchor:        at={'ref':'anchor:facing_window_1'}\n"
             "  • the middle of a room:  at={'ref':'region:living_room'}\n"
-            "A bare string (at='wall:back') also works. Pick the asset from the active "
-            "profile's object_preferences when the user is unspecific."
+            "  • EXACT COORDINATES:     at={'x':3.2,'y':1.4,'rotation':180}\n"
+            "  • RELATIVE TO A PIECE:   at={'of':'the dining table','relation':'around','index':0,'count':4}\n"
+            "A bare string (at='wall:back') also works.\n"
+            "PLACE RELATIVE TO ANOTHER PIECE whenever the arrangement is what matters - which is "
+            "most of the time. `of` names the piece, `relation` says where in ITS frame:\n"
+            "  around  - spread on a ring and turned INWARD; give index+count (chairs at a table)\n"
+            "  facing  - in front of it, turned back toward it (a coffee table at a sofa)\n"
+            "  beside  - alongside it, side:'left'|'right', same heading (a side table)\n"
+            "  behind  - behind it, same heading (a console behind a sofa)\n"
+            "  under   - same centre, on the floor (a rug under a seating group)\n"
+            "  on      - standing on its top surface (a lamp on a console; must be smaller)\n"
+            "For anything those do not name, give `bearing` in degrees within the anchor's OWN "
+            "frame (0 = the direction it faces, 90 = its right) with `gap` in metres, or a raw "
+            "`offset`:[across,along].\n"
+            "THIS IS THE ONLY FORM THAT GETS FACING RIGHT FOR YOU: the heading is DERIVED, never "
+            "asked for, so a chair placed at a table cannot end up with its back to it, and a "
+            "group stays square when you later turn the piece it hangs off. Work out coordinates "
+            "yourself only when no relation says what you mean.\n"
+            "COORDINATES are metres in the plan frame you already have: CURRENT SCENE gives every "
+            "room's polygon and every placed item's position in it, so you can compose a layout "
+            "directly instead of through a waypoint. `rotation` is degrees, 0 = north (+y), 90 = "
+            "east — a piece standing against the north wall faces south, 180. When you place by "
+            "coordinate you own the arrangement: keep pieces inside the room polygon, leave a "
+            "walking route, and face seating at each other or at the window. "
+            "Pick the asset from the active profile's object_preferences when the user is unspecific."
         ),
         "input_schema": {
             "type": "object",
@@ -202,17 +226,46 @@ TOOL_SCHEMAS = [
                     "description": "Where to place it.",
                     "properties": {
                         "ref": {"type": "string", "description": "The anchoring waypoint: wall:* | anchor:* | focal_point:* | region:*."},
-                        "relation": {"type": "string", "enum": ["opposite", "adjacent", "left_of", "right_of"], "description": "Relational walls, or left_of/right_of to flank a focal point."},
+                        "x": {"type": "number", "description": "Exact plan X in metres. Give with `y` INSTEAD of `ref`."},
+                        "y": {"type": "number", "description": "Exact plan Y in metres. Give with `x` INSTEAD of `ref`."},
+                        "rotation": {"type": "number", "description": "Y-rotation in degrees when placing by coordinate. 0 = north."},
+                        "of": {"type": "string", "description": "RELATIVE PLACEMENT: the piece to place this one against, by name or id ('the sofa'). Use with `relation`."},
+                        "relation": {"type": "string", "enum": ["around", "facing", "beside", "behind", "under", "on", "opposite", "adjacent", "left_of", "right_of"], "description": "With `of`: around | facing | beside | behind | under | on. With `ref`: opposite/adjacent for walls, left_of/right_of to flank a focal point."},
+                        "bearing": {"type": "number", "description": "With `of`: direction within the ANCHOR'S frame, degrees. 0 = the way it faces, 90 = its right. The general form when no named relation fits."},
+                        "gap": {"type": "number", "description": "With `of`: clear metres between the two pieces. Default 0.2."},
+                        "offset": {"type": "array", "items": {"type": "number"}, "description": "With `of`: raw [across, along] metres in the anchor's frame. Overrides bearing/gap."},
+                        "side": {"type": "string", "enum": ["left", "right"], "description": "`beside`: which side. Default right."},
+                        "count": {"type": "integer", "description": "`around`/`on`: how many to place. ONE CALL PLACES THEM ALL - count:6 puts six chairs round the table, evenly spaced, each turned inward. Do not issue one call per piece."},
+                        "index": {"type": "integer", "description": "Rarely needed: place ONLY slot i of count, from 0. Omit to place the whole set."},
                         "relative_to": {"type": "string", "description": "Second waypoint a wall relation is measured from, e.g. 'wall:back'."},
                         "align": {"description": "Along a wall: 'left' | 'center' | 'right' or 0..1. Default 'center'."},
                     },
-                    "required": ["ref"],
                 },
                 "orientation": {"type": "number", "description": "Optional Y-rotation override in degrees (0 = north)."},
                 "against": {"type": "string", "description": "DEPRECATED — use `at`. Surface waypoint for the asset's back face."},
                 "anchor_waypoint": {"type": "string", "description": "DEPRECATED — use `at`. Anchor waypoint."},
             },
             "required": ["asset_key"],
+        },
+    },
+    {
+        "name": "peek_room",
+        "description": (
+            "PEEK into a room — returns a photograph of it as it currently stands, from a fixed "
+            "camera standing inside that room, high in the corner furthest from the windows, "
+            "facing back across the space. Use it to judge what the numbers cannot tell you: "
+            "whether the arrangement reads as composed, whether a piece is the wrong scale for "
+            "the room, whether it looks finished. The camera is the same every time for a given "
+            "room, so two looks either side of an edit differ only by what you changed. This is "
+            "free and does not bill the user (unlike render_view, which is a photoreal render "
+            "and costs money) — look as often as you need while you iterate."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "region": {"type": "string", "description": "Region waypoint of the room to look at, e.g. 'region:living'."},
+            },
+            "required": ["region"],
         },
     },
     {
@@ -228,8 +281,13 @@ TOOL_SCHEMAS = [
             "Idempotent: pieces the room already has are KEPT, not duplicated — so it is "
             "also how you re-stage a room while keeping what the user likes. Pick specific "
             "asset keys per role in `assets` to control the look (e.g. {'sofa': "
-            "'sofa.white_linen', 'rug': 'rug.sage_wool'}); omit a role to let the compiler "
-            "choose. Do NOT hand-place staging pieces one by one with place_object."
+            "'sofa.ikea_landskrona', 'rug': 'rug.ikea_vollerslev'}); omit a role and the "
+            "compiler picks for you — which means the user's brief and any reference image "
+            "have NO influence over that role. WHENEVER THE USER HAS GIVEN YOU A LOOK TO "
+            "MATCH — a reference image, a colour, a material, a mood — YOU MUST NAME THE "
+            "ASSET KEY FOR EVERY ROLE YOURSELF. Choose them by reading the colour and "
+            "material words in the catalog names. Do NOT hand-place staging pieces one by "
+            "one with place_object."
         ),
         "input_schema": {
             "type": "object",
@@ -335,9 +393,14 @@ TOOL_SCHEMAS = [
     {
         "name": "move_object",
         "description": (
-            "Move a placed item somewhere else. Identify it with `item_ref` (item id, "
-            "category, or 'it'/'that'). Say where with `at` — same waypoint forms as "
-            "place_object (wall / relational wall / focal point / anchor / region)."
+            "Move a placed item. Identify it with `item_ref` (item id, category, or "
+            "'it'/'that'). Say where in whichever way fits:\n"
+            "  • a waypoint:     at={'ref':'wall:back','align':'center'}  (same forms as place_object)\n"
+            "  • exact position: at={'x':3.2,'y':1.4,'rotation':180}\n"
+            "  • a nudge:        by=[0.3,-0.2]   (metres, relative to where it is now)\n"
+            "`by` is the one for small corrections — pulling a chair 20 cm off a wall, "
+            "closing a gap between a sofa and its side table — where no waypoint says what "
+            "you mean."
         ),
         "input_schema": {
             "type": "object",
@@ -354,6 +417,7 @@ TOOL_SCHEMAS = [
                     },
                     "required": ["ref"],
                 },
+                "by": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "Relative move [dx, dy] in metres."},
                 "target_waypoint": {"type": "string", "description": "DEPRECATED — use `at`. Target anchor waypoint."},
             },
             "required": ["item_ref"],
@@ -362,19 +426,60 @@ TOOL_SCHEMAS = [
     {
         "name": "rotate_object",
         "description": (
-            "Rotate a placed item by a delta in degrees (positive = counter-clockwise from "
-            "above). Use this when the user says 'turn the sofa around', 'rotate it 90°', "
-            "or 'face it the other way'. `item_id` accepts either an exact scene item id OR "
-            "a category name like 'sofa', 'chair', 'lamp' — the latter targets the most "
-            "recently placed item in that category."
+            "Turn a piece. Three ways, pick whichever the situation calls for:\n"
+            "  • by an amount:   degrees=90            (positive turns clockwise seen from above)\n"
+            "  • to a heading:   to_degrees=180        (absolute: 0=north/+y, 90=east, 180=south)\n"
+            "  • to face something: face='focal_point:window_1' | 'region:living' | an item_ref\n"
+            "`face` is the one to reach for when an armchair has its back to the sofa or a bench "
+            "faces a wall — you do not have to work out the heading yourself. Rotation is about "
+            "the piece's own centre, so nothing moves."
         ),
         "input_schema": {
             "type": "object",
             "properties": {
-                "item_id": {"type": "string", "description": "Exact item id, or a category alias ('sofa', 'chair', …)."},
-                "degrees": {"type": "number", "description": "Rotation delta in degrees. Common values: 90, 180, -90."},
+                "item_ref": {"type": "string", "description": "Which piece: 'the sofa', 'this one', an item id."},
+                "degrees": {"type": "number", "description": "Relative turn in degrees."},
+                "to_degrees": {"type": "number", "description": "Absolute heading in degrees (0 = north)."},
+                "face": {"type": "string", "description": "A waypoint or item_ref to turn the piece toward."},
+                "item_id": {"type": "string", "description": "DEPRECATED alias for item_ref."},
             },
-            "required": ["item_id", "degrees"],
+            "required": [],
+        },
+    },
+    {
+        "name": "move_group",
+        "description": (
+            "Move SEVERAL pieces together, keeping their arrangement. Nudging a sofa on its own "
+            "orphans the rug and the coffee table that were composed around it; this shifts the "
+            "whole group so the composition survives. Give the pieces in `item_refs` and a "
+            "relative move in metres in `by`. Use it whenever a seating group is in the right "
+            "shape but the wrong place."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "item_refs": {"type": "array", "items": {"type": "string"}, "description": "The pieces to move together."},
+                "by": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "[dx, dy] in metres."},
+            },
+            "required": ["item_refs", "by"],
+        },
+    },
+    {
+        "name": "measure",
+        "description": (
+            "Ask how far apart two things are, in metres. Each of `from` and `to` is an item_ref "
+            "or a waypoint (wall:*, region:*, focal_point:*, anchor:*). Returns centre-to-centre "
+            "distance AND the clear gap between their footprints — the second is what tells you "
+            "whether someone can walk between them. Cheaper than guessing from coordinates, and "
+            "it costs nothing."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "from": {"type": "string", "description": "An item_ref or waypoint."},
+                "to": {"type": "string", "description": "An item_ref or waypoint."},
+            },
+            "required": ["from", "to"],
         },
     },
     {
@@ -402,7 +507,7 @@ TOOL_SCHEMAS = [
             "type": "object",
             "properties": {
                 "item_ref": {"type": "string", "description": "Item id, category, or 'it'/'that'."},
-                "new_asset_key": {"type": "string", "description": "Catalog key of the replacement, e.g. 'sofa.white_linen'."},
+                "new_asset_key": {"type": "string", "description": "Catalog key of the replacement, e.g. 'sofa.ikea_landskrona'."},
             },
             "required": ["item_ref", "new_asset_key"],
         },
@@ -686,12 +791,33 @@ def _clean(schema: dict) -> dict:
     return out
 
 
+# EVERY design generated so far went through furnish_room, so the LAYOUT is the template's for
+# every model and only the PRODUCTS differ between them. That makes "is the scheme compiler
+# helping or hurting?" untestable while it is the only way to furnish a room. Set
+# WRIGHT_NO_SCHEMES=1 to withhold it: the model must then compose the room itself, piece by
+# piece, and the two approaches can be compared instead of argued about.
+# The scheme compiler is OFF by default: the model composes rooms itself, piece by piece.
+# It was the only way to furnish a room, so every design ever generated had the template's
+# layout and only the products differed between models — including the sofa that ended up
+# facing a doorway. Set WRIGHT_SCHEMES=1 to hand furnish_room back.
+NO_SCHEMES = os.environ.get("WRIGHT_SCHEMES", "").strip().lower() not in ("1", "true", "yes", "on")
+# EVERY tool that reaches the scheme compiler, not just the obvious one. design_apartment
+# looks like a palette tool and is not: it runs furnishRoom once per room internally, so
+# withholding furnish_room alone changed nothing — the model simply took the back door, got
+# the same template layout, and did the whole flat in a single call.
+_SCHEME_TOOLS = {"furnish_room", "design_apartment"}
+
+
+def _active() -> list[dict]:
+    return [t for t in TOOL_SCHEMAS if not (NO_SCHEMES and t["name"] in _SCHEME_TOOLS)]
+
+
 def get_tool_schemas(fmt: str = "anthropic") -> list[dict]:
     if fmt == "anthropic":
-        return TOOL_SCHEMAS
+        return _active()
     if fmt in ("openai", "gemini"):
         return [
             {"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": _clean(t["input_schema"])}}
-            for t in TOOL_SCHEMAS
+            for t in _active()
         ]
     raise ValueError(f"Unknown fmt {fmt!r}")

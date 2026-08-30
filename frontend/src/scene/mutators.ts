@@ -17,6 +17,8 @@ import { resolveAgainst, resolveAt, type Alignment, type AtSpec } from './placem
 import { findFreePosition, zoneForPoint, isNonBlocking } from './collision'
 import { sceneObstacles } from './obstacles'
 import { getMeasuredFootprint } from './asset-metrics'
+import { spatialReport } from './spatial-report'
+import { relativePose, type Relation } from './relative-placement'
 import { resolveItemRef, type RefContext } from './item-ref'
 import { useUndoStack } from './undo-stack'
 import { getAsset } from './asset-catalog'
@@ -41,6 +43,8 @@ export interface DispatchResult {
   detail?: string
   error?: string
   renderViewWaypoint?: string | null
+  /** Set by peek_room — the room whose picture is being fetched. */
+  lookedAtZone?: string
 }
 
 const LIGHTING: LightingPreset[] = ['golden_hour', 'midday', 'evening', 'soft_diffuse']
@@ -94,6 +98,29 @@ export function focusOnWaypoint(target: string): void {
   if (box) useCameraRig.getState().requestFocus({ box })
 }
 
+
+/** Where a `face` argument points: a waypoint, or another item. Returns scene [x, y]. */
+function facePoint(ref: string, reg: ReturnType<typeof buildWaypoints>, ctx: RefContext): Vec2 | null {
+  const scene = ctx.scene
+  if (!scene) return null
+  if (ref.startsWith('region:')) {
+    const zoneId = resolveRegion(reg, ref)
+    const z = scene.zones.find((n) => n.id === zoneId)
+    if (!z) return null
+    const xs = z.polygon.map((p) => p[0]), ys = z.polygon.map((p) => p[1])
+    return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]
+  }
+  if (ref.startsWith('wall:')) {
+    const id = resolveWall(reg, { name: ref })
+    const w = scene.walls.find((n) => n.id === id)
+    return w ? [(w.start[0] + w.end[0]) / 2, (w.start[1] + w.end[1]) / 2] : null
+  }
+  const anchor = resolveAnchor(reg, ref)
+  if (anchor) return anchor.position
+  const item = resolveItemRef(scene.items, ref, ctx)
+  return item ? item.position : null
+}
+
 /** Apply tool calls in order. `onRender` fires when a render_view tool is dispatched.
  *  `actor` says who drove them: the agent (chat) or the user (canvas gizmo). Both paths run
  *  through here, so the edit log needs telling apart -- see EditActor. */
@@ -101,6 +128,7 @@ export function dispatch(
   calls: ToolCall[],
   onRender?: (viewWaypoint?: string | null) => void,
   actor: EditActor = 'agent',
+  onLook?: (zoneId: string, zoneName: string) => void,
 ): DispatchResult[] {
   // Every edit recorded in this dispatch is attributed to the caller.
   const rec = (e: EditBody) => useEditMemory.getState().record(e, actor)
@@ -242,6 +270,30 @@ export function dispatch(
           break
         }
         case 'place_object': {
+          // A SET IS ONE CALL. `count` without `index` means the whole set — six chairs at a
+          // table is one call, not six. A live run asked for six and got one, because the model
+          // sent count:6 and reasonably expected six chairs; making it issue six near-identical
+          // calls to say one thing was our mistake, not the model's. Expanding here rather than
+          // deeper down means the whole set still goes through collision, undo and reporting
+          // exactly as individual placements do.
+          const setAt = a.at && typeof a.at === 'object' ? (a.at as Record<string, unknown>) : null
+          const setN = setAt && typeof setAt.count === 'number' ? Math.floor(setAt.count) : 0
+          if (setAt && typeof setAt.of === 'string' && setN > 1 && setAt.index == null) {
+            const expanded = Array.from({ length: Math.min(setN, 12) }, (_, i) => ({
+              name: 'place_object',
+              arguments: { ...a, at: { ...setAt, index: i } },
+            }))
+            const sub = dispatch(expanded as ToolCall[])
+            const okN = sub.filter((r) => r.ok).length
+            results.push(okN === 0
+              ? { tool: call.name, ok: false, error: sub[0]?.error ?? `could not place ${setN} × ${a.asset_key}` }
+              : {
+                  tool: call.name, ok: true,
+                  detail: `${okN} × ${getAsset(String(a.asset_key))?.name ?? a.asset_key} ${setAt.relation} ${String(setAt.of)}`
+                    + (okN < setN ? ` (${setN - okN} would not fit)` : ''),
+                })
+            break
+          }
           const asset = getAsset(String(a.asset_key))
           // An asset key outside the catalog cannot render. Falling back to a 1x1x1 box used
           // to report ok:true and leave an invisible phantom in the scene -- so the model was
@@ -260,10 +312,62 @@ export function dispatch(
           // supported): `against` (surface) or `anchor_waypoint`.
           let position: Vec2 | null = null
           let rotation: number | null = null
+          let elevation = 0
           let placementLabel = ''
           let wallPlacement = false
 
-          if (a.at != null) {
+          // Raw plan coordinates, as an ALTERNATIVE to a waypoint — not a replacement for one.
+          // Waypoints stay the default and keep their clamping and wall-flush behaviour; this
+          // path exists because every design so far was composed by the scheme compiler, so
+          // whether a model can arrange a room better itself has never actually been testable.
+          // The model already has the frame: CURRENT SCENE carries each room's polygon and
+          // every item's position.
+          const atObj = a.at && typeof a.at === 'object' ? (a.at as Record<string, unknown>) : null
+          const rawX = atObj && typeof atObj.x === 'number' ? atObj.x : null
+          const rawY = atObj && typeof atObj.y === 'number' ? atObj.y : null
+
+          // RELATIVE TO ANOTHER PIECE — checked first, because it is the one that expresses
+          // what a designer actually means ("chairs around the table") and the one the model
+          // cannot compute reliably by hand.
+          const relOf = atObj && typeof atObj.of === 'string' ? String(atObj.of) : null
+          const relKind = atObj && typeof atObj.relation === 'string' ? String(atObj.relation) : null
+          if (relOf && relKind && ['facing', 'beside', 'behind', 'under', 'around', 'on'].includes(relKind)) {
+            const anchorItem = resolveItemRef(useScene.getState().scene.items, relOf, refCtx())
+            if (!anchorItem) { results.push({ tool: call.name, ok: false, error: `no item matches "${relOf}" to place relative to` }); break }
+            const anchorFp = getMeasuredFootprint(anchorItem.assetKey) ?? anchorItem.dimensions
+            const pose = relativePose(anchorItem, anchorFp, { width: dims.width, depth: dims.depth }, {
+              relation: relKind as Relation,
+              // The general form, reachable directly: a bearing in the anchor's frame, or a
+              // raw local offset, for the arrangements no shorthand names.
+              bearing: typeof atObj?.bearing === 'number' ? (atObj.bearing as number) : undefined,
+              offset: Array.isArray(atObj?.offset) && (atObj.offset as unknown[]).length === 2
+                ? [Number((atObj.offset as unknown[])[0]), Number((atObj.offset as unknown[])[1])] as Vec2
+                : undefined,
+              gap: typeof atObj?.gap === 'number' ? (atObj.gap as number) : undefined,
+              side: atObj?.side === 'left' ? 'left' : atObj?.side === 'right' ? 'right' : undefined,
+              index: typeof atObj?.index === 'number' ? (atObj.index as number) : undefined,
+              count: typeof atObj?.count === 'number' ? (atObj.count as number) : undefined,
+            })
+            // A piece cannot stand on something smaller than itself — the one check that keeps
+            // `on` honest instead of quietly hanging a table over the edge of a stool.
+            const myFp = getMeasuredFootprint(String(a.asset_key)) ?? { width: dims.width, depth: dims.depth }
+            if (relKind === 'on' && (myFp.width > anchorFp.width + 0.02 || myFp.depth > anchorFp.depth + 0.02)) {
+              results.push({ tool: call.name, ok: false, error: `${a.asset_key} (${myFp.width.toFixed(2)}×${myFp.depth.toFixed(2)} m) is bigger than the top of ${anchorItem.assetKey} (${anchorFp.width.toFixed(2)}×${anchorFp.depth.toFixed(2)} m) — it cannot sit on it.` })
+              break
+            }
+            position = pose.position
+            rotation = pose.rotation
+            elevation = pose.elevation
+            placementLabel = relKind === 'on'
+              ? `on ${getAsset(anchorItem.assetKey)?.name?.split(',')[0] ?? anchorItem.assetKey}`
+              : `${relKind} ${getAsset(anchorItem.assetKey)?.name?.split(',')[0] ?? anchorItem.assetKey}`
+          } else if (rawX != null && rawY != null) {
+            position = [rawX, rawY]
+            rotation = typeof a.orientation === 'number' ? a.orientation
+              : typeof atObj?.rotation === 'number' ? (atObj.rotation as number)
+              : 0
+            placementLabel = `at ${rawX.toFixed(2)}, ${rawY.toFixed(2)}`
+          } else if (a.at != null) {
             const r = resolveAt(reg, { width: dims.width, depth: dims.depth }, a.at as string | AtSpec)
             if ('error' in r) { results.push({ tool: call.name, ok: false, error: r.error }); break }
             position = r.pose.position
@@ -307,7 +411,13 @@ export function dispatch(
           // falls back to catalog dims for an asset not yet rendered this session.
           const measured = getMeasuredFootprint(String(a.asset_key))
           const footprint = { width: measured?.width ?? dims.width, depth: measured?.depth ?? dims.depth }
-          const liveItems = useScene.getState().scene.items
+          // Collision is only meaningful between pieces at the same height. Filtering by level
+          // is what lets a lamp stand on a console without the console shoving it aside — and
+          // it needed no special case for stacking, only the admission that the floor is one
+          // level among several.
+          const liveItems = useScene.getState().scene.items.filter(
+            (it) => Math.abs((it.elevation ?? 0) - (elevation ?? 0)) < 0.05,
+          )
           const found = findFreePosition(
             liveItems,
             position!,
@@ -315,8 +425,10 @@ export function dispatch(
             finalRotation,
             slideDir,
             {
-              zone: zoneForPoint(s.scene.zones, position!),
-              obstacles: sceneObstacles(s.scene, dims.height),
+              // Walls and doorways bound the FLOOR. A piece on a surface is already bounded by
+              // that surface, so re-applying them would push it off the edge.
+              zone: elevation ? undefined : zoneForPoint(s.scene.zones, position!),
+              obstacles: elevation ? [] : sceneObstacles(s.scene, dims.height),
               selfNonBlocking: isNonBlocking(String(a.asset_key)),
             },
           )
@@ -337,6 +449,7 @@ export function dispatch(
             assetKey: String(a.asset_key),
             position: position!,
             rotation: finalRotation,
+            ...(elevation ? { elevation } : {}),
             dimensions: dims,
             placedBy: 'wright_ai',
           }
@@ -348,7 +461,13 @@ export function dispatch(
             category: asset?.category ?? '',
             where: placementLabel,
           })
-          results.push({ tool: call.name, ok: true, detail: `${asset?.name ?? a.asset_key} ${placementLabel}` })
+          // Report the CONSEQUENCES, not the intent. "against wall:back" is what was asked for;
+          // the model needs to know it ended up 0.4 m off after the collision nudge, next to the
+          // rug, facing a blank wall.
+          results.push({
+            tool: call.name, ok: true,
+            detail: `${asset?.name ?? a.asset_key} ${placementLabel} — ${spatialReport(useScene.getState().scene, item)}`,
+          })
           break
         }
         case 'move_object': {
@@ -361,7 +480,22 @@ export function dispatch(
           let pose: { position: Vec2; rotation: number } | null = null
           let label = ''
           let moveError = 'could not resolve destination for move'
-          if (a.at != null) {
+          // Coordinates and nudges, at parity with place_object. Without these the only way to
+          // shift a piece 20 cm off a wall was to re-resolve it against some waypoint that
+          // happened to sit where you wanted, which is not a thing a designer can express.
+          const mAt = a.at && typeof a.at === 'object' ? (a.at as Record<string, unknown>) : null
+          const mx = mAt && typeof mAt.x === 'number' ? mAt.x : null
+          const my = mAt && typeof mAt.y === 'number' ? mAt.y : null
+          const by = Array.isArray(a.by) && a.by.length === 2 && a.by.every((n) => typeof n === 'number')
+            ? (a.by as [number, number]) : null
+
+          if (mx != null && my != null) {
+            pose = { position: [mx, my], rotation: typeof mAt?.rotation === 'number' ? (mAt.rotation as number) : moving.rotation }
+            label = `to ${mx.toFixed(2)}, ${my.toFixed(2)}`
+          } else if (by) {
+            pose = { position: [moving.position[0] + by[0], moving.position[1] + by[1]], rotation: moving.rotation }
+            label = `by ${by[0] >= 0 ? '+' : ''}${by[0]}, ${by[1] >= 0 ? '+' : ''}${by[1]} m`
+          } else if (a.at != null) {
             const r = resolveAt(reg, { width: movingFp.width, depth: movingFp.depth }, a.at as string | AtSpec)
             if ('error' in r) moveError = r.error
             else { pose = r.pose; label = r.label }
@@ -380,17 +514,86 @@ export function dispatch(
           }
           s.moveItem(moving.id, destFound.position, pose.rotation)
           rec({ kind: 'move_object', itemId: moving.id, target: label })
-          results.push({ tool: call.name, ok: true, detail: `${moving.assetKey} → ${label}` })
+          {
+            const after = useScene.getState().scene
+            const moved = after.items.find((i) => i.id === moving.id)
+            results.push({
+              tool: call.name, ok: true,
+              detail: `${moving.assetKey} → ${label}${moved ? ` — ${spatialReport(after, moved)}` : ''}`,
+            })
+          }
           break
         }
         case 'rotate_object': {
-          const ref = String(a.item_id ?? a.target ?? '').trim()
-          const delta = typeof a.degrees === 'number' ? a.degrees : 90
+          const ref = String(a.item_ref ?? a.item_id ?? a.target ?? '').trim()
           const target = resolveItemRef(useScene.getState().scene.items, ref, refCtx())
           if (!target) { results.push({ tool: call.name, ok: false, error: `no item matches "${ref}"` }); break }
+
+          // Three ways to say it. `face` is the one that matters in practice: an armchair with
+          // its back to the sofa is the commonest thing to fix, and working out the heading
+          // from two positions is exactly the arithmetic a model should not be doing.
+          let delta: number
+          let how: string
+          if (typeof a.face === 'string' && a.face.trim()) {
+            const to = facePoint(String(a.face), reg, refCtx())
+            if (!to) { results.push({ tool: call.name, ok: false, error: `cannot find "${a.face}" to face` }); break }
+            // Scene axes: 0° faces +y (north), 90° faces +x (east).
+            const want = (Math.atan2(to[0] - target.position[0], to[1] - target.position[1]) * 180) / Math.PI
+            delta = want - target.rotation
+            how = `to face ${a.face}`
+          } else if (typeof a.to_degrees === 'number') {
+            delta = a.to_degrees - target.rotation
+            how = `to ${a.to_degrees}°`
+          } else {
+            delta = typeof a.degrees === 'number' ? a.degrees : 90
+            how = `${delta >= 0 ? '+' : ''}${delta}°`
+          }
+          delta = ((delta % 360) + 540) % 360 - 180      // shortest way round
           s.rotateItem(target.id, delta)
-          rec({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: delta })
-          results.push({ tool: call.name, ok: true, detail: `${target.assetKey} +${delta}°` })
+          rec({ kind: 'rotate_object', itemId: target.id, assetKey: target.assetKey, degrees: Math.round(delta) })
+          results.push({ tool: call.name, ok: true, detail: `${target.assetKey} ${how}` })
+          break
+        }
+        case 'move_group': {
+          // Composition-level edit. Moving a sofa alone orphans the rug and table that were
+          // arranged around it; this keeps the relationship and shifts the whole thing.
+          const refs = Array.isArray(a.item_refs) ? (a.item_refs as unknown[]).map(String) : []
+          const by = Array.isArray(a.by) && a.by.length === 2 ? (a.by as [number, number]) : null
+          if (!refs.length || !by) { results.push({ tool: call.name, ok: false, error: 'move_group needs item_refs and by=[dx,dy]' }); break }
+          const targets = refs
+            .map((r) => resolveItemRef(useScene.getState().scene.items, r, refCtx()))
+            .filter((x): x is ItemNode => !!x)
+          if (!targets.length) { results.push({ tool: call.name, ok: false, error: `none of ${refs.join(', ')} matched an item` }); break }
+          for (const t of targets) {
+            const next: Vec2 = [t.position[0] + by[0], t.position[1] + by[1]]
+            s.moveItem(t.id, next, t.rotation)
+            rec({ kind: 'move_object', itemId: t.id, target: `${next[0].toFixed(2)},${next[1].toFixed(2)}` })
+          }
+          results.push({
+            tool: call.name, ok: true,
+            detail: `moved ${targets.length} pieces by ${by[0] >= 0 ? '+' : ''}${by[0]}, ${by[1] >= 0 ? '+' : ''}${by[1]} m`,
+          })
+          break
+        }
+        case 'measure': {
+          const scene = useScene.getState().scene
+          const at = (ref: string): { p: Vec2; r: number; label: string } | null => {
+            const pt = facePoint(ref, reg, refCtx())
+            if (!pt) return null
+            const item = resolveItemRef(scene.items, ref, refCtx())
+            const f = item ? (getMeasuredFootprint(item.assetKey) ?? item.dimensions) : null
+            return { p: pt, r: f ? Math.max(f.width, f.depth) / 2 : 0, label: ref }
+          }
+          const A = at(String(a.from ?? '')), B = at(String(a.to ?? ''))
+          if (!A || !B) { results.push({ tool: call.name, ok: false, error: `cannot locate ${!A ? a.from : a.to}` }); break }
+          const centres = Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1])
+          const gap = centres - A.r - B.r
+          results.push({
+            tool: call.name, ok: true,
+            // The gap is the number that answers the real question — whether a person fits
+            // through. 0.6 m is a squeeze, 0.9 m is a walkway.
+            detail: `${A.label} → ${B.label}: ${centres.toFixed(2)} m centre to centre, ${gap.toFixed(2)} m clear${gap < 0 ? ' (OVERLAPPING)' : gap < 0.6 ? ' (too tight to walk)' : ''}`,
+          })
           break
         }
         case 'delete_object': {
@@ -686,6 +889,20 @@ export function dispatch(
         case 'restore_state': {
           const ok = useSceneHistory.getState().restore(String(a.name))
           results.push({ tool: call.name, ok, detail: ok ? `restored "${a.name}"` : undefined, error: ok ? undefined : `no saved state "${a.name}"` })
+          break
+        }
+        case 'peek_room': {
+          // Resolve the room, then hand it to the caller: the picture itself is rendered and
+          // uploaded asynchronously, and dispatch is synchronous.
+          const region = String(a.region ?? '')
+          const zoneId = resolveRegion(reg, region)
+          const zone = zoneId ? s.scene.zones.find((z) => z.id === zoneId) : null
+          if (!zone) {
+            results.push({ tool: call.name, ok: false, error: `unknown region '${region}' — use a region waypoint, e.g. region:living` })
+            break
+          }
+          onLook?.(zone.id, zone.name)
+          results.push({ tool: call.name, ok: true, detail: `looking at ${zone.name}`, lookedAtZone: zone.name })
           break
         }
         case 'render_view': {
