@@ -69,8 +69,12 @@ export interface ToolCallSpec { id: string; type: 'function'; function: { name: 
  * is collapsed to a plain `content` summary across turns; only the in-flight loop carries the
  * verbose `tool_calls` / `role:'tool'` pairs (the scene snapshot already encodes the outcome).
  */
+export type ContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } }
+
 export type ResolverMessage =
-  | { role: 'user' | 'assistant'; content: string | null; tool_calls?: ToolCallSpec[] }
+  | { role: 'user' | 'assistant'; content: string | ContentPart[] | null; tool_calls?: ToolCallSpec[] }
   | { role: 'tool'; tool_call_id: string; content: string }
 
 /** @deprecated use ResolverMessage. Kept for the non-streaming sendChat signature. */
@@ -106,6 +110,10 @@ export interface StreamHandlers {
   onMessageDelta?: (chunk: string) => void
   /** A whole reply message (non-streaming providers, or a final flush). Replaces. */
   onMessage: (text: string) => void
+  /** A chunk of the model's THINKING as it streams. Append, don't replace.
+   *  Reasoning at high effort can run for many seconds before a single tool call appears;
+   *  without this the UI has nothing to show and the wait reads as a hang rather than work. */
+  onReasoningDelta?: (chunk: string) => void
   onError: (detail: string) => void
 }
 
@@ -175,6 +183,8 @@ export async function sendChatStream(
         handlers.onToolCall({ name: ev.name, arguments: ev.arguments ?? {} })
       } else if (ev.type === 'message_delta' && ev.text) {
         ;(handlers.onMessageDelta ?? handlers.onMessage)(ev.text)
+      } else if (ev.type === 'reasoning_delta' && ev.text) {
+        handlers.onReasoningDelta?.(ev.text)
       } else if (ev.type === 'message' && ev.text) {
         handlers.onMessage(ev.text)
       } else if (ev.type === 'error') handlers.onError(ev.detail ?? 'Resolver error')

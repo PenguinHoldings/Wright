@@ -7,7 +7,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import ChatStep, { type ChatStepData, type StepStatus } from './ChatStep'
 import Markdown from './Markdown'
-import WorkingIndicator from './WorkingIndicator'
+import WorkingIndicator, { ThinkingLine } from './WorkingIndicator'
 import { sendChatStream, renderScene, type Provider, type ToolCall, type ResolverMessage } from '../resolver/client'
 import { dispatch, focusOnWaypoint, type DispatchResult } from '../scene/mutators'
 import { useScene } from '../scene/store'
@@ -56,6 +56,9 @@ interface ChatMsg {
   content: string | null
   blocks: Block[]
   loading?: boolean
+  /** The model's thinking as it streams. Shown only while the message is still working, and
+   *  never persisted as content — it is a progress tell, not part of the transcript. */
+  thinking?: string
   error?: string
   /** Hosted reference-image URLs this user turn carried. Kept so the images stay in the
    *  conversation instead of informing one turn and vanishing -- see buildBaseHistory. */
@@ -359,6 +362,10 @@ export default function ChatPanel() {
    *  block if the last thing it did was talk, else start a new one — so prose interleaves with
    *  tool steps in arrival order (a tool call "closes" the current line; later text opens a new
    *  one). This is what makes the turn read like an agent working, not a list of chips. */
+  // Buffer for streamed reasoning: accumulated per turn, flushed to state on a timer.
+  const thinkBuf = useRef('')
+  const thinkTimer = useRef<number | null>(null)
+
   const appendTextDelta = useCallback((id: string, chunk: string) => {
     updateAssistant(id, (m) => {
       const last = m.blocks[m.blocks.length - 1]
@@ -486,6 +493,7 @@ export default function ChatPanel() {
       ...(refUrls.length ? { refUrls } : {}),
     }
     const replyId = crypto.randomUUID()
+    thinkBuf.current = ''
     // Turn token: if a question-bypass starts a new turn while the old loop is winding
     // down, the old loop's cleanup must not clobber this turn's loading state.
     turnIdRef.current = replyId
@@ -564,6 +572,20 @@ export default function ChatPanel() {
             roundMessage += chunk
             appendTextDelta(replyId, chunk)
           },
+          // THINKING, LIVE. At effort=high the model can reason for many seconds before the
+          // first tool call, and the UI had nothing to show for it — the turn looked hung
+          // rather than busy. Buffered through a ref and flushed on a timer: a token-rate
+          // setState here would re-render the whole transcript hundreds of times a turn.
+          onReasoningDelta: (chunk) => {
+            thinkBuf.current += chunk
+            if (thinkTimer.current == null) {
+              thinkTimer.current = window.setTimeout(() => {
+                thinkTimer.current = null
+                const text = thinkBuf.current
+                updateAssistant(replyId, (m) => ({ ...m, thinking: text }))
+              }, 140)
+            }
+          },
           onMessage: (msg) => {
             roundMessage = msg
             appendBlock(replyId, { kind: 'text', id: crypto.randomUUID(), text: msg })
@@ -572,7 +594,7 @@ export default function ChatPanel() {
         }, model, refUrls)
 
         const err: string | null = streamError
-        if (err) { updateAssistant(replyId, (m) => ({ ...m, loading: false, error: err })); break }
+        if (err) { updateAssistant(replyId, (m) => ({ ...m, loading: false, thinking: undefined, error: err })); break }
         if (roundCalls.length === 0) break  // model just talked → turn complete
 
         // A question round pauses here until the card is clicked (or bypassed by typing).
@@ -687,10 +709,11 @@ export default function ChatPanel() {
           data: { edits: okEdits, delta: billTotalSnapshot() - billBefore },
         })
       }
-      updateAssistant(replyId, (m) => ({ ...m, loading: false }))
+      if (thinkTimer.current != null) { clearTimeout(thinkTimer.current); thinkTimer.current = null }
+      updateAssistant(replyId, (m) => ({ ...m, loading: false, thinking: undefined }))
     } catch (e) {
       const error = e instanceof Error ? e.message : 'Request failed'
-      updateAssistant(replyId, (m) => ({ ...m, loading: false, error }))
+      updateAssistant(replyId, (m) => ({ ...m, loading: false, thinking: undefined, error }))
     } finally {
       // A bypassed question hands the session to the newer turn — only the owner of the
       // current turn token may reset shared state.
@@ -886,7 +909,11 @@ export default function ChatPanel() {
                 <div className="text-[14px] leading-[1.7] text-ink"><Markdown text={msg.content} /></div>
               )}
 
-              {showLoader && <WorkingIndicator />}
+              {showLoader && (
+                msg.thinking
+                  ? <ThinkingLine text={msg.thinking} />
+                  : <WorkingIndicator />
+              )}
             </div>
           )
         })}

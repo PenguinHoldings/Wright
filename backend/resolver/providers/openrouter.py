@@ -11,16 +11,41 @@ from ..tools import get_tool_schemas
 from ..trace import build_trace
 
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
-# Default model, chosen by measurement rather than reputation (2026-08-29). Beat every other
-# arm of a full-loop bake-off -- 12 single edits + 4 multi-turn sessions + a co-editing check,
-# 3 repeats, 120 assertions -- scoring 100% with 1.00 rounds/turn, 2750ms/turn and 3/3 on
-# respecting a correction the user made by hand. Against the previous default that is 496ms
-# faster per turn at less than half the price. See frontend/src/eval/run-models.test.ts.
+# Default model, chosen by measurement (2026-08-29). MULTIMODAL on purpose: interior design
+# is image-led, a pinned reference stays in the conversation, and one model for the whole
+# session beats switching mid-conversation.
+#
+# Full-loop bake-off (12 single edits + 4 multi-turn sessions + a co-editing check, 3 repeats,
+# 120 assertions each) -- see frontend/src/eval/run-models.test.ts:
+#
+#   qwen/qwen3.7-flash        100%  co-edit 3/3  $0.03/$0.13  reads images
+#   deepseek-v4-flash-0731    100%  co-edit 3/3  $0.04/$0.09  text only
+#   google/gemini-2.5-flash   100%  co-edit 0/2  $0.30/$2.50  reads images
+#   qwen/qwen3.8-flash         97%  co-edit 0/3  $0.15/$0.47  reads images
+#
+# The co-edit column decided it: gemini-2.5-flash and qwen3.8 both moved a piece the user had
+# positioned BY HAND while scoring ~100% on everything else, and gemini was handling every
+# turn of any reference-led session. qwen3.7 costs ~750ms/turn more than the deepseek build
+# -- it has a single Alibaba endpoint at 63 tok/s where deepseek routes across 29 providers
+# to Reka at 131 tok/s, so that gap is provider-bound, not model quality.
+#
 # Override per-request from the UI picker or globally via OPENROUTER_MODEL.
-DEFAULT_MODEL = "deepseek/deepseek-v4-flash-0731"
+DEFAULT_MODEL = "qwen/qwen3.7-flash"
 # Provider routing preference. "throughput" picks the fastest-serving backend for the model;
 # set OPENROUTER_PROVIDER_SORT="" (or "price") to opt out / favour cost instead.
 DEFAULT_SORT = "throughput"
+
+
+
+def _reasoning_spec() -> dict:
+    """The `reasoning` block: on/off, and how hard when on."""
+    on = os.environ.get("OPENROUTER_REASONING", "0").strip().lower() in ("1", "true", "yes", "on")
+    if not on:
+        return {"enabled": False}
+    effort = os.environ.get("OPENROUTER_REASONING_EFFORT", "medium").strip().lower()
+    if effort not in ("low", "medium", "high"):
+        effort = "medium"
+    return {"enabled": True, "effort": effort}
 
 
 def _mandates_reasoning(status: int, body: str) -> bool:
@@ -58,18 +83,28 @@ class OpenRouterResolver(Resolver):
             "messages": [{"role": "system", "content": system_content}, *messages],
             "tools": get_tool_schemas("openai"),
             "tool_choice": "auto",
-            "temperature": 0.1,
+            # Temperature. 0.1 was right when a turn was one typed edit and the only virtue was
+            # obedience. Composing a room is a different job: at 0.1 a model returns the same
+            # safe arrangement every time and will not explore an alternative when its first
+            # answer is poor. Raise it with OPENROUTER_TEMPERATURE when judging design quality.
+            "temperature": float(os.environ.get("OPENROUTER_TEMPERATURE", "0.1")),
             # Cap output so streaming doesn't reserve the model's full (65k) budget up front
             # (that 402s on metered credits) — but NOT too low: reasoning models (Sonnet 5,
             # GPT-5.x) count their hidden thinking against max_tokens, and a whole-apartment
             # round can emit 20+ tool calls. 2048 made SOTA models go silent (budget burned
             # on reasoning → zero visible output) or truncate mid-tool-call.
             "max_tokens": int(os.environ.get("OPENROUTER_MAX_TOKENS", "16384")),
-            # The resolver's leverage is the tool surface, not chain-of-thought — hidden
-            # reasoning only adds latency + spends the token budget invisibly. Models without
-            # a reasoning mode ignore this; models that MANDATE it reject the request, which
-            # _without_reasoning() below recovers from. Set OPENROUTER_REASONING=1 to opt in.
-            "reasoning": {"enabled": os.environ.get("OPENROUTER_REASONING", "0") == "1"},
+            # Reasoning. Off by default, which was the right call when the turn was one typed
+            # edit: hidden thinking only added latency and spent the token budget invisibly.
+            # It is a much less obvious call now that a turn means composing a room against
+            # several constraints at once — fit, circulation, sightlines, a reference — and
+            # then looking at the result and revising. That is the shape of task reasoning is
+            # for, and every SOTA model in the picker has been running with it disabled.
+            #
+            # OPENROUTER_REASONING=1 turns it on; OPENROUTER_REASONING_EFFORT=low|medium|high
+            # sets how much. Models with no reasoning mode ignore both; models that MANDATE
+            # reasoning reject `enabled: false`, which _without_reasoning() recovers from.
+            "reasoning": _reasoning_spec(),
             "stream": stream,
         }
         if self.sort:
@@ -191,6 +226,15 @@ class OpenRouterResolver(Resolver):
                     choice = (chunk.get("choices") or [{}])[0]
                     finish_reason = choice.get("finish_reason") or finish_reason
                     delta = choice.get("delta", {}) or {}
+                    # THINKING, STREAMED. OpenRouter emits reasoning tokens on `delta.reasoning`
+                    # (some models use `reasoning_content`), and nothing here consumed either —
+                    # so with effort=high the model could think for twenty seconds while the UI
+                    # showed absolutely nothing. The turn was not slower than it looked; it was
+                    # silent, which is worse. Forwarding it costs nothing and turns dead air
+                    # into visible progress.
+                    _think = delta.get("reasoning") or delta.get("reasoning_content")
+                    if _think:
+                        yield {"type": "reasoning_delta", "text": _think}
                     if delta.get("content"):
                         chunk = delta["content"]
                         # Models habitually open with a couple of blank lines, which render
