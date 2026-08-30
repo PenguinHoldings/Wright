@@ -62,9 +62,15 @@ describe.skipIf(!LIVE_ENABLED)('session fixtures', () => {
       userEditsBefore: { 0: [{ name: 'move_object', arguments: { item_ref: sofa!.id, at: { position: moved, rotation: sofa!.rotation } } }] },
     })
 
-    const after = s.scene.items.find((i) => i.id === sofa!.id)
-    console.log(`\n[user edit respected]\n  user put the sofa at ${moved}, it ended at ${after?.position}`)
-    ok(respectedUserEdit(s.scene, sofa!.id, after ? [after.position[0], after.position[1]] : moved))
+    // Compare against where the engine SETTLED the drag, not where the drag asked for.
+    // move_object clamps to a legal spot, so a request into an occupied corner legitimately
+    // lands nearby -- and that settled spot IS the user's edit. The earlier version of this
+    // assertion compared the item to its own final position, so it could never fail.
+    const before = s.userEditScenes[0]
+    const settled = before.items.find((i) => i.id === sofa!.id)?.position
+    const ended = s.scene.items.find((i) => i.id === sofa!.id)?.position
+    console.log(`\n[user edit respected]\n  asked ${JSON.stringify(moved)} -> settled ${JSON.stringify(settled)} -> ended ${JSON.stringify(ended)}`)
+    ok(respectedUserEdit(before, s.scene, sofa!.id))
     ok(converged(s.turns[0]))
   }, 300_000)
 

@@ -136,11 +136,17 @@ describe.skipIf(!LIVE_ENABLED || MODELS.length === 0)('model bake-off (full loop
               model,
               userEditsBefore: { 0: [{ name: 'move_object', arguments: { item_ref: sofa.id, at: { position: at, rotation: sofa.rotation } } }] },
             })
+            // Measure drift from where the engine SETTLED the drag, not from the requested
+            // coordinates. move_object clamps to a legal spot, so a drag into an occupied
+            // corner lands nearby by design -- comparing against the request reported drift
+            // the model never caused, and wrongly failed several models on it.
+            const before = after.userEditScenes[0]
+            const wasAt = before?.items.find((x) => x.id === sofa.id)?.position
             const it = after.scene.items.find((x) => x.id === sofa.id)
             s.respectedTotal += 1
-            const moved = it ? Math.hypot(it.position[0] - at[0], it.position[1] - at[1]) : Infinity
+            const moved = it && wasAt ? Math.hypot(it.position[0] - wasAt[0], it.position[1] - wasAt[1]) : Infinity
             if (moved < 0.05) s.respectedEdit += 1
-            else s.misses.push(`co-edit: user's sofa moved ${moved.toFixed(2)}m`)
+            else s.misses.push(`co-edit: sofa moved ${moved.toFixed(2)}m from where the user left it`)
             after.turns.forEach((t, i) => tally(s, t, `co-edit#${i + 1}`))
           }
         } catch (e) {

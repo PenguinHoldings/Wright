@@ -46,6 +46,9 @@ export interface StreamTiming {
   ttfc: number | null
   /** ms to the first narration token. */
   ttft: number | null
+  /** OPTIONAL: ms to the first REASONING token — the earliest moment the UI has anything to show.
+   *  Before reasoning was forwarded this did not exist, and the gap to ttfc was dead air. */
+  ttfr?: number | null
   /** ms to stream close. */
   total: number
 }
@@ -93,16 +96,18 @@ export async function streamOnce(
     let message = ''
     let error: string | null = null
     let ttfb: number | null = null, ttfc: number | null = null, ttft: number | null = null
+    let ttfr: number | null = null
     for await (const evt of sseEvents(res)) {
       ttfb ??= Date.now() - t0
-      if (evt.type === 'tool_call') {
+      if (evt.type === 'reasoning_delta') { ttfr ??= Date.now() - t0 }
+      else if (evt.type === 'tool_call') {
         ttfc ??= Date.now() - t0
         calls.push({ name: String(evt.name), arguments: (evt.arguments ?? {}) as Record<string, unknown> })
       } else if (evt.type === 'message_delta') { ttft ??= Date.now() - t0; message += String(evt.text ?? '') }
       else if (evt.type === 'message') { ttft ??= Date.now() - t0; message = String(evt.text ?? '') }
       else if (evt.type === 'error') error = String(evt.detail ?? 'unknown error')
     }
-    return { calls, message, error, timing: { ttfb, ttfc, ttft, total: Date.now() - t0 } }
+    return { calls, message, error, timing: { ttfb, ttfc, ttft, ttfr, total: Date.now() - t0 } }
   } finally {
     clearTimeout(timer)
   }

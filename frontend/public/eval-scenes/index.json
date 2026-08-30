@@ -1,0 +1,300 @@
+[
+ {
+  "id": "control-no-reference__openai-gpt-5.6-luna",
+  "reference": "control-no-reference",
+  "model": "openai/gpt-5.6-luna",
+  "pieces": 9,
+  "names": [
+   "KIVIK 3-seat sofa, tibbleby beige grey",
+   "MÄVINN Rug 170x240 cm, beige green",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "HERRÅKRA Armchair, vissle grey",
+   "LACK Side table 55x55 cm, white stained oak effect",
+   "LAUTERS Floor lamp, ash white",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "FEJKA Artificial potted plant",
+   "BARLAST Floor lamp 150 cm, black white"
+  ]
+ },
+ {
+  "id": "control-no-reference__qwen-qwen3.8-flash",
+  "reference": "control-no-reference",
+  "model": "qwen/qwen3.8-flash",
+  "pieces": 7,
+  "names": [
+   "ROCKSJÖN 2-seat sofa, blekinge white",
+   "MÄVINN Rug 170x240 cm, beige green",
+   "LACK Coffee table 90x55 cm, white",
+   "GRÖTÅN Chair, groetan tibbleby dark beige",
+   "LACK Coffee table 90x55 cm, white",
+   "BARLAST Floor lamp 150 cm, black white",
+   "FEJKA Artificial potted plant, in/outdoor"
+  ]
+ },
+ {
+  "id": "control-no-reference__z-ai-glm-5.3-flash",
+  "reference": "control-no-reference",
+  "model": "z-ai/glm-5.3-flash",
+  "pieces": 7,
+  "names": [
+   "KIVIK 3-seat sofa, tibbleby beige grey",
+   "MÄVINN Rug 170x240 cm, beige green",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "POÄNG Armchair, walnut effect knisa light beige",
+   "LACK Side table 55x55 cm, white stained oak effect",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "FEJKA Artificial potted plant"
+  ]
+ },
+ {
+  "id": "green-brass__openai-gpt-5.6-luna",
+  "reference": "green-brass",
+  "model": "openai/gpt-5.6-luna",
+  "pieces": 9,
+  "names": [
+   "LILLESÄTER 3-seat sofa, gunnared bright green yellow",
+   "MÄVINN Rug 170x240 cm, beige green",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "STOCKHOLM 2025 Armchair, djurmo grey white",
+   "LÖVBACKEN Side table 77x39 cm, medium brown",
+   "SOLKLINT Table lamp 28 cm, brass grey clear glass",
+   "FEJKA Artificial potted plant",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "LAUTERS Floor lamp, ash white"
+  ]
+ },
+ {
+  "id": "green-brass__qwen-qwen3.8-flash",
+  "reference": "green-brass",
+  "model": "qwen/qwen3.8-flash",
+  "pieces": 7,
+  "names": [
+   "LILLESÄTER 3-seat sofa, gunnared bright green yellow",
+   "MÄVINN Rug 170x240 cm, beige green",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "GRÖTÅN Chair, groetan tibbleby dark beige",
+   "BURVIK Side table 38 cm, black",
+   "UPPVIND Floor lamp 150 cm, brass plated white",
+   "FEJKA Artificial potted plant, in/outdoor"
+  ]
+ },
+ {
+  "id": "green-brass__z-ai-glm-5.3-flash",
+  "reference": "green-brass",
+  "model": "z-ai/glm-5.3-flash",
+  "pieces": 7,
+  "names": [
+   "LILLESÄTER 3-seat sofa, gunnared bright green yellow",
+   "MÄVINN Rug 170x240 cm, beige green",
+   "TORSJÖ Coffee table 88 cm, gold effect glass",
+   "TULLSTA Armchair, nordvalla medium grey",
+   "BURVIK Side table 38 cm, black",
+   "UPPVIND Floor lamp 150 cm, brass plated white",
+   "FEJKA Artificial potted plant, in/outdoor"
+  ]
+ },
+ {
+  "id": "leather-black__openai-gpt-5.6-luna",
+  "reference": "leather-black",
+  "model": "openai/gpt-5.6-luna",
+  "pieces": 8,
+  "names": [
+   "LANDSKRONA 4-seat sofa, with chaise longue grann bomstad golden brown metal",
+   "RIDSTIG Rug, flatwoven 170x240 cm, off white red",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "STRANDMON Armchair and footstool, grann bomstad dark brown",
+   "LACK Coffee table 90x55 cm, white",
+   "HEKTAR Floor lamp with 3-spot, dark grey",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "BURVIK Side table 38 cm, black"
+  ]
+ },
+ {
+  "id": "leather-black__qwen-qwen3.8-flash",
+  "reference": "leather-black",
+  "model": "qwen/qwen3.8-flash",
+  "pieces": 9,
+  "names": [
+   "LANDSKRONA 2-seat sofa, grann bomstad golden brown metal",
+   "MÄVINN Rug 170x240 cm, beige green",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "STRANDMON Armchair and footstool, grann bomstad dark brown",
+   "BURVIK Side table 38 cm, black",
+   "HEKTAR Floor lamp with 3-spot, dark grey",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "VIDJA Floor lamp 138 cm, white"
+  ]
+ },
+ {
+  "id": "leather-black__z-ai-glm-5.3-flash",
+  "reference": "leather-black",
+  "model": "z-ai/glm-5.3-flash",
+  "pieces": 7,
+  "names": [
+   "LANDSKRONA 2-seat sofa, grann bomstad golden brown metal",
+   "RIDSTIG Rug, flatwoven 170x240 cm, off white red",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "STRANDMON Armchair and footstool, grann bomstad dark brown",
+   "BURVIK Side table 38 cm, black",
+   "BARLAST Floor lamp 150 cm, black white",
+   "FEJKA Artificial potted plant, in/outdoor"
+  ]
+ },
+ {
+  "id": "pale-oak__openai-gpt-5.6-luna",
+  "reference": "pale-oak",
+  "model": "openai/gpt-5.6-luna",
+  "pieces": 12,
+  "names": [
+   "ÄPPLARYD 2-seat sofa, lejde light grey",
+   "VOLLERSLEV Rug, high pile 200x300 cm, beige",
+   "LACK Coffee table 90x55 cm, white",
+   "AGEN Armchair with cushion, rattan norna natural",
+   "LACK Side table 35x35 cm, white",
+   "LAUTERS Floor lamp, ash white",
+   "FEJKA Artificial potted plant",
+   "DANDERYD Dining table 180x90 cm, black",
+   "MÅNHULT Chair",
+   "MÅNHULT Chair",
+   "MÅNHULT Chair",
+   "MÅNHULT Chair"
+  ]
+ },
+ {
+  "id": "pale-oak__qwen-qwen3.8-flash",
+  "reference": "pale-oak",
+  "model": "qwen/qwen3.8-flash",
+  "pieces": 7,
+  "names": [
+   "ÄPPLARYD 2-seat sofa, lejde light grey",
+   "MÄVINN Rug 170x240 cm, beige green",
+   "BORGEBY Coffee table 70 cm, black",
+   "HERRÅKRA Armchair, vissle grey",
+   "ÄMMARYD Side table 59x40 cm, white",
+   "GULLSUDARE Pendant lamp shade 45 cm, white handmade",
+   "FEJKA Artificial potted plant, in/outdoor"
+  ]
+ },
+ {
+  "id": "pale-oak__z-ai-glm-5.3-flash",
+  "reference": "pale-oak",
+  "model": "z-ai/glm-5.3-flash",
+  "pieces": 14,
+  "names": [
+   "STOCKHOLM 2025 3-seat sofa, sundhamn beige",
+   "VOLLERSLEV Rug, high pile 200x300 cm, beige",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "LACK Side table 55x55 cm, white stained oak effect",
+   "LAUTERS Floor lamp, ash white",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "DANDERYD Dining table 180x90 cm, black",
+   "Wooden Dining Chair",
+   "Wooden Dining Chair",
+   "Wooden Dining Chair",
+   "Wooden Dining Chair",
+   "SANDARED Pouffe 56 cm, grey",
+   "YTLÄGE Pendant lamp 43 cm, white",
+   "IKEA PS 2026 Shelving unit 160x35x161 cm, pine"
+  ]
+ },
+ {
+  "id": "soft-grey__openai-gpt-5.6-luna",
+  "reference": "soft-grey",
+  "model": "openai/gpt-5.6-luna",
+  "pieces": 10,
+  "names": [
+   "KIVIK 3-seat sofa, tibbleby beige grey",
+   "LÄTTBETONG Rug flatwoven, in/outdoor 160x230 cm, beige light brown",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "STOCKHOLM 2025 Armchair, djurmo grey white",
+   "LÖVBACKEN Side table 77x39 cm, medium brown",
+   "KRYSSMAST Floor lamp base, brass plated",
+   "FEJKA Artificial potted plant",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "BARLAST Floor lamp 150 cm, black white",
+   "HEKTOGRAM Floor uplighter, silver colour white"
+  ]
+ },
+ {
+  "id": "soft-grey__qwen-qwen3.8-flash",
+  "reference": "soft-grey",
+  "model": "qwen/qwen3.8-flash",
+  "pieces": 8,
+  "names": [
+   "KIVIK Corner sofa, 4-seat, kelinge grey turquoise",
+   "TIDTABELL Rug, flatwoven 133x195 cm, grey",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "SALTSJÖBADEN Armchair, fridtuna light beige",
+   "BURVIK Side table 38 cm, black",
+   "LAUTERS Floor lamp, ash white",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "SKOTTORP / SKAFTET Floor lamp, arched, light grey"
+  ]
+ },
+ {
+  "id": "soft-grey__z-ai-glm-5.3-flash",
+  "reference": "soft-grey",
+  "model": "z-ai/glm-5.3-flash",
+  "pieces": 9,
+  "names": [
+   "KIVIK Corner sofa, 4-seat, kelinge grey turquoise",
+   "VOLLERSLEV Rug, high pile 200x300 cm, beige",
+   "TORSJÖ Coffee table 88 cm, gold effect glass",
+   "HERRÅKRA Armchair, vissle grey",
+   "BURVIK Side table 38 cm, black",
+   "HEKTAR Floor lamp with 3-spot, dark grey",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "IKEA PS 2026 Shelving unit 160x35x161 cm, pine",
+   "UPPVIND Floor lamp 150 cm, brass plated white"
+  ]
+ },
+ {
+  "id": "white-minimal__openai-gpt-5.6-luna",
+  "reference": "white-minimal",
+  "model": "openai/gpt-5.6-luna",
+  "pieces": 9,
+  "names": [
+   "SALTSJÖBADEN 2-seat sofa, blekinge white",
+   "LÄTTBETONG Rug flatwoven, in/outdoor 160x230 cm, beige light brown",
+   "VALNÄS Coffee table 118x72 cm, oak veneer",
+   "STOCKHOLM 2025 Armchair, djurmo grey white",
+   "LÖVBACKEN Side table 77x39 cm, medium brown",
+   "LAUTERS Floor lamp, ash white",
+   "FEJKA Artificial potted plant",
+   "FEJKA Artificial potted plant, in/outdoor",
+   "UPPVIND Floor lamp 150 cm, brass plated white"
+  ]
+ },
+ {
+  "id": "white-minimal__qwen-qwen3.8-flash",
+  "reference": "white-minimal",
+  "model": "qwen/qwen3.8-flash",
+  "pieces": 7,
+  "names": [
+   "SALTSJÖBADEN 2-seat sofa, blekinge white",
+   "TIDTABELL Rug, flatwoven 133x195 cm, grey",
+   "TORSJÖ Coffee table 88 cm, gold effect glass",
+   "SKÅLBODA Armchair, white",
+   "LACK Side table 55x55 cm, white stained oak effect",
+   "VIDJA Floor lamp 138 cm, white",
+   "FEJKA Artificial potted plant"
+  ]
+ },
+ {
+  "id": "white-minimal__z-ai-glm-5.3-flash",
+  "reference": "white-minimal",
+  "model": "z-ai/glm-5.3-flash",
+  "pieces": 8,
+  "names": [
+   "SALTSJÖBADEN 2-seat sofa, blekinge white",
+   "VOLLERSLEV Rug, high pile 200x300 cm, beige",
+   "LACK Coffee table 90x55 cm, white",
+   "BUSKBO Armchair, rattan",
+   "LACK Side table 55x55 cm, white stained oak effect",
+   "LAUTERS Floor lamp, ash white",
+   "FEJKA Artificial potted plant",
+   "HAVSTA TV bench with plinth 160x47x62 cm, white"
+  ]
+ }
+]

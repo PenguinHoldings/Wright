@@ -1,67 +1,48 @@
 /**
- * Latency profile of the co-editing loop.
+ * How long is the UI silent?
  *
- *   WRIGHT_EVAL_LIVE=1 npx vitest run src/eval/run-latency.test.ts
+ *   WRIGHT_EVAL_LIVE=1 WRIGHT_EVAL_MODELS="a/b" npx vitest run src/eval/run-latency.test.ts
  *
- * The number that matters is NOT the turn total. ChatPanel dispatches inside onToolCall, so
- * the viewport changes the moment the first tool call streams in — everything after that is
- * narration the user reads while already looking at the result. So we profile:
+ * The complaint was "latency is much worse", and the instinct is to make the model think less.
+ * That is the wrong lever if the turn is not slow but SILENT: at effort=high a model reasons for
+ * seconds before its first tool call, and the app forwarded neither the reasoning nor anything
+ * else, so the screen sat blank and the wait read as a hang.
  *
- *   ttfb  the model's think time before it emits anything
- *   ttfc  time to first tool call  ->  WHEN THE USER SEES THEIR EDIT
- *   total per round, and how many rounds a turn actually spends
+ * So the number that matters is not total time, it is TIME TO THE FIRST THING THE USER SEES:
  *
- * A turn that takes 6s but shows the edit at 2s feels fast. A turn that takes 3s but shows
- * nothing until 3s feels slow. Optimising the total without knowing the split is guesswork.
+ *   ttfr  first reasoning token   — exists only now that reasoning is forwarded
+ *   ttfc  first tool call         — the first change in the viewport
+ *   ttft  first narration token
+ *
+ * `dead air` is min(ttfr, ttfc, ttft): however long the user stares at nothing. Reducing that
+ * is the goal; total turn time is a separate question and is not what was being felt.
  */
 import { describe, it, expect, beforeAll } from 'vitest'
-import { LIVE_ENABLED, loadCatalogForEval } from './live'
-import { liveSession, timeToFirstEdit } from './session'
+import { LIVE_ENABLED, loadCatalogForEval, liveTurn } from './live'
 import { flat } from './fixtures'
+import type { Scene } from '../scene/types'
 
-const MODEL = process.env.WRIGHT_EVAL_MODEL_A ?? null
+const MODELS = (process.env.WRIGHT_EVAL_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean)
 const REPEATS = Number(process.env.WRIGHT_EVAL_REPEATS ?? '2')
-const ms = (n: number | null) => (n == null ? '   -' : String(Math.round(n)).padStart(5))
 
-const BRIEFS = [
-  'add a sofa to the living room',
-  'that sofa is too dark - make it lighter',
-  'paint the back wall a warm off-white',
-  'add a floor lamp in the corner',
-]
-
-describe.skipIf(!LIVE_ENABLED)('latency profile', () => {
+describe.skipIf(!LIVE_ENABLED || MODELS.length === 0)('latency, as felt', () => {
   beforeAll(async () => { await loadCatalogForEval() }, 30_000)
 
-  it('profiles a four-turn editing session', async () => {
-    const firstEdit: number[] = []
-    const totals: number[] = []
+  it('measures how long the screen stays empty', async () => {
     const rows: string[] = []
-
-    for (let rep = 0; rep < REPEATS; rep++) {
-      const s = await liveSession(flat(), BRIEFS, { model: MODEL })
-      s.turns.forEach((t, i) => {
-        const fe = timeToFirstEdit(t)
-        if (fe != null) firstEdit.push(fe)
-        totals.push(t.ms)
+    for (const model of MODELS) {
+      for (let rep = 0; rep < REPEATS; rep++) {
+        const r = await liveTurn(flat() as Scene, 'add a sofa and a rug to the living room', { model })
+        const t = r.timing
+        const dead = Math.min(...[t.ttfr, t.ttfc, t.ttft].filter((n): n is number => typeof n === 'number'))
         rows.push(
-          `rep${rep + 1} turn${i + 1}  ${t.rounds.length}r  total ${ms(t.ms)}ms  firstEdit ${ms(fe)}ms  ` +
-          t.rounds.map((r, ri) =>
-            `[r${ri + 1} ttfb ${ms(r.timing.ttfb)} ttfc ${ms(r.timing.ttfc)} ttft ${ms(r.timing.ttft)} tot ${ms(r.timing.total)}]`).join(' '),
+          `${model} rep${rep + 1}: dead air ${dead} ms  ` +
+          `(thinking ${t.ttfr ?? '-'}, first tool ${t.ttfc ?? '-'}, first word ${t.ttft ?? '-'}) ` +
+          `total ${t.total} ms, ${r.calls.length} calls`,
         )
-      })
+      }
     }
-
-    const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0)
-    const p = (xs: number[], q: number) => (xs.length ? Math.round([...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(q * xs.length))]) : 0)
-
-    console.log(
-      `\n=== latency profile (${MODEL ?? 'backend default'}, ${REPEATS} reps) ===\n` +
-      rows.join('\n') +
-      `\n\n  time to first edit (what the user feels): avg ${avg(firstEdit)}ms  p50 ${p(firstEdit, 0.5)}ms  p90 ${p(firstEdit, 0.9)}ms` +
-      `\n  turn total (incl. closing narration):     avg ${avg(totals)}ms  p50 ${p(totals, 0.5)}ms  p90 ${p(totals, 0.9)}ms` +
-      `\n  narration tax (total - firstEdit):        avg ${avg(totals) - avg(firstEdit)}ms\n`,
-    )
-    expect(firstEdit.length).toBeGreaterThan(0)
-  }, 1_800_000)
+    console.log('\n' + rows.join('\n') + '\n')
+    expect(rows.length).toBeGreaterThan(0)
+  }, 600_000)
 })

@@ -20,9 +20,28 @@ import { dispatch } from '../scene/mutators'
 import { useScene } from '../scene/store'
 import { useEditMemory, type EditActor } from '../scene/edit-memory'
 import { streamOnce, type StreamResult, type StreamTiming } from './live'
+import { reviewPrompt } from '../workspace/review'
+import { compositionReport, compositionOfZone } from '../scene/composition'
 
-/** Mirrors ChatPanel's MAX_ITERS — the harness must not be more patient than production. */
-export const MAX_ITERS = 9
+/**
+ * THE REVIEW ROUND, which this harness did not have.
+ *
+ * Production does not end a turn when the model stops talking: ChatPanel pushes a review
+ * message after any round that changed the scene, and keeps going until a round changes
+ * nothing. Without it the harness ended after one round every time — and I read that as the
+ * MODEL refusing to iterate and reported it as a finding. It was the harness.
+ *
+ * peek_room cannot run here: it drives the real camera and captures a canvas that does not
+ * exist in node. Rather than let it error (which teaches the model looking is broken, and
+ * changes the behaviour under test), the harness answers it with the composition read for that
+ * room — a text stand-in for the look. That is NOT the same as seeing the room, so any
+ * conclusion about whether looking helps has to come from the app, not from here.
+ */
+const PEEK_TOOLS = new Set(['peek_room', 'look_at_room'])
+
+/** Mirrors ChatPanel's MAX_ITERS — the harness must not be more patient than production.
+ *  It was 9 while production ran 24, which alone made harness runs look like they gave up. */
+export const MAX_ITERS = 24
 
 export interface Round {
   calls: ToolCall[]
@@ -43,6 +62,10 @@ export interface TurnOutcome {
   converged: boolean
   /** A round that had a failure followed by a LATER round making a different call. */
   selfCorrected: boolean
+  /** How many review rounds the turn earned — i.e. how many times it went back over its work. */
+  reviews: number
+  /** Rooms the turn asked to look at. */
+  peeked: string[]
   error: string | null
   ms: number
 }
@@ -67,6 +90,8 @@ export async function agenticTurn(
 
   convo.push({ role: 'user', content: brief })
 
+  let reviews = 0
+  const peeked = new Set<string>()
   for (let iter = 0; iter < MAX_ITERS; iter++) {
     const scene = useScene.getState().scene
     let res: StreamResult
@@ -106,17 +131,31 @@ export async function agenticTurn(
         function: { name: c.name, arguments: JSON.stringify(c.arguments) },
       })),
     })
-    res.calls.forEach((_, i) => {
+    res.calls.forEach((c, i) => {
       const d = dispatched[i]
-      convo.push({
-        role: 'tool', tool_call_id: `call_${iter}_${i}`,
-        content: !d ? 'ok' : d.ok ? `ok: ${d.detail ?? 'done'}` : `error: ${d.error ?? 'failed'}`,
-      })
+      let content = !d ? 'ok' : d.ok ? `ok: ${d.detail ?? 'done'}` : `error: ${d.error ?? 'failed'}`
+      if (PEEK_TOOLS.has(c.name)) {
+        const room = String((c.arguments as Record<string, unknown>)?.room ?? (c.arguments as Record<string, unknown>)?.zone ?? '')
+        const sc = useScene.getState().scene
+        const zone = sc.zones.find((z) => z.name.toLowerCase() === room.toLowerCase()) ?? sc.zones[0]
+        if (zone) peeked.add(zone.name)
+        content = `(text stand-in for the look) ${compositionOfZone(sc, zone?.name ?? '') ?? 'nothing placed there yet'}`
+      }
+      convo.push({ role: 'tool', tool_call_id: `call_${iter}_${i}`, content })
     })
 
-    // Mirrors ChatPanel: a clean, narrated round ends the turn. The harness must not be
-    // more patient than production, or its latency numbers describe a different product.
+    // Mirrors ChatPanel: a clean, narrated round ends the turn...
     if (dispatched.every((d) => d.ok) && res.message.trim().length > 0) {
+      // ...but only after a review, exactly as production does. A round that changed the
+      // scene earns one more pass, so the turn ends when a review produces no further edits
+      // rather than when the model first stops talking.
+      const roundEdits = res.calls.filter((c, i) => dispatched[i]?.ok && !PEEK_TOOLS.has(c.name)).length
+      if (roundEdits > 0) {
+        reviews++
+        const sc = useScene.getState().scene
+        convo.push({ role: 'user', content: reviewPrompt(sc, [...peeked], compositionReport(sc)) })
+        continue
+      }
       converged = true
       break
     }
@@ -134,6 +173,7 @@ export async function agenticTurn(
     brief, rounds, calls,
     message: [...rounds].reverse().find((r) => r.message)?.message ?? '',
     converged, selfCorrected, error,
+    reviews, peeked: [...peeked],
     ms: Date.now() - started,
   }
 }
@@ -141,6 +181,16 @@ export async function agenticTurn(
 export interface SessionOutcome {
   turns: TurnOutcome[]
   scene: Scene
+  /**
+   * Scene as it stood immediately AFTER each `userEditsBefore` was applied, keyed by turn.
+   *
+   * This matters because a user edit does not land where it was asked to. move_object clamps
+   * and nudges: request a spot that collides and findFreePosition slides the piece to the
+   * nearest legal one. So "did the model respect the edit" has to be measured against where
+   * the engine SETTLED it, not against the requested coordinates -- comparing to the request
+   * reports drift the model never caused.
+   */
+  userEditScenes: Record<number, Scene>
 }
 
 /**
@@ -154,13 +204,17 @@ export async function liveSession(start: Scene, briefs: string[], opts: SessionO
 
   const convo: unknown[] = []
   const turns: TurnOutcome[] = []
+  const userEditScenes: Record<number, Scene> = {}
 
   for (let i = 0; i < briefs.length; i++) {
     const edits = opts.userEditsBefore?.[i]
-    if (edits?.length) dispatch(edits, undefined, 'user' as EditActor)
+    if (edits?.length) {
+      dispatch(edits, undefined, 'user' as EditActor)
+      userEditScenes[i] = useScene.getState().scene
+    }
     turns.push(await agenticTurn(briefs[i], convo, opts))
   }
-  return { turns, scene: useScene.getState().scene }
+  return { turns, scene: useScene.getState().scene, userEditScenes }
 }
 
 // --- session-level assertions --------------------------------------------------------
@@ -189,12 +243,25 @@ export const noUnrecoveredFailure = (t: TurnOutcome): Check => {
   }
 }
 
-/** An item the user positioned by hand is still where they put it. */
-export const respectedUserEdit = (scene: Scene, itemId: string, at: [number, number]): Check => {
-  const it = scene.items.find((x) => x.id === itemId)
-  if (!it) return { pass: false, message: `item ${itemId} was deleted — the user placed it there` }
-  const moved = Math.hypot(it.position[0] - at[0], it.position[1] - at[1])
-  return { pass: moved < 0.05, message: `item ${itemId} moved ${moved.toFixed(2)}m from where the user put it` }
+/**
+ * An item the user positioned by hand is still where the engine settled it.
+ *
+ * Takes the scene from BEFORE the model's turn (see SessionOutcome.userEditScenes) rather
+ * than the coordinates the drag asked for. An earlier version compared against the request
+ * and reported drift the model never caused: move_object clamps to a legal spot, so a drag
+ * into an occupied corner legitimately lands somewhere nearby, and that is the user's edit.
+ */
+export const respectedUserEdit = (before: Scene, after: Scene, itemId: string): Check => {
+  const b = before.items.find((x) => x.id === itemId)
+  const a = after.items.find((x) => x.id === itemId)
+  if (!b) return { pass: false, message: `item ${itemId} was not in the scene before the turn` }
+  if (!a) return { pass: false, message: `item ${itemId} was deleted — the user had placed it` }
+  const moved = Math.hypot(a.position[0] - b.position[0], a.position[1] - b.position[1])
+  return {
+    pass: moved < 0.05,
+    message: `item ${itemId} moved ${moved.toFixed(2)}m from where the user left it ` +
+      `(${b.position.map((n) => n.toFixed(2)).join(',')} -> ${a.position.map((n) => n.toFixed(2)).join(',')})`,
+  }
 }
 
 /** Rounds actually spent. */
