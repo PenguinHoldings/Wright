@@ -21,10 +21,10 @@ export interface RoomRect {
   h: number
 }
 
-const WALL_MAT: Material = { name: 'Plaster', color: '#E8E4DC' }
-const GARDEN_WALL_MAT: Material = { name: 'garden wall', color: '#CFC7B8' }
-const FLOOR_MAT: Material = { name: 'Oak', color: '#B89A73' }
-const WALL_HEIGHT = 2.8
+export const WALL_MAT: Material = { name: 'Plaster', color: '#E8E4DC' }
+export const GARDEN_WALL_MAT: Material = { name: 'garden wall', color: '#CFC7B8' }
+export const FLOOR_MAT: Material = { name: 'Oak', color: '#B89A73' }
+export const WALL_HEIGHT = 2.8
 const GARDEN_WALL_HEIGHT = 1.2 // a low boundary wall for the open edges of a garden
 const EPS = 0.02
 

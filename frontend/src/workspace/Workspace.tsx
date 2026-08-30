@@ -42,6 +42,7 @@ import { fmtCompact } from '../sourcing/finishes'
 import { renderScene } from '../resolver/client'
 import { track } from '../analytics/track'
 import { DEV } from '../dev'
+import { EvalScenePicker } from '../eval/EvalScenePicker'
 
 // Order follows the project's own sequence: see the space, gather references, source it,
 // price it, draw it, render it, build it. Drawings sits next to Bill because they are the two
@@ -211,11 +212,14 @@ export default function Workspace() {
     }
   }, [rendering, activeProfileId])
 
-  /** Nukes scene to template + clears chat history. Useful when stale items linger across
-   *  catalog refactors. */
+  /** Clears the chat and strips the room back to the plan the user started with.
+   *
+   *  This used to call resetToTemplate(), which swapped in DEMO_SCENE — so resetting your own
+   *  flat replaced it with the demo apartment and threw away the plan you drew. The plan is
+   *  the one thing a reset must keep. */
   const resetScene = useCallback(() => {
-    if (!window.confirm('Reset the room and clear the chat? This can\'t be undone.')) return
-    useScene.getState().resetToTemplate()
+    if (!window.confirm('Clear the chat and empty the room back to your floor plan? This can\'t be undone.')) return
+    useScene.getState().resetToShell()
     useEditMemory.getState().clear()
     useUndoStack.getState().clear()
     // A reservation is a commitment to a specific specification. Reset destroys that
@@ -228,7 +232,13 @@ export default function Workspace() {
     // taken out with no one asked. A reset of the room is a reset of what was decided in it.
     useDecisions.getState().clear()
     useRenders.getState().clear()
-    try { localStorage.removeItem('wright.chat.v1') } catch { /* ignore */ }
+    // Chat history is keyed per project; clearing the old global key wiped nothing, so Reset
+    // emptied the room and left the transcript talking about furniture that was gone.
+    try {
+      const id = useProjects.getState().currentId
+      localStorage.removeItem(id ? `wright.chat.v1:${id}` : 'wright.chat.v1')
+      localStorage.removeItem('wright.chat.v1')   // pre-per-project leftovers
+    } catch { /* ignore */ }
     // Force ChatPanel to rehydrate from the now-empty key.
     location.reload()
   }, [])
@@ -360,6 +370,9 @@ export default function Workspace() {
                   </div>
                 </div>
               )}
+
+              {/* Load any generated eval design into the viewport and fly around it */}
+              {DEV && <EvalScenePicker />}
 
               {/* Texture mode A/B toggle — dev-only diagnostic */}
               {DEV && <AssetPicker />}

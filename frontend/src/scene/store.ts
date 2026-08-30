@@ -14,12 +14,16 @@ import type { Scene, Material, ItemNode, OpeningNode, AnnotationNode, LightingPr
 // TEMPLATE_SCENE (the older Hyde Park plan) is kept as the test fixture: the suite pins
 // waypoint and placement behaviour against its geometry, and repointing those at a plan
 // that will keep changing for demo reasons would make the tests fragile for no gain.
+import { WALL_MAT, GARDEN_WALL_MAT, FLOOR_MAT, WALL_HEIGHT } from './build-rooms'
+import { isOutdoorZone, DEFAULT_GARDEN_FLOOR } from './outdoor'
 import { DEMO_SCENE } from './demo-template'
 
 interface SceneState {
   scene: Scene
   setScene: (scene: Scene) => void
   resetToTemplate: () => void
+  /** Back to the user's own plan, unfurnished — see the implementation. */
+  resetToShell: () => void
   setName: (name: string) => void
 
   setWallMaterial: (wallId: string, material: Material) => void
@@ -54,6 +58,35 @@ export const useScene = create<SceneState>()(
 
       setScene: (scene) => set({ scene }),
       resetToTemplate: () => set({ scene: clone(DEMO_SCENE) }),
+
+      /**
+       * Back to the floor the user started with: their own plan, unfurnished.
+       *
+       * Reset used to swap in DEMO_SCENE, so resetting someone's flat replaced it with the
+       * example apartment from the demo — losing the plan they drew, which is the one thing a
+       * reset must not touch. This keeps the geometry (walls, zones, doors, windows) exactly
+       * as drawn and clears everything placed on it, restoring the same finishes and lighting
+       * `buildScene` lays down for a new plan.
+       */
+      resetToShell: () =>
+        set((s) => ({
+          scene: {
+            ...s.scene,
+            items: [],
+            annotations: [],
+            lighting: 'soft_diffuse',
+            lightingIntensity: undefined,
+            timeOfDay: undefined,
+            walls: s.scene.walls.map((w) => ({
+              ...w,
+              material: { ...(w.height < WALL_HEIGHT ? GARDEN_WALL_MAT : WALL_MAT) },
+            })),
+            zones: s.scene.zones.map((z) => ({
+              ...z,
+              floorMaterial: { ...(isOutdoorZone({ category: z.category }) ? DEFAULT_GARDEN_FLOOR : FLOOR_MAT) },
+            })),
+          },
+        })),
       setName: (name) => set((s) => ({ scene: { ...s.scene, name } })),
 
       setWallMaterial: (wallId, material) =>
