@@ -29,8 +29,19 @@ OPENROUTER_BASE = "https://openrouter.ai/api/v1"
 # -- it has a single Alibaba endpoint at 63 tok/s where deepseek routes across 29 providers
 # to Reka at 131 tok/s, so that gap is provider-bound, not model quality.
 #
+# That bake-off still stands on its own terms, but it is NOT what sets the default any more.
+# It scored single edits and co-editing; it did not score composing a room, which is what a
+# turn now is. And the picker has since been cut to three vision-capable models, of which
+# qwen3.7-flash is not one -- so this default named a model no user could select, and a deploy
+# that forgot OPENROUTER_MODEL ran something the UI would never show.
+#
+# The default now follows the picker's own default. Two hard requirements: it must be
+# selectable in the UI, and it must READ IMAGES -- references are photographs and peek_room
+# hands back a frame, so a text-only default discards both silently, looking exactly like a
+# model that ignores what it is shown.
+#
 # Override per-request from the UI picker or globally via OPENROUTER_MODEL.
-DEFAULT_MODEL = "qwen/qwen3.7-flash"
+DEFAULT_MODEL = "openai/gpt-5.6-luna"
 # Provider routing preference. "throughput" picks the fastest-serving backend for the model;
 # set OPENROUTER_PROVIDER_SORT="" (or "price") to opt out / favour cost instead.
 DEFAULT_SORT = "throughput"

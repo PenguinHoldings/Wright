@@ -525,7 +525,6 @@ export default function ChatPanel() {
     let began = false
     let isUndoTurn = false
     let okEdits = 0
-    let reviews = 0
     let peeks = 0
     const peekedRooms: string[] = []
 
@@ -692,7 +691,6 @@ export default function ChatPanel() {
           // and spin until MAX_ITERS.
           const roundEdits = okEdits - editsAtRoundStart
           if (REVIEW_ENABLED && roundEdits > 0) {
-            reviews++
             convo.push({ role: 'user', content: reviewPrompt(useScene.getState().scene, peekedRooms, compositionReport(useScene.getState().scene)) })
             continue
           }

@@ -792,14 +792,14 @@ def _clean(schema: dict) -> dict:
 
 
 # EVERY design generated so far went through furnish_room, so the LAYOUT is the template's for
-# every model and only the PRODUCTS differ between them. That makes "is the scheme compiler
-# helping or hurting?" untestable while it is the only way to furnish a room. Set
-# WRIGHT_NO_SCHEMES=1 to withhold it: the model must then compose the room itself, piece by
-# piece, and the two approaches can be compared instead of argued about.
-# The scheme compiler is OFF by default: the model composes rooms itself, piece by piece.
-# It was the only way to furnish a room, so every design ever generated had the template's
-# layout and only the products differed between models — including the sofa that ended up
-# facing a doorway. Set WRIGHT_SCHEMES=1 to hand furnish_room back.
+# every model and only the PRODUCTS differ between them. That made "is the scheme compiler
+# helping or hurting?" untestable while it was the only way to furnish a room -- including the
+# sofa that ended up facing a doorway, which the template chose, not the model.
+#
+# SO IT IS OFF BY DEFAULT, AND THAT IS A PRODUCT DECISION, not a leftover test flag: the model
+# composes each room itself, piece by piece, using relative placement (where the heading is
+# derived rather than computed) and the composition read. Set WRIGHT_SCHEMES=1 to hand
+# furnish_room and design_apartment back if the composed rooms regress.
 NO_SCHEMES = os.environ.get("WRIGHT_SCHEMES", "").strip().lower() not in ("1", "true", "yes", "on")
 # EVERY tool that reaches the scheme compiler, not just the obvious one. design_apartment
 # looks like a palette tool and is not: it runs furnishRoom once per room internally, so
