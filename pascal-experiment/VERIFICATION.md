@@ -150,6 +150,11 @@ After the Luna edit and production reload:
   Pascal temporal transaction. A browser-discovered role bug initially expanded `chair` into four
   copies; the final implementation uses the singular `armchair` role and a regression test proves
   the resulting scene has exactly one sofa, one armchair, and one rug.
+- A second browser audit caught that the inherited room compiler gave every role the room-centre
+  coordinate. The final seating compiler now derives measured positions from the target room bounds:
+  the sofa is inset against one side and faces inward, the rug sits in front of it, and the armchair
+  occupies the opposite side and faces the sofa. Unit coverage asserts three distinct positions and
+  90°/270° facing; a fresh production top view showed three separated footprints in the Pascal graph.
 - Production bill result: `EGP 45,189`, with one priced line for each anchor and `Living room · pale
   oak`. Ctrl+Z removed the complete palette/product transaction; Ctrl+Shift+Z restored it. A reload
   preserved the brief, floor, products, bill total, and one canvas.

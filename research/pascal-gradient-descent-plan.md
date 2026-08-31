@@ -693,7 +693,8 @@ Status after the 2026-08-31 verified passes: item 1 is complete in local commit 
 zone/slab/ceiling part of item 2 is complete while the hosted-opening mixed fixture remains; item 5
 is complete for its first living-room slice, including local generated references, a correctable
 brief, placement-ready-only anchors, one room transaction, undo/redo, reload, bill, and live Luna
-context readback. Items 3 and 4 are now the critical path—repeatability and a genuinely complete
+context readback. Its seating compiler now has measured, role-specific placement rather than shared
+room-centre coordinates. Items 3 and 4 are now the critical path—repeatability and a genuinely complete
 living-room output—not more visual polish.
 
 1. Finish the active R0 checkpoint: architectural Wright mark, real selection/recent-edit context,

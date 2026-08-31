@@ -248,6 +248,36 @@ function furnishGroups(region: string, groups: unknown[]): DispatchResult[] {
   for (const rawGroup of groups) {
     const group = record(rawGroup)
     const picks = record(group.assets)
+    const current = scene()
+    const zoneId = resolveRegion(buildWaypoints(current), region)
+    const zone = current.zones.find((candidate) => candidate.id === zoneId)
+    const xs = zone?.polygon.map((point) => point[0]) ?? []
+    const ys = zone?.polygon.map((point) => point[1]) ?? []
+    const bounds = zone && xs.length && ys.length
+      ? { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) }
+      : null
+    const center = bounds ? { x: (bounds.minX + bounds.maxX) / 2, y: (bounds.minY + bounds.maxY) / 2 } : null
+    const sofaKey = typeof picks.sofa === 'string' ? picks.sofa : ''
+    const sofaAsset = assets().get(sofaKey)
+    const seatingX = bounds ? Math.min(bounds.maxX - 1.2, bounds.minX + (sofaAsset?.dimensions.depth ?? 0.9) + 1.1) : 0
+    const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
+    const seatingPose = (role: string, asset: WrightAsset, itemIndex: number, count: number) => {
+      if (!bounds || !center || String(group.template ?? '') !== 'seating_group') return null
+      const halfW = asset.dimensions.width / 2
+      const halfD = asset.dimensions.depth / 2
+      if (role === 'sofa') return { x: bounds.minX + halfD + 0.18, y: clamp(center.y, bounds.minY + halfW + 0.12, bounds.maxY - halfW - 0.12), rotation: 90 }
+      if (role === 'rug') return { x: seatingX, y: center.y, rotation: 0 }
+      if (role === 'coffee_table' || role === 'table') return { x: seatingX, y: center.y, rotation: 0 }
+      if (role === 'armchair' || role === 'chair') {
+        const spacing = Math.max(0.8, asset.dimensions.width + 0.12)
+        const y = center.y + (itemIndex - (count - 1) / 2) * spacing
+        return { x: clamp(seatingX + 1.35, bounds.minX + halfD + 0.12, bounds.maxX - halfD - 0.12), y: clamp(y, bounds.minY + halfW + 0.12, bounds.maxY - halfW - 0.12), rotation: 270 }
+      }
+      if (role === 'storage' || role === 'console') return { x: bounds.maxX - halfD - 0.18, y: clamp(center.y, bounds.minY + halfW + 0.12, bounds.maxY - halfW - 0.12), rotation: 270 }
+      if (role === 'lamp' || role === 'lighting') return { x: bounds.minX + halfW + 0.18, y: bounds.maxY - halfD - 0.18, rotation: 135 }
+      if (role === 'plant') return { x: bounds.minX + halfW + 0.18, y: bounds.minY + halfD + 0.18, rotation: 45 }
+      return null
+    }
     const roles = Object.keys(picks).length ? Object.entries(picks) : Object.entries(roleCategory).filter(([role]) => {
       const template = String(group.template ?? '')
       return template === 'seating_group' ? ['sofa', 'rug', 'coffee_table', 'chair', 'lamp', 'plant'].includes(role)
@@ -261,10 +291,12 @@ function furnishGroups(region: string, groups: unknown[]): DispatchResult[] {
       const count = role === 'chair' || role === 'dining_chair' ? Math.min(6, Number(group.seats ?? 4)) : role === 'nightstand' ? 2 : 1
       for (let itemIndex = 0; itemIndex < count; itemIndex += 1) {
         const angle = (index / Math.max(1, roles.length)) * Math.PI * 2
+        const asset = assets().get(String(key))
+        const measured = asset ? seatingPose(role, asset, itemIndex, count) : null
         const calls = dispatchTools([{ name: 'place_object', arguments: {
           asset_key: key,
-          at: { ref: region, ...(index ? { x: undefined } : {}) },
-          orientation: (angle * 180) / Math.PI + 180,
+          at: measured ?? { ref: region, ...(index ? { x: undefined } : {}) },
+          orientation: measured?.rotation ?? (angle * 180) / Math.PI + 180,
         } }])
         results.push(...calls)
         index += 1

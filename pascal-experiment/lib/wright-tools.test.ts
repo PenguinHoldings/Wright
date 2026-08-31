@@ -71,7 +71,16 @@ describe('Wright AI executor against the Pascal store', () => {
       } }],
     } }])
     expect(result[0]?.ok).toBe(true)
-    expect(currentExperimentScene().items.map((item) => item.assetKey).sort()).toEqual([armchair.key, rug.key, sofa.key].sort())
+    const items = currentExperimentScene().items
+    expect(items.map((item) => item.assetKey).sort()).toEqual([armchair.key, rug.key, sofa.key].sort())
+    expect(new Set(items.map((item) => item.position.map((value) => value.toFixed(2)).join(','))).size).toBe(3)
+    const placedSofa = items.find((item) => item.assetKey === sofa.key)!
+    const placedChair = items.find((item) => item.assetKey === armchair.key)!
+    const placedRug = items.find((item) => item.assetKey === rug.key)!
+    expect(placedSofa.position[0]).toBeLessThan(placedRug.position[0])
+    expect(placedChair.position[0]).toBeGreaterThan(placedRug.position[0])
+    expect(placedSofa.rotation).toBe(90)
+    expect(placedChair.rotation).toBe(270)
     expect(useScene.temporal.getState().pastStates).toHaveLength(1)
   })
 
