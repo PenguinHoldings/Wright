@@ -689,6 +689,13 @@ Next uncertainty:
 
 ## Immediate queue
 
+Status after the 2026-08-31 verified passes: item 1 is complete in local commit `681f5f4`; the
+zone/slab/ceiling part of item 2 is complete while the hosted-opening mixed fixture remains; item 5
+is complete for its first living-room slice, including local generated references, a correctable
+brief, placement-ready-only anchors, one room transaction, undo/redo, reload, bill, and live Luna
+context readback. Items 3 and 4 are now the critical path—repeatability and a genuinely complete
+living-room output—not more visual polish.
+
 1. Finish the active R0 checkpoint: architectural Wright mark, real selection/recent-edit context,
    atomic turn undo/redo, Pascal-native wall CRUD, production build, and desktop Luna browser run.
 2. Add deterministic zone/slab/ceiling CRUD and validate door/window hosting after wall edits.

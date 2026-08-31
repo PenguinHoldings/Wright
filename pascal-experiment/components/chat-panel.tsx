@@ -11,6 +11,7 @@ import { billFor, sceneSummary } from '@/lib/wright-scene'
 import WrightMark from './wright-mark'
 import { diffManualEdits, toolCallEdit, type ResolverEdit } from '@/lib/recent-edits'
 import type { WrightScene } from '@/lib/wright-types'
+import { readEditorialBrief } from '@/lib/editorial-brief'
 
 type Checkpoint = { changes: number; billDelta: number; undoable: boolean; status?: 'applied' | 'undone' }
 type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string; tools?: { name: string; ok: boolean; detail: string }[]; checkpoint?: Checkpoint }
@@ -142,14 +143,22 @@ export default function ChatPanel() {
         let answer = ''
         let asked: PendingQuestion = null
         const liveScene = currentExperimentScene()
+        const editorialBrief = readEditorialBrief()
+        const confirmedDecisions = (() => { try { const value = JSON.parse(localStorage.getItem('wright.pascal.decisions') ?? '[]'); return Array.isArray(value) ? value : [] } catch { return [] } })()
         const temporal = useScene.temporal.getState()
         await streamRound(history, {
           scene: sceneSummary(liveScene),
           waypoints: buildWaypoints(liveScene),
           recent_edits: rollingEdits, selection_item_ids: selectedItemIds(),
           can_undo: temporal.pastStates.length > 0, can_redo: temporal.futureStates.length > 0,
-          reference_matches: experiment.references.filter((card) => card.pinned).map((card) => `Pinned visual reference: ${card.label} (${card.url})`),
-          confirmed_decisions: JSON.parse(localStorage.getItem('wright.pascal.decisions') ?? '[]'),
+          reference_matches: [
+            ...experiment.references.filter((card) => card.pinned).map((card) => `Pinned visual reference: ${card.label} (${card.url})`),
+            ...(editorialBrief ? editorialBrief.referenceLabels.map((label) => `Editorial preference: ${label}`) : []),
+          ],
+          confirmed_decisions: [
+            ...confirmedDecisions,
+            ...(editorialBrief ? [`Wright brief: ${editorialBrief.collectionName}. ${editorialBrief.summary}. Palette: floor ${editorialBrief.palette.floor.name}; wall ${editorialBrief.palette.wall.name}; accent ${editorialBrief.palette.accent.name}. Approved anchor SKUs: ${editorialBrief.anchorKeys.join(', ')}.`] : []),
+          ],
           attached_ref_urls: experiment.references.filter((card) => card.pinned).map((card) => card.url).filter((url) => /^https?:/.test(url)),
           bill_egp: Math.round(billFor(liveScene).total), budget_egp: experiment.budget,
         }, {

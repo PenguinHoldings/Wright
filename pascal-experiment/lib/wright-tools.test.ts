@@ -10,6 +10,8 @@ const sofa = {
   dimensions: { width: 2, depth: 0.9, height: 0.8 }, price_egp: 12000,
   retailer: 'Test maker', product_url: 'https://example.test/sofa',
 }
+const armchair = { ...sofa, key: 'armchair.test', name: 'Test armchair', category: 'armchair', dimensions: { width: 0.75, depth: 0.75, height: 0.85 } }
+const rug = { ...sofa, key: 'rug.test', name: 'Test rug', category: 'rug', dimensions: { width: 1.6, depth: 2.3, height: 0.02 } }
 
 describe('Wright AI executor against the Pascal store', () => {
   beforeEach(() => {
@@ -21,7 +23,7 @@ describe('Wright AI executor against the Pascal store', () => {
     })
     useScene.temporal.getState().clear()
     useScene.temporal.getState().resume()
-    setToolCatalog([sofa])
+    setToolCatalog([sofa, armchair, rug])
   })
 
   it('applies architecture, product, and construction tools to one scene', () => {
@@ -60,6 +62,17 @@ describe('Wright AI executor against the Pascal store', () => {
     useScene.temporal.getState().redo()
     expect(currentExperimentScene().items).toHaveLength(1)
     expect(currentExperimentScene().lighting).toBe('evening')
+  })
+
+  it('treats an editorial armchair anchor as one item, not a four-chair dining set', () => {
+    const result = dispatchToolsAsTurn([{ name: 'furnish_room', arguments: {
+      region: 'region:living', groups: [{ template: 'seating_group', assets: {
+        sofa: sofa.key, armchair: armchair.key, rug: rug.key,
+      } }],
+    } }])
+    expect(result[0]?.ok).toBe(true)
+    expect(currentExperimentScene().items.map((item) => item.assetKey).sort()).toEqual([armchair.key, rug.key, sofa.key].sort())
+    expect(useScene.temporal.getState().pastStates).toHaveLength(1)
   })
 
   it('creates, moves, resizes, joins, and removes Pascal-native walls', () => {

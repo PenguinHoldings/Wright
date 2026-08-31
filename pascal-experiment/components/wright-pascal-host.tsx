@@ -12,9 +12,10 @@ import { DEFAULT_SCENE } from '@/lib/default-scene'
 import { clearLocalExperiment, loadAssets, loadExperiment, saveExperiment } from '@/lib/wright-api'
 import { pascalToWright } from '@/lib/wright-pascal'
 import { billFor, describeScene } from '@/lib/wright-scene'
-import { setToolCatalog } from '@/lib/wright-tools'
+import { dispatchToolsAsTurn, setToolCatalog } from '@/lib/wright-tools'
 import type { WrightAsset } from '@/lib/wright-types'
 import WrightMark from './wright-mark'
+import { readEditorialBrief, saveEditorialBrief, type EditorialBrief } from '@/lib/editorial-brief'
 
 const LazyChatPanel = lazy(() => import('./chat-panel'))
 const LazyBuildPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.BuildPanel })))
@@ -24,6 +25,7 @@ const LazyBillStage = lazy(() => import('./stage-panels').then((module) => ({ de
 const LazyDrawingsStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.DrawingsStage })))
 const LazyRendersStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.RendersStage })))
 const LazyBuildStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.BuildStage })))
+const LazyEditorialOnboarding = lazy(() => import('./editorial-onboarding'))
 
 function DeferredSidebar({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -107,9 +109,12 @@ export default function WrightPascalHost() {
   const [source, setSource] = useState('loading project…')
   const [saveStatus, setSaveStatus] = useState('loading')
   const [editorLoading, setEditorLoading] = useState(true)
+  const [editorialBrief, setEditorialBrief] = useState<EditorialBrief | null>(null)
+  const [directionOpen, setDirectionOpen] = useState(false)
   const [loadMessage, setLoadMessage] = useState('Loading product catalog')
   const loadRef = useRef<Promise<SceneGraph> | null>(null)
   const captureIntent = useRef<'viewport' | 'ai' | null>(null)
+  const directionChecked = useRef(false)
 
   const graph = useMemo<SceneGraph>(() => ({ nodes, rootNodeIds, collections, materials, installedPlugins }), [nodes, rootNodeIds, collections, materials, installedPlugins])
   const scene = useMemo(() => Object.keys(nodes).length ? pascalToWright(graph) : DEFAULT_SCENE, [graph, nodes])
@@ -157,6 +162,41 @@ export default function WrightPascalHost() {
     return () => globalThis.clearTimeout(id)
   }, [editorLoading])
 
+  useEffect(() => {
+    if (editorLoading || directionChecked.current) return
+    directionChecked.current = true
+    const saved = readEditorialBrief()
+    setEditorialBrief(saved)
+    const forced = new URLSearchParams(window.location.search).get('onboarding') === '1'
+    setDirectionOpen(forced || !saved)
+  }, [editorLoading])
+
+  const finishDirection = useCallback((brief: EditorialBrief, apply: boolean): { error?: string } => {
+    if (apply) {
+      const living = scene.zones.find((zone) => zone.category === 'living')
+      const picks = brief.anchorKeys.map((key) => assets.find((asset) => asset.key === key)).filter(Boolean) as WrightAsset[]
+      const sofa = picks.find((asset) => asset.category === 'sofa')
+      const chair = picks.find((asset) => asset.category === 'armchair')
+      const rug = picks.find((asset) => asset.category === 'rug')
+      if (!living || !sofa || !chair || !rug) return { error: 'This project needs a living room and one reviewed sofa, armchair and rug before Wright can apply the direction.' }
+      const results = dispatchToolsAsTurn([
+        { name: 'set_floor_material', arguments: { zone_waypoint: `region:${living.id}`, material_spec: brief.palette.floor } },
+        { name: 'furnish_room', arguments: { region: `region:${living.id}`, groups: [{ template: 'seating_group', assets: { sofa: sofa.key, armchair: chair.key, rug: rug.key } }] } },
+        { name: 'set_lighting', arguments: { preset: brief.vector.light > 0 ? 'soft_daylight' : 'warm_evening' } },
+      ])
+      const failed = results.filter((result) => !result.ok)
+      if (failed.length) {
+        useScene.temporal.getState().undo()
+        return { error: `Nothing was applied: ${failed.map((result) => result.error ?? result.detail ?? result.tool).join('; ')}` }
+      }
+    }
+    saveEditorialBrief(brief)
+    setEditorialBrief(brief)
+    setStage('viewport')
+    setDirectionOpen(false)
+    return {}
+  }, [assets, scene])
+
   const requestCapture = useCallback((withAi = false) => {
     if (withAi && !window.confirm('This submits one paid FAL image render. Expected external cost is typically a few cents; allow up to US$0.15 for this experiment run. Continue?')) return
     captureIntent.current = withAi ? 'ai' : 'viewport'
@@ -199,7 +239,7 @@ export default function WrightPascalHost() {
           layoutVersion="v2"
           projectId="wright-pascal-experiment"
           sidebarTabs={SIDEBAR_TABS}
-          navbarSlot={<WrightNavbar stage={stage} setStage={setStage} source={source} saveStatus={saveStatus} total={billFor(scene).total} />}
+          navbarSlot={<WrightNavbar stage={stage} setStage={setStage} source={source} saveStatus={saveStatus} total={billFor(scene).total} onOpenDirection={() => setDirectionOpen(true)} />}
           viewerToolbarLeft={stage === 'viewport' ? <ViewerToolbarLeft /> : undefined}
           viewerToolbarRight={stage === 'viewport' ? <ViewerToolbarRight /> : undefined}
           stageOverlay={stage === 'viewport' ? undefined : <StageOverlay stage={stage} />}
@@ -215,12 +255,19 @@ export default function WrightPascalHost() {
           </div>
         )}
         {editorLoading && <EditorBootScreen message={loadMessage} />}
+        {!editorLoading && directionOpen && (
+          <ChunkBoundary label="Direction study">
+            <Suspense fallback={<PanelSkeleton label="Opening direction study" />}>
+              <LazyEditorialOnboarding assets={assets} initialBrief={editorialBrief} onFinish={finishDirection} onClose={() => setDirectionOpen(false)} />
+            </Suspense>
+          </ChunkBoundary>
+        )}
       </main>
     </ExperimentContext.Provider>
   )
 }
 
-function WrightNavbar({ stage, setStage, source, saveStatus, total }: { stage: Stage; setStage: (stage: Stage) => void; source: string; saveStatus: string; total: number }) {
+function WrightNavbar({ stage, setStage, source, saveStatus, total, onOpenDirection }: { stage: Stage; setStage: (stage: Stage) => void; source: string; saveStatus: string; total: number; onOpenDirection: () => void }) {
   const [isPending, startTransition] = useTransition()
   const tabs: { id: Stage; label: string }[] = [
     { id: 'viewport', label: 'Viewport' }, { id: 'references', label: 'References' },
@@ -255,6 +302,7 @@ function WrightNavbar({ stage, setStage, source, saveStatus, total }: { stage: S
 
       <div className="ml-auto flex items-center gap-1.5">
         {isPending && <span className="hidden text-[10px] text-mute lg:inline">Opening…</span>}
+        <button onClick={onOpenDirection} className="hidden rounded-md px-2 py-1 text-[10.5px] text-ink-soft hover:bg-inset sm:block">Direction</button>
         {!!total && <button onClick={() => startTransition(() => setStage('bill'))} className="hidden rounded-md px-2 py-1 font-data text-[11px] text-ink-soft hover:bg-inset sm:block">EGP {Math.round(total).toLocaleString()}</button>}
         {saveLabel && <span className={`hidden whitespace-nowrap px-1 text-[10.5px] sm:inline ${saveStatus === 'error' ? 'text-destructive' : 'text-mute'}`}>{saveLabel}</span>}
         <button onClick={() => { if (window.confirm('Discard only the local Pascal experiment cache and reload from the isolated backend copy?')) { clearLocalExperiment(); location.reload() } }} title="Restart experiment import" aria-label="Restart experiment import" className="rounded-md p-2 text-mute transition-colors hover:bg-inset hover:text-ink"><RotateCcw className="h-3.5 w-3.5" /></button>

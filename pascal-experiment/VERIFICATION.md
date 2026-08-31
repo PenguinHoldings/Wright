@@ -133,3 +133,29 @@ After the Luna edit and production reload:
   deprecation warnings appeared. No paid FAL render was requested.
 - The Bill reports finish ordering quantities with the existing 10% allowance (12.0 m² becomes
   13.2 m²); its UI now labels that allowance so the commercial and measured areas are not confused.
+
+## 2026-08-31 editorial preference slice
+
+- Added a desktop-first six-pair visual direction study covering atmosphere, material temperature,
+  light, composition, surface, and local/international point of view. The result is a correctable
+  preference vector and plain-language editorial collection, not a self-diagnosed style dropdown.
+- The twelve-room contact sheet was generated specifically for Wright and is served locally from
+  `public/editorial/wright-living-directions-v1.webp` with synthetic-study provenance. The 2.26 MB
+  generated PNG was encoded as a 170.8 KB WebP for the shipped route. The UI does
+  not republish Pinterest or magazine photography and has no remote image dependency.
+- The inferred brief includes a floor/wall/accent palette and exactly three recommended anchors
+  drawn from placement-ready GLBs. Catalog-only price rows are ineligible. The verified Quiet
+  Natural fixture selected LANDSKRONA sofa, AGEN armchair, and LÄTTBETONG rug.
+- `Apply to living room` changes the floor, places the three anchor products, and sets light as one
+  Pascal temporal transaction. A browser-discovered role bug initially expanded `chair` into four
+  copies; the final implementation uses the singular `armchair` role and a regression test proves
+  the resulting scene has exactly one sofa, one armchair, and one rug.
+- Production bill result: `EGP 45,189`, with one priced line for each anchor and `Living room · pale
+  oak`. Ctrl+Z removed the complete palette/product transaction; Ctrl+Shift+Z restored it. A reload
+  preserved the brief, floor, products, bill total, and one canvas.
+- A cheap live Luna readback was asked to state the direction and anchors without editing. It
+  returned Quiet Natural and all three exact SKU keys, and emitted no tool calls. This proves the
+  saved brief reaches Resolver context rather than remaining decorative client state.
+- Pascal tests: 13 passed across five files. Strict TypeScript and clean webpack production build
+  passed; all 26 `.next` JSON manifests parsed with no NUL bytes. Browser error count was zero; only
+  the known upstream Clock/BVH deprecation warnings appeared. No paid FAL render was requested.
