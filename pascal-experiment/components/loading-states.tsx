@@ -1,6 +1,6 @@
 'use client'
 
-import { Box } from 'lucide-react'
+import WrightMark from './wright-mark'
 
 export function EditorBootScreen({ message = 'Opening your project' }: { message?: string }) {
   return (
@@ -8,7 +8,7 @@ export function EditorBootScreen({ message = 'Opening your project' }: { message
       <div className="w-[min(360px,calc(100vw-48px))]">
         <div className="flex items-center gap-2.5">
           <span className="grid h-7 w-7 place-items-center rounded-md border border-line bg-panel text-brass shadow-hairline">
-            <Box className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <WrightMark className="h-3.5 w-3.5" />
           </span>
           <span className="text-[13px] font-semibold tracking-[-0.01em]">Wright</span>
           <span className="text-[11px] text-mute">Pascal workspace</span>
@@ -50,4 +50,3 @@ export function PanelSkeleton({ label = 'Loading view' }: { label?: string }) {
     </div>
   )
 }
-

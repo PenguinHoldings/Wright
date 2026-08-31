@@ -4,7 +4,7 @@ import '@/lib/bootstrap'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
 import { Editor, ViewerToolbarLeft, ViewerToolbarRight } from '@pascal-app/editor'
 import { emitter, useScene, type SceneGraph } from '@pascal-app/core'
-import { Bot, Box, Hammer, PackageSearch, RotateCcw } from 'lucide-react'
+import { Hammer, PackageSearch, RotateCcw } from 'lucide-react'
 import { ExperimentContext, type ReferenceCard, type RenderCard, type Stage } from './experiment-context'
 import ChunkBoundary from './chunk-boundary'
 import { EditorBootScreen, PanelSkeleton } from './loading-states'
@@ -14,6 +14,7 @@ import { pascalToWright } from '@/lib/wright-pascal'
 import { billFor, describeScene } from '@/lib/wright-scene'
 import { setToolCatalog } from '@/lib/wright-tools'
 import type { WrightAsset } from '@/lib/wright-types'
+import WrightMark from './wright-mark'
 
 const LazyChatPanel = lazy(() => import('./chat-panel'))
 const LazyBuildPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.BuildPanel })))
@@ -34,12 +35,12 @@ function DeferredSidebar({ label, children }: { label: string; children: ReactNo
   )
 }
 
-function WrightAiSidebar() { return <DeferredSidebar label="Wright AI"><LazyChatPanel /></DeferredSidebar> }
+function WrightAiSidebar() { return <DeferredSidebar label="Wright"><LazyChatPanel /></DeferredSidebar> }
 function PascalBuildSidebar() { return <DeferredSidebar label="Build tools"><LazyBuildPanel /></DeferredSidebar> }
 function WrightCatalogSidebar() { return <DeferredSidebar label="Catalog"><LazyCatalogPanel /></DeferredSidebar> }
 
 const SIDEBAR_TABS = [
-  { id: 'wright-ai', label: 'Wright AI', component: WrightAiSidebar, icon: <Bot className="h-5 w-5" />, mobileIcon: <Bot className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
+  { id: 'wright-ai', label: 'Wright', component: WrightAiSidebar, icon: <WrightMark />, mobileIcon: <WrightMark />, mobileDefaultSnap: 0.72 },
   { id: 'build', label: 'Build', component: PascalBuildSidebar, icon: <Hammer className="h-5 w-5" />, mobileIcon: <Hammer className="h-5 w-5" />, mobileDefaultSnap: 0.65 },
   { id: 'catalog', label: 'Catalog', component: WrightCatalogSidebar, icon: <PackageSearch className="h-5 w-5" />, mobileIcon: <PackageSearch className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
 ]
@@ -231,7 +232,7 @@ function WrightNavbar({ stage, setStage, source, saveStatus, total }: { stage: S
   return (
     <nav className="relative flex h-12 min-w-0 flex-none items-center border-b border-hairline bg-panel px-3 text-ink">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="grid h-7 w-7 flex-none place-items-center rounded-md border border-line bg-panel text-brass shadow-hairline"><Box className="h-3.5 w-3.5" strokeWidth={1.7} /></span>
+        <span className="grid h-7 w-7 flex-none place-items-center rounded-md border border-line bg-panel text-brass shadow-hairline"><WrightMark className="h-3.5 w-3.5" /></span>
         <div className="min-w-0 leading-none">
           <p className="text-[13px] font-semibold tracking-[-0.015em]">Wright</p>
           <p className="mt-1 max-w-32 truncate text-[9.5px] text-mute sm:max-w-44" title={source}>{sourceLabel}</p>

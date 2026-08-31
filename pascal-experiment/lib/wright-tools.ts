@@ -1,8 +1,12 @@
 import {
+  CeilingNode as PascalCeiling,
   ConstructionDimensionNode as PascalDimension,
   DoorNode as PascalDoor,
   ItemNode as PascalItem,
+  SlabNode as PascalSlab,
+  WallNode as PascalWall,
   WindowNode as PascalWindow,
+  ZoneNode as PascalZone,
   generateId,
   useScene,
   type AnyNode,
@@ -89,6 +93,37 @@ function zoneContains(zone: WrightScene['zones'][number], point: Vec2): boolean 
   return inside
 }
 function uniqueId(prefix: string): string { return generateId(prefix) }
+
+function planPolygon(value: unknown, minArea = 0.1): Vec2[] | null {
+  if (!Array.isArray(value) || value.length < 3) return null
+  const polygon = value.map((point) => Array.isArray(point) && point.length === 2 ? [Number(point[0]), Number(point[1])] as Vec2 : null)
+  if (polygon.some((point) => !point || point.some((coordinate) => !Number.isFinite(coordinate)))) return null
+  const clean = polygon as Vec2[]
+  return polygonArea(clean) >= minArea ? clean : null
+}
+
+function planHoles(value: unknown): Vec2[][] | null {
+  if (value == null) return []
+  if (!Array.isArray(value)) return null
+  const holes = value.map((hole) => planPolygon(hole, 0.001))
+  return holes.some((hole) => !hole) ? null : holes as Vec2[][]
+}
+
+function findSurface(ref: string, type: 'slab' | 'ceiling'): AnyNode | undefined {
+  const needle = ref.toLowerCase().replace(/^surface:/, '').replace(/\s+/g, '_')
+  const candidates = Object.values(useScene.getState().nodes).filter((node) => node.type === type)
+  return candidates.find((node) => node.id === ref || sourceId(node) === ref)
+    ?? candidates.find((node) => String(node.name ?? '').toLowerCase().replace(/\s+/g, '_') === needle)
+    ?? candidates.find((node) => String(node.name ?? '').toLowerCase().includes(needle.replaceAll('_', ' ')))
+}
+
+function zoneSurfaces(zoneSourceId: string): { slab?: AnyNode; ceiling?: AnyNode } {
+  const nodes = Object.values(useScene.getState().nodes)
+  return {
+    slab: nodes.find((node) => node.type === 'slab' && wrightMeta(node).zoneId === zoneSourceId),
+    ceiling: nodes.find((node) => node.type === 'ceiling' && wrightMeta(node).zoneId === zoneSourceId),
+  }
+}
 
 function createItem(asset: WrightAsset, position: Vec2, heading: number, elevation = 0, source?: AnyNode): AnyNode {
   const nodeId = uniqueId('item')
@@ -267,12 +302,285 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           results.push({ tool: call.name, ok: true, detail: `${zoneId} → ${next.name}` })
           break
         }
+        case 'set_ceiling_material': {
+          const zoneId = resolveRegion(registry, String(a.zone_waypoint ?? ''))
+          const ceiling = Object.values(useScene.getState().nodes).find((node) => node.type === 'ceiling' && String(wrightMeta(node).zoneId ?? wrightMeta(node).sourceId) === zoneId)
+          if (!ceiling) { results.push({ tool: call.name, ok: false, error: 'room ceiling could not be resolved' }); break }
+          const next = material(a.material_spec)
+          useScene.getState().updateNode(ceiling.id, { slots: { surface: next.color }, metadata: mergeMeta(ceiling, { material: next }) } as Partial<AnyNode>)
+          results.push({ tool: call.name, ok: true, detail: `${zoneId} ceiling → ${next.name}` })
+          break
+        }
         case 'set_room_type': {
           const zoneId = resolveRegion(registry, String(a.zone_waypoint ?? ''))
           const node = zoneId ? nodeForSource(zoneId, 'zone') : undefined
           if (!node) { results.push({ tool: call.name, ok: false, error: 'room could not be resolved' }); break }
           useScene.getState().updateNode(node.id, { metadata: mergeMeta(node, { category: String(a.type ?? 'living') }) } as Partial<AnyNode>)
           results.push({ tool: call.name, ok: true, detail: `${node.name} → ${a.type}` })
+          break
+        }
+        case 'create_zone': {
+          const polygon = planPolygon(a.polygon)
+          const holes = planHoles(a.holes)
+          const parent = levelId()
+          if (!polygon || holes == null || !parent) { results.push({ tool: call.name, ok: false, error: 'a valid polygon with at least 0.1 m² and an active level are required' }); break }
+          const name = typeof a.name === 'string' && a.name.trim() ? a.name.trim() : 'New room'
+          const category = typeof a.category === 'string' && a.category.trim() ? a.category.trim() : 'living'
+          const floor = material(a.floor_material)
+          const ceilingFinish = material(a.ceiling_material)
+          const ceilingHeight = typeof a.ceiling_height === 'number' && Number.isFinite(a.ceiling_height) ? Math.max(0.2, a.ceiling_height) : 2.7
+          const zoneId = uniqueId('zone')
+          const slabId = uniqueId('slab')
+          const ceilingId = uniqueId('ceiling')
+          const pascalPolygon = polygon.map(toPascalPlan)
+          const zone = PascalZone.parse({
+            id: zoneId, name, parentId: parent, polygon: pascalPolygon,
+            spaceRole: 'room', ceilingHeight, floorFinish: floor.name, ceilingFinish: ceilingFinish.name,
+            metadata: cleanJson({ wright: { sourceId: zoneId, kind: 'zone', category, floorMaterial: floor, ceiling: ceilingFinish } }),
+          }) as AnyNode
+          const slab = PascalSlab.parse({
+            id: slabId, name: `${name} floor`, parentId: parent, polygon: pascalPolygon,
+            holes: holes.map((hole) => hole.map(toPascalPlan)), elevation: 0.05, thickness: 0.05,
+            slots: { surface: floor.color },
+            metadata: cleanJson({ wright: { sourceId: slabId, kind: 'floor', zoneId, material: floor } }),
+          }) as AnyNode
+          const ceiling = PascalCeiling.parse({
+            id: ceilingId, name: `${name} ceiling`, parentId: parent, polygon: pascalPolygon,
+            holes: holes.map((hole) => hole.map(toPascalPlan)), height: ceilingHeight,
+            slots: { surface: ceilingFinish.color },
+            metadata: cleanJson({ wright: { sourceId: ceilingId, kind: 'ceiling', zoneId, material: ceilingFinish } }),
+          }) as AnyNode
+          useScene.getState().createNode(zone, parent)
+          useScene.getState().createNode(slab, parent)
+          useScene.getState().createNode(ceiling, parent)
+          results.push({ tool: call.name, ok: true, detail: `${name} · ${polygonArea(polygon).toFixed(1)} m² with floor and ceiling` })
+          break
+        }
+        case 'update_zone': {
+          const zoneId = resolveRegion(registry, String(a.zone_waypoint ?? ''))
+          const zone = zoneId ? nodeForSource(zoneId, 'zone') : undefined
+          const polygon = a.polygon == null ? null : planPolygon(a.polygon)
+          const holes = a.holes == null ? null : planHoles(a.holes)
+          if (!zone || (a.polygon != null && !polygon) || (a.holes != null && holes == null)) {
+            results.push({ tool: call.name, ok: false, error: 'room or replacement polygon/holes could not be resolved' }); break
+          }
+          const source = sourceId(zone)
+          const surfaces = zoneSurfaces(source)
+          const patch: Record<string, unknown> = {}
+          if (typeof a.name === 'string' && a.name.trim()) patch.name = a.name.trim()
+          if (polygon) patch.polygon = polygon.map(toPascalPlan)
+          if (typeof a.ceiling_height === 'number' && Number.isFinite(a.ceiling_height)) patch.ceilingHeight = Math.max(0.2, a.ceiling_height)
+          const metadataPatch = typeof a.category === 'string' && a.category.trim() ? { category: a.category.trim() } : {}
+          patch.metadata = mergeMeta(zone, metadataPatch)
+          useScene.getState().updateNode(zone.id, patch as Partial<AnyNode>)
+          for (const surface of [surfaces.slab, surfaces.ceiling].filter(Boolean) as AnyNode[]) {
+            const surfacePatch: Record<string, unknown> = {}
+            if (polygon) surfacePatch.polygon = polygon.map(toPascalPlan)
+            if (holes) surfacePatch.holes = holes.map((hole) => hole.map(toPascalPlan))
+            if (surface.type === 'ceiling' && typeof a.ceiling_height === 'number' && Number.isFinite(a.ceiling_height)) surfacePatch.height = Math.max(0.2, a.ceiling_height)
+            if (typeof patch.name === 'string') surfacePatch.name = `${patch.name} ${surface.type === 'slab' ? 'floor' : 'ceiling'}`
+            useScene.getState().updateNode(surface.id, surfacePatch as Partial<AnyNode>)
+          }
+          results.push({ tool: call.name, ok: true, detail: `updated ${String(patch.name ?? zone.name ?? source)}` })
+          break
+        }
+        case 'delete_zone': {
+          const zoneId = resolveRegion(registry, String(a.zone_waypoint ?? ''))
+          const zone = zoneId ? nodeForSource(zoneId, 'zone') : undefined
+          if (!zone) { results.push({ tool: call.name, ok: false, error: 'room could not be resolved' }); break }
+          const surfaces = zoneSurfaces(sourceId(zone))
+          const ids = [zone.id, surfaces.slab?.id, surfaces.ceiling?.id].filter(Boolean) as AnyNodeId[]
+          useScene.getState().deleteNodes(ids)
+          results.push({ tool: call.name, ok: true, detail: `removed ${zone.name ?? sourceId(zone)} room envelope; walls and placed items were preserved` })
+          break
+        }
+        case 'create_slab': {
+          const polygon = planPolygon(a.polygon)
+          const holes = planHoles(a.holes)
+          const parent = levelId()
+          if (!polygon || holes == null || !parent) { results.push({ tool: call.name, ok: false, error: 'a valid slab polygon and active level are required' }); break }
+          const finish = material(a.material_spec)
+          const nodeId = uniqueId('slab')
+          const node = PascalSlab.parse({
+            id: nodeId, name: typeof a.name === 'string' && a.name.trim() ? a.name.trim() : 'New slab', parentId: parent,
+            polygon: polygon.map(toPascalPlan), holes: holes.map((hole) => hole.map(toPascalPlan)),
+            elevation: typeof a.elevation === 'number' && Number.isFinite(a.elevation) ? a.elevation : 0.05,
+            thickness: typeof a.thickness === 'number' && Number.isFinite(a.thickness) ? Math.max(0.02, a.thickness) : 0.15,
+            slots: { surface: finish.color },
+            metadata: cleanJson({ wright: { sourceId: nodeId, kind: 'slab', material: finish } }),
+          }) as AnyNode
+          useScene.getState().createNode(node, parent)
+          results.push({ tool: call.name, ok: true, detail: `${node.name} · ${polygonArea(polygon).toFixed(1)} m²` })
+          break
+        }
+        case 'update_slab': {
+          const node = findSurface(String(a.slab_ref ?? ''), 'slab')
+          const polygon = a.polygon == null ? null : planPolygon(a.polygon)
+          const holes = a.holes == null ? null : planHoles(a.holes)
+          if (!node || (a.polygon != null && !polygon) || (a.holes != null && holes == null)) { results.push({ tool: call.name, ok: false, error: 'slab or replacement geometry could not be resolved' }); break }
+          const patch: Record<string, unknown> = {}
+          if (polygon) patch.polygon = polygon.map(toPascalPlan)
+          if (holes) patch.holes = holes.map((hole) => hole.map(toPascalPlan))
+          if (typeof a.elevation === 'number' && Number.isFinite(a.elevation)) patch.elevation = a.elevation
+          if (typeof a.thickness === 'number' && Number.isFinite(a.thickness)) patch.thickness = Math.max(0.02, a.thickness)
+          if (a.material_spec != null) { const finish = material(a.material_spec); patch.slots = { surface: finish.color }; patch.metadata = mergeMeta(node, { material: finish }) }
+          if (typeof a.name === 'string' && a.name.trim()) patch.name = a.name.trim()
+          useScene.getState().updateNode(node.id, patch as Partial<AnyNode>)
+          results.push({ tool: call.name, ok: true, detail: `updated ${String(patch.name ?? node.name ?? sourceId(node))}` })
+          break
+        }
+        case 'delete_slab': {
+          const node = findSurface(String(a.slab_ref ?? ''), 'slab')
+          if (!node) { results.push({ tool: call.name, ok: false, error: 'slab could not be resolved' }); break }
+          useScene.getState().deleteNode(node.id)
+          results.push({ tool: call.name, ok: true, detail: `removed ${node.name ?? sourceId(node)}` })
+          break
+        }
+        case 'create_ceiling': {
+          const polygon = planPolygon(a.polygon)
+          const holes = planHoles(a.holes)
+          const parent = levelId()
+          if (!polygon || holes == null || !parent) { results.push({ tool: call.name, ok: false, error: 'a valid ceiling polygon and active level are required' }); break }
+          const finish = material(a.material_spec)
+          const nodeId = uniqueId('ceiling')
+          const node = PascalCeiling.parse({
+            id: nodeId, name: typeof a.name === 'string' && a.name.trim() ? a.name.trim() : 'New ceiling', parentId: parent,
+            polygon: polygon.map(toPascalPlan), holes: holes.map((hole) => hole.map(toPascalPlan)),
+            ...(typeof a.height === 'number' && Number.isFinite(a.height) ? { height: Math.max(0.2, a.height) } : {}),
+            slots: { surface: finish.color },
+            metadata: cleanJson({ wright: { sourceId: nodeId, kind: 'ceiling', material: finish } }),
+          }) as AnyNode
+          useScene.getState().createNode(node, parent)
+          results.push({ tool: call.name, ok: true, detail: `${node.name} · ${polygonArea(polygon).toFixed(1)} m²` })
+          break
+        }
+        case 'update_ceiling': {
+          const node = findSurface(String(a.ceiling_ref ?? ''), 'ceiling')
+          const polygon = a.polygon == null ? null : planPolygon(a.polygon)
+          const holes = a.holes == null ? null : planHoles(a.holes)
+          if (!node || (a.polygon != null && !polygon) || (a.holes != null && holes == null)) { results.push({ tool: call.name, ok: false, error: 'ceiling or replacement geometry could not be resolved' }); break }
+          const patch: Record<string, unknown> = {}
+          if (polygon) patch.polygon = polygon.map(toPascalPlan)
+          if (holes) patch.holes = holes.map((hole) => hole.map(toPascalPlan))
+          if (typeof a.height === 'number' && Number.isFinite(a.height)) patch.height = Math.max(0.2, a.height)
+          if (a.material_spec != null) { const finish = material(a.material_spec); patch.slots = { surface: finish.color }; patch.metadata = mergeMeta(node, { material: finish }) }
+          if (typeof a.name === 'string' && a.name.trim()) patch.name = a.name.trim()
+          useScene.getState().updateNode(node.id, patch as Partial<AnyNode>)
+          results.push({ tool: call.name, ok: true, detail: `updated ${String(patch.name ?? node.name ?? sourceId(node))}` })
+          break
+        }
+        case 'delete_ceiling': {
+          const node = findSurface(String(a.ceiling_ref ?? ''), 'ceiling')
+          if (!node) { results.push({ tool: call.name, ok: false, error: 'ceiling could not be resolved' }); break }
+          useScene.getState().deleteNode(node.id)
+          results.push({ tool: call.name, ok: true, detail: `removed ${node.name ?? sourceId(node)}` })
+          break
+        }
+        case 'create_wall': {
+          const start = Array.isArray(a.start) && a.start.length === 2 ? a.start.map(Number) as Vec2 : null
+          const end = Array.isArray(a.end) && a.end.length === 2 ? a.end.map(Number) as Vec2 : null
+          if (!start || !end || [...start, ...end].some((value) => !Number.isFinite(value)) || Math.hypot(end[0] - start[0], end[1] - start[1]) < 0.1) {
+            results.push({ tool: call.name, ok: false, error: 'start and end must be distinct finite [x,y] metre coordinates' }); break
+          }
+          const parent = levelId()
+          if (!parent) { results.push({ tool: call.name, ok: false, error: 'scene has no active level' }); break }
+          const nodeId = uniqueId('wall')
+          const exterior = a.exterior === true
+          const height = Number.isFinite(Number(a.height)) ? Math.max(0.2, Number(a.height)) : 2.7
+          const thickness = Number.isFinite(Number(a.thickness)) ? Math.max(0.05, Number(a.thickness)) : exterior ? 0.25 : 0.15
+          const finish: Material = { name: 'white plaster', color: '#eeeae2' }
+          const node = PascalWall.parse({
+            id: nodeId,
+            name: typeof a.name === 'string' && a.name.trim() ? a.name.trim() : 'New wall',
+            parentId: parent,
+            children: [],
+            start: toPascalPlan(start),
+            end: toPascalPlan(end),
+            height,
+            thickness,
+            frontSide: 'interior',
+            backSide: exterior ? 'exterior' : 'interior',
+            slots: { interior: finish.color, exterior: finish.color },
+            metadata: cleanJson({
+              wright: {
+                sourceId: nodeId,
+                kind: 'wall',
+                exterior,
+                ...(typeof a.name === 'string' && a.name.trim() ? { semantic: a.name.trim() } : {}),
+                material: finish,
+              },
+            }),
+          }) as AnyNode
+          useScene.getState().createNode(node, parent)
+          results.push({ tool: call.name, ok: true, detail: `${node.name} · ${Math.hypot(end[0] - start[0], end[1] - start[1]).toFixed(2)} m` })
+          break
+        }
+        case 'move_wall': {
+          const wallId = resolveWall(registry, { name: String(a.wall_waypoint ?? '') })
+          const node = wallId ? nodeForSource(wallId, 'wall') : undefined
+          const by = Array.isArray(a.by) && a.by.length === 2 ? a.by.map(Number) as Vec2 : null
+          if (!node || node.type !== 'wall' || !by || by.some((value) => !Number.isFinite(value))) {
+            results.push({ tool: call.name, ok: false, error: 'wall and finite [dx,dy] offset are required' }); break
+          }
+          const wall = node as AnyNode & { start: Vec2; end: Vec2 }
+          const delta = toPascalPlan(by)
+          useScene.getState().updateNode(node.id, {
+            start: [wall.start[0] + delta[0], wall.start[1] + delta[1]],
+            end: [wall.end[0] + delta[0], wall.end[1] + delta[1]],
+          } as Partial<AnyNode>)
+          results.push({ tool: call.name, ok: true, detail: `moved ${node.name ?? wallId} by ${by.join(',')} m` })
+          break
+        }
+        case 'resize_wall': {
+          const wallId = resolveWall(registry, { name: String(a.wall_waypoint ?? '') })
+          const node = wallId ? nodeForSource(wallId, 'wall') : undefined
+          if (!node || node.type !== 'wall') { results.push({ tool: call.name, ok: false, error: 'wall could not be resolved' }); break }
+          const wall = node as AnyNode & { start: Vec2; end: Vec2; height?: number; thickness?: number }
+          const start = Array.isArray(a.start) && a.start.length === 2 ? toPascalPlan(a.start.map(Number) as Vec2) : wall.start
+          const end = Array.isArray(a.end) && a.end.length === 2 ? toPascalPlan(a.end.map(Number) as Vec2) : wall.end
+          if ([...start, ...end].some((value) => !Number.isFinite(value)) || Math.hypot(end[0] - start[0], end[1] - start[1]) < 0.1) {
+            results.push({ tool: call.name, ok: false, error: 'resized wall must retain a finite length of at least 0.1 m' }); break
+          }
+          const patch: Record<string, unknown> = { start, end }
+          if (a.height != null) patch.height = Math.max(0.2, Number(a.height))
+          if (a.thickness != null) patch.thickness = Math.max(0.05, Number(a.thickness))
+          useScene.getState().updateNode(node.id, patch as Partial<AnyNode>)
+          const length = Math.hypot(end[0] - start[0], end[1] - start[1])
+          for (const child of Object.values(useScene.getState().nodes)) {
+            if ((child.type !== 'door' && child.type !== 'window') || child.parentId !== node.id) continue
+            const opening = child as AnyNode & { position: [number, number, number]; width: number }
+            useScene.getState().updateNode(child.id, { position: [Math.max(opening.width / 2, Math.min(length - opening.width / 2, opening.position[0])), opening.position[1], opening.position[2]] } as Partial<AnyNode>)
+          }
+          results.push({ tool: call.name, ok: true, detail: `resized ${node.name ?? wallId} to ${length.toFixed(2)} m` })
+          break
+        }
+        case 'join_walls': {
+          const firstId = resolveWall(registry, { name: String(a.wall_a ?? '') })
+          const secondId = resolveWall(registry, { name: String(a.wall_b ?? '') })
+          const first = firstId ? nodeForSource(firstId, 'wall') : undefined
+          const second = secondId ? nodeForSource(secondId, 'wall') : undefined
+          if (!first || first.type !== 'wall' || !second || second.type !== 'wall' || first.id === second.id) {
+            results.push({ tool: call.name, ok: false, error: 'two distinct walls must resolve' }); break
+          }
+          const firstWall = first as AnyNode & { start: Vec2; end: Vec2 }
+          const secondWall = second as AnyNode & { start: Vec2; end: Vec2 }
+          const endpointA = a.endpoint_a === 'start' ? 'start' : 'end'
+          const endpointB = a.endpoint_b === 'start' ? 'start' : 'end'
+          const target = secondWall[endpointB]
+          const other = endpointA === 'start' ? firstWall.end : firstWall.start
+          if (Math.hypot(target[0] - other[0], target[1] - other[1]) < 0.1) {
+            results.push({ tool: call.name, ok: false, error: 'joining would collapse the first wall' }); break
+          }
+          useScene.getState().updateNode(first.id, { [endpointA]: [...target] } as Partial<AnyNode>)
+          results.push({ tool: call.name, ok: true, detail: `joined ${first.name ?? firstId} ${endpointA} to ${second.name ?? secondId} ${endpointB}` })
+          break
+        }
+        case 'delete_wall': {
+          const wallId = resolveWall(registry, { name: String(a.wall_waypoint ?? '') })
+          const node = wallId ? nodeForSource(wallId, 'wall') : undefined
+          if (!node) { results.push({ tool: call.name, ok: false, error: 'wall could not be resolved' }); break }
+          useScene.getState().deleteNode(node.id)
+          results.push({ tool: call.name, ok: true, detail: `removed ${node.name ?? wallId} and hosted openings` })
           break
         }
         case 'add_opening': {
@@ -549,6 +857,44 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
     }
   }
   return results
+}
+
+/**
+ * Apply one resolver round as one Pascal history checkpoint. Tool handlers stay synchronous so
+ * later calls in the round can read earlier results, while the user still gets a single Undo.
+ * History tools keep their native behavior and are never wrapped in another checkpoint.
+ */
+export function dispatchToolsAsTurn(calls: ToolCall[], callbacks: ToolCallbacks = {}): DispatchResult[] {
+  if (!calls.length || calls.some((call) => call.name === 'undo' || call.name === 'redo' || call.name === 'restore_state')) {
+    return dispatchTools(calls, callbacks)
+  }
+  const temporal = useScene.temporal.getState()
+  if (temporal.isTracking === false) return dispatchTools(calls, callbacks)
+
+  const before = graph()
+  temporal.pause()
+  try {
+    const results = dispatchTools(calls, callbacks)
+    const after = graph()
+    if (JSON.stringify(before) === JSON.stringify(after)) return results
+
+    // Restore the pre-turn graph while tracking is paused, then make the final graph the one
+    // tracked transition. React batches these synchronous writes, so the canvas never flashes.
+    useScene.getState().setScene(before.nodes, before.rootNodeIds, {
+      collections: before.collections,
+      materials: before.materials,
+      installedPlugins: before.installedPlugins,
+    })
+    temporal.resume()
+    useScene.getState().setScene(after.nodes, after.rootNodeIds, {
+      collections: after.collections,
+      materials: after.materials,
+      installedPlugins: after.installedPlugins,
+    })
+    return results
+  } finally {
+    if (useScene.temporal.getState().isTracking === false) useScene.temporal.getState().resume()
+  }
 }
 
 export function currentExperimentScene(): WrightScene { return scene() }

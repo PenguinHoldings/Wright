@@ -56,6 +56,17 @@ def test_unattributed_edits_default_to_the_model():
     assert "[you] set lighting" in s
 
 
+def test_manual_architecture_edits_are_readable():
+    from resolver.prompt import _recent_edits_section
+
+    s = _recent_edits_section([
+        {"kind": "geometry", "target": "wall_west", "change": "wall endpoints changed", "actor": "user"},
+        {"kind": "opening", "target": "door_1", "change": "door added to wall_west", "actor": "user"},
+    ])
+    assert "[the user, by hand] wall endpoints changed (wall_west)" in s
+    assert "[the user, by hand] door added to wall_west (door_1)" in s
+
+
 def test_fitout_turns_are_detected_and_styling_turns_are_not():
     from resolver.prompt import is_fitout_turn
 
@@ -141,3 +152,19 @@ def test_the_prompt_permits_a_no_op_turn():
     s = _stable_prefix(load_assets())
     assert "DOING NOTHING IS SOMETIMES THE RIGHT MOVE" in s
     assert "emit NO\ntool calls" in s
+
+
+def test_room_envelope_and_surface_tools_are_exposed_as_typed_operations():
+    from resolver.tools import TOOL_SCHEMAS
+
+    by_name = {tool["name"]: tool for tool in TOOL_SCHEMAS}
+    for name in (
+        "create_zone", "update_zone", "delete_zone", "set_ceiling_material",
+        "create_slab", "update_slab", "delete_slab",
+        "create_ceiling", "update_ceiling", "delete_ceiling",
+    ):
+        assert name in by_name
+        assert by_name[name]["input_schema"]["type"] == "object"
+    assert "polygon" in by_name["create_zone"]["input_schema"]["required"]
+    assert "slab_ref" in by_name["delete_slab"]["input_schema"]["required"]
+    assert "ceiling_ref" in by_name["delete_ceiling"]["input_schema"]["required"]

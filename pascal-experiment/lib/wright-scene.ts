@@ -28,6 +28,14 @@ export function sceneSummary(scene: WrightScene) {
       }
     }),
     walls: scene.walls.map((wall) => ({ id: wall.id, semantic: wall.semantic, exterior: wall.exterior, material: wall.material.name, from: wall.start, to: wall.end })),
+    slabs: (scene.slabs ?? []).map((slab) => ({
+      id: slab.id, name: slab.name, zone: slab.zoneId ?? null, material: slab.material.name,
+      elevation: slab.elevation, thickness: slab.thickness, polygon: slab.polygon,
+    })),
+    ceilings: (scene.ceilings ?? []).map((ceiling) => ({
+      id: ceiling.id, name: ceiling.name, zone: ceiling.zoneId ?? null, material: ceiling.material.name,
+      height: ceiling.height ?? null, polygon: ceiling.polygon,
+    })),
     openings: scene.openings.flatMap((opening) => {
       const wall = scene.walls.find((candidate) => candidate.id === opening.wallId)
       if (!wall) return []

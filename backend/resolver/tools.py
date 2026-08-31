@@ -78,6 +78,208 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "set_ceiling_material",
+        "description": "Change the finish of the ceiling paired with a room zone.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "zone_waypoint": {"type": "string"},
+                "material_spec": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "color": {"type": "string"},
+                        "texture": {"type": "string"},
+                    },
+                    "required": ["name", "color"],
+                },
+            },
+            "required": ["zone_waypoint", "material_spec"],
+        },
+    },
+    {
+        "name": "create_zone",
+        "description": (
+            "Create one measured room zone from an approved polygon. This also creates its paired "
+            "floor slab and ceiling so viewport, bill, and drawings share one room envelope."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "category": {"type": "string", "description": "living | bedroom | kitchen | bathroom | hallway | office | garden"},
+                "polygon": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3},
+                "holes": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3}},
+                "ceiling_height": {"type": "number"},
+                "floor_material": {"type": "object", "properties": {"name": {"type": "string"}, "color": {"type": "string"}, "texture": {"type": "string"}}, "required": ["name", "color"]},
+                "ceiling_material": {"type": "object", "properties": {"name": {"type": "string"}, "color": {"type": "string"}, "texture": {"type": "string"}}, "required": ["name", "color"]},
+            },
+            "required": ["name", "category", "polygon", "floor_material", "ceiling_material"],
+        },
+    },
+    {
+        "name": "update_zone",
+        "description": "Rename, recategorize, or replace the measured geometry of a room; paired slab and ceiling follow the geometry atomically.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "zone_waypoint": {"type": "string"},
+                "name": {"type": "string"},
+                "category": {"type": "string"},
+                "polygon": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3},
+                "holes": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3}},
+                "ceiling_height": {"type": "number"},
+            },
+            "required": ["zone_waypoint"],
+        },
+    },
+    {
+        "name": "delete_zone",
+        "description": "Delete a room zone and its paired floor/ceiling. Walls and placed items remain. Use only with explicit approval.",
+        "input_schema": {"type": "object", "properties": {"zone_waypoint": {"type": "string"}}, "required": ["zone_waypoint"]},
+    },
+    {
+        "name": "create_slab",
+        "description": "Create a standalone Pascal slab from exact plan geometry, for landings, platforms, balconies, or other non-room floors.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "polygon": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3},
+                "holes": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3}},
+                "elevation": {"type": "number"},
+                "thickness": {"type": "number"},
+                "material_spec": {"type": "object", "properties": {"name": {"type": "string"}, "color": {"type": "string"}, "texture": {"type": "string"}}, "required": ["name", "color"]},
+            },
+            "required": ["name", "polygon", "material_spec"],
+        },
+    },
+    {
+        "name": "update_slab",
+        "description": "Update a standalone slab's name, polygon, holes, elevation, thickness, or finish.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "slab_ref": {"type": "string"}, "name": {"type": "string"},
+                "polygon": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3},
+                "holes": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3}},
+                "elevation": {"type": "number"}, "thickness": {"type": "number"},
+                "material_spec": {"type": "object", "properties": {"name": {"type": "string"}, "color": {"type": "string"}, "texture": {"type": "string"}}, "required": ["name", "color"]},
+            },
+            "required": ["slab_ref"],
+        },
+    },
+    {
+        "name": "delete_slab",
+        "description": "Delete a standalone slab by stable ID or name.",
+        "input_schema": {"type": "object", "properties": {"slab_ref": {"type": "string"}}, "required": ["slab_ref"]},
+    },
+    {
+        "name": "create_ceiling",
+        "description": "Create a standalone Pascal ceiling from exact plan geometry, for soffits or non-room ceiling regions.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "polygon": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3},
+                "holes": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3}},
+                "height": {"type": "number"},
+                "material_spec": {"type": "object", "properties": {"name": {"type": "string"}, "color": {"type": "string"}, "texture": {"type": "string"}}, "required": ["name", "color"]},
+            },
+            "required": ["name", "polygon", "material_spec"],
+        },
+    },
+    {
+        "name": "update_ceiling",
+        "description": "Update a standalone ceiling's name, polygon, holes, height, or finish.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "ceiling_ref": {"type": "string"}, "name": {"type": "string"},
+                "polygon": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3},
+                "holes": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3}},
+                "height": {"type": "number"},
+                "material_spec": {"type": "object", "properties": {"name": {"type": "string"}, "color": {"type": "string"}, "texture": {"type": "string"}}, "required": ["name", "color"]},
+            },
+            "required": ["ceiling_ref"],
+        },
+    },
+    {
+        "name": "delete_ceiling",
+        "description": "Delete a standalone ceiling by stable ID or name.",
+        "input_schema": {"type": "object", "properties": {"ceiling_ref": {"type": "string"}}, "required": ["ceiling_ref"]},
+    },
+    {
+        "name": "create_wall",
+        "description": (
+            "Create one straight Pascal-native wall from exact plan coordinates in metres. Use only "
+            "when the user has specified the location or an approved plan provides it; do not invent "
+            "room geometry from a vague request. The resulting wall remains manually editable."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "start": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "[x,y] metres in Wright plan coordinates."},
+                "end": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "[x,y] metres in Wright plan coordinates."},
+                "height": {"type": "number", "description": "Wall height in metres. Defaults to 2.7."},
+                "thickness": {"type": "number", "description": "Wall thickness in metres. Defaults to 0.15."},
+                "exterior": {"type": "boolean"},
+                "name": {"type": "string", "description": "Short architectural label."},
+            },
+            "required": ["start", "end"],
+        },
+    },
+    {
+        "name": "move_wall",
+        "description": "Translate an existing wall by an exact [dx,dy] offset in metres, preserving its openings.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "wall_waypoint": {"type": "string"},
+                "by": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+            },
+            "required": ["wall_waypoint", "by"],
+        },
+    },
+    {
+        "name": "resize_wall",
+        "description": "Change a wall's exact start/end coordinates, height, or thickness. Omitted values stay unchanged; hosted openings are clamped to the resized span.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "wall_waypoint": {"type": "string"},
+                "start": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                "end": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                "height": {"type": "number"},
+                "thickness": {"type": "number"},
+            },
+            "required": ["wall_waypoint"],
+        },
+    },
+    {
+        "name": "join_walls",
+        "description": "Join one endpoint of a wall exactly to an endpoint of another Pascal wall.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "wall_a": {"type": "string"},
+                "endpoint_a": {"type": "string", "enum": ["start", "end"]},
+                "wall_b": {"type": "string"},
+                "endpoint_b": {"type": "string", "enum": ["start", "end"]},
+            },
+            "required": ["wall_a", "endpoint_a", "wall_b", "endpoint_b"],
+        },
+    },
+    {
+        "name": "delete_wall",
+        "description": "Delete a wall and its hosted openings. Use only when the user explicitly approves removing that wall.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"wall_waypoint": {"type": "string"}},
+            "required": ["wall_waypoint"],
+        },
+    },
+    {
         "name": "add_opening",
         "description": (
             "Add a door or window to a wall. Address the wall the SAME way as set_wall_material: "

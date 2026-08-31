@@ -14,6 +14,14 @@ const scene: WrightScene = {
     elevation: 0.1, dimensions: { width: 2.1, depth: 0.9, height: 0.82 }, placedBy: 'wright_ai',
     product: { title: 'Local linen sofa', price_egp: 32000, url: 'https://example.test/sofa', retailer: 'Maker' },
   }],
+  slabs: [{
+    id: 'slab_balcony', type: 'slab', name: 'Balcony slab', polygon: [[12, 0], [14, 0], [14, 2], [12, 2]], holes: [],
+    elevation: 0.12, thickness: 0.18, material: { name: 'sandstone pavers', color: '#c7b28d' },
+  }],
+  ceilings: [{
+    id: 'ceiling_soffit', type: 'ceiling', name: 'Entry soffit', polygon: [[0, 0], [2, 0], [2, 1], [0, 1]], holes: [],
+    height: 2.35, material: { name: 'white gypsum', color: '#f2f0e9' },
+  }],
   annotations: [{ id: 'outlet_1', type: 'annotation', kind: 'add_outlet', position: [4, 0], wallId: 'wall_south', height: 0.35, note: 'TV outlet' }],
 }
 
@@ -33,6 +41,10 @@ describe('Wright and Pascal scene boundary', () => {
     expect(graph.rootNodeIds).toHaveLength(1)
     expect(restored.walls).toHaveLength(scene.walls.length)
     expect(restored.zones).toHaveLength(scene.zones.length)
+    expect(restored.slabs).toHaveLength(scene.zones.length + 1)
+    expect(restored.ceilings).toHaveLength(scene.zones.length + 1)
+    expect(restored.slabs?.find((slab) => slab.id === 'slab_balcony')).toEqual(scene.slabs?.[0])
+    expect(restored.ceilings?.find((ceiling) => ceiling.id === 'ceiling_soffit')).toEqual(scene.ceilings?.[0])
     expect(restored.openings).toHaveLength(scene.openings.length)
     expect(restored.items).toHaveLength(1)
     expect(restored.annotations).toEqual(scene.annotations)

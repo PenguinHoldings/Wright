@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useScene } from '@pascal-app/core'
 import { DEFAULT_SCENE } from './default-scene'
 import { wrightToPascal } from './wright-pascal'
-import { currentExperimentScene, dispatchTools, setToolCatalog } from './wright-tools'
+import { currentExperimentScene, dispatchTools, dispatchToolsAsTurn, setToolCatalog } from './wright-tools'
+import { polygonArea } from './wright-scene'
 
 const sofa = {
   key: 'sofa.test', name: 'Test sofa', category: 'sofa', glb_url: '/assets/test.glb',
@@ -18,6 +19,8 @@ describe('Wright AI executor against the Pascal store', () => {
     useScene.getState().setScene(graph.nodes, graph.rootNodeIds, {
       collections: graph.collections, materials: graph.materials, installedPlugins: graph.installedPlugins,
     })
+    useScene.temporal.getState().clear()
+    useScene.temporal.getState().resume()
     setToolCatalog([sofa])
   })
 
@@ -38,5 +41,87 @@ describe('Wright AI executor against the Pascal store', () => {
     expect(scene.items[0]?.product?.price_egp).toBe(12000)
     expect(scene.annotations?.[0]?.kind).toBe('add_outlet')
     expect(scene.lighting).toBe('evening')
+  })
+
+  it('groups a resolver round into one undoable Pascal checkpoint', () => {
+    const before = structuredClone(currentExperimentScene())
+    const results = dispatchToolsAsTurn([
+      { name: 'set_floor_material', arguments: { zone_waypoint: 'region:living', material_spec: { name: 'smoked oak', color: '#72543d' } } },
+      { name: 'place_object', arguments: { asset_key: 'sofa.test', at: 'region:living' } },
+      { name: 'set_lighting', arguments: { preset: 'evening' } },
+    ])
+
+    expect(results.every((result) => result.ok)).toBe(true)
+    expect(useScene.temporal.getState().pastStates).toHaveLength(1)
+    expect(currentExperimentScene().items).toHaveLength(1)
+
+    useScene.temporal.getState().undo()
+    expect(currentExperimentScene()).toEqual(before)
+    useScene.temporal.getState().redo()
+    expect(currentExperimentScene().items).toHaveLength(1)
+    expect(currentExperimentScene().lighting).toBe('evening')
+  })
+
+  it('creates, moves, resizes, joins, and removes Pascal-native walls', () => {
+    expect(dispatchTools([{ name: 'create_wall', arguments: { start: [1, 1], end: [4, 1], name: 'partition a' } }])[0]?.ok).toBe(true)
+    expect(dispatchTools([{ name: 'create_wall', arguments: { start: [5, 1], end: [5, 4], name: 'partition b' } }])[0]?.ok).toBe(true)
+    const first = currentExperimentScene().walls.find((wall) => wall.semantic === 'partition a')!
+    const second = currentExperimentScene().walls.find((wall) => wall.semantic === 'partition b')!
+
+    expect(dispatchTools([{ name: 'move_wall', arguments: { wall_waypoint: `wall:${first.id}`, by: [1, 0] } }])[0]?.ok).toBe(true)
+    expect(currentExperimentScene().walls.find((wall) => wall.id === first.id)?.start).toEqual([2, 1])
+
+    expect(dispatchTools([{ name: 'resize_wall', arguments: { wall_waypoint: `wall:${first.id}`, end: [6, 1], height: 3 } }])[0]?.ok).toBe(true)
+    expect(currentExperimentScene().walls.find((wall) => wall.id === first.id)?.end).toEqual([6, 1])
+
+    expect(dispatchTools([{ name: 'join_walls', arguments: { wall_a: `wall:${first.id}`, endpoint_a: 'end', wall_b: `wall:${second.id}`, endpoint_b: 'start' } }])[0]?.ok).toBe(true)
+    expect(currentExperimentScene().walls.find((wall) => wall.id === first.id)?.end).toEqual([5, 1])
+
+    expect(dispatchTools([{ name: 'delete_wall', arguments: { wall_waypoint: `wall:${second.id}` } }])[0]?.ok).toBe(true)
+    expect(currentExperimentScene().walls.some((wall) => wall.id === second.id)).toBe(false)
+  })
+
+  it('creates and edits room envelopes plus standalone slabs and ceilings', () => {
+    const roomPolygon = [[20, 0], [24, 0], [24, 3], [20, 3]]
+    expect(dispatchTools([{ name: 'create_zone', arguments: {
+      name: 'Studio', category: 'office', polygon: roomPolygon,
+      floor_material: { name: 'cork', color: '#a77d52' },
+      ceiling_material: { name: 'white gypsum', color: '#f3f1eb' }, ceiling_height: 2.8,
+    } }])[0]?.ok).toBe(true)
+    const studio = currentExperimentScene().zones.find((zone) => zone.name === 'Studio')!
+    expect(studio.category).toBe('office')
+    expect(currentExperimentScene().slabs?.find((slab) => slab.zoneId === studio.id)?.material.name).toBe('cork')
+    expect(currentExperimentScene().ceilings?.find((ceiling) => ceiling.zoneId === studio.id)?.height).toBe(2.8)
+
+    expect(dispatchTools([{ name: 'update_zone', arguments: {
+      zone_waypoint: `region:${studio.id}`, name: 'Shared studio',
+      polygon: [[20, 0], [25, 0], [25, 3], [20, 3]], ceiling_height: 3,
+    } }])[0]?.ok).toBe(true)
+    const updated = currentExperimentScene().zones.find((zone) => zone.id === studio.id)!
+    expect(updated.name).toBe('Shared studio')
+    expect(polygonArea(updated.polygon)).toBe(15)
+    expect(currentExperimentScene().slabs?.find((slab) => slab.zoneId === studio.id)?.polygon).toEqual(updated.polygon)
+    expect(currentExperimentScene().ceilings?.find((ceiling) => ceiling.zoneId === studio.id)?.height).toBe(3)
+
+    expect(dispatchTools([{ name: 'create_slab', arguments: {
+      name: 'Balcony platform', polygon: [[26, 0], [28, 0], [28, 2], [26, 2]], elevation: 0.15, thickness: 0.2,
+      material_spec: { name: 'sandstone', color: '#c7b28d' },
+    } }])[0]?.ok).toBe(true)
+    expect(dispatchTools([{ name: 'update_slab', arguments: { slab_ref: 'Balcony platform', elevation: 0.2 } }])[0]?.ok).toBe(true)
+    expect(currentExperimentScene().slabs?.find((slab) => slab.name === 'Balcony platform')?.elevation).toBe(0.2)
+
+    expect(dispatchTools([{ name: 'create_ceiling', arguments: {
+      name: 'Entry soffit', polygon: [[26, 3], [28, 3], [28, 4], [26, 4]], height: 2.35,
+      material_spec: { name: 'white gypsum', color: '#f3f1eb' },
+    } }])[0]?.ok).toBe(true)
+    expect(dispatchTools([{ name: 'update_ceiling', arguments: { ceiling_ref: 'Entry soffit', height: 2.4 } }])[0]?.ok).toBe(true)
+    expect(currentExperimentScene().ceilings?.find((ceiling) => ceiling.name === 'Entry soffit')?.height).toBe(2.4)
+
+    expect(dispatchTools([{ name: 'delete_slab', arguments: { slab_ref: 'Balcony platform' } }])[0]?.ok).toBe(true)
+    expect(dispatchTools([{ name: 'delete_ceiling', arguments: { ceiling_ref: 'Entry soffit' } }])[0]?.ok).toBe(true)
+    expect(dispatchTools([{ name: 'delete_zone', arguments: { zone_waypoint: `region:${studio.id}` } }])[0]?.ok).toBe(true)
+    expect(currentExperimentScene().zones.some((zone) => zone.id === studio.id)).toBe(false)
+    expect(currentExperimentScene().slabs?.some((slab) => slab.zoneId === studio.id)).toBe(false)
+    expect(currentExperimentScene().ceilings?.some((ceiling) => ceiling.zoneId === studio.id)).toBe(false)
   })
 })

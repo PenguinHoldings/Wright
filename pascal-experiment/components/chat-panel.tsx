@@ -1,14 +1,19 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Send, Sparkles, Square } from 'lucide-react'
+import { Send, Square } from 'lucide-react'
 import { buildWaypoints } from '@/lib/spatial'
-import { useScene } from '@pascal-app/core'
+import { useScene, type AnyNodeId } from '@pascal-app/core'
+import { useViewer } from '@pascal-app/viewer'
 import { useExperiment } from './experiment-context'
-import { currentExperimentScene, dispatchTools, type ToolCall } from '@/lib/wright-tools'
+import { currentExperimentScene, dispatchToolsAsTurn, type ToolCall } from '@/lib/wright-tools'
 import { billFor, sceneSummary } from '@/lib/wright-scene'
+import WrightMark from './wright-mark'
+import { diffManualEdits, toolCallEdit, type ResolverEdit } from '@/lib/recent-edits'
+import type { WrightScene } from '@/lib/wright-types'
 
-type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string; tools?: { name: string; ok: boolean; detail: string }[] }
+type Checkpoint = { changes: number; billDelta: number; undoable: boolean; status?: 'applied' | 'undone' }
+type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string; tools?: { name: string; ok: boolean; detail: string }[]; checkpoint?: Checkpoint }
 type ResolverMessage =
   | { role: 'user' | 'assistant'; content: string | null; tool_calls?: { id: string; type: 'function'; function: { name: string; arguments: string } }[] }
   | { role: 'tool'; tool_call_id: string; content: string }
@@ -16,17 +21,55 @@ type PendingQuestion = { question: string; options: string[]; key?: string } | n
 
 const CHAT_KEY = 'wright.pascal.chat.v1'
 const FIXTURE_CHAT_KEY = 'wright.pascal.fixture.chat.v1'
+const SEEN_SCENE_KEY = 'wright.pascal.ai-seen-scene.v1'
+const RECENT_EDITS_KEY = 'wright.pascal.recent-edits.v1'
 const OPENROUTER_MODEL = process.env.NEXT_PUBLIC_OPENROUTER_MODEL || 'openai/gpt-5.6-luna'
 const newId = () => `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
 const isFixture = () => new URLSearchParams(window.location.search).get('fixture') === '1'
 const chatKey = () => isFixture() ? FIXTURE_CHAT_KEY : CHAT_KEY
 const chatStorage = () => isFixture() ? sessionStorage : localStorage
+const scopedKey = (key: string) => isFixture() ? `fixture.${key}` : key
+
+const readJson = <T,>(key: string, fallback: T): T => {
+  try { return JSON.parse(chatStorage().getItem(scopedKey(key)) ?? '') as T } catch { return fallback }
+}
+const writeJson = (key: string, value: unknown) => chatStorage().setItem(scopedKey(key), JSON.stringify(value))
+
+function selectedItemIds(): string[] {
+  const nodes = useScene.getState().nodes
+  return useViewer.getState().selection.selectedIds.flatMap((id) => {
+    const node = nodes[id as AnyNodeId]
+    if (!node || node.type !== 'item') return []
+    const metadata = node.metadata && typeof node.metadata === 'object' ? node.metadata as Record<string, unknown> : {}
+    const wright = metadata.wright && typeof metadata.wright === 'object' ? metadata.wright as Record<string, unknown> : {}
+    return [String(wright.sourceId ?? node.id)]
+  })
+}
+
+const NON_MUTATING_TOOLS = new Set(['measure', 'describe_scene', 'list_scene', 'query_region', 'peek_room', 'render_view', 'save_state'])
 
 function loadHistory(): ChatMessage[] {
   try {
     const value = JSON.parse(chatStorage().getItem(chatKey()) ?? '[]')
     return Array.isArray(value) ? value : []
   } catch { return [] }
+}
+
+function ToolDetails({ tools, nested = false }: { tools: NonNullable<ChatMessage['tools']>; nested?: boolean }) {
+  return (
+    <details className={nested ? 'border-t border-hairline' : 'mt-2 rounded-md border border-hairline bg-panel'} open={tools.some((tool) => !tool.ok)}>
+      <summary className="cursor-pointer px-2.5 py-1.5 text-[10px] text-mute">
+        {tools.length} {tools.length === 1 ? 'action' : 'actions'}
+      </summary>
+      <div className="space-y-1 border-t border-hairline px-2.5 py-2">
+        {tools.map((tool, index) => (
+          <div key={`${tool.name}-${index}`} className={`text-[10px] leading-4 ${tool.ok ? 'text-ink-soft' : 'text-destructive'}`}>
+            <span className="font-data font-medium">{tool.name}</span>{tool.detail ? ` · ${tool.detail}` : ''}
+          </div>
+        ))}
+      </div>
+    </details>
+  )
 }
 
 async function streamRound(messages: ResolverMessage[], payload: Record<string, unknown>, handlers: {
@@ -86,10 +129,16 @@ export default function ChatPanel() {
     const visible = [...messages, user]
     setMessages(visible)
     const history: ResolverMessage[] = visible.map((message) => ({ role: message.role, content: message.text }))
+    let rollingEdits = readJson<ResolverEdit[]>(RECENT_EDITS_KEY, [])
+    const seenScene = readJson<WrightScene | null>(SEEN_SCENE_KEY, null)
+    if (seenScene) {
+      rollingEdits = [...rollingEdits, ...diffManualEdits(seenScene, currentExperimentScene())].slice(-24)
+      writeJson(RECENT_EDITS_KEY, rollingEdits)
+    }
     abortRef.current = new AbortController()
     try {
       for (let round = 0; round < 24; round += 1) {
-        const calls: { id: string; call: ToolCall; result: ReturnType<typeof dispatchTools>[number] }[] = []
+        const pendingCalls: { id: string; call: ToolCall }[] = []
         let answer = ''
         let asked: PendingQuestion = null
         const liveScene = currentExperimentScene()
@@ -97,7 +146,7 @@ export default function ChatPanel() {
         await streamRound(history, {
           scene: sceneSummary(liveScene),
           waypoints: buildWaypoints(liveScene),
-          recent_edits: [], selection_item_ids: [],
+          recent_edits: rollingEdits, selection_item_ids: selectedItemIds(),
           can_undo: temporal.pastStates.length > 0, can_redo: temporal.futureStates.length > 0,
           reference_matches: experiment.references.filter((card) => card.pinned).map((card) => `Pinned visual reference: ${card.label} (${card.url})`),
           confirmed_decisions: JSON.parse(localStorage.getItem('wright.pascal.decisions') ?? '[]'),
@@ -113,15 +162,9 @@ export default function ChatPanel() {
                 options: Array.isArray(args.options) ? args.options.map((option) => typeof option === 'string' ? option : String((option as { label?: string }).label ?? option)).slice(0, 4) : [],
                 key: typeof args.key === 'string' ? args.key : undefined,
               }
-              calls.push({ id, call, result: { tool: call.name, ok: true, detail: 'waiting for the user' } })
               return
             }
-            const result = dispatchTools([call], {
-              onRender: () => experiment.requestCapture(true),
-              onLook: () => experiment.setStage('viewport'),
-              onBudget: experiment.setBudget,
-            })[0] ?? { tool: call.name, ok: false, detail: 'tool returned no result' }
-            calls.push({ id, call, result })
+            pendingCalls.push({ id, call })
           },
           delta: (textDelta) => { answer += textDelta; setDraft(answer) },
           message: (text) => { answer = text; setDraft(answer) },
@@ -133,11 +176,32 @@ export default function ChatPanel() {
           setMessages((current) => [...current, { id: newId(), role: 'assistant', text: prompt.question }])
           setDraft(''); return
         }
-        if (!calls.length) {
+        if (!pendingCalls.length) {
           const finalText = answer.trim() || 'Done.'
           setMessages((current) => [...current, { id: newId(), role: 'assistant', text: finalText }])
           setDraft(''); return
         }
+        const billBefore = billFor(currentExperimentScene()).total
+        const historyBefore = useScene.temporal.getState().pastStates.length
+        const results = dispatchToolsAsTurn(pendingCalls.map(({ call }) => call), {
+          onRender: () => experiment.requestCapture(true),
+          onLook: () => experiment.setStage('viewport'),
+          onBudget: experiment.setBudget,
+        })
+        const calls = pendingCalls.map((entry, index) => ({
+          ...entry,
+          result: results[index] ?? { tool: entry.call.name, ok: false, detail: 'tool returned no result' },
+        }))
+        const mutating = calls.filter(({ call, result }) => result.ok && !NON_MUTATING_TOOLS.has(call.name))
+        rollingEdits = [...rollingEdits, ...mutating.map(({ call, result }) => toolCallEdit(call.name, call.arguments, result.detail ?? result.error ?? ''))].slice(-24)
+        writeJson(RECENT_EDITS_KEY, rollingEdits)
+        writeJson(SEEN_SCENE_KEY, currentExperimentScene())
+        const checkpoint: Checkpoint | undefined = mutating.length ? {
+          changes: mutating.length,
+          billDelta: billFor(currentExperimentScene()).total - billBefore,
+          undoable: useScene.temporal.getState().pastStates.length > historyBefore,
+          status: 'applied',
+        } : undefined
         history.push({
           role: 'assistant', content: answer || null,
           tool_calls: calls.map(({ id, call }) => ({ id, type: 'function', function: { name: call.name, arguments: JSON.stringify(call.arguments) } })),
@@ -146,6 +210,7 @@ export default function ChatPanel() {
         setMessages((current) => [...current, {
           id: newId(), role: 'assistant', text: answer.trim(),
           tools: calls.map(({ call, result }) => ({ name: call.name, ok: result.ok, detail: result.detail ?? result.error ?? '' })),
+          checkpoint,
         }])
         setDraft(''); setReasoning('')
       }
@@ -154,6 +219,7 @@ export default function ChatPanel() {
       setMessages((current) => [...current, { id: newId(), role: 'assistant', text: error instanceof Error ? error.message : String(error) }])
       setDraft('')
     } finally {
+      writeJson(SEEN_SCENE_KEY, currentExperimentScene())
       setRunning(false); setReasoning(''); abortRef.current = null
     }
   }
@@ -165,11 +231,20 @@ export default function ChatPanel() {
     void send(option)
   }
 
+  const toggleCheckpoint = (message: ChatMessage) => {
+    if (!message.checkpoint?.undoable) return
+    if (message.checkpoint.status === 'undone') useScene.temporal.getState().redo()
+    else useScene.temporal.getState().undo()
+    setMessages((current) => current.map((entry) => entry.id === message.id
+      ? { ...entry, checkpoint: { ...entry.checkpoint!, status: entry.checkpoint?.status === 'undone' ? 'applied' : 'undone' } }
+      : entry))
+  }
+
   return (
     <section className="flex h-full min-h-0 flex-col bg-ground text-ink">
       <header className="border-b border-hairline px-4 py-3">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[13px] font-semibold"><Sparkles className="h-3.5 w-3.5 text-brass" /> Wright AI</div>
+          <div className="flex items-center gap-2 text-[13px] font-semibold"><WrightMark className="h-3.5 w-3.5 text-brass" /> Wright</div>
           <span className="rounded-md border border-hairline bg-panel px-1.5 py-0.5 font-data text-[9px] text-mute">Luna</span>
         </div>
         <p className="mt-1 text-[10.5px] leading-4 text-mute">Describe an outcome. Wright edits the same Pascal model you edit by hand.</p>
@@ -179,7 +254,24 @@ export default function ChatPanel() {
         {messages.map((message) => (
           <article key={message.id} className={message.role === 'user' ? 'ml-8 rounded-lg bg-ink px-3 py-2 text-[12px] leading-5 text-white' : 'mr-2 text-[12px] leading-5 text-ink-soft'}>
             {message.text && <p className="whitespace-pre-wrap">{message.text}</p>}
-            {message.tools?.length ? <details className="mt-2 rounded-md border border-hairline bg-panel" open={message.tools.some((tool) => !tool.ok)}><summary className="cursor-pointer px-2 py-1 text-[10px] text-mute">{message.tools.length} {message.tools.length === 1 ? 'action' : 'actions'} completed</summary><div className="space-y-1 border-t border-hairline px-2 py-1.5">{message.tools.map((tool, index) => <div key={`${tool.name}-${index}`} className={`text-[10px] leading-4 ${tool.ok ? 'text-ink-soft' : 'text-destructive'}`}><span className="font-data font-medium">{tool.name}</span>{tool.detail ? ` · ${tool.detail}` : ''}</div>)}</div></details> : null}
+            {message.checkpoint && message.tools?.length ? (
+              <div className="mt-2 overflow-hidden rounded-lg border border-hairline bg-panel shadow-hairline">
+                <div className="flex min-h-9 items-center gap-2 px-2.5 py-1.5">
+                  <span className="font-medium text-ink">{message.checkpoint.changes} {message.checkpoint.changes === 1 ? 'change' : 'changes'}</span>
+                  {message.checkpoint.billDelta !== 0 && (
+                    <span className="font-data text-[9.5px] text-mute">
+                      {message.checkpoint.billDelta > 0 ? '+' : '−'} EGP {Math.abs(Math.round(message.checkpoint.billDelta)).toLocaleString()}
+                    </span>
+                  )}
+                  {message.checkpoint.undoable && (
+                    <button onClick={() => toggleCheckpoint(message)} className="ml-auto rounded-md px-2 py-1 text-[10px] font-medium text-ink-soft hover:bg-inset hover:text-ink">
+                      {message.checkpoint.status === 'undone' ? 'Redo' : 'Undo'}
+                    </button>
+                  )}
+                </div>
+                <ToolDetails tools={message.tools} nested />
+              </div>
+            ) : message.tools?.length ? <ToolDetails tools={message.tools} /> : null}
           </article>
         ))}
         {reasoning && <div className="flex items-center gap-2 text-[10.5px] text-mute"><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="truncate">{reasoning}</span></div>}
@@ -192,7 +284,7 @@ export default function ChatPanel() {
         <div className="rounded-xl border border-line bg-panel p-2 shadow-hairline focus-within:ring-1 focus-within:ring-brass/25">
           <div className="flex items-end gap-2">
             <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(input) } }} rows={2} placeholder="Describe an edit…" aria-label="Describe an edit" className="min-h-10 flex-1 resize-none bg-transparent text-[12px] leading-5 outline-none placeholder:text-mute" />
-            <button type={running ? 'button' : 'submit'} onClick={running ? () => abortRef.current?.abort() : undefined} aria-label={running ? 'Stop Wright AI' : 'Send edit'} className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-white transition-opacity hover:opacity-85 disabled:opacity-30" disabled={!running && !input.trim()}>{running ? <Square className="h-3 w-3" /> : <Send className="h-3.5 w-3.5" />}</button>
+            <button type={running ? 'button' : 'submit'} onClick={running ? () => abortRef.current?.abort() : undefined} aria-label={running ? 'Stop Wright' : 'Send edit'} className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-white transition-opacity hover:opacity-85 disabled:opacity-30" disabled={!running && !input.trim()}>{running ? <Square className="h-3 w-3" /> : <Send className="h-3.5 w-3.5" />}</button>
           </div>
           <div className="mt-1 flex items-center justify-between px-0.5 font-data text-[9px] text-mute"><span>Enter to send · Shift Enter for a new line</span><span>same scene</span></div>
         </div>

@@ -86,6 +86,10 @@ def _format_edit(e: dict) -> str:
         return f"switched profile → {e.get('profileId')}"
     if kind == "annotate_construction":
         return f"annotated {e.get('annotationKind')} at {e.get('where', '')}".rstrip()
+    if kind == "geometry":
+        return f"{e.get('change')} ({e.get('target')})"
+    if kind == "opening":
+        return f"{e.get('change')} ({e.get('target')})"
     return str(e)
 
 
@@ -308,6 +312,14 @@ relation + relative_to rather than guessing a name. Frame of reference: "front" 
 they enter through, "back" is opposite it, "left"/"right" as you enter.
 
 WHAT ELSE THE ROOM IS MADE OF
+
+Rooms, walls, floors and ceilings are editable building geometry. Create or reshape them only
+from dimensions the user supplied or approved plan geometry; never invent measured boundaries
+from a style request. create_zone is the normal room-envelope operation: it creates the room,
+its floor slab and ceiling together. Use standalone slab/ceiling tools only for real separate
+elements such as balconies, platforms and soffits. Deleting a room, wall, slab, ceiling, door
+or window is destructive: do it only when the user explicitly asked for that deletion. A room
+deletion intentionally leaves its walls and furniture in place so those decisions are not lost.
 
 Doors and windows are editable: add_opening / move_opening / resize_opening / remove_opening,
 addressing the wall as above. Kitchens are real items, not scenery — layout_kitchen fits a

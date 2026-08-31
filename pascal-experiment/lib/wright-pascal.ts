@@ -72,6 +72,8 @@ function boundsOf(scene: WrightScene): [[number, number], [number, number]] {
   const points = [
     ...scene.walls.flatMap((wall) => [wall.start, wall.end]),
     ...scene.zones.flatMap((zone) => zone.polygon),
+    ...(scene.slabs ?? []).flatMap((slab) => slab.polygon),
+    ...(scene.ceilings ?? []).flatMap((ceiling) => ceiling.polygon),
   ]
   if (!points.length) return [[-5, -5], [5, 5]]
   const xs = points.map((point) => point[0])
@@ -151,8 +153,10 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
 
   for (const zone of scene.zones) {
     const zoneId = id('zone', zone.id)
-    const slabId = id('slab', zone.id)
-    const ceilingId = id('ceiling', zone.id)
+    const authoredSlab = scene.slabs?.find((slab) => slab.zoneId === zone.id)
+    const authoredCeiling = scene.ceilings?.find((ceiling) => ceiling.zoneId === zone.id)
+    const slabId = id('slab', authoredSlab?.id ?? zone.id)
+    const ceilingId = id('ceiling', authoredCeiling?.id ?? zone.id)
     const polygon = zone.polygon.map(toPascalPlan)
     nodes[zoneId as AnyNodeId] = parseNode(PascalZone, {
       id: zoneId,
@@ -168,22 +172,50 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
     }) as AnyNode
     nodes[slabId as AnyNodeId] = parseNode(PascalSlab, {
       id: slabId,
-      name: `${zone.name} floor`,
+      name: authoredSlab?.name ?? `${zone.name} floor`,
       parentId: levelId,
-      polygon,
-      slots: { surface: zone.floorMaterial.color },
-      metadata: meta(zone.id, 'floor', { zoneId: zone.id, material: zone.floorMaterial }),
+      polygon: (authoredSlab?.polygon ?? zone.polygon).map(toPascalPlan),
+      holes: (authoredSlab?.holes ?? []).map((hole) => hole.map(toPascalPlan)),
+      elevation: authoredSlab?.elevation ?? 0.05,
+      thickness: authoredSlab?.thickness ?? 0.05,
+      slots: { surface: (authoredSlab?.material ?? zone.floorMaterial).color },
+      metadata: meta(authoredSlab?.id ?? zone.id, 'floor', { zoneId: zone.id, material: authoredSlab?.material ?? zone.floorMaterial }),
     }) as AnyNode
     nodes[ceilingId as AnyNodeId] = parseNode(PascalCeiling, {
       id: ceilingId,
-      name: `${zone.name} ceiling`,
+      name: authoredCeiling?.name ?? `${zone.name} ceiling`,
       parentId: levelId,
-      polygon,
-      height: Math.max(...scene.walls.map((wall) => wall.height), 2.7),
-      slots: { surface: zone.ceiling?.color ?? '#f4f1ea' },
-      metadata: meta(zone.id, 'ceiling', { zoneId: zone.id, material: zone.ceiling ?? DEFAULT_MATERIAL }),
+      polygon: (authoredCeiling?.polygon ?? zone.polygon).map(toPascalPlan),
+      holes: (authoredCeiling?.holes ?? []).map((hole) => hole.map(toPascalPlan)),
+      height: authoredCeiling?.height ?? Math.max(...scene.walls.map((wall) => wall.height), 2.7),
+      slots: { surface: (authoredCeiling?.material ?? zone.ceiling ?? DEFAULT_MATERIAL).color },
+      metadata: meta(authoredCeiling?.id ?? zone.id, 'ceiling', { zoneId: zone.id, material: authoredCeiling?.material ?? zone.ceiling ?? DEFAULT_MATERIAL }),
     }) as AnyNode
     levelChildren.push(zoneId, slabId, ceilingId)
+  }
+
+  for (const slab of (scene.slabs ?? []).filter((candidate) => !candidate.zoneId || !scene.zones.some((zone) => zone.id === candidate.zoneId))) {
+    const slabId = id('slab', slab.id)
+    nodes[slabId as AnyNodeId] = parseNode(PascalSlab, {
+      id: slabId, name: slab.name, parentId: levelId,
+      polygon: slab.polygon.map(toPascalPlan), holes: (slab.holes ?? []).map((hole) => hole.map(toPascalPlan)),
+      elevation: slab.elevation, thickness: slab.thickness,
+      slots: { surface: slab.material.color },
+      metadata: meta(slab.id, 'slab', { material: slab.material }),
+    }) as AnyNode
+    levelChildren.push(slabId)
+  }
+
+  for (const ceiling of (scene.ceilings ?? []).filter((candidate) => !candidate.zoneId || !scene.zones.some((zone) => zone.id === candidate.zoneId))) {
+    const ceilingId = id('ceiling', ceiling.id)
+    nodes[ceilingId as AnyNodeId] = parseNode(PascalCeiling, {
+      id: ceilingId, name: ceiling.name, parentId: levelId,
+      polygon: ceiling.polygon.map(toPascalPlan), holes: (ceiling.holes ?? []).map((hole) => hole.map(toPascalPlan)),
+      ...(ceiling.height != null ? { height: ceiling.height } : {}),
+      slots: { surface: ceiling.material.color },
+      metadata: meta(ceiling.id, 'ceiling', { material: ceiling.material }),
+    }) as AnyNode
+    levelChildren.push(ceilingId)
   }
 
   for (const item of scene.items) {
@@ -307,20 +339,44 @@ export function pascalToWright(graph: SceneGraph): WrightScene {
       ...(node.type === 'window' ? { sill: typeof metadata.sill === 'number' ? metadata.sill : Math.max(0, opening.position[1] - opening.height / 2) } : {}),
     }]
   })
-  const slabs = new Map(values.filter((node) => node.type === 'slab').map((node) => [String(wrightMeta(node).zoneId ?? wrightMeta(node).sourceId), node]))
-  const ceilings = new Map(values.filter((node) => node.type === 'ceiling').map((node) => [String(wrightMeta(node).zoneId ?? wrightMeta(node).sourceId), node]))
+  const slabNodes = values.filter((node) => node.type === 'slab')
+  const ceilingNodes = values.filter((node) => node.type === 'ceiling')
+  const slabsByZone = new Map(slabNodes.map((node) => [String(wrightMeta(node).zoneId ?? wrightMeta(node).sourceId), node]))
+  const ceilingsByZone = new Map(ceilingNodes.map((node) => [String(wrightMeta(node).zoneId ?? wrightMeta(node).sourceId), node]))
   const zones = values.filter((node) => node.type === 'zone').map((node) => {
     const zone = node as AnyNode & { name: string; polygon: [number, number][] }
     const metadata = wrightMeta(node)
     const source = sourceId(node)
-    const slab = slabs.get(source)
-    const ceiling = ceilings.get(source)
+    const slab = slabsByZone.get(source)
+    const ceiling = ceilingsByZone.get(source)
     return {
       id: source, type: 'zone' as const, name: zone.name,
       category: typeof metadata.category === 'string' ? metadata.category : 'living',
       polygon: zone.polygon.map(toWrightPlan),
       floorMaterial: slab ? materialFromNode(slab as unknown as JsonRecord, 'material', DEFAULT_FLOOR) : asMaterial(metadata.floorMaterial, DEFAULT_FLOOR),
       ...(ceiling ? { ceiling: materialFromNode(ceiling as unknown as JsonRecord, 'material', DEFAULT_MATERIAL) } : {}),
+    }
+  })
+  const slabs: NonNullable<WrightScene['slabs']> = slabNodes.map((node) => {
+    const slab = node as AnyNode & { name?: string; polygon: [number, number][]; holes?: [number, number][][]; elevation?: number; thickness?: number }
+    const metadata = wrightMeta(node)
+    return {
+      id: sourceId(node), type: 'slab' as const, name: slab.name ?? 'Slab',
+      polygon: slab.polygon.map(toWrightPlan), holes: (slab.holes ?? []).map((hole) => hole.map(toWrightPlan)),
+      elevation: slab.elevation ?? 0.05, thickness: slab.thickness ?? 0.05,
+      material: materialFromNode(node as unknown as JsonRecord, 'material', DEFAULT_FLOOR),
+      ...(typeof metadata.zoneId === 'string' ? { zoneId: metadata.zoneId } : {}),
+    }
+  })
+  const ceilings: NonNullable<WrightScene['ceilings']> = ceilingNodes.map((node) => {
+    const ceiling = node as AnyNode & { name?: string; polygon: [number, number][]; holes?: [number, number][][]; height?: number }
+    const metadata = wrightMeta(node)
+    return {
+      id: sourceId(node), type: 'ceiling' as const, name: ceiling.name ?? 'Ceiling',
+      polygon: ceiling.polygon.map(toWrightPlan), holes: (ceiling.holes ?? []).map((hole) => hole.map(toWrightPlan)),
+      ...(ceiling.height != null ? { height: ceiling.height } : {}),
+      material: materialFromNode(node as unknown as JsonRecord, 'material', DEFAULT_MATERIAL),
+      ...(typeof metadata.zoneId === 'string' ? { zoneId: metadata.zoneId } : {}),
     }
   })
   const items: WrightScene['items'] = values.filter((node) => node.type === 'item').map((node) => {
@@ -354,7 +410,7 @@ export function pascalToWright(graph: SceneGraph): WrightScene {
   return {
     id: typeof sceneInfo.id === 'string' ? sceneInfo.id : sceneNode ? sourceId(sceneNode) : values[0] ? sourceId(values[0]) : 'wright-pascal-scene',
     name: typeof sceneInfo.name === 'string' ? sceneInfo.name : sceneNode?.name ?? 'Wright Pascal experiment',
-    walls, zones, openings, items, annotations,
+    walls, zones, slabs, ceilings, openings, items, annotations,
     lighting: ['golden_hour', 'midday', 'evening', 'soft_diffuse'].includes(String(sceneInfo.lighting)) ? sceneInfo.lighting as WrightScene['lighting'] : 'soft_diffuse',
     ...(typeof sceneInfo.lightingIntensity === 'number' ? { lightingIntensity: sceneInfo.lightingIntensity } : {}),
     ...(typeof sceneInfo.timeOfDay === 'number' ? { timeOfDay: sceneInfo.timeOfDay } : {}),

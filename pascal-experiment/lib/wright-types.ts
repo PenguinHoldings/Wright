@@ -37,6 +37,29 @@ export interface ZoneNode {
   ceiling?: Material
 }
 
+export interface SlabNode {
+  id: string
+  type: 'slab'
+  name: string
+  polygon: Vec2[]
+  holes?: Vec2[][]
+  elevation: number
+  thickness: number
+  material: Material
+  zoneId?: string
+}
+
+export interface CeilingNode {
+  id: string
+  type: 'ceiling'
+  name: string
+  polygon: Vec2[]
+  holes?: Vec2[][]
+  height?: number
+  material: Material
+  zoneId?: string
+}
+
 export interface OpeningNode {
   id: string
   type: 'door' | 'window'
@@ -81,6 +104,8 @@ export interface WrightScene {
   name: string
   walls: WallNode[]
   zones: ZoneNode[]
+  slabs?: SlabNode[]
+  ceilings?: CeilingNode[]
   openings: OpeningNode[]
   items: ItemNode[]
   annotations?: AnnotationNode[]

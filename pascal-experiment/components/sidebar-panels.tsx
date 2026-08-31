@@ -26,7 +26,7 @@ export function BuildPanel() {
   return (
     <section className="h-full overflow-y-auto bg-ground p-3 text-ink">
       <h2 className="text-[13px] font-semibold">Build tools</h2>
-      <p className="mt-1 text-[11px] leading-4 text-mute">Add native parametric elements. Wright AI reads the same model.</p>
+      <p className="mt-1 text-[11px] leading-4 text-mute">Add native parametric elements. Wright reads the same model.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {kinds.map((kind) => {
           const definition = nodeRegistry.get(kind)

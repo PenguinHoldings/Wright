@@ -81,3 +81,55 @@ Before the Luna edit:
 After the Luna edit and production reload:
 
 ![Pascal Editor after the Luna edit](verification-evidence/pascal-luna-final.png)
+
+## 2026-08-31 R0 checkpoint and desktop Luna run
+
+- Replaced generic robot/sparkle identity with the repo-native Wright plan-corner mark. The panel
+  is labelled `Wright`; `Luna` is subordinate model metadata.
+- Resolver requests now include actual Pascal-selected item IDs and a rolling, actor-labelled diff
+  of recent manual edits. Backend prompt coverage verifies readable geometry/opening edit context.
+- A resolver round is applied as one Pascal temporal transaction. Unit coverage proves a multi-tool
+  turn creates one history state and that undo/redo restores the complete before/final graph.
+- Added Pascal-native wall create, move, resize, join, and delete tools. The lifecycle test covers
+  all five operations; hosted opening behavior remains part of the next mixed browser fixture.
+- Strict TypeScript passed. Backend prompt tests: 15 passed. Pascal conversion/spatial/edit/tool
+  tests: 9 passed across four files.
+- The initial Turbopack production build compiled but OneDrive replaced
+  `.next/server/pages-manifest.json` with 58 NUL bytes after the build. A clean webpack production
+  build passed; all 26 generated JSON manifests were then parsed and scanned for NUL bytes before
+  `next start`. Webpack reports Pascal core's direct `import.meta` access as a compatibility warning,
+  but the runtime checks below prove the registries and editor initialized.
+- Desktop production cold load: one Pascal canvas, complete apartment geometry, no browser errors,
+  and only the known upstream Three.js Clock/BVH deprecation warnings.
+- A fresh isolated `?fixture=1` browser tab sent `Change the living room floor to warm oak` through
+  `openai/gpt-5.6-luna`. Luna produced `set_floor_material`, the transcript rendered one compact
+  `1 change` checkpoint, Undo exposed Redo, and Redo restored the final state.
+- The Bill overlay then showed `Living room · warm oak flooring · 34.4 m²` while canvas count stayed
+  exactly one and browser error count stayed zero. No paid FAL render was requested.
+- The apparent restart hang was a browser test mistake: `Restart experiment import` correctly opened
+  its destructive confirmation dialog. Automation did not accept it; a fresh fixture tab supplied
+  isolated session storage without deleting data.
+
+## 2026-08-31 room-envelope checkpoint
+
+- Added typed Resolver and Pascal executor coverage for zone, slab, and ceiling create/update/delete,
+  plus room ceiling finishes. `create_zone` creates the room, its floor, and its ceiling in one
+  temporal transaction; deletion removes that envelope but deliberately preserves walls and items.
+- Wright ↔ Pascal conversion now round-trips authored room companions and standalone slabs/ceilings,
+  including holes, elevations, thicknesses, heights, finishes, and stable source IDs. Manual changes
+  to these nodes are reported back to the Resolver as user-authored geometry intent.
+- The prompt restricts building geometry to user-supplied dimensions or approved plan geometry and
+  requires explicit intent for destructive geometry operations.
+- Strict TypeScript passed. Backend prompt tests: 16 passed. Pascal conversion/spatial/edit/tool
+  tests: 11 passed across four files. A clean webpack production build passed; all 26 generated JSON
+  manifests parsed and contained no NUL bytes. The direct Pascal `import.meta` build warning remains.
+- A fresh production `?fixture=1` tab sent one measured request to `openai/gpt-5.6-luna`: create a
+  4 × 3 m office named Studio at exact supplied coordinates, with cork flooring and a 2.7 m white
+  gypsum ceiling. Luna emitted one `create_zone` checkpoint and the drawing schedule showed
+  `Studio · office · 12.0 m² · cork flooring`.
+- One Undo removed the complete three-node room envelope and exposed Redo; one Redo restored it.
+  After a full browser reload, Studio remained in the drawing schedule, save state was `Saved`, and
+  canvas count remained exactly one. Browser error count was zero; only known upstream Clock/BVH
+  deprecation warnings appeared. No paid FAL render was requested.
+- The Bill reports finish ordering quantities with the existing 10% allowance (12.0 m² becomes
+  13.2 m²); its UI now labels that allowance so the commercial and measured areas are not confused.
