@@ -3,7 +3,7 @@ import { useScene } from '@pascal-app/core'
 import { DEFAULT_SCENE } from './default-scene'
 import { wrightToPascal } from './wright-pascal'
 import { currentExperimentScene, dispatchTools, dispatchToolsAsTurn, setToolCatalog } from './wright-tools'
-import { polygonArea } from './wright-scene'
+import { polygonArea, roomReadiness } from './wright-scene'
 
 const sofa = {
   key: 'sofa.test', name: 'Test sofa', category: 'sofa', glb_url: '/assets/test.glb',
@@ -12,6 +12,9 @@ const sofa = {
 }
 const armchair = { ...sofa, key: 'armchair.test', name: 'Test armchair', category: 'armchair', dimensions: { width: 0.75, depth: 0.75, height: 0.85 } }
 const rug = { ...sofa, key: 'rug.test', name: 'Test rug', category: 'rug', dimensions: { width: 1.6, depth: 2.3, height: 0.02 } }
+const table = { ...sofa, key: 'table.test', name: 'Test coffee table', category: 'table', dimensions: { width: 1.1, depth: 0.6, height: 0.4 } }
+const consoleAsset = { ...sofa, key: 'console.test', name: 'Test console', category: 'console', dimensions: { width: 1.4, depth: 0.4, height: 0.75 } }
+const lamp = { ...sofa, key: 'floor_lamps.test', name: 'Test floor lamp', category: 'floor_lamps', dimensions: { width: 0.35, depth: 0.35, height: 1.6 } }
 
 describe('Wright AI executor against the Pascal store', () => {
   beforeEach(() => {
@@ -23,7 +26,7 @@ describe('Wright AI executor against the Pascal store', () => {
     })
     useScene.temporal.getState().clear()
     useScene.temporal.getState().resume()
-    setToolCatalog([sofa, armchair, rug])
+    setToolCatalog([sofa, armchair, rug, table, consoleAsset, lamp])
   })
 
   it('applies architecture, product, and construction tools to one scene', () => {
@@ -64,16 +67,17 @@ describe('Wright AI executor against the Pascal store', () => {
     expect(currentExperimentScene().lighting).toBe('evening')
   })
 
-  it('treats an editorial armchair anchor as one item, not a four-chair dining set', () => {
+  it('composes one complete living-room programme at measured role positions', () => {
     const result = dispatchToolsAsTurn([{ name: 'furnish_room', arguments: {
       region: 'region:living', groups: [{ template: 'seating_group', assets: {
         sofa: sofa.key, armchair: armchair.key, rug: rug.key,
+        coffee_table: table.key, storage: consoleAsset.key, lighting: lamp.key,
       } }],
     } }])
     expect(result[0]?.ok).toBe(true)
     const items = currentExperimentScene().items
-    expect(items.map((item) => item.assetKey).sort()).toEqual([armchair.key, rug.key, sofa.key].sort())
-    expect(new Set(items.map((item) => item.position.map((value) => value.toFixed(2)).join(','))).size).toBe(3)
+    expect(items.map((item) => item.assetKey).sort()).toEqual([armchair.key, consoleAsset.key, lamp.key, rug.key, sofa.key, table.key].sort())
+    expect(new Set(items.map((item) => item.position.map((value) => value.toFixed(2)).join(','))).size).toBe(5)
     const placedSofa = items.find((item) => item.assetKey === sofa.key)!
     const placedChair = items.find((item) => item.assetKey === armchair.key)!
     const placedRug = items.find((item) => item.assetKey === rug.key)!
@@ -81,6 +85,7 @@ describe('Wright AI executor against the Pascal store', () => {
     expect(placedChair.position[0]).toBeGreaterThan(placedRug.position[0])
     expect(placedSofa.rotation).toBe(90)
     expect(placedChair.rotation).toBe(270)
+    expect(roomReadiness(currentExperimentScene()).find((room) => room.category === 'living')?.complete).toBe(true)
     expect(useScene.temporal.getState().pastStates).toHaveLength(1)
   })
 

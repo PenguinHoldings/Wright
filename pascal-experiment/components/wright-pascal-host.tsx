@@ -174,14 +174,17 @@ export default function WrightPascalHost() {
   const finishDirection = useCallback((brief: EditorialBrief, apply: boolean): { error?: string } => {
     if (apply) {
       const living = scene.zones.find((zone) => zone.category === 'living')
-      const picks = brief.anchorKeys.map((key) => assets.find((asset) => asset.key === key)).filter(Boolean) as WrightAsset[]
+      const picks = [...brief.anchorKeys, ...(brief.supportingKeys ?? [])].map((key) => assets.find((asset) => asset.key === key)).filter(Boolean) as WrightAsset[]
       const sofa = picks.find((asset) => asset.category === 'sofa')
       const chair = picks.find((asset) => asset.category === 'armchair')
       const rug = picks.find((asset) => asset.category === 'rug')
-      if (!living || !sofa || !chair || !rug) return { error: 'This project needs a living room and one reviewed sofa, armchair and rug before Wright can apply the direction.' }
+      const table = picks.find((asset) => asset.category === 'table')
+      const storage = picks.find((asset) => asset.category === 'console' || asset.category === 'shelf')
+      const lighting = picks.find((asset) => asset.category === 'floor_lamps' || asset.category === 'lamp')
+      if (!living || !sofa || !chair || !rug || !table || !storage || !lighting) return { error: 'This project needs a living room and reviewed geometry for seating, rug, table, storage, and lighting before Wright can apply the direction.' }
       const results = dispatchToolsAsTurn([
         { name: 'set_floor_material', arguments: { zone_waypoint: `region:${living.id}`, material_spec: brief.palette.floor } },
-        { name: 'furnish_room', arguments: { region: `region:${living.id}`, groups: [{ template: 'seating_group', assets: { sofa: sofa.key, armchair: chair.key, rug: rug.key } }] } },
+        { name: 'furnish_room', arguments: { region: `region:${living.id}`, groups: [{ template: 'seating_group', assets: { sofa: sofa.key, armchair: chair.key, rug: rug.key, coffee_table: table.key, storage: storage.key, lighting: lighting.key } }] } },
         { name: 'set_lighting', arguments: { preset: brief.vector.light > 0 ? 'soft_daylight' : 'warm_evening' } },
       ])
       const failed = results.filter((result) => !result.ok)

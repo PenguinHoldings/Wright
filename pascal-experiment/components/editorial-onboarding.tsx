@@ -49,6 +49,7 @@ export default function EditorialOnboarding({ assets, initialBrief, onFinish, on
   const pair = step >= 0 && step < EDITORIAL_PAIRS.length ? EDITORIAL_PAIRS[step] : null
   const brief = useMemo(() => step === EDITORIAL_PAIRS.length ? buildEditorialBrief(selections, assets) : initialBrief, [assets, initialBrief, selections, step])
   const anchors = brief?.anchorKeys.map((key) => assets.find((asset) => asset.key === key)).filter(Boolean) as WrightAsset[] | undefined
+  const supporting = (brief?.supportingKeys ?? []).map((key) => assets.find((asset) => asset.key === key)).filter(Boolean) as WrightAsset[]
 
   const choose = (axis: PreferenceAxis, optionId: string) => {
     setSelections((current) => ({ ...current, [axis]: optionId }))
@@ -139,13 +140,14 @@ export default function EditorialOnboarding({ assets, initialBrief, onFinish, on
                   <p className="text-[10px] uppercase tracking-[0.14em] text-mute">Three placeable anchors</p>
                   <p className="mt-2 text-[12px] leading-5 text-ink-soft">These are from the reviewed IKEA GLB set—not catalog-only rows. Wright uses their real dimensions, prices and product links.</p>
                   <div className="mt-4 space-y-2">{anchors?.length ? anchors.map((asset) => <ProductAnchor key={asset.key} asset={asset} />) : <p className="rounded-lg bg-inset p-3 text-[11px] text-mute">No complete placeable trio is available for this catalog yet.</p>}</div>
+                  {!!supporting.length && <div className="mt-4 border-t border-hairline pt-3"><p className="text-[9.5px] uppercase tracking-[0.12em] text-mute">Supporting layer</p><p className="mt-1.5 text-[10.5px] leading-4 text-ink-soft">{supporting.map((asset) => asset.name).join(' · ')}</p></div>}
                   <div className="mt-5 border-t border-hairline pt-4 text-[10px] leading-4 text-mute">{brief.provenance.note}</div>
                 </div>
               </div>
               {error && <p role="alert" className="mt-5 rounded-lg border border-destructive/25 bg-red-50 px-3 py-2 text-[11px] text-destructive">{error}</p>}
               <div className="mt-8 flex flex-wrap justify-end gap-2 border-t border-hairline pt-5">
                 <button onClick={() => finish(false)} className="rounded-lg border border-hairline bg-panel px-4 py-2.5 text-[12px] text-ink-soft hover:border-line hover:text-ink">Save brief only</button>
-                <button onClick={() => finish(true)} disabled={(anchors?.length ?? 0) < 3} className="rounded-lg bg-ink px-5 py-2.5 text-[12px] font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35">Apply to living room</button>
+                <button onClick={() => finish(true)} disabled={(anchors?.length ?? 0) < 3 || supporting.length < 3} className="rounded-lg bg-ink px-5 py-2.5 text-[12px] font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35">Apply complete living room</button>
               </div>
             </div>
           </div>

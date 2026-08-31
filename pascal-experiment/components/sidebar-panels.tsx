@@ -54,7 +54,7 @@ export function CatalogPanel() {
     <section className="flex h-full min-h-0 flex-col bg-ground text-ink">
       <header className="border-b border-hairline p-3">
         <h2 className="text-[13px] font-semibold">Catalog</h2>
-        <p className="mt-1 text-[11px] leading-4 text-mute">Real products that stay attached to the bill.</p>
+        <p className="mt-1 text-[11px] leading-4 text-mute">{assets.length} placement-ready products with reviewed 3D assets. Browse-only price rows are not silently placed.</p>
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-hairline bg-panel px-2 focus-within:border-line"><Search className="h-3.5 w-3.5 text-mute" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products" aria-label="Search catalog" className="h-9 min-w-0 flex-1 bg-transparent text-[12px] outline-none" /></div>
         <div className="mt-2 flex gap-1 overflow-x-auto pb-1">{categories.map((value) => <button key={value} onClick={() => setCategory(value)} aria-pressed={category === value} className={`whitespace-nowrap rounded-md border px-2 py-1 text-[10px] transition-colors ${category === value ? 'border-ink bg-ink text-white' : 'border-hairline bg-panel text-mute hover:text-ink'}`}>{value.replaceAll('_', ' ')}</button>)}</div>
       </header>

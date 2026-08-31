@@ -693,17 +693,17 @@ Status after the 2026-08-31 verified passes: item 1 is complete in local commit 
 zone/slab/ceiling part of item 2 is complete while the hosted-opening mixed fixture remains; item 5
 is complete for its first living-room slice, including local generated references, a correctable
 brief, placement-ready-only anchors, one room transaction, undo/redo, reload, bill, and live Luna
-context readback. Its seating compiler now has measured, role-specific placement rather than shared
-room-centre coordinates. Items 3 and 4 are now the critical path—repeatability and a genuinely complete
-living-room output—not more visual polish.
+context readback. Item 4 is now complete for R1: six required product roles, measured placement,
+room-completion gate, exact furniture schedule, and a downloaded/read-back issue package. Item 3 is
+the immediate reliability path before SKU expansion; item 6 remains the hard product-coverage path.
 
 1. Finish the active R0 checkpoint: architectural Wright mark, real selection/recent-edit context,
    atomic turn undo/redo, Pascal-native wall CRUD, production build, and desktop Luna browser run.
 2. Add deterministic zone/slab/ceiling CRUD and validate door/window hosting after wall edits.
 3. Automate the mixed manual/AI/undo/reload fixture and run it three production cold starts.
-4. Build the R1 fixture: one measured living room, required role list, exact bill, GA/furniture
+4. [Complete for R1] Build one measured living room, required role list, exact bill, GA/furniture
    sheets, and export package acceptance test.
-5. Replace the text-only Look picker with the first six-pair editorial preference slice; connect
+5. [Complete for first living-room slice] Replace the text-only Look picker with the first six-pair editorial preference slice; connect
    its result to the decision log, resolver context, eligible catalog query, and one room mutation.
 6. Promote 30-50 additional real SKUs to placement-ready geometry across the R1 room roles before
    widening the pricebook. Record source/rights, geometry tier, dimensions, variants, and QA.

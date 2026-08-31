@@ -157,7 +157,7 @@ export default function ChatPanel() {
           ],
           confirmed_decisions: [
             ...confirmedDecisions,
-            ...(editorialBrief ? [`Wright brief: ${editorialBrief.collectionName}. ${editorialBrief.summary}. Palette: floor ${editorialBrief.palette.floor.name}; wall ${editorialBrief.palette.wall.name}; accent ${editorialBrief.palette.accent.name}. Approved anchor SKUs: ${editorialBrief.anchorKeys.join(', ')}.`] : []),
+            ...(editorialBrief ? [`Wright brief: ${editorialBrief.collectionName}. ${editorialBrief.summary}. Palette: floor ${editorialBrief.palette.floor.name}; wall ${editorialBrief.palette.wall.name}; accent ${editorialBrief.palette.accent.name}. Approved anchor SKUs: ${editorialBrief.anchorKeys.join(', ')}. Supporting placement-ready SKUs: ${(editorialBrief.supportingKeys ?? []).join(', ')}.`] : []),
           ],
           attached_ref_urls: experiment.references.filter((card) => card.pinned).map((card) => card.url).filter((url) => /^https?:/.test(url)),
           bill_egp: Math.round(billFor(liveScene).total), budget_egp: experiment.budget,

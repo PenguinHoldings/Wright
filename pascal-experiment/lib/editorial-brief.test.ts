@@ -14,10 +14,13 @@ describe('editorial preference brief', () => {
       tactility: 'natural_tactile', locality: 'rooted_local',
     }, [
       asset('sofa.warm', 'beige natural sofa', 'sofa'), asset('armchair.rattan', 'rattan armchair', 'armchair'),
-      asset('rug.wool', 'natural wool rug', 'rug'), { ...asset('rug.catalog_only', 'catalog rug', 'rug'), glb_url: '' },
+      asset('rug.wool', 'natural wool rug', 'rug'), asset('table.oak', 'oak coffee table', 'table'),
+      asset('console.oak', 'oak console', 'console'), asset('lamp.warm', 'warm floor lamp', 'floor_lamps'),
+      { ...asset('rug.catalog_only', 'catalog rug', 'rug'), glb_url: '' },
     ])
     expect(['Warm Modern', 'Mediterranean Modern', 'Quiet Natural']).toContain(brief.collectionName)
     expect(brief.anchorKeys).toEqual(['sofa.warm', 'armchair.rattan', 'rug.wool'])
+    expect(brief.supportingKeys).toEqual(['table.oak', 'console.oak', 'lamp.warm'])
     expect(brief.referenceLabels).toHaveLength(6)
     expect(brief.provenance.kind).toBe('wright_generated_study')
   })

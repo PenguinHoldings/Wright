@@ -1,5 +1,50 @@
 import type { WrightScene } from './wright-types'
 
+export interface RoomReadiness {
+  zoneId: string
+  name: string
+  category: string
+  present: string[]
+  missing: string[]
+  complete: boolean
+}
+
+const ROOM_ROLES: Record<string, Array<{ label: string; categories: string[]; tokens?: string[] }>> = {
+  living: [
+    { label: 'primary seating', categories: ['sofa'] },
+    { label: 'secondary seating', categories: ['armchair', 'chair'] },
+    { label: 'reachable surface', categories: ['table', 'stool'] },
+    { label: 'rug', categories: ['rug'] },
+    { label: 'storage', categories: ['console', 'shelf'] },
+    { label: 'room lighting', categories: ['floor_lamps', 'lamp'] },
+  ],
+  bedroom: [
+    { label: 'bed', categories: ['bed'] }, { label: 'bedside surface', categories: ['nightstand'] },
+    { label: 'clothes storage', categories: ['wardrobe'] }, { label: 'room lighting', categories: ['floor_lamps', 'lamp'] },
+  ],
+  dining: [
+    { label: 'dining table', categories: ['dining_table'] }, { label: 'dining seating', categories: ['dining_chair'] },
+    { label: 'room lighting', categories: ['floor_lamps', 'lamp'] },
+  ],
+  office: [
+    { label: 'desk', categories: ['desk'] }, { label: 'task chair', categories: ['chair'] },
+    { label: 'storage', categories: ['shelf', 'console'] }, { label: 'room lighting', categories: ['floor_lamps', 'lamp'] },
+  ],
+  kitchen: [
+    { label: 'base cabinets', categories: ['cabinet'], tokens: ['base'] },
+    { label: 'refrigeration', categories: ['appliance'], tokens: ['fridge', 'refrigerator'] },
+    { label: 'cooking', categories: ['appliance'], tokens: ['cooker', 'oven', 'hob'] },
+    { label: 'sink', categories: ['cabinet'], tokens: ['sink'] },
+  ],
+  bathroom: [
+    { label: 'toilet', categories: ['sanitary'], tokens: ['toilet', 'wc'] },
+    { label: 'basin', categories: ['sanitary'], tokens: ['basin', 'vanity'] },
+    { label: 'shower or bath', categories: ['sanitary'], tokens: ['shower', 'bath'] },
+    { label: 'storage', categories: ['console', 'shelf', 'cabinet'] },
+    { label: 'room lighting', categories: ['floor_lamps', 'lamp'] },
+  ],
+}
+
 function inPolygon(point: [number, number], polygon: [number, number][]): boolean {
   let inside = false
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -50,7 +95,22 @@ export function sceneSummary(scene: WrightScene) {
       rotation: item.rotation, size: [item.dimensions.width, item.dimensions.depth],
     })),
     annotations: scene.annotations?.map((annotation) => ({ id: annotation.id, kind: annotation.kind, wall: annotation.wallId ?? null, note: annotation.note })),
+    room_readiness: roomReadiness(scene),
   }
+}
+
+export function roomReadiness(scene: WrightScene): RoomReadiness[] {
+  return scene.zones.map((zone) => {
+    const items = scene.items.filter((item) => inPolygon(item.position, zone.polygon))
+    const roles = ROOM_ROLES[zone.category] ?? []
+    const matches = (role: (typeof roles)[number]) => items.some((item) => {
+      const category = item.assetKey.split('.')[0] ?? ''
+      return role.categories.includes(category) && (!role.tokens || role.tokens.some((token) => item.assetKey.toLowerCase().includes(token)))
+    })
+    const present = roles.filter(matches).map((role) => role.label)
+    const missing = roles.filter((role) => !matches(role)).map((role) => role.label)
+    return { zoneId: zone.id, name: zone.name, category: zone.category, present, missing, complete: roles.length > 0 && missing.length === 0 }
+  })
 }
 
 export function polygonArea(polygon: [number, number][]): number {

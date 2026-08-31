@@ -32,6 +32,7 @@ export interface EditorialBrief {
   vector: PreferenceVector
   palette: { floor: Material; wall: Material; accent: Material }
   anchorKeys: string[]
+  supportingKeys: string[]
   referenceLabels: string[]
   provenance: {
     kind: 'wright_generated_study'
@@ -122,15 +123,17 @@ export function buildEditorialBrief(selectionIds: Partial<Record<PreferenceAxis,
     const score = (candidate: typeof left) => axes.reduce((total, axis) => total + candidate.weights[axis] * vector[axis], 0)
     return score(right) - score(left)
   })[0]!
-  const anchorKeys = ['sofa', 'armchair', 'rug'].flatMap((category) => assets
-    .filter((asset) => asset.category === category && Boolean(asset.glb_url))
+  const pick = (categories: string[]) => assets
+    .filter((asset) => categories.includes(asset.category) && Boolean(asset.glb_url))
     .sort((left, right) => anchorScore(right, vector) - anchorScore(left, vector) || (left.price_egp ?? Infinity) - (right.price_egp ?? Infinity))
     .slice(0, 1)
-    .map((asset) => asset.key))
+    .map((asset) => asset.key)
+  const anchorKeys = [['sofa'], ['armchair'], ['rug']].flatMap(pick)
+  const supportingKeys = [['table'], ['console', 'shelf'], ['floor_lamps', 'lamp']].flatMap(pick)
   return {
     version: 1, completedAt: new Date().toISOString(), collectionId: collection.id,
     collectionName: collection.name, summary: collection.summary, selections, vector,
-    palette: collection.palette, anchorKeys, referenceLabels,
+    palette: collection.palette, anchorKeys, supportingKeys, referenceLabels,
     provenance: {
       kind: 'wright_generated_study', asset: EDITORIAL_IMAGE, createdAt: '2026-08-31',
       note: 'Synthetic Wright editorial study generated for this experiment; no third-party editorial photography.',

@@ -1,11 +1,26 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { ExternalLink, FileUp, Image as ImageIcon, ImagePlus, Pin, Printer } from 'lucide-react'
+import { Download, ExternalLink, FileUp, Image as ImageIcon, ImagePlus, Pin, Printer } from 'lucide-react'
 import { useExperiment, type ReferenceCard } from './experiment-context'
-import { billFor, polygonArea } from '@/lib/wright-scene'
+import { billFor, polygonArea, roomReadiness, sceneSummary } from '@/lib/wright-scene'
+import { readEditorialBrief } from '@/lib/editorial-brief'
+import { buildIssuePackage } from '@/lib/issue-package'
 
 const id = () => `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+
+function downloadIssuePackage(scene: ReturnType<typeof useExperiment>['scene']) {
+  const payload = buildIssuePackage(scene, readEditorialBrief())
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `${scene.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'wright-project'}-issue-package.json`
+  anchor.hidden = true
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 function PanelShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   const { setStage } = useExperiment()
@@ -60,7 +75,8 @@ export function BillStage() {
 
 export function DrawingsStage() {
   const { scene } = useExperiment()
-  return <PanelShell title="Drawings & schedules" subtitle="A live contract view compiled from the same building model you edit."><div className="flex justify-end"><button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85"><Printer className="h-3.5 w-3.5" /> Print / PDF</button></div><div className="drawing-sheet mt-5 rounded-sm border border-line bg-panel p-5 shadow-hairline sm:p-8"><div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-4"><div><p className="text-xl font-semibold tracking-tight">{scene.name}</p><p className="mt-1 text-[11px] text-mute">General arrangement · professional review required before construction</p></div><p className="font-data text-[11px]">A-101</p></div><div className="mt-7 grid gap-8 md:grid-cols-2"><Schedule title="Room schedule" rows={scene.zones.map((zone) => [zone.name, zone.category, `${polygonArea(zone.polygon).toFixed(1)} m²`, zone.floorMaterial.name])} /><Schedule title="Opening schedule" rows={scene.openings.map((opening) => [opening.id, opening.type, `${opening.width.toFixed(2)} × ${opening.height.toFixed(2)} m`, opening.wallId])} /><Schedule title="Wall schedule" rows={scene.walls.map((wall) => [wall.semantic ?? wall.id, wall.exterior ? 'exterior' : 'partition', `${Math.hypot(wall.end[0]-wall.start[0], wall.end[1]-wall.start[1]).toFixed(2)} m`, wall.material.name])} /><Schedule title="Construction intent" rows={(scene.annotations ?? []).map((annotation) => [annotation.kind.replaceAll('_', ' '), annotation.wallId ?? 'room point', `${annotation.height ?? 0} m AFFL`, annotation.note ?? (annotation.kind === 'remove_wall' ? 'Structural verification required' : '')])} /></div></div></PanelShell>
+  const summary = sceneSummary(scene)
+  return <PanelShell title="Drawings & schedules" subtitle="A live contract view compiled from the same building model you edit."><div className="flex justify-end gap-2"><button onClick={() => downloadIssuePackage(scene)} className="flex items-center gap-2 rounded-lg border border-hairline bg-panel px-4 py-2 text-[12px] text-ink-soft hover:border-line hover:text-ink"><Download className="h-3.5 w-3.5" /> Export package</button><button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85"><Printer className="h-3.5 w-3.5" /> Print / PDF</button></div><div className="drawing-sheet mt-5 rounded-sm border border-line bg-panel p-5 shadow-hairline sm:p-8"><div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-4"><div><p className="text-xl font-semibold tracking-tight">{scene.name}</p><p className="mt-1 text-[11px] text-mute">General arrangement · professional review required before construction</p></div><p className="font-data text-[11px]">A-101</p></div><div className="mt-7 grid gap-8 md:grid-cols-2"><Schedule title="Room schedule" rows={scene.zones.map((zone) => [zone.name, zone.category, `${polygonArea(zone.polygon).toFixed(1)} m²`, zone.floorMaterial.name])} /><Schedule title="Furniture schedule" rows={scene.items.map((item) => { const zoneId = summary.items.find((entry) => entry.id === item.id)?.zone; const zone = scene.zones.find((candidate) => candidate.id === zoneId); return [item.product?.title ?? item.assetKey, zone?.name ?? 'Unassigned', `${item.position[0].toFixed(2)}, ${item.position[1].toFixed(2)} m`, item.product?.price_egp ? `EGP ${item.product.price_egp.toLocaleString()}` : 'Price on site'] })} /><Schedule title="Opening schedule" rows={scene.openings.map((opening) => [opening.id, opening.type, `${opening.width.toFixed(2)} × ${opening.height.toFixed(2)} m`, opening.wallId])} /><Schedule title="Wall schedule" rows={scene.walls.map((wall) => [wall.semantic ?? wall.id, wall.exterior ? 'exterior' : 'partition', `${Math.hypot(wall.end[0]-wall.start[0], wall.end[1]-wall.start[1]).toFixed(2)} m`, wall.material.name])} /><Schedule title="Construction intent" rows={(scene.annotations ?? []).map((annotation) => [annotation.kind.replaceAll('_', ' '), annotation.wallId ?? 'room point', `${annotation.height ?? 0} m AFFL`, annotation.note ?? (annotation.kind === 'remove_wall' ? 'Structural verification required' : '')])} /></div></div></PanelShell>
 }
 
 export function RendersStage() {
@@ -71,8 +87,9 @@ export function RendersStage() {
 export function BuildStage() {
   const { scene } = useExperiment()
   const bill = billFor(scene)
-  const warnings = [scene.items.length === 0 ? 'No furniture has been specified.' : null, bill.unpriced ? `${bill.unpriced} bill lines still need a price.` : null, scene.annotations?.some((annotation) => annotation.kind === 'remove_wall') ? 'Wall removal requires structural verification.' : null].filter(Boolean)
-  return <PanelShell title="Build readiness" subtitle="The terminal handoff uses the same graph, quantities and construction intent."><div className="grid gap-3 md:grid-cols-3"><Metric label="Rooms" value={String(scene.zones.length)} /><Metric label="Products" value={String(scene.items.length)} /><Metric label="Construction points" value={String(scene.annotations?.length ?? 0)} /></div><div className="mt-7 rounded-xl border border-hairline bg-panel p-5"><h2 className="text-[13px] font-semibold">Readiness gate</h2>{warnings.length ? <ul className="mt-3 space-y-2 text-[12px] leading-5 text-brass-deep">{warnings.map((warning) => <li key={warning} className="flex gap-2"><span aria-hidden="true">—</span><span>{warning}</span></li>)}</ul> : <p className="mt-3 text-[12px] leading-5 text-ink-soft">All experiment checks are populated. Professional review is still required before construction.</p>}</div></PanelShell>
+  const readiness = roomReadiness(scene)
+  const warnings = [scene.items.length === 0 ? 'No furniture has been specified.' : null, ...readiness.filter((room) => !room.complete).map((room) => `${room.name}: ${room.missing.length ? `missing ${room.missing.join(', ')}` : 'room programme not defined'}.`), bill.unpriced ? `${bill.unpriced} bill lines still need a price.` : null, scene.annotations?.some((annotation) => annotation.kind === 'remove_wall') ? 'Wall removal requires structural verification.' : null].filter(Boolean) as string[]
+  return <PanelShell title="Build readiness" subtitle="The terminal handoff uses the same graph, quantities and construction intent."><div className="grid gap-3 md:grid-cols-3"><Metric label="Rooms complete" value={`${readiness.filter((room) => room.complete).length} / ${readiness.length}`} /><Metric label="Products" value={String(scene.items.length)} /><Metric label="Construction points" value={String(scene.annotations?.length ?? 0)} /></div><div className="mt-7 rounded-xl border border-hairline bg-panel p-5"><h2 className="text-[13px] font-semibold">Readiness gate</h2>{warnings.length ? <ul className="mt-3 space-y-2 text-[12px] leading-5 text-brass-deep">{warnings.map((warning) => <li key={warning} className="flex gap-2"><span aria-hidden="true">—</span><span>{warning}</span></li>)}</ul> : <p className="mt-3 text-[12px] leading-5 text-ink-soft">All experiment checks are populated. Professional review is still required before construction.</p>}</div></PanelShell>
 }
 
 function Metric({ label, value }: { label: string; value: string }) { return <div className="rounded-xl border border-hairline bg-panel p-4"><p className="text-[11px] text-mute">{label}</p><p className="mt-2 font-data text-[19px] font-medium tracking-tight text-ink">{value}</p></div> }
