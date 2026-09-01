@@ -340,3 +340,29 @@ After the Luna edit and production reload:
 - Pascal passes 33 tests across thirteen files; the backend passes all 103 tests with the resolver's
   50-tool surface. Strict TypeScript and the production Next build pass. Remaining P2 work includes
   safe room-boundary editing, selection/frame polish, and three cold mixed manual/AI runs.
+
+## 2026-09-01 non-destructive measured-shell editing
+
+- Existing rectangular apartments now reopen in the homeowner metric planner. The commit is
+  all-or-nothing: exact furniture/product metadata, Keep decisions, floor and wall finishes, valid
+  openings, annotations, lighting, slabs, and ceilings survive, or the UI says that nothing changed
+  and identifies the item/opening/note that blocks the boundary edit. Freeform Pascal zones remain
+  available through Advanced and are never simplified into rectangles.
+- Reconciliation follows physical position as well as compiler semantics. This supports older
+  Wright shells whose single exterior wall becomes multiple measured wall segments; opening IDs,
+  dimensions, and world position remain stable while their wall-relative position is recomputed.
+  Newly exposed segments inherit the nearest existing finish instead of reverting to compiler color.
+- A product row now selects the native Pascal item and emits Pascal's camera-focus transition. In a
+  production browser, clicking ROCKSJÖN opened Pascal's native item panel and Move/Duplicate/Delete
+  actions while the Wright homeowner rail stayed visible.
+- Browser verification placed the exact ROCKSJÖN sofa at EGP 12,995, applied Galala limestone and
+  muted sage, marked the sofa Keep, and attempted an unsafe shrink. The editor correctly refused
+  because the legacy example's 2.4 m window crosses the new room split. After resolving that existing
+  invalid opening, growing the living room through 5.2 × 7.0 m succeeded. A full reload retained the
+  sofa, EGP 12,995 price, Keep state, Galala finish, and entry door at the same physical position;
+  Bill and Drawings recomputed the new room area and showed all newly exposed walls in muted sage.
+- The verification skill's WebGL cautions remain useful, but its launch/state recipe is stale for
+  this branch: it targets the legacy Vite/localStorage app on port 5173. This run used the production
+  Next app on port 5190 and the canonical project-document recovery path. Pascal passes 39 tests
+  across thirteen files; strict TypeScript and the production build pass. P2 remains open for three
+  cold mixed manual/AI runs and broader novice task testing.

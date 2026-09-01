@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { nodeRegistry, useRegistryVersion } from '@pascal-app/core'
+import { emitter, nodeRegistry, useRegistryVersion } from '@pascal-app/core'
+import { useViewer } from '@pascal-app/viewer'
 import { useEditor } from '@pascal-app/editor'
 import { Armchair, Box, Check, ChevronRight, DoorOpen, Layers3, LockKeyhole, Paintbrush, Plus, Ruler, Search, Trash2, UnlockKeyhole } from 'lucide-react'
 import { useExperiment } from './experiment-context'
@@ -29,6 +30,7 @@ const WALL_PRESETS: Material[] = [
 ]
 
 const friendly = (value: string) => value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+const pascalItemId = (source: string): `item_${string}` => (source.startsWith('item_') ? source : `item_${source.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'node'}`) as `item_${string}`
 
 function distanceToSegment(point: Vec2, start: Vec2, end: Vec2): number {
   const dx = end[0] - start[0]
@@ -103,6 +105,11 @@ export function DesignPanel() {
     const result = dispatchToolsAsTurn([{ name, arguments: args }])[0]
     setItemError(result?.ok ? null : result?.error ?? 'That item could not be changed.')
   }
+  const frameItem = (itemId: string) => {
+    const nodeId = pascalItemId(itemId)
+    useViewer.getState().setSelection({ selectedIds: [nodeId] })
+    emitter.emit('camera-controls:focus', { nodeId })
+  }
 
   useEffect(() => {
     const open = (event: Event) => {
@@ -172,6 +179,7 @@ export function DesignPanel() {
         <div className="rounded-xl border border-hairline bg-panel p-3 shadow-hairline">
           <div className="flex items-center justify-between gap-2"><div><p className="text-[11.5px] font-medium">{selectedZone?.name}</p><p className="mt-0.5 text-[9.5px] text-mute">{roomWalls.length} walls · {activeOpenings.length} on selected wall</p></div><span className={`rounded-full px-2 py-1 text-[9px] font-medium ${readiness?.complete ? 'bg-[#e7efe5] text-[#466143]' : 'bg-inset text-mute'}`}>{readiness?.complete ? 'Furnished' : `${readiness?.missing.length ?? 0} roles left`}</span></div>
           {!!readiness?.missing.length && <p className="mt-2 text-[9.5px] leading-4 text-mute">Still needed: {readiness.missing.slice(0, 3).join(', ')}{readiness.missing.length > 3 ? ` +${readiness.missing.length - 3}` : ''}.</p>}
+          <button onClick={() => setLayoutOpen(true)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-hairline bg-ground px-3 py-2 text-[10.5px] font-medium text-ink-soft hover:border-line hover:text-ink"><Ruler className="h-3.5 w-3.5 text-brass" />Adjust measured rooms</button>
         </div>
         <div className="mt-5">
           <div className="flex items-end justify-between gap-2"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">In this room</p><p className="mt-1 text-[9.5px] text-mute">Keep protects an exact piece from Wright edits.</p></div><span className="font-data text-[9px] text-mute">{roomItems.length}</span></div>
@@ -181,7 +189,7 @@ export function DesignPanel() {
               const label = item.product?.title ?? product?.name ?? friendly(item.assetKey)
               return <article key={item.id} className="flex items-center gap-2 rounded-lg border border-hairline bg-panel p-2.5">
                 <span className="grid h-8 w-8 flex-none place-items-center rounded-md bg-inset text-brass"><Armchair className="h-3.5 w-3.5" /></span>
-                <div className="min-w-0 flex-1"><p className="truncate text-[10.5px] font-medium">{label}</p><p className="mt-0.5 font-data text-[8.5px] text-mute">{item.product?.price_egp != null ? `EGP ${item.product.price_egp.toLocaleString()}` : friendly(product?.category ?? item.assetKey.split('.')[0] ?? 'item')}</p></div>
+                <button onClick={() => frameItem(item.id)} title="Select and show in the room" className="min-w-0 flex-1 text-left"><p className="truncate text-[10.5px] font-medium hover:text-brass">{label}</p><p className="mt-0.5 font-data text-[8.5px] text-mute">{item.product?.price_egp != null ? `EGP ${item.product.price_egp.toLocaleString()}` : friendly(product?.category ?? item.assetKey.split('.')[0] ?? 'item')}</p></button>
                 <button onClick={() => editItem('set_item_retained', { item_ref: item.id, retained: !item.retained })} aria-pressed={item.retained === true} aria-label={`${item.retained ? 'Release' : 'Keep'} ${label}`} title={item.retained ? 'Allow Wright to change this again' : 'Keep this exact piece'} className={`flex h-7 items-center gap-1 rounded-md px-2 text-[9px] font-medium ${item.retained ? 'bg-gold-wash text-brass-deep' : 'bg-inset text-mute hover:text-ink'}`}>{item.retained ? <LockKeyhole className="h-3 w-3" /> : <UnlockKeyhole className="h-3 w-3" />}{item.retained ? 'Kept' : 'Keep'}</button>
                 <button disabled={item.retained === true} onClick={() => editItem('delete_object', { item_ref: item.id })} aria-label={`Remove ${label}`} title={item.retained ? 'Release Keep before removing' : 'Remove from room'} className="rounded-md p-1.5 text-mute hover:bg-inset hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"><Trash2 className="h-3.5 w-3.5" /></button>
               </article>
@@ -210,6 +218,7 @@ export function DesignPanel() {
           {!activeOpenings.length && <div className="rounded-lg border border-dashed border-line px-3 py-6 text-center"><p className="text-[11px] text-ink-soft">No doors or windows here</p><p className="mt-1 text-[9.5px] text-mute">Add one above to match the measured wall.</p></div>}
         </div>
       </div>}
+      {layoutOpen && <RoomLayoutBuilder scene={scene} assets={assets} onClose={() => setLayoutOpen(false)} />}
     </section>
   )
 }

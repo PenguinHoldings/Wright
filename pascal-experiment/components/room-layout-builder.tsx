@@ -2,8 +2,8 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { useScene } from '@pascal-app/core'
-import { AlertCircle, Grip, Plus, Ruler, Trash2, X } from 'lucide-react'
-import { buildMeasuredRoomScene, validateRoomLayout, type RoomRect } from '@/lib/room-layout'
+import { AlertCircle, Check, Grip, Plus, Ruler, Trash2, X } from 'lucide-react'
+import { buildMeasuredRoomScene, reconcileMeasuredRoomScene, roomsFromScene, validateRoomLayout, type ReconcileIssue, type RoomRect } from '@/lib/room-layout'
 import { wrightToPascal } from '@/lib/wright-pascal'
 import type { WrightAsset, WrightScene } from '@/lib/wright-types'
 
@@ -28,9 +28,12 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 const title = (value: string) => value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
 
 export function RoomLayoutBuilder({ scene, assets, onClose }: { scene: WrightScene; assets: WrightAsset[]; onClose: () => void }) {
-  const [rooms, setRooms] = useState<RoomRect[]>([{ ...ROOM_SLOTS[0]! }])
+  const existing = useMemo(() => roomsFromScene(scene), [scene])
+  const editing = scene.zones.length > 0
+  const [rooms, setRooms] = useState<RoomRect[]>(() => editing && existing.rooms.length ? structuredClone(existing.rooms) : [{ ...ROOM_SLOTS[0]! }])
   const [selected, setSelected] = useState(0)
   const [building, setBuilding] = useState(false)
+  const [reconcileIssues, setReconcileIssues] = useState<ReconcileIssue[]>(existing.issues)
   const svgRef = useRef<SVGSVGElement>(null)
   const drag = useRef<Drag>(null)
   const issues = useMemo(() => validateRoomLayout(rooms), [rooms])
@@ -89,7 +92,13 @@ export function RoomLayoutBuilder({ scene, assets, onClose }: { scene: WrightSce
   const build = () => {
     if (issues.length || building) return
     setBuilding(true)
-    const next = buildMeasuredRoomScene(rooms, scene)
+    const reconciled = editing ? reconcileMeasuredRoomScene(rooms, scene) : null
+    if (reconciled?.issues.length || (editing && !reconciled?.scene)) {
+      setReconcileIssues(reconciled?.issues ?? [])
+      setBuilding(false)
+      return
+    }
+    const next = reconciled?.scene ?? buildMeasuredRoomScene(rooms, scene)
     const graph = wrightToPascal(next, assets)
     useScene.getState().setScene(graph.nodes, graph.rootNodeIds, {
       collections: graph.collections,
@@ -105,8 +114,8 @@ export function RoomLayoutBuilder({ scene, assets, onClose }: { scene: WrightSce
         <header className="flex items-start justify-between border-b border-hairline bg-panel px-5 py-4">
           <div>
             <div className="flex items-center gap-2"><Ruler className="h-4 w-4 text-brass" /><p className="text-[10px] font-medium uppercase tracking-[0.12em] text-mute">Measured layout</p></div>
-            <h2 id="room-builder-title" className="mt-1 text-[18px] font-semibold tracking-tight">Draw the rooms you have</h2>
-            <p className="mt-1 text-[11px] text-mute">Move each room and pull its brass corner to resize. Touching edges become real shared walls.</p>
+            <h2 id="room-builder-title" className="mt-1 text-[18px] font-semibold tracking-tight">{editing ? 'Adjust your measured rooms' : 'Draw the rooms you have'}</h2>
+            <p className="mt-1 text-[11px] text-mute">{editing ? 'Furniture, finishes, openings and kept choices stay exactly as they are—or Wright stops the update.' : 'Move each room and pull its brass corner to resize. Touching edges become real shared walls.'}</p>
           </div>
           <button onClick={onClose} aria-label="Close room builder" className="rounded-lg p-2 text-mute hover:bg-inset hover:text-ink"><X className="h-4 w-4" /></button>
         </header>
@@ -149,12 +158,14 @@ export function RoomLayoutBuilder({ scene, assets, onClose }: { scene: WrightSce
               {rooms.length > 1 && <button onClick={() => removeRoom(selected)} className="mt-3 flex items-center gap-1.5 text-[10.5px] text-mute hover:text-ink"><Trash2 className="h-3 w-3" /> Remove room</button>}
             </div>}
             {issues[0] && <div role="alert" className="mt-3 flex gap-2 rounded-lg border border-[#d9b3aa] bg-[#f7ece9] p-2.5 text-[10px] leading-4 text-[#7d4033]"><AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-none" />{issues[0].message}</div>}
+            {!issues.length && !reconcileIssues.length && editing && <div className="mt-3 rounded-lg border border-[#cbd9c7] bg-[#edf3eb] p-2.5 text-[10px] leading-4 text-[#466143]"><span className="flex items-center gap-1.5 font-medium"><Check className="h-3.5 w-3.5" />Safe update</span><p className="mt-1">Wright will preserve {scene.items.length} {scene.items.length === 1 ? 'piece' : 'pieces'}, {scene.openings.length} doors/windows and every room finish.</p></div>}
+            {reconcileIssues[0] && <div role="alert" className="mt-3 flex gap-2 rounded-lg border border-[#d9b3aa] bg-[#f7ece9] p-2.5 text-[10px] leading-4 text-[#7d4033]"><AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-none" /><span><strong className="font-semibold">Nothing was changed.</strong><br />{reconcileIssues[0].message}</span></div>}
           </aside>
         </div>
 
         <footer className="flex items-center justify-between border-t border-hairline bg-panel px-5 py-3">
-          <p className="hidden text-[10px] text-mute sm:block">You can refine walls, doors and windows later.</p>
-          <div className="ml-auto flex gap-2"><button onClick={onClose} className="rounded-lg px-3 py-2 text-[11.5px] text-ink-soft hover:bg-inset">Cancel</button><button onClick={build} disabled={building || issues.length > 0} className="rounded-lg bg-ink px-4 py-2 text-[11.5px] font-medium text-white hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35">{building ? 'Building rooms…' : `Build ${rooms.length} ${rooms.length === 1 ? 'room' : 'rooms'}`}</button></div>
+          <p className="hidden text-[10px] text-mute sm:block">{editing ? 'The update is all-or-nothing. Nothing is silently removed.' : 'You can refine walls, doors and windows later.'}</p>
+          <div className="ml-auto flex gap-2"><button onClick={onClose} className="rounded-lg px-3 py-2 text-[11.5px] text-ink-soft hover:bg-inset">Cancel</button><button onClick={build} disabled={building || issues.length > 0 || reconcileIssues.some((issue) => issue.code === 'unsupported_zone')} className="rounded-lg bg-ink px-4 py-2 text-[11.5px] font-medium text-white hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35">{building ? 'Checking your design…' : editing ? 'Update measured rooms' : `Build ${rooms.length} ${rooms.length === 1 ? 'room' : 'rooms'}`}</button></div>
         </footer>
       </section>
     </div>

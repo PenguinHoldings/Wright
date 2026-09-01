@@ -1,12 +1,26 @@
 import type { Material, OpeningNode, Vec2, WallNode, WrightScene, ZoneNode } from './wright-types'
 
 export interface RoomRect {
+  /** Existing Wright zone to preserve when this measured room is edited. */
+  sourceZoneId?: string
   name: string
   category: string
   x: number
   y: number
   width: number
   depth: number
+}
+
+export interface ReconcileIssue {
+  code: 'layout' | 'unsupported_zone' | 'item_outside' | 'opening_invalid' | 'annotation_invalid'
+  message: string
+  blocking: true
+}
+
+export interface ReconcileResult {
+  scene: WrightScene | null
+  issues: ReconcileIssue[]
+  summary: { rooms: number; items: number; openings: number; annotations: number }
 }
 
 export interface LayoutIssue {
@@ -30,6 +44,30 @@ const close = (a: number, b: number) => Math.abs(a - b) < EPSILON
 const clean = (value: number) => Math.round(value * 1000) / 1000
 const slug = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'room'
 const spanOverlap = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0))
+const wallLength = (wall: WallNode) => Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1])
+const pointInRoom = ([x, y]: Vec2, room: RoomRect) => x >= room.x - EPSILON && x <= room.x + room.width + EPSILON && y >= room.y - EPSILON && y <= room.y + room.depth + EPSILON
+
+function rectangleFromZone(zone: ZoneNode): RoomRect | null {
+  if (zone.polygon.length !== 4) return null
+  const xs = zone.polygon.map(([x]) => clean(x))
+  const ys = zone.polygon.map(([, y]) => clean(y))
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys)
+  const corners = new Set(zone.polygon.map(([x, y]) => `${clean(x)}:${clean(y)}`))
+  if (corners.size !== 4 || ![[minX, minY], [maxX, minY], [maxX, maxY], [minX, maxY]].every(([x, y]) => corners.has(`${x}:${y}`))) return null
+  return { sourceZoneId: zone.id, name: zone.name, category: zone.category, x: minX, y: minY, width: clean(maxX - minX), depth: clean(maxY - minY) }
+}
+
+/** Measured layouts stay editable; freeform Pascal zones remain in Advanced. */
+export function roomsFromScene(scene: WrightScene): { rooms: RoomRect[]; issues: ReconcileIssue[] } {
+  const rooms: RoomRect[] = []
+  const issues: ReconcileIssue[] = []
+  for (const zone of scene.zones) {
+    const room = rectangleFromZone(zone)
+    if (room) rooms.push(room)
+    else issues.push({ code: 'unsupported_zone', blocking: true, message: `${zone.name} has a freeform outline. Edit it in Advanced so Wright does not simplify it.` })
+  }
+  return { rooms, issues }
+}
 
 function rawEdges(room: RoomRect, index: number): RawEdge[] {
   const x1 = clean(room.x + room.width)
@@ -180,4 +218,101 @@ export function buildMeasuredRoomScene(rooms: RoomRect[], base: Pick<WrightScene
     lighting: 'soft_diffuse',
     lightingIntensity: 1,
   }
+}
+
+function wallMatch(oldWall: WallNode, candidates: WallNode[]): WallNode | undefined {
+  const sameMeaning = candidates.filter((wall) => wall.semantic === oldWall.semantic)
+  const midpoint = (wall: WallNode): Vec2 => [(wall.start[0] + wall.end[0]) / 2, (wall.start[1] + wall.end[1]) / 2]
+  const oldMid = midpoint(oldWall)
+  const oldHorizontal = close(oldWall.start[1], oldWall.end[1])
+  const parallel = candidates.filter((wall) => close(wall.start[1], wall.end[1]) === oldHorizontal)
+  return [...(sameMeaning.length ? sameMeaning : parallel)].sort((a, b) => {
+    const am = midpoint(a), bm = midpoint(b)
+    return Math.hypot(am[0] - oldMid[0], am[1] - oldMid[1]) - Math.hypot(bm[0] - oldMid[0], bm[1] - oldMid[1])
+  })[0]
+}
+
+function pointAlongWall(wall: WallNode, position: number): Vec2 {
+  return [wall.start[0] + (wall.end[0] - wall.start[0]) * position, wall.start[1] + (wall.end[1] - wall.start[1]) * position]
+}
+
+function distanceToWall(point: Vec2, wall: WallNode): number {
+  const dx = wall.end[0] - wall.start[0], dy = wall.end[1] - wall.start[1]
+  const length2 = dx * dx + dy * dy
+  const at = length2 ? Math.max(0, Math.min(1, ((point[0] - wall.start[0]) * dx + (point[1] - wall.start[1]) * dy) / length2)) : 0
+  return Math.hypot(point[0] - wall.start[0] - at * dx, point[1] - wall.start[1] - at * dy)
+}
+
+function wallForPoint(oldWall: WallNode, point: Vec2, candidates: WallNode[]): WallNode | undefined {
+  const oldHorizontal = close(oldWall.start[1], oldWall.end[1])
+  const parallel = candidates.filter((wall) => close(wall.start[1], wall.end[1]) === oldHorizontal)
+  const sameMeaning = parallel.filter((wall) => wall.semantic === oldWall.semantic)
+  return [...(sameMeaning.length ? sameMeaning : parallel)].sort((a, b) => distanceToWall(point, a) - distanceToWall(point, b))[0]
+}
+
+function positionOnWall(point: Vec2, wall: WallNode): number {
+  const dx = wall.end[0] - wall.start[0], dy = wall.end[1] - wall.start[1]
+  const length2 = dx * dx + dy * dy
+  return length2 ? Math.max(0, Math.min(1, ((point[0] - wall.start[0]) * dx + (point[1] - wall.start[1]) * dy) / length2)) : 0
+}
+
+/** Rebuild a measured shell without silently dropping design intent. */
+export function reconcileMeasuredRoomScene(rooms: RoomRect[], current: WrightScene): ReconcileResult {
+  const summary = { rooms: rooms.length, items: current.items.length, openings: current.openings.length, annotations: current.annotations?.length ?? 0 }
+  const layoutIssues = validateRoomLayout(rooms)
+  if (layoutIssues.length) return { scene: null, issues: layoutIssues.map((issue) => ({ code: 'layout', blocking: true, message: issue.message })), summary }
+  const extracted = roomsFromScene(current)
+  if (extracted.issues.length) return { scene: null, issues: extracted.issues, summary }
+
+  const next = buildMeasuredRoomScene(rooms, current)
+  const oldZones = new Map(current.zones.map((zone) => [zone.id, zone]))
+  next.zones = next.zones.map((zone, index) => {
+    const old = rooms[index]?.sourceZoneId ? oldZones.get(rooms[index]!.sourceZoneId!) : undefined
+    return old ? { ...zone, id: old.id, floorMaterial: structuredClone(old.floorMaterial), ...(old.ceiling ? { ceiling: structuredClone(old.ceiling) } : {}) } : zone
+  })
+
+  const wallMap = new Map<string, WallNode>()
+  const claimed = new Set<string>()
+  for (const oldWall of current.walls) {
+    const match = wallMatch(oldWall, next.walls.filter((wall) => !claimed.has(wall.id)))
+    if (!match) continue
+    claimed.add(match.id)
+    wallMap.set(oldWall.id, match)
+  }
+  next.walls = next.walls.map((wall) => {
+    const identitySource = current.walls.find((candidate) => wallMap.get(candidate.id)?.id === wall.id)
+    const finishSource = identitySource ?? wallMatch(wall, current.walls)
+    return finishSource ? { ...wall, ...(identitySource ? { id: identitySource.id } : {}), height: finishSource.height, material: structuredClone(finishSource.material) } : wall
+  })
+  const issues: ReconcileIssue[] = []
+  for (const item of current.items) if (!rooms.some((room) => pointInRoom(item.position, room))) issues.push({ code: 'item_outside', blocking: true, message: `${item.product?.title ?? item.assetKey} would sit outside the edited rooms${item.retained ? ' and is marked Keep' : ''}. Enlarge or move the room first.` })
+  const openings: OpeningNode[] = []
+  for (const opening of current.openings) {
+    const oldWall = current.walls.find((candidate) => candidate.id === opening.wallId)
+    const oldPoint = oldWall ? pointAlongWall(oldWall, opening.position) : null
+    const wall = oldWall && oldPoint ? wallForPoint(oldWall, oldPoint, next.walls) : undefined
+    const position = wall && oldPoint ? positionOnWall(oldPoint, wall) : opening.position
+    if (!wall || distanceToWall(oldPoint!, wall) > 1 || wallLength(wall) - opening.width < 0.2 || position * wallLength(wall) < opening.width / 2 + 0.1 || (1 - position) * wallLength(wall) < opening.width / 2 + 0.1) issues.push({ code: 'opening_invalid', blocking: true, message: `The ${opening.type} on ${oldWall?.semantic ?? 'a changed wall'} no longer fits. Widen that wall or remove the opening first.` })
+    else openings.push({ ...opening, wallId: wall.id, position })
+  }
+  const annotations = (current.annotations ?? []).map((annotation) => {
+    if (!annotation.wallId) return annotation
+    const oldWall = current.walls.find((wall) => wall.id === annotation.wallId)
+    const wall = oldWall ? wallForPoint(oldWall, annotation.position, next.walls) : undefined
+    if (!wall || distanceToWall(annotation.position, wall) > 1) { issues.push({ code: 'annotation_invalid', blocking: true, message: `${annotation.note ?? annotation.kind.replaceAll('_', ' ')} points to a wall that would disappear. Move or remove that note first.` }); return annotation }
+    return { ...annotation, wallId: wall.id }
+  })
+  if (issues.length) return { scene: null, issues, summary }
+
+  const polygons = new Map(next.zones.map((zone) => [zone.id, zone.polygon]))
+  const remapZoneId = new Map(rooms.map((room, index) => [room.sourceZoneId, next.zones[index]?.id]))
+  const slabs = (current.slabs ?? []).map((slab) => {
+    const zoneId = slab.zoneId ? remapZoneId.get(slab.zoneId) : undefined
+    return zoneId && polygons.get(zoneId) ? { ...slab, zoneId, polygon: structuredClone(polygons.get(zoneId)!) } : structuredClone(slab)
+  })
+  const ceilings = (current.ceilings ?? []).map((ceiling) => {
+    const zoneId = ceiling.zoneId ? remapZoneId.get(ceiling.zoneId) : undefined
+    return zoneId && polygons.get(zoneId) ? { ...ceiling, zoneId, polygon: structuredClone(polygons.get(zoneId)!) } : structuredClone(ceiling)
+  })
+  return { scene: { ...next, items: structuredClone(current.items), openings, annotations: structuredClone(annotations), slabs, ceilings, lighting: current.lighting, lightingIntensity: current.lightingIntensity, timeOfDay: current.timeOfDay }, issues: [], summary: { ...summary, openings: openings.length, annotations: annotations.length } }
 }

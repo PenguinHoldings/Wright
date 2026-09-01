@@ -308,8 +308,13 @@ door, and window controls. Manual controls and the AI share one opening tool pat
 end clearance, collision-free placement, valid height/sill bounds, and deterministic spatial
 indexing. Exact furniture can now be marked `Keep` in the room: the decision is canonical Pascal
 metadata, reaches model context and schedules, survives reload, and blocks move, rotate, group move,
-swap, scale, delete, and bulk room clearing until explicitly released. P2 remains open for safe
-editing of existing room boundaries, selection/frame polish, and the full mixed manual/AI gate.
+swap, scale, delete, and bulk room clearing until explicitly released. Existing rectangular shells
+now reopen in the same graph-paper room editor. Updates are transactional: product bindings, Keep
+decisions, finishes, valid openings, construction notes, lighting, slabs, and ceilings are preserved,
+or the edit stops with the blocking object named. Older Wright walls are reconciled by physical
+position when the measured compiler splits them. Product rows select and frame the native Pascal
+object while leaving professional inspectors secondary. P2 remains open for the full three-run mixed
+manual/AI cold-start gate and broader beginner comprehension testing.
 
 **Deliver:** room-focused product and finish editing, direct furniture transforms, selection/frame,
 walls/openings/zones/slabs/ceilings, native advanced build tools, retained/protected elements, room
