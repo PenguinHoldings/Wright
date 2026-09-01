@@ -12,6 +12,7 @@ const scene: WrightScene = {
   items: [{
     id: 'sofa_1', type: 'item', assetKey: 'sofa.mena', position: [2.2, 3.4], rotation: 35,
     elevation: 0.1, dimensions: { width: 2.1, depth: 0.9, height: 0.82 }, placedBy: 'wright_ai',
+    retained: true,
     product: { title: 'Local linen sofa', price_egp: 32000, url: 'https://example.test/sofa', retailer: 'Maker' },
   }],
   slabs: [{
@@ -53,6 +54,7 @@ describe('Wright and Pascal scene boundary', () => {
     expect(restored.lighting).toBe('golden_hour')
     expect(restored.lightingIntensity).toBe(0.72)
     expect(restored.items[0]?.product?.price_egp).toBe(32000)
+    expect(restored.items[0]?.retained).toBe(true)
     expect(restored.items[0]?.position).toEqual([2.2, 3.4])
     expect(restored.items[0]?.rotation).toBeCloseTo(35, 8)
     expect(restored.openings.find((opening) => opening.id === 'window_north')?.sill).toBeCloseTo(0.8, 8)

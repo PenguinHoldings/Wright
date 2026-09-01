@@ -12,11 +12,13 @@ describe('manual Pascal edit context', () => {
     const after = structuredClone(before)
     after.items[0]!.position = [3.25, 1.5]
     after.items[0]!.rotation = 90
+    after.items[0]!.retained = true
     after.zones[0]!.floorMaterial = { name: 'warm oak', color: '#8f6a45' }
 
     expect(diffManualEdits(before, after)).toEqual(expect.arrayContaining([
       expect.objectContaining({ kind: 'move_object', itemId: 'sofa_1', actor: 'user' }),
       expect.objectContaining({ kind: 'rotate_object', itemId: 'sofa_1', actor: 'user' }),
+      expect.objectContaining({ kind: 'set_item_retained', itemId: 'sofa_1', retained: true, actor: 'user' }),
       expect.objectContaining({ kind: 'floor_material', material: 'warm oak', actor: 'user' }),
     ]))
   })

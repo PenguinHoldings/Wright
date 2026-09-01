@@ -179,4 +179,36 @@ describe('Wright AI executor against the Pascal store', () => {
     useScene.temporal.getState().redo()
     expect(currentExperimentScene().openings).toHaveLength(before.length + 1)
   })
+
+  it('treats retained furniture as a hard constraint for manual and AI-style edits', () => {
+    expect(dispatchTools([
+      { name: 'place_object', arguments: { asset_key: sofa.key, at: 'region:living' } },
+      { name: 'place_object', arguments: { asset_key: armchair.key, at: 'region:living' } },
+    ]).every((result) => result.ok)).toBe(true)
+    const placedSofa = currentExperimentScene().items.find((item) => item.assetKey === sofa.key)!
+    const placedChair = currentExperimentScene().items.find((item) => item.assetKey === armchair.key)!
+    useScene.temporal.getState().clear()
+
+    expect(dispatchToolsAsTurn([{ name: 'set_item_retained', arguments: { item_ref: placedSofa.id, retained: true } }])[0]).toMatchObject({ ok: true })
+    expect(currentExperimentScene().items.find((item) => item.id === placedSofa.id)?.retained).toBe(true)
+    expect(useScene.temporal.getState().pastStates).toHaveLength(1)
+    useScene.temporal.getState().undo()
+    expect(currentExperimentScene().items.find((item) => item.id === placedSofa.id)?.retained).not.toBe(true)
+    useScene.temporal.getState().redo()
+
+    const blocked = [
+      { name: 'move_object', arguments: { item_ref: placedSofa.id, by: [0.2, 0] } },
+      { name: 'rotate_object', arguments: { item_ref: placedSofa.id, degrees: 90 } },
+      { name: 'swap_object', arguments: { item_ref: placedSofa.id, new_asset_key: armchair.key } },
+      { name: 'scale_object', arguments: { item_ref: placedSofa.id, factor: 1.2 } },
+      { name: 'move_group', arguments: { item_refs: [placedSofa.id, placedChair.id], by: [0.2, 0] } },
+      { name: 'delete_object', arguments: { item_ref: placedSofa.id } },
+    ]
+    expect(blocked.map((call) => dispatchTools([call])[0])).toEqual(blocked.map(() => expect.objectContaining({ ok: false, error: expect.stringContaining('marked Keep') })))
+
+    expect(dispatchToolsAsTurn([{ name: 'clear_region', arguments: { region: 'region:living' } }])[0]).toMatchObject({ ok: true, detail: expect.stringContaining('kept 1 retained') })
+    expect(currentExperimentScene().items.map((item) => item.id)).toEqual([placedSofa.id])
+    expect(dispatchToolsAsTurn([{ name: 'set_item_retained', arguments: { item_ref: placedSofa.id, retained: false } }, { name: 'delete_object', arguments: { item_ref: placedSofa.id } }]).every((result) => result.ok)).toBe(true)
+    expect(currentExperimentScene().items).toHaveLength(0)
+  })
 })

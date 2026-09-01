@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { nodeRegistry, useRegistryVersion } from '@pascal-app/core'
 import { useEditor } from '@pascal-app/editor'
-import { Armchair, Box, Check, ChevronRight, DoorOpen, Layers3, Paintbrush, Plus, Ruler, Search, Trash2 } from 'lucide-react'
+import { Armchair, Box, Check, ChevronRight, DoorOpen, Layers3, LockKeyhole, Paintbrush, Plus, Ruler, Search, Trash2, UnlockKeyhole } from 'lucide-react'
 import { useExperiment } from './experiment-context'
 import { RoomLayoutBuilder } from './room-layout-builder'
 import { dispatchTools, dispatchToolsAsTurn } from '@/lib/wright-tools'
@@ -43,6 +43,15 @@ function wallsForZone(walls: WallNode[], zone: ZoneNode): WallNode[] {
   return walls.filter((wall) => pointsFor(wall).some((point) => zone.polygon.some((start, index) => distanceToSegment(point, start, zone.polygon[(index + 1) % zone.polygon.length]!) < 0.02)))
 }
 
+function containsPoint(zone: ZoneNode, point: Vec2): boolean {
+  let inside = false
+  for (let index = 0, previous = zone.polygon.length - 1; index < zone.polygon.length; previous = index++) {
+    const [x, y] = zone.polygon[index]!, [lastX, lastY] = zone.polygon[previous]!
+    if (y > point[1] !== lastY > point[1] && point[0] < ((lastX - x) * (point[1] - y)) / (lastY - y) + x) inside = !inside
+  }
+  return inside
+}
+
 function MaterialChoice({ material, active, onClick }: { material: Material; active: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick} aria-pressed={active} className={`group flex min-h-14 items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors ${active ? 'border-brass bg-gold-wash' : 'border-hairline bg-panel hover:border-line'}`}>
@@ -70,6 +79,7 @@ export function DesignPanel() {
   const roomWalls = useMemo(() => selectedZone ? wallsForZone(scene.walls, selectedZone) : [], [scene.walls, selectedZone])
   const [wallId, setWallId] = useState('all')
   const [openingError, setOpeningError] = useState<string | null>(null)
+  const [itemError, setItemError] = useState<string | null>(null)
   const categories = useMemo(() => ['all', ...new Set(assets.map((asset) => asset.category))], [assets])
   const rows = useMemo(() => assets
     .filter((asset) => (category === 'all' || asset.category === category) && `${asset.name} ${asset.category}`.toLowerCase().includes(query.toLowerCase()))
@@ -84,9 +94,14 @@ export function DesignPanel() {
   const activeWall = roomWalls.find((wall) => wall.id === wallId) ?? roomWalls[0]
   const activeOpenings = activeWall ? scene.openings.filter((opening) => opening.wallId === activeWall.id).sort((first, second) => first.position - second.position) : []
   const readiness = selectedZone ? roomReadiness(scene).find((room) => room.zoneId === selectedZone.id) : null
+  const roomItems = selectedZone ? scene.items.filter((item) => containsPoint(selectedZone, item.position)) : []
   const editOpening = (name: 'add_opening' | 'move_opening' | 'resize_opening' | 'remove_opening', args: Record<string, unknown>) => {
     const result = dispatchToolsAsTurn([{ name, arguments: args }])[0]
     setOpeningError(result?.ok ? null : result?.error ?? 'That opening could not be changed.')
+  }
+  const editItem = (name: 'set_item_retained' | 'delete_object', args: Record<string, unknown>) => {
+    const result = dispatchToolsAsTurn([{ name, arguments: args }])[0]
+    setItemError(result?.ok ? null : result?.error ?? 'That item could not be changed.')
   }
 
   useEffect(() => {
@@ -157,6 +172,23 @@ export function DesignPanel() {
         <div className="rounded-xl border border-hairline bg-panel p-3 shadow-hairline">
           <div className="flex items-center justify-between gap-2"><div><p className="text-[11.5px] font-medium">{selectedZone?.name}</p><p className="mt-0.5 text-[9.5px] text-mute">{roomWalls.length} walls · {activeOpenings.length} on selected wall</p></div><span className={`rounded-full px-2 py-1 text-[9px] font-medium ${readiness?.complete ? 'bg-[#e7efe5] text-[#466143]' : 'bg-inset text-mute'}`}>{readiness?.complete ? 'Furnished' : `${readiness?.missing.length ?? 0} roles left`}</span></div>
           {!!readiness?.missing.length && <p className="mt-2 text-[9.5px] leading-4 text-mute">Still needed: {readiness.missing.slice(0, 3).join(', ')}{readiness.missing.length > 3 ? ` +${readiness.missing.length - 3}` : ''}.</p>}
+        </div>
+        <div className="mt-5">
+          <div className="flex items-end justify-between gap-2"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">In this room</p><p className="mt-1 text-[9.5px] text-mute">Keep protects an exact piece from Wright edits.</p></div><span className="font-data text-[9px] text-mute">{roomItems.length}</span></div>
+          <div className="mt-2 space-y-1.5">
+            {roomItems.map((item) => {
+              const product = assets.find((asset) => asset.key === item.assetKey)
+              const label = item.product?.title ?? product?.name ?? friendly(item.assetKey)
+              return <article key={item.id} className="flex items-center gap-2 rounded-lg border border-hairline bg-panel p-2.5">
+                <span className="grid h-8 w-8 flex-none place-items-center rounded-md bg-inset text-brass"><Armchair className="h-3.5 w-3.5" /></span>
+                <div className="min-w-0 flex-1"><p className="truncate text-[10.5px] font-medium">{label}</p><p className="mt-0.5 font-data text-[8.5px] text-mute">{item.product?.price_egp != null ? `EGP ${item.product.price_egp.toLocaleString()}` : friendly(product?.category ?? item.assetKey.split('.')[0] ?? 'item')}</p></div>
+                <button onClick={() => editItem('set_item_retained', { item_ref: item.id, retained: !item.retained })} aria-pressed={item.retained === true} aria-label={`${item.retained ? 'Release' : 'Keep'} ${label}`} title={item.retained ? 'Allow Wright to change this again' : 'Keep this exact piece'} className={`flex h-7 items-center gap-1 rounded-md px-2 text-[9px] font-medium ${item.retained ? 'bg-gold-wash text-brass-deep' : 'bg-inset text-mute hover:text-ink'}`}>{item.retained ? <LockKeyhole className="h-3 w-3" /> : <UnlockKeyhole className="h-3 w-3" />}{item.retained ? 'Kept' : 'Keep'}</button>
+                <button disabled={item.retained === true} onClick={() => editItem('delete_object', { item_ref: item.id })} aria-label={`Remove ${label}`} title={item.retained ? 'Release Keep before removing' : 'Remove from room'} className="rounded-md p-1.5 text-mute hover:bg-inset hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"><Trash2 className="h-3.5 w-3.5" /></button>
+              </article>
+            })}
+            {!roomItems.length && <div className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-[9.5px] text-mute">Furniture placed in this room will appear here.</div>}
+          </div>
+          {itemError && <div role="alert" className="mt-2 rounded-lg border border-[#d9b3aa] bg-[#f7ece9] px-2.5 py-2 text-[9.5px] leading-4 text-[#7d4033]">{itemError}</div>}
         </div>
         <div className="mt-5">
           <label htmlFor="opening-wall" className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">Wall to edit</label>

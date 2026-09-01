@@ -255,6 +255,7 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
         assetKey: item.assetKey,
         color: item.color,
         placedBy: item.placedBy,
+        retained: item.retained,
         product: item.product ?? (asset?.price_egp != null ? {
           title: asset.name,
           price_egp: asset.price_egp,
@@ -407,6 +408,7 @@ export function pascalToWright(graph: SceneGraph): WrightScene {
       },
       ...(typeof metadata.color === 'string' ? { color: metadata.color } : {}),
       ...(metadata.placedBy === 'user' || metadata.placedBy === 'wright_ai' ? { placedBy: metadata.placedBy as 'user' | 'wright_ai' } : {}),
+      ...(metadata.retained === true ? { retained: true } : {}),
       ...(metadata.product && typeof metadata.product === 'object' ? { product: metadata.product as never } : {}),
     }
   })

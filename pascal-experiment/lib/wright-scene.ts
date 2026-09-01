@@ -92,7 +92,7 @@ export function sceneSummary(scene: WrightScene) {
     }),
     items: scene.items.map((item) => ({
       id: item.id, asset: item.assetKey, zone: zoneOf(item.position), position: item.position,
-      rotation: item.rotation, size: [item.dimensions.width, item.dimensions.depth],
+      rotation: item.rotation, size: [item.dimensions.width, item.dimensions.depth], retained: item.retained === true,
     })),
     annotations: scene.annotations?.map((annotation) => ({ id: annotation.id, kind: annotation.kind, wall: annotation.wallId ?? null, note: annotation.note })),
     room_readiness: roomReadiness(scene),

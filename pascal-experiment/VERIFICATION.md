@@ -321,3 +321,22 @@ After the Luna edit and production reload:
   checkpoint. The full Pascal suite passes 32 tests across thirteen files. The remaining P2 work includes safe room-boundary
   editing, retained/protected decisions, selection/frame polish, and the mixed manual/AI cold-start
   gate.
+
+## 2026-09-01 retained furniture contract
+
+- Added canonical `retained` state to Wright items and the Wright↔Pascal bridge. Scene summaries now
+  expose it to the resolver, manual changes appear as `set_item_retained` in recent edits, and the
+  furniture schedule and exported issue package carry the decision.
+- Added the `set_item_retained` tool and a hard executor boundary. A retained item refuses move,
+  rotate, group move, swap, scale, and delete calls. `clear_region` removes editable pieces but keeps
+  protected ones and reports the retained count. Releasing protection must be an explicit tool call;
+  the stable resolver prompt forbids doing that without the user's instruction.
+- The homeowner Room surface now lists exact products placed in the selected room. `Keep` changes to
+  `Kept`, disables removal, and explains that Wright must design around that exact piece. The action
+  remains one undoable/redoable Pascal checkpoint.
+- A production-browser run placed the exact ROCKSJÖN sofa, marked it Keep, reloaded the project, and
+  confirmed the retained control and disabled removal survived. Drawings showed ROCKSJÖN, EGP 12,995,
+  and `KEEP` on the same furniture-schedule row. The isolated project was then deleted.
+- Pascal passes 33 tests across thirteen files; the backend passes all 103 tests with the resolver's
+  50-tool surface. Strict TypeScript and the production Next build pass. Remaining P2 work includes
+  safe room-boundary editing, selection/frame polish, and three cold mixed manual/AI runs.

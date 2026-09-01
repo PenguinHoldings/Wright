@@ -80,6 +80,8 @@ export interface ItemNode {
   dimensions: { width: number; depth: number; height: number }
   color?: string
   placedBy?: 'user' | 'wright_ai'
+  /** A homeowner decision: automated and bulk edits must leave this exact placed item untouched. */
+  retained?: boolean
   product?: BoundProduct
 }
 

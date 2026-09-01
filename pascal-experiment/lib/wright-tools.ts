@@ -62,6 +62,8 @@ const cleanJson = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 const wrightMeta = (node: AnyNode): Record<string, unknown> => record(record(node.metadata).wright)
 const mergeMeta = (node: AnyNode, patch: Record<string, unknown>) => cleanJson({ ...record(node.metadata), wright: { ...wrightMeta(node), ...patch } })
 const sourceId = (node: AnyNode): string => typeof wrightMeta(node).sourceId === 'string' ? String(wrightMeta(node).sourceId) : node.id
+const isRetained = (node: AnyNode): boolean => wrightMeta(node).retained === true
+const retainedError = (node: AnyNode): string => `${node.name ?? sourceId(node)} is marked Keep. Unmark it before changing or removing it.`
 
 function graph(): SceneGraph { return sceneGraphSnapshot() }
 function scene(): WrightScene { return pascalToWright(graph()) }
@@ -728,6 +730,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'move_object': {
           const target = findItem(String(a.item_ref ?? a.item_id ?? ''))
           if (!target || target.type !== 'item') { results.push({ tool: call.name, ok: false, error: 'item not found' }); break }
+          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           const item = target as AnyNode & { position: [number, number, number]; rotation: [number, number, number]; asset: { dimensions: [number, number, number] } }
           const by = Array.isArray(a.by) && a.by.length === 2 ? a.by.map(Number) as [number, number] : null
           let position: Vec2
@@ -746,6 +749,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'rotate_object': {
           const target = findItem(String(a.item_ref ?? a.item_id ?? a.target ?? ''))
           if (!target || target.type !== 'item') { results.push({ tool: call.name, ok: false, error: 'item not found' }); break }
+          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           const item = target as AnyNode & { position: [number, number, number]; rotation: [number, number, number] }
           const before = pascalHeadingToWright(item.rotation[1])
           let heading = typeof a.to_degrees === 'number' ? a.to_degrees : before + Number(a.degrees ?? 90)
@@ -763,6 +767,8 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const by = Array.isArray(a.by) && a.by.length === 2 ? a.by.map(Number) as [number, number] : null
           const targets = refs.map(findItem).filter(Boolean) as AnyNode[]
           if (!by || !targets.length) { results.push({ tool: call.name, ok: false, error: 'move_group needs matching item_refs and by' }); break }
+          const kept = targets.find(isRetained)
+          if (kept) { results.push({ tool: call.name, ok: false, error: retainedError(kept) }); break }
           for (const target of targets) {
             const item = target as AnyNode & { position: [number, number, number] }
             useScene.getState().updateNode(target.id, { position: [item.position[0] + by[0], item.position[1], item.position[2] - by[1]] } as Partial<AnyNode>)
@@ -773,6 +779,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'delete_object': {
           const target = findItem(String(a.item_ref ?? a.item_id ?? ''))
           if (!target) { results.push({ tool: call.name, ok: false, error: 'item not found' }); break }
+          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           useScene.getState().deleteNode(target.id)
           results.push({ tool: call.name, ok: true, detail: `removed ${target.name ?? sourceId(target)}` })
           break
@@ -781,6 +788,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const target = findItem(String(a.item_ref ?? a.item_id ?? ''))
           const asset = assets().get(String(a.new_asset_key ?? ''))
           if (!target || target.type !== 'item' || !asset) { results.push({ tool: call.name, ok: false, error: 'item or replacement asset not found' }); break }
+          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           const item = target as AnyNode & { position: [number, number, number]; rotation: [number, number, number]; asset: unknown }
           const fresh = createItem(asset, [item.position[0], -item.position[2]], pascalHeadingToWright(item.rotation[1])) as AnyNode & { asset: unknown }
           useScene.getState().updateNode(target.id, { name: asset.name, asset: fresh.asset, metadata: mergeMeta(target, { assetKey: asset.key, product: wrightMeta(fresh).product }) } as Partial<AnyNode>)
@@ -808,6 +816,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'scale_object': {
           const target = findItem(String(a.item_ref ?? a.item_id ?? ''))
           if (!target || target.type !== 'item') { results.push({ tool: call.name, ok: false, error: 'item not found' }); break }
+          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           const factor = Number(a.factor)
           if (!Number.isFinite(factor) || factor < 0.25 || factor > 4) { results.push({ tool: call.name, ok: false, error: 'scale factor must be 0.25–4' }); break }
           const item = target as AnyNode & { scale: [number, number, number] }
@@ -819,9 +828,19 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const zoneId = resolveRegion(registry, String(a.region ?? a.zone_waypoint ?? ''))
           const zone = current.zones.find((candidate) => candidate.id === zoneId)
           if (!zone) { results.push({ tool: call.name, ok: false, error: 'room not found' }); break }
-          const targets = current.items.filter((item) => zoneContains(zone, item.position)).map((item) => nodeForSource(item.id, 'item')).filter(Boolean) as AnyNode[]
+          const roomNodes = current.items.filter((item) => zoneContains(zone, item.position)).map((item) => nodeForSource(item.id, 'item')).filter(Boolean) as AnyNode[]
+          const targets = roomNodes.filter((node) => !isRetained(node))
+          const kept = roomNodes.length - targets.length
           useScene.getState().deleteNodes(targets.map((node) => node.id))
-          results.push({ tool: call.name, ok: true, detail: `cleared ${targets.length} items from ${zone.name}` })
+          results.push({ tool: call.name, ok: true, detail: `cleared ${targets.length} items from ${zone.name}${kept ? `; kept ${kept} retained` : ''}` })
+          break
+        }
+        case 'set_item_retained': {
+          const target = findItem(String(a.item_ref ?? a.item_id ?? ''))
+          if (!target || target.type !== 'item') { results.push({ tool: call.name, ok: false, error: 'item not found' }); break }
+          const retained = a.retained !== false
+          useScene.getState().updateNode(target.id, { metadata: mergeMeta(target, { retained }) } as Partial<AnyNode>)
+          results.push({ tool: call.name, ok: true, detail: `${target.name ?? sourceId(target)} ${retained ? 'will be kept' : 'can now be changed'}` })
           break
         }
         case 'furnish_room': {

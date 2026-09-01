@@ -239,6 +239,9 @@ Between them you can answer, yourself, every question that decides a layout: wha
 what is blocking what, where the light comes from, where someone has to walk.
 
 FIXING WHAT YOU FIND. The tools are built for correction, not just for placing:
+  - CURRENT SCENE marks homeowner-kept pieces with retained=true. Treat that as a hard constraint:
+    design around the item and never move, rotate, swap, scale, delete, or clear it. Use
+    set_item_retained(retained=false) only after the user explicitly releases that exact piece.
   - rotate_object(face='...') turns a piece to face another piece, a window or a room — use it
     the moment you see a chair with its back to the sofa. You do not have to work out headings.
     to_degrees sets an absolute one; degrees turns by an amount.

@@ -699,6 +699,24 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "set_item_retained",
+        "description": (
+            "Mark an exact placed item as a homeowner decision that must be kept, or release that "
+            "protection. Retained items cannot be moved, rotated, swapped, scaled, deleted, or "
+            "removed by clear_region. Use retained=true for 'keep this', 'do not change the sofa', "
+            "or an existing piece the user wants designed around. Use retained=false only when the "
+            "user explicitly says it may change again."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "item_ref": {"type": "string", "description": "Exact item id or unambiguous placed-item reference."},
+                "retained": {"type": "boolean", "description": "True to keep; false to release. Defaults true."},
+            },
+            "required": ["item_ref"],
+        },
+    },
+    {
         "name": "swap_object",
         "description": (
             "Replace a placed item with a different asset, keeping its position and facing "

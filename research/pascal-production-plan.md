@@ -306,8 +306,10 @@ ceiling intent into the canonical Pascal graph. The editorial direction study no
 measured shell exists. A homeowner Room tab now exposes room readiness plus plain-language wall,
 door, and window controls. Manual controls and the AI share one opening tool path that enforces wall
 end clearance, collision-free placement, valid height/sill bounds, and deterministic spatial
-indexing. P2 remains open for safe editing of existing room boundaries, retained/protected elements,
-selection/frame polish, and the full mixed manual/AI gate.
+indexing. Exact furniture can now be marked `Keep` in the room: the decision is canonical Pascal
+metadata, reaches model context and schedules, survives reload, and blocks move, rotate, group move,
+swap, scale, delete, and bulk room clearing until explicitly released. P2 remains open for safe
+editing of existing room boundaries, selection/frame polish, and the full mixed manual/AI gate.
 
 **Deliver:** room-focused product and finish editing, direct furniture transforms, selection/frame,
 walls/openings/zones/slabs/ceilings, native advanced build tools, retained/protected elements, room

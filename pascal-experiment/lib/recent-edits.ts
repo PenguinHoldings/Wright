@@ -19,6 +19,7 @@ export function diffManualEdits(before: WrightScene, after: WrightScene): Resolv
     }
     if (moved(previous.position, item.position)) edits.push({ kind: 'move_object', itemId: item.id, target: item.position.map((value) => Number(value.toFixed(3))).join(','), actor: 'user' })
     if (rotated(previous.rotation, item.rotation)) edits.push({ kind: 'rotate_object', itemId: item.id, assetKey: item.assetKey, degrees: Number((item.rotation - previous.rotation).toFixed(1)), actor: 'user' })
+    if (previous.retained !== item.retained) edits.push({ kind: 'set_item_retained', itemId: item.id, assetKey: item.assetKey, retained: item.retained === true, actor: 'user' })
   }
   for (const item of before.items) if (!nextItems.has(item.id)) edits.push({ kind: 'delete_object', itemId: item.id, assetKey: item.assetKey, actor: 'user' })
 
