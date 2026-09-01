@@ -4,7 +4,8 @@ Every query is scoped to the authenticated user. Ownership is enforced on every 
 project that isn't yours returns 404 (not 403 — don't leak that the id exists). Saving a
 scene snapshots the previous state into scene_versions, capped per project.
 """
-from datetime import datetime
+from copy import deepcopy
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -41,6 +42,10 @@ class ProjectSummary(BaseModel):
     schema_version: int
     created_at: datetime
     updated_at: datetime
+    graph_revision: int = 0
+    room_count: int = 0
+    unresolved_count: int = 0
+    budget_egp: float | None = None
 
 
 class ProjectOut(ProjectSummary):
@@ -55,16 +60,32 @@ def _owned(db: Session, user: models.User, project_id: str) -> models.Project:
     return p
 
 
+def _summary(project: models.Project) -> ProjectSummary:
+    scene = project.scene if isinstance(project.scene, dict) else {}
+    graph = scene.get("graph") if isinstance(scene.get("graph"), dict) else {}
+    nodes = graph.get("nodes") if isinstance(graph.get("nodes"), dict) else {}
+    brief = scene.get("brief") if isinstance(scene.get("brief"), dict) else {}
+    unresolved = scene.get("unresolved") if isinstance(scene.get("unresolved"), list) else []
+    return ProjectSummary.model_validate(project).model_copy(
+        update={
+            "graph_revision": scene.get("graphRevision", 0),
+            "room_count": sum(1 for node in nodes.values() if isinstance(node, dict) and node.get("type") == "zone"),
+            "unresolved_count": len(unresolved),
+            "budget_egp": brief.get("targetBudgetEgp"),
+        }
+    )
+
+
 @router.get("", response_model=list[ProjectSummary])
 def list_projects(
     db: Session = Depends(get_session), user: models.User = Depends(get_current_user)
-) -> list[models.Project]:
+) -> list[ProjectSummary]:
     stmt = (
         select(models.Project)
         .where(models.Project.user_id == user.id)
         .order_by(models.Project.updated_at.desc())
     )
-    return list(db.scalars(stmt))
+    return [_summary(project) for project in db.scalars(stmt)]
 
 
 @router.post("", response_model=ProjectOut, status_code=201)
@@ -102,7 +123,8 @@ def update_project(
     user: models.User = Depends(get_current_user),
 ) -> models.Project:
     p = _owned(db, user, project_id)
-    if body.scene is not None and body.base_revision is not None:
+    canonical_name_update = body.name is not None and body.scene is None and isinstance(p.scene, dict) and p.scene.get("format") == "wright-project/2"
+    if (body.scene is not None or canonical_name_update) and body.base_revision is not None:
         current_revision = p.scene.get("graphRevision", 0) if isinstance(p.scene, dict) else 0
         if current_revision != body.base_revision:
             raise HTTPException(
@@ -115,6 +137,21 @@ def update_project(
             )
     if body.name is not None:
         p.name = body.name
+    if canonical_name_update:
+        db.add(models.SceneVersion(project_id=p.id, scene=p.scene, schema_version=p.schema_version))
+        next_scene = deepcopy(p.scene)
+        next_revision = int(next_scene.get("graphRevision", 0)) + 1
+        next_scene["graphRevision"] = next_revision
+        meta = next_scene.get("meta") if isinstance(next_scene.get("meta"), dict) else {}
+        next_scene["meta"] = {
+            **meta,
+            "name": body.name,
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+            "syncedGraphRevision": next_revision,
+        }
+        p.scene = next_scene
+        p.schema_version = models.CURRENT_SCHEMA_VERSION
+        _cap_history(db, p.id)
     if body.scene is not None:
         # Snapshot the outgoing scene before overwriting, then cap history.
         db.add(

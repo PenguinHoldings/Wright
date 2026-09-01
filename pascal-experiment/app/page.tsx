@@ -1,13 +1,7 @@
-'use client'
+import { Suspense } from 'react'
+import AuthGate from '@/components/auth-gate'
+import HomeScreen from '@/components/home-screen'
 
-import dynamic from 'next/dynamic'
-import { EditorBootScreen } from '@/components/loading-states'
-
-const WrightPascalHost = dynamic(() => import('@/components/wright-pascal-host'), {
-  ssr: false,
-  loading: () => <EditorBootScreen message="Loading the editor" />,
-})
-
-export default function Home() {
-  return <WrightPascalHost />
+export default function HomePage() {
+  return <AuthGate><Suspense fallback={<div className="min-h-dvh bg-ground" />}><HomeScreen /></Suspense></AuthGate>
 }

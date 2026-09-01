@@ -262,3 +262,23 @@ After the Luna edit and production reload:
   full backend suite passed 101 tests using a repository-external writable pytest temp directory.
   P1 remains open for auth/Home CRUD, visible conflict recovery, and authenticated cross-browser
   verification.
+
+## 2026-09-01 canonical Home and durable project loop
+
+- Added the production route shell: Home at `/`, the editor at `/projects/[projectId]`, and optional
+  Supabase sign-in/callback routes. The editor remains dynamically loaded behind the project route;
+  its host and workspace modules do not appear in the Home client-reference manifest.
+- Home lists graph-derived project summaries and supports an honestly empty project or the measured
+  example, plus open, rename, and confirmed delete. A production-browser run created and opened both
+  project types, then deleted the verification records and returned to the empty state.
+- Browser verification caught a real rename seam: the card changed while the canonical document did
+  not. The fix now snapshots the prior scene, updates `meta.name`, increments `graphRevision`, and
+  enforces `base_revision`. The final run advanced the card from `ISSUE 00` to `ISSUE 01`, and the
+  reopened editor displayed `Renamed family home`.
+- Project loading now uses the requested id and project-scoped local recovery. Visible states cover
+  initial failure, local/offline work with retry, and revision conflict with recovery download or
+  opening the latest server document.
+- Pascal tests: 27 passed across twelve files. The full backend suite passed 103 tests using an
+  external writable pytest temp directory. Strict TypeScript and the production Next build passed.
+  P1 is still open for configured two-account Supabase verification, exact graph restoration in a
+  second browser, and forced browser simulations of conflict and offline recovery.

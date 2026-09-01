@@ -10,7 +10,7 @@ import { ExperimentContext, type ReferenceCard, type RenderCard, type Stage } fr
 import ChunkBoundary from './chunk-boundary'
 import { EditorBootScreen, PanelSkeleton } from './loading-states'
 import { DEFAULT_SCENE } from '@/lib/default-scene'
-import { clearLocalProject, loadAssets, loadProject, saveProject } from '@/lib/wright-api'
+import { clearLocalProject, currentProject, loadAssets, loadProject, ProjectApiError, saveProject } from '@/lib/wright-api'
 import { pascalToWright, sceneGraphSnapshot } from '@/lib/wright-pascal'
 import { billFor, describeScene } from '@/lib/wright-scene'
 import { dispatchToolsAsTurn, setToolCatalog } from '@/lib/wright-tools'
@@ -90,7 +90,7 @@ async function runRender(description: string, viewportUrl: string, references: s
   return job.result.image_url
 }
 
-export default function WrightPascalHost() {
+export default function WrightPascalHost({ projectId }: { projectId: string }) {
   const nodes = useScene((state) => state.nodes)
   const rootNodeIds = useScene((state) => state.rootNodeIds)
   const collections = useScene((state) => state.collections)
@@ -107,6 +107,8 @@ export default function WrightPascalHost() {
   const [editorialBrief, setEditorialBrief] = useState<EditorialBrief | null>(null)
   const [directionOpen, setDirectionOpen] = useState(false)
   const [loadMessage, setLoadMessage] = useState('Loading product catalog')
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [saveIssue, setSaveIssue] = useState<'offline' | 'conflict' | null>(null)
   const loadRef = useRef<Promise<SceneGraph> | null>(null)
   const captureIntent = useRef<'viewport' | 'ai' | null>(null)
   const directionChecked = useRef(false)
@@ -119,7 +121,10 @@ export default function WrightPascalHost() {
     if (!loadRef.current) {
       loadRef.current = loadAssets().then(async (catalog) => {
         setAssets(catalog); setToolCatalog(catalog); setLoadMessage('Opening your project')
-        const loaded = await loadProject(catalog)
+        const loaded = await loadProject(catalog, projectId).catch((error) => {
+          setLoadError(error instanceof ProjectApiError && error.status === 404 ? 'This home was not found or you no longer have access.' : 'This home could not be opened. Check the connection and try again.')
+          throw error
+        })
         setReferences(loaded.document.references.map(({ id, url, label, pinned }) => ({ id, url, label, pinned })))
         setBudget(loaded.document.brief.targetBudgetEgp)
         loadedDirection.current = loaded.document.direction
@@ -129,7 +134,7 @@ export default function WrightPascalHost() {
       })
     }
     return loadRef.current
-  }, [])
+  }, [projectId])
 
   const onSave = useCallback(async (next: SceneGraph, options?: { keepalive?: boolean }) => {
     setSaveStatus('saving')
@@ -138,8 +143,10 @@ export default function WrightPascalHost() {
         brief: { targetBudgetEgp: budget }, direction: editorialBrief, references,
       }, options)
       setSaveStatus(result.remote === 'offline' ? 'offline' : 'saved')
+      setSaveIssue(result.remote === 'offline' ? 'offline' : null)
     } catch (error) {
       setSaveStatus('error')
+      setSaveIssue(error instanceof ProjectApiError && error.status === 409 ? 'conflict' : 'offline')
       throw error
     }
   }, [budget, editorialBrief, references])
@@ -219,7 +226,28 @@ export default function WrightPascalHost() {
     if (withAi && !window.confirm('This submits one paid FAL image render. Expected external cost is typically a few cents; allow up to US$0.15 for this experiment run. Continue?')) return
     captureIntent.current = withAi ? 'ai' : 'viewport'
     setStage('renders')
-    emitter.emit('camera-controls:generate-thumbnail', { projectId: 'wright-pascal-experiment', captureMode: 'viewport' })
+    emitter.emit('camera-controls:generate-thumbnail', { projectId, captureMode: 'viewport' })
+  }, [projectId])
+
+  const retrySave = useCallback(async () => {
+    setSaveStatus('saving')
+    try {
+      const result = await saveProject(sceneGraphSnapshot(), { brief: { targetBudgetEgp: budget }, direction: editorialBrief, references })
+      setSaveStatus(result.remote === 'offline' ? 'offline' : 'saved')
+      setSaveIssue(result.remote === 'offline' ? 'offline' : null)
+    } catch (error) {
+      setSaveStatus('error')
+      setSaveIssue(error instanceof ProjectApiError && error.status === 409 ? 'conflict' : 'offline')
+    }
+  }, [budget, editorialBrief, references])
+
+  const downloadRecovery = useCallback(() => {
+    const projectDocument = currentProject()
+    if (!projectDocument) return
+    const url = URL.createObjectURL(new Blob([JSON.stringify(projectDocument, null, 2)], { type: 'application/json' }))
+    const anchor = document.createElement('a')
+    anchor.href = url; anchor.download = `${projectDocument.meta.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'wright-home'}-recovery.json`; anchor.click()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
   }, [])
 
   const onThumbnailCapture = useCallback(async (blob: Blob) => {
@@ -259,7 +287,7 @@ export default function WrightPascalHost() {
       <main className="wright-pascal-shell relative h-dvh w-screen overflow-hidden bg-ground text-ink" data-stage={stage}>
         <Editor
           layoutVersion="v2"
-          projectId="wright-pascal-experiment"
+          projectId={projectId}
           sidebarTabs={SIDEBAR_TABS}
           navbarSlot={<WrightNavbar stage={stage} setStage={setStage} source={source} saveStatus={saveStatus} total={billFor(scene).total} onOpenDirection={() => setDirectionOpen(true)} />}
           viewerToolbarLeft={stage === 'viewport' ? <ViewerToolbarLeft /> : undefined}
@@ -277,6 +305,8 @@ export default function WrightPascalHost() {
           </div>
         )}
         {editorLoading && <EditorBootScreen message={loadMessage} />}
+        {loadError && <ProjectLoadError message={loadError} />}
+        {saveIssue && !loadError && <SaveRecoveryBanner issue={saveIssue} onRetry={() => void retrySave()} onDownload={downloadRecovery} onReload={() => { clearLocalProject(); location.reload() }} />}
         {!editorLoading && directionOpen && (
           <ChunkBoundary label="Direction study">
             <Suspense fallback={<PanelSkeleton label="Opening direction study" />}>
@@ -287,6 +317,14 @@ export default function WrightPascalHost() {
       </main>
     </ExperimentContext.Provider>
   )
+}
+
+function ProjectLoadError({ message }: { message: string }) {
+  return <div className="absolute inset-0 z-[150] grid place-items-center bg-ground px-6 text-ink"><div className="w-full max-w-sm text-center"><WrightMark className="mx-auto h-5 w-5 text-brass" /><h1 className="mt-5 text-[18px] font-semibold">Could not open this home</h1><p className="mt-2 text-[13px] leading-5 text-mute">{message}</p><div className="mt-6 flex justify-center gap-2"><a href="/" className="rounded-lg border border-line bg-panel px-4 py-2.5 text-[12px]">Back to your homes</a><button onClick={() => location.reload()} className="rounded-lg bg-ink px-4 py-2.5 text-[12px] font-medium text-white">Try again</button></div></div></div>
+}
+
+function SaveRecoveryBanner({ issue, onRetry, onDownload, onReload }: { issue: 'offline' | 'conflict'; onRetry: () => void; onDownload: () => void; onReload: () => void }) {
+  return <aside role="alert" className="absolute inset-x-3 top-15 z-[120] mx-auto flex max-w-3xl items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-[11.5px] shadow-lg"><div className="min-w-0 flex-1"><p className="font-medium text-ink">{issue === 'conflict' ? 'This home changed in another session.' : 'Working from this device.'}</p><p className="mt-0.5 truncate text-mute">{issue === 'conflict' ? 'Your version is safe here. Download it before reopening the latest saved version.' : 'Your edits are safe locally and will sync when the connection returns.'}</p></div>{issue === 'conflict' ? <><button onClick={onDownload} className="whitespace-nowrap rounded-md border border-line px-2.5 py-1.5 text-ink-soft hover:bg-inset">Download recovery</button><button onClick={onReload} className="whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 font-medium text-white">Open latest</button></> : <button onClick={onRetry} className="whitespace-nowrap rounded-md border border-line px-2.5 py-1.5 text-ink-soft hover:bg-inset">Try sync</button>}</aside>
 }
 
 function WrightNavbar({ stage, setStage, source, saveStatus, total, onOpenDirection }: { stage: Stage; setStage: (stage: Stage) => void; source: string; saveStatus: string; total: number; onOpenDirection: () => void }) {
@@ -300,13 +338,13 @@ function WrightNavbar({ stage, setStage, source, saveStatus, total, onOpenDirect
   const sourceLabel = source.replace(/^synthetic Luna smoke fixture$/, 'Synthetic fixture').replace(/^built-in experiment apartment$/, 'Example apartment')
   return (
     <nav className="relative flex h-12 min-w-0 flex-none items-center border-b border-hairline bg-panel px-3 text-ink">
-      <div className="flex min-w-0 items-center gap-2.5">
+      <a href="/" className="flex min-w-0 items-center gap-2.5" aria-label="Back to your homes">
         <span className="grid h-7 w-7 flex-none place-items-center rounded-md border border-line bg-panel text-brass shadow-hairline"><WrightMark className="h-3.5 w-3.5" /></span>
         <div className="min-w-0 leading-none">
           <p className="text-[13px] font-semibold tracking-[-0.015em]">Wright</p>
           <p className="mt-1 max-w-32 truncate text-[9.5px] text-mute sm:max-w-44" title={source}>{sourceLabel}</p>
         </div>
-      </div>
+      </a>
 
       <div className="absolute left-1/2 hidden -translate-x-1/2 items-stretch self-stretch md:flex">
         {tabs.map((tab) => (

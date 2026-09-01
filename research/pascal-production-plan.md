@@ -274,14 +274,17 @@ bill/drawings, undo/redo, and reload; one canvas and no legacy renderer import.
 
 ### P1 — canonical app and durable project loop
 
-**Implementation status (2026-09-01):** the first P1 foundation slice is landed locally. The Pascal
-client now reads and writes `wright-project/2`, explicitly migrates both `wright-pascal/1` envelopes
-and legacy Wright scenes, keeps the Pascal graph as the sole spatial state, consolidates brief,
-direction, references, decisions, and unresolved records, and no longer creates project names with
-the experiment prefix. Saves are serialized, local recovery tracks the last server-accepted graph
-revision, and the backend rejects stale `base_revision` updates with `409`. Auth routes, canonical
-Home/project CRUD routes, visible conflict/offline recovery, cross-browser auth verification, and
-editor chunk isolation remain open; therefore P1 is not yet complete.
+**Implementation status (2026-09-01):** the P1 application-shell slice is landed locally. The Pascal
+client reads and writes `wright-project/2`, explicitly migrates both `wright-pascal/1` envelopes and
+legacy Wright scenes, keeps the Pascal graph as the sole spatial state, and consolidates brief,
+direction, references, decisions, and unresolved records. Saves are serialized, local recovery is
+scoped per project, and the backend rejects stale `base_revision` updates with `409`. The canonical
+`/` Home, `/projects/[id]` workspace, `/sign-in`, and `/auth/callback` routes now exist. Home can list,
+create blank or example projects, open, rename, and delete; rename updates the canonical document and
+advances its graph revision. Loading, offline-local, conflict, empty, and destructive-confirmation
+states are visible. The Home client manifest contains no editor host or Pascal workspace module.
+P1 remains open for configured Supabase issuer/audience verification with two real accounts, the
+second-browser exact-graph gate, and forced browser tests of offline/conflict recovery.
 
 **Deliver:** Next route shell, Supabase auth, home/project list, create/open/rename/delete, backend
 `wright-project/2`, optimistic concurrency, autosave/recovery, schema migration from Wright scenes and

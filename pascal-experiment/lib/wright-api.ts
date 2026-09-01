@@ -13,6 +13,7 @@ import {
 } from './project-document'
 import { wrightToPascal } from './wright-pascal'
 import type { WrightAsset } from './wright-types'
+import { authHeaders } from './supabase'
 
 const STORAGE_KEY = 'wright.project.v2'
 const FIXTURE_STORAGE_KEY = 'wright.project.fixture.v2'
@@ -22,7 +23,7 @@ const LEGACY_FIXTURE_STORAGE_KEY = 'wright.pascal.fixture.v1'
 interface ProjectSummary { id: string; name: string; updated_at: string }
 interface Project extends ProjectSummary { scene: unknown }
 
-class ProjectApiError extends Error {
+export class ProjectApiError extends Error {
   constructor(readonly status: number, message: string) { super(message) }
 }
 
@@ -66,7 +67,7 @@ function fixtureMode(): boolean {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, { headers: { 'Content-Type': 'application/json' }, ...init })
+  const response = await fetch(`/api${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(await authHeaders()) } })
   if (!response.ok) {
     const detail = await response.json().catch(() => null) as { detail?: string | { message?: string } } | null
     const message = typeof detail?.detail === 'string' ? detail.detail : detail?.detail?.message
@@ -108,9 +109,14 @@ function activate(document: WrightProjectDocument): WrightProjectDocument {
   return currentDocument
 }
 
-function localDocument(assets: WrightAsset[]): WrightProjectDocument | null {
+function storageKey(projectId?: string | null): string {
+  if (fixtureMode()) return FIXTURE_STORAGE_KEY
+  return projectId ? `${STORAGE_KEY}:${projectId}` : STORAGE_KEY
+}
+
+function localDocument(assets: WrightAsset[], projectId?: string | null): WrightProjectDocument | null {
   const storage = fixtureMode() ? sessionStorage : localStorage
-  const keys = fixtureMode() ? [FIXTURE_STORAGE_KEY, LEGACY_FIXTURE_STORAGE_KEY] : [STORAGE_KEY, LEGACY_STORAGE_KEY]
+  const keys = fixtureMode() ? [FIXTURE_STORAGE_KEY, LEGACY_FIXTURE_STORAGE_KEY] : projectId ? [storageKey(projectId)] : [STORAGE_KEY, LEGACY_STORAGE_KEY]
   for (const key of keys) {
     try {
       const raw = storage.getItem(key)
@@ -124,12 +130,12 @@ function localDocument(assets: WrightAsset[]): WrightProjectDocument | null {
 
 function persistLocal(document: WrightProjectDocument): void {
   const storage = fixtureMode() ? sessionStorage : localStorage
-  storage.setItem(fixtureMode() ? FIXTURE_STORAGE_KEY : STORAGE_KEY, JSON.stringify(document))
+  storage.setItem(storageKey(document.meta.projectId), JSON.stringify(document))
 }
 
-export async function loadProject(assets: WrightAsset[]): Promise<{ document: WrightProjectDocument; graph: SceneGraph; source: string }> {
-  remoteProjectId = null
-  const local = localDocument(assets)
+export async function loadProject(assets: WrightAsset[], requestedProjectId?: string): Promise<{ document: WrightProjectDocument; graph: SceneGraph; source: string }> {
+  remoteProjectId = requestedProjectId ?? null
+  const local = localDocument(assets, requestedProjectId)
   if (local) {
     remoteProjectId = local.meta.projectId ?? null
     let selected = local
@@ -148,6 +154,15 @@ export async function loadProject(assets: WrightAsset[]): Promise<{ document: Wr
     const document = activate(selected)
     persistLocal(document)
     return { document, graph: document.graph, source }
+  }
+  if (!fixtureMode() && requestedProjectId) {
+    const project = await request<Project>(`/projects/${requestedProjectId}`)
+    const migrated = migrateProjectDocument(project.scene, assets, { ...legacyState(), name: project.name, sourceProjectId: project.id })
+    if (!migrated) throw new ProjectApiError(422, 'This project uses an unsupported scene format.')
+    remoteProjectId = project.id
+    const document = activate({ ...migrated, meta: { ...migrated.meta, projectId: project.id, syncedGraphRevision: migrated.graphRevision } })
+    persistLocal(document)
+    return { document, graph: document.graph, source: isProjectDocument(project.scene) ? project.name : `Migrated ${project.name}` }
   }
   if (!fixtureMode()) {
     try {
@@ -223,7 +238,7 @@ export function clearLocalProject(): void {
     sessionStorage.removeItem(FIXTURE_STORAGE_KEY)
     sessionStorage.removeItem(LEGACY_FIXTURE_STORAGE_KEY)
   } else {
-    localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(storageKey(currentDocument?.meta.projectId))
     localStorage.removeItem(LEGACY_STORAGE_KEY)
   }
   currentDocument = null
