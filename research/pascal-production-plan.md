@@ -303,8 +303,11 @@ resize, numeric dimensions, additions and removals, and blocks overlaps, undersi
 detached layouts. Its deterministic compiler splits partial shared edges into one physical wall,
 adds one connecting door per room pair, creates exterior windows and an entry, and emits floor and
 ceiling intent into the canonical Pascal graph. The editorial direction study now waits until a
-measured shell exists. P2 remains open for safe editing of an existing layout, homeowner opening
-controls, room completion guidance, retained/protected elements, and the full mixed manual/AI gate.
+measured shell exists. A homeowner Room tab now exposes room readiness plus plain-language wall,
+door, and window controls. Manual controls and the AI share one opening tool path that enforces wall
+end clearance, collision-free placement, valid height/sill bounds, and deterministic spatial
+indexing. P2 remains open for safe editing of existing room boundaries, retained/protected elements,
+selection/frame polish, and the full mixed manual/AI gate.
 
 **Deliver:** room-focused product and finish editing, direct furniture transforms, selection/frame,
 walls/openings/zones/slabs/ceilings, native advanced build tools, retained/protected elements, room

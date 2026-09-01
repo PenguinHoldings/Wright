@@ -154,4 +154,29 @@ describe('Wright AI executor against the Pascal store', () => {
     expect(currentExperimentScene().slabs?.some((slab) => slab.zoneId === studio.id)).toBe(false)
     expect(currentExperimentScene().ceilings?.some((ceiling) => ceiling.zoneId === studio.id)).toBe(false)
   })
+
+  it('keeps door and window edits clear of wall ends and each other', () => {
+    const wall = currentExperimentScene().walls.find((candidate) => candidate.id === 'wall_west')!
+    expect(dispatchTools([{ name: 'add_opening', arguments: { wall_waypoint: `wall:${wall.id}`, type: 'window', width: 1.2, position: 0.3 } }])[0]).toMatchObject({ ok: true })
+    expect(dispatchTools([{ name: 'add_opening', arguments: { wall_waypoint: `wall:${wall.id}`, type: 'door', width: 0.9, position: 0.3 } }])[0]).toMatchObject({ ok: false, error: expect.stringContaining('does not fit') })
+    expect(dispatchTools([{ name: 'add_opening', arguments: { wall_waypoint: `wall:${wall.id}`, type: 'door', width: 0.9, position: 0.75 } }])[0]).toMatchObject({ ok: true })
+
+    const before = structuredClone(currentExperimentScene().openings)
+    expect(dispatchTools([{ name: 'move_opening', arguments: { wall_waypoint: `wall:${wall.id}`, opening_type: 'window', index: 0, position: 0.72 } }])[0]).toMatchObject({ ok: false, error: expect.stringContaining('collide') })
+    expect(currentExperimentScene().openings).toEqual(before)
+    expect(dispatchTools([{ name: 'resize_opening', arguments: { wall_waypoint: `wall:${wall.id}`, opening_type: 'window', index: 0, width: 4 } }])[0]).toMatchObject({ ok: false })
+  })
+
+  it('undoes and redoes a homeowner opening edit as one checkpoint', () => {
+    const before = structuredClone(currentExperimentScene().openings)
+    const result = dispatchToolsAsTurn([{ name: 'add_opening', arguments: { wall_waypoint: 'wall:left_wall', type: 'window', width: 1.2, position: 0.4 } }])
+    expect(result[0]).toMatchObject({ ok: true })
+    expect(useScene.temporal.getState().pastStates).toHaveLength(1)
+    expect(currentExperimentScene().openings).toHaveLength(before.length + 1)
+
+    useScene.temporal.getState().undo()
+    expect(currentExperimentScene().openings).toEqual(before)
+    useScene.temporal.getState().redo()
+    expect(currentExperimentScene().openings).toHaveLength(before.length + 1)
+  })
 })

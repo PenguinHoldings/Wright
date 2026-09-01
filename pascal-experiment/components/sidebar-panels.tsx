@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { nodeRegistry, useRegistryVersion } from '@pascal-app/core'
 import { useEditor } from '@pascal-app/editor'
-import { Armchair, Box, Check, ChevronRight, Layers3, Paintbrush, Ruler, Search } from 'lucide-react'
+import { Armchair, Box, Check, ChevronRight, DoorOpen, Layers3, Paintbrush, Plus, Ruler, Search, Trash2 } from 'lucide-react'
 import { useExperiment } from './experiment-context'
 import { RoomLayoutBuilder } from './room-layout-builder'
 import { dispatchTools, dispatchToolsAsTurn } from '@/lib/wright-tools'
+import { roomReadiness } from '@/lib/wright-scene'
 import type { Material, Vec2, WallNode, ZoneNode } from '@/lib/wright-types'
 
 const FLOOR_PRESETS: Material[] = [
@@ -51,16 +52,24 @@ function MaterialChoice({ material, active, onClick }: { material: Material; act
   )
 }
 
+function OpeningField({ label, value, step, onCommit }: { label: string; value: number; step: number; onCommit: (value: number) => void }) {
+  return <label className="min-w-0 flex-1 text-[9px] font-medium uppercase tracking-[0.08em] text-mute">{label}<input key={value} type="number" defaultValue={value.toFixed(2)} min="0" step={step} onBlur={(event) => onCommit(Number(event.target.value))} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} className="mt-1 h-8 w-full rounded-md border border-line bg-panel px-2 font-data text-[10.5px] text-ink outline-none focus:border-brass" /></label>
+}
+
 export function DesignPanel() {
   const { assets, scene } = useExperiment()
   const [layoutOpen, setLayoutOpen] = useState(false)
-  const [section, setSection] = useState<'products' | 'surfaces'>(() => typeof window !== 'undefined' && localStorage.getItem('wright.pascal.design-section') === 'surfaces' ? 'surfaces' : 'products')
+  const [section, setSection] = useState<'products' | 'surfaces' | 'rooms'>(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('wright.pascal.design-section') : null
+    return saved === 'surfaces' || saved === 'rooms' ? saved : 'products'
+  })
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [zoneId, setZoneId] = useState(scene.zones[0]?.id ?? '')
   const selectedZone = scene.zones.find((zone) => zone.id === zoneId) ?? scene.zones[0]
   const roomWalls = useMemo(() => selectedZone ? wallsForZone(scene.walls, selectedZone) : [], [scene.walls, selectedZone])
   const [wallId, setWallId] = useState('all')
+  const [openingError, setOpeningError] = useState<string | null>(null)
   const categories = useMemo(() => ['all', ...new Set(assets.map((asset) => asset.category))], [assets])
   const rows = useMemo(() => assets
     .filter((asset) => (category === 'all' || asset.category === category) && `${asset.name} ${asset.category}`.toLowerCase().includes(query.toLowerCase()))
@@ -72,10 +81,17 @@ export function DesignPanel() {
   }
   const place = (assetKey: string) => selectedZone && dispatchToolsAsTurn([{ name: 'place_object', arguments: { asset_key: assetKey, at: `region:${selectedZone.id}` } }])
   const selectedWallMaterial = wallId === 'all' ? null : roomWalls.find((wall) => wall.id === wallId)?.material
+  const activeWall = roomWalls.find((wall) => wall.id === wallId) ?? roomWalls[0]
+  const activeOpenings = activeWall ? scene.openings.filter((opening) => opening.wallId === activeWall.id).sort((first, second) => first.position - second.position) : []
+  const readiness = selectedZone ? roomReadiness(scene).find((room) => room.zoneId === selectedZone.id) : null
+  const editOpening = (name: 'add_opening' | 'move_opening' | 'resize_opening' | 'remove_opening', args: Record<string, unknown>) => {
+    const result = dispatchToolsAsTurn([{ name, arguments: args }])[0]
+    setOpeningError(result?.ok ? null : result?.error ?? 'That opening could not be changed.')
+  }
 
   useEffect(() => {
     const open = (event: Event) => {
-      const requested = (event as CustomEvent<{ section?: 'products' | 'surfaces' }>).detail?.section
+      const requested = (event as CustomEvent<{ section?: 'products' | 'surfaces' | 'rooms' }>).detail?.section
       if (requested) { localStorage.setItem('wright.pascal.design-section', requested); setSection(requested) }
     }
     window.addEventListener('wright:open-design', open)
@@ -114,9 +130,10 @@ export function DesignPanel() {
         <select id="design-room" value={selectedZone?.id ?? ''} onChange={(event) => { setZoneId(event.target.value); setWallId('all') }} className="mt-1 h-9 w-full rounded-lg border border-line bg-ground px-2.5 text-[12px] outline-none focus:border-brass">
           {scene.zones.map((zone) => <option key={zone.id} value={zone.id}>{zone.name}</option>)}
         </select>
-        <div className="mt-3 grid grid-cols-2 rounded-lg bg-inset p-0.5">
+        <div className="mt-3 grid grid-cols-3 rounded-lg bg-inset p-0.5">
           <button onClick={() => { localStorage.setItem('wright.pascal.design-section', 'products'); setSection('products') }} aria-pressed={section === 'products'} className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[11px] font-medium ${section === 'products' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}><Armchair className="h-3.5 w-3.5" /> Furniture</button>
           <button onClick={() => { localStorage.setItem('wright.pascal.design-section', 'surfaces'); setSection('surfaces') }} aria-pressed={section === 'surfaces'} className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[11px] font-medium ${section === 'surfaces' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}><Paintbrush className="h-3.5 w-3.5" /> Surfaces</button>
+          <button onClick={() => { localStorage.setItem('wright.pascal.design-section', 'rooms'); setSection('rooms'); if (wallId === 'all') setWallId(roomWalls[0]?.id ?? 'all') }} aria-pressed={section === 'rooms'} className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[11px] font-medium ${section === 'rooms' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}><DoorOpen className="h-3.5 w-3.5" /> Room</button>
         </div>
       </header>
 
@@ -129,13 +146,37 @@ export function DesignPanel() {
           {rows.map((asset) => <article key={asset.key} className="group flex items-center gap-2.5 rounded-lg border border-hairline bg-panel p-2.5 hover:border-line"><span className="grid h-10 w-10 flex-none place-items-center rounded-md bg-inset text-brass"><Armchair className="h-4 w-4" strokeWidth={1.6} /></span><div className="min-w-0 flex-1"><p className="line-clamp-2 text-[11.5px] font-medium leading-4">{asset.name}</p><p className="mt-0.5 font-data text-[9px] text-mute">{friendly(asset.category)} · {asset.dimensions.width.toFixed(2)} × {asset.dimensions.depth.toFixed(2)} m</p><p className="mt-1 font-data text-[10px] text-ink-soft">{asset.price_egp != null ? `EGP ${asset.price_egp.toLocaleString()}` : 'Price on site'}</p></div><button onClick={() => place(asset.key)} aria-label={`Place ${asset.name} in ${selectedZone?.name ?? 'room'}`} className="grid h-8 w-8 flex-none place-items-center rounded-md bg-ink text-white hover:opacity-85"><ChevronRight className="h-3.5 w-3.5" /></button></article>)}
           {!rows.length && <div className="rounded-lg border border-dashed border-line px-3 py-8 text-center text-[11px] text-mute">No placeable products match that search.</div>}
         </div>
-      </> : <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      </> : section === 'surfaces' ? <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <div className="rounded-xl border border-hairline bg-panel p-3 shadow-hairline">
           <div className="flex items-center gap-2"><Layers3 className="h-3.5 w-3.5 text-brass" /><p className="text-[11.5px] font-medium">{selectedZone?.name ?? 'Room'} material board</p></div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-[10px]"><div className="rounded-lg bg-inset p-2"><p className="text-mute">Floor</p><div className="mt-1 flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm border border-black/10" style={{ backgroundColor: selectedZone?.floorMaterial.color }} /><span className="truncate text-ink-soft">{selectedZone?.floorMaterial.name}</span></div></div><div className="rounded-lg bg-inset p-2"><p className="text-mute">Walls in room</p><p className="mt-1 font-data text-ink-soft">{roomWalls.length}</p></div></div>
         </div>
         <div className="mt-5"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">Floor finish</p><div className="mt-2 grid grid-cols-2 gap-2">{FLOOR_PRESETS.map((material) => <MaterialChoice key={material.name} material={material} active={selectedZone?.floorMaterial.name === material.name} onClick={() => applyFloor(material)} />)}</div></div>
         <div className="mt-6"><div className="flex items-end justify-between gap-2"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">Wall finish</p><select aria-label="Walls to change" value={wallId} onChange={(event) => setWallId(event.target.value)} className="max-w-40 rounded-md border border-hairline bg-panel px-2 py-1 text-[10px] text-ink-soft outline-none"><option value="all">All room walls</option>{roomWalls.map((wall) => <option key={wall.id} value={wall.id}>{friendly(wall.semantic ?? wall.id)}</option>)}</select></div><p className="mt-1 text-[9.5px] leading-4 text-mute">Long walls shared by two rooms change as one physical wall.</p><div className="mt-2 grid grid-cols-2 gap-2">{WALL_PRESETS.map((material) => <MaterialChoice key={material.name} material={material} active={selectedWallMaterial?.name === material.name} onClick={() => applyWall(material)} />)}</div></div>
+      </div> : <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <div className="rounded-xl border border-hairline bg-panel p-3 shadow-hairline">
+          <div className="flex items-center justify-between gap-2"><div><p className="text-[11.5px] font-medium">{selectedZone?.name}</p><p className="mt-0.5 text-[9.5px] text-mute">{roomWalls.length} walls · {activeOpenings.length} on selected wall</p></div><span className={`rounded-full px-2 py-1 text-[9px] font-medium ${readiness?.complete ? 'bg-[#e7efe5] text-[#466143]' : 'bg-inset text-mute'}`}>{readiness?.complete ? 'Furnished' : `${readiness?.missing.length ?? 0} roles left`}</span></div>
+          {!!readiness?.missing.length && <p className="mt-2 text-[9.5px] leading-4 text-mute">Still needed: {readiness.missing.slice(0, 3).join(', ')}{readiness.missing.length > 3 ? ` +${readiness.missing.length - 3}` : ''}.</p>}
+        </div>
+        <div className="mt-5">
+          <label htmlFor="opening-wall" className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">Wall to edit</label>
+          <select id="opening-wall" value={activeWall?.id ?? ''} onChange={(event) => { setWallId(event.target.value); setOpeningError(null) }} className="mt-2 h-9 w-full rounded-lg border border-line bg-panel px-2.5 text-[11.5px] text-ink outline-none focus:border-brass">{roomWalls.map((wall) => <option key={wall.id} value={wall.id}>{friendly(wall.semantic ?? wall.id)} · {Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1]).toFixed(1)} m</option>)}</select>
+          {activeWall && <div className="mt-2 flex items-center justify-between"><p className="text-[9.5px] text-mute">{activeWall.exterior ? 'Exterior wall' : 'Shared interior wall'}</p><div className="flex gap-1"><button onClick={() => editOpening('add_opening', { wall_waypoint: `wall:${activeWall.id}`, type: 'window' })} className="flex items-center gap-1 rounded-md border border-hairline bg-panel px-2 py-1.5 text-[9.5px] text-ink-soft hover:border-line"><Plus className="h-3 w-3" /> Window</button><button onClick={() => editOpening('add_opening', { wall_waypoint: `wall:${activeWall.id}`, type: 'door' })} className="flex items-center gap-1 rounded-md border border-hairline bg-panel px-2 py-1.5 text-[9.5px] text-ink-soft hover:border-line"><Plus className="h-3 w-3" /> Door</button></div></div>}
+        </div>
+        {openingError && <div role="alert" className="mt-3 rounded-lg border border-[#d9b3aa] bg-[#f7ece9] px-2.5 py-2 text-[9.5px] leading-4 text-[#7d4033]">{openingError}</div>}
+        <div className="mt-4 space-y-2">
+          {activeOpenings.map((opening) => {
+            const sameType = activeOpenings.filter((candidate) => candidate.type === opening.type)
+            const index = sameType.findIndex((candidate) => candidate.id === opening.id)
+            const wallRef = `wall:${activeWall!.id}`
+            return <article key={opening.id} className="rounded-xl border border-hairline bg-panel p-3">
+              <div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-md bg-inset text-brass"><DoorOpen className="h-3.5 w-3.5" /></span><div><p className="text-[11px] font-medium capitalize">{opening.type}</p><p className="font-data text-[8.5px] text-mute">{(opening.position * Math.hypot(activeWall!.end[0] - activeWall!.start[0], activeWall!.end[1] - activeWall!.start[1])).toFixed(2)} m along wall</p></div></div><button aria-label={`Remove ${opening.type}`} onClick={() => editOpening('remove_opening', { wall_waypoint: wallRef, opening_type: opening.type, index })} className="rounded-md p-1.5 text-mute hover:bg-inset hover:text-ink"><Trash2 className="h-3.5 w-3.5" /></button></div>
+              <label className="mt-3 block text-[9px] font-medium uppercase tracking-[0.08em] text-mute">Position<input aria-label={`${friendly(opening.type)} position`} type="range" min="0" max="1" step="0.01" defaultValue={opening.position} key={`${opening.id}:${opening.position}`} onPointerUp={(event) => editOpening('move_opening', { wall_waypoint: wallRef, opening_type: opening.type, index, position: Number(event.currentTarget.value) })} className="mt-1 h-1 w-full cursor-pointer accent-brass" /></label>
+              <div className="mt-3 flex gap-2"><OpeningField label="Width" value={opening.width} step={0.1} onCommit={(width) => editOpening('resize_opening', { wall_waypoint: wallRef, opening_type: opening.type, index, width })} /><OpeningField label="Height" value={opening.height} step={0.1} onCommit={(height) => editOpening('resize_opening', { wall_waypoint: wallRef, opening_type: opening.type, index, height })} />{opening.type === 'window' && <OpeningField label="Sill" value={opening.sill ?? 0.9} step={0.05} onCommit={(sill) => editOpening('resize_opening', { wall_waypoint: wallRef, opening_type: opening.type, index, sill })} />}</div>
+            </article>
+          })}
+          {!activeOpenings.length && <div className="rounded-lg border border-dashed border-line px-3 py-6 text-center"><p className="text-[11px] text-ink-soft">No doors or windows here</p><p className="mt-1 text-[9.5px] text-mute">Add one above to match the measured wall.</p></div>}
+        </div>
       </div>}
     </section>
   )

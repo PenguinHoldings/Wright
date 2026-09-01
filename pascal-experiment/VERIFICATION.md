@@ -302,3 +302,22 @@ After the Luna edit and production reload:
 - Pascal tests: 30 passed across thirteen files. Strict TypeScript and the production Next build
   passed. The remaining P2 gate includes editing an existing shell without destructive replacement,
   simpler door/window controls, retained/protected elements, and three cold mixed manual/AI runs.
+
+## 2026-09-01 homeowner door and window controls
+
+- Added a third homeowner Design surface named `Room`. It reports the selected room's completion
+  roles, lists its walls in plain language with measured length and exterior/shared status, and lets
+  a homeowner add, position, resize, or remove doors and windows without opening Advanced tools.
+- Hardened the shared opening executor before exposing it. Add, move, and resize now reject wall-end
+  violations, overlaps with another opening, invalid dimensions, and sill-plus-height above the wall.
+  Unspecified placement selects an actual free span, and opening indices are sorted from the wall
+  start so AI and manual references are deterministic.
+- In a production browser, the example apartment opened on the homeowner surface, exposed its entry
+  door on the 8.0 m Entry Wall, and added a default window in a clear span. The window and door both
+  survived a full reload; Drawings showed both in the opening schedule with their dimensions. The
+  verification project was deleted and the isolated Home returned to the empty state.
+- The executor test suite now explicitly proves a colliding door, colliding move, and oversized
+  resize are refused without changing the scene, and that an opening edit undoes and redoes as one
+  checkpoint. The full Pascal suite passes 32 tests across thirteen files. The remaining P2 work includes safe room-boundary
+  editing, retained/protected decisions, selection/frame polish, and the mixed manual/AI cold-start
+  gate.

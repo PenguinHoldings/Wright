@@ -17,7 +17,7 @@ import { ensureWrightSceneMaterial } from './pascal-material'
 import { buildWaypoints, queryRegion, resolveAnchor, resolveRegion, resolveWall, resolveAgainst, resolveAt, type WallRelation, type AtSpec } from './spatial'
 import { describeScene, polygonArea } from './wright-scene'
 import { pascalHeadingToWright, pascalToWright, sceneGraphSnapshot, toPascalPlan, wrightHeadingToPascal } from './wright-pascal'
-import type { AnnotationKind, AnnotationNode, Material, Vec2, WrightAsset, WrightScene } from './wright-types'
+import type { AnnotationKind, AnnotationNode, Material, OpeningNode, Vec2, WallNode, WrightAsset, WrightScene } from './wright-types'
 
 export interface ToolCall { name: string; arguments: Record<string, unknown> }
 export interface DispatchResult {
@@ -92,6 +92,45 @@ function zoneContains(zone: WrightScene['zones'][number], point: Vec2): boolean 
     if (yi > point[1] !== yj > point[1] && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi) inside = !inside
   }
   return inside
+}
+
+const OPENING_CLEARANCE = 0.1
+function wallLength(wall: WallNode): number {
+  return Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1])
+}
+function openingFits(wall: WallNode, openings: OpeningNode[], candidate: { width: number; position: number }, ignoreId?: string): boolean {
+  const length = wallLength(wall)
+  if (!Number.isFinite(candidate.width) || !Number.isFinite(candidate.position) || candidate.width < 0.3 || candidate.width > length - OPENING_CLEARANCE * 2) return false
+  const centre = candidate.position * length
+  const left = centre - candidate.width / 2
+  const right = centre + candidate.width / 2
+  if (left < OPENING_CLEARANCE - 1e-6 || right > length - OPENING_CLEARANCE + 1e-6) return false
+  return openings.filter((opening) => opening.wallId === wall.id && opening.id !== ignoreId).every((opening) => {
+    const otherCentre = opening.position * length
+    const otherLeft = otherCentre - opening.width / 2
+    const otherRight = otherCentre + opening.width / 2
+    return right + OPENING_CLEARANCE <= otherLeft + 1e-6 || left >= otherRight + OPENING_CLEARANCE - 1e-6
+  })
+}
+function freeOpeningPosition(wall: WallNode, openings: OpeningNode[], width: number): number | null {
+  const length = wallLength(wall)
+  const occupied = openings.filter((opening) => opening.wallId === wall.id).map((opening) => {
+    const centre = opening.position * length
+    return [Math.max(OPENING_CLEARANCE, centre - opening.width / 2 - OPENING_CLEARANCE), Math.min(length - OPENING_CLEARANCE, centre + opening.width / 2 + OPENING_CLEARANCE)] as [number, number]
+  }).sort((a, b) => a[0] - b[0])
+  const gaps: [number, number][] = []
+  let cursor = OPENING_CLEARANCE
+  for (const [start, end] of occupied) {
+    if (start > cursor) gaps.push([cursor, start])
+    cursor = Math.max(cursor, end)
+  }
+  if (cursor < length - OPENING_CLEARANCE) gaps.push([cursor, length - OPENING_CLEARANCE])
+  const candidates = gaps.filter(([start, end]) => end - start >= width).map(([start, end]) => {
+    const ideal = length / 2
+    const centre = Math.max(start + width / 2, Math.min(end - width / 2, ideal))
+    return { position: centre / length, distance: Math.abs(centre - ideal) }
+  }).sort((a, b) => a.distance - b.distance)
+  return candidates[0]?.position ?? null
 }
 function uniqueId(prefix: string): string { return generateId(prefix) }
 
@@ -624,15 +663,19 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const wall = current.walls.find((candidate) => candidate.id === wallId)
           if (!wallNode || !wall) { results.push({ tool: call.name, ok: false, error: 'wall could not be resolved' }); break }
           const type = a.type === 'door' ? 'door' : 'window'
-          const width = typeof a.width === 'number' ? a.width : type === 'door' ? 0.9 : 1.5
+          const width = typeof a.width === 'number' ? a.width : type === 'door' ? 0.9 : 1.2
           const height = typeof a.height === 'number' ? a.height : type === 'door' ? 2.1 : 1.4
-          const length = Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1])
-          const t = typeof a.position === 'number' ? Math.max(0.05, Math.min(0.95, a.position)) : 0.5
+          const sill = type === 'window' ? Number(a.sill ?? 0.9) : 0
+          const length = wallLength(wall)
+          const t = typeof a.position === 'number' ? a.position : freeOpeningPosition(wall, current.openings, width)
+          if (t == null || !Number.isFinite(height) || !Number.isFinite(sill) || height < 0.3 || sill < 0 || sill + height > wall.height || !openingFits(wall, current.openings, { width, position: t })) {
+            results.push({ tool: call.name, ok: false, error: `the ${type} does not fit this wall clear of its ends and other openings` }); break
+          }
           const nodeId = uniqueId(type)
           const common = {
             id: nodeId, parentId: wallNode.id, wallId: wallNode.id, width, height,
-            position: [Math.max(width / 2, Math.min(length - width / 2, t * length)), type === 'window' ? Number(a.sill ?? 0.9) + height / 2 : height / 2, 0],
-            rotation: [0, 0, 0], metadata: cleanJson({ wright: { sourceId: nodeId, kind: type, sill: a.sill } }),
+            position: [t * length, type === 'window' ? sill + height / 2 : height / 2, 0],
+            rotation: [0, 0, 0], metadata: cleanJson({ wright: { sourceId: nodeId, kind: type, ...(type === 'window' ? { sill } : {}) } }),
           }
           const node = (type === 'door' ? PascalDoor.parse(common) : PascalWindow.parse(common)) as AnyNode
           useScene.getState().createNode(node, wallNode.id)
@@ -646,7 +689,11 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
             ?? (a.relation && a.relative_to ? resolveWall(registry, { relation: String(a.relation) as WallRelation, relativeTo: String(a.relative_to) }) : null)
           const wallNode = wallId ? nodeForSource(wallId, 'wall') : undefined
           const type = a.opening_type === 'door' || a.opening_type === 'window' ? a.opening_type : undefined
-          const openingNodes = Object.values(useScene.getState().nodes).filter((node) => (!type || node.type === type) && (node.type === 'door' || node.type === 'window') && (node.parentId === wallNode?.id || (node as AnyNode & { wallId?: string }).wallId === wallNode?.id))
+          const openingNodes = Object.values(useScene.getState().nodes).filter((node) => (!type || node.type === type) && (node.type === 'door' || node.type === 'window') && (node.parentId === wallNode?.id || (node as AnyNode & { wallId?: string }).wallId === wallNode?.id)).sort((first, second) => {
+            const aPosition = (first as AnyNode & { position: [number, number, number] }).position[0]
+            const bPosition = (second as AnyNode & { position: [number, number, number] }).position[0]
+            return aPosition - bPosition
+          })
           const target = openingNodes[Number(a.index ?? 0)]
           if (!target) { results.push({ tool: call.name, ok: false, error: 'opening not found' }); break }
           if (call.name === 'remove_opening') useScene.getState().deleteNode(target.id)
@@ -655,10 +702,13 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
             const width = typeof a.width === 'number' ? a.width : opening.width
             const height = typeof a.height === 'number' ? a.height : opening.height
             const wall = current.walls.find((candidate) => candidate.id === wallId)
-            const length = wall ? Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1]) : 1
+            const length = wall ? wallLength(wall) : 1
             const t = call.name === 'move_opening' && typeof a.position === 'number' ? a.position : opening.position[0] / length
             const sill = target.type === 'window' ? Number(a.sill ?? wrightMeta(target).sill ?? Math.max(0, opening.position[1] - opening.height / 2)) : 0
-            useScene.getState().updateNode(target.id, { width, height, position: [Math.max(width / 2, Math.min(length - width / 2, t * length)), target.type === 'window' ? sill + height / 2 : height / 2, 0], metadata: mergeMeta(target, { sill }) } as Partial<AnyNode>)
+            if (!wall || !Number.isFinite(height) || !Number.isFinite(sill) || height < 0.3 || sill < 0 || sill + height > wall.height || !openingFits(wall, current.openings, { width, position: t }, sourceId(target))) {
+              results.push({ tool: call.name, ok: false, error: 'the opening would collide with a wall end or another opening' }); break
+            }
+            useScene.getState().updateNode(target.id, { width, height, position: [t * length, target.type === 'window' ? sill + height / 2 : height / 2, 0], metadata: mergeMeta(target, target.type === 'window' ? { sill } : {}) } as Partial<AnyNode>)
           }
           results.push({ tool: call.name, ok: true, detail: `${call.name.replaceAll('_', ' ')} complete` })
           break
