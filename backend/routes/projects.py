@@ -29,6 +29,9 @@ class ProjectIn(BaseModel):
 class ProjectUpdate(BaseModel):
     name: str | None = None
     scene: dict | None = None
+    # Wright project documents carry a monotonically increasing graphRevision. A client must
+    # declare which revision it edited so a stale browser never silently wins.
+    base_revision: int | None = Field(default=None, ge=0)
 
 
 class ProjectSummary(BaseModel):
@@ -99,6 +102,17 @@ def update_project(
     user: models.User = Depends(get_current_user),
 ) -> models.Project:
     p = _owned(db, user, project_id)
+    if body.scene is not None and body.base_revision is not None:
+        current_revision = p.scene.get("graphRevision", 0) if isinstance(p.scene, dict) else 0
+        if current_revision != body.base_revision:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "message": "project changed in another session",
+                    "current_revision": current_revision,
+                    "base_revision": body.base_revision,
+                },
+            )
     if body.name is not None:
         p.name = body.name
     if body.scene is not None:

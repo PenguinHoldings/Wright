@@ -852,7 +852,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'set_budget': {
           const amount = Number(a.amount_egp)
           const value = Number.isFinite(amount) && amount > 0 ? Math.round(amount) : null
-          localStorage.setItem('wright.pascal.budget', value == null ? '' : String(value)); callbacks.onBudget?.(value)
+          callbacks.onBudget?.(value)
           results.push({ tool: call.name, ok: Number.isFinite(amount), detail: value == null ? 'budget cleared' : `EGP ${value.toLocaleString()}` }); break
         }
         case 'apply_style_profile': localStorage.setItem('wright.pascal.profile', String(a.profile_id)); results.push({ tool: call.name, ok: true, detail: String(a.profile_id) }); break

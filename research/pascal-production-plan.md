@@ -274,6 +274,15 @@ bill/drawings, undo/redo, and reload; one canvas and no legacy renderer import.
 
 ### P1 — canonical app and durable project loop
 
+**Implementation status (2026-09-01):** the first P1 foundation slice is landed locally. The Pascal
+client now reads and writes `wright-project/2`, explicitly migrates both `wright-pascal/1` envelopes
+and legacy Wright scenes, keeps the Pascal graph as the sole spatial state, consolidates brief,
+direction, references, decisions, and unresolved records, and no longer creates project names with
+the experiment prefix. Saves are serialized, local recovery tracks the last server-accepted graph
+revision, and the backend rejects stale `base_revision` updates with `409`. Auth routes, canonical
+Home/project CRUD routes, visible conflict/offline recovery, cross-browser auth verification, and
+editor chunk isolation remain open; therefore P1 is not yet complete.
+
 **Deliver:** Next route shell, Supabase auth, home/project list, create/open/rename/delete, backend
 `wright-project/2`, optimistic concurrency, autosave/recovery, schema migration from Wright scenes and
 experiment envelopes, plus error/offline states.

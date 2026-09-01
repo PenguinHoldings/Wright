@@ -65,6 +65,38 @@ def test_update_snapshots_and_saves(client):
     assert r.json()["schema_version"] == models.CURRENT_SCHEMA_VERSION
 
 
+def test_update_rejects_stale_project_revision(client):
+    initial = {
+        "format": "wright-project/2",
+        "schemaVersion": 2,
+        "graphRevision": 4,
+        "graph": {"nodes": {}, "rootNodeIds": []},
+    }
+    pid = client.post("/api/projects", json={"scene": initial}, headers=ALICE).json()["id"]
+
+    accepted = {**initial, "graphRevision": 5}
+    r = client.put(
+        f"/api/projects/{pid}",
+        json={"scene": accepted, "base_revision": 4},
+        headers=ALICE,
+    )
+    assert r.status_code == 200
+
+    stale = {**initial, "graphRevision": 6}
+    r = client.put(
+        f"/api/projects/{pid}",
+        json={"scene": stale, "base_revision": 4},
+        headers=ALICE,
+    )
+    assert r.status_code == 409
+    assert r.json()["detail"] == {
+        "message": "project changed in another session",
+        "current_revision": 5,
+        "base_revision": 4,
+    }
+    assert client.get(f"/api/projects/{pid}", headers=ALICE).json()["scene"] == accepted
+
+
 def test_ownership_is_enforced_on_read(client):
     pid = client.post("/api/projects", json={"scene": {"secret": True}}, headers=ALICE).json()["id"]
 

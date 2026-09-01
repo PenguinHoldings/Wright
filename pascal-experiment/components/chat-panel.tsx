@@ -12,7 +12,7 @@ import { billFor, sceneSummary } from '@/lib/wright-scene'
 import WrightMark from './wright-mark'
 import { diffManualEdits, toolCallEdit, type ResolverEdit } from '@/lib/recent-edits'
 import type { WrightScene } from '@/lib/wright-types'
-import { readEditorialBrief } from '@/lib/editorial-brief'
+import { addProjectDecision, currentProject } from '@/lib/wright-api'
 
 type Checkpoint = { changes: number; billDelta: number; undoable: boolean; status?: 'applied' | 'undone' }
 type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string; tools?: { name: string; ok: boolean; detail: string }[]; checkpoint?: Checkpoint }
@@ -144,8 +144,9 @@ export default function ChatPanel() {
         let answer = ''
         let asked: PendingQuestion = null
         const liveScene = currentExperimentScene()
-        const editorialBrief = readEditorialBrief()
-        const confirmedDecisions = (() => { try { const value = JSON.parse(localStorage.getItem('wright.pascal.decisions') ?? '[]'); return Array.isArray(value) ? value : [] } catch { return [] } })()
+        const project = currentProject()
+        const editorialBrief = project?.direction ?? null
+        const confirmedDecisions = project?.decisions.filter((decision) => decision.status === 'confirmed').map((decision) => decision.statement) ?? []
         const temporal = useScene.temporal.getState()
         await streamRound(history, {
           scene: sceneSummary(liveScene),
@@ -235,9 +236,8 @@ export default function ChatPanel() {
   }
 
   const answerQuestion = (option: string) => {
-    const decisions = JSON.parse(localStorage.getItem('wright.pascal.decisions') ?? '[]') as string[]
     const key = question?.key ?? 'design_direction'
-    localStorage.setItem('wright.pascal.decisions', JSON.stringify([...decisions, `${key}=${option}`].slice(-24)))
+    void addProjectDecision(`${key}=${option}`)
     void send(option)
   }
 

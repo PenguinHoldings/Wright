@@ -1,27 +1,34 @@
 import type { SceneGraph } from '@pascal-app/core'
 import { DEFAULT_SCENE } from './default-scene'
-import { pascalToWright, wrightToPascal } from './wright-pascal'
-import type { WrightAsset, WrightScene } from './wright-types'
+import { readEditorialBrief, type EditorialBrief } from './editorial-brief'
+import {
+  createProjectDocument,
+  isProjectDocument,
+  migrateProjectDocument,
+  updateProjectDocument,
+  type ProjectDecision,
+  type ProjectDocumentPatch,
+  type ProjectReference,
+  type WrightProjectDocument,
+} from './project-document'
+import { wrightToPascal } from './wright-pascal'
+import type { WrightAsset } from './wright-types'
 
-const STORAGE_KEY = 'wright.pascal.experiment.v1'
-const FIXTURE_STORAGE_KEY = 'wright.pascal.fixture.v1'
-const PROJECT_PREFIX = '[Pascal experiment]'
-
-export interface ExperimentEnvelope {
-  format: 'wright-pascal/1'
-  graph: SceneGraph
-  wrightMeta: {
-    name: string
-    sourceProjectId?: string
-    savedAt: string
-  }
-}
+const STORAGE_KEY = 'wright.project.v2'
+const FIXTURE_STORAGE_KEY = 'wright.project.fixture.v2'
+const LEGACY_STORAGE_KEY = 'wright.pascal.experiment.v1'
+const LEGACY_FIXTURE_STORAGE_KEY = 'wright.pascal.fixture.v1'
 
 interface ProjectSummary { id: string; name: string; updated_at: string }
 interface Project extends ProjectSummary { scene: unknown }
 
+class ProjectApiError extends Error {
+  constructor(readonly status: number, message: string) { super(message) }
+}
+
 let remoteProjectId: string | null = null
-let sourceProjectId: string | undefined
+let currentDocument: WrightProjectDocument | null = null
+let saveQueue: Promise<unknown> = Promise.resolve()
 
 export function runtimeAssetUrl(url: string, origin: string): string {
   if (!url) return url
@@ -59,11 +66,12 @@ function fixtureMode(): boolean {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...init,
-  })
-  if (!response.ok) throw new Error(`${init?.method ?? 'GET'} ${path} returned ${response.status}`)
+  const response = await fetch(`/api${path}`, { headers: { 'Content-Type': 'application/json' }, ...init })
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null) as { detail?: string | { message?: string } } | null
+    const message = typeof detail?.detail === 'string' ? detail.detail : detail?.detail?.message
+    throw new ProjectApiError(response.status, message ?? `${init?.method ?? 'GET'} ${path} returned ${response.status}`)
+  }
   return response.status === 204 ? undefined as T : response.json() as Promise<T>
 }
 
@@ -75,105 +83,148 @@ export async function loadAssets(): Promise<WrightAsset[]> {
     if (!Array.isArray(assets)) return []
     const origin = window.location.origin
     return (assets as WrightAsset[]).map((asset) => ({ ...asset, glb_url: runtimeAssetUrl(asset.glb_url, origin) }))
-  } catch {
-    return []
-  }
+  } catch { return [] }
 }
 
-function isEnvelope(value: unknown): value is ExperimentEnvelope {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Partial<ExperimentEnvelope>
-  return candidate.format === 'wright-pascal/1' && !!candidate.graph?.nodes && Array.isArray(candidate.graph.rootNodeIds)
-}
-
-function isWrightScene(value: unknown): value is WrightScene {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Partial<WrightScene>
-  return Array.isArray(candidate.walls) && Array.isArray(candidate.zones) && Array.isArray(candidate.items)
-}
-
-export async function loadExperiment(assets: WrightAsset[]): Promise<{ graph: SceneGraph; source: string }> {
-  if (fixtureMode()) {
-    const saved = sessionStorage.getItem(FIXTURE_STORAGE_KEY)
-    if (saved) {
-      const parsed = JSON.parse(saved)
-      if (isEnvelope(parsed)) return { graph: runtimeGraph(parsed.graph), source: 'synthetic Luna smoke fixture' }
-    }
-    return { graph: runtimeGraph(wrightToPascal(DEFAULT_SCENE, assets)), source: 'synthetic Luna smoke fixture' }
-  }
+function parseArray<T>(key: string): T[] {
   try {
-    const local = localStorage.getItem(STORAGE_KEY)
-    if (local) {
-      const parsed = JSON.parse(local)
-      if (isEnvelope(parsed)) return { graph: runtimeGraph(parsed.graph), source: 'local experiment' }
-    }
-  } catch { /* corrupt experiment cache falls through to the backend */ }
-
-  try {
-    const projects = await request<ProjectSummary[]>('/projects')
-    const experiment = projects.find((project) => project.name.startsWith(PROJECT_PREFIX))
-    if (experiment) {
-      const project = await request<Project>(`/projects/${experiment.id}`)
-      if (isEnvelope(project.scene)) {
-        remoteProjectId = project.id
-        sourceProjectId = project.scene.wrightMeta.sourceProjectId
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(project.scene))
-        return { graph: runtimeGraph(project.scene.graph), source: `saved experiment ${project.name}` }
-      }
-    }
-
-    const latest = projects
-      .filter((project) => !project.name.startsWith(PROJECT_PREFIX))
-      .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0]
-    if (latest) {
-      const project = await request<Project>(`/projects/${latest.id}`)
-      if (isWrightScene(project.scene)) {
-        sourceProjectId = project.id
-        return { graph: runtimeGraph(wrightToPascal(project.scene, assets)), source: `imported ${project.name}` }
-      }
-    }
-  } catch { /* backend is optional for the local experiment */ }
-
-  return { graph: runtimeGraph(wrightToPascal(DEFAULT_SCENE, assets)), source: 'built-in experiment apartment' }
+    const value = JSON.parse(localStorage.getItem(key) ?? '[]')
+    return Array.isArray(value) ? value as T[] : []
+  } catch { return [] }
 }
 
-function envelope(graph: SceneGraph): ExperimentEnvelope {
-  const scene = pascalToWright(graph)
+function legacyState(): { budget: number | null; direction: EditorialBrief | null; references: ProjectReference[]; decisions: string[] } {
+  const budget = Number(localStorage.getItem('wright.pascal.budget'))
   return {
-    format: 'wright-pascal/1',
-    graph,
-    wrightMeta: { name: scene.name, sourceProjectId, savedAt: new Date().toISOString() },
+    budget: Number.isFinite(budget) && budget > 0 ? budget : null,
+    direction: readEditorialBrief(),
+    references: parseArray<ProjectReference>('wright.pascal.references'),
+    decisions: parseArray<string>('wright.pascal.decisions'),
   }
 }
 
-export async function saveExperiment(graph: SceneGraph, options?: { keepalive?: boolean }): Promise<void> {
-  const document = envelope(graph)
-  if (fixtureMode()) {
-    sessionStorage.setItem(FIXTURE_STORAGE_KEY, JSON.stringify(document))
-    return
+function activate(document: WrightProjectDocument): WrightProjectDocument {
+  currentDocument = { ...document, graph: runtimeGraph(document.graph) }
+  return currentDocument
+}
+
+function localDocument(assets: WrightAsset[]): WrightProjectDocument | null {
+  const storage = fixtureMode() ? sessionStorage : localStorage
+  const keys = fixtureMode() ? [FIXTURE_STORAGE_KEY, LEGACY_FIXTURE_STORAGE_KEY] : [STORAGE_KEY, LEGACY_STORAGE_KEY]
+  for (const key of keys) {
+    try {
+      const raw = storage.getItem(key)
+      if (!raw) continue
+      const migrated = migrateProjectDocument(JSON.parse(raw), assets, legacyState())
+      if (migrated) return migrated
+    } catch { /* corrupt local state falls through to the backend or example */ }
   }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(document))
+  return null
+}
+
+function persistLocal(document: WrightProjectDocument): void {
+  const storage = fixtureMode() ? sessionStorage : localStorage
+  storage.setItem(fixtureMode() ? FIXTURE_STORAGE_KEY : STORAGE_KEY, JSON.stringify(document))
+}
+
+export async function loadProject(assets: WrightAsset[]): Promise<{ document: WrightProjectDocument; graph: SceneGraph; source: string }> {
+  remoteProjectId = null
+  const local = localDocument(assets)
+  if (local) {
+    remoteProjectId = local.meta.projectId ?? null
+    let selected = local
+    let source = fixtureMode() ? 'synthetic fixture' : 'local project'
+    if (!fixtureMode() && remoteProjectId) {
+      try {
+        const project = await request<Project>(`/projects/${remoteProjectId}`)
+        const remote = migrateProjectDocument(project.scene, assets, { ...legacyState(), name: project.name, sourceProjectId: project.id })
+        const syncedRevision = local.meta.syncedGraphRevision ?? local.graphRevision
+        if (remote && local.graphRevision === syncedRevision && remote.graphRevision > syncedRevision) {
+          selected = { ...remote, meta: { ...remote.meta, projectId: project.id, syncedGraphRevision: remote.graphRevision } }
+          source = project.name
+        }
+      } catch { /* keep the local recovery copy when the backend is unavailable */ }
+    }
+    const document = activate(selected)
+    persistLocal(document)
+    return { document, graph: document.graph, source }
+  }
+  if (!fixtureMode()) {
+    try {
+      const projects = (await request<ProjectSummary[]>('/projects')).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
+      for (const summary of projects) {
+        const project = await request<Project>(`/projects/${summary.id}`)
+        const migrated = migrateProjectDocument(project.scene, assets, { ...legacyState(), name: project.name, sourceProjectId: project.id })
+        if (!migrated) continue
+        remoteProjectId = project.id
+        const document = activate({ ...migrated, meta: { ...migrated.meta, projectId: project.id, syncedGraphRevision: migrated.graphRevision } })
+        persistLocal(document)
+        return { document, graph: document.graph, source: isProjectDocument(project.scene) ? project.name : `Migrated ${project.name}` }
+      }
+    } catch { /* authenticated backend is optional during local/offline work */ }
+  }
+  const document = activate(createProjectDocument(wrightToPascal(DEFAULT_SCENE, assets), { name: DEFAULT_SCENE.name }))
+  persistLocal(document)
+  return { document, graph: document.graph, source: fixtureMode() ? 'synthetic fixture' : 'Example apartment' }
+}
+
+export interface ProjectSaveResult {
+  document: WrightProjectDocument
+  remote: 'saved' | 'offline' | 'fixture'
+}
+
+async function performSave(graph: SceneGraph, patch: ProjectDocumentPatch, options?: { keepalive?: boolean }): Promise<ProjectSaveResult> {
+  const base = currentDocument ?? createProjectDocument(graph, { name: 'Untitled home' })
+  const baseRevision = base.meta.syncedGraphRevision ?? base.graphRevision
+  const next = updateProjectDocument(base, graph, patch)
+  currentDocument = next
+  persistLocal(next)
+  if (fixtureMode()) return { document: next, remote: 'fixture' }
   try {
+    const outbound = { ...next, meta: { ...next.meta, syncedGraphRevision: next.graphRevision } }
     if (remoteProjectId) {
       await request<Project>(`/projects/${remoteProjectId}`, {
-        method: 'PUT',
-        body: JSON.stringify({ name: `${PROJECT_PREFIX} ${document.wrightMeta.name}`, scene: document }),
-        keepalive: options?.keepalive,
+        method: 'PUT', body: JSON.stringify({ name: next.meta.name, scene: outbound, base_revision: baseRevision }), keepalive: options?.keepalive,
       })
     } else {
       const created = await request<Project>('/projects', {
-        method: 'POST',
-        body: JSON.stringify({ name: `${PROJECT_PREFIX} ${document.wrightMeta.name}`, scene: document }),
-        keepalive: options?.keepalive,
+        method: 'POST', body: JSON.stringify({ name: next.meta.name, scene: outbound }), keepalive: options?.keepalive,
       })
       remoteProjectId = created.id
+      currentDocument = { ...outbound, meta: { ...outbound.meta, projectId: created.id } }
+      persistLocal(currentDocument)
+      return { document: currentDocument, remote: 'saved' }
     }
-  } catch {
-    // The local document remains durable; the host's status callback exposes offline state.
+    currentDocument = outbound
+    persistLocal(outbound)
+    return { document: outbound, remote: 'saved' }
+  } catch (error) {
+    if (error instanceof ProjectApiError && error.status === 409) throw error
+    return { document: next, remote: 'offline' }
   }
 }
 
-export function clearLocalExperiment(): void {
-  if (fixtureMode()) sessionStorage.removeItem(FIXTURE_STORAGE_KEY)
-  else localStorage.removeItem(STORAGE_KEY)
+export function saveProject(graph: SceneGraph, patch: ProjectDocumentPatch = {}, options?: { keepalive?: boolean }): Promise<ProjectSaveResult> {
+  const task = saveQueue.then(() => performSave(graph, patch, options))
+  saveQueue = task.catch(() => undefined)
+  return task
+}
+
+export function currentProject(): WrightProjectDocument | null { return currentDocument }
+
+export function addProjectDecision(statement: string, status: ProjectDecision['status'] = 'confirmed'): Promise<ProjectSaveResult> | null {
+  if (!currentDocument) return null
+  const decision: ProjectDecision = { id: `decision-${Date.now()}`, statement, status, createdAt: new Date().toISOString() }
+  return saveProject(currentDocument.graph, { decisions: [...currentDocument.decisions, decision].slice(-50) })
+}
+
+export function clearLocalProject(): void {
+  if (fixtureMode()) {
+    sessionStorage.removeItem(FIXTURE_STORAGE_KEY)
+    sessionStorage.removeItem(LEGACY_FIXTURE_STORAGE_KEY)
+  } else {
+    localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(LEGACY_STORAGE_KEY)
+  }
+  currentDocument = null
 }

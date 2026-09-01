@@ -242,3 +242,23 @@ After the Luna edit and production reload:
   performance justification.
 - Regression coverage verifies the homeowner render defaults. Pascal tests: 20 passed across ten
   files; strict TypeScript and the Next.js production build passed.
+
+## 2026-09-01 canonical project document foundation
+
+- Replaced the experiment persistence envelope with `wright-project/2`. One document now owns the
+  Pascal graph, project brief and budget, approved editorial direction, references, confirmed or
+  rejected decisions, unresolved records, timestamps, and graph revision. The graph remains the
+  only editable spatial source of truth.
+- Added explicit migrations for both `wright-pascal/1` envelopes and legacy Wright scenes. The
+  canonical save path uses the real project name and no longer creates `[Pascal experiment]` copies.
+- Autosaves are serialized. Local recovery records the last server-accepted graph revision
+  separately from offline local progress; the API rejects a stale `base_revision` with `409` and
+  leaves the newer project untouched.
+- A production-browser fixture opened on `Design your home` even after Advanced had been the prior
+  Pascal panel. Placing the exact ROCKSJÖN sofa produced `EGP 12,995` in the graph-derived bill; a
+  full reload restored the same variant, price, bill, and homeowner rail from the normalized project
+  document.
+- Pascal tests: 24 passed across eleven files; strict TypeScript and production build passed. The
+  full backend suite passed 101 tests using a repository-external writable pytest temp directory.
+  P1 remains open for auth/Home CRUD, visible conflict recovery, and authenticated cross-browser
+  verification.

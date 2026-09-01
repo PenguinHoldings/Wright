@@ -22,7 +22,7 @@ from db import Base
 # on SQLite, so the same model runs in dev and prod.
 SceneJSON = JSON
 
-CURRENT_SCHEMA_VERSION = 1
+CURRENT_SCHEMA_VERSION = 2
 
 
 def _uuid() -> str:

@@ -10,13 +10,13 @@ import { ExperimentContext, type ReferenceCard, type RenderCard, type Stage } fr
 import ChunkBoundary from './chunk-boundary'
 import { EditorBootScreen, PanelSkeleton } from './loading-states'
 import { DEFAULT_SCENE } from '@/lib/default-scene'
-import { clearLocalExperiment, loadAssets, loadExperiment, saveExperiment } from '@/lib/wright-api'
-import { pascalToWright } from '@/lib/wright-pascal'
+import { clearLocalProject, loadAssets, loadProject, saveProject } from '@/lib/wright-api'
+import { pascalToWright, sceneGraphSnapshot } from '@/lib/wright-pascal'
 import { billFor, describeScene } from '@/lib/wright-scene'
 import { dispatchToolsAsTurn, setToolCatalog } from '@/lib/wright-tools'
 import type { WrightAsset } from '@/lib/wright-types'
 import WrightMark from './wright-mark'
-import { readEditorialBrief, saveEditorialBrief, type EditorialBrief } from '@/lib/editorial-brief'
+import type { EditorialBrief } from '@/lib/editorial-brief'
 import { applyWrightViewerQuality } from '@/lib/viewer-quality'
 
 const LazyChatPanel = lazy(() => import('./chat-panel'))
@@ -98,16 +98,9 @@ export default function WrightPascalHost() {
   const installedPlugins = useScene((state) => state.installedPlugins)
   const [assets, setAssets] = useState<WrightAsset[]>([])
   const [stage, setStage] = useState<Stage>('viewport')
-  const [references, setReferences] = useState<ReferenceCard[]>(() => {
-    if (typeof window === 'undefined') return []
-    try { const parsed = JSON.parse(localStorage.getItem('wright.pascal.references') ?? '[]'); return Array.isArray(parsed) ? parsed : [] } catch { return [] }
-  })
+  const [references, setReferences] = useState<ReferenceCard[]>([])
   const [renders, setRenders] = useState<RenderCard[]>([])
-  const [budget, setBudget] = useState<number | null>(() => {
-    if (typeof window === 'undefined') return null
-    const value = Number(localStorage.getItem('wright.pascal.budget'))
-    return Number.isFinite(value) && value > 0 ? value : null
-  })
+  const [budget, setBudget] = useState<number | null>(null)
   const [source, setSource] = useState('loading project…')
   const [saveStatus, setSaveStatus] = useState('loading')
   const [editorLoading, setEditorLoading] = useState(true)
@@ -117,6 +110,7 @@ export default function WrightPascalHost() {
   const loadRef = useRef<Promise<SceneGraph> | null>(null)
   const captureIntent = useRef<'viewport' | 'ai' | null>(null)
   const directionChecked = useRef(false)
+  const loadedDirection = useRef<EditorialBrief | null>(null)
 
   const graph = useMemo<SceneGraph>(() => ({ nodes, rootNodeIds, collections, materials, installedPlugins }), [nodes, rootNodeIds, collections, materials, installedPlugins])
   const scene = useMemo(() => Object.keys(nodes).length ? pascalToWright(graph) : DEFAULT_SCENE, [graph, nodes])
@@ -125,7 +119,11 @@ export default function WrightPascalHost() {
     if (!loadRef.current) {
       loadRef.current = loadAssets().then(async (catalog) => {
         setAssets(catalog); setToolCatalog(catalog); setLoadMessage('Opening your project')
-        const loaded = await loadExperiment(catalog)
+        const loaded = await loadProject(catalog)
+        setReferences(loaded.document.references.map(({ id, url, label, pinned }) => ({ id, url, label, pinned })))
+        setBudget(loaded.document.brief.targetBudgetEgp)
+        loadedDirection.current = loaded.document.direction
+        setEditorialBrief(loaded.document.direction)
         setSource(loaded.source); setSaveStatus('saved'); setLoadMessage('Preparing the 3D workspace')
         return loaded.graph
       })
@@ -136,13 +134,15 @@ export default function WrightPascalHost() {
   const onSave = useCallback(async (next: SceneGraph, options?: { keepalive?: boolean }) => {
     setSaveStatus('saving')
     try {
-      await saveExperiment(next, options)
-      setSaveStatus('saved')
+      const result = await saveProject(next, {
+        brief: { targetBudgetEgp: budget }, direction: editorialBrief, references,
+      }, options)
+      setSaveStatus(result.remote === 'offline' ? 'offline' : 'saved')
     } catch (error) {
       setSaveStatus('error')
       throw error
     }
-  }, [])
+  }, [budget, editorialBrief, references])
 
   // Once the expensive 3D scene is interactive, quietly warm the secondary surfaces. This is
   // the same balance as Wright's original frontend: small first paint, instant likely-next tabs.
@@ -167,16 +167,17 @@ export default function WrightPascalHost() {
   useEffect(() => {
     if (editorLoading || directionChecked.current) return
     directionChecked.current = true
-    const saved = readEditorialBrief()
+    const saved = loadedDirection.current
     setEditorialBrief(saved)
     const forced = new URLSearchParams(window.location.search).get('onboarding') === '1'
     setDirectionOpen(forced || !saved)
   }, [editorLoading])
 
   useEffect(() => {
-    if (editorLoading || localStorage.getItem('wright.pascal.home-panel-seen') === '1') return
+    if (editorLoading) return
+    // Pascal remembers its last professional sidebar globally. Wright project entry is a product
+    // boundary: every home opens on the room-focused design surface, never a stale CAD tool panel.
     useEditor.getState().setActiveSidebarPanel('design')
-    localStorage.setItem('wright.pascal.home-panel-seen', '1')
   }, [editorLoading])
 
   useEffect(() => {
@@ -205,7 +206,8 @@ export default function WrightPascalHost() {
         return { error: `Nothing was applied: ${failed.map((result) => result.error ?? result.detail ?? result.tool).join('; ')}` }
       }
     }
-    saveEditorialBrief(brief)
+    localStorage.setItem('wright.pascal.profile', brief.collectionId)
+    void saveProject(sceneGraphSnapshot(), { direction: brief })
     setEditorialBrief(brief)
     setStage('viewport')
     useEditor.getState().setActiveSidebarPanel('design')
@@ -244,9 +246,13 @@ export default function WrightPascalHost() {
 
   const context = useMemo(() => ({ scene, assets, stage, setStage, references, setReferences: (next: React.SetStateAction<ReferenceCard[]>) => setReferences((current) => {
     const value = typeof next === 'function' ? next(current) : next
-    localStorage.setItem('wright.pascal.references', JSON.stringify(value))
+    void saveProject(sceneGraphSnapshot(), { references: value })
     return value
-  }), renders, setRenders, budget, setBudget, requestCapture, saveStatus, source }), [scene, assets, stage, references, renders, budget, requestCapture, saveStatus, source])
+  }), renders, setRenders, budget, setBudget: (value: React.SetStateAction<number | null>) => setBudget((current) => {
+    const next = typeof value === 'function' ? value(current) : value
+    void saveProject(sceneGraphSnapshot(), { brief: { targetBudgetEgp: next } })
+    return next
+  }), requestCapture, saveStatus, source }), [scene, assets, stage, references, renders, budget, requestCapture, saveStatus, source])
 
   return (
     <ExperimentContext.Provider value={context}>
@@ -321,7 +327,7 @@ function WrightNavbar({ stage, setStage, source, saveStatus, total, onOpenDirect
         <button onClick={onOpenDirection} className="hidden rounded-md px-2 py-1 text-[10.5px] text-ink-soft hover:bg-inset sm:block">Direction</button>
         {!!total && <button onClick={() => startTransition(() => setStage('bill'))} className="hidden rounded-md px-2 py-1 font-data text-[11px] text-ink-soft hover:bg-inset sm:block">EGP {Math.round(total).toLocaleString()}</button>}
         {saveLabel && <span className={`hidden whitespace-nowrap px-1 text-[10.5px] sm:inline ${saveStatus === 'error' ? 'text-destructive' : 'text-mute'}`}>{saveLabel}</span>}
-        <button onClick={() => { if (window.confirm('Discard only the local Pascal experiment cache and reload from the isolated backend copy?')) { clearLocalExperiment(); location.reload() } }} title="Restart experiment import" aria-label="Restart experiment import" className="rounded-md p-2 text-mute transition-colors hover:bg-inset hover:text-ink"><RotateCcw className="h-3.5 w-3.5" /></button>
+        <button onClick={() => { if (window.confirm('Discard this device’s recovery copy and reopen the last saved project?')) { clearLocalProject(); location.reload() } }} title="Reopen saved project" aria-label="Reopen saved project" className="rounded-md p-2 text-mute transition-colors hover:bg-inset hover:text-ink"><RotateCcw className="h-3.5 w-3.5" /></button>
       </div>
 
       <label className="sr-only" htmlFor="mobile-stage">Workspace view</label>
