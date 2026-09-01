@@ -4,6 +4,7 @@ import '@/lib/bootstrap'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
 import { Editor, ViewerToolbarLeft, ViewerToolbarRight, useEditor } from '@pascal-app/editor'
 import { emitter, useScene, type SceneGraph } from '@pascal-app/core'
+import { useViewer } from '@pascal-app/viewer'
 import { Hammer, Home, RotateCcw } from 'lucide-react'
 import { ExperimentContext, type ReferenceCard, type RenderCard, type Stage } from './experiment-context'
 import ChunkBoundary from './chunk-boundary'
@@ -16,6 +17,7 @@ import { dispatchToolsAsTurn, setToolCatalog } from '@/lib/wright-tools'
 import type { WrightAsset } from '@/lib/wright-types'
 import WrightMark from './wright-mark'
 import { readEditorialBrief, saveEditorialBrief, type EditorialBrief } from '@/lib/editorial-brief'
+import { applyWrightViewerQuality } from '@/lib/viewer-quality'
 
 const LazyChatPanel = lazy(() => import('./chat-panel'))
 const LazyDesignPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.DesignPanel })))
@@ -175,6 +177,10 @@ export default function WrightPascalHost() {
     if (editorLoading || localStorage.getItem('wright.pascal.home-panel-seen') === '1') return
     useEditor.getState().setActiveSidebarPanel('design')
     localStorage.setItem('wright.pascal.home-panel-seen', '1')
+  }, [editorLoading])
+
+  useEffect(() => {
+    if (!editorLoading) applyWrightViewerQuality(useViewer.getState())
   }, [editorLoading])
 
   const finishDirection = useCallback((brief: EditorialBrief, apply: boolean): { error?: string } => {

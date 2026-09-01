@@ -54,6 +54,32 @@ The repository already contains more production infrastructure than the older ro
 
 ## 3. Target product journey
 
+### Wright product shell parity is a release requirement
+
+Pascal supplies the engine; it does not define the consumer product. The production workspace must
+port the original Wright interaction model and vocabulary rather than expose Pascal's professional
+information architecture by default:
+
+- port the original Home -> project -> workspace journey, thin project header, ambient save/bill
+  state, stable Wright rail, stage tabs, checkpoint transcript, and `Walk in to render` action;
+- make room, furniture, surfaces, references, budget, drawings, renders, and build readiness the
+  primary nouns. Terms such as node, graph, slab, registry, MEP tool, and material slot stay inside
+  Advanced unless a user explicitly needs them;
+- preserve the original contextual editing: click a wall to change its finish, click a product to
+  move, rotate, or replace it, and frame an affected object from a Wright checkpoint;
+- default the left rail to the current room and its next useful action, not a global tool inventory;
+- keep advanced Pascal inspectors and parametric tools available behind `Advanced`, with a stable
+  way back to `Design your home`;
+- port behavior and visual hierarchy from `frontend/src/home/Home.tsx`,
+  `frontend/src/workspace/Workspace.tsx`, and the existing Wright pickers before inventing new
+  controls. A feature is not at parity if it exists only through Pascal's professional UI;
+- run beginner comprehension tests using task language such as `change this wall`, `add a sofa`,
+  and `walk into the room`, recording first-click success, time, wrong turns, and requests for help.
+
+The visual direction remains Wright's quiet paper/ink/brass instrument, with the apartment as the
+richest object on screen. The distinctive gesture is the living plan plus inspectable Wright
+checkpoints—not decorative AI branding or dense CAD chrome.
+
 ### Home is the front door
 
 Home is not a blank prompt and it is not the editor. It has four jobs:
@@ -103,6 +129,38 @@ Advanced Pascal tools remain available but visually secondary. The top stages re
 Every mutation—manual or model—must update the same graph. Every Wright turn presents changed
 objects, bill delta, validation issues, Frame, Keep, and Undo. A beginner should complete the home
 without learning CAD nouns; an expert can open native tools and inspectors without changing apps.
+
+### Viewport fidelity is product truth, not optional polish
+
+The original Wright viewport is the parity reference. The current Pascal experiment is flatter for
+two verified code reasons: Pascal Editor opens in `solid` shading with illustrative edges, and Wright
+finish records currently carry color/roughness but not the original multi-map PBR sets. Pascal also
+uses a small procedural gradient environment, while Wright uses real 2K HDRIs, ACES exposure,
+directional/window lighting, contact shadows, N8AO, and asset texture tuning.
+
+Port fidelity in measured steps:
+
+1. Default the homeowner route to Pascal `rendered` shading, authored GLB textures, shadows on, and
+   edges off. Keep solid/edge modes in Advanced display settings.
+2. Build a fixed A/B room containing the same six IKEA GLBs and six finish types in both viewports.
+   Capture identical camera, resolution, and time-of-day states.
+3. Preserve each GLB's authored material maps; verify sRGB/linear color spaces, normal/roughness/AO,
+   mipmaps, anisotropy, shadow flags, scale, and no unwanted material replacement.
+4. Extend Wright/Pascal finish materials to bind the existing CC0 2K albedo, normal, roughness, AO,
+   and optional displacement maps at real-world repeat scale. A diffuse color image alone does not
+   count as parity.
+5. Add a Wright environment preset using the existing licensed HDRIs, ACES exposure, one shadow sun,
+   window light contribution, contact grounding, and restrained AO. Add each element separately and
+   retain it only when the fixed room improves without unacceptable GPU or load regression.
+6. Add texture prewarm, bounded decode concurrency, adaptive DPR/effect quality, context-loss
+   recovery, and a Performance fallback that reduces effects without reverting to gimmicky clay.
+7. Evaluate orbit and first-person views on target hardware. Score material identity, scale,
+   grounding, interior light, color accuracy, aliasing, cold load, interaction FPS, GPU memory, and
+   human preference separately.
+
+**Fidelity gate:** users must rate the Pascal/Wright room no worse than the original on furniture
+material identity, finish realism, lighting, and grounding while it retains the accepted Pascal
+interaction performance. Product cutover pauses if this gate fails, even if feature parity passes.
 
 ## 4. Canonical technical shape
 
@@ -228,11 +286,22 @@ tested; the editor chunk is absent from the home bundle.
 
 **Deliver:** room-focused product and finish editing, direct furniture transforms, selection/frame,
 walls/openings/zones/slabs/ceilings, native advanced build tools, retained/protected elements, room
-completion guidance, keyboard shortcuts, and stable checkpoints.
+completion guidance, keyboard shortcuts, stable checkpoints, and the original Wright shell/picker
+interaction model ported over Pascal.
 
 **Gate:** a novice can build and furnish the measured R1 living room without help; a manual edit is
 understood by Wright; a model edit appears in native Pascal inspection; the mixed sequence passes
-three cold production starts.
+three cold production starts; common homeowner tasks do not require opening Advanced.
+
+### P2.5 — viewport fidelity parity
+
+**Deliver:** fixed cross-viewport A/B fixture, rendered/textured homeowner default, authored IKEA
+material validation, Wright multi-map finish bridge, HDRI/lighting/contact/AO parity passes, adaptive
+quality, and asset/material loading telemetry.
+
+**Gate:** the fidelity gate above passes in orbit and walk views; no finish is represented by a flat
+color when a reviewed PBR set exists; exact SKU/variant identity remains unchanged; target-hardware
+interaction and load performance stay within the accepted budget.
 
 ### P3 — robust AI designer
 

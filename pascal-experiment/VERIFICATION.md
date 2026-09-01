@@ -223,3 +223,22 @@ After the Luna edit and production reload:
   material IDs/refs, visible color properties, conversion references, and live tool registration.
   Pascal tests: 19 passed across nine files; strict TypeScript and the Next.js production build
   passed. No paid resolver or FAL run was required for this repair.
+
+## 2026-09-01 Wright visual-fidelity baseline
+
+- The washed-out, gimmicky appearance was reproduced and traced to code rather than treated as a
+  subjective styling issue. Pascal initializes the editor in `solid` shading with soft edges, while
+  the original Wright viewport uses authored GLB materials, a real 2K HDR environment, ACES tone
+  mapping, a shadowed sun, window lights, contact shadows, AO, and multi-map CC0 finish materials.
+- Wright now overrides Pascal's authoring-oriented default once the editor is ready: rendered
+  shading, textures on, shadows on, studio lighting, and edges off. A fresh production-browser run
+  confirmed the sketch outlines are gone and real catalog assets use their authored material path.
+- Finish parity is deliberately not marked complete. The Pascal bridge currently serializes only
+  color and roughness, so it cannot reproduce Wright's albedo, normal, roughness, AO, displacement,
+  real-world tiling, and anti-tiling pipeline. A diffuse-only workaround is not accepted as parity.
+- The production plan now makes the original Wright product shell and viewport fidelity explicit
+  release gates. It requires fixed-scene A/B comparison against the original viewport and blocks
+  release if furniture, finish detail, lighting, or grounding are worse without a measured
+  performance justification.
+- Regression coverage verifies the homeowner render defaults. Pascal tests: 20 passed across ten
+  files; strict TypeScript and the Next.js production build passed.
