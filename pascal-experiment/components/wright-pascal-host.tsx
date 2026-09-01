@@ -172,13 +172,15 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
   }, [editorLoading])
 
   useEffect(() => {
-    if (editorLoading || directionChecked.current) return
+    // A blank project needs its measured shell before taste questions are useful. Once rooms
+    // exist, the direction study becomes the next natural step in the homeowner journey.
+    if (editorLoading || directionChecked.current || scene.zones.length === 0) return
     directionChecked.current = true
     const saved = loadedDirection.current
     setEditorialBrief(saved)
     const forced = new URLSearchParams(window.location.search).get('onboarding') === '1'
     setDirectionOpen(forced || !saved)
-  }, [editorLoading])
+  }, [editorLoading, scene.zones.length])
 
   useEffect(() => {
     if (editorLoading) return

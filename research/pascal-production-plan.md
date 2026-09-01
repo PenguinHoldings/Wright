@@ -296,6 +296,16 @@ tested; the editor chunk is absent from the home bundle.
 
 ### P2 — editor parity and homeowner clarity
 
+**Implementation status (2026-09-01):** the first P2 homeowner-authoring slice is landed locally.
+An honestly blank project now opens on Wright's measured-room path instead of requiring Pascal's
+professional wall/zone tools. The ported metric planner supports named room types, 0.5 m drag and
+resize, numeric dimensions, additions and removals, and blocks overlaps, undersized rooms, and
+detached layouts. Its deterministic compiler splits partial shared edges into one physical wall,
+adds one connecting door per room pair, creates exterior windows and an entry, and emits floor and
+ceiling intent into the canonical Pascal graph. The editorial direction study now waits until a
+measured shell exists. P2 remains open for safe editing of an existing layout, homeowner opening
+controls, room completion guidance, retained/protected elements, and the full mixed manual/AI gate.
+
 **Deliver:** room-focused product and finish editing, direct furniture transforms, selection/frame,
 walls/openings/zones/slabs/ceilings, native advanced build tools, retained/protected elements, room
 completion guidance, keyboard shortcuts, stable checkpoints, and the original Wright shell/picker

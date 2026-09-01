@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { nodeRegistry, useRegistryVersion } from '@pascal-app/core'
 import { useEditor } from '@pascal-app/editor'
-import { Armchair, Box, Check, ChevronRight, Layers3, Paintbrush, Search } from 'lucide-react'
+import { Armchair, Box, Check, ChevronRight, Layers3, Paintbrush, Ruler, Search } from 'lucide-react'
 import { useExperiment } from './experiment-context'
+import { RoomLayoutBuilder } from './room-layout-builder'
 import { dispatchTools, dispatchToolsAsTurn } from '@/lib/wright-tools'
 import type { Material, Vec2, WallNode, ZoneNode } from '@/lib/wright-types'
 
@@ -52,6 +53,7 @@ function MaterialChoice({ material, active, onClick }: { material: Material; act
 
 export function DesignPanel() {
   const { assets, scene } = useExperiment()
+  const [layoutOpen, setLayoutOpen] = useState(false)
   const [section, setSection] = useState<'products' | 'surfaces'>(() => typeof window !== 'undefined' && localStorage.getItem('wright.pascal.design-section') === 'surfaces' ? 'surfaces' : 'products')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
@@ -79,6 +81,29 @@ export function DesignPanel() {
     window.addEventListener('wright:open-design', open)
     return () => window.removeEventListener('wright:open-design', open)
   }, [])
+
+  if (!selectedZone) return (
+    <section className="flex h-full min-h-0 flex-col bg-ground text-ink">
+      <header className="border-b border-hairline bg-panel px-3 pb-3 pt-3">
+        <p className="text-[13px] font-semibold">Design your home</p>
+        <p className="mt-1 text-[10.5px] leading-4 text-mute">Start with the rooms you measured. Wright will turn them into the model used by your design, bill and drawings.</p>
+      </header>
+      <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto p-3">
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-hairline">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gold-wash text-brass"><Ruler className="h-4 w-4" /></span>
+          <p className="mt-4 text-[14px] font-semibold tracking-tight">Draw the rooms you have</p>
+          <p className="mt-1.5 text-[10.5px] leading-4 text-mute">Enter real dimensions, then place rooms so their shared walls touch. No CAD knowledge needed.</p>
+          <button onClick={() => setLayoutOpen(true)} className="mt-4 w-full rounded-lg bg-ink px-3 py-2.5 text-[11.5px] font-medium text-white hover:opacity-85">Draw measured rooms</button>
+        </div>
+        <ol className="mt-4 space-y-2 border-t border-hairline pt-4 text-[10.5px] text-ink-soft">
+          <li className="flex gap-2"><span className="font-data text-mute">1</span><span>Add and size each room in metres.</span></li>
+          <li className="flex gap-2"><span className="font-data text-mute">2</span><span>Choose finishes and real furniture.</span></li>
+          <li className="flex gap-2"><span className="font-data text-mute">3</span><span>Wright keeps the bill and drawings in sync.</span></li>
+        </ol>
+      </div>
+      {layoutOpen && <RoomLayoutBuilder scene={scene} assets={assets} onClose={() => setLayoutOpen(false)} />}
+    </section>
+  )
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-ground text-ink">

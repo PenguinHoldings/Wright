@@ -282,3 +282,23 @@ After the Luna edit and production reload:
   external writable pytest temp directory. Strict TypeScript and the production Next build passed.
   P1 is still open for configured two-account Supabase verification, exact graph restoration in a
   second browser, and forced browser simulations of conflict and offline recovery.
+
+## 2026-09-01 measured-room homeowner path
+
+- Ported the original Wright graph-paper room builder into the Pascal homeowner surface. A blank
+  project now explains the three-step journey and opens a metric planner rather than requiring the
+  user to discover wall, zone, slab, and ceiling tools.
+- The pure layout compiler rejects overlaps, rooms below 1.5 m, and detached plans. It atomizes
+  partial shared edges, so two touching rooms produce one physical shared wall and one connecting
+  door instead of duplicate coincident walls. Exterior segments receive the entry and one window per
+  eligible room; Pascal conversion adds the corresponding zone, slab, and ceiling nodes.
+- A production-browser run created a blank project, added a touching bedroom to the living room,
+  built the two-room shell, changed the living-room floor to warm smoked oak, and placed the exact
+  ROCKSJÖN sofa. After a full reload both rooms, the selected finish, and sofa remained; the Bill
+  showed warm smoked oak, ROCKSJÖN, and EGP 12,995 from the same graph.
+- A second clean browser run proved the sequencing boundary: the direction study was absent while
+  the project was blank and opened immediately after the first measured room was built. Verification
+  projects were deleted afterward and the isolated Home returned to its empty state.
+- Pascal tests: 30 passed across thirteen files. Strict TypeScript and the production Next build
+  passed. The remaining P2 gate includes editing an existing shell without destructive replacement,
+  simpler door/window controls, retained/protected elements, and three cold mixed manual/AI runs.
