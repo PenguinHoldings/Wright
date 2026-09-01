@@ -13,8 +13,10 @@ import {
   useScene,
   type AnyNode,
   type AnyNodeId,
+  type SceneMaterialId,
   type SceneGraph,
 } from '@pascal-app/core'
+import { wrightMaterialRef, wrightSceneMaterial } from './pascal-material'
 import type {
   AnnotationNode,
   Material,
@@ -102,9 +104,15 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
   const buildingId = id('building', scene.id)
   const levelId = id('level', scene.id)
   const nodes: Record<AnyNodeId, AnyNode> = {}
+  const materials: SceneGraph['materials'] = {}
   const levelChildren: string[] = []
   const assetByKey = new Map(assets.map((asset) => [asset.key, asset]))
   const [[minX, minY], [maxX, maxY]] = boundsOf(scene)
+  const materialRef = (material: Material): string => {
+    const sceneMaterial = wrightSceneMaterial(material)
+    materials[sceneMaterial.id as SceneMaterialId] = sceneMaterial
+    return wrightMaterialRef(material)
+  }
 
   const wallIds = new Map(scene.walls.map((wall) => [wall.id, id('wall', wall.id)]))
 
@@ -122,7 +130,7 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
       thickness: wall.exterior ? 0.25 : 0.15,
       frontSide: 'interior',
       backSide: wall.exterior ? 'exterior' : 'interior',
-      slots: { interior: wall.material.color, exterior: wall.material.color },
+      slots: { interior: materialRef(wall.material), exterior: materialRef(wall.material) },
       metadata: meta(wall.id, 'wall', { exterior: wall.exterior, semantic: wall.semantic, material: wall.material }),
     }) as AnyNode
     levelChildren.push(nodeId)
@@ -178,7 +186,7 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
       holes: (authoredSlab?.holes ?? []).map((hole) => hole.map(toPascalPlan)),
       elevation: authoredSlab?.elevation ?? 0.05,
       thickness: authoredSlab?.thickness ?? 0.05,
-      slots: { surface: (authoredSlab?.material ?? zone.floorMaterial).color },
+      slots: { surface: materialRef(authoredSlab?.material ?? zone.floorMaterial) },
       metadata: meta(authoredSlab?.id ?? zone.id, 'floor', { zoneId: zone.id, material: authoredSlab?.material ?? zone.floorMaterial }),
     }) as AnyNode
     nodes[ceilingId as AnyNodeId] = parseNode(PascalCeiling, {
@@ -188,7 +196,7 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
       polygon: (authoredCeiling?.polygon ?? zone.polygon).map(toPascalPlan),
       holes: (authoredCeiling?.holes ?? []).map((hole) => hole.map(toPascalPlan)),
       height: authoredCeiling?.height ?? Math.max(...scene.walls.map((wall) => wall.height), 2.7),
-      slots: { surface: (authoredCeiling?.material ?? zone.ceiling ?? DEFAULT_MATERIAL).color },
+      slots: { surface: materialRef(authoredCeiling?.material ?? zone.ceiling ?? DEFAULT_MATERIAL) },
       metadata: meta(authoredCeiling?.id ?? zone.id, 'ceiling', { zoneId: zone.id, material: authoredCeiling?.material ?? zone.ceiling ?? DEFAULT_MATERIAL }),
     }) as AnyNode
     levelChildren.push(zoneId, slabId, ceilingId)
@@ -200,7 +208,7 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
       id: slabId, name: slab.name, parentId: levelId,
       polygon: slab.polygon.map(toPascalPlan), holes: (slab.holes ?? []).map((hole) => hole.map(toPascalPlan)),
       elevation: slab.elevation, thickness: slab.thickness,
-      slots: { surface: slab.material.color },
+      slots: { surface: materialRef(slab.material) },
       metadata: meta(slab.id, 'slab', { material: slab.material }),
     }) as AnyNode
     levelChildren.push(slabId)
@@ -212,7 +220,7 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
       id: ceilingId, name: ceiling.name, parentId: levelId,
       polygon: ceiling.polygon.map(toPascalPlan), holes: (ceiling.holes ?? []).map((hole) => hole.map(toPascalPlan)),
       ...(ceiling.height != null ? { height: ceiling.height } : {}),
-      slots: { surface: ceiling.material.color },
+      slots: { surface: materialRef(ceiling.material) },
       metadata: meta(ceiling.id, 'ceiling', { material: ceiling.material }),
     }) as AnyNode
     levelChildren.push(ceilingId)
@@ -301,7 +309,7 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
     }),
   }) as AnyNode
 
-  return { nodes, rootNodeIds: [siteId as AnyNodeId], collections: {}, materials: {}, installedPlugins: [] }
+  return { nodes, rootNodeIds: [siteId as AnyNodeId], collections: {}, materials, installedPlugins: [] }
 }
 
 function sourceId(node: AnyNode): string {

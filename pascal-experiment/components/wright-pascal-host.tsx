@@ -2,9 +2,9 @@
 
 import '@/lib/bootstrap'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
-import { Editor, ViewerToolbarLeft, ViewerToolbarRight } from '@pascal-app/editor'
+import { Editor, ViewerToolbarLeft, ViewerToolbarRight, useEditor } from '@pascal-app/editor'
 import { emitter, useScene, type SceneGraph } from '@pascal-app/core'
-import { Hammer, PackageSearch, RotateCcw } from 'lucide-react'
+import { Hammer, Home, RotateCcw } from 'lucide-react'
 import { ExperimentContext, type ReferenceCard, type RenderCard, type Stage } from './experiment-context'
 import ChunkBoundary from './chunk-boundary'
 import { EditorBootScreen, PanelSkeleton } from './loading-states'
@@ -18,8 +18,8 @@ import WrightMark from './wright-mark'
 import { readEditorialBrief, saveEditorialBrief, type EditorialBrief } from '@/lib/editorial-brief'
 
 const LazyChatPanel = lazy(() => import('./chat-panel'))
+const LazyDesignPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.DesignPanel })))
 const LazyBuildPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.BuildPanel })))
-const LazyCatalogPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.CatalogPanel })))
 const LazyReferencesStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.ReferencesStage })))
 const LazyBillStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.BillStage })))
 const LazyDrawingsStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.DrawingsStage })))
@@ -38,13 +38,13 @@ function DeferredSidebar({ label, children }: { label: string; children: ReactNo
 }
 
 function WrightAiSidebar() { return <DeferredSidebar label="Wright"><LazyChatPanel /></DeferredSidebar> }
+function WrightDesignSidebar() { return <DeferredSidebar label="Design your home"><LazyDesignPanel /></DeferredSidebar> }
 function PascalBuildSidebar() { return <DeferredSidebar label="Build tools"><LazyBuildPanel /></DeferredSidebar> }
-function WrightCatalogSidebar() { return <DeferredSidebar label="Catalog"><LazyCatalogPanel /></DeferredSidebar> }
 
 const SIDEBAR_TABS = [
+  { id: 'design', label: 'Design your home', component: WrightDesignSidebar, icon: <Home className="h-5 w-5" />, mobileIcon: <Home className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
   { id: 'wright-ai', label: 'Wright', component: WrightAiSidebar, icon: <WrightMark />, mobileIcon: <WrightMark />, mobileDefaultSnap: 0.72 },
-  { id: 'build', label: 'Build', component: PascalBuildSidebar, icon: <Hammer className="h-5 w-5" />, mobileIcon: <Hammer className="h-5 w-5" />, mobileDefaultSnap: 0.65 },
-  { id: 'catalog', label: 'Catalog', component: WrightCatalogSidebar, icon: <PackageSearch className="h-5 w-5" />, mobileIcon: <PackageSearch className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
+  { id: 'build', label: 'Advanced build tools', component: PascalBuildSidebar, icon: <Hammer className="h-5 w-5" />, mobileIcon: <Hammer className="h-5 w-5" />, mobileDefaultSnap: 0.65 },
 ]
 
 function StageOverlay({ stage }: { stage: Stage }) {
@@ -171,6 +171,12 @@ export default function WrightPascalHost() {
     setDirectionOpen(forced || !saved)
   }, [editorLoading])
 
+  useEffect(() => {
+    if (editorLoading || localStorage.getItem('wright.pascal.home-panel-seen') === '1') return
+    useEditor.getState().setActiveSidebarPanel('design')
+    localStorage.setItem('wright.pascal.home-panel-seen', '1')
+  }, [editorLoading])
+
   const finishDirection = useCallback((brief: EditorialBrief, apply: boolean): { error?: string } => {
     if (apply) {
       const living = scene.zones.find((zone) => zone.category === 'living')
@@ -196,6 +202,7 @@ export default function WrightPascalHost() {
     saveEditorialBrief(brief)
     setEditorialBrief(brief)
     setStage('viewport')
+    useEditor.getState().setActiveSidebarPanel('design')
     setDirectionOpen(false)
     return {}
   }, [assets, scene])

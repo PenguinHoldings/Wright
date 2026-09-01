@@ -194,3 +194,32 @@ After the Luna edit and production reload:
   passed. No browser errors were recorded; the known upstream Clock/BVH warnings remain, and one
   non-fatal viewer-readiness timeout showed the editor shell while the 3D scene completed loading.
   No paid FAL render was requested.
+
+## 2026-09-01 homeowner controls and rendered-material repair
+
+- The red wireframe boxes were Pascal's broken-item fallback. Wright supplied same-origin asset
+  paths such as `/assets/ikea/<sku>.glb`, but Pascal's CDN resolver rewrote them to
+  `https://editor.pascal.app/...`, where they returned 404. Asset catalog URLs and persisted item
+  URLs are now rebased to the active Wright origin before the graph reaches Pascal; external CDN
+  URLs remain untouched.
+- A fresh production fixture rendered the six-item living-room package as real IKEA geometry—sofa,
+  armchair, rug, table, storage, and lamp—with no red fallback boxes.
+- Added a homeowner-first `Design your home` rail ahead of Wright and advanced build tools. It
+  provides a room selector, search over the 180 placement-ready assets, room-role category filters,
+  exact title/dimensions/price rows, and direct Place actions. Advanced parametric tools remain
+  available but are no longer the default mental model.
+- Added room-focused floor and wall finish boards, including individual-wall targeting and a clear
+  warning that shared physical walls affect both rooms. The Wright empty state now links directly
+  to furniture and surface tasks.
+- Browser verification placed the real ROCKSJÖN sofa and the bill/drawing schedule retained its
+  exact title and `EGP 12,995` price. The surface board changed the living room to terracotta tile
+  and mineral blue paint; both were visibly rendered in the Pascal canvas, appeared in room/wall
+  schedules, and survived a full reload.
+- The first surface implementation exposed an important bridge bug: raw hex values in Pascal node
+  slots updated Wright metadata but rendered Pascal's default material. Wright finishes now create
+  deterministic Pascal `SceneMaterial` records and node slots reference them with `scene:` refs.
+  Conversion, live wall/floor/ceiling edits, and architecture creation/update use the same helper.
+- Regression coverage verifies same-origin asset migration, persisted-graph repair, stable scene
+  material IDs/refs, visible color properties, conversion references, and live tool registration.
+  Pascal tests: 19 passed across nine files; strict TypeScript and the Next.js production build
+  passed. No paid resolver or FAL run was required for this repair.

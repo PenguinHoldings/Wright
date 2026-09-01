@@ -1,10 +1,12 @@
 # Wright x Pascal: gradient-descent integration plan
 
-**Status:** active experiment plan
+**Status:** experiment succeeded; retained as the evidence and optimization record
 
 **Branch:** `experiemnts/fork`
 
-**Decision:** keep the legacy viewport available as a fallback, but never load both editors in the Pascal browser route.
+**Decision:** adopt Pascal as Wright's production editor foundation. Keep the legacy viewport only
+as a temporary parity oracle and rollback path; never load both editors in one browser route. The
+product convergence and deployment plan is `research/pascal-production-plan.md`.
 
 ## Objective
 

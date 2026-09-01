@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Send, Square } from 'lucide-react'
+import { Armchair, Paintbrush, Send, Square } from 'lucide-react'
 import { buildWaypoints } from '@/lib/spatial'
 import { useScene, type AnyNodeId } from '@pascal-app/core'
 import { useViewer } from '@pascal-app/viewer'
+import { useEditor } from '@pascal-app/editor'
 import { useExperiment } from './experiment-context'
 import { currentExperimentScene, dispatchToolsAsTurn, type ToolCall } from '@/lib/wright-tools'
 import { billFor, sceneSummary } from '@/lib/wright-scene'
@@ -249,6 +250,12 @@ export default function ChatPanel() {
       : entry))
   }
 
+  const openDesign = (section: 'products' | 'surfaces') => {
+    localStorage.setItem('wright.pascal.design-section', section)
+    useEditor.getState().setActiveSidebarPanel('design')
+    window.dispatchEvent(new CustomEvent('wright:open-design', { detail: { section } }))
+  }
+
   return (
     <section className="flex h-full min-h-0 flex-col bg-ground text-ink">
       <header className="border-b border-hairline px-4 py-3">
@@ -259,7 +266,7 @@ export default function ChatPanel() {
         <p className="mt-1 text-[10.5px] leading-4 text-mute">Describe an outcome. Wright edits the same Pascal model you edit by hand.</p>
       </header>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4">
-        {!messages.length && <div className="space-y-3 px-1 py-2"><div><p className="text-[13px] font-medium">What should change?</p><p className="mt-1 text-[11px] leading-5 text-mute">Start with a precise edit. Wright will ask before making an ambiguous design decision.</p></div><div className="space-y-1.5">{['Place a sofa against the living room window wall', 'Change the living room floor to warm oak', 'Add outlets and AC to the living room'].map((suggestion) => <button key={suggestion} onClick={() => void send(suggestion)} className="block w-full rounded-lg border border-hairline bg-panel px-3 py-2 text-left text-[11.5px] leading-4 text-ink-soft transition-colors hover:border-line hover:text-ink">{suggestion}</button>)}</div></div>}
+        {!messages.length && <div className="space-y-3 px-1 py-2"><div><p className="text-[13px] font-medium">What would you like to design?</p><p className="mt-1 text-[11px] leading-5 text-mute">Choose products and finishes yourself, or describe an outcome for Wright.</p></div><div className="grid grid-cols-2 gap-2"><button onClick={() => openDesign('products')} className="rounded-lg border border-hairline bg-panel p-3 text-left hover:border-line"><Armchair className="h-4 w-4 text-brass" /><span className="mt-2 block text-[11.5px] font-medium">Add furniture</span><span className="mt-0.5 block text-[9.5px] leading-4 text-mute">180 real products</span></button><button onClick={() => openDesign('surfaces')} className="rounded-lg border border-hairline bg-panel p-3 text-left hover:border-line"><Paintbrush className="h-4 w-4 text-brass" /><span className="mt-2 block text-[11.5px] font-medium">Change surfaces</span><span className="mt-0.5 block text-[9.5px] leading-4 text-mute">Floors and walls</span></button></div><div className="space-y-1.5">{['Place a sofa against the living room window wall', 'Change the living room floor to warm oak', 'Add outlets and AC to the living room'].map((suggestion) => <button key={suggestion} onClick={() => void send(suggestion)} className="block w-full rounded-lg border border-hairline bg-panel px-3 py-2 text-left text-[11.5px] leading-4 text-ink-soft transition-colors hover:border-line hover:text-ink">{suggestion}</button>)}</div></div>}
         {messages.map((message) => (
           <article key={message.id} className={message.role === 'user' ? 'ml-8 rounded-lg bg-ink px-3 py-2 text-[12px] leading-5 text-white' : 'mr-2 text-[12px] leading-5 text-ink-soft'}>
             {message.text && <p className="whitespace-pre-wrap">{message.text}</p>}

@@ -41,6 +41,9 @@ describe('Wright AI executor against the Pascal store', () => {
     expect(results).toEqual(results.map((result) => expect.objectContaining({ tool: result.tool, ok: true })))
     const scene = currentExperimentScene()
     expect(scene.zones.find((zone) => zone.id === 'zone_living')?.floorMaterial.name).toBe('smoked oak')
+    const slab = Object.values(useScene.getState().nodes).find((node) => node.type === 'slab' && node.name === 'Living room floor') as { slots?: { surface?: string } } | undefined
+    expect(slab?.slots?.surface).toMatch(/^scene:mat_wright-smoked-oak-/)
+    expect(useScene.getState().materials[slab?.slots?.surface?.replace('scene:', '') as `mat_${string}`]?.material.properties?.color).toBe('#72543d')
     expect(scene.openings).toHaveLength(DEFAULT_SCENE.openings.length + 1)
     expect(scene.items[0]?.assetKey).toBe('sofa.test')
     expect(scene.items[0]?.product?.price_egp).toBe(12000)

@@ -13,6 +13,7 @@ import {
   type AnyNodeId,
   type SceneGraph,
 } from '@pascal-app/core'
+import { ensureWrightSceneMaterial } from './pascal-material'
 import { buildWaypoints, queryRegion, resolveAnchor, resolveRegion, resolveWall, resolveAgainst, resolveAt, type WallRelation, type AtSpec } from './spatial'
 import { describeScene, polygonArea } from './wright-scene'
 import { pascalHeadingToWright, pascalToWright, sceneGraphSnapshot, toPascalPlan, wrightHeadingToPascal } from './wright-pascal'
@@ -321,7 +322,8 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const node = wallId ? nodeForSource(wallId, 'wall') : undefined
           if (!node) { results.push({ tool: call.name, ok: false, error: 'wall could not be resolved' }); break }
           const next = material(a.material_spec)
-          useScene.getState().updateNode(node.id, { slots: { ...record((node as AnyNode & { slots?: unknown }).slots), interior: next.color, exterior: next.color }, metadata: mergeMeta(node, { material: next }) } as Partial<AnyNode>)
+          const materialRef = ensureWrightSceneMaterial(next)
+          useScene.getState().updateNode(node.id, { slots: { ...record((node as AnyNode & { slots?: unknown }).slots), interior: materialRef, exterior: materialRef }, metadata: mergeMeta(node, { material: next }) } as Partial<AnyNode>)
           results.push({ tool: call.name, ok: true, detail: `${node.name ?? wallId} → ${next.name}` })
           break
         }
@@ -330,7 +332,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const slab = Object.values(useScene.getState().nodes).find((node) => node.type === 'slab' && String(wrightMeta(node).zoneId ?? wrightMeta(node).sourceId) === zoneId)
           if (!slab) { results.push({ tool: call.name, ok: false, error: 'room could not be resolved' }); break }
           const next = material(a.material_spec)
-          useScene.getState().updateNode(slab.id, { slots: { surface: next.color }, metadata: mergeMeta(slab, { material: next }) } as Partial<AnyNode>)
+          useScene.getState().updateNode(slab.id, { slots: { surface: ensureWrightSceneMaterial(next) }, metadata: mergeMeta(slab, { material: next }) } as Partial<AnyNode>)
           results.push({ tool: call.name, ok: true, detail: `${zoneId} → ${next.name}` })
           break
         }
@@ -339,7 +341,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const ceiling = Object.values(useScene.getState().nodes).find((node) => node.type === 'ceiling' && String(wrightMeta(node).zoneId ?? wrightMeta(node).sourceId) === zoneId)
           if (!ceiling) { results.push({ tool: call.name, ok: false, error: 'room ceiling could not be resolved' }); break }
           const next = material(a.material_spec)
-          useScene.getState().updateNode(ceiling.id, { slots: { surface: next.color }, metadata: mergeMeta(ceiling, { material: next }) } as Partial<AnyNode>)
+          useScene.getState().updateNode(ceiling.id, { slots: { surface: ensureWrightSceneMaterial(next) }, metadata: mergeMeta(ceiling, { material: next }) } as Partial<AnyNode>)
           results.push({ tool: call.name, ok: true, detail: `${zoneId} ceiling → ${next.name}` })
           break
         }
@@ -373,13 +375,13 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const slab = PascalSlab.parse({
             id: slabId, name: `${name} floor`, parentId: parent, polygon: pascalPolygon,
             holes: holes.map((hole) => hole.map(toPascalPlan)), elevation: 0.05, thickness: 0.05,
-            slots: { surface: floor.color },
+            slots: { surface: ensureWrightSceneMaterial(floor) },
             metadata: cleanJson({ wright: { sourceId: slabId, kind: 'floor', zoneId, material: floor } }),
           }) as AnyNode
           const ceiling = PascalCeiling.parse({
             id: ceilingId, name: `${name} ceiling`, parentId: parent, polygon: pascalPolygon,
             holes: holes.map((hole) => hole.map(toPascalPlan)), height: ceilingHeight,
-            slots: { surface: ceilingFinish.color },
+            slots: { surface: ensureWrightSceneMaterial(ceilingFinish) },
             metadata: cleanJson({ wright: { sourceId: ceilingId, kind: 'ceiling', zoneId, material: ceilingFinish } }),
           }) as AnyNode
           useScene.getState().createNode(zone, parent)
@@ -438,7 +440,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
             polygon: polygon.map(toPascalPlan), holes: holes.map((hole) => hole.map(toPascalPlan)),
             elevation: typeof a.elevation === 'number' && Number.isFinite(a.elevation) ? a.elevation : 0.05,
             thickness: typeof a.thickness === 'number' && Number.isFinite(a.thickness) ? Math.max(0.02, a.thickness) : 0.15,
-            slots: { surface: finish.color },
+            slots: { surface: ensureWrightSceneMaterial(finish) },
             metadata: cleanJson({ wright: { sourceId: nodeId, kind: 'slab', material: finish } }),
           }) as AnyNode
           useScene.getState().createNode(node, parent)
@@ -455,7 +457,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           if (holes) patch.holes = holes.map((hole) => hole.map(toPascalPlan))
           if (typeof a.elevation === 'number' && Number.isFinite(a.elevation)) patch.elevation = a.elevation
           if (typeof a.thickness === 'number' && Number.isFinite(a.thickness)) patch.thickness = Math.max(0.02, a.thickness)
-          if (a.material_spec != null) { const finish = material(a.material_spec); patch.slots = { surface: finish.color }; patch.metadata = mergeMeta(node, { material: finish }) }
+          if (a.material_spec != null) { const finish = material(a.material_spec); patch.slots = { surface: ensureWrightSceneMaterial(finish) }; patch.metadata = mergeMeta(node, { material: finish }) }
           if (typeof a.name === 'string' && a.name.trim()) patch.name = a.name.trim()
           useScene.getState().updateNode(node.id, patch as Partial<AnyNode>)
           results.push({ tool: call.name, ok: true, detail: `updated ${String(patch.name ?? node.name ?? sourceId(node))}` })
@@ -479,7 +481,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
             id: nodeId, name: typeof a.name === 'string' && a.name.trim() ? a.name.trim() : 'New ceiling', parentId: parent,
             polygon: polygon.map(toPascalPlan), holes: holes.map((hole) => hole.map(toPascalPlan)),
             ...(typeof a.height === 'number' && Number.isFinite(a.height) ? { height: Math.max(0.2, a.height) } : {}),
-            slots: { surface: finish.color },
+            slots: { surface: ensureWrightSceneMaterial(finish) },
             metadata: cleanJson({ wright: { sourceId: nodeId, kind: 'ceiling', material: finish } }),
           }) as AnyNode
           useScene.getState().createNode(node, parent)
@@ -495,7 +497,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           if (polygon) patch.polygon = polygon.map(toPascalPlan)
           if (holes) patch.holes = holes.map((hole) => hole.map(toPascalPlan))
           if (typeof a.height === 'number' && Number.isFinite(a.height)) patch.height = Math.max(0.2, a.height)
-          if (a.material_spec != null) { const finish = material(a.material_spec); patch.slots = { surface: finish.color }; patch.metadata = mergeMeta(node, { material: finish }) }
+          if (a.material_spec != null) { const finish = material(a.material_spec); patch.slots = { surface: ensureWrightSceneMaterial(finish) }; patch.metadata = mergeMeta(node, { material: finish }) }
           if (typeof a.name === 'string' && a.name.trim()) patch.name = a.name.trim()
           useScene.getState().updateNode(node.id, patch as Partial<AnyNode>)
           results.push({ tool: call.name, ok: true, detail: `updated ${String(patch.name ?? node.name ?? sourceId(node))}` })
@@ -532,7 +534,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
             thickness,
             frontSide: 'interior',
             backSide: exterior ? 'exterior' : 'interior',
-            slots: { interior: finish.color, exterior: finish.color },
+            slots: { interior: ensureWrightSceneMaterial(finish), exterior: ensureWrightSceneMaterial(finish) },
             metadata: cleanJson({
               wright: {
                 sourceId: nodeId,

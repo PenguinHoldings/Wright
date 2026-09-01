@@ -1,11 +1,120 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { nodeRegistry, useRegistryVersion } from '@pascal-app/core'
 import { useEditor } from '@pascal-app/editor'
-import { Box, Search } from 'lucide-react'
+import { Armchair, Box, Check, ChevronRight, Layers3, Paintbrush, Search } from 'lucide-react'
 import { useExperiment } from './experiment-context'
-import { dispatchTools } from '@/lib/wright-tools'
+import { dispatchTools, dispatchToolsAsTurn } from '@/lib/wright-tools'
+import type { Material, Vec2, WallNode, ZoneNode } from '@/lib/wright-types'
+
+const FLOOR_PRESETS: Material[] = [
+  { name: 'pale natural oak', color: '#bea17c' },
+  { name: 'warm smoked oak', color: '#805f43' },
+  { name: 'Galala limestone', color: '#c9bea8' },
+  { name: 'quiet terrazzo', color: '#b8b3aa' },
+  { name: 'terracotta tile', color: '#a9674f' },
+  { name: 'soft concrete', color: '#aaa7a0' },
+]
+
+const WALL_PRESETS: Material[] = [
+  { name: 'soft mineral white', color: '#ece8df' },
+  { name: 'warm chalk plaster', color: '#e3d8c5' },
+  { name: 'sand lime plaster', color: '#d8c4a5' },
+  { name: 'muted sage paint', color: '#aeb3a0' },
+  { name: 'mineral blue paint', color: '#9ba9ad' },
+  { name: 'clay accent plaster', color: '#ad735b' },
+]
+
+const friendly = (value: string) => value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+
+function distanceToSegment(point: Vec2, start: Vec2, end: Vec2): number {
+  const dx = end[0] - start[0]
+  const dy = end[1] - start[1]
+  const length2 = dx * dx + dy * dy
+  const t = length2 ? Math.max(0, Math.min(1, ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / length2)) : 0
+  return Math.hypot(point[0] - (start[0] + t * dx), point[1] - (start[1] + t * dy))
+}
+
+function wallsForZone(walls: WallNode[], zone: ZoneNode): WallNode[] {
+  const pointsFor = (wall: WallNode): Vec2[] => [wall.start, wall.end, [(wall.start[0] + wall.end[0]) / 2, (wall.start[1] + wall.end[1]) / 2]]
+  return walls.filter((wall) => pointsFor(wall).some((point) => zone.polygon.some((start, index) => distanceToSegment(point, start, zone.polygon[(index + 1) % zone.polygon.length]!) < 0.02)))
+}
+
+function MaterialChoice({ material, active, onClick }: { material: Material; active: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick} aria-pressed={active} className={`group flex min-h-14 items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors ${active ? 'border-brass bg-gold-wash' : 'border-hairline bg-panel hover:border-line'}`}>
+      <span className="relative h-9 w-9 flex-none rounded-md border border-black/10 shadow-inner" style={{ backgroundColor: material.color }}>{active && <span className="absolute inset-0 grid place-items-center text-white drop-shadow"><Check className="h-3.5 w-3.5" strokeWidth={2.5} /></span>}</span>
+      <span className="min-w-0 text-[11px] leading-4 text-ink-soft">{material.name}</span>
+    </button>
+  )
+}
+
+export function DesignPanel() {
+  const { assets, scene } = useExperiment()
+  const [section, setSection] = useState<'products' | 'surfaces'>(() => typeof window !== 'undefined' && localStorage.getItem('wright.pascal.design-section') === 'surfaces' ? 'surfaces' : 'products')
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('all')
+  const [zoneId, setZoneId] = useState(scene.zones[0]?.id ?? '')
+  const selectedZone = scene.zones.find((zone) => zone.id === zoneId) ?? scene.zones[0]
+  const roomWalls = useMemo(() => selectedZone ? wallsForZone(scene.walls, selectedZone) : [], [scene.walls, selectedZone])
+  const [wallId, setWallId] = useState('all')
+  const categories = useMemo(() => ['all', ...new Set(assets.map((asset) => asset.category))], [assets])
+  const rows = useMemo(() => assets
+    .filter((asset) => (category === 'all' || asset.category === category) && `${asset.name} ${asset.category}`.toLowerCase().includes(query.toLowerCase()))
+    .slice(0, 80), [assets, category, query])
+  const applyFloor = (next: Material) => selectedZone && dispatchToolsAsTurn([{ name: 'set_floor_material', arguments: { zone_waypoint: `region:${selectedZone.id}`, material_spec: next } }])
+  const applyWall = (next: Material) => {
+    const targets = wallId === 'all' ? roomWalls : roomWalls.filter((wall) => wall.id === wallId)
+    if (targets.length) dispatchToolsAsTurn(targets.map((wall) => ({ name: 'set_wall_material', arguments: { wall_waypoint: `wall:${wall.id}`, material_spec: next } })))
+  }
+  const place = (assetKey: string) => selectedZone && dispatchToolsAsTurn([{ name: 'place_object', arguments: { asset_key: assetKey, at: `region:${selectedZone.id}` } }])
+  const selectedWallMaterial = wallId === 'all' ? null : roomWalls.find((wall) => wall.id === wallId)?.material
+
+  useEffect(() => {
+    const open = (event: Event) => {
+      const requested = (event as CustomEvent<{ section?: 'products' | 'surfaces' }>).detail?.section
+      if (requested) { localStorage.setItem('wright.pascal.design-section', requested); setSection(requested) }
+    }
+    window.addEventListener('wright:open-design', open)
+    return () => window.removeEventListener('wright:open-design', open)
+  }, [])
+
+  return (
+    <section className="flex h-full min-h-0 flex-col bg-ground text-ink">
+      <header className="border-b border-hairline bg-panel px-3 pb-3 pt-3">
+        <p className="text-[13px] font-semibold">Design your home</p>
+        <p className="mt-1 text-[10.5px] leading-4 text-mute">Choose a room, then add real products or change its surfaces.</p>
+        <label className="mt-3 block text-[9.5px] font-medium uppercase tracking-[0.1em] text-mute" htmlFor="design-room">Room</label>
+        <select id="design-room" value={selectedZone?.id ?? ''} onChange={(event) => { setZoneId(event.target.value); setWallId('all') }} className="mt-1 h-9 w-full rounded-lg border border-line bg-ground px-2.5 text-[12px] outline-none focus:border-brass">
+          {scene.zones.map((zone) => <option key={zone.id} value={zone.id}>{zone.name}</option>)}
+        </select>
+        <div className="mt-3 grid grid-cols-2 rounded-lg bg-inset p-0.5">
+          <button onClick={() => { localStorage.setItem('wright.pascal.design-section', 'products'); setSection('products') }} aria-pressed={section === 'products'} className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[11px] font-medium ${section === 'products' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}><Armchair className="h-3.5 w-3.5" /> Furniture</button>
+          <button onClick={() => { localStorage.setItem('wright.pascal.design-section', 'surfaces'); setSection('surfaces') }} aria-pressed={section === 'surfaces'} className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[11px] font-medium ${section === 'surfaces' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}><Paintbrush className="h-3.5 w-3.5" /> Surfaces</button>
+        </div>
+      </header>
+
+      {section === 'products' ? <>
+        <div className="border-b border-hairline px-3 py-3">
+          <div className="flex items-center gap-2 rounded-lg border border-hairline bg-panel px-2 focus-within:border-line"><Search className="h-3.5 w-3.5 text-mute" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search 180 placeable products" aria-label="Search furniture" className="h-9 min-w-0 flex-1 bg-transparent text-[12px] outline-none" /></div>
+          <div className="mt-2 flex gap-1 overflow-x-auto pb-1">{categories.map((value) => <button key={value} onClick={() => setCategory(value)} aria-pressed={category === value} className={`whitespace-nowrap rounded-md border px-2 py-1 text-[9.5px] ${category === value ? 'border-ink bg-ink text-white' : 'border-hairline bg-panel text-mute hover:text-ink'}`}>{value === 'all' ? 'All' : friendly(value)}</button>)}</div>
+        </div>
+        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-3">
+          {rows.map((asset) => <article key={asset.key} className="group flex items-center gap-2.5 rounded-lg border border-hairline bg-panel p-2.5 hover:border-line"><span className="grid h-10 w-10 flex-none place-items-center rounded-md bg-inset text-brass"><Armchair className="h-4 w-4" strokeWidth={1.6} /></span><div className="min-w-0 flex-1"><p className="line-clamp-2 text-[11.5px] font-medium leading-4">{asset.name}</p><p className="mt-0.5 font-data text-[9px] text-mute">{friendly(asset.category)} · {asset.dimensions.width.toFixed(2)} × {asset.dimensions.depth.toFixed(2)} m</p><p className="mt-1 font-data text-[10px] text-ink-soft">{asset.price_egp != null ? `EGP ${asset.price_egp.toLocaleString()}` : 'Price on site'}</p></div><button onClick={() => place(asset.key)} aria-label={`Place ${asset.name} in ${selectedZone?.name ?? 'room'}`} className="grid h-8 w-8 flex-none place-items-center rounded-md bg-ink text-white hover:opacity-85"><ChevronRight className="h-3.5 w-3.5" /></button></article>)}
+          {!rows.length && <div className="rounded-lg border border-dashed border-line px-3 py-8 text-center text-[11px] text-mute">No placeable products match that search.</div>}
+        </div>
+      </> : <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <div className="rounded-xl border border-hairline bg-panel p-3 shadow-hairline">
+          <div className="flex items-center gap-2"><Layers3 className="h-3.5 w-3.5 text-brass" /><p className="text-[11.5px] font-medium">{selectedZone?.name ?? 'Room'} material board</p></div>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-[10px]"><div className="rounded-lg bg-inset p-2"><p className="text-mute">Floor</p><div className="mt-1 flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm border border-black/10" style={{ backgroundColor: selectedZone?.floorMaterial.color }} /><span className="truncate text-ink-soft">{selectedZone?.floorMaterial.name}</span></div></div><div className="rounded-lg bg-inset p-2"><p className="text-mute">Walls in room</p><p className="mt-1 font-data text-ink-soft">{roomWalls.length}</p></div></div>
+        </div>
+        <div className="mt-5"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">Floor finish</p><div className="mt-2 grid grid-cols-2 gap-2">{FLOOR_PRESETS.map((material) => <MaterialChoice key={material.name} material={material} active={selectedZone?.floorMaterial.name === material.name} onClick={() => applyFloor(material)} />)}</div></div>
+        <div className="mt-6"><div className="flex items-end justify-between gap-2"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">Wall finish</p><select aria-label="Walls to change" value={wallId} onChange={(event) => setWallId(event.target.value)} className="max-w-40 rounded-md border border-hairline bg-panel px-2 py-1 text-[10px] text-ink-soft outline-none"><option value="all">All room walls</option>{roomWalls.map((wall) => <option key={wall.id} value={wall.id}>{friendly(wall.semantic ?? wall.id)}</option>)}</select></div><p className="mt-1 text-[9.5px] leading-4 text-mute">Long walls shared by two rooms change as one physical wall.</p><div className="mt-2 grid grid-cols-2 gap-2">{WALL_PRESETS.map((material) => <MaterialChoice key={material.name} material={material} active={selectedWallMaterial?.name === material.name} onClick={() => applyWall(material)} />)}</div></div>
+      </div>}
+    </section>
+  )
+}
 
 export function BuildPanel() {
   useRegistryVersion()
