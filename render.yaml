@@ -1,10 +1,36 @@
-# Render blueprint — Stage B deploy target for the FastAPI backend only.
+# Render blueprint — Pascal web runtime plus the FastAPI backend.
 # Data + auth live in Supabase (Postgres + Auth); the heavy GLB/texture assets live on
-# Cloudflare R2 (zero egress); the frontend deploys to Cloudflare Pages. Secrets marked
+# Cloudflare R2 (zero egress); the Pascal web app deploys as a standalone Next.js
+# container built from pascal-experiment/Dockerfile. Secrets marked
 # `sync: false` are set in the Render dashboard, never committed.
+# Docker env vars double as build args, so NEXT_PUBLIC_* values are embedded
+# at build time and WRIGHT_API_ORIGIN/R2_PUBLIC_BASE_URL apply at runtime.
 #   - DATABASE_URL      → Supabase Postgres connection string (use the pooler URL)
 #   - SUPABASE_JWT_SECRET / SUPABASE_URL → for verifying Supabase auth JWTs in the backend
 services:
+  - type: web
+    name: wright-web
+    runtime: docker
+    dockerfilePath: ./pascal-experiment/Dockerfile
+    dockerContext: ./pascal-experiment
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: WRIGHT_API_ORIGIN
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: NEXT_PUBLIC_OPENROUTER_MODEL
+        sync: false
+      - key: NEXT_PUBLIC_ASSET_BASE_URL
+        value: https://pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev
+      - key: NEXT_PUBLIC_TEXTURE_BASE_URL
+        value: https://pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev
+      - key: R2_PUBLIC_BASE_URL
+        value: https://pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev
+
   - type: web
     name: wright-api
     runtime: docker

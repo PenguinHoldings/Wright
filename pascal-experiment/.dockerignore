@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.gitignore
+*.test.ts
+vitest.config.ts
+artifacts
+verification-evidence
+.next
