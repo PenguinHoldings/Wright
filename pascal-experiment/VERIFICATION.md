@@ -366,3 +366,143 @@ After the Luna edit and production reload:
   Next app on port 5190 and the canonical project-document recovery path. Pascal passes 39 tests
   across thirteen files; strict TypeScript and the production build pass. P2 remains open for three
   cold mixed manual/AI runs and broader novice task testing.
+
+## 2026-09-02 governed project-domain contract
+
+- Migrated the canonical document to `wright-project/3` while preserving automatic import of
+  `wright-project/2`, `wright-pascal/1`, and legacy Wright scenes. A v2 fixture keeps its graph
+  revision, brief, references, decisions, unresolved records, and graph during migration.
+- The document now carries a separate domain revision plus typed actors, proposals, approvals,
+  specification bindings, quotes, orders, substitutions, work packages, milestones, evidence,
+  issues, change orders, audit events, and handover state. Every consequential record names the
+  graph revision or base graph revision it governs.
+- New local/session storage keys keep v3 recovery separate while still reading and clearing v2
+  recovery keys. The backend recognizes both canonical formats for conflict-safe rename and stamps
+  newly saved projects with schema version 3.
+- The contract test commits an approved proposal, exact product binding, approval, and work package
+  in one project revision and verifies the resulting document. Pascal tests: 46 passed across 14
+  files; strict TypeScript passed; backend tests: 104 passed, including canonical rename and
+  conflict behavior for both v2 and v3 documents.
+
+## 2026-09-02 independent revisions and governed transactions
+
+- Corrected the canonical revision boundary: spatial edits advance `graphRevision`; actual
+  project-domain changes advance `domainRevision`; a semantic no-op advances neither. A save may
+  advance both when one user action changes the graph and its governed records.
+- Local recovery now records both synced revisions. Remote saves and Home-screen rename submit both
+  optimistic-concurrency preconditions, and the backend refuses a v3 mutation when either base
+  revision is missing or stale. A domain-only collision is covered independently from a graph
+  collision.
+- Added a typed project-transaction boundary with dry-run, validation, atomic commit, immutable
+  approval/evidence records, transaction audit events, and conflict-safe inverse rollback. It
+  validates actor/subject/reference relationships and refuses decided proposals, substitutions,
+  change orders, milestones, or handover states that lack their required evidence.
+- A graph transaction invalidates exact/quoted specification bindings on changed nodes, expires
+  affected received/accepted quotes, and blocks issued/in-progress work packages. The caller gets
+  the complete invalidation set before persistence; rollback restores governed state while revisions
+  remain monotonic and both the commit and rollback stay in the audit trail.
+- The same transaction goes through Wright's existing serialized local/remote save queue. Focused
+  tests cover dry-run/non-mutation, invalid approval, append-only records, downstream invalidation,
+  rollback, stale transaction rejection, and domain-only backend conflicts.
+- Full verification: 52 Pascal tests across 15 files, strict TypeScript, and 106 backend tests pass.
+
+## Homeowner Project Path shell (Review 1 architecture, in UI)
+
+- The stage-tab navbar (Viewport · References · Bill · Drawings · Renders · Build) is replaced by the
+  **Project Path** (`components/project-path.tsx`) as primary in-project navigation: seven homeowner
+  stages — Plan · Direction · Design · Review · Buy · Build · Handover — each showing one honest status
+  (not-started / in-progress / needs-you / needs-wright / blocked / complete) computed from scene state.
+- Homeowner nouns applied to existing surfaces: Bill → **Budget & orders** (state-separated: only
+  exact/current EGP prices count in the total; unresolved lines never inflate it), readiness gate →
+  **Review** (grouped by owner: Needs you / Needs Wright / Needs expert / Waiting outside Wright),
+  drawings → **Build** (work-package/milestone/site-proof/issue/change-order pipeline, honestly marked
+  "on execution", over the real contractor package). References → **Direction** (approved-direction
+  summary from the editorial brief: collection, palette swatches, choices, provenance + references).
+- Two new stage views: **Plan** ("Confirm the measured plan" — real shell facts grouped
+  Confirmed / Needs confirmation / Professional review) and **Handover** ("Finished-home record" —
+  honest scaffold, nothing fabricated before Build is real).
+- Ask/Propose/Apply presentation is deferred to Review 2 (founder decision 4, Part B); the existing
+  chat checkpoint (change count, EGP delta, undo-as-inverse) already satisfies Part A's "AI never
+  silently mutates; changes are inspectable and reversible."
+- Live-verified against a running project: the seven stages render with computed statuses and route
+  correctly (Plan/Direction/Review/Buy/Build panels confirmed via DOM inspection; WebGL keeps the
+  page from settling so screenshots time out — DOM reads are the reliable signal).
+
+## Catalog & commerce spine + project-domain adapter
+
+- `lib/catalog-contract.ts` models plan §5 (manufacturer → retailer → family → variant → regional
+  offer) with a tri-state placeability gate (discovery / preview / placeable; generated geometry
+  previews but never enters the bill), offer freshness (current / aging / stale), and a structured
+  substitution check (role / envelope / clearance / budget-band / direction).
+- `lib/catalog-binding.ts` is the additive adapter: a placeable variant + current EGP offer hydrates
+  a `ProjectSpecificationBinding` as `exact`; a stale offer → `stale`; a non-placeable priced variant
+  → `allowance`; no offer / non-EGP price → `unresolved`. It changes neither contract.
+- Full verification: 70 Pascal tests across 17 files and strict TypeScript pass.
+
+### Stage refinements (contextual truth from real state)
+
+- Home cards surface each home's next consequential action (R1.01), derived from room / unresolved / budget counts; Needs-you is emphasised.
+- Design panel shows the next consequential decision for the selected room (R1.07), derived from role readiness (e.g. "Decide the secondary seating · 4 more after").
+- Review adds a Kept · protected count (the "Keep" protected-decisions noun) alongside rooms-ready / priced-coverage.
+- Buy adds an explicit Cost structure breakdown (Products exact · Unresolved · Delivery · Installation · Tax · Contingency) — each a distinct state, never blended (R1.11).
+- Plan has an actionable "Continue to Direction"; Handover exposes a working project-record export ("export / delete access", R1.14).
+- All refinements live-verified via DOM against a running project; 70/70 tests and strict TypeScript remain green.
+
+- Added required-role coverage (`lib/catalog-coverage.ts`, plan §5): reports which package roles have a
+  placeable option vs. gaps/preview-only, the ordering signal for what to source next. Full suite 74 tests.
+
+## Production polish pass (2026-09-02)
+
+- Handover is now a real feature, not a scaffold: `lib/handover-record.ts` assembles the finished-home
+  summary from the governed document (as-built revision, reconciled final cost = committed bindings +
+  approved change orders, defect punch list by state, package-acceptance progress, readiness). The
+  Handover stage shows a state-aware banner (idle / blocked / ready / accepted), live metrics, and an
+  outstanding-items list; it degrades honestly when no build data exists yet.
+- Buy shows the canonical Governed-specifications bill (`lib/domain-bill.ts`) from the revision-bound
+  bindings; Build derives real draft work packages + milestones (`lib/work-packages.ts`) from the scene.
+- Tested domain logic added for later wiring: role coverage (`catalog-coverage`), protected-decision
+  guard (`protected-decisions`), catalog-truth eval (`eval-catalog-truth`), paid-provider ledger with
+  idempotency + quota (`provider-ledger`).
+- Full sweep: all seven Project Path stages render with correct headings and **zero console errors in
+  normal use** (the only 500 observed was a manual GET against the POST-only create route). 102 tests
+  across 27 files, strict TypeScript, all green.
+- Not closable without a screen: visual/interaction polish (the r3f RAF loop blocks screenshots).
+  Not yet wired: domain writes (accept / issue / substitute) into the runtime — the real next step.
+
+## Governed domain write — bind the design (live)
+
+- `lib/bind-design.ts` builds a valid governed `ProjectTransaction` that puts one
+  `ProjectSpecificationBinding` per placed item onto the approved graph revision (priced →
+  exact with the product title as specification; unpriced → unresolved), creating a customer
+  actor when none exists. Bindings are created through the transaction engine — validated,
+  checkpointed, invalidation-aware, rollback-capable — NOT auto-derived on every save, which
+  would violate the governance model.
+- Wired into Buy: "Bind placed products to this revision" runs `saveProjectTransaction`. Live
+  end-to-end verification against the example project: the governed-specifications bill flipped
+  from its empty state to the populated canonical bill (EGP 12,995 committed) with no error, and
+  Handover's final cost now reads from the same bindings. A "Re-bind from current design" control
+  appears once bound.
+- Full suite: 106 tests across 25 files, strict TypeScript — all green.
+
+## Governed domain write — issue work packages (live, loop closed)
+
+- `lib/issue-packages.ts` builds a governed transaction that issues contractor work packages +
+  milestones derived from the document's OWN bindings (mapped back to rooms via the scene
+  projection, so every referenced binding id genuinely exists) at a named revision.
+- Wired into Build ("Issue work packages", enabled once products are bound). Live end-to-end:
+  Design → Buy (bind → governed bill EGP 12,995) → Build (issue → "1 issued · rev 6") → Handover
+  (as-built rev 6, final cost EGP 12,995, packages 0/1, "1 item outstanding before you can accept").
+  The full design → commerce → build → handover loop now runs on governed, transaction-based data.
+- Full suite: 108 tests across 27 files, strict TypeScript — all green.
+
+## Governed acceptance — milestones & handover (loop fully closed)
+
+- `lib/accept-build.ts`: `buildAcceptBuildTransaction` attaches site-proof evidence, passes each
+  milestone with a recorded reviewer, and accepts its work package; `buildAcceptHandoverTransaction`
+  records the customer's acceptance + reconciled final cost, refusing until nothing blocks it.
+- Wired into Build ("Accept N packages with evidence") and Handover ("Accept the finished home").
+- Live end-to-end: Design → Buy (bind) → Build (issue → accept packages) → Handover (readiness
+  banner flips to ready → accept → "You have accepted this home. The finished-home record is final."),
+  packages 1/1, no errors. The ENTIRE design → delivery journey now runs on governed, validated,
+  checkpointed, reversible transactions.
+- Full suite: 111 tests across 29 files, strict TypeScript — all green.

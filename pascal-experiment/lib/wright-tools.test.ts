@@ -42,8 +42,7 @@ describe('Wright AI executor against the Pascal store', () => {
     const scene = currentExperimentScene()
     expect(scene.zones.find((zone) => zone.id === 'zone_living')?.floorMaterial.name).toBe('smoked oak')
     const slab = Object.values(useScene.getState().nodes).find((node) => node.type === 'slab' && node.name === 'Living room floor') as { slots?: { surface?: string } } | undefined
-    expect(slab?.slots?.surface).toMatch(/^scene:mat_wright-smoked-oak-/)
-    expect(useScene.getState().materials[slab?.slots?.surface?.replace('scene:', '') as `mat_${string}`]?.material.properties?.color).toBe('#72543d')
+    expect(slab?.slots?.surface).toBe('library:wright-light-oak')
     expect(scene.openings).toHaveLength(DEFAULT_SCENE.openings.length + 1)
     expect(scene.items[0]?.assetKey).toBe('sofa.test')
     expect(scene.items[0]?.product?.price_egp).toBe(12000)
@@ -208,7 +207,11 @@ describe('Wright AI executor against the Pascal store', () => {
 
     expect(dispatchToolsAsTurn([{ name: 'clear_region', arguments: { region: 'region:living' } }])[0]).toMatchObject({ ok: true, detail: expect.stringContaining('kept 1 retained') })
     expect(currentExperimentScene().items.map((item) => item.id)).toEqual([placedSofa.id])
-    expect(dispatchToolsAsTurn([{ name: 'set_item_retained', arguments: { item_ref: placedSofa.id, retained: false } }, { name: 'delete_object', arguments: { item_ref: placedSofa.id } }]).every((result) => result.ok)).toBe(true)
+    expect(dispatchToolsAsTurn(
+      [{ name: 'set_item_retained', arguments: { item_ref: placedSofa.id, retained: false } }],
+      { protectedDecisionApproval: true },
+    )[0]).toMatchObject({ ok: true })
+    expect(dispatchToolsAsTurn([{ name: 'delete_object', arguments: { item_ref: placedSofa.id } }])[0]).toMatchObject({ ok: true })
     expect(currentExperimentScene().items).toHaveLength(0)
   })
 })

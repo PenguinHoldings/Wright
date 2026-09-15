@@ -14,6 +14,8 @@ import {
   type SceneGraph,
 } from '@pascal-app/core'
 import { ensureWrightSceneMaterial } from './pascal-material'
+import { hasApprovedDirection } from './direction-status'
+import { assessProtectedChange, type ProposedOp, type ProtectedInputs } from './protected-decisions'
 import { buildWaypoints, queryRegion, resolveAnchor, resolveRegion, resolveWall, resolveAgainst, resolveAt, type WallRelation, type AtSpec } from './spatial'
 import { describeScene, polygonArea } from './wright-scene'
 import { pascalHeadingToWright, pascalToWright, sceneGraphSnapshot, toPascalPlan, wrightHeadingToPascal } from './wright-pascal'
@@ -33,6 +35,8 @@ export interface ToolCallbacks {
   onRender?: (waypoint?: string | null) => void
   onLook?: (zoneId: string, zoneName: string) => void
   onBudget?: (amount: number | null) => void
+  /** Set only by a direct customer action, never by the resolver/chat dispatch path. */
+  protectedDecisionApproval?: boolean
 }
 
 let catalog: WrightAsset[] = []
@@ -64,6 +68,99 @@ const mergeMeta = (node: AnyNode, patch: Record<string, unknown>) => cleanJson({
 const sourceId = (node: AnyNode): string => typeof wrightMeta(node).sourceId === 'string' ? String(wrightMeta(node).sourceId) : node.id
 const isRetained = (node: AnyNode): boolean => wrightMeta(node).retained === true
 const retainedError = (node: AnyNode): string => `${node.name ?? sourceId(node)} is marked Keep. Unmark it before changing or removing it.`
+
+/**
+ * Live protections for the pre-dispatch gate: every retained item id (node id and
+ * source id, since tool refs may use either) plus whether a direction is approved.
+ * Recomputed per tool call so a turn that releases Keep first still applies (one
+ * undoable checkpoint), and so nested dispatch rounds see the latest state.
+ */
+export function collectProtections(): ProtectedInputs {
+  const retainedItemIds: string[] = []
+  for (const node of Object.values(useScene.getState().nodes)) {
+    if (node.type === 'item' && isRetained(node)) retainedItemIds.push(node.id, sourceId(node))
+  }
+  return { retainedItemIds, hasApprovedDirection: hasApprovedDirection() }
+}
+
+const ITEM_REF_KEYS = ['item_ref', 'item_id', 'target'] as const
+
+function resolveOpTargets(call: ToolCall): AnyNode[] {
+  const a = call.arguments ?? {}
+  if (call.name === 'move_group') {
+    const refs = Array.isArray(a.item_refs) ? a.item_refs.map(String) : []
+    return refs.map(findItem).filter((node): node is AnyNode => node?.type === 'item')
+  }
+  for (const key of ITEM_REF_KEYS) {
+    if (typeof a[key] === 'string' && a[key].trim()) {
+      const target = findItem(a[key])
+      return target && target.type === 'item' ? [target] : []
+    }
+  }
+  return []
+}
+
+/** Map one tool call to protected-decision ops. Null = exempt (reads, Keep management,
+ *  region clears that already skip kept items, and architecture CRUD which touches no
+ *  protected element kind). History restore and Keep release are checked separately. */
+function opsForCall(call: ToolCall): ProposedOp[] | null {
+  switch (call.name) {
+    case 'delete_object': return resolveOpTargets(call).map((target) => ({ op: 'remove-item', itemId: target.id }))
+    case 'swap_object': return resolveOpTargets(call).map((target) => ({ op: 'replace-item', itemId: target.id }))
+    case 'move_object':
+    case 'rotate_object':
+    case 'scale_object':
+    case 'move_group': return resolveOpTargets(call).map((target) => ({ op: 'move-item', itemId: target.id }))
+    case 'place_object':
+    case 'duplicate_object':
+    case 'layout_kitchen': return [{ op: 'place-item' }]
+    case 'furnish_room':
+    case 'design_apartment': return [{ op: 'change-direction' }]
+    case 'set_wall_material':
+    case 'set_floor_material':
+    case 'set_ceiling_material':
+    case 'set_room_type': return [{ op: 'set-surface', scope: call.name }]
+    case 'apply_style_profile': return [{ op: 'change-direction' }]
+    default: return null
+  }
+}
+
+function refusalMessage(call: ToolCall, protections: ProtectedInputs, ops: ProposedOp[]): string | null {
+  const result = assessProtectedChange(protections, ops)
+  if (result.autoApplicable) return null
+  const violation = result.violations[0]!
+  if (violation.kind === 'approved-direction') {
+    return 'A direction is already approved and its anchors are protected. Changing it starts a new proposal you must approve — update the Direction stage instead.'
+  }
+  const target = resolveOpTargets(call)[0]
+  const label = target ? (target.name ?? sourceId(target)) : violation.ref
+  if (violation.severity === 'block') return retainedError(target ?? { id: violation.ref } as AnyNode)
+  return `${label} is marked Keep. Changing it needs your explicit approval — approve the proposal or unmark Keep first.`
+}
+
+/**
+ * Pre-dispatch protection gate (HANDOFF step 5). Runs `assessProtectedChange` before any
+ * mutation in the AI dispatch path — which the manual sidebar path reuses — so a refused
+ * turn names the exact node/decision and mutates nothing. Returns the refusal error, or
+ * null when the call may proceed.
+ */
+export function protectionRefusal(call: ToolCall, approvedByCustomer = false): string | null {
+  if (call.name === 'set_item_retained' && call.arguments?.retained === false) {
+    const target = resolveOpTargets(call)[0]
+    if (target && isRetained(target) && !approvedByCustomer) {
+      return `${target.name ?? sourceId(target)} is marked Keep. Only a direct customer action can release it.`
+    }
+  }
+  if (['undo', 'redo', 'restore_state'].includes(call.name) && collectProtections().retainedItemIds.length && !approvedByCustomer) {
+    return 'History restore is blocked while items are marked Keep. Use the visible editor controls or release Keep directly first.'
+  }
+  const ops = opsForCall(call)
+  // Null = exempt tool. Empty = unresolvable ref; the case handler reports 'not found'.
+  if (!ops?.length) return null
+  const refusal = refusalMessage(call, collectProtections(), ops)
+  if (refusal && approvedByCustomer && !refusal.includes('Unmark it before')) return null
+  return refusal
+}
 
 function graph(): SceneGraph { return sceneGraphSnapshot() }
 function scene(): WrightScene { return pascalToWright(graph()) }
@@ -353,6 +450,8 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
   for (const call of calls) {
     const a = call.arguments ?? {}
     try {
+      const refusal = protectionRefusal(call, callbacks.protectedDecisionApproval === true)
+      if (refusal) { results.push({ tool: call.name, ok: false, error: refusal }); continue }
       const current = scene()
       const registry = buildWaypoints(current)
       switch (call.name) {

@@ -1,6 +1,7 @@
 import type { Material, WrightAsset } from './wright-types'
+import { EDITORIAL_BRIEF_KEY } from './direction-status'
 
-export const EDITORIAL_BRIEF_KEY = 'wright.pascal.editorial-brief.v1'
+export { EDITORIAL_BRIEF_KEY }
 export const EDITORIAL_IMAGE = '/editorial/wright-living-directions-v1.webp'
 
 export type PreferenceAxis = 'expression' | 'warmth' | 'light' | 'decoration' | 'tactility' | 'locality'

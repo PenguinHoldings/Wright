@@ -17,6 +17,7 @@ import {
   type SceneGraph,
 } from '@pascal-app/core'
 import { wrightMaterialRef, wrightSceneMaterial } from './pascal-material'
+import { isWrightLibraryMaterial } from './wright-material-library'
 import type {
   AnnotationNode,
   Material,
@@ -109,8 +110,10 @@ export function wrightToPascal(scene: WrightScene, assets: WrightAsset[] = []): 
   const assetByKey = new Map(assets.map((asset) => [asset.key, asset]))
   const [[minX, minY], [maxX, maxY]] = boundsOf(scene)
   const materialRef = (material: Material): string => {
-    const sceneMaterial = wrightSceneMaterial(material)
-    materials[sceneMaterial.id as SceneMaterialId] = sceneMaterial
+    if (!isWrightLibraryMaterial(material)) {
+      const sceneMaterial = wrightSceneMaterial(material)
+      materials[sceneMaterial.id as SceneMaterialId] = sceneMaterial
+    }
     return wrightMaterialRef(material)
   }
 

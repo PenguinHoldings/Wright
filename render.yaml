@@ -4,7 +4,8 @@
 # container built from pascal-experiment/Dockerfile. Secrets marked
 # `sync: false` are set in the Render dashboard, never committed.
 # Docker env vars double as build args, so NEXT_PUBLIC_* values are embedded
-# at build time and WRIGHT_API_ORIGIN/R2_PUBLIC_BASE_URL apply at runtime.
+# at build time. WRIGHT_API_ORIGIN is also consumed at build time by the Next rewrite;
+# R2_PUBLIC_BASE_URL remains available to the running server-side fallback routes.
 #   - DATABASE_URL      → Supabase Postgres connection string (use the pooler URL)
 #   - SUPABASE_JWT_SECRET / SUPABASE_URL → for verifying Supabase auth JWTs in the backend
 services:
@@ -36,13 +37,15 @@ services:
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: free               # $0; spins down after ~15 min idle (cold start on next hit).
-    healthCheckPath: /api/health   # Upgrade to `starter` (~$7/mo) for always-on, no cold start.
+    plan: starter
+    healthCheckPath: /api/health
     envVars:
       - key: APP_ENV
         value: production
       - key: LLM_PROVIDER
         value: openrouter
+      - key: OPENROUTER_MODEL
+        sync: false
       - key: ALLOWED_ORIGINS       # the deployed frontend origin(s), comma-separated
         sync: false
       - key: DATABASE_URL          # Supabase Postgres (session pooler) connection string

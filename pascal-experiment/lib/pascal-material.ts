@@ -5,6 +5,7 @@ import {
   type SceneMaterialId,
 } from '@pascal-app/core'
 import type { Material } from './wright-types'
+import { registerWrightMaterial, wrightLibraryMaterialRef } from './wright-material-library'
 
 function safePart(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'finish'
@@ -42,10 +43,12 @@ export function wrightSceneMaterial(material: Material) {
 }
 
 export function wrightMaterialRef(material: Material): string {
-  return toSceneMaterialRef(wrightSceneMaterial(material).id)
+  return wrightLibraryMaterialRef(material) ?? toSceneMaterialRef(wrightSceneMaterial(material).id)
 }
 
 export function ensureWrightSceneMaterial(material: Material): string {
+  const libraryRef = registerWrightMaterial(material)
+  if (libraryRef) return libraryRef
   const sceneMaterial = wrightSceneMaterial(material)
   const sceneMaterialId = sceneMaterial.id as SceneMaterialId
   const store = useScene.getState()

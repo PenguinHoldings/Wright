@@ -150,6 +150,38 @@
 .wright-pascal-shell .pascal-loader-4,
 .wright-pascal-shell .pascal-loader-5 { color: var(--brass); }
 
+/* Wright's default workspace is the original quiet chat + canvas composition. Pascal's
+   icon rail remains registered for capability, but navigation is owned by the small header
+   controls above so the implementation's tool inventory is not the first thing homeowners see. */
+@media (min-width: 768px) {
+  .wright-pascal-shell > .dark > .flex.min-h-0.flex-1 > .relative.z-10.flex.h-full.flex-shrink-0 > .flex.h-full.w-14 {
+    display: none;
+  }
+
+  .wright-pascal-shell > .dark > .flex.min-h-0.flex-1 > .relative.z-10.flex.h-full.flex-shrink-0 > div:nth-child(2) {
+    width: 380px !important;
+  }
+
+  .wright-pascal-shell > .dark > .flex.min-h-0.flex-1 > .relative.flex.min-w-0.flex-1.flex-col.overflow-hidden {
+    border-left: 1px solid var(--hairline);
+    border-radius: 0 !important;
+    clip-path: none !important;
+    box-shadow: none !important;
+  }
+
+  .wright-pascal-shell > .dark > .flex.min-h-0.flex-1 > .relative.flex.min-w-0.flex-1.flex-col.overflow-hidden > .relative.flex-1.overflow-hidden {
+    margin-top: 36px;
+  }
+
+  .wright-pascal-shell > .dark > .flex.min-h-0.flex-1 > .relative.flex.min-w-0.flex-1.flex-col.overflow-hidden > .absolute.inset-0.z-10 {
+    top: 36px;
+  }
+}
+
+@media (max-width: 767px) {
+  .wright-workspace-tabs { left: 0; overflow-x: auto; justify-content: flex-start; }
+}
+
 /* Pascal keeps the canvas mounted under Wright's stage views. Suppress modeling-only floating
    controls while an artifact is covering that canvas; they return without remounting WebGL. */
 .wright-pascal-shell:not([data-stage="viewport"]) .fixed.bottom-6,

@@ -10,6 +10,13 @@ describe('Pascal runtime asset URLs', () => {
     expect(runtimeAssetUrl('https://cdn.example/item.glb', 'https://wright.example')).toBe('https://cdn.example/item.glb')
   })
 
+  it('sends relative and previously-local Wright assets directly to the configured CDN', () => {
+    const cdn = 'https://assets.wright.example/'
+    expect(runtimeAssetUrl('/assets/ikea/19270266.glb', 'https://app.wright.example', cdn)).toBe('https://assets.wright.example/assets/ikea/19270266.glb')
+    expect(runtimeAssetUrl('http://localhost:5190/assets/ikea/19270266.glb', 'https://app.wright.example', cdn)).toBe('https://assets.wright.example/assets/ikea/19270266.glb')
+    expect(runtimeAssetUrl('https://other.example/item.glb', 'https://app.wright.example', cdn)).toBe('https://other.example/item.glb')
+  })
+
   it('repairs item URLs already persisted by the experiment', () => {
     const scene = structuredClone(DEFAULT_SCENE)
     scene.items = [{ id: 'sofa', type: 'item', assetKey: 'sofa.test', position: [1, 1], rotation: 0, dimensions: { width: 2, depth: 1, height: 1 } }]

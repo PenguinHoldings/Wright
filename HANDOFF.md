@@ -1,19 +1,44 @@
 # Wright handoff — Pascal cutover
 
-**Updated:** 2026-09-14
+**Updated:** 2026-09-15
 
-**Branch:** `experiemnts/fork`
+**Branch:** `pascal-deploy-proof`
 
-**Continuation branch (2026-09-14):** `pascal-deploy-proof` — cutover step 1 work below.
+**Review base:** `3612d82` (`deploy Pascal Next app with R2-backed asset delivery`); the current
+candidate commit packages the previously uncommitted Pascal/backend work plus the fixes below.
 
-**Committed HEAD:** `cbab782` (`feat: preserve designs while editing rooms`)
-
-**Remote:** `origin/experiemnts/fork` points to the same commit
+**Remote:** this branch had no upstream at review time; push it before creating the preview deploy.
 **Purpose:** continue from the verified Pascal experiment to a reversible hosted cutover.
 
 This file replaces the old August handoff. Treat it as the current continuation authority.
 `CLAUDE.md`, `CONTEXT.md`, and research plans contain useful architecture, but some UI/status
 claims are stale. Verify source, tests, and `git status` before trusting them.
+
+The exact deployment, acceptance, cutover, and rollback procedure now lives in `DEPLOY.md`.
+
+## 2026-09-15 deployment review and fixes
+
+- Fixed the web image so `WRIGHT_API_ORIGIN` is an explicit Docker build argument. A proof build
+  embedded a non-local API origin and contained no `127.0.0.1:8000` fallback in route manifests or
+  the standalone server.
+- Replaced stale global-localStorage direction protection with the active canonical project
+  direction, protected surface changes too, and blocked AI attempts to release Keep and delete an
+  item in one turn. Explicit customer actions remain available.
+- Render now declares the backend model and uses Starter for both production services. This avoids
+  knowingly launching an interactive editor behind a sleeping backend; Blueprint sync has a billing
+  impact and remains an operator action.
+- Pascal tests passed **31 files / 144 tests**; typecheck and production build passed. Backend passed
+  **122 tests**. The standalone app returned 200 for health, home, project, proxied API health,
+  catalog, and projects endpoints against a disposable local backend.
+- A production-configured browser pass loaded the R2-backed editor with zero console errors, kept
+  exactly one canvas through ten tab switches, and showed no missing material/texture warnings.
+- The refreshed public audit passed **180 catalog models and 117 textures**, including expected MIME
+  types, sizes/cache metadata, on 2026-09-15.
+- Measured project-route bootstrap is **979,390 raw / 265,678 gzip bytes**, 447 gzip bytes above the
+  previous 265,231-byte baseline. Home/new-project are **988,935 / 268,384**, 3,153 gzip bytes above
+  that baseline. Treat these as reviewed small increases; device timing and heap gates remain open.
+- Docker Desktop itself was unavailable during this review, so the exact container image boot is
+  still a pre-staging gate even though the same standalone artifact was built and booted locally.
 
 ## Founder decisions that must not be reversed
 
@@ -66,10 +91,10 @@ claims are stale. Verify source, tests, and `git status` before trusting them.
 - The old DeepSeek shell is restored in the current uncommitted
   `components/wright-pascal-host.tsx` and `app/globals.css`. The Project dropdown was removed.
 
-### Deployment/CDN work in progress (latest work)
+### Deployment/CDN implementation
 
-- The assets were already uploaded to Cloudflare R2. A current exhaustive public audit on
-  2026-09-14 checked **180 catalog GLBs and 117 image textures** at
+- The assets were already uploaded to Cloudflare R2. A refreshed exhaustive public audit on
+  2026-09-15 checked **180 catalog GLBs and 117 image textures** at
   `https://pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev`; every object returned HTTP 200
   with the expected `model/gltf-binary` or image MIME type.
 - The deterministic audit is `scripts/verify_r2_assets.py`. It reads
@@ -87,10 +112,9 @@ claims are stale. Verify source, tests, and `git status` before trusting them.
   503 if no server-side CDN base is configured.
 - `next.config.ts` now enables standalone output; `app/health/route.ts` provides `/health`;
   `pascal-experiment/.env.example` documents the contract; and `render.yaml` has a
-  `wright-web` native Node service using the existing R2 base.
-- After these changes, `npm test` passed **28 files / 113 tests**, `npm run typecheck` passed,
-  and `git diff --check` passed. A new production build and browser/container check have **not**
-  yet been run since the CDN changes.
+  `wright-web` Docker service using the existing R2 base.
+- Current verification results are in the 2026-09-15 review section above. Historical measurements
+  below are retained only as the comparison baseline.
 
 ## Verified baseline on 2026-09-14
 
@@ -120,16 +144,15 @@ New-Item -ItemType Directory -Force .test-tmp | Out-Null
 
 ## Cutover verdict
 
-**Do not replace the live `deepseek` deployment yet.** Feature foundations are substantially
-ahead, but the candidate has not passed production auth, database, CDN, legal/provider, real
-apartment, security, or measured browser-performance gates. The first Next/Pascal deploy definition
-now exists but has not been built and booted in a clean/container environment.
+**Do not replace the live `deepseek` deployment yet.** The local deployment path is proven, but the
+candidate has not passed production auth/database, legal/provider, real-apartment, privacy,
+full-loop commerce, device-performance, staging-pilot, or rollback gates. Follow `DEPLOY.md`.
 
 ## Exact remaining implementation sequence
 
 Complete these in order. Do not skip to DNS or delete the legacy deployment.
 
-### 1. Finish proving the Pascal web deployment (partially implemented)
+### 1. Finish proving the Pascal web deployment (implementation complete; Docker/staging proof open)
 
 Files:
 
@@ -145,7 +168,7 @@ Implementation:
 
 1. **Done:** standalone Next output, public asset/texture base variables, direct CDN URL mapping,
    production route redirects, local filesystem fallback, `/health`, `.env.example`, and a
-   Render `wright-web` native Node service are implemented.
+   Render `wright-web` Docker service are implemented.
 2. Run `npm run build` now. Then run the standalone server and verify `/health`, Home, and the
    saved project route. Confirm browser network requests for models/textures go directly to R2
    when the public CDN variables are set.
@@ -153,9 +176,8 @@ Implementation:
    and encoded/nested paths. Do not weaken the localhost-only fallback.
 4. Build a multi-stage Node Docker image from `pascal-experiment/` using `npm ci`, `npm run build`,
    and the standalone output. Run as a non-root user on `$PORT`.
-5. Decide whether Render should use the current native Node service or the new Dockerfile. Keep one
-   production path in `render.yaml`, not two. Ensure the chosen build receives
-   `NEXT_PUBLIC_*` values at build time and `WRIGHT_API_ORIGIN` at runtime.
+5. **Done:** Render uses the Dockerfile only. `NEXT_PUBLIC_*` and `WRIGHT_API_ORIGIN` are explicit
+   build inputs; R2 remains available at runtime to the server-side fallback routes.
 6. Replace the stale top-of-file `render.yaml` comment that still mentions Cloudflare Pages, then
    validate the blueprint syntax before any deploy.
 
@@ -204,6 +226,60 @@ Progress 2026-09-14 (`pascal-deploy-proof`, commands run from repo root unless s
   once the daemon is healthy, then run the container and repeat the boot checks against it.
 - NOT done: production-browser pass (zero console errors, direct-R2 network sweep, heap) —
   no browser automation in this session.
+
+Progress 2026-09-14, session 2 (`pascal-deploy-proof`, UNCOMMITTED — commit before step 2):
+
+- Step 2 (code only): new `backend/tests/test_auth_production.py` (8 tests, local RSA
+  keypair + stub JWKS, no secrets): missing/malformed/expired/wrong-audience/
+  wrong-key/no-email tokens → 401, X-Dev-User alone → 401 in production, valid token →
+  200 with one `supabase`-bound user row. Backend suite: **122 passed**.
+  Still needs Omar: staging Supabase project, `DATABASE_URL`/pooler, `alembic upgrade
+  head`, two real browser accounts for IDOR, magic-link/Google callbacks, DB backup/restore.
+- Step 3 (technical core): new `scripts/build_asset_manifest.py` → checked-in
+  `backend/data/asset-manifest.json` (180 models + 117 textures: URL, bytes, SHA-256,
+  MIME, immutable cache, image dimensions, catalog source passthrough; 305.5 MB streamed,
+  0 errors). `verify_r2_assets.py` now also checks size/nonzero/immutable-cache against
+  the manifest by default and `--sha` re-hashes all 297 objects — full `--sha` run passes.
+  Still needs Omar: legal/provenance sign-off per shipped product/material +
+  placement-readiness tiers (texture provenance is null in the manifest until then).
+- Step 5 (slice): `assessProtectedChange` is now enforced pre-dispatch in
+  `dispatchTools` (AI path, reused by manual sidebar path) via `protectionRefusal` +
+  `collectProtections` in `wright-tools.ts`; refusals name the exact node/decision and
+  mutate nothing; an AI cannot release Keep and delete the item in the same turn. Explicit
+  customer release remains allowed. `apply_style_profile` and surface changes are refused once an
+  approved direction exists. Direction check lives in tiny
+  `lib/direction-status.ts` so the 10 KB editorial tables stay out of the client bundle.
+  New `lib/tool-protection.test.ts` (7 tests). Frontend suite: **31 files / 142 tests**,
+  typecheck clean. Still open: isolated-graph dispatch refactor, proposal review UI
+  (schema `ProjectProposal` exists), manual `setScene`/`saveProject` bypasses, three
+  apartment fixtures + scoring.
+- Step 6: new `lib/commerce-operations.ts` + 8 tests — substitution request/decide/apply,
+  quote request/receive/accept/reject/expire, order place + `draft→…→delivered` transitions,
+  contractor assignment, issue raise/review/resolve/accept-as-is, change-order
+  create/decide, milestone evidence + pass/fail/waive, handover-for-review with
+  exceptions. Every op names actor + base revisions through `ProjectTransaction`; illegal
+  flows throw; approval-required paths fail preview with `DECISION_EVIDENCE_MISSING`.
+- Step 7: SSRF `safe_get` had the guards but lacked tests for the rest — added oversized
+  body, MIME/final-URL, too-many-redirects, IP-pinning-with-Host-preserved, and
+  redirect-rebinding refusal (backend suite covers all). Share links: added token
+  uniqueness/unguessability, revoked≡unknown indistinguishability, project-leak test.
+  Missing by design (needs a migration + product call, not snuck in): **share-link expiry
+  does not exist** — decide retention/TTL with Omar before staging.
+- Step 8: new `pascal-experiment/scripts/perf-budget.mjs` (transfer budgets, no browser)
+  + `perf-smoke.playwright.mjs` (browser gates, needs Playwright + real browser — NOT run
+  here). First measured run on the standalone server: project route 12 code files,
+  979,390 B raw (== baseline) / 265,675 B gzip = **+444 B (+0.17%) over the 265,231
+  baseline — reviewed, attributed to the protection-gate wiring, accepted**. Home route
+  +3.1 KB gzip (~1%, chunk reshuffle, accepted). Baseline number unchanged; this paragraph
+  is the explicit review. Also found: standalone serves `/_next/static` only after copying
+  `.next/static` into `.next/standalone/.next/` (Dockerfile already does this; local boots
+  must repeat it).
+- Step 1 leftover still blocked on infra: Docker Desktop daemon unresponsive again
+  (`docker ps` hangs); deps stage already proven. C: disk was 0.13 GB free, `npm cache
+  verify` reclaimed ~1.8 GB — watch disk before the next build.
+- Blocked on Omar (no code can proceed): consented Cairo apartment + measurements (step 4),
+  staging secrets + accounts (step 2), legal/provenance + share TTL (steps 3/7), browser
+  runs (steps 1/8), paid smoke approvals + pilot + DNS (step 9).
 
 ### 2. Prove production auth and database isolation
 
@@ -435,30 +511,10 @@ Print/PDF during automated browser verification because the native dialog blocks
 
 ## First action for the next model
 
-Continue **remaining step 1**; the CDN contract, route tests, Dockerfile, `render.yaml`
-Docker decision, R2 audit, and standalone boot proof are done (see step-1 progress above).
-
-```powershell
-cd C:\Users\omarl\OneDrive\Desktop\wright
-git status --short --branch
-
-# 1. Retry once Docker Desktop is healthy (daemon was hanging 2026-09-14):
-cd pascal-experiment
-docker build -f Dockerfile -t wright-web:verify .
-docker run --rm -p 3100:3000 `
-  -e PORT=3000 `
-  -e WRIGHT_API_ORIGIN=http://127.0.0.1:8000 `
-  -e R2_PUBLIC_BASE_URL=https://pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev `
-  wright-web:verify
-# Expect: /health, /, /projects/new, /projects/<id> all 200 through the container,
-# and the image contains no frontend/public asset tree inside.
-# 2. Production-browser pass (needs a real browser): direct-R2 network sweep with local
-#    proxy routes disabled, zero console errors, one cold reload, heap/transfer numbers
-#    for the perf-budget baseline (step 8).
-# 3. Backend suite is untouched by this branch but re-confirm before step 2:
-#    cd backend; .\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider
-# 4. Only then move to production auth step 2.
-```
+Use `DEPLOY.md` as the single cutover checklist. First make the candidate commit self-contained and
+push it, then repair/restart Docker Desktop and run both exact image builds. The next meaningful
+gate is a Pascal preview deployment wired to production Supabase/R2 and two real test accounts—not
+more localhost feature work. Do not move the live hostname until the staging matrix and pilot pass.
 
 Do not deploy, purchase, call paid providers, rewrite the old DeepSeek shell, restore Project Path,
 or discard unrelated dirty files without Omar's explicit approval.

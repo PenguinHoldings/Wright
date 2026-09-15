@@ -1,66 +1,149 @@
-# Deploying Wright
+# Pascal production cutover runbook
 
-Stack (first cut): **backend** container on Render/Railway · **frontend** static on
-Cloudflare Pages · **data + auth** on Supabase · **assets** on Cloudflare R2. All secrets
-live in host env, never in git.
+This is the reversible procedure for replacing the legacy `deepseek` deployment with
+`pascal-deploy-proof`. Never delete the old deployment or branch during cutover.
 
-## 1 · Backend (Render / Railway)
+## Current decision
 
-- Build from `backend/Dockerfile` (blueprint: `render.yaml`).
-- Env (see `backend/.env.example`): `OPENROUTER_API_KEY`, `FAL_KEY`, `GEMINI_API_KEY`,
-  `LLM_PROVIDER=openrouter`, `APP_ENV=production`, `ALLOWED_ORIGINS=<frontend origin(s)>`,
-  `DATABASE_URL` (Supabase **session/pooler** URL), `SUPABASE_URL`, and the `R2_*` keys.
-- **Migrate the schema** (prod does NOT auto-create — that's dev only):
-  ```bash
-  alembic upgrade head
-  ```
-- Health check: `GET /api/health`.
+The Pascal image, proxy, CDN routes, browser shell, tests, and asset inventory are locally proven.
+Do **not** move the live hostname until the production-backed staging gates below pass. Those gates
+need real Supabase, provider, browser, and customer evidence and cannot be proved from source alone.
 
-## 2 · Frontend (Cloudflare Pages)
+## Target
 
-- Build: `npm run build` in `frontend/`, output dir `dist/`.
-- `public/_redirects` ships the SPA fallback so `/s/<token>` share links resolve.
-- Env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (turns sign-in on).
-- **API routing** — set **`VITE_API_BASE_URL`** to the backend origin (e.g.
-  `https://wright-api.onrender.com`). All calls go through `apiUrl()` and target it. Also set
-  the backend's `ALLOWED_ORIGINS` to the frontend origin for CORS. (Leave `VITE_API_BASE_URL`
-  unset only for a single-origin deploy where the backend serves the frontend.)
+- `wright-web`: Render Docker service from `pascal-experiment/Dockerfile`.
+- `wright-api`: Render Docker service from `backend/Dockerfile`.
+- Supabase: production Postgres and Auth. Cloudflare R2: catalog assets and persisted artifacts.
+- DeepSeek deployment: unchanged rollback target through the observation window.
 
-## 3 · Supabase (Postgres + Auth)
+`render.yaml` is the source of truth. Both Render services use Starter so production does not
+inherit backend cold starts. Syncing it has a billing impact and needs operator approval.
 
-- `DATABASE_URL` → Connect dialog → transaction pooler (app) / session pooler (migrations).
-- Auth → URL config: **Site URL** + **Redirect URLs** must include the deployed frontend
-  origin. Enable Email (magic link); Google needs a Google OAuth client.
-- Backend verifies tokens via JWKS at `{SUPABASE_URL}/auth/v1/.well-known/jwks.json`.
+## 1. Create the preview deployment
 
-## 4 · Cloudflare R2 (assets + renders)
+1. Commit the complete candidate and push it: `git push -u origin pascal-deploy-proof`.
+2. Create/update a Render Blueprint from root `render.yaml` and verify both Docker contexts.
+3. Enter every `sync: false` value in Render. New `sync: false` entries do not prompt on later
+   Blueprint syncs, so compare the dashboard manually against the lists below.
+4. Set backend variables:
 
-- `R2_*` env in the backend → renders copy off FAL's ephemeral URLs into the bucket.
-- Enable the bucket's public dev URL (or a custom domain) → `R2_PUBLIC_BASE_URL`.
-- **CORS is REQUIRED** — the browser won't use a cross-origin asset as a WebGL texture/model
-  without it (everything renders **black**). In R2 → bucket → Settings → CORS Policy, add:
-  ```json
-  [{ "AllowedOrigins": ["*"], "AllowedMethods": ["GET", "HEAD"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }]
-  ```
-  (Tighten `AllowedOrigins` to your Pages + localhost origins if you prefer.)
-- Optional: a 30-day object lifecycle rule on `renders/` to bound storage.
+   ```text
+   APP_ENV=production
+   LLM_PROVIDER=openrouter
+   OPENROUTER_MODEL=<approved model id>
+   ALLOWED_ORIGINS=https://<preview-host>,https://<live-host>
+   DATABASE_URL=<Supabase pooler URL>
+   SUPABASE_URL=https://<project-ref>.supabase.co
+   OPENROUTER_API_KEY=<secret>
+   FAL_KEY=<secret>
+   GEMINI_API_KEY=<secret, only if used>
+   R2_BUCKET=<bucket>
+   R2_ENDPOINT=<S3 endpoint>
+   R2_ACCESS_KEY_ID=<secret>
+   R2_SECRET_ACCESS_KEY=<secret>
+   R2_PUBLIC_BASE_URL=https://<asset-host>
+   ```
 
-## 5 · 3D asset delivery (DONE)
+5. Set web variables:
 
-Assets are out of git (purged from history) and served from R2:
-- `npm run optimize:assets` Draco-compresses the GLBs (222 MB → ~39 MB) into `.asset-build/`.
-- `python scripts/upload_assets_r2.py` uploads the compressed GLBs + textures to R2.
-- The app loads them via `VITE_ASSET_BASE_URL` (set to `R2_PUBLIC_BASE_URL`); the Draco
-  decoder is enabled in the viewport (`useGLTF(url, true)`), backward-compatible with the
-  uncompressed local files used in dev.
-- **Remember the R2 CORS policy (§4)** or assets render black.
+   ```text
+   WRIGHT_API_ORIGIN=https://<wright-api-host>
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable anon key>
+   NEXT_PUBLIC_OPENROUTER_MODEL=<approved client label>
+   NEXT_PUBLIC_ASSET_BASE_URL=https://<asset-host>
+   NEXT_PUBLIC_TEXTURE_BASE_URL=https://<asset-host>
+   R2_PUBLIC_BASE_URL=https://<asset-host>
+   ```
 
-Bundle is code-split (`vite.config.ts`): app ≈ 280 KB, three/r3f/pathtracer as separate
-cacheable chunks. (Textures are still uncompressed — KTX2 is a later win.)
+   `WRIGHT_API_ORIGIN` and `NEXT_PUBLIC_*` are build inputs: rebuild the image after changing one.
+   Never put a private secret in a web build argument or `NEXT_PUBLIC_*` variable.
 
-## Pre-flight
-- [ ] `cd backend && docker build -t wright-api .`
-- [ ] `alembic upgrade head` against Supabase
-- [ ] `cd frontend && npm run build && npm run test`
-- [ ] `APP_ENV=production`, `ALLOWED_ORIGINS`, all keys set
-- [ ] Open a `/s/<token>` link on the deployed host → renders (SPA fallback works)
+6. In Supabase Auth, set the intended live Site URL and add preview and live redirect URLs.
+7. Take a database backup, then run `alembic upgrade head` against production and confirm head
+   `a1c2e3f40db7`.
+8. Run `scripts/verify_r2_assets.py` against production R2. Require all 180 models and 117 textures,
+   correct MIME/cache metadata, and CORS for `GET`/`HEAD` from preview and live origins.
+9. Deploy API, require `/api/health` = 200; deploy web, require `/health` = 200. Attach only a
+   separate preview hostname. Do not move live traffic.
+
+## 2. Pass staging acceptance
+
+Store evidence tied to the exact commit and images:
+
+- Through the web origin, `/`, `/projects/new`, `/projects/<owned-id>`, `/api/health`, and
+  `/api/catalog/assets` succeed; a GLB and texture load from R2 with correct MIME/CORS.
+- Two-account IDOR: Alice cannot list, read, overwrite, or delete Bob's project.
+- Real apartment: create, edit, save, sign out, cold reload, and restore with IDs, geometry,
+  product, finish, opening, annotation, Keep, and revisions intact.
+- Exactly one canvas after boot and ten tab switches; no console errors, failed chunks, broken
+  assets, duplicate WebGL contexts, or material/texture multiplication.
+- Ask is read-only; Propose does not mutate; Apply is one validated/reversible transaction;
+  protected direction/surface and Keep choices cannot be silently changed.
+- Catalog/bill never invent SKU, price, dimensions, or availability; unknown stays unknown.
+- Drawings, one issue package, quote/order, milestone evidence, issue/change order, and handover
+  remain revision-linked and auditable.
+- Share expiry/revocation/least-data, private uploads, signed-URL expiry, and deletion are verified.
+- Provider failure, revision conflict, save failure, asset failure, and job retry are safe and do
+  not duplicate charges or lose edits.
+- Record median/worst of three cold and warm project loads on the target laptop: cold <= 5 s,
+  warm <= 3 s, ten-tab heap growth < 25 MB, and explicitly review bundle growth over baseline.
+- Record Pascal/package rights, provider terms, quotas, spend caps, alerts, logs, and redaction.
+  Any paid provider smoke needs Omar's approval and an estimated cost first.
+
+Then run two invited projects for seven days without manual database repair. Track save failures,
+intervention minutes, provider spend, asset failures, and user-blocking errors.
+
+## 3. Cut over
+
+1. Record the exact DeepSeek commit/image, host settings, and rollback URL; take a fresh database
+   backup and freeze unrelated deploys.
+2. Add and verify the live custom domain on `wright-web`, including TLS and DNS. Keep the Render
+   subdomain available for direct health checks.
+3. Update Supabase URLs and API `ALLOWED_ORIGINS` for the final host; rebuild web if an input changed.
+4. Move the live hostname/DNS to Pascal. Keep DeepSeek intact.
+5. Smoke sign-in, owned-project open/save/reload, catalog asset, bill, share/revoke, and health.
+6. Monitor auth, cross-account denials, save conflicts, project-open failures, WebGL/assets, jobs,
+   latency, and spend through the observation window.
+
+## 4. Roll back
+
+Immediately roll back for data loss, cross-account exposure, repeated open/save failure, unbounded
+paid usage, invented catalog facts reaching a customer, or sustained critical errors.
+
+1. Route the live hostname back to the recorded DeepSeek deployment.
+2. Revert Auth URLs/CORS only if legacy requires it; leave Pascal preview available for diagnosis.
+3. Stop new Pascal writes and preserve logs, failed project IDs, image, and database state.
+4. Restore the database only for a migration/data incident after the restore is rehearsed; routing
+   rollback does not roll back current service configuration or data.
+5. Fix forward on `pascal-deploy-proof`, repeat staging, and schedule another cutover.
+
+After the observation window, archive legacy in a separate cleanup change. Keep `deepseek`.
+
+## Local release checks
+
+```powershell
+cd pascal-experiment
+npm ci
+npm test
+npm run typecheck
+npm run build
+
+cd ..\backend
+.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider --basetemp .\.test-tmp\release
+
+cd ..
+.\backend\.venv\Scripts\python.exe scripts\verify_r2_assets.py
+```
+
+Docker Desktop must also pass both image builds before staging:
+
+```powershell
+docker build -f pascal-experiment/Dockerfile -t wright-web:pascal `
+  --build-arg WRIGHT_API_ORIGIN=https://<wright-api-host> `
+  --build-arg NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co `
+  --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable-key> `
+  --build-arg NEXT_PUBLIC_ASSET_BASE_URL=https://<asset-host> `
+  --build-arg NEXT_PUBLIC_TEXTURE_BASE_URL=https://<asset-host> pascal-experiment
+docker build -f backend/Dockerfile -t wright-api:pascal backend
+```

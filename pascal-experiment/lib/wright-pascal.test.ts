@@ -40,8 +40,8 @@ describe('Wright and Pascal scene boundary', () => {
     const restored = pascalToWright(graph)
 
     expect(graph.rootNodeIds).toHaveLength(1)
-    expect(Object.keys(graph.materials ?? {}).length).toBeGreaterThan(0)
-    expect(Object.values(graph.nodes).filter((node) => node.type === 'wall').every((node) => Object.values((node as { slots: Record<string, string> }).slots).every((slot) => slot.startsWith('scene:')))).toBe(true)
+    expect(Object.keys(graph.materials ?? {})).toEqual([])
+    expect(Object.values(graph.nodes).filter((node) => node.type === 'wall').every((node) => Object.values((node as { slots: Record<string, string> }).slots).every((slot) => slot.startsWith('library:wright-')))).toBe(true)
     expect(restored.walls).toHaveLength(scene.walls.length)
     expect(restored.zones).toHaveLength(scene.zones.length)
     expect(restored.slabs).toHaveLength(scene.zones.length + 1)

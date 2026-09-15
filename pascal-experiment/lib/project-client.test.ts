@@ -24,8 +24,10 @@ describe('canonical project client', () => {
 
   it('renames and deletes without shipping a scene payload', async () => {
     const fetchMock = response(200, { id: 'p1', name: 'Renamed' })
-    await renameProject('p1', 'Renamed', 3)
-    expect(JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string)).toEqual({ name: 'Renamed', base_revision: 3 })
+    await renameProject('p1', 'Renamed', 3, 7)
+    expect(JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string)).toEqual({
+      name: 'Renamed', base_revision: 3, base_domain_revision: 7,
+    })
     response(204, null)
     await expect(deleteProject('p1')).resolves.toBeUndefined()
   })

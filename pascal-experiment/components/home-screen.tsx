@@ -21,6 +21,15 @@ function money(value: number | null): string {
   return value == null ? 'Not set' : `EGP ${Math.round(value).toLocaleString()}`
 }
 
+// The next consequential action for a home, derived from its summary — the R1.01
+// "what needs me next?" signal. No vanity metric outranks it.
+function nextAction(project: ProjectSummary): { label: string; text: string; needs: boolean } {
+  if (project.room_count === 0) return { label: 'Needs you', text: 'Add your measured rooms in Plan', needs: true }
+  if (project.unresolved_count > 0) return { label: 'Needs you', text: `Confirm ${project.unresolved_count} unresolved ${project.unresolved_count === 1 ? 'decision' : 'decisions'}`, needs: true }
+  if (project.budget_egp == null) return { label: 'Buy', text: 'Set a budget to price the home', needs: false }
+  return { label: 'Design', text: 'Continue designing your home', needs: false }
+}
+
 export default function HomeScreen() {
   const router = useRouter()
   const params = useSearchParams()
@@ -56,8 +65,19 @@ export default function HomeScreen() {
         return
       }
       if (dialog.kind === 'rename') {
-        const updated = await renameProject(dialog.project.id, name.trim() || 'Untitled home', dialog.project.graph_revision)
-        setProjects((current) => current.map((project) => project.id === updated.id ? { ...project, name: updated.name, updated_at: updated.updated_at, graph_revision: updated.scene.graphRevision } : project))
+        const updated = await renameProject(
+          dialog.project.id,
+          name.trim() || 'Untitled home',
+          dialog.project.graph_revision,
+          dialog.project.domain_revision,
+        )
+        setProjects((current) => current.map((project) => project.id === updated.id ? {
+          ...project,
+          name: updated.name,
+          updated_at: updated.updated_at,
+          graph_revision: updated.scene.graphRevision,
+          domain_revision: updated.scene.domainRevision,
+        } : project))
       } else {
         await deleteProject(dialog.project.id)
         setProjects((current) => current.filter((project) => project.id !== dialog.project.id))
@@ -106,7 +126,7 @@ export default function HomeScreen() {
           {loading ? <div className="mt-5 grid gap-3 md:grid-cols-2"><div className="h-52 animate-pulse rounded-2xl bg-inset" /><div className="h-52 animate-pulse rounded-2xl bg-inset" /></div> : projects.length ? (
             <div className="mt-5 grid gap-3 md:grid-cols-2">{projects.map((project) => (
               <article key={project.id} className="group relative overflow-hidden rounded-2xl border border-hairline bg-panel transition hover:border-line hover:shadow-hairline">
-                <button onClick={() => router.push(`/projects/${project.id}`)} className="block w-full p-5 text-left"><div className="flex items-start justify-between gap-4"><div className="min-w-0"><p className="truncate text-[16px] font-semibold tracking-[-.025em]">{project.name || 'Untitled home'}</p><p className="mt-1 font-data text-[10px] text-mute">ISSUE {String(project.graph_revision).padStart(2, '0')} · UPDATED {dateLabel(project.updated_at).toUpperCase()}</p></div><ArrowUpRight className="mt-0.5 h-4 w-4 text-mute transition group-hover:text-brass" /></div><div className="my-8 grid h-16 grid-cols-[1fr_1.5fr_.8fr] gap-1.5" aria-hidden="true"><span className="rounded-sm border border-line bg-ground" /><span className="rounded-sm border border-line bg-inset/70" /><span className="rounded-sm border border-line bg-ground" /></div><div className="grid grid-cols-3 border-t border-hairline pt-4 text-[10.5px]"><div><p className="text-mute">Rooms</p><p className="mt-1 font-data text-ink">{project.room_count || '—'}</p></div><div><p className="text-mute">Budget</p><p className="mt-1 truncate font-data text-ink">{money(project.budget_egp)}</p></div><div><p className="text-mute">Open issues</p><p className={`mt-1 font-data ${project.unresolved_count ? 'text-brass-deep' : 'text-ink'}`}>{project.unresolved_count}</p></div></div></button>
+                <button onClick={() => router.push(`/projects/${project.id}`)} className="block w-full p-5 text-left"><div className="flex items-start justify-between gap-4"><div className="min-w-0"><p className="truncate text-[16px] font-semibold tracking-[-.025em]">{project.name || 'Untitled home'}</p><p className="mt-1 font-data text-[10px] text-mute">ISSUE {String(project.graph_revision).padStart(2, '0')} · UPDATED {dateLabel(project.updated_at).toUpperCase()}</p></div><ArrowUpRight className="mt-0.5 h-4 w-4 text-mute transition group-hover:text-brass" /></div><div className="my-8 grid h-16 grid-cols-[1fr_1.5fr_.8fr] gap-1.5" aria-hidden="true"><span className="rounded-sm border border-line bg-ground" /><span className="rounded-sm border border-line bg-inset/70" /><span className="rounded-sm border border-line bg-ground" /></div><div className="grid grid-cols-3 border-t border-hairline pt-4 text-[10.5px]"><div><p className="text-mute">Rooms</p><p className="mt-1 font-data text-ink">{project.room_count || '—'}</p></div><div><p className="text-mute">Budget</p><p className="mt-1 truncate font-data text-ink">{money(project.budget_egp)}</p></div><div><p className="text-mute">Open issues</p><p className={`mt-1 font-data ${project.unresolved_count ? 'text-brass-deep' : 'text-ink'}`}>{project.unresolved_count}</p></div></div>{(() => { const next = nextAction(project); return <div className="mt-4 flex items-center gap-2 border-t border-hairline pt-3"><span className={`flex-none rounded-md px-1.5 py-0.5 font-data text-[9px] tracking-[0.04em] ${next.needs ? 'bg-gold-wash text-brass-deep' : 'bg-inset text-mute'}`}>{next.label.toUpperCase()}</span><span className="truncate text-[11px] text-ink-soft">{next.text}</span></div> })()}</button>
                 <div className="absolute bottom-3 right-3 flex translate-y-1 gap-1 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"><button onClick={() => { setName(project.name); setDialog({ kind: 'rename', project }) }} title={`Rename ${project.name}`} aria-label={`Rename ${project.name}`} className="rounded-md border border-hairline bg-panel p-2 text-mute shadow-hairline hover:text-ink"><Pencil className="h-3 w-3" /></button><button onClick={() => setDialog({ kind: 'delete', project })} title={`Delete ${project.name}`} aria-label={`Delete ${project.name}`} className="rounded-md border border-hairline bg-panel p-2 text-mute shadow-hairline hover:text-destructive"><Trash2 className="h-3 w-3" /></button></div>
               </article>
             ))}</div>

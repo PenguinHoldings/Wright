@@ -33,6 +33,7 @@ class ProjectUpdate(BaseModel):
     # Wright project documents carry a monotonically increasing graphRevision. A client must
     # declare which revision it edited so a stale browser never silently wins.
     base_revision: int | None = Field(default=None, ge=0)
+    base_domain_revision: int | None = Field(default=None, ge=0)
 
 
 class ProjectSummary(BaseModel):
@@ -43,6 +44,7 @@ class ProjectSummary(BaseModel):
     created_at: datetime
     updated_at: datetime
     graph_revision: int = 0
+    domain_revision: int = 0
     room_count: int = 0
     unresolved_count: int = 0
     budget_egp: float | None = None
@@ -69,6 +71,7 @@ def _summary(project: models.Project) -> ProjectSummary:
     return ProjectSummary.model_validate(project).model_copy(
         update={
             "graph_revision": scene.get("graphRevision", 0),
+            "domain_revision": scene.get("domainRevision", 0),
             "room_count": sum(1 for node in nodes.values() if isinstance(node, dict) and node.get("type") == "zone"),
             "unresolved_count": len(unresolved),
             "budget_egp": brief.get("targetBudgetEgp"),
@@ -123,31 +126,50 @@ def update_project(
     user: models.User = Depends(get_current_user),
 ) -> models.Project:
     p = _owned(db, user, project_id)
-    canonical_name_update = body.name is not None and body.scene is None and isinstance(p.scene, dict) and p.scene.get("format") == "wright-project/2"
-    if (body.scene is not None or canonical_name_update) and body.base_revision is not None:
+    canonical_name_update = body.name is not None and body.scene is None and isinstance(p.scene, dict) and p.scene.get("format") in {"wright-project/2", "wright-project/3"}
+    if body.scene is not None or canonical_name_update:
+        current_format = p.scene.get("format") if isinstance(p.scene, dict) else None
+        if current_format in {"wright-project/2", "wright-project/3"} and body.base_revision is None:
+            raise HTTPException(status_code=409, detail={"message": "base revision required"})
+        if current_format == "wright-project/3" and body.base_domain_revision is None:
+            raise HTTPException(status_code=409, detail={"message": "base domain revision required"})
         current_revision = p.scene.get("graphRevision", 0) if isinstance(p.scene, dict) else 0
-        if current_revision != body.base_revision:
+        current_domain_revision = p.scene.get("domainRevision", 0) if isinstance(p.scene, dict) else 0
+        graph_conflict = body.base_revision is not None and current_revision != body.base_revision
+        domain_conflict = body.base_domain_revision is not None and current_domain_revision != body.base_domain_revision
+        if graph_conflict or domain_conflict:
+            detail = {
+                "message": "project changed in another session",
+                "current_revision": current_revision,
+                "base_revision": body.base_revision,
+            }
+            if body.base_domain_revision is not None:
+                detail.update({
+                    "current_domain_revision": current_domain_revision,
+                    "base_domain_revision": body.base_domain_revision,
+                })
             raise HTTPException(
                 status_code=409,
-                detail={
-                    "message": "project changed in another session",
-                    "current_revision": current_revision,
-                    "base_revision": body.base_revision,
-                },
+                detail=detail,
             )
     if body.name is not None:
         p.name = body.name
     if canonical_name_update:
         db.add(models.SceneVersion(project_id=p.id, scene=p.scene, schema_version=p.schema_version))
         next_scene = deepcopy(p.scene)
-        next_revision = int(next_scene.get("graphRevision", 0)) + 1
-        next_scene["graphRevision"] = next_revision
+        is_v3 = next_scene.get("format") == "wright-project/3"
+        next_graph_revision = int(next_scene.get("graphRevision", 0)) + (0 if is_v3 else 1)
+        next_domain_revision = int(next_scene.get("domainRevision", 0)) + (1 if is_v3 else 0)
+        next_scene["graphRevision"] = next_graph_revision
+        if is_v3:
+            next_scene["domainRevision"] = next_domain_revision
         meta = next_scene.get("meta") if isinstance(next_scene.get("meta"), dict) else {}
         next_scene["meta"] = {
             **meta,
             "name": body.name,
             "updatedAt": datetime.now(timezone.utc).isoformat(),
-            "syncedGraphRevision": next_revision,
+            "syncedGraphRevision": next_graph_revision,
+            **({"syncedDomainRevision": next_domain_revision} if is_v3 else {}),
         }
         p.scene = next_scene
         p.schema_version = models.CURRENT_SCHEMA_VERSION

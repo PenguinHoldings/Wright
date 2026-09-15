@@ -18,6 +18,7 @@ import type { WrightAsset } from '@/lib/wright-types'
 import WrightMark from './wright-mark'
 import type { EditorialBrief } from '@/lib/editorial-brief'
 import { applyWrightViewerQuality } from '@/lib/viewer-quality'
+import { registerWrightGraphMaterials } from '@/lib/wright-material-library'
 
 const LazyChatPanel = lazy(() => import('./chat-panel'))
 const LazyDesignPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.DesignPanel })))
@@ -27,6 +28,8 @@ const LazyBillStage = lazy(() => import('./stage-panels').then((module) => ({ de
 const LazyDrawingsStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.DrawingsStage })))
 const LazyRendersStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.RendersStage })))
 const LazyBuildStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.BuildStage })))
+const LazyPlanStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.PlanStage })))
+const LazyHandoverStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.HandoverStage })))
 const LazyEditorialOnboarding = lazy(() => import('./editorial-onboarding'))
 
 function DeferredSidebar({ label, children }: { label: string; children: ReactNode }) {
@@ -43,9 +46,11 @@ function WrightAiSidebar() { return <DeferredSidebar label="Wright"><LazyChatPan
 function WrightDesignSidebar() { return <DeferredSidebar label="Design your home"><LazyDesignPanel /></DeferredSidebar> }
 function PascalBuildSidebar() { return <DeferredSidebar label="Build tools"><LazyBuildPanel /></DeferredSidebar> }
 
+// Chat-forward, per the cursor-style vision: Wright (chat) is the default left panel, with
+// the design tools and advanced build tools alongside it.
 const SIDEBAR_TABS = [
-  { id: 'design', label: 'Design your home', component: WrightDesignSidebar, icon: <Home className="h-5 w-5" />, mobileIcon: <Home className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
   { id: 'wright-ai', label: 'Wright', component: WrightAiSidebar, icon: <WrightMark />, mobileIcon: <WrightMark />, mobileDefaultSnap: 0.72 },
+  { id: 'design', label: 'Design your home', component: WrightDesignSidebar, icon: <Home className="h-5 w-5" />, mobileIcon: <Home className="h-5 w-5" />, mobileDefaultSnap: 0.72 },
   { id: 'build', label: 'Advanced build tools', component: PascalBuildSidebar, icon: <Hammer className="h-5 w-5" />, mobileIcon: <Hammer className="h-5 w-5" />, mobileDefaultSnap: 0.65 },
 ]
 
@@ -55,6 +60,8 @@ function StageOverlay({ stage }: { stage: Stage }) {
     : stage === 'bill' ? <LazyBillStage />
     : stage === 'drawings' ? <LazyDrawingsStage />
     : stage === 'renders' ? <LazyRendersStage />
+    : stage === 'plan' ? <LazyPlanStage />
+    : stage === 'handover' ? <LazyHandoverStage />
     : <LazyBuildStage />
   return (
     <ChunkBoundary label={`${stage[0]?.toUpperCase()}${stage.slice(1)}`}>
@@ -96,11 +103,13 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
   const collections = useScene((state) => state.collections)
   const materials = useScene((state) => state.materials)
   const installedPlugins = useScene((state) => state.installedPlugins)
+  const activeSidebarPanel = useEditor((state) => state.activeSidebarPanel)
   const [assets, setAssets] = useState<WrightAsset[]>([])
   const [stage, setStage] = useState<Stage>('viewport')
   const [references, setReferences] = useState<ReferenceCard[]>([])
   const [renders, setRenders] = useState<RenderCard[]>([])
   const [budget, setBudget] = useState<number | null>(null)
+  const [projectName, setProjectName] = useState('Opening home…')
   const [source, setSource] = useState('loading project…')
   const [saveStatus, setSaveStatus] = useState('loading')
   const [editorLoading, setEditorLoading] = useState(true)
@@ -127,9 +136,11 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
         })
         setReferences(loaded.document.references.map(({ id, url, label, pinned }) => ({ id, url, label, pinned })))
         setBudget(loaded.document.brief.targetBudgetEgp)
+        setProjectName(loaded.document.meta.name)
         loadedDirection.current = loaded.document.direction
         setEditorialBrief(loaded.document.direction)
         setSource(loaded.source); setSaveStatus('saved'); setLoadMessage('Preparing the 3D workspace')
+        registerWrightGraphMaterials(loaded.graph)
         return loaded.graph
       })
     }
@@ -141,7 +152,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
     try {
       const result = await saveProject(next, {
         brief: { targetBudgetEgp: budget }, direction: editorialBrief, references,
-      }, options)
+      }, { ...options, graphChanged: true })
       setSaveStatus(result.remote === 'offline' ? 'offline' : 'saved')
       setSaveIssue(result.remote === 'offline' ? 'offline' : null)
     } catch (error) {
@@ -184,9 +195,9 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
 
   useEffect(() => {
     if (editorLoading) return
-    // Pascal remembers its last professional sidebar globally. Wright project entry is a product
-    // boundary: every home opens on the room-focused design surface, never a stale CAD tool panel.
-    useEditor.getState().setActiveSidebarPanel('design')
+    // Chat-forward, per the cursor-style vision: every home opens on the Wright conversation rail,
+    // not a stale professional CAD panel. Design tools and build tools remain one click away.
+    useEditor.getState().setActiveSidebarPanel('wright-ai')
   }, [editorLoading])
 
   useEffect(() => {
@@ -208,7 +219,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
         { name: 'set_floor_material', arguments: { zone_waypoint: `region:${living.id}`, material_spec: brief.palette.floor } },
         { name: 'furnish_room', arguments: { region: `region:${living.id}`, groups: [{ template: 'seating_group', assets: { sofa: sofa.key, armchair: chair.key, rug: rug.key, coffee_table: table.key, storage: storage.key, lighting: lighting.key } }] } },
         { name: 'set_lighting', arguments: { preset: brief.vector.light > 0 ? 'soft_daylight' : 'warm_evening' } },
-      ])
+      ], { protectedDecisionApproval: true })
       const failed = results.filter((result) => !result.ok)
       if (failed.length) {
         useScene.temporal.getState().undo()
@@ -216,7 +227,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
       }
     }
     localStorage.setItem('wright.pascal.profile', brief.collectionId)
-    void saveProject(sceneGraphSnapshot(), { direction: brief })
+    void saveProject(sceneGraphSnapshot(), { direction: brief }, { graphChanged: apply })
     setEditorialBrief(brief)
     setStage('viewport')
     useEditor.getState().setActiveSidebarPanel('design')
@@ -282,7 +293,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
     const next = typeof value === 'function' ? value(current) : value
     void saveProject(sceneGraphSnapshot(), { brief: { targetBudgetEgp: next } })
     return next
-  }), requestCapture, saveStatus, source }), [scene, assets, stage, references, renders, budget, requestCapture, saveStatus, source])
+  }), requestCapture, openDirectionStudy: () => setDirectionOpen(true), saveStatus, source }), [scene, assets, stage, references, renders, budget, requestCapture, saveStatus, source])
 
   return (
     <ExperimentContext.Provider value={context}>
@@ -291,9 +302,9 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
           layoutVersion="v2"
           projectId={projectId}
           sidebarTabs={SIDEBAR_TABS}
-          navbarSlot={<WrightNavbar stage={stage} setStage={setStage} source={source} saveStatus={saveStatus} total={billFor(scene).total} onOpenDirection={() => setDirectionOpen(true)} />}
-          viewerToolbarLeft={stage === 'viewport' ? <ViewerToolbarLeft /> : undefined}
-          viewerToolbarRight={stage === 'viewport' ? <ViewerToolbarRight /> : undefined}
+          navbarSlot={<WrightNavbar stage={stage} setStage={setStage} projectName={projectName} source={source} saveStatus={saveStatus} total={billFor(scene).total} activePanel={activeSidebarPanel} />}
+          viewerToolbarLeft={stage === 'viewport' && activeSidebarPanel !== 'wright-ai' ? <ViewerToolbarLeft /> : undefined}
+          viewerToolbarRight={stage === 'viewport' && activeSidebarPanel !== 'wright-ai' ? <ViewerToolbarRight /> : undefined}
           stageOverlay={stage === 'viewport' ? undefined : <StageOverlay stage={stage} />}
           onLoad={onLoad}
           onSave={(next, options) => onSave(next as unknown as SceneGraph, options)}
@@ -301,6 +312,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
           onLoaderChange={setEditorLoading}
           onThumbnailCapture={onThumbnailCapture}
         />
+        <WorkspaceTabs stage={stage} setStage={setStage} activePanel={activeSidebarPanel} />
         {stage !== 'viewport' && (
           <div className="absolute inset-x-0 bottom-0 top-12 z-[80] md:hidden">
             <StageOverlay stage={stage} />
@@ -329,51 +341,67 @@ function SaveRecoveryBanner({ issue, onRetry, onDownload, onReload }: { issue: '
   return <aside role="alert" className="absolute inset-x-3 top-15 z-[120] mx-auto flex max-w-3xl items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-[11.5px] shadow-lg"><div className="min-w-0 flex-1"><p className="font-medium text-ink">{issue === 'conflict' ? 'This home changed in another session.' : 'Working from this device.'}</p><p className="mt-0.5 truncate text-mute">{issue === 'conflict' ? 'Your version is safe here. Download it before reopening the latest saved version.' : 'Your edits are safe locally and will sync when the connection returns.'}</p></div>{issue === 'conflict' ? <><button onClick={onDownload} className="whitespace-nowrap rounded-md border border-line px-2.5 py-1.5 text-ink-soft hover:bg-inset">Download recovery</button><button onClick={onReload} className="whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 font-medium text-white">Open latest</button></> : <button onClick={onRetry} className="whitespace-nowrap rounded-md border border-line px-2.5 py-1.5 text-ink-soft hover:bg-inset">Try sync</button>}</aside>
 }
 
-function WrightNavbar({ stage, setStage, source, saveStatus, total, onOpenDirection }: { stage: Stage; setStage: (stage: Stage) => void; source: string; saveStatus: string; total: number; onOpenDirection: () => void }) {
-  const [isPending, startTransition] = useTransition()
-  const tabs: { id: Stage; label: string }[] = [
-    { id: 'viewport', label: 'Viewport' }, { id: 'references', label: 'References' },
-    { id: 'bill', label: 'Bill' }, { id: 'drawings', label: 'Drawings' },
-    { id: 'renders', label: 'Renders' }, { id: 'build', label: 'Build' },
-  ]
+type WorkspaceTab = 'viewport' | 'catalog' | 'bill' | 'drawings' | 'renders' | 'build'
+
+const WORKSPACE_TABS: { id: WorkspaceTab; label: string }[] = [
+  { id: 'viewport', label: 'Viewport' },
+  { id: 'catalog', label: 'Catalog' },
+  { id: 'bill', label: 'Bill' },
+  { id: 'drawings', label: 'Drawings' },
+  { id: 'renders', label: 'Renders' },
+  { id: 'build', label: 'Build' },
+]
+
+function WorkspaceTabs({ stage, setStage, activePanel }: { stage: Stage; setStage: (stage: Stage) => void; activePanel: string }) {
+  const active: WorkspaceTab = stage === 'viewport' && activePanel === 'design' ? 'catalog'
+    : WORKSPACE_TABS.some((tab) => tab.id === stage) ? stage as WorkspaceTab
+    : 'viewport'
+  const select = (tab: WorkspaceTab) => {
+    if (tab === 'catalog') {
+      setStage('viewport')
+      useEditor.getState().setActiveSidebarPanel('design')
+      return
+    }
+    setStage(tab)
+    if (tab === 'viewport') useEditor.getState().setActiveSidebarPanel('wright-ai')
+  }
+  return (
+    <nav aria-label="Project workspace" className="wright-workspace-tabs absolute left-[380px] right-0 top-12 z-[70] flex h-9 items-stretch justify-center gap-0.5 border-b border-hairline bg-panel px-3">
+      {WORKSPACE_TABS.map((tab) => <button key={tab.id} onClick={() => select(tab.id)} aria-current={active === tab.id ? 'page' : undefined} className={`relative px-3 text-[12.5px] transition-colors ${active === tab.id ? 'text-ink' : 'text-mute hover:text-ink-soft'}`}>{tab.label}{active === tab.id && <span className="absolute inset-x-2.5 -bottom-px h-[2px] rounded-full bg-ink" />}</button>)}
+    </nav>
+  )
+}
+
+function WrightNavbar({ stage, setStage, projectName, source, saveStatus, total, activePanel }: { stage: Stage; setStage: (stage: Stage) => void; projectName: string; source: string; saveStatus: string; total: number; activePanel: string }) {
+  const [, startTransition] = useTransition()
+  const go = (next: Stage) => startTransition(() => setStage(next))
+  const openWorkspace = (panel: 'wright-ai' | 'design' | 'build') => startTransition(() => {
+    setStage('viewport')
+    useEditor.getState().setActiveSidebarPanel(panel)
+  })
   const saveLabel = saveStatus === 'saving' ? 'Saving…' : saveStatus === 'error' ? 'Save failed' : saveStatus === 'offline' ? 'Offline' : saveStatus === 'saved' ? 'Saved' : ''
-  const sourceLabel = source.replace(/^synthetic Luna smoke fixture$/, 'Synthetic fixture').replace(/^built-in experiment apartment$/, 'Example apartment')
   return (
     <nav className="relative flex h-12 min-w-0 flex-none items-center border-b border-hairline bg-panel px-3 text-ink">
-      <a href="/" className="flex min-w-0 items-center gap-2.5" aria-label="Back to your homes">
-        <span className="grid h-7 w-7 flex-none place-items-center rounded-md border border-line bg-panel text-brass shadow-hairline"><WrightMark className="h-3.5 w-3.5" /></span>
-        <div className="min-w-0 leading-none">
-          <p className="text-[13px] font-semibold tracking-[-0.015em]">Wright</p>
-          <p className="mt-1 max-w-32 truncate text-[9.5px] text-mute sm:max-w-44" title={source}>{sourceLabel}</p>
-        </div>
+      <a href="/" className="flex min-w-0 flex-none items-center gap-2.5" aria-label="Back to your homes">
+        <span className="grid h-7 w-7 flex-none place-items-center text-brass"><WrightMark className="h-4 w-4" /></span>
+        <span className="text-[15px] font-semibold tracking-[-0.025em]">Wright</span>
       </a>
 
-      <div className="absolute left-1/2 hidden -translate-x-1/2 items-stretch self-stretch md:flex">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => startTransition(() => setStage(tab.id))}
-            aria-current={stage === tab.id ? 'page' : undefined}
-            className={`relative px-3 text-[12px] transition-colors ${stage === tab.id ? 'text-ink' : 'text-mute hover:text-ink-soft'}`}
-          >
-            {tab.label}
-            {stage === tab.id && <span className="absolute inset-x-2.5 bottom-0 h-0.5 rounded-full bg-ink" />}
-          </button>
-        ))}
+      <div className="pointer-events-none absolute left-1/2 hidden min-w-0 -translate-x-1/2 text-center md:block">
+        <p className="max-w-72 truncate text-[12px] font-medium text-ink-soft" title={projectName}>{projectName}</p>
       </div>
 
-      <div className="ml-auto flex items-center gap-1.5">
-        {isPending && <span className="hidden text-[10px] text-mute lg:inline">Opening…</span>}
-        <button onClick={onOpenDirection} className="hidden rounded-md px-2 py-1 text-[10.5px] text-ink-soft hover:bg-inset sm:block">Direction</button>
-        {!!total && <button onClick={() => startTransition(() => setStage('bill'))} className="hidden rounded-md px-2 py-1 font-data text-[11px] text-ink-soft hover:bg-inset sm:block">EGP {Math.round(total).toLocaleString()}</button>}
+      <div className="ml-auto flex flex-none items-center gap-1">
+        {stage === 'viewport' && (
+          <div className="mr-1 hidden items-center rounded-md bg-inset p-0.5 sm:flex" aria-label="Workspace mode">
+            <button onClick={() => openWorkspace('wright-ai')} className={`rounded px-2.5 py-1 text-[11.5px] transition-colors ${activePanel === 'wright-ai' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}>Ask Wright</button>
+            <button onClick={() => openWorkspace('design')} className={`rounded px-2.5 py-1 text-[11.5px] transition-colors ${activePanel !== 'wright-ai' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}>Edit space</button>
+          </div>
+        )}
+        {!!total && <button onClick={() => go('bill')} title="Open budget" className="hidden rounded-md px-2 py-1 font-data text-[11px] text-ink-soft transition-colors hover:bg-inset hover:text-ink lg:block">EGP {Math.round(total).toLocaleString()}</button>}
         {saveLabel && <span className={`hidden whitespace-nowrap px-1 text-[10.5px] sm:inline ${saveStatus === 'error' ? 'text-destructive' : 'text-mute'}`}>{saveLabel}</span>}
         <button onClick={() => { if (window.confirm('Discard this device’s recovery copy and reopen the last saved project?')) { clearLocalProject(); location.reload() } }} title="Reopen saved project" aria-label="Reopen saved project" className="rounded-md p-2 text-mute transition-colors hover:bg-inset hover:text-ink"><RotateCcw className="h-3.5 w-3.5" /></button>
       </div>
-
-      <label className="sr-only" htmlFor="mobile-stage">Workspace view</label>
-      <select id="mobile-stage" value={stage} onChange={(event) => startTransition(() => setStage(event.target.value as Stage))} className="ml-2 max-w-28 rounded-md border border-hairline bg-panel px-2 py-1 text-[11px] text-ink md:hidden">
-        {tabs.map((tab) => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
-      </select>
     </nav>
   )
 }

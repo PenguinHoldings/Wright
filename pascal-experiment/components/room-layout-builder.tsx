@@ -5,6 +5,7 @@ import { useScene } from '@pascal-app/core'
 import { AlertCircle, Check, Grip, Plus, Ruler, Trash2, X } from 'lucide-react'
 import { buildMeasuredRoomScene, reconcileMeasuredRoomScene, roomsFromScene, validateRoomLayout, type ReconcileIssue, type RoomRect } from '@/lib/room-layout'
 import { wrightToPascal } from '@/lib/wright-pascal'
+import { registerWrightGraphMaterials } from '@/lib/wright-material-library'
 import type { WrightAsset, WrightScene } from '@/lib/wright-types'
 
 const PLAN_WIDTH = 14
@@ -100,6 +101,7 @@ export function RoomLayoutBuilder({ scene, assets, onClose }: { scene: WrightSce
     }
     const next = reconciled?.scene ?? buildMeasuredRoomScene(rooms, scene)
     const graph = wrightToPascal(next, assets)
+    registerWrightGraphMaterials(graph)
     useScene.getState().setScene(graph.nodes, graph.rootNodeIds, {
       collections: graph.collections,
       materials: graph.materials,

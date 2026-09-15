@@ -51,6 +51,7 @@ def test_create_list_get(client):
     assert [p["id"] for p in r.json()] == [pid]
     assert "scene" not in r.json()[0]  # summary omits the heavy scene blob
     assert r.json()[0]["graph_revision"] == 0
+    assert r.json()[0]["domain_revision"] == 0
     assert r.json()[0]["room_count"] == 0
 
     r = client.get(f"/api/projects/{pid}", headers=ALICE)
@@ -115,32 +116,104 @@ def test_update_rejects_stale_project_revision(client):
     assert client.get(f"/api/projects/{pid}", headers=ALICE).json()["scene"] == accepted
 
 
-def test_rename_updates_the_canonical_document_revision(client):
+@pytest.mark.parametrize(
+    ("document_format", "schema_version", "expected_graph", "expected_domain"),
+    [("wright-project/2", 2, 3, 0), ("wright-project/3", 3, 2, 5)],
+)
+def test_rename_updates_the_canonical_document_revision(
+    client, document_format, schema_version, expected_graph, expected_domain
+):
     initial = {
-        "format": "wright-project/2",
-        "schemaVersion": 2,
+        "format": document_format,
+        "schemaVersion": schema_version,
         "graphRevision": 2,
+        "domainRevision": 4 if document_format == "wright-project/3" else 0,
         "graph": {"nodes": {}, "rootNodeIds": []},
         "meta": {"name": "Old name", "createdAt": "2026-09-01T00:00:00Z", "updatedAt": "2026-09-01T00:00:00Z"},
     }
     pid = client.post("/api/projects", json={"name": "Old name", "scene": initial}, headers=ALICE).json()["id"]
     renamed = client.put(
         f"/api/projects/{pid}",
-        json={"name": "Family home", "base_revision": 2},
+        json={
+            "name": "Family home",
+            "base_revision": 2,
+            **({"base_domain_revision": 4} if document_format == "wright-project/3" else {}),
+        },
         headers=ALICE,
     )
     assert renamed.status_code == 200
     assert renamed.json()["name"] == "Family home"
     assert renamed.json()["scene"]["meta"]["name"] == "Family home"
-    assert renamed.json()["scene"]["graphRevision"] == 3
-    assert renamed.json()["scene"]["meta"]["syncedGraphRevision"] == 3
+    assert renamed.json()["scene"]["graphRevision"] == expected_graph
+    assert renamed.json()["scene"].get("domainRevision", 0) == expected_domain
+    assert renamed.json()["scene"]["meta"]["syncedGraphRevision"] == expected_graph
+    if document_format == "wright-project/3":
+        assert renamed.json()["scene"]["meta"]["syncedDomainRevision"] == expected_domain
 
     stale = client.put(
         f"/api/projects/{pid}",
-        json={"name": "Stale name", "base_revision": 2},
+        json={
+            "name": "Stale name",
+            "base_revision": 2,
+            **({"base_domain_revision": 4} if document_format == "wright-project/3" else {}),
+        },
         headers=ALICE,
     )
     assert stale.status_code == 409
+
+
+def test_v3_update_rejects_stale_domain_revision_even_when_graph_matches(client):
+    initial = {
+        "format": "wright-project/3",
+        "schemaVersion": 3,
+        "graphRevision": 2,
+        "domainRevision": 4,
+        "graph": {"nodes": {}, "rootNodeIds": []},
+        "meta": {"name": "Home"},
+    }
+    pid = client.post("/api/projects", json={"scene": initial}, headers=ALICE).json()["id"]
+    accepted = {**initial, "domainRevision": 5}
+    assert client.put(
+        f"/api/projects/{pid}",
+        json={"scene": accepted, "base_revision": 2, "base_domain_revision": 4},
+        headers=ALICE,
+    ).status_code == 200
+
+    stale = client.put(
+        f"/api/projects/{pid}",
+        json={
+            "scene": {**accepted, "domainRevision": 6},
+            "base_revision": 2,
+            "base_domain_revision": 4,
+        },
+        headers=ALICE,
+    )
+    assert stale.status_code == 409
+    assert stale.json()["detail"] == {
+        "message": "project changed in another session",
+        "current_revision": 2,
+        "base_revision": 2,
+        "current_domain_revision": 5,
+        "base_domain_revision": 4,
+    }
+
+
+def test_v3_update_requires_both_revision_preconditions(client):
+    initial = {
+        "format": "wright-project/3",
+        "schemaVersion": 3,
+        "graphRevision": 1,
+        "domainRevision": 1,
+        "graph": {"nodes": {}, "rootNodeIds": []},
+    }
+    pid = client.post("/api/projects", json={"scene": initial}, headers=ALICE).json()["id"]
+    response = client.put(
+        f"/api/projects/{pid}",
+        json={"scene": {**initial, "domainRevision": 2}, "base_revision": 1},
+        headers=ALICE,
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"] == {"message": "base domain revision required"}
 
 
 def test_ownership_is_enforced_on_read(client):

@@ -8,6 +8,7 @@ export interface ProjectSummary {
   created_at: string
   updated_at: string
   graph_revision: number
+  domain_revision: number
   room_count: number
   unresolved_count: number
   budget_egp: number | null
@@ -36,6 +37,13 @@ export const listProjects = () => request<ProjectSummary[]>('/projects')
 export const getProject = (id: string) => request<ProjectRecord>(`/projects/${id}`)
 export const createProject = (name: string, mode: 'blank' | 'example' = 'blank') =>
   request<ProjectRecord>('/wright/projects', { method: 'POST', body: JSON.stringify({ name, mode }) })
-export const renameProject = (id: string, name: string, baseRevision: number) =>
-  request<ProjectRecord>(`/projects/${id}`, { method: 'PUT', body: JSON.stringify({ name, base_revision: baseRevision }) })
+export const renameProject = (id: string, name: string, baseGraphRevision: number, baseDomainRevision: number) =>
+  request<ProjectRecord>(`/projects/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      name,
+      base_revision: baseGraphRevision,
+      base_domain_revision: baseDomainRevision,
+    }),
+  })
 export const deleteProject = (id: string) => request<void>(`/projects/${id}`, { method: 'DELETE' })

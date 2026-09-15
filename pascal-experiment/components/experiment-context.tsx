@@ -3,7 +3,7 @@
 import { createContext, useContext, type Dispatch, type SetStateAction } from 'react'
 import type { WrightAsset, WrightScene } from '@/lib/wright-types'
 
-export type Stage = 'viewport' | 'references' | 'bill' | 'drawings' | 'renders' | 'build'
+export type Stage = 'viewport' | 'references' | 'bill' | 'drawings' | 'renders' | 'build' | 'plan' | 'handover'
 export interface ReferenceCard { id: string; url: string; label: string; pinned: boolean }
 export interface RenderCard { id: string; url: string; createdAt: number; mode: 'viewport' | 'ai' }
 
@@ -19,6 +19,7 @@ export interface ExperimentContextValue {
   budget: number | null
   setBudget: Dispatch<SetStateAction<number | null>>
   requestCapture: (renderWithAi?: boolean) => void
+  openDirectionStudy: () => void
   saveStatus: string
   source: string
 }

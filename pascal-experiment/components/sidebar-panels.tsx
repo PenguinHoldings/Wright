@@ -102,7 +102,10 @@ export function DesignPanel() {
     setOpeningError(result?.ok ? null : result?.error ?? 'That opening could not be changed.')
   }
   const editItem = (name: 'set_item_retained' | 'delete_object', args: Record<string, unknown>) => {
-    const result = dispatchToolsAsTurn([{ name, arguments: args }])[0]
+    const result = dispatchToolsAsTurn(
+      [{ name, arguments: args }],
+      name === 'set_item_retained' ? { protectedDecisionApproval: true } : undefined,
+    )[0]
     setItemError(result?.ok ? null : result?.error ?? 'That item could not be changed.')
   }
   const frameItem = (itemId: string) => {
@@ -158,6 +161,15 @@ export function DesignPanel() {
           <button onClick={() => { localStorage.setItem('wright.pascal.design-section', 'rooms'); setSection('rooms'); if (wallId === 'all') setWallId(roomWalls[0]?.id ?? 'all') }} aria-pressed={section === 'rooms'} className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[11px] font-medium ${section === 'rooms' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}><DoorOpen className="h-3.5 w-3.5" /> Room</button>
         </div>
       </header>
+
+      {readiness && (
+        <div className="flex items-center gap-2 border-b border-hairline bg-gold-wash/60 px-3 py-2">
+          <span className="flex-none rounded-md bg-panel px-1.5 py-0.5 font-data text-[8.5px] tracking-[0.04em] text-brass-deep">NEXT</span>
+          {readiness.missing.length > 0
+            ? <p className="text-[10.5px] leading-4 text-ink-soft">Decide the <span className="font-medium text-ink">{readiness.missing[0]}</span> for {selectedZone.name}{readiness.missing.length > 1 ? ` · ${readiness.missing.length - 1} more after` : ''}.</p>
+            : <p className="text-[10.5px] leading-4 text-ink-soft">{selectedZone.name} has its essential roles. Refine, or move to another room.</p>}
+        </div>
+      )}
 
       {section === 'products' ? <>
         <div className="border-b border-hairline px-3 py-3">

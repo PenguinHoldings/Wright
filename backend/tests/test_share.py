@@ -64,3 +64,32 @@ def test_revoke_is_owner_only(client):
 
 def test_unknown_token_is_404(client):
     assert client.get("/api/share/does-not-exist").status_code == 404
+
+
+def test_tokens_are_unique_and_unguessable_shaped(client):
+    tokens = {
+        client.post("/api/share", json={"image_url": "x"}, headers=ALICE).json()["token"]
+        for _ in range(50)
+    }
+    assert len(tokens) == 50  # no collisions, not sequential
+    for token in tokens:
+        assert len(token) >= 16
+
+
+def test_revoked_and_unknown_tokens_are_indistinguishable(client):
+    token = client.post("/api/share", json={"image_url": "x"}, headers=ALICE).json()["token"]
+    assert client.delete(f"/api/share/{token}", headers=ALICE).status_code == 204
+    revoked = client.get(f"/api/share/{token}")
+    unknown = client.get("/api/share/does-not-exist-at-all")
+    assert revoked.status_code == unknown.status_code == 404
+    assert revoked.json() == unknown.json()  # same shape: no oracle for guessing tokens
+
+
+def test_public_read_never_leaks_owner_even_with_project(client):
+    pid = client.post("/api/projects", json={"name": "P", "scene": {}}, headers=ALICE).json()["id"]
+    token = client.post(
+        "/api/share", json={"image_url": "x", "project_id": pid}, headers=ALICE
+    ).json()["token"]
+    body = client.get(f"/api/share/{token}").json()
+    assert "project_id" not in body
+    assert "user_id" not in body
