@@ -22,9 +22,8 @@ R2. The legacy DeepSeek deployment must stay available for immediate routing rol
 
 - [x] Package deployment-critical Pascal/backend work in commit `5dbc675`.
 - [x] Preserve unrelated dirty research, rejected Project Path, artifacts, and scratch scripts.
-- [ ] Push with `git push -u origin pascal-deploy-proof`. The prepared push to
-  `https://github.com/PenguinHoldings/Wright.git` is blocked pending explicit approval to export
-  this committed repository content to that GitHub destination.
+- [x] Push with `git push -u origin pascal-deploy-proof`; remote verification matched local commit
+  `e20d706714b58f9d8fc2016e288a56f46ecc2c27` before this ledger-only status update.
 - [ ] From a clean checkout, run Pascal tests/typecheck/build and backend tests.
 - [ ] Build both Docker images. The web image must contain standalone Next output and must not contain
   `frontend/public/assets` or a baked localhost API origin.
@@ -127,7 +126,7 @@ only for a confirmed migration/data incident after the restore procedure is veri
 | Gate | State | Evidence |
 | --- | --- | --- |
 | E0 committed candidate | passed | `5dbc675` |
-| E0 execution implementation | passed locally | committed on `pascal-deploy-proof`; GitHub push awaits explicit destination approval |
+| E0 execution implementation | passed and pushed | `origin/pascal-deploy-proof` verified at `e20d706` before this ledger-only status update |
 | Pascal tests/typecheck/build | passed locally | 32 files / 153 tests; typecheck; production build |
 | Governed Ask/Propose/Apply | passed locally | isolated proposal, save-before-live-apply, stale/reject/undo/redo/reload tests |
 | Backend tests | passed locally | 132 tests |
