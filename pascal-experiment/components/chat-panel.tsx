@@ -1,18 +1,19 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Armchair, Paintbrush, Send, Square } from 'lucide-react'
+import { AlertTriangle, Armchair, Check, Paintbrush, Send, ShieldAlert, Square, X } from 'lucide-react'
 import { buildWaypoints } from '@/lib/spatial'
 import { useScene, type AnyNodeId } from '@pascal-app/core'
 import { useViewer } from '@pascal-app/viewer'
 import { useEditor } from '@pascal-app/editor'
 import { useExperiment } from './experiment-context'
-import { currentExperimentScene, dispatchToolsAsTurn, type ToolCall } from '@/lib/wright-tools'
+import { applyProposal, dispatchAskReadOnly, isReadOnlyTool, proposeToolCalls, rejectProposal, type WrightProposal } from '@/lib/proposal-flow'
 import { billFor, sceneSummary } from '@/lib/wright-scene'
 import WrightMark from './wright-mark'
 import { diffManualEdits, toolCallEdit, type ResolverEdit } from '@/lib/recent-edits'
 import type { WrightScene } from '@/lib/wright-types'
 import { addProjectDecision, currentProject } from '@/lib/wright-api'
+import { currentExperimentScene, type DispatchResult, type ToolCall } from '@/lib/wright-tools'
 
 type Checkpoint = { changes: number; billDelta: number; undoable: boolean; status?: 'applied' | 'undone' }
 type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string; tools?: { name: string; ok: boolean; detail: string }[]; checkpoint?: Checkpoint }
@@ -48,8 +49,6 @@ function selectedItemIds(): string[] {
   })
 }
 
-const NON_MUTATING_TOOLS = new Set(['measure', 'describe_scene', 'list_scene', 'query_region', 'peek_room', 'render_view', 'save_state'])
-
 function loadHistory(): ChatMessage[] {
   try {
     const value = JSON.parse(chatStorage().getItem(chatKey()) ?? '[]')
@@ -72,6 +71,25 @@ function ToolDetails({ tools, nested = false }: { tools: NonNullable<ChatMessage
       </div>
     </details>
   )
+}
+
+function ProposalReview({ proposal, busy, onApply, onReject }: { proposal: WrightProposal; busy: boolean; onApply: () => void; onReject: () => void }) {
+  const blocked = proposal.validationFailures.length > 0
+  const bill = proposal.billDeltaEgp
+  return <section role="region" aria-label="Proposal review" className="mt-2 overflow-hidden rounded-xl border border-brass/40 bg-panel shadow-hairline">
+    <header className="border-b border-hairline bg-gold-wash px-3 py-2.5">
+      <div className="flex items-start gap-2"><span className="mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-brass text-white"><Check className="h-3 w-3" /></span><div className="min-w-0"><p className="text-[11.5px] font-semibold text-ink">Proposal ready · review before Apply</p><p className="mt-0.5 text-[10px] leading-4 text-mute">{proposal.summary} Base graph {proposal.baseGraphRevision} · domain {proposal.baseDomainRevision}.</p></div></div>
+    </header>
+    <div className="space-y-3 px-3 py-3 text-[10.5px]">
+      <div><p className="font-data text-[9px] uppercase tracking-[.1em] text-mute">Affected rooms & nodes</p>{proposal.affectedRooms.length ? <div className="mt-1 space-y-1.5">{proposal.affectedRooms.map((room) => <div key={room.id}><div className="flex items-baseline justify-between gap-2"><span className="font-medium text-ink">{room.name}</span><span className="font-data text-[9px] text-mute">{room.nodeIds.length} node{room.nodeIds.length === 1 ? '' : 's'}</span></div><p className="mt-0.5 truncate font-data text-[8.5px] text-mute" title={room.nodeIds.join(', ')}>{room.nodeIds.join(' · ')}</p></div>)}</div> : <p className="mt-1 text-mute">No room geometry changed.</p>}</div>
+      <div><p className="font-data text-[9px] uppercase tracking-[.1em] text-mute">Catalog identities</p>{proposal.products.length ? <div className="mt-1 space-y-1.5">{proposal.products.map((product) => <div key={`${product.nodeId}:${product.change}`} className="rounded-md bg-inset px-2 py-1.5"><div className="flex items-baseline justify-between gap-2"><span className="font-medium text-ink">{product.name}</span><span className="font-data text-[9px] text-mute">{product.change}</span></div><p className="mt-0.5 truncate font-data text-[9px] text-mute">{product.assetKey} · {product.category}{product.retailer ? ` · ${product.retailer}` : ''}{product.priceEgp != null ? ` · EGP ${product.priceEgp.toLocaleString()}` : ' · price unresolved'}{product.url ? <>{' · '}<a className="underline" href={product.url} target="_blank" rel="noreferrer">source</a></> : ''}</p></div>)}</div> : <p className="mt-1 text-mute">No catalog products changed.</p>}</div>
+      <div className="flex items-center justify-between border-t border-hairline pt-2"><span className="font-data text-[9px] uppercase tracking-[.1em] text-mute">Bill delta</span><span className={`font-data text-[11px] ${bill && bill > 0 ? 'text-brass-deep' : 'text-ink-soft'}`}>{bill == null || bill === 0 ? 'EGP 0 · no priced change' : `${bill > 0 ? '+' : '−'} EGP ${Math.abs(Math.round(bill)).toLocaleString()}`}</span></div>
+      {!!proposal.uncertainty.length && <div className="rounded-md border border-line bg-inset/60 px-2 py-2"><p className="flex items-center gap-1 font-data text-[9px] uppercase tracking-[.1em] text-mute"><AlertTriangle className="h-3 w-3 text-brass" /> Uncertainty</p><ul className="mt-1 space-y-1 text-mute">{proposal.uncertainty.map((item) => <li key={item}>· {item}</li>)}</ul></div>}
+      {!!proposal.protectionConflicts.length && <div className="rounded-md border border-line bg-gold-wash px-2 py-2"><p className="flex items-center gap-1 font-data text-[9px] uppercase tracking-[.1em] text-brass-deep"><ShieldAlert className="h-3 w-3" /> Protected decisions</p><ul className="mt-1 space-y-1 text-ink-soft">{proposal.protectionConflicts.map((item) => <li key={`${item.kind}:${item.ref}`}>· {item.reason}</li>)}</ul><p className="mt-1 text-[9.5px] text-mute">Apply is the explicit customer approval. Hard blocks still cannot be bypassed.</p></div>}
+      {!!proposal.validationFailures.length && <div role="alert" className="rounded-md border border-destructive/30 bg-red-50 px-2 py-2"><p className="flex items-center gap-1 font-data text-[9px] uppercase tracking-[.1em] text-destructive"><AlertTriangle className="h-3 w-3" /> Validation conflicts</p><ul className="mt-1 space-y-1 text-destructive">{proposal.validationFailures.map((item) => <li key={`${item.code}:${item.path ?? item.message}`}>· {item.message}</li>)}</ul></div>}
+    </div>
+    <footer className="flex items-center justify-end gap-2 border-t border-hairline px-3 py-2.5"><button onClick={onReject} disabled={busy} className="inline-flex items-center gap-1 rounded-md border border-hairline px-2.5 py-1.5 text-[10.5px] text-ink-soft hover:border-line hover:text-ink disabled:opacity-50"><X className="h-3 w-3" /> Reject</button><button onClick={onApply} disabled={busy || blocked} className="inline-flex items-center gap-1 rounded-md bg-ink px-2.5 py-1.5 text-[10.5px] font-medium text-white hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40">{busy ? 'Saving…' : blocked ? 'Resolve conflicts first' : 'Apply and save'}</button></footer>
+  </section>
 }
 
 async function streamRound(messages: ResolverMessage[], payload: Record<string, unknown>, handlers: {
@@ -116,6 +134,8 @@ export default function ChatPanel() {
   const [draft, setDraft] = useState('')
   const [reasoning, setReasoning] = useState('')
   const [question, setQuestion] = useState<PendingQuestion>(null)
+  const [proposal, setProposal] = useState<WrightProposal | null>(null)
+  const [proposalBusy, setProposalBusy] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -125,7 +145,7 @@ export default function ChatPanel() {
 
   const send = async (text: string) => {
     const clean = text.trim()
-    if (!clean || running) return
+    if (!clean || running || proposal) return
     setInput(''); setQuestion(null); setRunning(true); setDraft(''); setReasoning('')
     const user: ChatMessage = { id: newId(), role: 'user', text: clean }
     const visible = [...messages, user]
@@ -192,27 +212,38 @@ export default function ChatPanel() {
           setMessages((current) => [...current, { id: newId(), role: 'assistant', text: finalText }])
           setDraft(''); return
         }
-        const billBefore = billFor(currentExperimentScene()).total
-        const historyBefore = useScene.temporal.getState().pastStates.length
-        const results = dispatchToolsAsTurn(pendingCalls.map(({ call }) => call), {
-          onRender: () => experiment.requestCapture(true),
-          onLook: () => experiment.setStage('viewport'),
-          onBudget: experiment.setBudget,
-        })
+        const requestedCalls = pendingCalls.map(({ call }) => call)
+        const hasMutation = requestedCalls.some((call) => !isReadOnlyTool(call.name))
+        let results: DispatchResult[]
+        if (hasMutation) {
+          if (!project) throw new Error('Open the project before asking Wright to prepare a change.')
+          const outcome = proposeToolCalls(requestedCalls, project, experiment.assets)
+          results = outcome.results
+          if (outcome.proposal) setProposal(outcome.proposal)
+          if (!outcome.proposal) {
+            setMessages((current) => [...current, {
+              id: newId(), role: 'assistant', text: outcome.error ?? 'Wright found no effective change.',
+              tools: results.map((result) => ({ name: result.tool, ok: result.ok, detail: result.detail ?? result.error ?? '' })),
+            }])
+            setDraft(''); setReasoning(''); return
+          }
+        } else {
+          results = dispatchAskReadOnly(requestedCalls, {
+            onLook: (_zoneId, _zoneName) => experiment.setStage('viewport'),
+          })
+        }
         const calls = pendingCalls.map((entry, index) => ({
           ...entry,
           result: results[index] ?? { tool: entry.call.name, ok: false, detail: 'tool returned no result' },
         }))
-        const mutating = calls.filter(({ call, result }) => result.ok && !NON_MUTATING_TOOLS.has(call.name))
-        rollingEdits = [...rollingEdits, ...mutating.map(({ call, result }) => toolCallEdit(call.name, call.arguments, result.detail ?? result.error ?? ''))].slice(-24)
-        writeJson(RECENT_EDITS_KEY, rollingEdits)
-        writeJson(SEEN_SCENE_KEY, currentExperimentScene())
-        const checkpoint: Checkpoint | undefined = mutating.length ? {
-          changes: mutating.length,
-          billDelta: billFor(currentExperimentScene()).total - billBefore,
-          undoable: useScene.temporal.getState().pastStates.length > historyBefore,
-          status: 'applied',
-        } : undefined
+        if (hasMutation) {
+          setMessages((current) => [...current, {
+            id: newId(), role: 'assistant',
+            text: answer.trim() || 'I prepared a proposal for your review.',
+            tools: calls.map(({ call, result }) => ({ name: call.name, ok: result.ok, detail: result.detail ?? result.error ?? '' })),
+          }])
+          setDraft(''); setReasoning(''); return
+        }
         history.push({
           role: 'assistant', content: answer || null,
           tool_calls: calls.map(({ id, call }) => ({ id, type: 'function', function: { name: call.name, arguments: JSON.stringify(call.arguments) } })),
@@ -221,7 +252,6 @@ export default function ChatPanel() {
         setMessages((current) => [...current, {
           id: newId(), role: 'assistant', text: answer.trim(),
           tools: calls.map(({ call, result }) => ({ name: call.name, ok: result.ok, detail: result.detail ?? result.error ?? '' })),
-          checkpoint,
         }])
         setDraft(''); setReasoning('')
       }
@@ -239,6 +269,50 @@ export default function ChatPanel() {
     const key = question?.key ?? 'design_direction'
     void addProjectDecision(`${key}=${option}`)
     void send(option)
+  }
+
+  const applyPendingProposal = async () => {
+    const pending = proposal
+    if (!pending || proposalBusy) return
+    setProposalBusy(true)
+    const historyBefore = useScene.temporal.getState().pastStates.length
+    const result = await applyProposal(pending, {
+      onBudget: (amount) => {
+        if (experiment.setBudgetLocal) experiment.setBudgetLocal(amount)
+        else experiment.setBudget(() => amount)
+      },
+      onProfile: (profileId) => localStorage.setItem('wright.pascal.profile', profileId),
+      onCheckpoint: (name, savedGraph) => localStorage.setItem(`wright.pascal.checkpoint:${name}`, JSON.stringify(savedGraph)),
+      onRender: () => experiment.requestCapture(true),
+      onLook: () => experiment.setStage('viewport'),
+    })
+    if (result.ok) {
+      const edits = pending.calls.map((call, index) => toolCallEdit(call.name, call.arguments, pending.results[index]?.detail ?? pending.results[index]?.error ?? ''))
+      const recent = readJson<ResolverEdit[]>(RECENT_EDITS_KEY, [])
+      writeJson(RECENT_EDITS_KEY, [...recent, ...edits].slice(-24))
+      writeJson(SEEN_SCENE_KEY, currentExperimentScene())
+      setMessages((current) => [...current, {
+        id: newId(), role: 'assistant', text: 'Applied and saved. The Pascal graph and its governed proposal are now at the next revision.',
+        tools: pending.results.map((entry) => ({ name: entry.tool, ok: entry.ok, detail: entry.detail ?? entry.error ?? '' })),
+        checkpoint: {
+          changes: Math.max(1, pending.changedNodeIds.length),
+          billDelta: pending.billDeltaEgp ?? 0,
+          undoable: useScene.temporal.getState().pastStates.length > historyBefore,
+          status: 'applied',
+        },
+      }])
+      setProposal(null)
+    } else {
+      setMessages((current) => [...current, { id: newId(), role: 'assistant', text: result.error ?? 'The proposal was not applied. It remains unchanged for review.' }])
+    }
+    setProposalBusy(false)
+  }
+
+  const rejectPendingProposal = () => {
+    if (!proposal || proposalBusy) return
+    const rejected = rejectProposal(proposal)
+    setProposal(null)
+    setMessages((current) => [...current, { id: newId(), role: 'assistant', text: `Proposal ${rejected.proposalId} rejected. Nothing changed.` }])
   }
 
   const toggleCheckpoint = (message: ChatMessage) => {
@@ -263,7 +337,7 @@ export default function ChatPanel() {
           <div className="flex items-center gap-2 text-[13px] font-semibold"><WrightMark className="h-3.5 w-3.5 text-brass" /> Wright</div>
           <span className="rounded-md border border-hairline bg-panel px-1.5 py-0.5 font-data text-[9px] text-mute">Luna</span>
         </div>
-        <p className="mt-1 text-[10.5px] leading-4 text-mute">Describe an outcome. Wright edits the same Pascal model you edit by hand.</p>
+        <p className="mt-1 text-[10.5px] leading-4 text-mute">Describe an outcome. Wright prepares a reviewable change to the same Pascal model you edit by hand.</p>
       </header>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4">
         {!messages.length && <div className="space-y-3 px-1 py-2"><div><p className="text-[13px] font-medium">What would you like to design?</p><p className="mt-1 text-[11px] leading-5 text-mute">Choose products and finishes yourself, or describe an outcome for Wright.</p></div><div className="grid grid-cols-2 gap-2"><button onClick={() => openDesign('products')} className="rounded-lg border border-hairline bg-panel p-3 text-left hover:border-line"><Armchair className="h-4 w-4 text-brass" /><span className="mt-2 block text-[11.5px] font-medium">Add furniture</span><span className="mt-0.5 block text-[9.5px] leading-4 text-mute">180 real products</span></button><button onClick={() => openDesign('surfaces')} className="rounded-lg border border-hairline bg-panel p-3 text-left hover:border-line"><Paintbrush className="h-4 w-4 text-brass" /><span className="mt-2 block text-[11.5px] font-medium">Change surfaces</span><span className="mt-0.5 block text-[9.5px] leading-4 text-mute">Floors and walls</span></button></div><div className="space-y-1.5">{['Place a sofa against the living room window wall', 'Change the living room floor to warm oak', 'Add outlets and AC to the living room'].map((suggestion) => <button key={suggestion} onClick={() => void send(suggestion)} className="block w-full rounded-lg border border-hairline bg-panel px-3 py-2 text-left text-[11.5px] leading-4 text-ink-soft transition-colors hover:border-line hover:text-ink">{suggestion}</button>)}</div></div>}
@@ -294,6 +368,7 @@ export default function ChatPanel() {
         {running && !reasoning && !draft && <div className="flex items-center gap-2 text-[10.5px] text-mute"><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span className="working-dot h-1 w-1 rounded-full bg-brass" /><span>Working on the model</span></div>}
         {draft && <p className="mr-2 whitespace-pre-wrap text-[12px] leading-5 text-ink-soft">{draft}<span className="stream-caret" /></p>}
         {question && <div className="space-y-2 rounded-lg border border-line bg-gold-wash p-3"><p className="text-[12px] font-medium">{question.question}</p><div className="flex flex-wrap gap-1.5">{question.options.map((option) => <button key={option} onClick={() => answerQuestion(option)} className="rounded-md border border-line bg-panel px-2.5 py-1 text-[10.5px] text-ink-soft hover:text-ink">{option}</button>)}</div></div>}
+        {proposal && <ProposalReview proposal={proposal} busy={proposalBusy} onApply={() => void applyPendingProposal()} onReject={rejectPendingProposal} />}
         <div ref={endRef} />
       </div>
       <form onSubmit={(event) => { event.preventDefault(); void send(input) }} className="border-t border-hairline bg-panel p-3">
@@ -302,7 +377,7 @@ export default function ChatPanel() {
             <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(input) } }} rows={2} placeholder="Describe an edit…" aria-label="Describe an edit" className="min-h-10 flex-1 resize-none bg-transparent text-[12px] leading-5 outline-none placeholder:text-mute" />
             <button type={running ? 'button' : 'submit'} onClick={running ? () => abortRef.current?.abort() : undefined} aria-label={running ? 'Stop Wright' : 'Send edit'} className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-white transition-opacity hover:opacity-85 disabled:opacity-30" disabled={!running && !input.trim()}>{running ? <Square className="h-3 w-3" /> : <Send className="h-3.5 w-3.5" />}</button>
           </div>
-          <div className="mt-1 flex items-center justify-between px-0.5 font-data text-[9px] text-mute"><span>Enter to send · Shift Enter for a new line</span><span>same scene</span></div>
+          <div className="mt-1 flex items-center justify-between px-0.5 font-data text-[9px] text-mute"><span>Enter to send · Shift Enter for a new line</span><span>AI changes require review</span></div>
         </div>
       </form>
     </section>

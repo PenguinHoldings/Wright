@@ -90,6 +90,15 @@ QUOTA_PER_DAY = {
 # Burst limit across all metered actions, per rolling minute (0 disables).
 RATE_PER_MIN = _env_int("RATE_PER_MIN", 30)
 
+# Public share links are bearer capabilities, so every link gets a finite lifetime at issue
+# time.  The value is copied into `share_links.expires_at`; changing this setting affects only
+# future links and never revives or shortens an existing one.
+SHARE_LINK_TTL_SECONDS = max(60, _env_int("SHARE_LINK_TTL_SECONDS", 7 * 24 * 60 * 60))
+
+# Private-object delivery is deliberately short-lived.  Callers should persist an object key
+# (not this URL) and ask the storage layer for a fresh URL when they need to display it.
+PRIVATE_OBJECT_URL_TTL_SECONDS = max(60, _env_int("PRIVATE_OBJECT_URL_TTL_SECONDS", 15 * 60))
+
 
 def load_profiles() -> list[dict]:
     return json.loads((DATA_DIR / "profiles.json").read_text())

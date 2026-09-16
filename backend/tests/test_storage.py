@@ -28,12 +28,17 @@ class _FakeClient:
     def __init__(self):
         self.calls = []
         self.deletes = []
+        self.signed = []
 
     def put_object(self, **kw):
         self.calls.append(kw)
 
     def delete_object(self, **kw):
         self.deletes.append(kw)
+
+    def generate_presigned_url(self, operation, *, Params, ExpiresIn):
+        self.signed.append({"operation": operation, "Params": Params, "ExpiresIn": ExpiresIn})
+        return f"https://signed.example/{Params['Key']}?expires={ExpiresIn}"
 
 
 def _unset_r2(monkeypatch):
@@ -104,3 +109,62 @@ def test_delete_stored_only_our_urls(monkeypatch):
     # Someone else's URL → refused, no delete issued.
     assert storage.delete_stored("https://evil.example/abc.jpg") is False
     assert len(fake.deletes) == 1
+    # Catalog assets are public/immutable and never a customer deletion target.
+    assert storage.delete_stored("https://pub-x.r2.dev/assets/chair.glb") is False
+    assert len(fake.deletes) == 1
+
+
+def test_private_objects_use_random_private_keys_and_bounded_signed_urls(monkeypatch):
+    for k, v in R2_ENV.items():
+        monkeypatch.setenv(k, v)
+    fake = _FakeClient()
+    monkeypatch.setattr(storage, "_client", lambda cfg: fake)
+
+    first = storage.store_private_bytes(b"same bytes", "image/png", "references", expires_in=7200)
+    second = storage.store_private_bytes(b"same bytes", "image/png", "references", expires_in=7200)
+
+    assert first is not None and second is not None
+    assert first["key"].startswith("private/references/")
+    assert first["key"].endswith(".png")
+    assert first["key"] != second["key"]  # identical customer uploads do not share deletion fate
+    assert first["sha256"] == second["sha256"]
+    assert first["url"].endswith("?expires=3600")  # upper bound, not caller-controlled
+    assert all(call["Key"].startswith("private/references/") for call in fake.calls)
+    assert all(call["CacheControl"] == "private, no-store" for call in fake.calls)
+
+
+def test_private_url_and_delete_reject_public_paths(monkeypatch):
+    for k, v in R2_ENV.items():
+        monkeypatch.setenv(k, v)
+    fake = _FakeClient()
+    monkeypatch.setattr(storage, "_client", lambda cfg: fake)
+
+    assert storage.signed_private_url("assets/chair.glb") is None
+    assert storage.signed_private_url("private/../assets/chair.glb") is None
+    assert storage.delete_private_key("assets/chair.glb") is False
+    assert storage.delete_private_key("private/../other.jpg") is False
+    assert fake.signed == []
+    assert fake.deletes == []
+
+
+def test_private_store_rejects_catalog_or_traversal_prefix(monkeypatch):
+    for k, v in R2_ENV.items():
+        monkeypatch.setenv(k, v)
+    fake = _FakeClient()
+    monkeypatch.setattr(storage, "_client", lambda cfg: fake)
+
+    with pytest.raises(ValueError):
+        storage.store_private_bytes(b"x", "image/png", "../assets")
+    with pytest.raises(ValueError):
+        storage.store_private_bytes(b"x", "image/png", "textures")
+    assert fake.calls == []
+
+
+def test_private_delete_only_deletes_explicit_private_key(monkeypatch):
+    for k, v in R2_ENV.items():
+        monkeypatch.setenv(k, v)
+    fake = _FakeClient()
+    monkeypatch.setattr(storage, "_client", lambda cfg: fake)
+
+    assert storage.delete_private_key("private/references/object.png") is True
+    assert fake.deletes == [{"Bucket": "wright-assets", "Key": "private/references/object.png"}]

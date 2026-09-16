@@ -42,6 +42,8 @@ inherit backend cold starts. Syncing it has a billing impact and needs operator 
    R2_ACCESS_KEY_ID=<secret>
    R2_SECRET_ACCESS_KEY=<secret>
    R2_PUBLIC_BASE_URL=https://<asset-host>
+   SHARE_LINK_TTL_SECONDS=604800
+   PRIVATE_OBJECT_URL_TTL_SECONDS=900
    ```
 
 5. Set web variables:
@@ -61,7 +63,7 @@ inherit backend cold starts. Syncing it has a billing impact and needs operator 
 
 6. In Supabase Auth, set the intended live Site URL and add preview and live redirect URLs.
 7. Take a database backup, then run `alembic upgrade head` against production and confirm head
-   `a1c2e3f40db7`.
+   `c7f3a6d1e20b`.
 8. Run `scripts/verify_r2_assets.py` against production R2. Require all 180 models and 117 textures,
    correct MIME/cache metadata, and CORS for `GET`/`HEAD` from preview and live origins.
 9. Deploy API, require `/api/health` = 200; deploy web, require `/health` = 200. Attach only a
@@ -121,6 +123,23 @@ paid usage, invented catalog facts reaching a customer, or sustained critical er
 After the observation window, archive legacy in a separate cleanup change. Keep `deepseek`.
 
 ## Local release checks
+
+The single release-proof command is the E3 gate. Run it from the repository root; it writes a
+timestamped, secret-free JSON result under `artifacts/release-proof/` and exits nonzero for any
+failed or blocked required gate:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\release-proof.ps1 -Docker
+```
+
+`-Docker` is explicit because it builds and inspects both production images. If Docker Desktop is
+not installed, the command records `docker_cli_unavailable` as a blocked state and exits `2`.
+Without `-Docker`, the Docker gates are recorded as `skipped/not_requested`. Dependency
+installation is also opt-in (`-InstallDependencies`) so a running local Next process cannot lock
+Windows native packages while the proof is mutating `node_modules`. The R2 audit includes SHA-256
+comparison by default; use `-SkipR2Sha` only for a fast local check, never as staging evidence.
+
+The equivalent package hook is `cd pascal-experiment; npm run release:proof -- -Docker`.
 
 ```powershell
 cd pascal-experiment

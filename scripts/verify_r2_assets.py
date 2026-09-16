@@ -143,7 +143,10 @@ def main() -> int:
     if manifest:
         print(f"compared sizes and cache headers against {MANIFEST.name}" + (" plus SHA-256" if args.sha else ""))
     if failures:
-        for key, status, detail in sorted(failures):
+        # Network failures use ``status=None`` while HTTP failures use an int;
+        # sort by the stable object key so a blocked network produces a useful
+        # nonzero audit result instead of a TypeError in the reporter.
+        for key, status, detail in sorted(failures, key=lambda item: item[0]):
             print(f"FAIL {status or 'network'} {key}: {detail}")
         return 1
     print("all public R2 objects are present with the expected media type")

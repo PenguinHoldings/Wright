@@ -11,25 +11,30 @@ come from env — no secret is ever hardcoded.
 import hashlib
 import mimetypes
 import os
+import secrets
 
 import httpx
 
 
-def _config() -> dict | None:
-    """R2 settings from env, or None when not fully configured (-> pass-through)."""
+def _config(*, require_public: bool = True) -> dict | None:
+    """R2 settings from env, or None when not fully configured (-> pass-through).
+
+    Public catalog/render delivery needs ``R2_PUBLIC_BASE_URL``.  Private objects are served
+    through S3 presigned URLs and therefore need only the bucket endpoint and credentials.
+    """
     bucket = os.environ.get("R2_BUCKET")
     endpoint = os.environ.get("R2_ENDPOINT")
     key_id = os.environ.get("R2_ACCESS_KEY_ID")
     secret = os.environ.get("R2_SECRET_ACCESS_KEY")
     public_base = os.environ.get("R2_PUBLIC_BASE_URL")
-    if not all((bucket, endpoint, key_id, secret, public_base)):
+    if not all((bucket, endpoint, key_id, secret)) or (require_public and not public_base):
         return None
     return {
         "bucket": bucket,
         "endpoint": endpoint,
         "key_id": key_id,
         "secret": secret,
-        "public_base": public_base.rstrip("/"),
+        "public_base": public_base.rstrip("/") if public_base else None,
     }
 
 
@@ -81,10 +86,103 @@ def store_bytes(data: bytes, content_type: str | None, key_prefix: str = "") -> 
     return f"{cfg['public_base']}/{key}"
 
 
+def store_private_bytes(
+    data: bytes,
+    content_type: str | None,
+    key_prefix: str = "objects",
+    expires_in: int | None = None,
+) -> dict | None:
+    """Store a private customer artifact and return its key plus a short-lived GET URL.
+
+    Private keys always live under ``private/`` and include fresh randomness.  They are not
+    content-addressed public URLs: two customers uploading identical bytes must not share a
+    deletable object or gain an enumerable capability.  The returned ``url`` is a convenience
+    for an immediate provider hand-off; callers must persist ``key`` and mint a fresh URL on
+    every later read.
+
+    The function is intentionally a storage seam only.  Ownership/database registration belongs
+    to the route that knows the authenticated user and project; no external object is deleted
+    here implicitly.
+    """
+    cfg = _config(require_public=False)
+    if cfg is None:
+        return None
+    prefix = key_prefix.strip("/") or "objects"
+    # Keep callers from accidentally placing private material in the public catalog namespaces.
+    if (
+        ".." in prefix.split("/")
+        or prefix in {"assets", "textures", "catalog"}
+        or prefix.startswith(("assets/", "textures/", "catalog/"))
+    ):
+        raise ValueError("private objects cannot use a public catalog prefix")
+    digest = hashlib.sha256(data).hexdigest()
+    ext = _extension("", content_type)
+    key = f"private/{prefix}/{secrets.token_hex(16)}{ext}"
+    _client(cfg).put_object(
+        Bucket=cfg["bucket"],
+        Key=key,
+        Body=data,
+        ContentType=content_type or "application/octet-stream",
+        CacheControl="private, no-store",
+    )
+    return {
+        "key": key,
+        "sha256": digest,
+        "content_type": content_type or "application/octet-stream",
+        "size_bytes": len(data),
+        "url": signed_private_url(key, expires_in=expires_in),
+    }
+
+
+def signed_private_url(key: str, expires_in: int | None = None) -> str | None:
+    """Mint a bounded presigned GET URL for a registered private key.
+
+    Rejecting non-``private/`` keys is a hard boundary: this helper cannot be used to mint
+    bearer URLs for the public catalog or arbitrary bucket paths.
+    """
+    if not key.startswith("private/") or ".." in key.split("/"):
+        return None
+    cfg = _config(require_public=False)
+    if cfg is None:
+        return None
+    try:
+        requested = int(expires_in) if expires_in is not None else None
+    except (TypeError, ValueError):
+        requested = None
+    if requested is None:
+        from config import PRIVATE_OBJECT_URL_TTL_SECONDS
+
+        requested = PRIVATE_OBJECT_URL_TTL_SECONDS
+    # S3 presigned URLs should never become long-lived bearer credentials.  The upper bound is
+    # an application invariant even if an operator accidentally sets a huge env value.
+    ttl = max(1, min(requested, 60 * 60))
+    return _client(cfg).generate_presigned_url(
+        "get_object",
+        Params={"Bucket": cfg["bucket"], "Key": key},
+        ExpiresIn=ttl,
+    )
+
+
+def delete_private_key(key: str) -> bool:
+    """Delete one explicitly-owned private key; never accept public/catalog paths."""
+    if not key.startswith("private/") or ".." in key.split("/"):
+        return False
+    cfg = _config(require_public=False)
+    if cfg is None:
+        return False
+    try:
+        _client(cfg).delete_object(Bucket=cfg["bucket"], Key=key)
+        return True
+    except Exception:  # noqa: BLE001 — deletion audit records failure without retrying blindly
+        return False
+
+
 def delete_stored(url: str) -> bool:
     """Delete an object we previously stored, addressed by its public URL. Returns True on a
     real deletion, False if R2 is unconfigured or the URL isn't ours (never raises). The
-    deletion path §04 asks for so a user's reference/capture can actually be removed."""
+    deletion path §04 asks for so a user's reference/capture can actually be removed. Only
+    application-owned mutable prefixes are accepted; public catalog assets are immutable and
+    cannot be removed through this helper."""
     cfg = _config()
     if cfg is None:
         return False
@@ -92,6 +190,8 @@ def delete_stored(url: str) -> bool:
     if not url.startswith(prefix):
         return False
     key = url[len(prefix):]
+    if not key.startswith(("user-content/", "renders/", "private/")):
+        return False
     try:
         _client(cfg).delete_object(Bucket=cfg["bucket"], Key=key)
         return True

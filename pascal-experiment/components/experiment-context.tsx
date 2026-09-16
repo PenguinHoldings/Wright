@@ -18,6 +18,8 @@ export interface ExperimentContextValue {
   setRenders: Dispatch<SetStateAction<RenderCard[]>>
   budget: number | null
   setBudget: Dispatch<SetStateAction<number | null>>
+  /** React-only budget update for a budget already committed by a governed transaction. */
+  setBudgetLocal?: Dispatch<SetStateAction<number | null>>
   requestCapture: (renderWithAi?: boolean) => void
   openDirectionStudy: () => void
   saveStatus: string

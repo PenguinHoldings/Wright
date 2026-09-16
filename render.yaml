@@ -46,6 +46,10 @@ services:
         value: openrouter
       - key: OPENROUTER_MODEL
         sync: false
+      - key: SHARE_LINK_TTL_SECONDS
+        value: 604800
+      - key: PRIVATE_OBJECT_URL_TTL_SECONDS
+        value: 900
       - key: ALLOWED_ORIGINS       # the deployed frontend origin(s), comma-separated
         sync: false
       - key: DATABASE_URL          # Supabase Postgres (session pooler) connection string

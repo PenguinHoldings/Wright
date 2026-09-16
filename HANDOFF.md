@@ -1,6 +1,6 @@
 # Wright handoff — Pascal cutover
 
-**Updated:** 2026-09-15
+**Updated:** 2026-09-16
 
 **Branch:** `pascal-deploy-proof`
 
@@ -15,6 +15,30 @@ This file replaces the old August handoff. Treat it as the current continuation 
 claims are stale. Verify source, tests, and `git status` before trusting them.
 
 The exact deployment, acceptance, cutover, and rollback procedure now lives in `DEPLOY.md`.
+The live execution checklist and current gate state live in `PASCAL-CUTOVER-EXECUTION.md`.
+
+## 2026-09-16 LunaMax execution pass
+
+- Implemented governed Ask → Propose → Apply. Mutations run against an isolated Pascal graph and
+  document, appear in a review card with affected rooms/nodes, product identity, bill delta,
+  uncertainty, protections, and validation failures, and save before the live graph changes.
+  Stale revisions, rejection, offline saves, undo/redo, and reload are covered. Pascal now passes
+  **32 files / 153 tests**, typecheck, and production build.
+- Added finite share expiry and migration head `c7f3a6d1e20b`; expired, revoked, and unknown links are
+  indistinguishable. Share creation verifies ownership and analytics stores a token digest, not the
+  bearer token. Project/account deletion is scoped and auditable. Backend now passes **132 tests**.
+- Added guarded private-R2 store/sign/delete primitives. Route-level ownership metadata and refresh
+  wiring for reference uploads/render outputs remains open; do not claim private artifact deletion
+  is complete until that registry exists.
+- Added `scripts/release-proof.ps1` and dependency-free validators for the Render Blueprint, Next
+  standalone output, asset manifest, and R2 delivery. The consolidated non-Docker proof passed and
+  wrote `artifacts/release-proof/e3-passed.json`. Docker is not installed on this host, so literal
+  image builds remain the first external pre-staging gate.
+- Removed the production project-create route's localhost backend fallback: missing
+  `WRIGHT_API_ORIGIN` now returns 503 instead of silently targeting loopback.
+- Production deployment remains blocked on Render sign-in/Starter billing, Supabase credentials and
+  migration/backup, private-object ownership wiring, real accounts/apartment/device gates, the
+  seven-day pilot, and live DNS authority. No paid call or production mutation was made.
 
 ## 2026-09-15 deployment review and fixes
 

@@ -35,6 +35,9 @@ export interface ToolCallbacks {
   onRender?: (waypoint?: string | null) => void
   onLook?: (zoneId: string, zoneName: string) => void
   onBudget?: (amount: number | null) => void
+  /** Used by the proposal runner to defer non-graph side effects until Apply succeeds. */
+  onProfile?: (profileId: string) => void
+  onCheckpoint?: (name: string, graph: SceneGraph) => void
   /** Set only by a direct customer action, never by the resolver/chat dispatch path. */
   protectedDecisionApproval?: boolean
 }
@@ -378,7 +381,7 @@ function parsePose(a: Record<string, unknown>, itemWidth: number, itemDepth: num
   return { error: 'an at waypoint or coordinates are required' }
 }
 
-function furnishGroups(region: string, groups: unknown[]): DispatchResult[] {
+function furnishGroups(region: string, groups: unknown[], callbacks: ToolCallbacks = {}): DispatchResult[] {
   const roleCategory: Record<string, string> = {
     sofa: 'sofa', rug: 'rug', coffee_table: 'table', side_table: 'table', chair: 'chair', lamp: 'floor_lamps', plant: 'plant',
     bed: 'bed', nightstand: 'nightstand', wardrobe: 'wardrobe', table: 'dining_table', dining_chair: 'dining_chair',
@@ -436,7 +439,7 @@ function furnishGroups(region: string, groups: unknown[]): DispatchResult[] {
           asset_key: key,
           at: measured ?? { ref: region, ...(index ? { x: undefined } : {}) },
           orientation: measured?.rotation ?? (angle * 180) / Math.PI + 180,
-        } }])
+        } }], callbacks)
         results.push(...calls)
         index += 1
       }
@@ -829,7 +832,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'move_object': {
           const target = findItem(String(a.item_ref ?? a.item_id ?? ''))
           if (!target || target.type !== 'item') { results.push({ tool: call.name, ok: false, error: 'item not found' }); break }
-          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
+          if (isRetained(target) && !callbacks.protectedDecisionApproval) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           const item = target as AnyNode & { position: [number, number, number]; rotation: [number, number, number]; asset: { dimensions: [number, number, number] } }
           const by = Array.isArray(a.by) && a.by.length === 2 ? a.by.map(Number) as [number, number] : null
           let position: Vec2
@@ -848,7 +851,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'rotate_object': {
           const target = findItem(String(a.item_ref ?? a.item_id ?? a.target ?? ''))
           if (!target || target.type !== 'item') { results.push({ tool: call.name, ok: false, error: 'item not found' }); break }
-          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
+          if (isRetained(target) && !callbacks.protectedDecisionApproval) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           const item = target as AnyNode & { position: [number, number, number]; rotation: [number, number, number] }
           const before = pascalHeadingToWright(item.rotation[1])
           let heading = typeof a.to_degrees === 'number' ? a.to_degrees : before + Number(a.degrees ?? 90)
@@ -867,7 +870,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const targets = refs.map(findItem).filter(Boolean) as AnyNode[]
           if (!by || !targets.length) { results.push({ tool: call.name, ok: false, error: 'move_group needs matching item_refs and by' }); break }
           const kept = targets.find(isRetained)
-          if (kept) { results.push({ tool: call.name, ok: false, error: retainedError(kept) }); break }
+          if (kept && !callbacks.protectedDecisionApproval) { results.push({ tool: call.name, ok: false, error: retainedError(kept) }); break }
           for (const target of targets) {
             const item = target as AnyNode & { position: [number, number, number] }
             useScene.getState().updateNode(target.id, { position: [item.position[0] + by[0], item.position[1], item.position[2] - by[1]] } as Partial<AnyNode>)
@@ -887,7 +890,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const target = findItem(String(a.item_ref ?? a.item_id ?? ''))
           const asset = assets().get(String(a.new_asset_key ?? ''))
           if (!target || target.type !== 'item' || !asset) { results.push({ tool: call.name, ok: false, error: 'item or replacement asset not found' }); break }
-          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
+          if (isRetained(target) && !callbacks.protectedDecisionApproval) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           const item = target as AnyNode & { position: [number, number, number]; rotation: [number, number, number]; asset: unknown }
           const fresh = createItem(asset, [item.position[0], -item.position[2]], pascalHeadingToWright(item.rotation[1])) as AnyNode & { asset: unknown }
           useScene.getState().updateNode(target.id, { name: asset.name, asset: fresh.asset, metadata: mergeMeta(target, { assetKey: asset.key, product: wrightMeta(fresh).product }) } as Partial<AnyNode>)
@@ -915,7 +918,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'scale_object': {
           const target = findItem(String(a.item_ref ?? a.item_id ?? ''))
           if (!target || target.type !== 'item') { results.push({ tool: call.name, ok: false, error: 'item not found' }); break }
-          if (isRetained(target)) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
+          if (isRetained(target) && !callbacks.protectedDecisionApproval) { results.push({ tool: call.name, ok: false, error: retainedError(target) }); break }
           const factor = Number(a.factor)
           if (!Number.isFinite(factor) || factor < 0.25 || factor > 4) { results.push({ tool: call.name, ok: false, error: 'scale factor must be 0.25–4' }); break }
           const item = target as AnyNode & { scale: [number, number, number] }
@@ -943,7 +946,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           break
         }
         case 'furnish_room': {
-          const nested = furnishGroups(String(a.region ?? a.zone_waypoint ?? ''), Array.isArray(a.groups) ? a.groups : [])
+          const nested = furnishGroups(String(a.region ?? a.zone_waypoint ?? ''), Array.isArray(a.groups) ? a.groups : [], callbacks)
           const good = nested.filter((result) => result.ok)
           results.push({ tool: call.name, ok: good.length > 0, detail: `placed ${good.length} furnishings`, error: good.length ? undefined : nested[0]?.error ?? 'no furnishings placed' })
           break
@@ -952,12 +955,12 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const palette = record(a.palette)
           const wallMaterial = record(palette.walls)
           const floorMaterial = record(palette.floors)
-          if (Object.keys(wallMaterial).length) for (const wall of current.walls) dispatchTools([{ name: 'set_wall_material', arguments: { wall_waypoint: `wall:${wall.id}`, material_spec: wallMaterial } }])
-          if (Object.keys(floorMaterial).length) for (const zone of current.zones) dispatchTools([{ name: 'set_floor_material', arguments: { zone_waypoint: `region:${zone.id}`, material_spec: floorMaterial } }])
+          if (Object.keys(wallMaterial).length) for (const wall of current.walls) dispatchTools([{ name: 'set_wall_material', arguments: { wall_waypoint: `wall:${wall.id}`, material_spec: wallMaterial } }], callbacks)
+          if (Object.keys(floorMaterial).length) for (const zone of current.zones) dispatchTools([{ name: 'set_floor_material', arguments: { zone_waypoint: `region:${zone.id}`, material_spec: floorMaterial } }], callbacks)
           let placed = 0
           for (const room of Array.isArray(a.rooms) ? a.rooms : []) {
             const spec = record(room)
-            placed += furnishGroups(String(spec.region ?? ''), Array.isArray(spec.groups) ? spec.groups : []).filter((result) => result.ok).length
+            placed += furnishGroups(String(spec.region ?? ''), Array.isArray(spec.groups) ? spec.groups : [], callbacks).filter((result) => result.ok).length
           }
           results.push({ tool: call.name, ok: placed > 0 || Object.keys(wallMaterial).length > 0 || Object.keys(floorMaterial).length > 0, detail: `applied palette and placed ${placed} items` })
           break
@@ -965,7 +968,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
         case 'layout_kitchen': {
           const zoneRef = String(a.zone_waypoint ?? 'region:kitchen')
           const cabinets = catalog.filter((asset) => /cabinet|base_unit|wall_unit|sink/.test(`${asset.category} ${asset.key}`)).slice(0, 6)
-          const nested = cabinets.flatMap((asset, index) => dispatchTools([{ name: 'place_object', arguments: { asset_key: asset.key, at: { ref: zoneRef, relation: undefined }, orientation: index % 2 ? 90 : 0 } }]))
+          const nested = cabinets.flatMap((asset, index) => dispatchTools([{ name: 'place_object', arguments: { asset_key: asset.key, at: { ref: zoneRef, relation: undefined }, orientation: index % 2 ? 90 : 0 } }], callbacks))
           results.push({ tool: call.name, ok: nested.some((result) => result.ok), detail: `placed ${nested.filter((result) => result.ok).length} kitchen units`, error: nested.length ? undefined : 'no kitchen assets in catalog' })
           break
         }
@@ -994,7 +997,7 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
             const hasExterior = current.walls.some((wall) => wall.exterior && zone.polygon.some((point) => Math.hypot(point[0] - wall.start[0], point[1] - wall.start[1]) < 0.08))
             const needs = servicesFor(zone.category, polygonArea(zone.polygon), hasExterior)
             for (const need of needs) for (let index = 0; index < need.count; index += 1) {
-              const outcome = dispatchTools([{ name: 'annotate_construction', arguments: { kind: need.kind, at: { ref: `region:${zone.id}`, align: (index + 1) / (need.count + 1) }, note: need.why } }])
+              const outcome = dispatchTools([{ name: 'annotate_construction', arguments: { kind: need.kind, at: { ref: `region:${zone.id}`, align: (index + 1) / (need.count + 1) }, note: need.why } }], callbacks)
               if (outcome[0]?.ok) count += 1
             }
           }
@@ -1023,7 +1026,13 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           callbacks.onBudget?.(value)
           results.push({ tool: call.name, ok: Number.isFinite(amount), detail: value == null ? 'budget cleared' : `EGP ${value.toLocaleString()}` }); break
         }
-        case 'apply_style_profile': localStorage.setItem('wright.pascal.profile', String(a.profile_id)); results.push({ tool: call.name, ok: true, detail: String(a.profile_id) }); break
+        case 'apply_style_profile': {
+          const profileId = String(a.profile_id ?? '')
+          if (!profileId.trim()) { results.push({ tool: call.name, ok: false, error: 'profile_id is required' }); break }
+          callbacks.onProfile?.(profileId)
+          if (!callbacks.onProfile) localStorage.setItem('wright.pascal.profile', profileId)
+          results.push({ tool: call.name, ok: true, detail: profileId }); break
+        }
         case 'undo': {
           const n = Math.max(1, Number(a.n ?? 1)); for (let index = 0; index < n; index += 1) useScene.temporal.getState().undo()
           results.push({ tool: call.name, ok: true, detail: `undid ${n} step${n === 1 ? '' : 's'}` }); break
@@ -1032,7 +1041,14 @@ export function dispatchTools(calls: ToolCall[], callbacks: ToolCallbacks = {}):
           const n = Math.max(1, Number(a.n ?? 1)); for (let index = 0; index < n; index += 1) useScene.temporal.getState().redo()
           results.push({ tool: call.name, ok: true, detail: `redid ${n} step${n === 1 ? '' : 's'}` }); break
         }
-        case 'save_state': localStorage.setItem(`wright.pascal.checkpoint:${String(a.name)}`, JSON.stringify(graph())); results.push({ tool: call.name, ok: true, detail: `saved ${a.name}` }); break
+        case 'save_state': {
+          const name = String(a.name ?? '').trim()
+          if (!name) { results.push({ tool: call.name, ok: false, error: 'checkpoint name is required' }); break }
+          const savedGraph = graph()
+          callbacks.onCheckpoint?.(name, savedGraph)
+          if (!callbacks.onCheckpoint) localStorage.setItem(`wright.pascal.checkpoint:${name}`, JSON.stringify(savedGraph))
+          results.push({ tool: call.name, ok: true, detail: `saved ${name}` }); break
+        }
         case 'restore_state': {
           const raw = localStorage.getItem(`wright.pascal.checkpoint:${String(a.name)}`)
           if (!raw) { results.push({ tool: call.name, ok: false, error: `no checkpoint ${a.name}` }); break }

@@ -18,7 +18,13 @@ export async function POST(request: Request) {
     ? { ...structuredClone(DEFAULT_SCENE), id: crypto.randomUUID(), name }
     : emptyScene(name)
   const document = createProjectDocument(wrightToPascal(source), { name })
-  const apiOrigin = process.env.WRIGHT_API_ORIGIN ?? 'http://127.0.0.1:8000'
+  const apiOrigin = process.env.WRIGHT_API_ORIGIN
+  if (!apiOrigin) {
+    return NextResponse.json(
+      { detail: 'WRIGHT_API_ORIGIN is not configured' },
+      { status: 503 },
+    )
+  }
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   const authorization = request.headers.get('authorization')
   const devUser = request.headers.get('x-dev-user')

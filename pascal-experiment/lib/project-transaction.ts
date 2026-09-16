@@ -15,6 +15,7 @@ import {
   type ProjectSpecificationBinding,
   type ProjectSubstitution,
   type ProjectWorkPackage,
+  type ProjectDocumentPatch,
   type WrightProjectDocument,
 } from './project-document'
 
@@ -67,6 +68,8 @@ export interface ProjectTransaction {
   reason: string
   createdAt: string
   operations: ProjectDomainOperation[]
+  /** Optional first-class project metadata changes that commit with the same revision. */
+  projectPatch?: ProjectDocumentPatch
   graphChange?: {
     changedNodeIds: string[]
     summary: string
@@ -86,6 +89,12 @@ export interface DerivedInvalidation {
 }
 
 interface DomainSnapshot {
+  name: WrightProjectDocument['meta']['name']
+  brief: WrightProjectDocument['brief']
+  direction: WrightProjectDocument['direction']
+  references: WrightProjectDocument['references']
+  decisions: WrightProjectDocument['decisions']
+  unresolved: WrightProjectDocument['unresolved']
   actors: ProjectActor[]
   proposals: ProjectProposal[]
   approvals: ProjectApproval[]
@@ -129,6 +138,12 @@ const APPEND_ONLY = new Set<DomainCollection>(['approvals', 'evidence'])
 
 function snapshot(document: WrightProjectDocument): DomainSnapshot {
   return structuredClone({
+    name: document.meta.name,
+    brief: document.brief,
+    direction: document.direction,
+    references: document.references,
+    decisions: document.decisions,
+    unresolved: document.unresolved,
     actors: document.actors,
     proposals: document.proposals,
     approvals: document.approvals,
@@ -361,7 +376,7 @@ export function previewProjectTransaction(
     errors.push(issue('REVISION_CONFLICT', `Transaction ${transaction.id} was based on graph/domain ${transaction.baseGraphRevision}/${transaction.baseDomainRevision}, current is ${current.graphRevision}/${current.domainRevision}.`))
   }
   for (const operationId of duplicateIds(operationIds.map((id) => ({ id })))) errors.push(issue('DUPLICATE_OPERATION', `Duplicate operation id ${operationId}.`, 'operations'))
-  if (!transaction.operations.length && !transaction.graphChange) errors.push(issue('EMPTY_TRANSACTION', 'A transaction needs an operation or graph change.'))
+  if (!transaction.operations.length && !transaction.graphChange && !Object.keys(transaction.projectPatch ?? {}).length) errors.push(issue('EMPTY_TRANSACTION', 'A transaction needs an operation, project patch, or graph change.'))
   if (transaction.actorId && !current.actors.some((actor) => actor.id === transaction.actorId) && !transaction.operations.some((operation) => operation.kind === 'put' && operation.collection === 'actors' && operation.record.id === transaction.actorId)) {
     errors.push(issue('ACTOR_MISSING', `Transaction actor ${transaction.actorId} does not exist.`, 'actorId'))
   }
@@ -407,6 +422,7 @@ export function previewProjectTransaction(
 
   const candidate = updateProjectDocument(current, nextGraph, {
     ...state,
+    ...transaction.projectPatch,
     auditEvents: [...current.auditEvents, auditEvent],
   }, transaction.createdAt, { graphChanged: Boolean(transaction.graphChange) })
   const validated = validateDocument(candidate)

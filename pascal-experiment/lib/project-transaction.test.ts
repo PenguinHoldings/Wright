@@ -155,4 +155,28 @@ describe('governed project transactions', () => {
     expect(preview.document).toBeNull()
     expect(preview.errors.map((error) => error.code)).toContain('REVISION_CONFLICT')
   })
+
+  it('commits metadata patches in the same revision as the proposal transaction', () => {
+    const current = createProjectDocument(graph, { name: 'Apartment' })
+    const preview = previewProjectTransaction(current, {
+      id: 'tx-budget', baseGraphRevision: 0, baseDomainRevision: 0,
+      reason: 'Set the reviewed target budget.', createdAt, operations: [],
+      projectPatch: { brief: { targetBudgetEgp: 400_000 } },
+    })
+    expect(preview.ok).toBe(true)
+    expect(preview.document?.brief.targetBudgetEgp).toBe(400_000)
+    expect(preview.document?.domainRevision).toBe(1)
+    expect(current.brief.targetBudgetEgp).toBeNull()
+  })
+
+  it('restores metadata changed by a transaction through its inverse', () => {
+    const current = createProjectDocument(graph, { name: 'Apartment' })
+    const committed = commitProjectTransaction(current, {
+      id: 'tx-budget-rollback', baseGraphRevision: 0, baseDomainRevision: 0,
+      reason: 'Set a temporary target.', createdAt, operations: [],
+      projectPatch: { brief: { targetBudgetEgp: 200_000 } },
+    })
+    const rolledBack = rollbackProjectTransaction(committed.document, committed.inverse, undefined, createdAt)
+    expect(rolledBack.brief.targetBudgetEgp).toBeNull()
+  })
 })

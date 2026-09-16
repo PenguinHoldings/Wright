@@ -238,14 +238,16 @@ async function performSave(
 async function persistPreparedDocument(
   base: WrightProjectDocument,
   next: WrightProjectDocument,
-  options?: { keepalive?: boolean },
+  options?: { keepalive?: boolean; commitOnOffline?: boolean },
 ): Promise<ProjectSaveResult> {
   const baseGraphRevision = base.meta.syncedGraphRevision ?? base.graphRevision
   const baseDomainRevision = base.meta.syncedDomainRevision ?? base.domainRevision
-  currentDocument = next
-  setActiveApprovedDirection(next.direction)
-  persistLocal(next)
-  if (fixtureMode()) return { document: next, remote: 'fixture' }
+  if (fixtureMode()) {
+    currentDocument = next
+    setActiveApprovedDirection(next.direction)
+    persistLocal(next)
+    return { document: next, remote: 'fixture' }
+  }
   try {
     const outbound = {
       ...next,
@@ -282,6 +284,15 @@ async function persistPreparedDocument(
     return { document: outbound, remote: 'saved' }
   } catch (error) {
     if (error instanceof ProjectApiError && error.status === 409) throw error
+    if (options?.commitOnOffline === false) {
+      currentDocument = base
+      setActiveApprovedDirection(base.direction)
+      persistLocal(base)
+      return { document: base, remote: 'offline' }
+    }
+    currentDocument = next
+    setActiveApprovedDirection(next.direction)
+    persistLocal(next)
     return { document: next, remote: 'offline' }
   }
 }
@@ -305,7 +316,7 @@ export interface ProjectTransactionSaveResult extends ProjectSaveResult {
 async function performTransactionSave(
   transaction: ProjectTransaction,
   nextGraph?: SceneGraph,
-  options?: { keepalive?: boolean },
+  options?: { keepalive?: boolean; commitOnOffline?: boolean },
 ): Promise<ProjectTransactionSaveResult> {
   if (!currentDocument) throw new ProjectApiError(409, 'Open a project before committing a transaction.')
   const base = currentDocument
@@ -317,7 +328,7 @@ async function performTransactionSave(
 export function saveProjectTransaction(
   transaction: ProjectTransaction,
   nextGraph?: SceneGraph,
-  options?: { keepalive?: boolean },
+  options?: { keepalive?: boolean; commitOnOffline?: boolean },
 ): Promise<ProjectTransactionSaveResult> {
   const task = saveQueue.then(() => performTransactionSave(transaction, nextGraph, options))
   saveQueue = task.catch(() => undefined)

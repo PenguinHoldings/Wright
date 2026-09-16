@@ -195,7 +195,30 @@ def delete_project(
     db: Session = Depends(get_session),
     user: models.User = Depends(get_current_user),
 ) -> None:
-    db.delete(_owned(db, user, project_id))
+    project = _owned(db, user, project_id)
+    # A project share is a bearer capability.  Delete its rows with the project instead of
+    # relying on the FK's SET NULL action, otherwise a stale share token would continue to
+    # expose the deleted render after the project disappeared.
+    links = list(
+        db.scalars(
+            select(models.ShareLink).where(models.ShareLink.project_id == project.id)
+        )
+    )
+    for link in links:
+        db.delete(link)
+
+    # Keep a durable, non-document audit trail in the first-party analytics table.  It is
+    # intentionally written in the same transaction as the deletion, and contains only ids and
+    # counts — never the scene, references, image URL, or share token.
+    db.add(
+        models.AnalyticsEvent(
+            user_id=user.id,
+            session_id=f"project-delete:{project.id}"[:64],
+            name="project_deleted",
+            props={"project_id": project.id, "share_links_deleted": len(links)},
+        )
+    )
+    db.delete(project)
     db.commit()
 
 

@@ -171,3 +171,7 @@ class ShareLink(Base):
     subtitle: Mapped[str | None] = mapped_column(String(200), nullable=True)
     revoked: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    # Share links are intentionally finite-lived.  Expiry is stored rather than calculated
+    # from a mutable environment value at read time, so changing the configured TTL cannot
+    # unexpectedly revive or shorten already-issued links.
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

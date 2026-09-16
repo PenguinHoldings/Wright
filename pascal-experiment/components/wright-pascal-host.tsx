@@ -289,7 +289,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
     const value = typeof next === 'function' ? next(current) : next
     void saveProject(sceneGraphSnapshot(), { references: value })
     return value
-  }), renders, setRenders, budget, setBudget: (value: React.SetStateAction<number | null>) => setBudget((current) => {
+  }), renders, setRenders, budget, setBudgetLocal: setBudget, setBudget: (value: React.SetStateAction<number | null>) => setBudget((current) => {
     const next = typeof value === 'function' ? value(current) : value
     void saveProject(sceneGraphSnapshot(), { brief: { targetBudgetEgp: next } })
     return next

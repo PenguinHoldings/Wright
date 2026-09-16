@@ -1,8 +1,11 @@
 """Share links — owner-authed create, PUBLIC read by token, and the privacy boundary
 (the public payload must never carry owner/project/token/internal fields)."""
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -30,7 +33,11 @@ def client():
             s.close()
 
     app.dependency_overrides[get_session] = _override
-    yield TestClient(app)
+    test_client = TestClient(app)
+    # Keep the isolated session factory available to tests that need to advance a link's
+    # materialized expiry without touching the repository's real development database.
+    test_client._wright_test_session = TestSession
+    yield test_client
     app.dependency_overrides.clear()
 
 
@@ -43,6 +50,7 @@ def test_public_read_exposes_only_safe_fields(client):
     assert r.status_code == 201
     token = r.json()["token"]
     assert r.json()["path"] == f"/s/{token}"
+    assert datetime.fromisoformat(r.json()["expires_at"].replace("Z", "+00:00")) > datetime.now(timezone.utc)
 
     pub = client.get(f"/api/share/{token}")  # no auth header — public
     assert pub.status_code == 200
@@ -64,6 +72,19 @@ def test_revoke_is_owner_only(client):
 
 def test_unknown_token_is_404(client):
     assert client.get("/api/share/does-not-exist").status_code == 404
+
+
+def test_expired_token_is_404_and_has_same_response_as_unknown(client):
+    token = client.post("/api/share", json={"image_url": "x"}, headers=ALICE).json()["token"]
+    with client._wright_test_session() as db:
+        link = db.scalar(select(models.ShareLink).where(models.ShareLink.token == token))
+        link.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+    expired = client.get(f"/api/share/{token}")
+    unknown = client.get("/api/share/unknown-expired-shaped-token")
+    assert expired.status_code == unknown.status_code == 404
+    assert expired.json() == unknown.json()
 
 
 def test_tokens_are_unique_and_unguessable_shaped(client):
@@ -93,3 +114,29 @@ def test_public_read_never_leaks_owner_even_with_project(client):
     body = client.get(f"/api/share/{token}").json()
     assert "project_id" not in body
     assert "user_id" not in body
+
+
+def test_cannot_create_share_for_another_account_project(client):
+    project = client.post(
+        "/api/projects", json={"name": "Alice private home", "scene": {"secret": True}}, headers=ALICE
+    ).json()
+    denied = client.post(
+        "/api/share",
+        json={"image_url": "https://cdn.example/bob-must-not-see.jpg", "project_id": project["id"]},
+        headers=BOB,
+    )
+    assert denied.status_code == 404
+    assert denied.json() == {"detail": "project not found"}
+    assert client.get(f"/api/share/{project['id']}").status_code == 404
+
+
+def test_share_open_does_not_record_bearer_token(client):
+    token = client.post("/api/share", json={"image_url": "x"}, headers=ALICE).json()["token"]
+    assert client.get(f"/api/share/{token}").status_code == 200
+    with client._wright_test_session() as db:
+        event = db.scalar(
+            select(models.AnalyticsEvent).where(models.AnalyticsEvent.name == "share_opened")
+        )
+        assert event is not None
+        assert token not in event.session_id
+        assert token not in str(event.props)

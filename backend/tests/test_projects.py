@@ -6,7 +6,7 @@ test act as two different accounts.
 """
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -32,7 +32,9 @@ def client():
 
     app.dependency_overrides[get_session] = _override
     # No `with` block: skip the app lifespan so init_db() never hits the real engine.
-    yield TestClient(app)
+    test_client = TestClient(app)
+    test_client._wright_test_session = TestSession
+    yield test_client
     app.dependency_overrides.clear()
 
 
@@ -233,3 +235,29 @@ def test_delete(client):
     pid = client.post("/api/projects", json={}, headers=ALICE).json()["id"]
     assert client.delete(f"/api/projects/{pid}", headers=ALICE).status_code == 204
     assert client.get(f"/api/projects/{pid}", headers=ALICE).status_code == 404
+
+
+def test_project_delete_removes_shares_and_leaves_audit_event(client):
+    project = client.post(
+        "/api/projects", json={"name": "Disposable home", "scene": {"private": True}}, headers=ALICE
+    ).json()
+    share = client.post(
+        "/api/share",
+        json={"image_url": "https://cdn.example/private-render.jpg", "project_id": project["id"]},
+        headers=ALICE,
+    ).json()
+
+    assert client.delete(f"/api/projects/{project['id']}", headers=ALICE).status_code == 204
+    assert client.get(f"/api/share/{share['token']}").status_code == 404
+
+    with client._wright_test_session() as db:
+        assert db.scalar(select(models.Project).where(models.Project.id == project["id"])) is None
+        assert db.scalar(select(models.ShareLink).where(models.ShareLink.token == share["token"])) is None
+        event = db.scalar(
+            select(models.AnalyticsEvent).where(
+                models.AnalyticsEvent.name == "project_deleted",
+                models.AnalyticsEvent.props["project_id"].as_string() == project["id"],
+            )
+        )
+        assert event is not None
+        assert event.props["share_links_deleted"] == 1
