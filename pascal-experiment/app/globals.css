@@ -190,9 +190,34 @@
   display: none;
 }
 
+/* Homeowners work from Select, the room/design panels, view controls, and
+   references. Zone, Measure, and Delete stay available in Advanced build tools
+   so the default canvas does not read like a professional drafting console. */
+.wright-pascal-shell [aria-label="Zone"],
+.wright-pascal-shell [aria-label="Delete"],
+.wright-pascal-shell button:has(img[alt="Zone"]),
+.wright-pascal-shell button[data-slot="tooltip-trigger"]:has(svg.lucide-trash-2),
+.wright-pascal-shell [aria-label^="Measure:"],
+.wright-pascal-shell [aria-label="Measurement options"] {
+  display: none;
+}
+
+.wright-tutorial-card {
+  animation: tutorial-in 180ms ease-out both;
+}
+
+@keyframes tutorial-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+  .wright-tutorial-card { bottom: 4.5rem; right: 0.75rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .plan-scan, .load-line, .working-dot, .stream-caret, .animate-pulse { animation: none !important; }
+  .plan-scan, .load-line, .working-dot, .stream-caret, .animate-pulse, .wright-tutorial-card { animation: none !important; }
 }
 
 @media print {

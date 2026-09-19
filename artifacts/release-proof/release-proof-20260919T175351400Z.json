@@ -1,0 +1,124 @@
+﻿{
+    "schemaVersion":  1,
+    "kind":  "wright.pascal.release-proof",
+    "status":  "passed",
+    "exitCode":  0,
+    "branch":  "pascal-deploy-proof",
+    "commit":  "858178cd4905f51b1183b6d0ee715f295cecdf13",
+    "startedAtUtc":  "2026-09-19T17:53:51.4001611Z",
+    "finishedAtUtc":  "2026-09-19T17:55:29.6296991Z",
+    "durationMs":  98230,
+    "dockerRequested":  false,
+    "r2ShaRequested":  false,
+    "secretValuesOmitted":  true,
+    "gates":  [
+                  {
+                      "gate":  "render-blueprint",
+                      "status":  "passed",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:53:51.8438070Z",
+                      "endedAtUtc":  "2026-09-19T17:53:52.1528322Z",
+                      "durationMs":  309,
+                      "outputLines":  1
+                  },
+                  {
+                      "gate":  "pascal-dependencies",
+                      "status":  "skipped",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:53:52.1864385Z",
+                      "endedAtUtc":  "2026-09-19T17:53:52.1864385Z",
+                      "durationMs":  0,
+                      "reason":  "not_requested_use_-InstallDependencies_for_clean_install"
+                  },
+                  {
+                      "gate":  "pascal-tests",
+                      "status":  "passed",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:53:52.1907878Z",
+                      "endedAtUtc":  "2026-09-19T17:54:13.9607842Z",
+                      "durationMs":  21770,
+                      "outputLines":  46
+                  },
+                  {
+                      "gate":  "pascal-typecheck",
+                      "status":  "passed",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:54:13.9638835Z",
+                      "endedAtUtc":  "2026-09-19T17:54:24.5707954Z",
+                      "durationMs":  10607,
+                      "outputLines":  4
+                  },
+                  {
+                      "gate":  "pascal-build",
+                      "status":  "passed",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:54:24.5750737Z",
+                      "endedAtUtc":  "2026-09-19T17:54:54.6225385Z",
+                      "durationMs":  30047,
+                      "outputLines":  36
+                  },
+                  {
+                      "gate":  "next-artifact",
+                      "status":  "passed",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:54:54.6248785Z",
+                      "endedAtUtc":  "2026-09-19T17:54:58.8795110Z",
+                      "durationMs":  4255,
+                      "outputLines":  1
+                  },
+                  {
+                      "gate":  "backend-tests",
+                      "status":  "passed",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:54:58.8820219Z",
+                      "endedAtUtc":  "2026-09-19T17:55:08.3308702Z",
+                      "durationMs":  9449,
+                      "outputLines":  3
+                  },
+                  {
+                      "gate":  "asset-manifest-contract",
+                      "status":  "passed",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:55:08.3396693Z",
+                      "endedAtUtc":  "2026-09-19T17:55:08.5837645Z",
+                      "durationMs":  244,
+                      "outputLines":  1
+                  },
+                  {
+                      "gate":  "r2-public-audit",
+                      "status":  "passed",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:55:08.5877049Z",
+                      "endedAtUtc":  "2026-09-19T17:55:29.5628175Z",
+                      "durationMs":  20975,
+                      "outputLines":  3
+                  },
+                  {
+                      "gate":  "docker-web-build",
+                      "status":  "skipped",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:55:29.5653323Z",
+                      "endedAtUtc":  "2026-09-19T17:55:29.5653323Z",
+                      "durationMs":  0,
+                      "reason":  "not_requested"
+                  },
+                  {
+                      "gate":  "docker-web-image-layout",
+                      "status":  "skipped",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:55:29.5666017Z",
+                      "endedAtUtc":  "2026-09-19T17:55:29.5666017Z",
+                      "durationMs":  0,
+                      "reason":  "not_requested"
+                  },
+                  {
+                      "gate":  "docker-api-build",
+                      "status":  "skipped",
+                      "exitCode":  0,
+                      "startedAtUtc":  "2026-09-19T17:55:29.5675993Z",
+                      "endedAtUtc":  "2026-09-19T17:55:29.5675993Z",
+                      "durationMs":  0,
+                      "reason":  "not_requested"
+                  }
+              ]
+}

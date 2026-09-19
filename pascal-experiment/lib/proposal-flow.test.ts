@@ -136,6 +136,26 @@ describe('governed Ask → Propose → Apply flow', () => {
     expect(reloaded.approvals[0]?.subjectId).toBe(proposal.id)
   })
 
+  it('rebases a revision-only autosave when persisted and live graphs still exactly match the reviewed base', async () => {
+    const graph = sceneGraphSnapshot()
+    const document = createProjectDocument(graph, { name: 'No-op autosave home', projectId: 'noop-home' })
+    const outcome = proposeToolCalls([{ name: 'place_object', arguments: { asset_key: sofa.key, at: 'region:living' } }], document, [sofa])
+    const proposal = outcome.proposal!
+    const revisionOnly = { ...document, graphRevision: document.graphRevision + 1 }
+    vi.mocked(currentProject).mockReturnValue(revisionOnly)
+    vi.mocked(saveProjectTransaction).mockResolvedValue({
+      document: proposal.candidateDocument!, remote: 'saved', warnings: [], invalidations: [],
+      inverse: { transactionId: proposal.id, baseGraphRevision: 2, baseDomainRevision: 1, graph, domain: revisionOnly as never, changedNodeIds: proposal.changedNodeIds },
+    })
+
+    await expect(applyProposal(proposal)).resolves.toMatchObject({ ok: true, remote: 'saved' })
+    expect(saveProjectTransaction).toHaveBeenCalledWith(
+      expect.objectContaining({ baseGraphRevision: revisionOnly.graphRevision }),
+      proposal.proposedGraph,
+      { commitOnOffline: false },
+    )
+  })
+
   it('keeps the live graph unchanged when save is offline or the proposal is stale', async () => {
     const graph = sceneGraphSnapshot()
     const document = createProjectDocument(graph, { name: 'Failure home', projectId: 'failure-home' })
@@ -149,7 +169,7 @@ describe('governed Ask → Propose → Apply flow', () => {
     await expect(applyProposal(proposal)).resolves.toMatchObject({ ok: false, remote: 'offline' })
     expect(sceneGraphSnapshot()).toEqual(graph)
 
-    vi.mocked(currentProject).mockReturnValue({ ...document, graphRevision: 1 })
+    vi.mocked(currentProject).mockReturnValue({ ...document, graphRevision: 1, graph: proposal.proposedGraph })
     await expect(applyProposal(proposal)).resolves.toMatchObject({ ok: false, error: expect.stringContaining('stale') })
     expect(saveProjectTransaction).toHaveBeenCalledTimes(1)
     expect(sceneGraphSnapshot()).toEqual(graph)

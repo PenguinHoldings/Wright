@@ -7,7 +7,7 @@ first-token latency instead of after the whole batch."""
 import dataclasses
 import json
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -17,6 +17,7 @@ from auth import get_current_user
 from config import DEFAULT_PROVIDER, VISION_MODEL, get_profile, load_assets
 from db import get_session
 from resolver.base import get_resolver
+from resolver.errors import classify_resolver_error
 from resolver.prompt import build_system_prompt, is_fitout_turn
 from services.quota import enforce_quota
 from services.usage import record_usage
@@ -85,6 +86,25 @@ def _history_has_images(messages: list[dict]) -> bool:
     return False
 
 
+def _provider_label(provider: str) -> str:
+    return {
+        "openrouter": "OpenRouter",
+        "gemini": "Gemini",
+        "anthropic": "Anthropic",
+    }.get(provider, "AI service")
+
+
+def _configured_resolver(provider: str):
+    """Construct a resolver without exposing constructor/provider failures to the client."""
+    try:
+        return get_resolver(provider)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Unsupported AI provider.") from exc
+    except Exception as exc:  # noqa: BLE001 — provider boundary must stay user-safe
+        failure = classify_resolver_error(exc, provider=_provider_label(provider))
+        raise HTTPException(status_code=503, detail=failure.detail) from exc
+
+
 def _prepare(req: "ChatRequest", resolver, provider: str) -> list[dict]:
     """W2.3 — when reference images are attached, the last user message becomes multimodal
     content parts and the turn routes to the vision model. A turn whose HISTORY holds images
@@ -121,12 +141,16 @@ def chat(
 ) -> dict:
     enforce_quota(db, user.id, "resolver")
     provider = req.provider or DEFAULT_PROVIDER
-    resolver = get_resolver(provider)
+    resolver = _configured_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
     system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp, _fitout(req.messages))
 
-    result = resolver.resolve(_prepare(req, resolver, provider), system_prompt)
+    try:
+        result = resolver.resolve(_prepare(req, resolver, provider), system_prompt)
+    except Exception as exc:  # noqa: BLE001 — sync provider failures need the same safe contract
+        failure = classify_resolver_error(exc, provider=_provider_label(provider))
+        raise HTTPException(status_code=503, detail=failure.detail) from exc
     record_usage(db, user.id, "resolver", meta={"provider": provider})
     return {
         "trace": [dataclasses.asdict(t) for t in result.trace],
@@ -144,7 +168,7 @@ def chat_stream(
 ) -> StreamingResponse:
     enforce_quota(db, user.id, "resolver")
     provider = req.provider or DEFAULT_PROVIDER
-    resolver = get_resolver(provider)
+    resolver = _configured_resolver(provider)
     _apply_model(resolver, provider, req.model)
     profile = get_profile(req.profile_id)
     system_prompt = build_system_prompt(profile, load_assets(), req.waypoints, req.scene, req.recent_edits, req.selection_item_ids, req.can_undo, req.can_redo, req.reference_matches, req.confirmed_decisions, req.bill_egp, req.budget_egp, _fitout(req.messages))
@@ -157,7 +181,12 @@ def chat_stream(
             for event in resolver.resolve_stream(messages, system_prompt):
                 yield f"data: {json.dumps(event)}\n\n"
         except Exception as exc:  # surface as a stream event so the client can show it
-            yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"
+            failure = classify_resolver_error(exc, provider=_provider_label(provider))
+            yield f"data: {json.dumps({'type': 'error', 'code': failure.code, 'detail': failure.detail})}\n\n"
+        # `done` is emitted after success or an upstream socket/provider failure, so the browser
+        # can clear its streaming state instead of leaving the composer stuck. It intentionally
+        # stays outside `finally`: yielding while a client is closing the generator would turn a
+        # normal disconnect into "generator ignored GeneratorExit".
         yield f"data: {json.dumps({'type': 'done'})}\n\n"
 
     return StreamingResponse(

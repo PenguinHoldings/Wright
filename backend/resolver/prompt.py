@@ -171,6 +171,22 @@ def _whole_rooms_line() -> str:
     )
 
 
+def _client_review_contract() -> str:
+    complete_mutation = (
+        "emit every required mutation call in the same response, including one place_object "
+        "call for each requested catalog role"
+        if NO_SCHEMES
+        else "emit one complete furnish_room call with every requested catalog role named in `assets`"
+    )
+    return (
+        "CLIENT REVIEW CONTRACT. Every mutating tool call you emit is intercepted by Wright and "
+        "shown to the user as a draft proposal; it is NOT applied immediately. There is no separate "
+        f"proposal tool. To prepare a reviewable whole-room proposal, {complete_mutation}. The client "
+        "stops after the first mutating response so the user can review it. Read-only tools may still "
+        "iterate, but never tell the user that a proposal cannot be made with the tools."
+    )
+
+
 def _stable_prefix(assets: list) -> str:
     """The session-invariant instructions + asset catalog. This is the cache prefix — keep it
     free of any per-turn data (profile, scene, waypoint registry, edits all go in volatile).
@@ -201,13 +217,13 @@ Say what you are doing in one short, concrete sentence and emit that round's too
 it. Never act in silence; it reads as a hang. Never describe work you have not emitted calls
 for — prose is not a placement.
 
-After any round that changes the scene you are shown what is NOW in it, counted from the
-scene itself, room by room. Then you carry on: place what is missing, fix what landed badly,
-look again. This repeats as long as you keep changing things.
+{_client_review_contract()}
 
-The turn ends when you emit no tool calls. So end it when the room is genuinely right — not
-when you have made a start. A first pass is rarely a finished room; the second and third
-passes are where a design gets good, and you have them.
+When a client returns tool results (for read-only inspection, or after an applied edit), you
+are shown what is NOW in the scene, counted room by room. Use those results to place what is
+missing, fix what landed badly, and look again. In the governed proposal client, however, a
+mutating call ends the current turn at review; make that proposed mutation complete rather
+than relying on a second mutation round.
 
 Describe only what the scene actually contains. If the count says a role is empty, it is
 empty. Claiming a room is composed around a rug and a coffee table that were never placed is

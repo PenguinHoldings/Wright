@@ -6,6 +6,12 @@ import os
 import httpx
 
 from ..base import Resolver, ResolverResponse, ToolCall, TraceItem
+from ..errors import (
+    ResolverFailure,
+    classify_resolver_error,
+    missing_provider_key,
+    provider_status_failure,
+)
 from ..prompt import SystemPrompt
 from ..tools import get_tool_schemas
 from ..trace import build_trace
@@ -78,7 +84,7 @@ class OpenRouterResolver(Resolver):
         self.model = os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL)
         self.sort = os.environ.get("OPENROUTER_PROVIDER_SORT", DEFAULT_SORT).strip()
         if not self.api_key:
-            raise RuntimeError("OPENROUTER_API_KEY is not set")
+            raise missing_provider_key()
 
     def _build_payload(self, messages: list[dict], system_prompt: SystemPrompt, stream: bool) -> dict:
         # Split system into a cached stable block + an uncached volatile block. The
@@ -132,6 +138,14 @@ class OpenRouterResolver(Resolver):
         }
 
     def resolve(self, messages: list[dict], system_prompt: SystemPrompt) -> ResolverResponse:
+        try:
+            return self._resolve(messages, system_prompt)
+        except ResolverFailure:
+            raise
+        except Exception as exc:  # noqa: BLE001 — provider boundary must not leak raw errors
+            raise classify_resolver_error(exc) from exc
+
+    def _resolve(self, messages: list[dict], system_prompt: SystemPrompt) -> ResolverResponse:
         payload = self._build_payload(messages, system_prompt, stream=False)
         headers = self._headers
 
@@ -140,22 +154,7 @@ class OpenRouterResolver(Resolver):
             if _mandates_reasoning(resp.status_code, resp.text):
                 resp = client.post(f"{OPENROUTER_BASE}/chat/completions", json=_without_reasoning(payload), headers=headers)
             if not resp.is_success:
-                detail = resp.text
-                try:
-                    body = resp.json()
-                    body_str = json.dumps(body)
-                    if "prompt" in body_str and "required" in body_str:
-                        raise RuntimeError(
-                            f"Model '{self.model}' is not OpenAI-chat-compatible on OpenRouter. "
-                            "Try openai/gpt-4o-mini, anthropic/claude-3-haiku, or "
-                            "meta-llama/llama-3.1-8b-instruct:free."
-                        )
-                    detail = body.get("error", {}).get("message") or body_str
-                except RuntimeError:
-                    raise
-                except Exception:
-                    pass
-                raise RuntimeError(f"OpenRouter {resp.status_code} ({self.model}): {detail}")
+                raise provider_status_failure(resp.status_code, body=resp.text)
             data = resp.json()
 
         msg = (data.get("choices") or [{}])[0].get("message", {})
@@ -180,6 +179,14 @@ class OpenRouterResolver(Resolver):
         )
 
     def resolve_stream(self, messages: list[dict], system_prompt: SystemPrompt):
+        try:
+            yield from self._resolve_stream(messages, system_prompt)
+        except ResolverFailure:
+            raise
+        except Exception as exc:  # noqa: BLE001 — provider boundary must not leak raw errors
+            raise classify_resolver_error(exc) from exc
+
+    def _resolve_stream(self, messages: list[dict], system_prompt: SystemPrompt):
         """True token streaming. Tool-call arguments arrive as JSON fragments keyed by index;
         we accumulate per index and flush a call as soon as the next index begins (OpenAI-style
         tool calls are emitted sequentially), then flush the last one at end-of-stream. This
@@ -223,7 +230,7 @@ class OpenRouterResolver(Resolver):
             try:
                 if not resp.is_success:
                     resp.read()
-                    raise RuntimeError(f"OpenRouter {resp.status_code} ({self.model}): {resp.text}")
+                    raise provider_status_failure(resp.status_code, body=resp.text)
                 for line in resp.iter_lines():
                     if not line or not line.startswith("data:"):
                         continue  # skip keep-alive comments (": ...") and blanks

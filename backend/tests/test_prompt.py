@@ -116,17 +116,18 @@ def test_the_prompt_forbids_an_unprompted_render():
 
 
 def test_the_prompt_matches_how_the_loop_actually_runs():
-    # The client used to end a turn as soon as one round succeeded, and the prompt said so
-    # ("assume this is your only round"). It now keeps going while rounds keep changing the
-    # scene, stopping when the model makes no more calls. The prompt has to describe THAT, or
-    # the model plans for a turn it is not having: told it had one shot, it front-loaded a
-    # confident summary of a finished room and then rubber-stamped its own work.
+    # The governed Pascal client intercepts the first mutating round as a proposal. The model
+    # must emit a complete mutation instead of waiting for a second mutation round or looking
+    # for a nonexistent proposal tool. Read-only inspection may still iterate.
     s = _stable_prefix(load_assets())
     assert "one short, concrete sentence" in s
     assert "only round" not in s
     assert "another round only when something FAILS" not in s
     assert "YOU ITERATE UNTIL IT IS RIGHT" in s
-    assert "The turn ends when you emit no tool calls" in s
+    assert "Every mutating tool call you emit is intercepted" in s
+    assert "There is no separate proposal" in s
+    assert "The client stops after the first mutating response" in s
+    assert ("one place_object call for each requested catalog role" in s) != ("one complete furnish_room call" in s)
 
 
 def test_the_prompt_forbids_describing_what_was_not_placed():

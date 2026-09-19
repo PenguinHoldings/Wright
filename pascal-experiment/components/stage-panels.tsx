@@ -105,20 +105,39 @@ function GovernedBill() {
     <button onClick={() => void bind()} disabled={busy} className={`flex-none rounded-lg px-4 py-2 text-[12px] font-medium disabled:opacity-50 ${primary ? 'bg-ink text-white hover:opacity-85' : 'border border-hairline bg-panel text-ink-soft hover:border-line hover:text-ink'}`}>{busy ? 'Binding…' : label}</button>
   )
   if (!domain.lines.length) {
-    return <div className="mt-6 rounded-xl border border-dashed border-line bg-panel/50 px-5 py-6">
-      <h2 className="text-[13px] font-semibold text-ink">Governed specifications</h2>
-      <p className="mt-1 max-w-2xl text-[12px] leading-5 text-mute">The canonical bill populates here as products are bound to the approved project revision, each carrying its own exact / quoted / allowance / stale state. Binding is a governed transaction — it validates, checkpoints, and can be rolled back.</p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">{bindButton('Bind placed products to this revision', true)}<span className="text-[11px] text-mute">Until then, the figures above derive from the live scene.</span></div>
+    return <section className="mt-6 rounded-xl border border-dashed border-line bg-panel/50 px-5 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-[13px] font-semibold text-ink">Bound specifications</h2>
+          <p className="mt-1 text-[11px] text-mute">No product lines are bound to this revision.</p>
+        </div>
+        {bindButton('Bind placed products', true)}
+      </div>
       {error && <p role="alert" className="mt-2 text-[11.5px] text-destructive">{error}</p>}
-    </div>
+    </section>
   }
-  return <div className="mt-6 rounded-xl border border-hairline bg-panel p-5">
-    <div className="flex items-center justify-between gap-3"><h2 className="text-[13px] font-semibold text-ink">Governed specifications</h2><span className="rounded-md bg-inset px-2 py-0.5 font-data text-[10px] text-mute">from the approved revision</span></div>
-    <p className="mt-1 text-[12px] text-mute">Bound to the project document, not the transient scene — the canonical commercial truth.</p>
-    <div className="mt-4 grid gap-3 md:grid-cols-4"><Metric label="Committed · exact" value={egp(domain.committedTotalEgp)} /><Metric label="Estimated · quoted + allowance" value={egp(domain.estimatedTotalEgp)} /><Metric label="Stale · re-price" value={egp(domain.staleTotalEgp)} /><Metric label="Unresolved" value={String(domain.unresolvedCount)} /></div>
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="font-data text-[10.5px] text-mute">Delivery {egp(domain.deliveryTotal)} · Installation {egp(domain.installationTotal)} — accrued only on orderable lines.</p>{bindButton('Re-bind from current design', false)}</div>
+  return <section className="mt-6 rounded-xl border border-hairline bg-panel p-5">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 className="text-[13px] font-semibold text-ink">Bound specifications</h2>
+        <p className="mt-1 text-[11px] text-mute">Canonical lines at the approved revision.</p>
+      </div>
+      {bindButton('Re-bind from design', true)}
+    </div>
+    <FactStrip items={[
+      { label: 'Exact', value: egp(domain.committedTotalEgp) },
+      { label: 'Quoted + allowance', value: egp(domain.estimatedTotalEgp) },
+      { label: 'Open', value: String(domain.counts.stale + domain.counts.unresolved) },
+    ]} />
+    <details className="mt-4 border-t border-hairline pt-3">
+      <summary className="cursor-pointer text-[11.5px] text-ink-soft">Details</summary>
+      <div className="mt-3 space-y-1 text-[11px] text-mute">
+        <p>Stale lines: {egp(domain.staleTotalEgp)} · delivery: {egp(domain.deliveryTotal)} · installation: {egp(domain.installationTotal)}.</p>
+        <p>Binding is revisioned and reversible. The live scene is not the commercial record.</p>
+      </div>
+    </details>
     {error && <p role="alert" className="mt-2 text-[11.5px] text-destructive">{error}</p>}
-  </div>
+  </section>
 }
 
 export function BillStage() {
@@ -127,16 +146,43 @@ export function BillStage() {
   const exactTotal = bill.total
   const unresolved = bill.unpriced
   const overBudget = budget != null && exactTotal > budget
-  return <PanelShell title="Budget & orders" subtitle="Buy · What is real, what is estimated, and what happens next. Finish quantities include a 10% ordering allowance.">
-    <div className="grid gap-3 md:grid-cols-4"><Metric label="Exact & current" value={`EGP ${Math.round(exactTotal).toLocaleString()}`} /><Metric label="Unresolved lines" value={String(unresolved)} /><Metric label="Budget" value={budget ? `EGP ${budget.toLocaleString()}` : 'Not set'} /><Metric label="Against budget" value={budget ? (overBudget ? `Over by EGP ${Math.round(exactTotal - budget).toLocaleString()}` : `EGP ${Math.round(budget - exactTotal).toLocaleString()} left`) : '—'} /></div>
-    <p className="mt-4 text-[11.5px] leading-5 text-mute">Only <span className="text-ink-soft">exact, current</span> product prices are counted in the total. <span className="text-ink-soft">Unresolved</span> lines have no purchasable price yet and never inflate the number.</p>
-    {budget != null && budget > 0 && <div className="mt-5 rounded-xl border border-hairline bg-panel p-5"><div className="flex items-center justify-between"><span className="text-[13px] font-semibold text-ink">Against your budget</span><span className="font-data text-[11px] text-mute">EGP {Math.round(exactTotal).toLocaleString()} / {budget.toLocaleString()}</span></div><div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-inset"><div className={`h-full rounded-full ${overBudget ? 'bg-destructive' : 'bg-brass'}`} style={{ width: `${Math.min(100, (exactTotal / budget) * 100)}%` }} /></div><p className="mt-2 text-[11px] text-mute">{overBudget ? `Committed spend is over budget by EGP ${Math.round(exactTotal - budget).toLocaleString()}.` : `EGP ${Math.round(budget - exactTotal).toLocaleString()} of headroom remains.`} Only committed exact prices are counted — quotes and allowances sit outside this bar.</p></div>}
-    <div className="mt-5 rounded-xl border border-hairline bg-panel p-5"><h2 className="text-[13px] font-semibold text-ink">Cost structure</h2><p className="mt-1 text-[11px] text-mute">Each component is a distinct state, never blended into one number.</p><dl className="mt-4 divide-y divide-hairline text-[12px]">{[['Products · exact & current', `EGP ${Math.round(exactTotal).toLocaleString()}`, true], ['Unresolved lines', `${unresolved} awaiting a price or quote`, false], ['Delivery', 'Modelled per order when procurement is wired', false], ['Installation', 'Modelled per package when contractors are assigned', false], ['Tax', 'Applied at issue-for-quote', false], ['Contingency', 'Set with Wright against project risk', false]].map(([label, value, strong]) => <div key={String(label)} className="flex items-center justify-between gap-4 py-2.5"><dt className="text-ink-soft">{label}</dt><dd className={`text-right font-data text-[11px] ${strong ? 'text-ink' : 'text-mute'}`}>{value}</dd></div>)}</dl></div>
+  const budgetValue = budget == null ? 'Not set' : overBudget
+    ? `Over by EGP ${Math.round(exactTotal - budget).toLocaleString()}`
+    : `EGP ${Math.round(budget - exactTotal).toLocaleString()} left`
+  return <PanelShell title="Budget & orders" subtitle="Exact prices, open lines, and the next buying step.">
+    <FactStrip items={[
+      { label: 'Exact total', value: `EGP ${Math.round(exactTotal).toLocaleString()}` },
+      { label: 'Needs price', value: String(unresolved) },
+      { label: budget == null ? 'Budget' : overBudget ? 'Over budget' : 'Budget left', value: budgetValue },
+    ]} />
+    {budget != null && budget > 0 && <div className="mt-5 rounded-xl border border-hairline bg-panel p-4">
+      <div className="flex items-center justify-between gap-4"><span className="text-[12px] font-semibold text-ink">Budget use</span><span className="font-data text-[11px] text-mute">EGP {Math.round(exactTotal).toLocaleString()} / {budget.toLocaleString()}</span></div>
+      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-inset"><div className={`h-full rounded-full ${overBudget ? 'bg-destructive' : 'bg-brass'}`} style={{ width: `${Math.min(100, (exactTotal / budget) * 100)}%` }} /></div>
+      <p className="mt-2 text-[10.5px] text-mute">Exact prices only.</p>
+    </div>}
     <GovernedBill />
-    {bill.lines.length ? <div className="mt-6 overflow-x-auto rounded-xl border border-hairline bg-panel"><table className="min-w-[720px] w-full text-left text-[12px]"><thead className="bg-inset/70 text-[10px] uppercase tracking-[0.08em] text-mute"><tr><th className="px-4 py-3">Specification</th><th>State</th><th>Quantity</th><th>Unit price</th><th className="px-4 text-right">Subtotal</th></tr></thead><tbody>{bill.lines.map((line, index) => <tr key={`${line.label}-${index}`} className="border-t border-hairline"><td className="px-4 py-3">{line.url ? <a href={line.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">{line.label}<ExternalLink className="h-3 w-3" /></a> : line.label}</td><td><BillStateTag state={line.price == null ? 'unresolved' : 'exact'} /></td><td className="font-data text-[11px]">{line.quantity} {line.unit}</td><td className="font-data text-[11px]">{line.price == null ? 'Needs quote' : `EGP ${line.price.toLocaleString()}`}</td><td className="px-4 text-right font-data text-[11px]">{line.subtotal == null ? '—' : `EGP ${Math.round(line.subtotal).toLocaleString()}`}</td></tr>)}</tbody></table></div> : <EmptyState title="The bill is empty" body="Place products or specify finishes to start building a live budget." />}</PanelShell>
+    <details className="mt-5 rounded-xl border border-hairline bg-panel px-4 py-3">
+      <summary className="cursor-pointer text-[11.5px] font-medium text-ink-soft">Pricing rules and allowances</summary>
+      <div className="mt-3 space-y-2 text-[11px] leading-5 text-mute">
+        <p>Exact, current prices enter the total. Unresolved lines stay outside it.</p>
+        <dl className="divide-y divide-hairline">
+          {[
+            ['Products', `EGP ${Math.round(exactTotal).toLocaleString()}`],
+            ['Unresolved lines', `${unresolved} awaiting a price or quote`],
+            ['Delivery', 'Added when procurement is connected'],
+            ['Installation', 'Added when packages are assigned'],
+            ['Tax', 'Added at quote'],
+            ['Contingency', 'Set with Wright against project risk'],
+          ].map(([label, value]) => <div key={label} className="flex items-center justify-between gap-4 py-2"><dt className="text-ink-soft">{label}</dt><dd className="text-right font-data text-[10.5px] text-mute">{value}</dd></div>)}
+        </dl>
+      </div>
+    </details>
+    {bill.lines.length ? <div className="mt-5 overflow-x-auto rounded-xl border border-hairline bg-panel"><table className="min-w-[720px] w-full text-left text-[12px]"><thead className="bg-inset/70 text-[10px] uppercase tracking-[0.08em] text-mute"><tr><th className="px-4 py-3">Specification</th><th>State</th><th>Quantity</th><th>Unit price</th><th className="px-4 text-right">Subtotal</th></tr></thead><tbody>{bill.lines.map((line, index) => <tr key={`${line.label}-${index}`} className="border-t border-hairline"><td className="px-4 py-3">{line.url ? <a href={line.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">{line.label}<ExternalLink className="h-3 w-3" /></a> : line.label}</td><td><BillStateTag state={line.price == null ? 'unresolved' : 'exact'} /></td><td className="font-data text-[11px]">{line.quantity} {line.unit}</td><td className="font-data text-[11px]">{line.price == null ? 'Needs quote' : `EGP ${line.price.toLocaleString()}`}</td><td className="px-4 text-right font-data text-[11px]">{line.subtotal == null ? '—' : `EGP ${Math.round(line.subtotal).toLocaleString()}`}</td></tr>)}</tbody></table></div> : <EmptyState title="The bill is empty" body="Place products or specify finishes to start building a live budget." />}
+  </PanelShell>
 }
 
 function DerivedWorkPackages({ scene }: { scene: ReturnType<typeof useExperiment>['scene'] }) {
+  const { setStage } = useExperiment()
   const summary = sceneSummary(scene)
   const bindings: BuildBinding[] = [
     ...scene.zones.flatMap((zone) => zone.floorMaterial?.product ? [{ id: `finish_${zone.id}`, roomId: zone.id, kind: 'finish' as const }] : []),
@@ -146,7 +192,7 @@ function DerivedWorkPackages({ scene }: { scene: ReturnType<typeof useExperiment
   const doc = currentProject()
   const graphRevision = doc?.graphRevision ?? 0
   const { packages, milestones } = deriveWorkPackages({ graphRevision, rooms: scene.zones.map((zone) => ({ id: zone.id, name: zone.name })), bindings, structural })
-  if (!packages.length) return null
+  if (!packages.length) return <div className="mt-6"><EmptyState title="No work packages yet" body="Bind placed products in Buy to create site work." /><button onClick={() => setStage('bill')} className="mx-auto mt-3 block rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85">Open Buy</button></div>
   const titleOf = (id: string) => packages.find((entry) => entry.id === id)?.title ?? id
   return <div className="mt-6"><DerivedWorkPackagesInner packages={packages} milestones={milestones} titleOf={titleOf} /></div>
 }
@@ -158,6 +204,7 @@ function DerivedWorkPackagesInner({ packages, milestones, titleOf }: { packages:
   const doc = currentProject()
   const issued = doc?.workPackages ?? []
   const hasBindings = (doc?.bindings ?? []).length > 0
+  const openIssues = (doc?.issues ?? []).filter((issue) => issue.status === 'open' || issue.status === 'in-review')
   const issue = async () => {
     const current = currentProject()
     if (!current || busy) return
@@ -179,11 +226,39 @@ function DerivedWorkPackagesInner({ packages, milestones, titleOf }: { packages:
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Packages could not be accepted.') }
     finally { setBusy(false) }
   }
+  const issuedById = new Map(issued.map((entry) => [entry.id, entry]))
+  const statusLabel = (status: typeof packages[number]['status']) => status === 'draft' ? 'Draft' : status === 'in-progress' ? 'In progress' : status === 'accepted' ? 'Accepted' : status === 'complete' ? 'Complete' : status === 'blocked' ? 'Blocked' : 'Issued'
+  const statusTone = (status: typeof packages[number]['status']) => status === 'blocked' ? 'text-destructive' : status === 'accepted' || status === 'complete' ? 'text-ink-soft' : status === 'draft' ? 'text-mute' : 'text-brass-deep'
+  const nextAction = (status: typeof packages[number]['status']) => status === 'draft'
+    ? hasBindings ? 'Issue package' : 'Bind products in Buy'
+    : status === 'issued' ? 'Start site work'
+      : status === 'in-progress' ? 'Add site proof'
+        : status === 'blocked' ? 'Resolve blocker'
+          : status === 'complete' ? 'Review completion' : 'Done'
+  const owner = (entry: typeof packages[number]) => {
+    const names = (issuedById.get(entry.id)?.assignedActorIds ?? []).map((actorId) => doc?.actors.find((actor) => actor.id === actorId)?.displayName).filter(Boolean)
+    return names.length ? names.join(', ') : 'Unassigned'
+  }
+  const issuedCount = packages.filter((entry) => (issuedById.get(entry.id)?.status ?? entry.status) !== 'draft').length
   return <>
-    <div className="flex items-center justify-between gap-3"><h2 className="text-[13px] font-semibold text-ink">Work packages</h2><span className={`rounded-md px-2 py-0.5 font-data text-[10px] ${issued.length ? 'bg-gold-wash text-brass-deep' : 'bg-inset text-mute'}`}>{issued.length ? `${issued.length} issued · rev ${issued[0]!.graphRevision}` : 'draft · not issued'}</span></div>
-    <p className="mt-1 text-[12px] text-mute">Proposed from the current design and its build order. Issuing to a contractor is a governed transaction at a named revision — a later graph change blocks issued scope rather than mutating it silently.</p>
-    <div className="mt-3 space-y-2">{packages.map((entry) => { const ms = milestones.find((milestone) => milestone.workPackageId === entry.id); return <div key={entry.id} className="rounded-xl border border-hairline bg-panel p-4"><div className="flex items-center justify-between gap-3"><p className="text-[13px] font-medium text-ink">{entry.title}</p><span className="flex-none font-data text-[10px] text-mute">rev {entry.graphRevision} · {entry.bindingIds.length} {entry.bindingIds.length === 1 ? 'item' : 'items'}</span></div>{entry.dependencyPackageIds.length > 0 && <p className="mt-1.5 text-[11px] text-ink-soft">After: {entry.dependencyPackageIds.map(titleOf).join(' · ')}</p>}<p className="mt-1.5 text-[11px] text-mute">Accept: {entry.acceptanceCriteria.join(' · ')}</p>{ms && <p className="mt-1 font-data text-[10px] text-brass-deep">Milestone: {ms.title}</p>}</div> })}</div>
-    <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={() => void issue()} disabled={busy || !hasBindings} className="flex-none rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85 disabled:opacity-50">{busy ? 'Working…' : issued.length ? 'Re-issue work packages' : 'Issue work packages'}</button>{acceptable.length > 0 && <button onClick={() => void accept()} disabled={busy} className="flex-none rounded-lg border border-hairline bg-panel px-4 py-2 text-[12px] font-medium text-ink-soft hover:border-line hover:text-ink disabled:opacity-50">Accept {acceptable.length} package{acceptable.length === 1 ? '' : 's'} with evidence</button>}{!hasBindings && <span className="text-[11px] text-mute">Bind placed products in Buy first — packages reference bound specifications.</span>}</div>
+    <section aria-labelledby="work-packages-heading">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="work-packages-heading" className="text-[15px] font-semibold text-ink">Work packages</h2><p className="mt-1 text-[11px] text-mute">Site scope from this design.</p></div><span className={`rounded-md px-2 py-0.5 font-data text-[10px] ${issuedCount ? 'bg-gold-wash text-brass-deep' : 'bg-inset text-mute'}`}>{issuedCount} / {packages.length} issued</span></div>
+    <FactStrip items={[{ label: 'Packages', value: String(packages.length) }, { label: 'Issued', value: String(issuedCount) }, { label: 'Open issues', value: String(openIssues.length) }]} />
+    <div className="mt-4 divide-y divide-hairline border-y border-hairline">
+      {packages.map((entry) => {
+        const record = issuedById.get(entry.id)
+        const state = record?.status ?? entry.status
+        const ms = milestones.find((milestone) => milestone.workPackageId === entry.id)
+        const packageIssues = openIssues.filter((issue) => issue.workPackageId === entry.id)
+        return <article key={entry.id} className="py-4">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="truncate text-[13px] font-medium text-ink">{entry.title}</h3><p className={`mt-1 text-[11px] ${statusTone(state)}`}>{statusLabel(state)} · {owner(entry)}</p></div><span className={`flex-none font-data text-[10px] ${packageIssues.length ? 'text-destructive' : 'text-mute'}`}>{packageIssues.length} open {packageIssues.length === 1 ? 'issue' : 'issues'}</span></div>
+          <div className="mt-3 text-[11px]"><p className="text-mute">Next</p><p className="mt-1 text-ink-soft">{nextAction(state)}</p></div>
+          <details className="mt-3"><summary className="cursor-pointer text-[11px] text-ink-soft">Details</summary><div className="mt-2 space-y-1 text-[11px] leading-5 text-mute"><p>Revision: rev {record?.graphRevision ?? entry.graphRevision} · scope: {entry.bindingIds.length} {entry.bindingIds.length === 1 ? 'item' : 'items'}.</p>{entry.dependencyPackageIds.length > 0 && <p>After: {entry.dependencyPackageIds.map(titleOf).join(' · ')}.</p>}{ms && <p>Milestone: {ms.title} · {ms.status}.</p>}<p>Acceptance: {entry.acceptanceCriteria.join(' · ')}.</p></div></details>
+        </article>
+      })}
+    </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={() => void issue()} disabled={busy || !hasBindings} className="flex-none rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85 disabled:opacity-50">{busy ? 'Working…' : issued.length ? 'Re-issue work packages' : 'Issue work packages'}</button>{acceptable.length > 0 && <button onClick={() => void accept()} disabled={busy} className="flex-none rounded-lg border border-hairline bg-panel px-4 py-2 text-[12px] font-medium text-ink-soft hover:border-line hover:text-ink disabled:opacity-50">Accept {acceptable.length} package{acceptable.length === 1 ? '' : 's'} with evidence</button>}{!hasBindings && <span className="text-[11px] text-mute">Bind products in Buy first.</span>}</div>
+    </section>
     {error && <p role="alert" className="mt-2 text-[11.5px] text-destructive">{error}</p>}
   </>
 }
@@ -191,11 +266,36 @@ function DerivedWorkPackagesInner({ packages, milestones, titleOf }: { packages:
 export function DrawingsStage() {
   const { scene } = useExperiment()
   const summary = sceneSummary(scene)
-  return <PanelShell title="Build" subtitle="Build · What is happening on site, who owns it, and does it match the design. Contractor packages derive from the same building model you edit.">
-    <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">{[['Work packages', 'Traceable scopes issued to a responsible party at a named revision.'], ['Milestones', 'Acceptance criteria a milestone must meet before approval.'], ['Site proof', 'Photos and documents tied to a room, item and milestone.'], ['Issues', 'What went wrong, linked to object, package and evidence.'], ['Change orders', 'Scoped cost / schedule / design changes requiring approval.']].map(([title, body]) => <section key={title} className="rounded-xl border border-hairline bg-panel p-4"><div className="flex items-center justify-between"><h2 className="text-[12px] font-semibold text-ink">{title}</h2><span className="rounded-md bg-inset px-1.5 py-0.5 font-data text-[9px] text-mute">on execution</span></div><p className="mt-2 text-[11px] leading-4 text-mute">{body}</p></section>)}</div>
-    <p className="mt-4 rounded-lg border border-hairline bg-inset/50 px-4 py-3 text-[11.5px] leading-5 text-ink-soft">Build coordination opens once Review is approved and a contractor is assigned. A revision mismatch blocks affected issued work rather than silently mutating a contractor’s scope — nothing here is fabricated before the work is real. The current deliverable is the contractor-facing package below.</p>
-    <DerivedWorkPackages scene={scene} />
-    <div className="mt-6 flex justify-end gap-2"><button onClick={() => downloadIssuePackage(scene)} className="flex items-center gap-2 rounded-lg border border-hairline bg-panel px-4 py-2 text-[12px] text-ink-soft hover:border-line hover:text-ink"><Download className="h-3.5 w-3.5" /> Export package</button><button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85"><Printer className="h-3.5 w-3.5" /> Print / PDF</button></div><div className="drawing-sheet mt-5 rounded-sm border border-line bg-panel p-5 shadow-hairline sm:p-8"><div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-4"><div><p className="text-xl font-semibold tracking-tight">{scene.name}</p><p className="mt-1 text-[11px] text-mute">General arrangement · professional review required before construction</p></div><p className="font-data text-[11px]">A-101</p></div><div className="mt-7 grid gap-8 md:grid-cols-2"><Schedule title="Room schedule" rows={scene.zones.map((zone) => [zone.name, zone.category, `${polygonArea(zone.polygon).toFixed(1)} m²`, zone.floorMaterial.name])} /><Schedule title="Furniture schedule" rows={scene.items.map((item) => { const zoneId = summary.items.find((entry) => entry.id === item.id)?.zone; const zone = scene.zones.find((candidate) => candidate.id === zoneId); const price = item.product?.price_egp ? `EGP ${item.product.price_egp.toLocaleString()}` : 'Price on site'; return [item.product?.title ?? item.assetKey, zone?.name ?? 'Unassigned', `${item.position[0].toFixed(2)}, ${item.position[1].toFixed(2)} m`, `${price}${item.retained ? ' · KEEP' : ''}`] })} /><Schedule title="Opening schedule" rows={scene.openings.map((opening) => [opening.id, opening.type, `${opening.width.toFixed(2)} × ${opening.height.toFixed(2)} m`, opening.wallId])} /><Schedule title="Wall schedule" rows={scene.walls.map((wall) => [wall.semantic ?? wall.id, wall.exterior ? 'exterior' : 'partition', `${Math.hypot(wall.end[0]-wall.start[0], wall.end[1]-wall.start[1]).toFixed(2)} m`, wall.material.name])} /><Schedule title="Construction intent" rows={(scene.annotations ?? []).map((annotation) => [annotation.kind.replaceAll('_', ' '), annotation.wallId ?? 'room point', `${annotation.height ?? 0} m AFFL`, annotation.note ?? (annotation.kind === 'remove_wall' ? 'Structural verification required' : '')])} /></div></div></PanelShell>
+  const [openSheet, setOpenSheet] = useState(false)
+  const [selectedSheetId, setSelectedSheetId] = useState('A-101')
+  const furnitureRows = scene.items.map((item) => {
+    const zoneId = summary.items.find((entry) => entry.id === item.id)?.zone
+    const zone = scene.zones.find((candidate) => candidate.id === zoneId)
+    const price = item.product?.price_egp ? `EGP ${item.product.price_egp.toLocaleString()}` : 'Price on site'
+    return [item.product?.title ?? item.assetKey, zone?.name ?? 'Unassigned', `${item.position[0].toFixed(2)}, ${item.position[1].toFixed(2)} m`, `${price}${item.retained ? ' · KEEP' : ''}`]
+  })
+  const sheets = [
+    { id: 'A-101', title: 'General arrangement', summary: 'Rooms, openings and walls', count: scene.zones.length + scene.openings.length + scene.walls.length, sections: [
+      { title: 'Room schedule', headers: ['Room', 'Type', 'Area', 'Finish'], rows: scene.zones.map((zone) => [zone.name, zone.category, `${polygonArea(zone.polygon).toFixed(1)} m²`, zone.floorMaterial.name]) },
+      { title: 'Opening schedule', headers: ['Opening', 'Type', 'Size', 'Wall'], rows: scene.openings.map((opening) => [opening.id, opening.type, `${opening.width.toFixed(2)} × ${opening.height.toFixed(2)} m`, opening.wallId]) },
+      { title: 'Wall schedule', headers: ['Wall', 'Class', 'Length', 'Material'], rows: scene.walls.map((wall) => [wall.semantic ?? wall.id, wall.exterior ? 'exterior' : 'partition', `${Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1]).toFixed(2)} m`, wall.material.name]) },
+    ] },
+    { id: 'A-102', title: 'Furniture schedule', summary: 'Placed products and location', count: furnitureRows.length, sections: [{ title: 'Furniture schedule', headers: ['Product', 'Room', 'Position', 'Price'], rows: furnitureRows }] },
+    { id: 'A-103', title: 'Finishes schedule', summary: 'Room finishes and products', count: scene.zones.length, sections: [{ title: 'Finish schedule', headers: ['Room', 'Type', 'Area', 'Finish'], rows: scene.zones.map((zone) => [zone.name, zone.category, `${polygonArea(zone.polygon).toFixed(1)} m²`, zone.floorMaterial.name]) }] },
+    { id: 'A-104', title: 'Construction intent', summary: 'Notes requiring site review', count: (scene.annotations ?? []).length, sections: [{ title: 'Construction intent', headers: ['Note', 'Location', 'Height', 'Record'], rows: (scene.annotations ?? []).map((annotation) => [annotation.kind.replaceAll('_', ' '), annotation.wallId ?? 'room point', `${annotation.height ?? 0} m AFFL`, annotation.note ?? (annotation.kind === 'remove_wall' ? 'Structural verification required' : '')]) }] },
+  ]
+  const selectedSheet = sheets.find((sheet) => sheet.id === selectedSheetId) ?? sheets[0]!
+  return <PanelShell title="Drawings" subtitle="Sheets for site and professional review.">
+    <div className="grid gap-4 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)]">
+      <section className="rounded-xl border border-hairline bg-panel p-4" aria-labelledby="drawing-set-heading">
+        <div className="flex items-center justify-between gap-3"><h2 id="drawing-set-heading" className="text-[13px] font-semibold text-ink">Drawing set</h2><span className="font-data text-[10px] text-mute">{sheets.length} sheets</span></div>
+        <div className="mt-3 divide-y divide-hairline border-y border-hairline">{sheets.map((sheet) => <button key={sheet.id} onClick={() => { setSelectedSheetId(sheet.id); setOpenSheet(false) }} aria-pressed={selectedSheet.id === sheet.id} className={`block w-full px-1 py-3 text-left ${selectedSheet.id === sheet.id ? 'text-ink' : 'text-ink-soft'}`}><div className="flex items-start justify-between gap-3"><span className="font-data text-[10px] text-mute">{sheet.id}</span><span className="font-data text-[10px] text-mute">{sheet.count}</span></div><p className="mt-1 text-[12px] font-medium">{sheet.title}</p><p className="mt-0.5 text-[10.5px] text-mute">{sheet.summary}</p></button>)}</div>
+        <button onClick={() => setOpenSheet((current) => !current)} className="mt-4 w-full rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85">{openSheet ? 'Close sheet' : 'Open sheet'}</button>
+      </section>
+      {!openSheet ? <section className="drawing-sheet flex min-h-[320px] flex-col justify-between rounded-sm border border-line bg-panel p-5 shadow-hairline sm:p-8" aria-label={`${selectedSheet.id} preview`}><div><div className="flex items-start justify-between gap-4 border-b-2 border-ink pb-4"><div><p className="text-[10px] text-mute">{selectedSheet.id}</p><h2 className="mt-1 text-xl font-semibold tracking-tight">{selectedSheet.title}</h2></div><p className="font-data text-[10px] text-mute">{selectedSheet.count} records</p></div><p className="mt-5 text-[12px] text-ink-soft">{selectedSheet.summary}.</p><FactStrip items={[{ label: 'Sections', value: String(selectedSheet.sections.length) }, { label: 'Records', value: String(selectedSheet.count) }, { label: 'Status', value: selectedSheet.count ? 'Ready' : 'Empty' }]} /></div><p className="text-[11px] text-mute">Open the sheet to inspect the schedule.</p></section> : <section className="drawing-sheet rounded-sm border border-line bg-panel p-5 shadow-hairline sm:p-8" aria-label={`${selectedSheet.id} sheet`}><div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-4"><div><p className="text-[10px] text-mute">{selectedSheet.id}</p><p className="mt-1 text-xl font-semibold tracking-tight">{scene.name}</p><p className="mt-1 text-[11px] text-mute">{selectedSheet.title} · review before construction</p></div><p className="font-data text-[11px]">{selectedSheet.id}</p></div><div className="mt-7 grid gap-8 md:grid-cols-2">{selectedSheet.sections.map((section) => <Schedule key={section.title} title={section.title} headers={section.headers} rows={section.rows} />)}</div></section>}
+    </div>
+    <div className="mt-5 flex flex-wrap justify-end gap-2"><button onClick={() => downloadIssuePackage(scene)} className="flex items-center gap-2 rounded-lg border border-hairline bg-panel px-4 py-2 text-[12px] text-ink-soft hover:border-line hover:text-ink"><Download className="h-3.5 w-3.5" /> Export package</button><button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85"><Printer className="h-3.5 w-3.5" /> Print / PDF</button></div>
+  </PanelShell>
 }
 
 export function RendersStage() {
@@ -228,22 +328,29 @@ export function BuildStage() {
   const priced = bill.lines.length - bill.unpriced
   const keptItems = scene.items.filter((item) => item.retained === true)
   const brief = readEditorialBrief()
-  return <PanelShell title="Review" subtitle="Review · What prevents this home from being approved or quoted, grouped by who owns the next action. The readiness gate uses the same graph, quantities and construction intent.">
-    <div className="grid gap-3 md:grid-cols-4"><Metric label="Rooms ready" value={`${roomsComplete} / ${readiness.length}`} /><Metric label="Products placed" value={String(scene.items.length)} /><Metric label="Priced coverage" value={`${priced} / ${bill.lines.length} lines`} /><Metric label="Kept · protected" value={String(keptItems.length)} /></div>
-    <div className="mt-7 grid gap-4 lg:grid-cols-2">
-      <ReadinessGroup title="Needs you" owner="Customer decisions" items={needsYou} empty="Every room has its required roles decided." />
-      <ReadinessGroup title="Needs Wright" owner="Wright sourcing & pricing" items={needsWright} empty="Every specification carries a current price." />
-      <ReadinessGroup title="Needs expert" owner="Licensed professional review" items={needsExpert} empty="No structural or MEP judgement is outstanding." />
-      <ReadinessGroup title="Waiting outside Wright" owner="Supplier quotes, lead times, approvals in flight" items={waiting} empty="Nothing is currently blocked on an external party." />
-    </div>
-    <div className="mt-4 rounded-xl border border-hairline bg-panel p-5">
-      <h2 className="text-[13px] font-semibold text-ink">Protected decisions</h2>
-      <p className="mt-1 text-[12px] text-mute">Wright preserves these and will not change them without your explicit approval — you remain the director.</p>
-      {brief || keptItems.length > 0
-        ? <div className="mt-3 flex flex-wrap gap-2">{brief && <span className="rounded-md bg-gold-wash px-2.5 py-1 text-[11.5px] text-brass-deep">Direction · {brief.collectionName}</span>}{keptItems.map((item) => <span key={item.id} className="rounded-md bg-inset px-2.5 py-1 text-[11.5px] text-ink-soft">Keep · {item.product?.title ?? item.assetKey}</span>)}</div>
-        : <p className="mt-3 text-[12px] text-mute">Nothing is protected yet — approve a direction, or mark an item Keep in Design.</p>}
-    </div>
-    <p className="mt-6 text-[11.5px] leading-5 text-mute">Your approval and Wright’s expert review are recorded separately — one never stands in for the other. Professional review is always required before construction.</p>
+  const openChecks = needsYou.length + needsWright.length + needsExpert.length + waiting.length
+  return <PanelShell title="Build" subtitle="Work packages for site.">
+    <DerivedWorkPackages scene={scene} />
+    <details className="mt-7 rounded-xl border border-hairline bg-panel px-4 py-3">
+      <summary className="cursor-pointer text-[12px] font-medium text-ink">Review checks · {openChecks ? `${openChecks} open` : 'ready'}</summary>
+      <div className="mt-4">
+        <FactStrip items={[{ label: 'Rooms ready', value: `${roomsComplete} / ${readiness.length}` }, { label: 'Products', value: String(scene.items.length) }, { label: 'Priced', value: `${priced} / ${bill.lines.length}` }]} />
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+          <ReadinessGroup title="Needs you" owner="Customer decisions" items={needsYou} empty="No open decisions." />
+          <ReadinessGroup title="Needs Wright" owner="Sourcing and pricing" items={needsWright} empty="No open pricing work." />
+          <ReadinessGroup title="Needs expert" owner="Professional review" items={needsExpert} empty="No expert review open." />
+          <ReadinessGroup title="Waiting outside Wright" owner="Suppliers and approvals" items={waiting} empty="Nothing waiting." />
+        </div>
+        <div className="mt-4 border-t border-hairline pt-4">
+          <div className="flex items-center justify-between gap-3"><h2 className="text-[12px] font-semibold text-ink">Protected choices</h2><span className="font-data text-[10px] text-mute">{(brief ? 1 : 0) + keptItems.length}</span></div>
+          {brief || keptItems.length > 0
+            ? <div className="mt-3 flex flex-wrap gap-2">{brief && <span className="rounded-md bg-gold-wash px-2.5 py-1 text-[11px] text-brass-deep">Direction · {brief.collectionName}</span>}{keptItems.map((item) => <span key={item.id} className="rounded-md bg-inset px-2.5 py-1 text-[11px] text-ink-soft">Keep · {item.product?.title ?? item.assetKey}</span>)}</div>
+            : <p className="mt-2 text-[11px] text-mute">None yet. Approve a direction or mark an item Keep in Design.</p>}
+        </div>
+        <p className="mt-4 text-[11px] leading-5 text-mute">Customer approval and professional review remain separate records.</p>
+      </div>
+    </details>
+    <div className="mt-6 flex justify-end gap-2"><button onClick={() => downloadIssuePackage(scene)} className="flex items-center gap-2 rounded-lg border border-hairline bg-panel px-4 py-2 text-[12px] text-ink-soft hover:border-line hover:text-ink"><Download className="h-3.5 w-3.5" /> Export package</button><button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-[12px] font-medium text-white hover:opacity-85"><Printer className="h-3.5 w-3.5" /> Print / PDF</button></div>
   </PanelShell>
 }
 
@@ -336,6 +443,11 @@ function DirectionSummary({ onRefine }: { onRefine: () => void }) {
   </section>
 }
 
+function FactStrip({ items }: { items: { label: string; value: string }[] }) {
+  return <dl className="mt-4 grid grid-cols-1 divide-y divide-hairline border-y border-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    {items.map((item) => <div key={item.label} className="px-1 py-3 first:pl-0 sm:px-4 sm:first:pl-0"><dt className="text-[10.5px] text-mute">{item.label}</dt><dd className="mt-1 font-data text-[15px] text-ink">{item.value}</dd></div>)}
+  </dl>
+}
 function Metric({ label, value }: { label: string; value: string }) { return <div className="rounded-xl border border-hairline bg-panel p-4"><p className="text-[11px] text-mute">{label}</p><p className="mt-2 font-data text-[19px] font-medium tracking-tight text-ink">{value}</p></div> }
 function EmptyState({ title, body }: { title: string; body: string }) { return <div className="mt-7 rounded-xl border border-dashed border-line bg-panel/50 px-5 py-10 text-center"><p className="text-[13px] font-medium text-ink">{title}</p><p className="mx-auto mt-1 max-w-sm text-[12px] leading-5 text-mute">{body}</p></div> }
-function Schedule({ title, rows }: { title: string; rows: string[][] }) { return <section><h2 className="border-b border-ink pb-2 text-[12px] font-semibold">{title}</h2>{rows.length ? <div className="overflow-x-auto"><table className="mt-2 min-w-full text-left text-[10.5px]"><tbody>{rows.map((row, index) => <tr key={`${title}-${index}`} className="border-b border-hairline">{row.map((cell, cellIndex) => <td key={cellIndex} className={`py-2 pr-3 ${cellIndex > 1 ? 'font-data text-mute' : ''}`}>{cell}</td>)}</tr>)}</tbody></table></div> : <p className="py-5 text-[11px] text-mute">No entries yet.</p>}</section> }
+function Schedule({ title, headers, rows }: { title: string; headers?: string[]; rows: string[][] }) { return <section><h2 className="border-b border-ink pb-2 text-[12px] font-semibold">{title}</h2>{rows.length ? <div className="overflow-x-auto"><table className="mt-2 min-w-full text-left text-[10.5px]">{headers && <thead><tr className="border-b border-hairline text-[9.5px] text-mute">{headers.map((header) => <th key={header} className="py-2 pr-3 font-medium">{header}</th>)}</tr></thead>}<tbody>{rows.map((row, index) => <tr key={`${title}-${index}`} className="border-b border-hairline">{row.map((cell, cellIndex) => <td key={cellIndex} className={`py-2 pr-3 ${cellIndex > 1 ? 'font-data text-mute' : ''}`}>{cell}</td>)}</tr>)}</tbody></table></div> : <p className="py-5 text-[11px] text-mute">No entries yet.</p>}</section> }

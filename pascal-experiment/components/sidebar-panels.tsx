@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { emitter, nodeRegistry, useRegistryVersion } from '@pascal-app/core'
 import { useViewer } from '@pascal-app/viewer'
 import { useEditor } from '@pascal-app/editor'
-import { Armchair, Box, Check, ChevronRight, DoorOpen, Layers3, LockKeyhole, Paintbrush, Plus, Ruler, Search, Trash2, UnlockKeyhole } from 'lucide-react'
+import { Armchair, Box, Check, ChevronRight, DoorOpen, Layers3, LockKeyhole, MousePointer2, Paintbrush, Plus, Ruler, Search, Trash2, UnlockKeyhole } from 'lucide-react'
 import { useExperiment } from './experiment-context'
 import { RoomLayoutBuilder } from './room-layout-builder'
 import { dispatchTools, dispatchToolsAsTurn } from '@/lib/wright-tools'
@@ -239,9 +239,10 @@ export function BuildPanel() {
   useRegistryVersion()
   const active = useEditor((state) => state.tool)
   const mode = useEditor((state) => state.mode)
+  const selectionTool = useEditor((state) => state.floorplanSelectionTool)
   const kinds = useMemo(() => {
     const preferred = ['wall', 'door', 'window', 'slab', 'ceiling', 'zone', 'column', 'stair', 'roof', 'fence', 'shelf', 'construction-dimension', 'duct-segment', 'pipe-segment', 'hvac-equipment']
-    return preferred.filter((kind) => nodeRegistry.has(kind))
+    return preferred.filter((kind) => kind !== 'zone' && nodeRegistry.has(kind))
   }, [])
   const activate = (kind: string) => {
     const editor = useEditor.getState()
@@ -251,18 +252,66 @@ export function BuildPanel() {
     editor.setMode('build')
     editor.setTool(kind as never)
   }
+  const activateMode = (kind: 'select' | 'zone' | 'measurement' | 'delete') => {
+    const editor = useEditor.getState()
+    if (kind === 'select') {
+      editor.setMode('select')
+      editor.setTool(null)
+      editor.setFloorplanSelectionTool('click')
+      return
+    }
+    if (kind === 'delete') {
+      editor.setMode('delete')
+      editor.setTool(null)
+      return
+    }
+    editor.setPhase('structure')
+    editor.setStructureLayer(kind === 'zone' ? 'zones' : 'elements')
+    editor.setCatalogCategory(null)
+    if (kind === 'measurement') {
+      editor.setLastMeasurementKind('distance')
+      editor.setToolDefaults('measurement', { kind: 'distance' })
+    }
+    editor.setMode('build')
+    editor.setTool(kind)
+  }
+  const modes = [
+    { id: 'select', label: 'Select', hint: 'Select an object', icon: MousePointer2 },
+    { id: 'zone', label: 'Zone', hint: 'Draw a room zone', icon: Layers3 },
+    { id: 'measurement', label: 'Measure', hint: 'Measure a distance', icon: Ruler },
+    { id: 'delete', label: 'Delete', hint: 'Remove a selected object', icon: Trash2 },
+  ] as const
   return (
     <section className="h-full overflow-y-auto bg-ground p-3 text-ink">
-      <h2 className="text-[13px] font-semibold">Build tools</h2>
-      <p className="mt-1 text-[11px] leading-4 text-mute">Add native parametric elements. Wright reads the same model.</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <header className="border-b border-hairline pb-3">
+        <h2 className="text-[13px] font-semibold">Advanced build tools</h2>
+        <p className="mt-1 text-[10.5px] text-mute">For measured edits and construction details.</p>
+      </header>
+      <div className="mt-3 grid grid-cols-4 gap-1.5" aria-label="Advanced editing modes">
+        {modes.map(({ id, label, hint, icon: Icon }) => {
+          const selected = id === 'select'
+            ? mode === 'select' && selectionTool === 'click'
+            : id === 'delete'
+              ? mode === 'delete'
+              : mode === 'build' && active === id
+          return <button key={id} onClick={() => activateMode(id)} aria-label={hint} aria-pressed={selected} title={hint} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center transition-colors ${selected ? 'border-ink bg-ink text-white' : 'border-hairline bg-panel text-ink-soft hover:border-line hover:text-ink'}`}><Icon className="h-4 w-4" strokeWidth={1.7} /><span className="text-[10px] font-medium">{label}</span></button>
+        })}
+      </div>
+      <div className="mt-5 border-t border-hairline pt-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">Place elements</h3>
+          <span className="text-[9px] text-mute">Technical</span>
+        </div>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2">
         {kinds.map((kind) => {
           const definition = nodeRegistry.get(kind)
           const selected = mode === 'build' && active === kind
-          return <button key={kind} onClick={() => activate(kind)} aria-pressed={selected} className={`rounded-lg border p-3 text-left transition-colors ${selected ? 'border-ink bg-ink text-white' : 'border-hairline bg-panel text-ink-soft hover:border-line hover:text-ink'}`}><Box className="mb-2 h-3.5 w-3.5" strokeWidth={1.7} /><span className="block text-[11.5px] font-medium">{definition?.presentation?.label ?? kind}</span></button>
+          const label = definition?.presentation?.label ?? kind
+          return <button key={kind} onClick={() => activate(kind)} aria-pressed={selected} aria-label={label} title={label} className={`rounded-lg border p-3 text-left transition-colors ${selected ? 'border-ink bg-ink text-white' : 'border-hairline bg-panel text-ink-soft hover:border-line hover:text-ink'}`}><Box className="mb-2 h-3.5 w-3.5" strokeWidth={1.7} /><span className="block text-[11.5px] font-medium">{label}</span></button>
         })}
       </div>
-      <button onClick={() => { useEditor.getState().setMode('select'); useEditor.getState().setTool(null) }} className="mt-3 w-full rounded-lg border border-hairline bg-panel px-3 py-2 text-[11.5px] text-ink-soft hover:border-line hover:text-ink">Return to select</button>
+      <button onClick={() => activateMode('select')} className="mt-3 w-full rounded-lg border border-hairline bg-panel px-3 py-2 text-[11.5px] text-ink-soft hover:border-line hover:text-ink">Return to Select</button>
     </section>
   )
 }

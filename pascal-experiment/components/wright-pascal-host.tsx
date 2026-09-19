@@ -5,7 +5,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useT
 import { Editor, ViewerToolbarLeft, ViewerToolbarRight, useEditor } from '@pascal-app/editor'
 import { emitter, useScene, type SceneGraph } from '@pascal-app/core'
 import { useViewer } from '@pascal-app/viewer'
-import { Hammer, Home, RotateCcw } from 'lucide-react'
+import { Hammer, HelpCircle, Home, RotateCcw } from 'lucide-react'
 import { ExperimentContext, type ReferenceCard, type RenderCard, type Stage } from './experiment-context'
 import ChunkBoundary from './chunk-boundary'
 import { EditorBootScreen, PanelSkeleton } from './loading-states'
@@ -19,6 +19,7 @@ import WrightMark from './wright-mark'
 import type { EditorialBrief } from '@/lib/editorial-brief'
 import { applyWrightViewerQuality } from '@/lib/viewer-quality'
 import { registerWrightGraphMaterials } from '@/lib/wright-material-library'
+import { hasCompletedWorkspaceTutorial } from './workspace-tutorial'
 
 const LazyChatPanel = lazy(() => import('./chat-panel'))
 const LazyDesignPanel = lazy(() => import('./sidebar-panels').then((module) => ({ default: module.DesignPanel })))
@@ -31,6 +32,7 @@ const LazyBuildStage = lazy(() => import('./stage-panels').then((module) => ({ d
 const LazyPlanStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.PlanStage })))
 const LazyHandoverStage = lazy(() => import('./stage-panels').then((module) => ({ default: module.HandoverStage })))
 const LazyEditorialOnboarding = lazy(() => import('./editorial-onboarding'))
+const LazyWorkspaceTutorial = lazy(() => import('./workspace-tutorial'))
 
 function DeferredSidebar({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -115,6 +117,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
   const [editorLoading, setEditorLoading] = useState(true)
   const [editorialBrief, setEditorialBrief] = useState<EditorialBrief | null>(null)
   const [directionOpen, setDirectionOpen] = useState(false)
+  const [tutorialOpen, setTutorialOpen] = useState(false)
   const [loadMessage, setLoadMessage] = useState('Loading product catalog')
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saveIssue, setSaveIssue] = useState<'offline' | 'conflict' | null>(null)
@@ -122,6 +125,10 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
   const captureIntent = useRef<'viewport' | 'ai' | null>(null)
   const directionChecked = useRef(false)
   const loadedDirection = useRef<EditorialBrief | null>(null)
+
+  const offerTutorial = useCallback(() => {
+    if (!hasCompletedWorkspaceTutorial()) setTutorialOpen(true)
+  }, [])
 
   const graph = useMemo<SceneGraph>(() => ({ nodes, rootNodeIds, collections, materials, installedPlugins }), [nodes, rootNodeIds, collections, materials, installedPlugins])
   const scene = useMemo(() => Object.keys(nodes).length ? pascalToWright(graph) : DEFAULT_SCENE, [graph, nodes])
@@ -191,7 +198,8 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
     setEditorialBrief(saved)
     const forced = new URLSearchParams(window.location.search).get('onboarding') === '1'
     setDirectionOpen(forced || !saved)
-  }, [editorLoading, scene.zones.length])
+    if (saved && !forced) offerTutorial()
+  }, [editorLoading, offerTutorial, scene.zones.length])
 
   useEffect(() => {
     if (editorLoading) return
@@ -232,8 +240,9 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
     setStage('viewport')
     useEditor.getState().setActiveSidebarPanel('design')
     setDirectionOpen(false)
+    offerTutorial()
     return {}
-  }, [assets, scene])
+  }, [assets, offerTutorial, scene])
 
   const requestCapture = useCallback((withAi = false) => {
     if (withAi && !window.confirm('This submits one paid FAL image render. Expected external cost is typically a few cents; allow up to US$0.15 for this experiment run. Continue?')) return
@@ -302,7 +311,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
           layoutVersion="v2"
           projectId={projectId}
           sidebarTabs={SIDEBAR_TABS}
-          navbarSlot={<WrightNavbar stage={stage} setStage={setStage} projectName={projectName} source={source} saveStatus={saveStatus} total={billFor(scene).total} activePanel={activeSidebarPanel} />}
+          navbarSlot={<WrightNavbar stage={stage} setStage={setStage} projectName={projectName} source={source} saveStatus={saveStatus} total={billFor(scene).total} activePanel={activeSidebarPanel} onShowTutorial={() => setTutorialOpen(true)} />}
           viewerToolbarLeft={stage === 'viewport' && activeSidebarPanel !== 'wright-ai' ? <ViewerToolbarLeft /> : undefined}
           viewerToolbarRight={stage === 'viewport' && activeSidebarPanel !== 'wright-ai' ? <ViewerToolbarRight /> : undefined}
           stageOverlay={stage === 'viewport' ? undefined : <StageOverlay stage={stage} />}
@@ -324,7 +333,18 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
         {!editorLoading && directionOpen && (
           <ChunkBoundary label="Direction study">
             <Suspense fallback={<PanelSkeleton label="Opening direction study" />}>
-              <LazyEditorialOnboarding assets={assets} initialBrief={editorialBrief} onFinish={finishDirection} onClose={() => setDirectionOpen(false)} />
+              <LazyEditorialOnboarding assets={assets} initialBrief={editorialBrief} onFinish={finishDirection} onClose={() => { setDirectionOpen(false); offerTutorial() }} />
+            </Suspense>
+          </ChunkBoundary>
+        )}
+        {!editorLoading && tutorialOpen && !directionOpen && (
+          <ChunkBoundary label="Workspace tutorial">
+            <Suspense fallback={null}>
+              <LazyWorkspaceTutorial
+                onClose={() => setTutorialOpen(false)}
+                onOpenDesign={() => { setStage('viewport'); useEditor.getState().setActiveSidebarPanel('design') }}
+                onOpenWright={() => { setStage('viewport'); useEditor.getState().setActiveSidebarPanel('wright-ai') }}
+              />
             </Suspense>
           </ChunkBoundary>
         )}
@@ -372,7 +392,7 @@ function WorkspaceTabs({ stage, setStage, activePanel }: { stage: Stage; setStag
   )
 }
 
-function WrightNavbar({ stage, setStage, projectName, source, saveStatus, total, activePanel }: { stage: Stage; setStage: (stage: Stage) => void; projectName: string; source: string; saveStatus: string; total: number; activePanel: string }) {
+function WrightNavbar({ stage, setStage, projectName, source, saveStatus, total, activePanel, onShowTutorial }: { stage: Stage; setStage: (stage: Stage) => void; projectName: string; source: string; saveStatus: string; total: number; activePanel: string; onShowTutorial: () => void }) {
   const [, startTransition] = useTransition()
   const go = (next: Stage) => startTransition(() => setStage(next))
   const openWorkspace = (panel: 'wright-ai' | 'design' | 'build') => startTransition(() => {
@@ -395,11 +415,13 @@ function WrightNavbar({ stage, setStage, projectName, source, saveStatus, total,
         {stage === 'viewport' && (
           <div className="mr-1 hidden items-center rounded-md bg-inset p-0.5 sm:flex" aria-label="Workspace mode">
             <button onClick={() => openWorkspace('wright-ai')} className={`rounded px-2.5 py-1 text-[11.5px] transition-colors ${activePanel === 'wright-ai' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}>Ask Wright</button>
-            <button onClick={() => openWorkspace('design')} className={`rounded px-2.5 py-1 text-[11.5px] transition-colors ${activePanel !== 'wright-ai' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}>Edit space</button>
+            <button onClick={() => openWorkspace('design')} className={`rounded px-2.5 py-1 text-[11.5px] transition-colors ${activePanel === 'design' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}>Edit space</button>
+            <button onClick={() => openWorkspace('build')} title="Advanced build tools" className={`rounded px-2.5 py-1 text-[11.5px] transition-colors ${activePanel === 'build' ? 'bg-panel text-ink shadow-hairline' : 'text-mute hover:text-ink'}`}>Advanced</button>
           </div>
         )}
         {!!total && <button onClick={() => go('bill')} title="Open budget" className="hidden rounded-md px-2 py-1 font-data text-[11px] text-ink-soft transition-colors hover:bg-inset hover:text-ink lg:block">EGP {Math.round(total).toLocaleString()}</button>}
         {saveLabel && <span className={`hidden whitespace-nowrap px-1 text-[10.5px] sm:inline ${saveStatus === 'error' ? 'text-destructive' : 'text-mute'}`}>{saveLabel}</span>}
+        <button onClick={onShowTutorial} title="Show tutorial" aria-label="Show tutorial" className="rounded-md p-2 text-mute transition-colors hover:bg-inset hover:text-ink"><HelpCircle className="h-3.5 w-3.5" /></button>
         <button onClick={() => { if (window.confirm('Discard this device’s recovery copy and reopen the last saved project?')) { clearLocalProject(); location.reload() } }} title="Reopen saved project" aria-label="Reopen saved project" className="rounded-md p-2 text-mute transition-colors hover:bg-inset hover:text-ink"><RotateCcw className="h-3.5 w-3.5" /></button>
       </div>
     </nav>

@@ -506,7 +506,7 @@ function setAppliedGraph(graph: SceneGraph): void {
 export async function applyProposal(proposal: WrightProposal, callbacks: ApplyProposalCallbacks = {}): Promise<ApplyProposalResult> {
   const document = currentProject()
   if (!document) return { ok: false, error: 'Open the project before applying a proposal.' }
-  if (document.graphRevision !== proposal.baseGraphRevision || document.domainRevision !== proposal.baseDomainRevision) {
+  if (document.domainRevision !== proposal.baseDomainRevision) {
     return { ok: false, error: 'This proposal is stale because the project changed. Review it again before applying.' }
   }
   const liveGraph = sceneGraphSnapshot()
@@ -515,7 +515,24 @@ export async function applyProposal(proposal: WrightProposal, callbacks: ApplyPr
   }
   if (proposal.validationFailures.length) return { ok: false, error: proposal.validationFailures.map((issue) => issue.message).join('; ') }
   const now = new Date().toISOString()
-  const transaction = applyApproval(proposal.transaction, proposal.proposalRecord, document, now)
+  // Pascal can emit a no-op autosave after the isolated proposal preview restores the exact
+  // live graph. That advances only graphRevision; rejecting the already-reviewed proposal in
+  // that case is a false conflict. Rebase only when BOTH persisted and live graphs still match
+  // the reviewed base byte-for-byte. Any real graph or domain change remains a hard stale block.
+  const rebasedRecord = document.graphRevision === proposal.baseGraphRevision
+    ? proposal.proposalRecord
+    : { ...proposal.proposalRecord, baseGraphRevision: document.graphRevision }
+  const rebasedTransaction = document.graphRevision === proposal.baseGraphRevision
+    ? proposal.transaction
+    : {
+        ...proposal.transaction,
+        baseGraphRevision: document.graphRevision,
+        baseDomainRevision: document.domainRevision,
+        operations: proposal.transaction.operations.map((operation) => operation.kind === 'put' && operation.collection === 'proposals'
+          ? { ...operation, record: rebasedRecord }
+          : operation),
+      }
+  const transaction = applyApproval(rebasedTransaction, rebasedRecord, document, now)
   try {
     const saved = await saveProjectTransaction(transaction, proposal.proposedGraph, { commitOnOffline: false })
     if (saved.remote === 'offline') return { ok: false, error: 'The proposal was not applied because the project could not be saved. Your graph is unchanged.', remote: saved.remote }
