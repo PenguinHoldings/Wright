@@ -17,7 +17,7 @@ import { dispatchToolsAsTurn, setToolCatalog } from '@/lib/wright-tools'
 import type { WrightAsset } from '@/lib/wright-types'
 import WrightMark from './wright-mark'
 import type { EditorialBrief } from '@/lib/editorial-brief'
-import { applyWrightViewerQuality } from '@/lib/viewer-quality'
+import { applyWrightViewerQuality, WRIGHT_DISABLE_PASCAL_POST_FX } from '@/lib/viewer-quality'
 import { registerWrightGraphMaterials } from '@/lib/wright-material-library'
 import { hasCompletedWorkspaceTutorial } from './workspace-tutorial'
 
@@ -308,6 +308,7 @@ export default function WrightPascalHost({ projectId }: { projectId: string }) {
     <ExperimentContext.Provider value={context}>
       <main className="wright-pascal-shell relative h-dvh w-screen overflow-hidden bg-ground text-ink" data-stage={stage}>
         <Editor
+          disablePostFx={WRIGHT_DISABLE_PASCAL_POST_FX}
           layoutVersion="v2"
           projectId={projectId}
           sidebarTabs={SIDEBAR_TABS}

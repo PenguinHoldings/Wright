@@ -22,12 +22,16 @@ the evidence is the release record:
   graphs still exactly match the reviewed base; real graph/domain changes remain stale conflicts.
 - Drawings, Bill, Build, homeowner controls, tutorial, and Wright identity were simplified and
   browser-reviewed. Advanced Pascal tools are hidden by default but reachable through `Advanced`.
-- Release proof passed: 157 Pascal tests, TypeScript, production build, 143 backend tests, Render
+- Release proof passed: 158 Pascal tests, TypeScript, production build, 143 backend tests, Render
   blueprint, Next artifact, 180 model + 117 texture R2 audit. Docker gates were not requested.
-- Cold-browser verification found no console errors or failed assets. Remaining messages are
-  upstream Pascal/Three deprecation warnings (`maxLeafSize`, `THREE.Clock`, and TSL normal naming).
+- A final cold-browser pass exposed Pascal viewer beta.5's optional TSL post-processing path
+  submitting an invalid WebGPU vertex buffer. Wright now disables only that effect layer through
+  the supported `Editor.disablePostFx` prop; the base renderer, authored materials, shadows,
+  selection, camera, and editing tools remain enabled. A fresh browser tab then loaded with no
+  console-error overlay or failed assets. Non-failing upstream deprecation warnings remain
+  (`maxLeafSize`, `THREE.Clock`, and TSL normal naming).
 
-Release evidence: `artifacts/release-proof/release-proof-20260919T175351400Z.json`.
+Release evidence: `artifacts/release-proof/release-proof-20260919T183106153Z.json`.
 
 ## What success means
 
