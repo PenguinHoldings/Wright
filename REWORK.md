@@ -1,147 +1,121 @@
-# Wright — Plan v3: real, personal, your plan
+# Wright — Plan v3.1: a design you trust, that a contractor can build
 
-_2026-09-26. v2 (the configurator, Design Book, agent, renders, deploy) is built and live —
-see `HANDOFF.md` and git history. This plan answers the owner's three asks:_
+_Rewritten 2026-09-26 after a product rethink with the owner. v2 (configurator, Design Book,
+agent, renders, deploy) is built and live; Phase 1 of v3 ("looks real", no spend) is done —
+see `HANDOFF.md`._
 
-1. **It looks cartoonish.** The 3D must read as a real apartment: real furniture, real
-   kitchens, windows, doors, gypsum ceilings, mirrors, materials, light, proper wall height.
-2. **Six looks is not the product.** Wright must learn *this* person's taste from the
-   references they like — and what they like *in* them — and design from that, not paste a preset.
-3. **Their floor plan, not ours.** Upload a plan (or draw one) and the design fits it.
+## 0. What Wright is
 
-## 0. What stays true (v2 rules that carry over)
+An upper-class Egyptian household with a core-and-shell unit and EGP 1.5–6M fears three
+things: the budget blowing out, the contractor cheating or getting it wrong, and redoing work.
+Egyptian delay research names the causes: **inaccurate bills of quantities, design changes
+during construction, spec changes, weak coordination between trades.**
 
-- A **Design is a small JSON of choices**; `engine/` compiles it to the 3D scene, bill, spec
-  and render brief. Nothing downstream stores geometry.
-- **Models never place geometry or price anything.** Vision/LLMs read (plans, references,
-  product photos) and pick from lists; code computes positions, quantities and totals.
-- **Pascal viewer, no editor chrome.** Grades Lux / Super Lux / Ultra Super Lux. English only.
-- Renders use the 3D capture as load-bearing structure — so every realism gain in the 3D also
-  makes renders more faithful.
+So Wright is not a 3D toy or a style quiz. It is **a design you are confident in, frozen before
+work starts, that comes with the package a contractor prices and builds from.** Taste and 3D
+are how you get there; the package is what people value, share, and later pay for (likely a
+subscription plus commission — to be decided).
 
-## 1. Where we are (evidence, 2026-09-26 live site)
+**The gap nobody fills:** Modsy (3D + human designers) died on designer cost; efreshli and
+Havenly are quiz → human designer → shopping list in ~2 weeks, **furniture only**; IKEA Kreativ
+and AI room apps make pretty pictures you cannot measure or build from. Wright is instant, for
+*your* apartment, covers the finishing where the money is, and is buildable.
 
-- Furniture is **Pascal procedural recipes** (boxes, cylinders, rounded blocks) → cartoonish.
-- The kitchen has **no cabinets** — a marble ledge; windows are flat white panes; doors plain.
-- Marble textures are at the wrong scale and blown out; 1K texture sets.
-- Overview cuts walls to **1.1 m** (reads as "short walls"); no ceiling detail, no mirrors.
-- Every user picks 1 of 2 archetype plans × 4 looks — taste is a dropdown.
+## 1. Rules that carry over
 
-**Spike (done today):** product photo → textured 3D model on FAL, on two real Ariika SKUs.
-The Elara armchair is near-identical to its photo incl. wood grain; the Brooke sofa is
-correct on both models (Hunyuan 3D 2.1 cleaner from behind). ~40–65 s and ~$0.02 (TRELLIS)
-to ~$0.30 (Hunyuan) each. `docs/verification/spike-image-to-3d.png`.
-**Pascal already supports** what we're not using: `item` nodes with a GLB `src`, a native
-`cabinet` node (drawers, doors, sink bays, countertop; slab / shaker / raised-arch fronts),
-windows with frames, glazing bars, sills and arches.
+- **One compiler, many outputs.** A Design is a small JSON of choices; `engine/` compiles it to
+  the 3D, the bill, the drawings, the buying plan and the render brief. Nothing is drawn or
+  priced by hand, so nothing drifts. Taste becomes another choice in the Design; services
+  (sockets, lights, plumbing points) are compiled from it.
+- **Models read and pick; code places and prices.** Vision/LLMs read plans, references and
+  product photos and choose from lists; positions, quantities and totals are computed.
+- Pascal viewer without editor chrome. English only for now (a bilingual contractor pack later).
+- Every step goes in front of 5–10 real buyers before the next is built.
 
----
+## 2. The order (owner decisions, 2026-09-26)
 
-## Track A — Looks real
+1. **Taste** (§3) — including households and lifestyle.
+2. **Your plan: draw it** (§4) — moved up: a bill of quantities on an archetype is not *their*
+   bill; the package is only real on their plan. Upload comes after drawing.
+3. **The Wright package** (§5) — services layer, مقايسة, drawings, buying plan, checklists.
+4. **Realism** (§6) — styling from taste, light from the services layer, renders as showcase.
+5. **The AI designer** returns as the main surface, on top of taste and a real bill.
 
-**A1. Real product models (the biggest lever).** An offline pipeline `npm run models`:
-SKU photo → image-to-3D (TRELLIS default; Hunyuan 2.1 for hero pieces: sofas, beds,
-dining) → orient (front = +z; check by rendering 4 views and asking a vision model which is the
-front) → scale to the SKU's real `dims` → decimate + Draco/meshopt (≤ 25k tris, ≤ 1.5 MB) →
-QA gate (turntable render vs photo, vision score + a human review page) → R2 → catalog
-`model` field. Procedural recipes stay as fallback for SKUs without a clean photo.
-One-off cost for ~800 SKUs: **~$20–250** depending on the model mix.
+**Spend:** none now. A small testing budget later for reading reference photos (well under
+$0.001/image) and showcase renders (a few cents each). IKEA is the one added retailer.
 
-**A2. Architecture from native Pascal nodes**, generated by the engine from the plan + look:
-- **Kitchen runs:** base units along the kitchen walls, sink under the window, hob with hood,
-  fridge/oven tall column, wall units 0.65 m above the worktop, plinth, handles; front style
-  (slab / shaker / raised-arch) and worktop from the look and grade. Kitchen becomes priced
-  per linear metre from real runs.
-- **Windows:** real frames, glazing bars, sills, curtains/blinds per look. **Doors:** panel
-  style, architraves, handles. **Mirrors** that reflect.
-- **Gypsum ceilings:** perimeter drop with cove LED, recessed downlights, cornice per look;
-  a feature coffer in the reception at Super Lux and above.
-- **Walls:** mouldings/panelling (Neo-Classic), feature walls, skirting (done).
+## 3. Taste
 
-**A3. Materials.** 2K PBR sets, correct real-world scale per material (tile size, plank width,
-marble slab), tile layouts with grout from the SKU's actual format, textures derived from the
-retailer's tile photos where possible.
+- **Recognition over description.** People recognise their taste better than they describe it.
+  References only *seed* two or three genuinely different directions shown in **their own
+  apartment**; they pick and refine ("more like this", "warmer", "not that"). Each choice updates
+  the profile (pairwise preference learning — free maths). Generic quiz images are a fallback.
+- **Layered profile** over a fixed vocabulary: mood & palette (with proportions) → materials
+  (wood tone, stone, metal, textiles) → form (straight ↔ curved, legs, ornament) → specific hero
+  pieces → hard vetoes ("no grey"). Finishes first — floors, ceilings, kitchen, bathrooms, doors
+  are where the money is — not just furniture.
+- **References, read honestly.** Vision extracts elements and qualities per photo; the person
+  taps what they actually like; Wright keeps what is *consistent* across photos and treats
+  one-offs as noise. Aspirational references are translated to what the grade can build
+  ("this look at Lux uses marble-look porcelain").
+- **Households.** Each person adds references and choices; Wright shows agreements and
+  conflicts and resolves them per room (the reception can be one person's, the bedroom the
+  other's).
+- **Lifestyle, not just looks.** Formal reception vs family living, children, guests, a
+  helper's room — these change layouts.
+- **Style compiler (engine).** Profile → scores every option; coherence rules (one metal family,
+  wood tones that sit together, 60-30-10 palette, room roles) under grade and budget; every pick
+  carries its *why*, traced to the references. Looks become named starting profiles.
+- **Catalog tagging** with the same vocabulary, offline, mostly free from IKEA product data.
+- **Gate:** Wright predicts which of two designs a person prefers; ≥ 7/10 real buyers say the
+  first design "feels like me".
 
-**A4. Light and camera.** Interior HDRI + sun through the windows, soft shadows, AO, ACES;
-lamps and cove strips emit. Room camera at eye height 1.55 m with a ~26 mm-equivalent lens.
-Overview walls at ~2.2 m (not 1.1). Quality tiers by device so phones stay smooth.
+## 4. Your plan (draw first, upload later)
 
-**Gate:** side-by-side of the 3D vs its photoreal render for 5 rooms; a stranger should say
-"that's a real apartment" for the 3D alone. Phones hold ≥ 30 fps on a mid-range Android.
+- **General plans:** the engine's `Plan` becomes arbitrary rooms, walls and openings.
+- **Draw:** a phone-first 2D editor — rooms by outline, snapping walls, typed dimensions, doors
+  and windows. It is also the confirm step of upload.
+- **Auto-furnish:** layout generators per room type, parameterised by walls, doors and windows
+  and lifestyle (§3), checked by the validator; kitchens from the cabinet-run generator.
+- **Upload (later):** vector PDF → line work directly; raster → one vision call for semantics
+  only (room labels + a point per room, OCR'd dimensions/areas, door/window boxes), geometry
+  solved deterministically (segmentation, Manhattan snap, least-squares scale against every
+  dimension and area), then confirmed in the editor. Target: areas within ~3%.
+- **Gate:** a buyer draws their unit in < 5 minutes on a phone; every generated layout validates.
 
-## Track B — Your taste (a Style Profile over a fixed vocabulary)
+## 5. The Wright package
 
-_History: the July "taste object" was killed because free-text LLM taste was unreliable. This
-is different: the profile is **numbers over a fixed vocabulary**, extracted by vision with
-boxes the person confirms, and the **engine** — not a model — turns it into picks._
+1. **Design Book** — the decisions with visuals.
+2. **مقايسة (bill of quantities)** in the trade structure Egyptian contractors use: electrical,
+   plumbing, plastering, floors, paint, gypsum, aluminium, doors, kitchen, bathrooms, AC. Real
+   quantities, a spec per line, real material prices, labour rates for contractors to fill so
+   quotes compare like for like.
+3. **Drawings** only trades use: dimensioned plan; **electrical points plan** (where most disputes
+   happen); plumbing points plan; gypsum ceiling plan; tiling layouts for wet rooms (they also
+   make tile waste real); kitchen elevation for the carpenter. PDF, A3, WhatsApp-shareable.
+4. **Buying plan** — what to buy, from whom, when in the works sequence; dated prices and lead
+   times. Real products for what the owner buys (tiles, sanitary, kitchen — IKEA METOD maps to
+   our cabinet modules — lighting, AC, appliances, furniture); commodities (cement, wiring,
+   pipe) as quantities with reference prices.
+5. **Stage checklists** — what to check before each trade closes, so work isn't redone.
 
-**B1. Profile.** Weights over: palette (colours + proportions), wood tone, stone, metal finish,
-textiles, form (rectilinear ↔ curved, leg style), ornament (minimal ↔ detailed), pattern
-density, contrast/lightness, and genre mix (modern, classic, boho, Japandi, Mediterranean, …).
-The four looks become **named starting points** in this space, not the only destinations.
+Needs a **services layer**: sockets, switches, light points, AC and plumbing points placed by
+Egyptian practice and the room's furniture; schematic, stamped "engineer to certify".
+**Gate:** two real contractors price from the package without calling to ask what anything is.
 
-**B2. Inputs.**
-- **References:** paste Pinterest/Instagram links or upload photos/screenshots. Per image,
-  vision extracts objects and attributes *with boxes* (extends `backend/routes/refs.py`
-  indexing). The person taps what they like in each ("this sofa", "the arches", "these
-  colours") — likes and dislikes both count.
-- **Quick quiz** for people without references: 10–15 swipes over pre-tagged real rooms.
+## 6. Realism
 
-**B3. Catalog attributes.** Vision-tag every SKU from its photos with the same vocabulary;
-grow the catalog (more Egyptian retailers) so the profile has real choice.
+- **Two jobs.** The 3D gives decision confidence (true scale, real products, right colours
+  together, calm light); the **render** is the emotional moment — a few faithful, beautiful shots
+  per room, made automatically (needs the later testing budget).
+- **What still reads as gimmicky, by impact:** unstyled rooms (no curtains, cushions, art,
+  plants, bedding, lamps — styling comes from taste); flat light (light points come from the
+  services layer); remaining primitive pieces (beds need a bedding layer; mirrors need
+  reflections; Quiet Luxury lacks on-palette IKEA products); a grey void outside windows;
+  game-like camera and dollhouse presentation.
 
-**B4. Style compiler (engine).** Profile → per-slot scoring and selection under grade and
-budget, with coherence rules (one metal family, wood tones within tolerance, 60-30-10
-palette), room roles (reception makes a statement; bedrooms calmer; wet rooms practical), and
-a **why** for each pick that traces back to the references.
+## 7. Done so far (Phase 1, no spend)
 
-**B5. Agent.** Edits the profile as well as slots: "less beige", "more like the third photo",
-"warmer but keep the marble".
-
-**Gate:** 10 real people bring references; ≥ 7 say the first design "feels like me".
-
-## Track C — Your floor plan
-
-**C1. General plans.** The engine's `Plan` becomes arbitrary rooms/walls/openings (today two
-hand-authored archetypes with hand-authored layout variants).
-
-**C2. Draw.** A 2D plan editor (phone-first): draw rooms, snap walls, type dimensions, drop
-doors and windows. It is also the **confirm step** of import.
-
-**C3. Upload.** Image/PDF → structured plan:
-1. PDF with vectors: extract line work directly (`pymupdf`) — near-lossless.
-2. Raster: one vision call for **semantics only** — room labels + one point per room, OCR of
-   dimensions and areas, door/window boxes. Never coordinates from the model.
-3. Geometry deterministically: segmentation from the room points → walls (skeletonize the
-   wall ink) → Manhattan snap, merge, close faces → **scale solve** by least squares against
-   every OCR'd dimension and area → openings snapped to walls.
-4. Confirm in the editor (2 minutes of the person's time beats the model's 99th percentile).
-   Target: room areas within ~3% of the plan's stated areas (the bill prices off them).
-   Cost ≈ $0.03–0.12 per import, once.
-
-**C4. Auto-furnish.** A layout generator per room type — templates parameterised by the
-room's walls, doors and windows (bed against the wall facing the door, sofa facing the
-feature wall, dining centred under the pendant), clearances and circulation checked by the
-existing validator, best-scoring candidate wins. Kitchen runs come from A2.
-
-**Gate:** 20 real Egyptian marketing plans → ≥ 16 import to a confirmed plan in < 3 minutes;
-every generated layout passes validation.
-
----
-
-## Sequencing (recommended)
-
-| Phase | What | Why this order |
-|---|---|---|
-| **1. Looks real** (A1–A4) | real models for the bound SKUs, kitchen/windows/doors/ceilings, materials, light | Lifts every screen, share link and render today, on the plans we have. Lowest risk (spike passed). |
-| **2. Your taste** (B1–B5) | profile, references + quiz, SKU tagging, style compiler | Works on the existing plans; the biggest "this is for me" moment. |
-| **3. Your plan** (C1–C4) | general plans, draw, upload, auto-furnish | Hardest (auto-layout on arbitrary rooms); benefits from A2's generators. |
-
-Each phase ships behind the live site in small, verified steps (e2e at both sizes, deployed).
-
-## Decisions for the owner
-
-1. Order above (realism → taste → plan)?
-2. Model-generation spend: ~$20–250 one-off for the catalog (plus ~$0.30 per new hero SKU).
-3. Which retailers to add first for catalog breadth (IKEA Egypt, Homzmart, In & Out, …)?
-4. For Track C: start with **draw + archetypes** and add upload after, or upload first?
+Real IKEA furniture at true size where it's on-palette; native kitchens; doors/windows per
+look; gypsum drop ceilings; real scanned marble; level room cameras; model-failure fallback.
+Details in `HANDOFF.md`.
