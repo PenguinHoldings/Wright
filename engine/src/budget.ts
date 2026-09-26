@@ -43,10 +43,10 @@ export function fitBudget(base: Design, budget: number, priorities: string[] = [
     }
   }
 
-  // Priority-first greedy: take the affordable one-step upgrade in the most important room
-  // (ties → the cheapest), and repeat until nothing more fits.
+  // Level-by-level, priority-first greedy: bring rooms up one grade at a time (all affordable
+  // Super Lux upgrades before any Ultra), most important rooms first, ties → the cheapest.
   for (;;) {
-    let best: { roomId: string; grade: Grade; next: Design; total: number; weight: number } | null = null
+    let best: { roomId: string; grade: Grade; next: Design; total: number; weight: number; level: number } | null = null
     for (const room of plan.rooms) {
       const current = grades[room.id]!
       const i = GRADES.indexOf(current)
@@ -56,7 +56,9 @@ export function fitBudget(base: Design, budget: number, priorities: string[] = [
       const t = totalOf(next)
       if (t > budget) continue
       const w = weight(room.id)
-      if (!best || w > best.weight || (w === best.weight && t < best.total)) best = { roomId: room.id, grade: up, next, total: t, weight: w }
+      const level = i + 1
+      const better = !best || level < best.level || (level === best.level && (w > best.weight || (w === best.weight && t < best.total)))
+      if (better) best = { roomId: room.id, grade: up, next, total: t, weight: w, level }
     }
     if (!best) break
     d = best.next

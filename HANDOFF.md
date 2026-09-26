@@ -2,6 +2,32 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 
+## 2026-09-26 — M4: product flow + Design Book
+
+- **Flow:** `/` home (gallery of real posters) → `/start` unit (drawn floor plans from engine
+  geometry) → `/start/look` (each look in *your* unit; swipe on phone, grid on desktop) →
+  `/start/budget` (grade cards with live totals, or a budget slider running `fitBudget`) →
+  `/design` configurator → `/book` Design Book → share.
+- **Design Book** (`components/book/DesignBook.tsx`, server-renderable): cover with total, grade,
+  area, share priced from real products and snapshot date; plan drawing; money by trade; room by
+  room finishes + furniture (links to real products, “estimate” tags); full bill of materials;
+  sequence of works with checks; contractor quote sheet with blank rates; notes. Print CSS →
+  **PDF** via the browser (verified with Playwright `page.pdf`, ~735 KB A4).
+- **Share links encode the Design** (`lib/share.ts`, ~100 chars) → `/s/[token]` compiles on the
+  server and renders the book with OpenGraph/Twitter tags (absolute poster image) for WhatsApp
+  previews. No account or database needed; short tokens arrive with persistence (M7).
+- **Budget fitting** is now level-by-level (all affordable Super Lux upgrades — most important
+  rooms first — before any Ultra), which reads like a designer's advice.
+- **Bug fixed:** client navigation to `/design` read the previous page's query string and
+  restarted a default design over the budget-fitted one. Query params are now honoured only on
+  `/design` itself; E2E asserts the book shows the fitted mix.
+- IBM Plex Sans self-hosted via `@fontsource` (no Google Fonts request); favicon added.
+- **Verification:** `node e2e/flow.mjs` — full flow at 1440×900 and 390×844, SSR share page with
+  OG tags, PDF, zero page errors. Screenshots in `docs/verification/`.
+- Not built (deliberately): "enter room sizes" for arbitrary plans — it needs rule-based
+  furnishing for unknown rooms, which would produce worse designs than the curated units.
+  The unit step says "pick the closest" instead of faking it.
+
 ## 2026-09-26 — M3: the 3D configurator
 
 - **Pascal 1.0.3 viewer, no editor.** `app/viewer/` is the only Pascal importer (lint-enforced).

@@ -1,0 +1,108 @@
+'use client'
+
+import {
+  GRADES, GRADE_LABEL, compile, defaultDesign, entry, fitBudget, look as getLook, plan as getPlan,
+  type Design, type FitResult, type Grade,
+} from '@wright/engine'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
+import { egp, useDesign } from '@/lib/design-store'
+
+export default function BudgetPicker({ planId, lookId }: { planId: string; lookId: string }) {
+  const router = useRouter()
+  const plan = getPlan(planId)
+  const look = getLook(lookId)
+  const byGrade = useMemo(() => new Map(GRADES.map((g) => {
+    const c = compile(defaultDesign(planId, lookId, g))
+    const floor = c.resolved.rooms.find((r) => r.room.type === 'reception')?.finishes.floor
+    const sofa = c.resolved.rooms.find((r) => r.room.type === 'reception')?.furniture.sofa
+    return [g, { total: c.bom.total, floor: floor?.name, sofa: sofa ? entry(sofa.id).name : undefined }]
+  })), [planId, lookId])
+  const min = Math.round(byGrade.get('lux')!.total / 50_000) * 50_000
+  const max = Math.round((byGrade.get('ultra_super_lux')!.total * 1.05) / 50_000) * 50_000
+
+  const [mode, setMode] = useState<'grade' | 'budget'>('grade')
+  const [grade, setGrade] = useState<Grade>('super_lux')
+  const [budget, setBudget] = useState(() => Math.round(byGrade.get('super_lux')!.total / 50_000) * 50_000)
+  const [fit, setFit] = useState<FitResult | null>(null)
+
+  useEffect(() => {
+    if (mode !== 'budget') return
+    const t = setTimeout(() => setFit(fitBudget(defaultDesign(planId, lookId, 'lux'), budget)), 250)
+    return () => clearTimeout(t)
+  }, [mode, budget, planId, lookId])
+
+  const build = () => {
+    const s = useDesign.getState()
+    let d: Design = defaultDesign(planId, lookId, grade)
+    if (mode === 'budget' && fit) d = fit.design
+    s.start(planId, lookId, d.grade)
+    s.apply(d)
+    router.push('/design')
+  }
+
+  const mix = fit ? summarizeMix(fit, plan.rooms) : null
+
+  return (
+    <section className="mx-auto max-w-4xl px-5 py-10">
+      <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[34px]">How far do you want to go?</h1>
+      <p className="mt-2 text-[15px] text-ink-soft">{look.name} in your {plan.name.toLowerCase()}. Totals include finishes, furniture, labour and services.</p>
+
+      <div className="mt-6 inline-flex rounded-full bg-inset p-1 text-[13px]">
+        {(['grade', 'budget'] as const).map((m) => (
+          <button key={m} data-testid={`mode-${m}`} onClick={() => setMode(m)} className={`h-9 rounded-full px-4 ${mode === m ? 'bg-panel shadow-sm' : 'text-mute'}`}>
+            {m === 'grade' ? 'Pick a grade' : 'Set a budget'}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'grade' ? (
+        <ul className="mt-6 grid gap-3 md:grid-cols-3">
+          {GRADES.map((g) => {
+            const info = byGrade.get(g)!
+            const active = g === grade
+            return (
+              <li key={g}>
+                <button data-testid={`grade-${g}`} onClick={() => setGrade(g)} className={`h-full w-full rounded-3xl p-5 text-left ${active ? 'bg-ink text-panel' : 'bg-panel shadow-[inset_0_0_0_1px_var(--color-hairline)]'}`}>
+                  <p className="text-[15px] font-semibold">{GRADE_LABEL[g]}</p>
+                  <p className="tabular mt-1 text-[22px] font-semibold tracking-[-0.02em]">{egp(info.total)}</p>
+                  <p className={`mt-3 text-[12.5px] leading-5 ${active ? 'text-panel/70' : 'text-mute'}`}>Floor: {info.floor}<br />Sofa: {info.sofa}</p>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <div className="mt-6 rounded-3xl bg-panel p-6 shadow-[inset_0_0_0_1px_var(--color-hairline)]">
+          <div className="flex items-baseline justify-between">
+            <p className="text-[13px] text-mute">Budget</p>
+            <p data-testid="budget-value" className="tabular text-[26px] font-semibold tracking-[-0.02em]">{egp(budget)}</p>
+          </div>
+          <input data-testid="budget-slider" type="range" min={min} max={max} step={50_000} value={budget} onChange={(e) => setBudget(+e.target.value)} className="mt-4 w-full accent-[var(--color-ink)]" />
+          <div className="tabular mt-1 flex justify-between text-[12px] text-mute"><span>{egp(min)}</span><span>{egp(max)}</span></div>
+          <p data-testid="budget-mix" className="mt-5 min-h-10 text-[13.5px] leading-5 text-ink-soft">{fit ? (fit.fits ? mix : fit.message) : 'Working it out…'}</p>
+          {fit?.fits && <p className="tabular mt-1 text-[12.5px] text-mute">Lands at {egp(fit.total)}</p>}
+        </div>
+      )}
+
+      <button data-testid="build" onClick={build} disabled={mode === 'budget' && !fit?.fits} className="mt-8 h-12 w-full rounded-full bg-ink text-[15px] font-medium text-panel disabled:opacity-40 md:w-auto md:px-8">
+        Build my design
+      </button>
+    </section>
+  )
+}
+
+function summarizeMix(fit: FitResult, rooms: { id: string; name: string }[]): string {
+  const groups = new Map<Grade, string[]>()
+  for (const r of rooms) {
+    if (r.id === 'corridor' || r.id === 'utility') continue
+    const g = fit.grades[r.id] ?? 'lux'
+    groups.set(g, [...(groups.get(g) ?? []), r.name])
+  }
+  const order: Grade[] = ['ultra_super_lux', 'super_lux', 'lux']
+  const parts = order.filter((g) => groups.get(g)?.length).map((g) => {
+    const names = groups.get(g)!
+    return `${GRADE_LABEL[g]}: ${names.length > 4 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ')}`
+  })
+  return parts.join(' · ')
+}

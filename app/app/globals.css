@@ -9,6 +9,7 @@
   --color-ink-soft: #55524b;
   --color-mute: #8f8b83;
   --color-hairline: #e7e4de;
+  --color-line: #d6d2ca;
 }
 
 html, body { background: var(--color-ground); color: var(--color-ink); }
@@ -21,3 +22,11 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webk
 .sheet-in { animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 .fade-in { animation: fade-in 500ms ease-out both; }
+
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: #fff; }
+  .book-section { break-inside: avoid-page; }
+  .book-room { break-inside: avoid; }
+  a { text-decoration: none; }
+}

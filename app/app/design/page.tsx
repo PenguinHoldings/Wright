@@ -9,7 +9,9 @@ let booted = false
 function boot() {
   if (booted) return
   booted = true
-  const q = new URLSearchParams(window.location.search)
+  // During client-side navigation this can run before the URL changes; only trust query params
+  // that belong to /design itself (deep links like /design?plan=…&look=…).
+  const q = new URLSearchParams(window.location.pathname === '/design' ? window.location.search : '')
   const s = useDesign.getState()
   if (q.get('plan')) s.start(q.get('plan')!, q.get('look') ?? undefined, (q.get('grade') as Grade | null) ?? undefined)
   else if (!s.design && !s.load()) s.start(PLANS[0]!.id)
