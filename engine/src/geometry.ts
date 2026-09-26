@@ -144,3 +144,16 @@ export function doorSwing(o: PlacedOpening, wall: WallSegment): Box[] {
   const y0 = o.at[1] - o.width / 2
   return [{ x0: o.at[0], x1: o.at[0] + r, y0, y1: y0 + o.width }, { x0: o.at[0] - r, x1: o.at[0], y0, y1: y0 + o.width }]
 }
+
+const geometryCache = new WeakMap<Plan, { walls: WallSegment[]; openings: PlacedOpening[] }>()
+
+/** Walls and placed openings for a plan, computed once (plans are immutable data). */
+export function planGeometry(plan: Plan): { walls: WallSegment[]; openings: PlacedOpening[] } {
+  let g = geometryCache.get(plan)
+  if (!g) {
+    const walls = buildWalls(plan)
+    g = { walls, openings: placeOpenings(plan, walls) }
+    geometryCache.set(plan, g)
+  }
+  return g
+}

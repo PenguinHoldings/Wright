@@ -103,6 +103,13 @@ const hash = (s: string): number => {
 
 const round = (n: number, to = 50) => Math.round(n / to) * to
 
+/**
+ * Calibration of unbound finish estimates so a whole-apartment fit-out lands inside the published
+ * 2026 Egyptian turnkey ranges per m² (Lux ≈ 6k, Super Lux ≈ 8–11k, Ultra Super Lux ≈ 12–20k+;
+ * Art Build, Kaya, Royal Home price guides — see LOOKS.md sources). Bound SKUs keep real prices.
+ */
+const ESTIMATE_CALIBRATION: Record<Grade, number> = { lux: 1, super_lux: 0.75, ultra_super_lux: 0.6 }
+
 function bands(pool: PriceRow[]): Record<Grade, PriceRow[]> {
   const sorted = [...pool].sort((a, b) => a.price_egp - b.price_egp || a.retailer_sku.localeCompare(b.retailer_sku))
   const n = sorted.length
@@ -145,7 +152,7 @@ for (const src of LOOKS_SRC) {
         const id = `${src.id}.${surface}.${grade}.${i + 1}`
         let entry: CatalogEntry = {
           id, kind: 'finish', category: surface, name: spec.name, description: spec.description,
-          brand: null, retailer: null, url: null, image: null, price_egp: spec.price, unit: spec.unit, grade,
+          brand: null, retailer: null, url: null, image: null, price_egp: round(spec.price * ESTIMATE_CALIBRATION[grade], 10), unit: spec.unit, grade,
           unbound: true, source: null, dims: null, model: null, material: spec.material,
         }
         if (spec.bindTile && grade === 'lux') {

@@ -1,0 +1,20 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`compile > snapshot: Sand & Linen 3BR Super Lux headline numbers 1`] = `
+{
+  "byTrade": {
+    "Bathrooms": 322082,
+    "Ceilings & lighting": 130350,
+    "Doors": 169500,
+    "Flooring": 325259,
+    "Furniture": 762389,
+    "Kitchen": 131264,
+    "Labour": 212852,
+    "Services (MEP)": 264000,
+    "Walls": 52237,
+  },
+  "lines": 51,
+  "perM2": 14363,
+  "total": 2369933,
+}
+`;

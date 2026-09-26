@@ -2,6 +2,30 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 
+## 2026-09-26 — M2: the engine
+
+- `compile(design) → { resolved, scene, bom, spec }` (`engine/src/compile.ts`), ~5 ms per design.
+- **Resolve** (`resolve.ts`): room override → whole-home override → look default at the room's
+  effective grade. Overrides that aren't vetted options for that look/grade, or don't fit the
+  room, are ignored and reported as warnings — never kept silently.
+- **Scene model** (`scene.ts`): framework-free walls (finish per side), zones (floor/ceiling),
+  openings, items (procedural model + sized dims + placement), kitchen runs + backsplash, cameras.
+  `app/viewer` converts it to a Pascal graph (M3). Pendants hang from the ceiling; sized slots
+  (bed/rug/wardrobe/vanity) are fitted to the placement and priced to size.
+- **Bill** (`bom.ts`): quantities from geometry (floor/ceiling m², wall m² net of openings,
+  kitchen lm, splash m², baths, door leaves), tile waste allowance, furniture per placement,
+  plus labour/MEP estimated per m² and grade. Every line flags real SKU vs estimate.
+- **Calibration:** unbound Super/Ultra finish estimates are scaled (×0.75 / ×0.6) so fit-out per
+  m² lands in published 2026 turnkey ranges. Current 3BR fit-out (ex-furniture): Lux ≈ 5.5–6.3k,
+  Super Lux ≈ 9–11k, Ultra ≈ 15–20k EGP/m². A test pins these bands.
+- **Spec** (`spec.ts`): per-room schedules, an 11-stage sequence of works with checks (the seed
+  for the later verification layer), and a contractor quote sheet.
+- **Design ops** (`design.ts`): `defaultDesign`, `setLook`, `setGrade` (home or room),
+  `setLayout`, `listOptions`, `swap` (room or home scope), `describeDesign`. Errors list the
+  valid choices so the agent can self-correct.
+- **Budget** (`budget.ts`): priority-first greedy over per-room grades (reception, kitchen,
+  master weighted by default; user priorities ×4). Deterministic, no LLM arithmetic.
+
 ## 2026-09-26 — M1: looks, plans, catalog
 
 - **Engine data model** (`engine/src/types.ts`): grades (Lux / Super Lux / Ultra Super Lux),
