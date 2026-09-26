@@ -2,7 +2,9 @@
 
 **Date:** 2026-09-26 · **Status:** proposal, pre-build · **Supersedes:** every older plan in `research/`, `HANDOFF.md`, `PASCAL-*.md`, `DEPLOY.md` as product direction (they remain as reference for infra details).
 
-> **شطب بدوسة.** Pick your unit, pick a look, set a budget — get a finished design, photoreal renders, and a spec any contractor can quote and build from.
+> **Segment:** upper-class, Westernized Egyptian buyers — English-only, like efreshli.
+>
+> Pick your unit, pick a look, set a budget — get a finished design, photoreal renders, and a spec any contractor can quote and build from.
 
 This document is the input for the build "goal prompt". It is grounded in the code as it exists on `pascal-deploy-proof` (Sep 19) and the original Wright scene code (`frontend/src/scene/`), not in the older docs.
 
@@ -14,7 +16,7 @@ This document is the input for the build "goal prompt". It is grounded in the co
 
 Six months of work produced a capable engine and zero users. Three lessons drive this rework:
 
-1. **Distribution was never built.** Execution is cheap now; the product must be shaped around how it spreads (shareable outputs, compound-level reuse, Arabic, mobile, WhatsApp).
+1. **Distribution was never built.** Execution is cheap now; the product must be shaped around how it spreads (shareable outputs, compound-level reuse, mobile, WhatsApp).
 2. **The model was asked to be a designer from scratch** — placing furniture tool call by tool call in 3D space it could only read as text. Commit history shows the symptoms: composition metrics that pushed toward scattering, self-review praising furniture that was never placed, an eval that measured correctness but never beauty. Taste had nowhere to live after the "no taste object" decision (July).
 3. **The UI grew as a pro tool** (Pascal editor, six tabs, toolbars, gizmos) for a user who is a homeowner, not a designer.
 
@@ -28,7 +30,7 @@ Scope decision (Sep 26): **software only.** Wright guarantees the plan; contract
 2. **Taste lives in data, not in the model.** Humans author looks; the model chooses among good options and never invents from nothing. Nothing the model outputs can be ugly because every option it can pick is pre-vetted.
 3. **Configurator, not editor.** The user makes a few big choices (unit → look → budget) and refines by swapping within curated options. No free-form 3D editing on the default path.
 4. **3D is the stage, renders are the souvenir.** The user's own unit, live in 3D (Pascal's viewer, no editor chrome), is where every choice lands instantly — the way a car configurator works. Photoreal renders are the "take a picture" moment: what goes in the Design Book and on WhatsApp. The 3D scene is also what guarantees renders match the real plan and real products.
-5. **Mobile-first, bilingual (English default, Arabic/RTL toggle built in from day one), WhatsApp-native.** Egyptian homeowners live on phones; every output has a share link with a render preview.
+5. **Mobile-first, English-only, WhatsApp-native.** The target is the upper-class, Westernized segment (the same one efreshli serves in English only). Homeowners live on phones; every output has a share link with a render preview.
 6. **Fit-out, not furnishing.** Floors, walls, ceilings, bathrooms, kitchen, doors, lighting — then furniture. This is what separates Wright from efreshli.
 7. **One screen, one decision.** Anti-slop rule for all UI (see §5).
 
@@ -56,14 +58,14 @@ Plan (unit geometry)  ×  Look (human-authored)  ×  Grade/Budget  ×  Preferenc
 {
   "plan_id": "mivida-typeB-3br",
   "look_id": "warm-minimal",
-  "grade": "standard",               // economy | standard | premium
+  "grade": "super_lux",              // lux | super_lux | ultra_super_lux
   "budget_egp": 850000,
   "rooms": {
     "living": {
       "layout_id": "living-L-sofa-tv-north",
       "finishes": { "floor": "porcelain-oak-60x120", "walls": "silk-warm-white", "ceiling": "gypsum-cove-led" },
       "furniture": { "sofa": "ikea:19508857", "rug": "…", "coffee_table": "…" },
-      "overrides": { "furniture.sofa": { "grade": "premium" } }
+      "overrides": { "furniture.sofa": { "grade": "ultra_super_lux" } }
     }
   },
   "preferences": { "warmth": 0.7, "notes": ["big family, durable fabrics"] }
@@ -76,7 +78,7 @@ A **Look** is a complete design system for an apartment, authored once by a real
 
 | Field | Content |
 |---|---|
-| `id`, `name_ar`, `name_en`, `story` | e.g. "Warm Minimal / دافئ وبسيط" + one-line story |
+| `id`, `name`, `story` | e.g. "Sand & Linen" + one-line story |
 | `palette` | 5–7 colours with roles (base, secondary, accent, wood, metal) |
 | `finishes[surface][grade]` | 2–3 vetted options per surface per grade: floor, walls, ceiling, wet-area wall/floor tile, kitchen (fronts, counter, backsplash), doors, sanitaryware, lighting fixtures |
 | `furniture[room][slot][grade]` | 2–4 vetted SKUs per slot per grade (sofa, rug, coffee table, bed, wardrobe, dining…) |
@@ -84,7 +86,7 @@ A **Look** is a complete design system for an apartment, authored once by a real
 | `references` | 6–10 hero images that define the mood (render guidance) |
 | `render_style` | prompt fragment + reference set for the image model |
 
-**Launch set:** 4 looks × 3 grades — defined in **`LOOKS.md`**: Sand & Linen (رملي), Modern Classic (مودرن كلاسيك), Mashrabiya Modern (مشربية), Urban (أوربان). Verify names and mix against what buyers actually ask for.
+**Launch set:** 4 looks × 3 grades — defined in **`LOOKS.md`** from market research: **Sand & Linen** (warm modern, default), **Quiet Luxury**, **Neo-Classic**, **Boho**. Grades use the Egyptian market's own vocabulary: **Lux / Super Lux / Ultra Super Lux** (no economy tier for this segment).
 
 Looks replace today's `backend/data/looks.json` (3 thin entries) and `profiles.json` (merged in).
 
@@ -100,7 +102,7 @@ Looks replace today's `backend/data/looks.json` (3 thin entries) and `profiles.j
 |---|---|---|
 | **Interpreter** | Onboarding, uploaded photos, free text | Refs/text → preference vector + ranked look recommendation with a one-line reason |
 | **Editor** | "Make it warmer", "cheaper bedroom", "I hate grey" | Request → a small set of **choice edits** from a closed tool surface (§2.5) → shown as a before/after proposal |
-| **Writer** | Spec generation | Design → Arabic/English spec prose, rationale per choice, contractor notes |
+| **Writer** | Spec generation | Design → English spec prose, rationale per choice, contractor notes |
 
 The model never places geometry, never invents SKUs, never computes prices.
 
@@ -119,7 +121,7 @@ ask_user(question, choices_with_images)
 
 Deleted from the agent: every `create_/move_/resize_/delete_` wall/zone/slab/ceiling/opening tool, `place_object`, `move_object`, `rotate_object`, `scale_object`, `clear_region`, `measure`, `peek_room`, `set_lighting*`, `set_time_of_day`, gardens, `save/restore_state`. Plan geometry is edited by the user in the plan step only.
 
-**System prompt:** rewrite from scratch, target < 1,500 tokens (today's `resolver/prompt.py` is 711 lines). Content: role (a designer working within the chosen look), the design JSON, the tool contract, tone (short, warm, Egyptian Arabic when the user writes Arabic).
+**System prompt:** rewrite from scratch, target < 1,500 tokens (today's `resolver/prompt.py` is 711 lines). Content: role (a designer working within the chosen look), the design JSON, the tool contract, tone (short, warm, confident — like a good designer).
 
 ### 2.6 Budget fitting (deterministic)
 
@@ -136,7 +138,7 @@ Deleted from the agent: every `create_/move_/resize_/delete_` wall/zone/slab/cei
 
 ### 3.1 The Design Book (the product)
 
-One shareable page + PDF, Arabic/English:
+One shareable page + PDF, in English:
 
 1. **Cover** — hero render, unit, look, grade, total.
 2. **Per room** — 1–2 renders; finish schedule (surface, product, brand, retailer, qty, unit price, total); furniture list (SKU, retailer, price, link).
@@ -193,7 +195,7 @@ Room chips at the bottom (Living · Kitchen · Master · Bath…) glide the came
 
 **Whole-home changes are live too:**
 - **Look switch** (swipe in the look step, or from the design page): the entire unit re-skins in place — materials + furniture swap. The next look's assets preload while the user looks at the current one.
-- **Grade chips** (economy / standard / premium): every line swaps to its grade option; total animates.
+- **Grade chips** (Lux / Super Lux / Ultra Super Lux): every line swaps to its grade option; total animates.
 - **Chat edits** ("warmer", "cheaper bedroom"): the proposal applies to a **preview**; a pill shows `Before / After` toggle + `Keep` / `Undo`. The 3D is the diff.
 
 **Capture — the souvenir moment:** a single camera button in Room state → the current pose + design are sent to the render job → a photoreal image fades into the room's gallery a few seconds later and is added to the Design Book. The Design Book's own renders use the authored preset poses, so they're consistent even if the user never presses the button.
@@ -202,17 +204,17 @@ Room chips at the bottom (Living · Kitchen · Master · Bath…) glide the came
 
 ```
 ┌──────────────────────────────┐
-│ ‹  شقة B · ميفيدا      2.4م ج.م │   ← unit name + running total (tap = bill)
+│ ‹  Unit B · 3BR    EGP 2.4M   │   ← unit name + running total (tap = bill)
 │                              │
 │                              │
 │        LIVE 3D (≈70%)        │   ← Pascal viewer, no chrome
 │                              │
 │                         [◉]  │   ← capture (Room state only)
 ├──────────────────────────────┤
-│ المعيشة  المطبخ  النوم  الحمام │   ← room chips
-│ دافئ وبسيط · قياسي          ▾ │   ← look · grade (tap to change)
+│ Living  Kitchen  Master  Bath │   ← room chips
+│ Sand & Linen · Super Lux    ▾ │   ← look · grade (tap to change)
 │ ┌──────────────────────────┐ │
-│ │ اطلب أي تعديل…          ↑ │ │   ← composer
+│ │ Ask for any change…     ↑ │ │   ← composer
 │ └──────────────────────────┘ │
 └──────────────────────────────┘
 ```
@@ -226,7 +228,7 @@ Desktop: same stage, the Design Book scrolls in a right column (~420 px) instead
 - **Assets:** Draco GLBs (done: 233 → 37.5 MB), KTX2 textures, one texture set per material, R2 CDN (done).
 - **Budget:** `maxFps` 30 on mobile; `renderPaused` whenever the canvas is covered (sheets, book) or off-screen; `disablePostFx` on low-tier devices (and it's currently off anyway — upstream WebGPU post-FX bug, Sep 19).
 - **Device tiers:** capability check at boot → high (WebGPU + post-FX) / mid (WebGL, no post-FX) / low (**renders-only mode**: the same flow with pre-baked images per option — the configurator still works, just not live).
-- **Perf gate:** mid-range Android (e.g. a ~EGP 10k phone) must hold ≥ 30 fps in Room state and reach first interactive 3D in < 4 s on 4G. Measure before shipping; the existing `perf-budget.mjs` script on `pascal-deploy-proof` is a starting point.
+- **Perf gate:** a 3-year-old mid-range phone (e.g. Samsung Galaxy A-series / iPhone 12) must hold ≥ 30 fps in Room state and reach first interactive 3D in < 4 s on 4G. Measure before shipping; the existing `perf-budget.mjs` script on `pascal-deploy-proof` is a starting point.
 
 ### Integration rules
 
@@ -247,7 +249,7 @@ Grounded in `pascal-deploy-proof` + original `frontend/src/scene/`.
 | Backend infra spine | `backend/auth.py`, `db.py`, `migrations/`, `routes/projects.py`, `share.py`, `account.py`, `events.py`, `jobs.py`, `services/quota.py`, `usage.py`, `safe_fetch.py`, `storage.py` (R2) | Already built and tested (143 tests). Generic. |
 | Price pipeline | `backend/sourcing/`, `data/prices/*` (IKEA EG 1,742 · Ariika 1,207 · Cleopatra 1,722 rows, **stale since Jul 15**), `data/retailers.json` | Real Egyptian prices = the spec's credibility. Refresh + extend. |
 | Finishes pricing | `data/finishes.json` (22 materials × 3 tiers) | Seed for look finish options; needs real SKUs, not just tier estimates. |
-| Furniture catalog | `data/assets.json` (180 IKEA products w/ GLBs, dims, EGP), asset optimizer (233→37.5 MB), R2 delivery + audit scripts | Real, placeable, priced furniture. |
+| Furniture catalog pipeline | `data/assets.json` schema, asset optimizer (233→37.5 MB), R2 delivery + audit scripts | The pipeline is kept; the **content changes**: the 180 IKEA products don't fit an upper-class buyer. Re-source from Egyptian upper-mid/luxury brands (Eklego, Chic Homz, Emeralds, CocoBolo, DECI, Blend, Archi Touch, Shatta — see `LOOKS.md`). IKEA at most for accessories. |
 | Render path | `backend/render/fal.py` | Works; add look style + presets + server capture. |
 | LLM provider + errors | `resolver/providers/openrouter.py`, `resolver/errors.py` | Stable plumbing. |
 | Eval harness pattern | model bake-off / tiered evals | Reuse for the new tool surface. |
@@ -262,7 +264,7 @@ Grounded in `pascal-deploy-proof` + original `frontend/src/scene/`.
 | Agent tools | 50 scene-mutation tools → ~8 choice-edit tools (§2.5) |
 | System prompt | 711-line accreted prompt → < 1.5k tokens, rewritten |
 | Looks/profiles | 3 thin looks + 3 profiles → full Look schema, 4 looks × 3 grades, designer-authored |
-| Catalog scope | furniture-heavy → fit-out first: add sanitaryware, kitchens, doors, lighting, gypsum, AC points (Mazloum + El Sallab are configured but have no price snapshots) |
+| Catalog scope | IKEA furniture-heavy → upper-segment fit-out first (imported porcelain, Grohe/Hansgrohe, lighting, kitchens) + Egyptian luxury furniture brands: add sanitaryware, kitchens, doors, lighting, gypsum, AC points (Mazloum + El Sallab are configured but have no price snapshots) |
 | Source of truth | scene graph → `Design` JSON; scene is compiled |
 | Floor plan input | fake extractor / pro wall editor → unit library + simple room-by-dimension builder + (later) plan-image extraction |
 
@@ -292,7 +294,7 @@ Grounded in `pascal-deploy-proof` + original `frontend/src/scene/`.
 | Blank prompt ("What are we designing today?" — Claude Design, Lovable, v0) | ❌ as entry | Blank-page problem; homeowners can't describe design; the output quality depends on prompting skill. |
 | Pro canvas (Figma, Cursor, Pascal) | ❌ | Built for experts; the current slop came from this. |
 | Style quiz (Havenly, Modsy) | ⚠️ partial | Works, but text quizzes are tedious. Keep only as visual picks. |
-| **Configurator** (Tesla/Porsche build, Apple Store buy flow) | ✅ **core** | A few big visual choices, live price, photoreal result. Egyptians already buy finishing as "style + grade". |
+| **Configurator** (Tesla/Porsche build, Apple Store buy flow) | ✅ **core** | A few big visual choices, live price, photoreal result. Egyptians already buy finishing as "style + grade" (Lux / Super Lux / Ultra Super Lux). |
 | Photo-led listing page (Airbnb listing, Kinfolk editorial) | ✅ **result page** | The Design Book reads like a beautiful listing of *your* home. |
 | Chat composer (Claude Design) | ✅ **refinement layer** | "Talk to your designer" lives at the bottom of the result, not at the entry. |
 | Visual gallery (Cosmos, Pinterest — your `Ui inspo/`) | ✅ **inspiration entry** | Finished Wright designs of real compounds; tap one → "make this mine". |
@@ -301,11 +303,11 @@ Grounded in `pascal-deploy-proof` + original `frontend/src/scene/`.
 
 ### 5.2 Flow (mobile, 390 px first)
 
-1. **Home** — `شطب بدوسة`. Full-bleed render gallery of real compound units designed by Wright (Cosmos grid). One CTA: **ابدأ بشقتك** ("Start with your apartment").
+1. **Home** — Full-bleed render gallery of real compound units designed by Wright (Cosmos grid). One CTA: **Start with your apartment**.
 2. **Your apartment** — search your compound → pick unit type (pre-digitized, with plan thumbnail). Fallbacks: "upload your plan" (we digitize, you get notified) or "enter room sizes".
 3. **Pick a look** — swipeable full-screen cards: each look rendered *in your unit*. Secondary: "Not sure? Show me photos you like" → upload → interpreter recommends.
 4. **Budget** — one control: three grade chips + a slider, live total (configurator pattern).
-5. **Your design** — the **3D configurator** (§3A): your unit live in 3D, room chips, tap any furniture piece or surface → bottom sheet with 2–4 alternatives within the look, price delta shown, swaps live. Composer: "اطلب أي تعديل…" ("Ask for any change…") → live before/after preview with Keep / Undo. The **Design Book** (renders, finish schedule, bill, spec) is one swipe/tap away — a sheet on mobile, a right column on desktop.
+5. **Your design** — the **3D configurator** (§3A): your unit live in 3D, room chips, tap any furniture piece or surface → bottom sheet with 2–4 alternatives within the look, price delta shown, swaps live. Composer: "Ask for any change…" → live before/after preview with Keep / Undo. The **Design Book** (renders, finish schedule, bill, spec) is one swipe/tap away — a sheet on mobile, a right column on desktop.
 6. **Share / export** — WhatsApp share (link preview = hero render + total), PDF, "send to my contractor" (quote-sheet link).
 
 Sign-up is deferred to step 5/6 (save or share). No account wall before the payoff.
@@ -315,20 +317,20 @@ Sign-up is deferred to step 5/6 (save or share). No account wall before the payo
 - One primary action per screen. No tab bars with 6 items. No toolbars.
 - Images carry the meaning; copy ≤ one line per block; no explanatory paragraphs.
 - Numbers (EGP, m²) in a mono/tabular face; everything else one sans family.
-- Bilingual from day one: English default, Arabic toggle with full RTL layout; **IBM Plex Sans** + **IBM Plex Sans Arabic**; Western digits for prices in both languages.
+- English only. One sans family (**IBM Plex Sans**), tabular figures for prices.
 - No dev chrome in production; no 3D editing controls ever — the 3D stage has gestures and tap-to-choose only (§3A).
 - New token set; light, photographic, lots of white; single accent.
 
 ### 5.4 Reference board to pull from (Mobbin + live products)
 
-Tesla / Porsche Car Configurator (step flow + live price) · Apple Store buy flow (one decision per step) · Airbnb listing (photo-led detail page, bottom sheets) · Cosmos / Pinterest (gallery) · Havenly / IKEA Kreativ (style → room result) · Claude Design (composer) · Linear / Notion (document typography for the spec) · Arabic references: Talabat / Nawy / Airbnb-AR for RTL patterns. Pull concrete screens from Mobbin for: onboarding pickers, configurator steps, bottom sheets, share sheets, RTL forms.
+Tesla / Porsche Car Configurator (step flow + live price) · Apple Store buy flow (one decision per step) · Airbnb listing (photo-led detail page, bottom sheets) · Cosmos / Pinterest (gallery) · Havenly / IKEA Kreativ (style → room result) · Claude Design (composer) · Linear / Notion (document typography for the spec) · efreshli (the closest local reference for this segment — study what to beat). Pull concrete screens from Mobbin for: onboarding pickers, configurator steps, bottom sheets, share sheets.
 
 ---
 
 ## 6. Architecture
 
 ```
-app/  (new — Next.js App Router, RTL, mobile-first)
+app/  (new — Next.js App Router, mobile-first)
   ├─ gallery, onboarding (unit → look → budget), design book, share pages (SSR for WhatsApp previews)
   ├─ viewer/  the ONLY place that imports @pascal-app/* — configurator stage (§3A)
   └─ bake/    headless capture page (same viewer, preset cameras) driven by render jobs
@@ -357,8 +359,8 @@ Distribution runs in parallel from day one — not after the build.
 
 ### Phase 0 — Taste + one compound (week 1, mostly no code)
 - Choose **one compound** you can reach (buyer group access). Digitize its 2–3 most common unit types.
-- Author **4 looks × 3 grades** with a designer (data files only). Refresh price snapshots; add Mazloum/El Sallab + sanitary/kitchen/doors/lighting sources.
-- Distribution: join the compound's buyer groups; start the قصص التشطيب ("fit-out stories") content series; line up the 15–20 people already talked to.
+- Bind the **4 looks × 3 grades** in `LOOKS.md` to real SKUs (data files only). Refresh price snapshots; add Mazloum/El Sallab + sanitary/kitchen/doors/lighting sources.
+- Distribution: join the compound's buyer groups; start a "fit-out horror stories" content series (Instagram/TikTok, English); line up the 15–20 people already talked to.
 - **Exit:** looks authored, unit types digitized, 10 people have agreed to receive a free Design Book.
 
 ### Phase 1 — Engine + Design Book (weeks 2–3)
@@ -382,9 +384,9 @@ Distribution runs in parallel from day one — not after the build.
 
 ## 8. Decisions (2026-09-26)
 
-1. **Looks:** authored by Claude as v1 — see `LOOKS.md` (Sand & Linen · Modern Classic · Mashrabiya Modern · Urban, × 3 grades). A paid review by one Egyptian interior designer in Phase 0 is recommended as cheap insurance, not a blocker.
+1. **Looks:** authored by Claude from market research — see `LOOKS.md` (Sand & Linen · Quiet Luxury · Neo-Classic · Boho, × Lux / Super Lux / Ultra Super Lux). A paid review by one Egyptian interior designer in Phase 0 is recommended as cheap insurance, not a blocker.
 2. **Compound:** not chosen. Build on **archetype units** instead — the 2–3 most common new-compound layouts (e.g. 2BR ~120 m², 3BR ~165 m²). Swap in a real compound's unit types when distribution starts; that's when it starts to matter (buyer groups are per-compound).
-3. **Language:** **English default, Arabic toggle.** RTL + IBM Plex Sans Arabic are built in from day one (no retrofit), and all copy lives in translation files. Revisit the default once real Egyptian users arrive.
+3. **Language + segment:** **English only.** Target is the upper-class, Westernized segment — the same one efreshli serves English-only. No Arabic, no RTL.
 4. **App:** new **Next.js** app (SSR share pages for WhatsApp previews).
 5. **IKEA 3D models:** the GLBs were downloaded from IKEA's own servers; IKEA owns them. OK for a **private pilot**. Before any public launch: get permission, or replace them with licensed/own stand-in models of the same size and look, still linking the real IKEA product and price.
 6. **Monetization:** **free** through the self-serve launch. Revisit after traction.
