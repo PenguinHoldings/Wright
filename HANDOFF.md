@@ -2,6 +2,36 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 
+## ▶ Start here (next session)
+
+- **Branch:** `rework` (everything is pushed). **Plan:** `REWORK.md` v3.1 — order is taste →
+  draw your plan → the Wright package (bill of quantities, drawings, buying plan, checklists) →
+  realism → AI designer as the main surface.
+- **Next task:** write a detailed **taste design** for the owner to review *before* coding —
+  exact vocabulary; the phone screens for "pick between versions of your own apartment";
+  how a household's choices combine; how the style compiler turns a profile into a whole
+  apartment; how to test with real buyers. Reading reference photos needs a vision model →
+  waits for the later testing budget; everything else in taste is free.
+- **Owner constraints:** no paid spend for now; English only (bilingual contractor pack later);
+  IKEA is the one added retailer; business model TBD (likely subscription + commission).
+- **Live:** web https://wright-web.onrender.com (service `srv-das22f60tbcc73dh28v0`), API
+  https://wright-api.onrender.com (`srv-da73tdvavr4c73armnn0`), both free plan, both
+  auto-deploy on push to `rework`. The Render blueprint still tracks `deepseek` — point it at
+  `rework` or detach it. Supabase redirect for `/design` is set.
+- **Not in git (recreate in a new container):** `backend/.env` (owner's keys: OpenRouter, FAL,
+  R2, Supabase `DATABASE_URL`/`SUPABASE_URL`; add `APP_ENV=production` only to test real auth)
+  and `app/.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `NEXT_PUBLIC_SITE_URL`). Ask the owner for them. The keys were pasted in chat once — the owner
+  plans to rotate them. A cloud sandbox cannot reach Supabase Postgres (port 6543); use
+  `DATABASE_URL=sqlite:///…` locally.
+- **Checks:** `npm run check` (engine + app tests, lint, types) and
+  `cd backend && python -m pytest tests -q` before every commit. E2E: `node e2e/<suite>.mjs
+  [baseUrl]` at both sizes; set `E2E_PROXY=$HTTPS_PROXY` behind a proxy (real models need the
+  Draco decoder from gstatic). **Don't run `e2e/render.mjs` with a real `FAL_KEY`** — it spends.
+- **Data rebuild:** `npm run data` (catalog from snapshots incl. IKEA models);
+  `python -m sourcing.ikea_models` refreshes IKEA measurements/models; `node scripts/posters.mjs`
+  regenerates home posters (app must be running).
+
 ## 2026-09-26 — Plan v3 Phase 1: looks real (no spend)
 
 Owner decisions: order realism → taste → plan; **no paid spend for now** (so no image-to-3D);

@@ -10,7 +10,11 @@ apartment where every furniture piece and surface swaps between vetted options �
 **Design Book** (renders, finish schedule, priced bill, sequence of works, contractor quote sheet).
 
 - **Product plan (authority):** `REWORK.md`. **Looks:** `LOOKS.md`.
-- **Engineering log:** `HANDOFF.md` (latest first). `research/` and `main.tex` are historical.
+- **Engineering log:** `HANDOFF.md` — start with its **▶ Start here** block (next task, live
+  services, env not in git). `research/` and `main.tex` are historical.
+- **Real furniture:** IKEA's own 3D models, served same-origin by `backend/routes/models.py`;
+  catalog picks IKEA only where on-palette and fitting (`engine/scripts/build-data.ts`).
+  Kitchens, doors/windows and gypsum ceilings are built in `app/viewer/{kitchen,openings,ceiling}.ts`.
 
 ## Architecture rules (do not break)
 - **A design is a small JSON list of choices (`Design`), never a 3D scene.** Scene graph, bill,
