@@ -1,0 +1,160 @@
+'use client'
+
+/**
+ * The design store: the current Design (a few choices), undo history and a preview slot for
+ * proposed changes. Everything else (scene, bill, spec) is derived with `compile`.
+ */
+import {
+  compile, defaultDesign, fitBudget, setGrade, setLayout, setLook, swap,
+  type Compiled, type Design, type Grade, type Slot, type Surface,
+} from '@wright/engine'
+import { create } from 'zustand'
+
+const STORAGE_KEY = 'wright.design.v1'
+
+export type CameraView = { kind: 'overview' } | { kind: 'room'; roomId: string; cameraId?: string }
+
+export type Selection =
+  | { kind: 'slot'; roomId: string; slot: Slot; itemId?: string }
+  | { kind: 'surface'; roomId: string; surface: Surface }
+  | null
+
+interface DesignState {
+  design: Design | null
+  past: Design[]
+  future: Design[]
+  /** A proposed design (from the agent) shown as a preview until kept or discarded. */
+  preview: Design | null
+  showBefore: boolean
+  view: CameraView
+  selection: Selection
+  error: string | null
+
+  start: (planId: string, lookId?: string, grade?: Grade) => void
+  load: () => boolean
+  apply: (next: Design) => void
+  swap: (roomId: string, target: Slot | Surface, optionId: string, scope?: 'room' | 'home') => void
+  setLook: (lookId: string) => void
+  setGrade: (grade: Grade, roomId?: string) => void
+  setLayout: (roomId: string, layoutId: string) => void
+  fitBudget: (budget: number, priorities?: string[]) => ReturnType<typeof fitBudget> | null
+  undo: () => void
+  redo: () => void
+  propose: (next: Design) => void
+  keepPreview: () => void
+  discardPreview: () => void
+  setShowBefore: (v: boolean) => void
+  setView: (view: CameraView) => void
+  select: (s: Selection) => void
+  clearError: () => void
+}
+
+function persist(d: Design | null) {
+  try {
+    if (d) localStorage.setItem(STORAGE_KEY, JSON.stringify(d))
+  } catch { /* storage unavailable — the session still works */ }
+}
+
+export const useDesign = create<DesignState>((set, get) => {
+  const commit = (next: Design) => {
+    const { design, past } = get()
+    set({ design: next, past: design ? [...past.slice(-49), design] : past, future: [], error: null })
+    persist(next)
+  }
+  const guarded = (fn: (d: Design) => Design) => {
+    const d = get().design
+    if (!d) return
+    try {
+      commit(fn(d))
+    } catch (err) {
+      set({ error: (err as Error).message })
+    }
+  }
+  return {
+    design: null,
+    past: [],
+    future: [],
+    preview: null,
+    showBefore: false,
+    view: { kind: 'overview' },
+    selection: null,
+    error: null,
+
+    start: (planId, lookId, grade) => {
+      const d = defaultDesign(planId, lookId, grade)
+      set({ design: d, past: [], future: [], preview: null, selection: null, view: { kind: 'overview' } })
+      persist(d)
+    },
+    load: () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (!raw) return false
+        const d = JSON.parse(raw) as Design
+        compile(d) // validates
+        set({ design: d })
+        return true
+      } catch {
+        return false
+      }
+    },
+    apply: (next) => commit(next),
+    swap: (roomId, target, optionId, scope = 'room') => guarded((d) => swap(d, roomId, target, optionId, scope)),
+    setLook: (lookId) => guarded((d) => setLook(d, lookId)),
+    setGrade: (grade, roomId) => guarded((d) => setGrade(d, grade, roomId)),
+    setLayout: (roomId, layoutId) => guarded((d) => setLayout(d, roomId, layoutId)),
+    fitBudget: (budget, priorities) => {
+      const d = get().design
+      if (!d) return null
+      const r = fitBudget(d, budget, priorities)
+      commit(r.design)
+      return r
+    },
+    undo: () => {
+      const { past, design, future } = get()
+      const prev = past[past.length - 1]
+      if (!prev || !design) return
+      set({ design: prev, past: past.slice(0, -1), future: [design, ...future] })
+      persist(prev)
+    },
+    redo: () => {
+      const { past, design, future } = get()
+      const next = future[0]
+      if (!next || !design) return
+      set({ design: next, past: [...past, design], future: future.slice(1) })
+      persist(next)
+    },
+    propose: (next) => set({ preview: next, showBefore: false }),
+    keepPreview: () => {
+      const p = get().preview
+      if (p) commit(p)
+      set({ preview: null, showBefore: false })
+    },
+    discardPreview: () => set({ preview: null, showBefore: false }),
+    setShowBefore: (v) => set({ showBefore: v }),
+    setView: (view) => set({ view, selection: null }),
+    select: (selection) => set({ selection }),
+    clearError: () => set({ error: null }),
+  }
+})
+
+/** The design currently shown (preview wins unless the user is peeking at "before"). */
+export function shownDesign(s: Pick<DesignState, 'design' | 'preview' | 'showBefore'>): Design | null {
+  return s.preview && !s.showBefore ? s.preview : s.design
+}
+
+const compileCache = new Map<string, Compiled>()
+export function compiled(d: Design): Compiled {
+  const key = JSON.stringify(d)
+  let c = compileCache.get(key)
+  if (!c) {
+    c = compile(d)
+    compileCache.set(key, c)
+    if (compileCache.size > 40) compileCache.delete(compileCache.keys().next().value!)
+  }
+  return c
+}
+
+export const egp = (n: number) =>
+  n >= 1_000_000 ? `EGP ${(n / 1_000_000).toFixed(2)}M` : `EGP ${Math.round(n).toLocaleString('en-US')}`
+
+export const egpFull = (n: number) => `EGP ${Math.round(n).toLocaleString('en-US')}`

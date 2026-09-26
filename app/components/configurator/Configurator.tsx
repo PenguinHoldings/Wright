@@ -1,0 +1,134 @@
+'use client'
+
+import { GRADE_LABEL, look as getLook, plan as getPlan } from '@wright/engine'
+import { ChevronLeft, FileText, Undo2 } from 'lucide-react'
+import dynamic from 'next/dynamic'
+import Link from 'next/link'
+import { useCallback, useMemo, useState } from 'react'
+import { Chip, Swatches } from '@/components/ui'
+import { compiled, egp, shownDesign, useDesign } from '@/lib/design-store'
+import type { NodeTarget } from '@/viewer/to-pascal'
+import LookSheet from './LookSheet'
+import OptionSheet from './OptionSheet'
+import { roomOrder, selectionFor } from './targets'
+
+const Stage = dynamic(() => import('@/viewer/Stage'), { ssr: false })
+
+export default function Configurator() {
+  const design = useDesign((s) => s.design)
+  const preview = useDesign((s) => s.preview)
+  const showBefore = useDesign((s) => s.showBefore)
+  const view = useDesign((s) => s.view)
+  const setView = useDesign((s) => s.setView)
+  const selection = useDesign((s) => s.selection)
+  const select = useDesign((s) => s.select)
+  const undo = useDesign((s) => s.undo)
+  const canUndo = useDesign((s) => s.past.length > 0)
+  const error = useDesign((s) => s.error)
+  const [ready, setReady] = useState(false)
+  const [lookOpen, setLookOpen] = useState(false)
+
+  const shown = shownDesign({ design, preview, showBefore })
+  const c = useMemo(() => (shown ? compiled(shown) : null), [shown])
+  const plan = shown ? getPlan(shown.plan) : null
+  const look = shown ? getLook(shown.look) : null
+  const rooms = useMemo(() => (shown && plan ? roomOrder(shown, plan) : []), [shown, plan])
+
+  const selectedNodeIds = useMemo(() => {
+    if (!selection || selection.kind !== 'slot' || !c) return []
+    return c.scene.items.filter((i) => i.roomId === selection.roomId && i.slot === selection.slot).map((i) => `procedural-item_${c.scene.planId}-${i.id.replace(/[^a-z0-9_-]+/gi, '-').toLowerCase()}`)
+  }, [selection, c])
+
+  const onTap = useCallback((target: NodeTarget) => {
+    if (!plan) return
+    const s = selectionFor(target, plan, view)
+    if (!s) return
+    if (view.kind === 'overview') setView({ kind: 'room', roomId: s.roomId })
+    select(s)
+  }, [plan, view, setView, select])
+
+  if (!shown || !c || !plan || !look) return null
+  const mixed = Object.values(shown.rooms).some((r) => r.grade)
+
+  return (
+    <main className="fixed inset-0 overflow-hidden bg-ground">
+      <div className="absolute inset-0 md:right-[420px]">
+        <Stage model={c.scene} view={view} onTap={onTap} onReady={setReady} selectedNodeIds={selectedNodeIds} />
+        <span data-testid="status" className="sr-only">{ready ? 'ready' : 'loading'}</span>
+        {!ready && (
+          <div data-testid="stage-loading" className="absolute inset-0 grid place-items-center bg-ground">
+            <p className="text-[13px] text-mute">Building your apartment…</p>
+          </div>
+        )}
+      </div>
+
+      {/* Top bar */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-[max(10px,env(safe-area-inset-top))] md:right-[420px]">
+        <Link href="/" aria-label="Home" className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-panel/90 shadow-sm backdrop-blur">
+          <ChevronLeft className="h-5 w-5" />
+        </Link>
+        <div className="pointer-events-auto min-w-0 rounded-full bg-panel/90 px-3.5 py-1.5 shadow-sm backdrop-blur">
+          <p className="truncate text-[13px] font-medium leading-4">{plan.name}</p>
+          <p className="truncate text-[11.5px] leading-4 text-mute">{look.name} · {mixed ? 'Mixed grades' : GRADE_LABEL[shown.grade]}</p>
+        </div>
+        <div className="flex-1" />
+        {canUndo && (
+          <button onClick={undo} aria-label="Undo" className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-panel/90 shadow-sm backdrop-blur">
+            <Undo2 className="h-4 w-4" />
+          </button>
+        )}
+        <Link href="/book" data-testid="total" className="pointer-events-auto flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-panel shadow-sm md:hidden">
+          <span className="tabular text-[13px] font-medium">{egp(c.bom.total)}</span>
+          <FileText className="h-4 w-4 opacity-70" />
+        </Link>
+      </header>
+
+      {error && (
+        <p role="alert" className="absolute inset-x-3 top-16 z-30 mx-auto max-w-md rounded-2xl bg-panel px-4 py-3 text-[12.5px] shadow-md" onClick={() => useDesign.getState().clearError()}>{error}</p>
+      )}
+
+      {/* Bottom controls */}
+      <footer className="absolute inset-x-0 bottom-0 z-20 pb-[max(12px,env(safe-area-inset-bottom))] md:right-[420px]">
+        <nav aria-label="Rooms" className="no-scrollbar flex gap-2 overflow-x-auto px-3 pb-2.5">
+          <Chip testId="room-chip-overview" active={view.kind === 'overview'} onClick={() => setView({ kind: 'overview' })}>Whole home</Chip>
+          {rooms.map((r) => (
+            <Chip key={r.id} testId={`room-chip-${r.id}`} active={view.kind === 'room' && view.roomId === r.id} onClick={() => setView({ kind: 'room', roomId: r.id })}>{r.name}</Chip>
+          ))}
+        </nav>
+        <div className="px-3">
+          <button
+            data-testid="look-bar"
+            onClick={() => setLookOpen(true)}
+            className="flex h-12 w-full items-center gap-3 rounded-2xl bg-panel px-3.5 text-left shadow-[0_2px_16px_rgba(28,27,25,0.08)]"
+          >
+            <Swatches colors={look.palette.slice(0, 5).map((p) => p.hex)} className="h-6 w-6 flex-none" />
+            <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{look.name}<span className="font-normal text-mute"> · {mixed ? 'Mixed' : GRADE_LABEL[shown.grade]}</span></span>
+            <span className="text-[12.5px] text-mute">Change</span>
+          </button>
+        </div>
+      </footer>
+
+      {/* Desktop: the running bill lives in a right column. */}
+      <aside className="absolute inset-y-0 right-0 hidden w-[420px] flex-col border-l border-hairline bg-panel md:flex">
+        <div className="border-b border-hairline px-6 py-5">
+          <p className="text-[12px] text-mute">Estimated total</p>
+          <p data-testid="total-desktop" className="tabular mt-0.5 text-[26px] font-semibold tracking-[-0.02em]">{egp(c.bom.total)}</p>
+          <p className="tabular mt-1 text-[12px] text-mute">{Math.round(c.bom.area)} m² · EGP {c.bom.perM2.toLocaleString('en-US')}/m² · {Math.round((1 - c.bom.estimateShare) * 100)}% priced from real products</p>
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-mute">By trade</p>
+          <ul className="mt-2 space-y-1.5">
+            {Object.entries(c.bom.byTrade).filter(([, v]) => v > 0).map(([t, v]) => (
+              <li key={t} className="flex justify-between text-[13px]"><span className="text-ink-soft">{t}</span><span className="tabular">{egp(v)}</span></li>
+            ))}
+          </ul>
+          <Link href="/book" className="mt-6 flex h-11 items-center justify-center rounded-full bg-ink text-[13.5px] font-medium text-panel">Open the Design Book</Link>
+          <p className="mt-3 text-[12px] leading-5 text-mute">Tap anything in the apartment — a sofa, the floor, a wall — to see the alternatives in {look.name}.</p>
+        </div>
+      </aside>
+
+      {selection && <OptionSheet design={shown} selection={selection} onClose={() => select(null)} />}
+      {lookOpen && <LookSheet design={shown} onClose={() => setLookOpen(false)} />}
+    </main>
+  )
+}

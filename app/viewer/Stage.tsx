@@ -1,0 +1,169 @@
+'use client'
+
+import './bootstrap'
+import { emitter, useScene, type AnyNode, type AnyNodeId, type SceneMaterialId } from '@pascal-app/core'
+import { Viewer, useViewer } from '@pascal-app/viewer'
+import { CameraControls, type CameraControlsImpl } from '@react-three/drei'
+import type { SceneModel } from '@wright/engine'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Box3, Vector3 } from 'three'
+import { registerLibrary } from './materials'
+import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
+
+export type CameraView =
+  | { kind: 'overview' }
+  | { kind: 'room'; roomId: string; cameraId?: string }
+
+export interface StageProps {
+  model: SceneModel
+  view: CameraView
+  onTap?: (target: NodeTarget, nodeId: string) => void
+  onReady?: (ready: boolean) => void
+  /** Pascal node ids to outline as selected. */
+  selectedNodeIds?: string[]
+  maxFps?: number
+  paused?: boolean
+  postFx?: boolean
+}
+
+const toWorld = ([x, y, z]: [number, number, number]): [number, number, number] => [x, z, -y]
+
+/**
+ * Apply a new graph to the live store: a full load when the plan changes, otherwise a node-level
+ * diff (create / update / delete) so swaps don't rebuild the whole apartment.
+ */
+function applyGraph(next: PascalScene, prev: PascalScene | null) {
+  registerLibrary(next.library)
+  const store = useScene.getState()
+  const { graph } = next
+  if (!prev || prev.levelId !== next.levelId) {
+    store.setScene(graph.nodes, graph.rootNodeIds, { materials: graph.materials, collections: {} })
+    return true
+  }
+  for (const [id, m] of Object.entries(graph.materials ?? {})) {
+    if (!store.materials[id as SceneMaterialId]) store.addSceneMaterial(m)
+  }
+  const before = prev.graph.nodes as Record<string, AnyNode>
+  const after = graph.nodes as Record<string, AnyNode>
+  const create: { node: AnyNode; parentId?: AnyNodeId }[] = []
+  const update: { id: AnyNodeId; data: Partial<AnyNode> }[] = []
+  const remove: AnyNodeId[] = []
+  for (const [id, node] of Object.entries(after)) {
+    const old = before[id]
+    if (!old) create.push({ node, parentId: node.parentId as AnyNodeId })
+    else if (JSON.stringify(old) !== JSON.stringify(node)) update.push({ id: id as AnyNodeId, data: node })
+  }
+  for (const id of Object.keys(before)) if (!after[id]) remove.push(id as AnyNodeId)
+  if (remove.length) store.deleteNodes(remove)
+  if (create.length) store.createNodes(create)
+  if (update.length) store.updateNodes(update)
+  return false
+}
+
+export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx = false }: StageProps) {
+  const overview = view.kind === 'overview'
+  const pascal = useMemo(() => modelToPascal(model, { overview }), [model, overview])
+  const applied = useRef<PascalScene | null>(null)
+  const [controls, setControls] = useState<CameraControlsImpl | null>(null)
+  const [aspectKey, setAspectKey] = useState(0)
+  const [readyKey, setReadyKey] = useState(0)
+
+  useEffect(() => {
+    const full = applyGraph(pascal, applied.current)
+    applied.current = pascal
+    if (full) setReadyKey((k) => k + 1)
+  }, [pascal])
+
+  useEffect(() => {
+    const v = useViewer.getState()
+    v.setShading('rendered')
+    v.setTextures(true)
+    v.setEdges('off')
+    v.setShadows(true)
+    v.setSceneTheme('studio')
+    v.setShowGrid(false)
+    v.setShowZones(false)
+    v.setWallMode('up')
+  }, [])
+
+  useEffect(() => {
+    useViewer.getState().setExternalSelectedIds((selectedNodeIds ?? []) as never)
+  }, [selectedNodeIds])
+
+  // Taps → Wright targets.
+  const onTapRef = useRef(onTap)
+  useEffect(() => { onTapRef.current = onTap }, [onTap])
+  useEffect(() => {
+    const handler = (payload: { node: { id: string } }) => {
+      const target = applied.current?.targets.get(payload.node.id)
+      if (target) onTapRef.current?.(target, payload.node.id)
+    }
+    emitter.on('node:click' as never, handler as never)
+    return () => emitter.off('node:click' as never, handler as never)
+  }, [])
+
+  // Camera states: a clamped dollhouse orbit, or a room's authored pose.
+  const roomKey = view.kind === 'room' ? `${view.roomId}:${view.cameraId ?? ''}` : 'overview'
+  useEffect(() => {
+    const onResize = () => setAspectKey((k) => k + 1)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  const bounds = useMemo(() => {
+    const xs = model.zones.flatMap((z) => z.polygon.map((p) => p[0]))
+    const ys = model.zones.flatMap((z) => z.polygon.map((p) => p[1]))
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    return { x0, x1, y0, y1, span: Math.max(x1 - x0, y1 - y0) }
+  }, [model])
+
+  useEffect(() => {
+    const c = controls
+    if (!c) return
+    const { x0, x1, y0, y1 } = bounds
+    if (view.kind === 'overview') {
+      // Turn the apartment so its long side runs along the screen's long side, fit it with room
+      // for the bottom controls, then tilt into a dollhouse view.
+      const portrait = ((c.camera as { aspect?: number }).aspect ?? 1) < 1
+      const azimuth = (portrait === x1 - x0 >= y1 - y0 ? Math.PI / 2 : 0) + Math.PI / 10
+      const box = new Box3(new Vector3(x0, 0, -y1), new Vector3(x1, 1.2, -y0))
+      void c.fitToBox(box, false, { paddingTop: 1.2, paddingBottom: 3.2, paddingLeft: 0.8, paddingRight: 0.8 })
+        .then(() => c.rotateTo(azimuth, 0.62, true))
+      return
+    }
+    const cam = model.cameras.find((k) => k.roomId === view.roomId && (!view.cameraId || k.id === view.cameraId))
+    if (!cam) return
+    void c.setLookAt(...toWorld(cam.eye), ...toWorld(cam.target), true)
+    // Only re-frame when the requested view changes, not on every design edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomKey, model.planId, controls, aspectKey, readyKey])
+
+  return (
+    <div className="absolute inset-0 touch-none">
+      <Viewer
+        selectionManager="custom"
+        renderContext="viewer"
+        disablePostFx={!postFx}
+        maxFps={maxFps}
+        renderPaused={paused}
+        sceneReadyKey={readyKey}
+        onSceneReadyChange={onReady}
+        defaultRender={{ shading: 'rendered', textures: true }}
+      >
+        <CameraControls
+          ref={setControls}
+          makeDefault
+          dollySpeed={0.6}
+          truckSpeed={0}
+          smoothTime={0.4}
+          minPolarAngle={overview ? 0.12 : 0.3}
+          maxPolarAngle={overview ? 1.05 : 1.65}
+          minDistance={overview ? bounds.span * 0.35 : 0.3}
+          maxDistance={overview ? bounds.span * 2.2 : 8}
+          onStart={() => useViewer.getState().setCameraDragging(true)}
+          onEnd={() => useViewer.getState().setCameraDragging(false)}
+        />
+      </Viewer>
+    </div>
+  )
+}

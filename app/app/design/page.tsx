@@ -1,0 +1,26 @@
+'use client'
+
+import { PLANS, type Grade } from '@wright/engine'
+import { useSyncExternalStore } from 'react'
+import Configurator from '@/components/configurator/Configurator'
+import { useDesign } from '@/lib/design-store'
+
+let booted = false
+function boot() {
+  if (booted) return
+  booted = true
+  const q = new URLSearchParams(window.location.search)
+  const s = useDesign.getState()
+  if (q.get('plan')) s.start(q.get('plan')!, q.get('look') ?? undefined, (q.get('grade') as Grade | null) ?? undefined)
+  else if (!s.design && !s.load()) s.start(PLANS[0]!.id)
+}
+
+const subscribe = () => () => {}
+
+export default function DesignPage() {
+  // Client-only: the design lives in the browser until the user saves or shares it.
+  const client = useSyncExternalStore(subscribe, () => true, () => false)
+  if (!client) return null
+  boot()
+  return <Configurator />
+}

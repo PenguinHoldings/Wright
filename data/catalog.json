@@ -23,7 +23,7 @@
    "model": null,
    "material": {
     "color": "#D9CBB4",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.7,
     "metalness": 0,
     "tile": 1.2
@@ -51,7 +51,7 @@
    "model": null,
    "material": {
     "color": "#D4C4A8",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.72,
     "metalness": 0,
     "tile": 1.2
@@ -76,7 +76,7 @@
    "model": null,
    "material": {
     "color": "#DCCDB5",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.65,
     "metalness": 0,
     "tile": 1.2
@@ -101,7 +101,7 @@
    "model": null,
    "material": {
     "color": "#E2D6C2",
-    "texture": "floor-tiles",
+    "texture": "marble",
     "roughness": 0.62,
     "metalness": 0,
     "tile": 1.2
@@ -126,7 +126,7 @@
    "model": null,
    "material": {
     "color": "#D8C7AC",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 1.2
@@ -151,7 +151,7 @@
    "model": null,
    "material": {
     "color": "#C9A97E",
-    "texture": "wood-floor",
+    "texture": "laminate",
     "roughness": 0.58,
     "metalness": 0,
     "tile": 2
@@ -207,7 +207,7 @@
    "model": null,
    "material": {
     "color": "#D9CBB4",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.7,
     "metalness": 0,
     "tile": 1.2
@@ -232,7 +232,7 @@
    "model": null,
    "material": {
     "color": "#C9A97E",
-    "texture": "wood-floor",
+    "texture": "laminate",
     "roughness": 0.58,
     "metalness": 0,
     "tile": 2
@@ -282,7 +282,7 @@
    "model": null,
    "material": {
     "color": "#C9A97E",
-    "texture": "wood-floor",
+    "texture": "laminate",
     "roughness": 0.58,
     "metalness": 0,
     "tile": 2
@@ -627,7 +627,7 @@
    "model": null,
    "material": {
     "color": "#DDD0BC",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 1.2
@@ -655,7 +655,6 @@
    "model": null,
    "material": {
     "color": "#E0D3BF",
-    "texture": "square-tiles",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 0.9
@@ -680,7 +679,7 @@
    "model": null,
    "material": {
     "color": "#DCCDB5",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.55,
     "metalness": 0,
     "tile": 1.2
@@ -705,7 +704,7 @@
    "model": null,
    "material": {
     "color": "#D8C7AC",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.55,
     "metalness": 0,
     "tile": 1.2
@@ -730,7 +729,6 @@
    "model": null,
    "material": {
     "color": "#D9C9B0",
-    "texture": "marble",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.4
@@ -755,7 +753,6 @@
    "model": null,
    "material": {
     "color": "#D6C4A8",
-    "texture": "marble",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.4
@@ -783,7 +780,7 @@
    "model": null,
    "material": {
     "color": "#CFC0A6",
-    "texture": "floor-tiles",
+    "texture": "marble",
     "roughness": 0.75,
     "metalness": 0,
     "tile": 0.6
@@ -811,7 +808,7 @@
    "model": null,
    "material": {
     "color": "#D2C4AC",
-    "texture": "floor-tiles",
+    "texture": "marble",
     "roughness": 0.75,
     "metalness": 0,
     "tile": 0.6
@@ -836,7 +833,7 @@
    "model": null,
    "material": {
     "color": "#CFC0A6",
-    "texture": "floor-tiles",
+    "texture": "marble",
     "roughness": 0.72,
     "metalness": 0,
     "tile": 0.6
@@ -861,7 +858,7 @@
    "model": null,
    "material": {
     "color": "#D6C6AC",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.72,
     "metalness": 0,
     "tile": 1.2
@@ -886,7 +883,6 @@
    "model": null,
    "material": {
     "color": "#CDBDA2",
-    "texture": "marble",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 1.4
@@ -911,7 +907,7 @@
    "model": null,
    "material": {
     "color": "#D2C1A5",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 1.2
@@ -1218,7 +1214,6 @@
    "model": null,
    "material": {
     "color": "#EEE8DE",
-    "texture": "marble",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 1.4
@@ -1268,7 +1263,6 @@
    "model": null,
    "material": {
     "color": "#EDE8E0",
-    "texture": "marble",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 1.4
@@ -1293,7 +1287,6 @@
    "model": null,
    "material": {
     "color": "#DCCDB5",
-    "texture": "marble",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 1.4
@@ -1318,7 +1311,6 @@
    "model": null,
    "material": {
     "color": "#E6DDCE",
-    "texture": "marble",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 1.4
@@ -1343,7 +1335,6 @@
    "model": null,
    "material": {
     "color": "#D8C7AC",
-    "texture": "marble",
     "roughness": 0.4,
     "metalness": 0,
     "tile": 1.4
@@ -1371,7 +1362,6 @@
    "model": null,
    "material": {
     "color": "#E7DDCD",
-    "texture": "square-tiles",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 0.6
@@ -1399,7 +1389,6 @@
    "model": null,
    "material": {
     "color": "#DCCFBA",
-    "texture": "square-tiles",
     "roughness": 0.45,
     "metalness": 0,
     "tile": 0.6
@@ -1424,7 +1413,6 @@
    "model": null,
    "material": {
     "color": "#E3D8C6",
-    "texture": "square-tiles",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 0.6
@@ -1449,7 +1437,6 @@
    "model": null,
    "material": {
     "color": "#EDE8E0",
-    "texture": "marble",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 1.4
@@ -1474,7 +1461,6 @@
    "model": null,
    "material": {
     "color": "#E6DDCE",
-    "texture": "marble",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 1.4
@@ -1499,7 +1485,6 @@
    "model": null,
    "material": {
     "color": "#D8C7AC",
-    "texture": "marble",
     "roughness": 0.4,
     "metalness": 0,
     "tile": 1.4
@@ -6816,7 +6801,6 @@
    "model": null,
    "material": {
     "color": "#E7E2DA",
-    "texture": "marble",
     "roughness": 0.3,
     "metalness": 0,
     "tile": 1.4
@@ -6844,7 +6828,7 @@
    "model": null,
    "material": {
     "color": "#CFC6BA",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.55,
     "metalness": 0,
     "tile": 1.2
@@ -6869,7 +6853,6 @@
    "model": null,
    "material": {
     "color": "#E9E4DC",
-    "texture": "marble",
     "roughness": 0.28,
     "metalness": 0,
     "tile": 1.4
@@ -6894,7 +6877,7 @@
    "model": null,
    "material": {
     "color": "#CFC4B6",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.2
@@ -6919,7 +6902,6 @@
    "model": null,
    "material": {
     "color": "#E8E3DB",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -6944,7 +6926,7 @@
    "model": null,
    "material": {
     "color": "#B8A58D",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.2
@@ -7000,7 +6982,7 @@
    "model": null,
    "material": {
     "color": "#CFC6BA",
-    "texture": "stone-tiles",
+    "texture": "marble",
     "roughness": 0.55,
     "metalness": 0,
     "tile": 1.2
@@ -7419,7 +7401,6 @@
    "model": null,
    "material": {
     "color": "#E7E2DA",
-    "texture": "marble",
     "roughness": 0.3,
     "metalness": 0,
     "tile": 1.4
@@ -7447,7 +7428,7 @@
    "model": null,
    "material": {
     "color": "#6F665C",
-    "texture": "slate",
+    "texture": "granite",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.2
@@ -7472,7 +7453,6 @@
    "model": null,
    "material": {
     "color": "#E9E4DC",
-    "texture": "marble",
     "roughness": 0.28,
     "metalness": 0,
     "tile": 1.4
@@ -7497,7 +7477,7 @@
    "model": null,
    "material": {
     "color": "#5E554C",
-    "texture": "slate",
+    "texture": "granite",
     "roughness": 0.4,
     "metalness": 0,
     "tile": 1.2
@@ -7522,7 +7502,6 @@
    "model": null,
    "material": {
     "color": "#E8E3DB",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -7547,7 +7526,6 @@
    "model": null,
    "material": {
     "color": "#4F4640",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -7575,7 +7553,7 @@
    "model": null,
    "material": {
     "color": "#6F665C",
-    "texture": "slate",
+    "texture": "granite",
     "roughness": 0.7,
     "metalness": 0,
     "tile": 1.2
@@ -7603,7 +7581,6 @@
    "model": null,
    "material": {
     "color": "#E2DCD2",
-    "texture": "marble",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 1.4
@@ -7628,7 +7605,7 @@
    "model": null,
    "material": {
     "color": "#5E554C",
-    "texture": "slate",
+    "texture": "granite",
     "roughness": 0.65,
     "metalness": 0,
     "tile": 1.2
@@ -7653,7 +7630,6 @@
    "model": null,
    "material": {
     "color": "#E4DED4",
-    "texture": "marble",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 1.4
@@ -7678,7 +7654,6 @@
    "model": null,
    "material": {
     "color": "#4F4640",
-    "texture": "marble",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.4
@@ -7703,7 +7678,6 @@
    "model": null,
    "material": {
     "color": "#E4DED4",
-    "texture": "marble",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.4
@@ -8012,7 +7986,6 @@
    "model": null,
    "material": {
     "color": "#ECE7DF",
-    "texture": "marble",
     "roughness": 0.3,
     "metalness": 0,
     "tile": 1.4
@@ -8062,7 +8035,6 @@
    "model": null,
    "material": {
     "color": "#E9E4DC",
-    "texture": "marble",
     "roughness": 0.28,
     "metalness": 0,
     "tile": 1.4
@@ -8087,7 +8059,6 @@
    "model": null,
    "material": {
     "color": "#4F4640",
-    "texture": "marble",
     "roughness": 0.3,
     "metalness": 0,
     "tile": 1.4
@@ -8112,7 +8083,6 @@
    "model": null,
    "material": {
     "color": "#E8E3DB",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -8137,7 +8107,6 @@
    "model": null,
    "material": {
     "color": "#4F4640",
-    "texture": "marble",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 1.4
@@ -8165,7 +8134,6 @@
    "model": null,
    "material": {
     "color": "#E7E2DA",
-    "texture": "marble",
     "roughness": 0.3,
     "metalness": 0,
     "tile": 1.4
@@ -8193,7 +8161,7 @@
    "model": null,
    "material": {
     "color": "#5E554C",
-    "texture": "slate",
+    "texture": "granite",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.2
@@ -8218,7 +8186,6 @@
    "model": null,
    "material": {
     "color": "#E9E4DC",
-    "texture": "marble",
     "roughness": 0.28,
     "metalness": 0,
     "tile": 1.4
@@ -8266,7 +8233,6 @@
    "model": null,
    "material": {
     "color": "#E8E3DB",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -8291,7 +8257,6 @@
    "model": null,
    "material": {
     "color": "#4F4640",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -13610,7 +13575,6 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -13638,7 +13602,6 @@
    "model": null,
    "material": {
     "color": "#EDE6D8",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -13663,7 +13626,6 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -13688,7 +13650,6 @@
    "model": null,
    "material": {
     "color": "#F0EDE7",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -13713,7 +13674,6 @@
    "model": null,
    "material": {
     "color": "#EEEBE5",
-    "texture": "marble",
     "roughness": 0.2,
     "metalness": 0,
     "tile": 1.4
@@ -13738,7 +13698,6 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -13794,7 +13753,6 @@
    "model": null,
    "material": {
     "color": "#EDE6D8",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -14212,7 +14170,6 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -14240,7 +14197,6 @@
    "model": null,
    "material": {
     "color": "#EDE6D8",
-    "texture": "marble",
     "roughness": 0.3,
     "metalness": 0,
     "tile": 1.4
@@ -14265,7 +14221,6 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -14290,7 +14245,6 @@
    "model": null,
    "material": {
     "color": "#F0EDE7",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -14315,7 +14269,6 @@
    "model": null,
    "material": {
     "color": "#EEEBE5",
-    "texture": "marble",
     "roughness": 0.2,
     "metalness": 0,
     "tile": 1.4
@@ -14340,7 +14293,6 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -14368,7 +14320,6 @@
    "model": null,
    "material": {
     "color": "#E9E6E0",
-    "texture": "marble",
     "roughness": 0.55,
     "metalness": 0,
     "tile": 1.4
@@ -14396,7 +14347,6 @@
    "model": null,
    "material": {
     "color": "#E3D9C6",
-    "texture": "marble",
     "roughness": 0.55,
     "metalness": 0,
     "tile": 1.4
@@ -14421,7 +14371,6 @@
    "model": null,
    "material": {
     "color": "#E9E6E0",
-    "texture": "marble",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.4
@@ -14446,7 +14395,6 @@
    "model": null,
    "material": {
     "color": "#E6E2DB",
-    "texture": "square-tiles",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 0.3
@@ -14471,7 +14419,6 @@
    "model": null,
    "material": {
     "color": "#EAE7E1",
-    "texture": "marble",
     "roughness": 0.45,
     "metalness": 0,
     "tile": 1.4
@@ -14496,7 +14443,6 @@
    "model": null,
    "material": {
     "color": "#E6E2DB",
-    "texture": "square-tiles",
     "roughness": 0.45,
     "metalness": 0,
     "tile": 0.3
@@ -14799,7 +14745,6 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
-    "texture": "marble",
     "roughness": 0.3,
     "metalness": 0,
     "tile": 1.4
@@ -14824,7 +14769,6 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
-    "texture": "marble",
     "roughness": 0.3,
     "metalness": 0,
     "tile": 1.4
@@ -14849,7 +14793,6 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -14874,7 +14817,6 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -14899,7 +14841,6 @@
    "model": null,
    "material": {
     "color": "#EEEBE5",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -14924,7 +14865,6 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -14952,7 +14892,6 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -14980,7 +14919,6 @@
    "model": null,
    "material": {
     "color": "#EFE9DF",
-    "texture": "square-tiles",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 0.3
@@ -15005,7 +14943,6 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
-    "texture": "marble",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 1.4
@@ -15055,7 +14992,6 @@
    "model": null,
    "material": {
     "color": "#EEEBE5",
-    "texture": "marble",
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.4
@@ -20397,7 +20333,7 @@
    "model": null,
    "material": {
     "color": "#CDBFAE",
-    "texture": "concrete",
+    "texture": "plastered-wall",
     "roughness": 0.75,
     "metalness": 0,
     "tile": 1.5
@@ -20475,7 +20411,7 @@
    "model": null,
    "material": {
     "color": "#CDBFAE",
-    "texture": "concrete",
+    "texture": "plastered-wall",
     "roughness": 0.72,
     "metalness": 0,
     "tile": 1.5
@@ -20581,7 +20517,7 @@
    "model": null,
    "material": {
     "color": "#CDBFAE",
-    "texture": "concrete",
+    "texture": "plastered-wall",
     "roughness": 0.75,
     "metalness": 0,
     "tile": 1.5
@@ -20606,7 +20542,7 @@
    "model": null,
    "material": {
     "color": "#A67C52",
-    "texture": "wood-floor",
+    "texture": "laminate",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 2
@@ -20631,7 +20567,7 @@
    "model": null,
    "material": {
     "color": "#9C7450",
-    "texture": "planks",
+    "texture": "laminate",
     "roughness": 0.62,
     "metalness": 0,
     "tile": 2
@@ -20656,7 +20592,7 @@
    "model": null,
    "material": {
     "color": "#9C7450",
-    "texture": "planks",
+    "texture": "laminate",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 2
@@ -20681,7 +20617,7 @@
    "model": null,
    "material": {
     "color": "#8E6A48",
-    "texture": "planks",
+    "texture": "laminate",
     "roughness": 0.62,
     "metalness": 0,
     "tile": 2
@@ -21001,7 +20937,6 @@
    "model": null,
    "material": {
     "color": "#F2EEE8",
-    "texture": "square-tiles",
     "roughness": 0.4,
     "metalness": 0,
     "tile": 0.3
@@ -21029,7 +20964,6 @@
    "model": null,
    "material": {
     "color": "#EFE8DC",
-    "texture": "square-tiles",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 0.3
@@ -21054,7 +20988,6 @@
    "model": null,
    "material": {
     "color": "#DCCFB8",
-    "texture": "square-tiles",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 0.15
@@ -21079,7 +21012,6 @@
    "model": null,
    "material": {
     "color": "#9DAE93",
-    "texture": "square-tiles",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 0.15
@@ -21104,7 +21036,6 @@
    "model": null,
    "material": {
     "color": "#E3D6BF",
-    "texture": "square-tiles",
     "roughness": 0.2,
     "metalness": 0,
     "tile": 0.15
@@ -21129,7 +21060,6 @@
    "model": null,
    "material": {
     "color": "#B8653F",
-    "texture": "square-tiles",
     "roughness": 0.2,
     "metalness": 0,
     "tile": 0.15
@@ -21614,7 +21544,6 @@
    "model": null,
    "material": {
     "color": "#EFE8DC",
-    "texture": "marble",
     "roughness": 0.35,
     "metalness": 0,
     "tile": 1.4
@@ -21689,7 +21618,6 @@
    "model": null,
    "material": {
     "color": "#E0D5C4",
-    "texture": "marble",
     "roughness": 0.4,
     "metalness": 0,
     "tile": 1.4
@@ -21792,7 +21720,6 @@
    "model": null,
    "material": {
     "color": "#DCCFB8",
-    "texture": "square-tiles",
     "roughness": 0.25,
     "metalness": 0,
     "tile": 0.15
@@ -21842,7 +21769,6 @@
    "model": null,
    "material": {
     "color": "#E3D6BF",
-    "texture": "square-tiles",
     "roughness": 0.2,
     "metalness": 0,
     "tile": 0.15
@@ -21867,7 +21793,6 @@
    "model": null,
    "material": {
     "color": "#B8653F",
-    "texture": "square-tiles",
     "roughness": 0.2,
     "metalness": 0,
     "tile": 0.15

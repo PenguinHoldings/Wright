@@ -173,29 +173,29 @@ const sandLinen: LookSrc = {
   finishes: {
     floor: {
       lux: [
-        f('Travertine-look porcelain 60×120', 'Matte large-format porcelain, travertine look.', 'm2', 520, mat('#D9CBB4', 'stone-tiles', 0.7, 1.2), ['beige', 'travertin', 'sand', 'cream']),
-        f('Beige stone-look porcelain 60×120', 'Matte porcelain, warm beige limestone look.', 'm2', 480, mat('#D4C4A8', 'stone-tiles', 0.72, 1.2), ['beige', 'ivory', 'crema']),
+        f('Travertine-look porcelain 60×120', 'Matte large-format porcelain, travertine look.', 'm2', 520, mat('#D9CBB4', 'marble', 0.7, 1.2), ['beige', 'travertin', 'sand', 'cream']),
+        f('Beige stone-look porcelain 60×120', 'Matte porcelain, warm beige limestone look.', 'm2', 480, mat('#D4C4A8', 'marble', 0.72, 1.2), ['beige', 'ivory', 'crema']),
       ],
       super_lux: [
-        f('Imported travertine-look porcelain 120×120', 'Spanish/Italian large-format porcelain, honed travertine look.', 'm2', 2600, mat('#DCCDB5', 'stone-tiles', 0.65, 1.2)),
-        f('Imported limestone-look porcelain 120×120', 'Imported porcelain, soft limestone look, rectified.', 'm2', 2400, mat('#E2D6C2', 'floor-tiles', 0.62, 1.2)),
+        f('Imported travertine-look porcelain 120×120', 'Spanish/Italian large-format porcelain, honed travertine look.', 'm2', 2600, mat('#DCCDB5', 'marble', 0.65, 1.2)),
+        f('Imported limestone-look porcelain 120×120', 'Imported porcelain, soft limestone look, rectified.', 'm2', 2400, mat('#E2D6C2', 'marble', 0.62, 1.2)),
       ],
       ultra_super_lux: [
-        f('Honed travertine', 'Natural honed travertine, filled, large format.', 'm2', 6800, mat('#D8C7AC', 'stone-tiles', 0.6, 1.2)),
-        f('Wide-plank engineered oak', 'Engineered oak, 22 cm planks, natural oil finish.', 'm2', 5200, mat('#C9A97E', 'wood-floor', 0.58, 2)),
+        f('Honed travertine', 'Natural honed travertine, filled, large format.', 'm2', 6800, mat('#D8C7AC', 'marble', 0.6, 1.2)),
+        f('Wide-plank engineered oak', 'Engineered oak, 22 cm planks, natural oil finish.', 'm2', 5200, mat('#C9A97E', 'laminate', 0.58, 2)),
       ],
     },
     bedroom_floor: {
       lux: [
         f('Oak-look porcelain plank', 'Porcelain plank, pale oak look.', 'm2', 460, mat('#CDB08A', 'laminate', 0.6, 2), ['oak', 'wood', 'natural']),
-        f('Travertine-look porcelain 60×120', 'Same floor as the living areas.', 'm2', 520, mat('#D9CBB4', 'stone-tiles', 0.7, 1.2), ['beige', 'sand']),
+        f('Travertine-look porcelain 60×120', 'Same floor as the living areas.', 'm2', 520, mat('#D9CBB4', 'marble', 0.7, 1.2), ['beige', 'sand']),
       ],
       super_lux: [
-        f('Engineered oak, natural', 'Engineered oak, 18 cm planks, matte lacquer.', 'm2', 3200, mat('#C9A97E', 'wood-floor', 0.58, 2)),
+        f('Engineered oak, natural', 'Engineered oak, 18 cm planks, matte lacquer.', 'm2', 3200, mat('#C9A97E', 'laminate', 0.58, 2)),
         f('Oak herringbone, engineered', 'Engineered oak herringbone, natural oil.', 'm2', 3800, mat('#C4A27A', 'herringbone', 0.56, 1.1)),
       ],
       ultra_super_lux: [
-        f('Wide-plank engineered oak', 'Engineered oak, 22 cm planks, hardwax oil.', 'm2', 5200, mat('#C9A97E', 'wood-floor', 0.58, 2)),
+        f('Wide-plank engineered oak', 'Engineered oak, 22 cm planks, hardwax oil.', 'm2', 5200, mat('#C9A97E', 'laminate', 0.58, 2)),
         f('Solid oak herringbone', 'Solid oak herringbone, hand-finished.', 'm2', 6400, mat('#C2A078', 'herringbone', 0.55, 1.1)),
       ],
     },
@@ -229,30 +229,30 @@ const sandLinen: LookSrc = {
     },
     bath_walls: {
       lux: [
-        f('Stone-look porcelain 60×120', 'Matte stone-look porcelain, full height.', 'm2', 540, mat('#DDD0BC', 'stone-tiles', 0.6, 1.2), ['beige', 'stone', 'ivory']),
-        f('Sand ceramic 30×90', 'Rectified ceramic wall tile, sand.', 'm2', 420, mat('#E0D3BF', 'square-tiles', 0.5, 0.9), ['sand', 'beige']),
+        f('Stone-look porcelain 60×120', 'Matte stone-look porcelain, full height.', 'm2', 540, mat('#DDD0BC', 'marble', 0.6, 1.2), ['beige', 'stone', 'ivory']),
+        f('Sand ceramic 30×90', 'Rectified ceramic wall tile, sand.', 'm2', 420, mat('#E0D3BF', undefined, 0.5, 0.9), ['sand', 'beige']),
       ],
       super_lux: [
-        f('Imported large-format porcelain', 'Full-height imported stone-look porcelain.', 'm2', 2400, mat('#DCCDB5', 'stone-tiles', 0.55, 1.2)),
-        f('Imported travertine-look slabs', 'Imported porcelain slabs, travertine look.', 'm2', 2900, mat('#D8C7AC', 'stone-tiles', 0.55, 1.2)),
+        f('Imported large-format porcelain', 'Full-height imported stone-look porcelain.', 'm2', 2400, mat('#DCCDB5', 'marble', 0.55, 1.2)),
+        f('Imported travertine-look slabs', 'Imported porcelain slabs, travertine look.', 'm2', 2900, mat('#D8C7AC', 'marble', 0.55, 1.2)),
       ],
       ultra_super_lux: [
-        f('Honed stone, full height', 'Natural honed stone, full height, niche lighting.', 'm2', 7200, mat('#D9C9B0', 'marble', 0.5, 1.4)),
-        f('Honed travertine, book-matched', 'Book-matched honed travertine.', 'm2', 8200, mat('#D6C4A8', 'marble', 0.5, 1.4)),
+        f('Honed stone, full height', 'Natural honed stone, full height, niche lighting.', 'm2', 7200, mat('#D9C9B0', undefined, 0.5, 1.4)),
+        f('Honed travertine, book-matched', 'Book-matched honed travertine.', 'm2', 8200, mat('#D6C4A8', undefined, 0.5, 1.4)),
       ],
     },
     bath_floor: {
       lux: [
-        f('Stone-look porcelain 60×60', 'Anti-slip matte porcelain.', 'm2', 480, mat('#CFC0A6', 'floor-tiles', 0.75, 0.6), ['beige', 'stone']),
-        f('Sand porcelain 60×60', 'Anti-slip porcelain, sand.', 'm2', 440, mat('#D2C4AC', 'floor-tiles', 0.75, 0.6), ['sand', 'beige']),
+        f('Stone-look porcelain 60×60', 'Anti-slip matte porcelain.', 'm2', 480, mat('#CFC0A6', 'marble', 0.75, 0.6), ['beige', 'stone']),
+        f('Sand porcelain 60×60', 'Anti-slip porcelain, sand.', 'm2', 440, mat('#D2C4AC', 'marble', 0.75, 0.6), ['sand', 'beige']),
       ],
       super_lux: [
-        f('Imported stone-look porcelain', 'Imported anti-slip porcelain, stone look.', 'm2', 2200, mat('#CFC0A6', 'floor-tiles', 0.72, 0.6)),
-        f('Imported travertine-look porcelain', 'Imported anti-slip porcelain, travertine look.', 'm2', 2300, mat('#D6C6AC', 'stone-tiles', 0.72, 1.2)),
+        f('Imported stone-look porcelain', 'Imported anti-slip porcelain, stone look.', 'm2', 2200, mat('#CFC0A6', 'marble', 0.72, 0.6)),
+        f('Imported travertine-look porcelain', 'Imported anti-slip porcelain, travertine look.', 'm2', 2300, mat('#D6C6AC', 'marble', 0.72, 1.2)),
       ],
       ultra_super_lux: [
-        f('Honed stone floor', 'Natural honed stone, anti-slip finish.', 'm2', 6800, mat('#CDBDA2', 'marble', 0.6, 1.4)),
-        f('Honed travertine floor', 'Filled honed travertine.', 'm2', 6600, mat('#D2C1A5', 'stone-tiles', 0.6, 1.2)),
+        f('Honed stone floor', 'Natural honed stone, anti-slip finish.', 'm2', 6800, mat('#CDBDA2', undefined, 0.6, 1.4)),
+        f('Honed travertine floor', 'Filled honed travertine.', 'm2', 6600, mat('#D2C1A5', 'marble', 0.6, 1.2)),
       ],
     },
     bath_fittings: {
@@ -285,30 +285,30 @@ const sandLinen: LookSrc = {
     },
     kitchen_counter: {
       lux: [
-        f('Quartz counter, warm white', 'Quartz worktop, 2 cm.', 'lm', 7000, mat('#EEE8DE', 'marble', 0.35, 1.4)),
+        f('Quartz counter, warm white', 'Quartz worktop, 2 cm.', 'lm', 7000, mat('#EEE8DE', undefined, 0.35, 1.4)),
         f('Quartz counter, sand', 'Quartz worktop, sand tone.', 'lm', 7000, mat('#DDD2C0', 'granite', 0.35, 1.2)),
       ],
       super_lux: [
-        f('Quartz counter, soft vein', 'Premium quartz with a soft vein, mitred edge.', 'lm', 10500, mat('#EDE8E0', 'marble', 0.35, 1.4)),
-        f('Sintered stone counter', 'Sintered stone, travertine look.', 'lm', 12500, mat('#DCCDB5', 'marble', 0.35, 1.4)),
+        f('Quartz counter, soft vein', 'Premium quartz with a soft vein, mitred edge.', 'lm', 10500, mat('#EDE8E0', undefined, 0.35, 1.4)),
+        f('Sintered stone counter', 'Sintered stone, travertine look.', 'lm', 12500, mat('#DCCDB5', undefined, 0.35, 1.4)),
       ],
       ultra_super_lux: [
-        f('Sintered stone, full-height splash', 'Sintered stone worktop and full-height splash.', 'lm', 19000, mat('#E6DDCE', 'marble', 0.35, 1.4)),
-        f('Honed travertine counter', 'Natural honed travertine, sealed.', 'lm', 21000, mat('#D8C7AC', 'marble', 0.4, 1.4)),
+        f('Sintered stone, full-height splash', 'Sintered stone worktop and full-height splash.', 'lm', 19000, mat('#E6DDCE', undefined, 0.35, 1.4)),
+        f('Honed travertine counter', 'Natural honed travertine, sealed.', 'lm', 21000, mat('#D8C7AC', undefined, 0.4, 1.4)),
       ],
     },
     kitchen_backsplash: {
       lux: [
-        f('Matte ceramic splash', 'Matte ceramic, stacked.', 'm2', 520, mat('#E7DDCD', 'square-tiles', 0.5, 0.6), ['white', 'ivory']),
-        f('Sand ceramic splash', 'Glazed ceramic, sand.', 'm2', 560, mat('#DCCFBA', 'square-tiles', 0.45, 0.6), ['sand', 'beige']),
+        f('Matte ceramic splash', 'Matte ceramic, stacked.', 'm2', 520, mat('#E7DDCD', undefined, 0.5, 0.6), ['white', 'ivory']),
+        f('Sand ceramic splash', 'Glazed ceramic, sand.', 'm2', 560, mat('#DCCFBA', undefined, 0.45, 0.6), ['sand', 'beige']),
       ],
       super_lux: [
-        f('Handmade-look glazed tile', 'Imported glazed tile, handmade look.', 'm2', 1900, mat('#E3D8C6', 'square-tiles', 0.35, 0.6)),
-        f('Matching counter splash', 'Upstand in the counter material.', 'm2', 2400, mat('#EDE8E0', 'marble', 0.35, 1.4)),
+        f('Handmade-look glazed tile', 'Imported glazed tile, handmade look.', 'm2', 1900, mat('#E3D8C6', undefined, 0.35, 0.6)),
+        f('Matching counter splash', 'Upstand in the counter material.', 'm2', 2400, mat('#EDE8E0', undefined, 0.35, 1.4)),
       ],
       ultra_super_lux: [
-        f('Full-height sintered splash', 'Full-height sintered stone.', 'm2', 4800, mat('#E6DDCE', 'marble', 0.35, 1.4)),
-        f('Honed stone splash', 'Natural honed stone.', 'm2', 5200, mat('#D8C7AC', 'marble', 0.4, 1.4)),
+        f('Full-height sintered splash', 'Full-height sintered stone.', 'm2', 4800, mat('#E6DDCE', undefined, 0.35, 1.4)),
+        f('Honed stone splash', 'Natural honed stone.', 'm2', 5200, mat('#D8C7AC', undefined, 0.4, 1.4)),
       ],
     },
     doors: {
@@ -355,22 +355,22 @@ const quietLuxury: LookSrc = {
   finishes: {
     floor: {
       lux: [
-        f('Veined marble-look porcelain 60×120', 'Polished porcelain, dramatic vein.', 'm2', 560, mat('#E7E2DA', 'marble', 0.3, 1.4), ['onix', 'marble', 'calacatta', 'statuario', 'carrara']),
-        f('Warm grey stone-look porcelain 60×120', 'Honed porcelain, warm grey stone.', 'm2', 520, mat('#CFC6BA', 'stone-tiles', 0.55, 1.2), ['grey', 'greige', 'stone']),
+        f('Veined marble-look porcelain 60×120', 'Polished porcelain, dramatic vein.', 'm2', 560, mat('#E7E2DA', undefined, 0.3, 1.4), ['onix', 'marble', 'calacatta', 'statuario', 'carrara']),
+        f('Warm grey stone-look porcelain 60×120', 'Honed porcelain, warm grey stone.', 'm2', 520, mat('#CFC6BA', 'marble', 0.55, 1.2), ['grey', 'greige', 'stone']),
       ],
       super_lux: [
-        f('Book-matched porcelain slabs 120×240', 'Imported porcelain slabs, book-matched veining.', 'm2', 3400, mat('#E9E4DC', 'marble', 0.28, 1.4)),
-        f('Imported honed stone-look porcelain', 'Imported honed porcelain, grey-brown stone.', 'm2', 2800, mat('#CFC4B6', 'stone-tiles', 0.5, 1.2)),
+        f('Book-matched porcelain slabs 120×240', 'Imported porcelain slabs, book-matched veining.', 'm2', 3400, mat('#E9E4DC', undefined, 0.28, 1.4)),
+        f('Imported honed stone-look porcelain', 'Imported honed porcelain, grey-brown stone.', 'm2', 2800, mat('#CFC4B6', 'marble', 0.5, 1.2)),
       ],
       ultra_super_lux: [
-        f('Natural marble, reception', 'Natural veined marble, polished, in reception.', 'm2', 8500, mat('#E8E3DB', 'marble', 0.25, 1.4)),
-        f('Natural travertine, dark', 'Natural walnut-tone travertine, honed.', 'm2', 7400, mat('#B8A58D', 'stone-tiles', 0.5, 1.2)),
+        f('Natural marble, reception', 'Natural veined marble, polished, in reception.', 'm2', 8500, mat('#E8E3DB', undefined, 0.25, 1.4)),
+        f('Natural travertine, dark', 'Natural walnut-tone travertine, honed.', 'm2', 7400, mat('#B8A58D', 'marble', 0.5, 1.2)),
       ],
     },
     bedroom_floor: {
       lux: [
         f('Walnut-look porcelain plank', 'Porcelain plank, dark walnut look.', 'm2', 480, mat('#6B5140', 'dark-wood', 0.55, 2), ['walnut', 'wood', 'dark']),
-        f('Warm grey stone-look porcelain', 'Honed porcelain, warm grey.', 'm2', 520, mat('#CFC6BA', 'stone-tiles', 0.55, 1.2), ['grey']),
+        f('Warm grey stone-look porcelain', 'Honed porcelain, warm grey.', 'm2', 520, mat('#CFC6BA', 'marble', 0.55, 1.2), ['grey']),
       ],
       super_lux: [
         f('Engineered walnut', 'Engineered walnut, matte oil.', 'm2', 4200, mat('#5A4133', 'dark-wood', 0.5, 2)),
@@ -411,30 +411,30 @@ const quietLuxury: LookSrc = {
     },
     bath_walls: {
       lux: [
-        f('Veined porcelain 60×120', 'Polished veined porcelain.', 'm2', 560, mat('#E7E2DA', 'marble', 0.3, 1.4), ['onix', 'marble', 'calacatta']),
-        f('Dark stone-look porcelain', 'Honed porcelain, dark stone.', 'm2', 540, mat('#6F665C', 'slate', 0.5, 1.2), ['dark', 'grey', 'anthracite', 'antracite']),
+        f('Veined porcelain 60×120', 'Polished veined porcelain.', 'm2', 560, mat('#E7E2DA', undefined, 0.3, 1.4), ['onix', 'marble', 'calacatta']),
+        f('Dark stone-look porcelain', 'Honed porcelain, dark stone.', 'm2', 540, mat('#6F665C', 'granite', 0.5, 1.2), ['dark', 'grey', 'anthracite', 'antracite']),
       ],
       super_lux: [
-        f('Book-matched porcelain slabs', 'Imported book-matched porcelain slabs.', 'm2', 3400, mat('#E9E4DC', 'marble', 0.28, 1.4)),
-        f('Imported dark veined porcelain', 'Imported porcelain, dark stone with vein.', 'm2', 3100, mat('#5E554C', 'slate', 0.4, 1.2)),
+        f('Book-matched porcelain slabs', 'Imported book-matched porcelain slabs.', 'm2', 3400, mat('#E9E4DC', undefined, 0.28, 1.4)),
+        f('Imported dark veined porcelain', 'Imported porcelain, dark stone with vein.', 'm2', 3100, mat('#5E554C', 'granite', 0.4, 1.2)),
       ],
       ultra_super_lux: [
-        f('Natural marble, book-matched', 'Natural veined marble, book-matched.', 'm2', 9500, mat('#E8E3DB', 'marble', 0.25, 1.4)),
-        f('Natural dark marble', 'Natural dark marble with bronze vein.', 'm2', 9800, mat('#4F4640', 'marble', 0.25, 1.4)),
+        f('Natural marble, book-matched', 'Natural veined marble, book-matched.', 'm2', 9500, mat('#E8E3DB', undefined, 0.25, 1.4)),
+        f('Natural dark marble', 'Natural dark marble with bronze vein.', 'm2', 9800, mat('#4F4640', undefined, 0.25, 1.4)),
       ],
     },
     bath_floor: {
       lux: [
-        f('Dark stone-look porcelain 60×60', 'Anti-slip porcelain, dark stone.', 'm2', 520, mat('#6F665C', 'slate', 0.7, 1.2), ['dark', 'anthracite', 'antracite', 'grey']),
-        f('Veined porcelain 60×60', 'Anti-slip veined porcelain.', 'm2', 520, mat('#E2DCD2', 'marble', 0.6, 1.4), ['marble', 'onix']),
+        f('Dark stone-look porcelain 60×60', 'Anti-slip porcelain, dark stone.', 'm2', 520, mat('#6F665C', 'granite', 0.7, 1.2), ['dark', 'anthracite', 'antracite', 'grey']),
+        f('Veined porcelain 60×60', 'Anti-slip veined porcelain.', 'm2', 520, mat('#E2DCD2', undefined, 0.6, 1.4), ['marble', 'onix']),
       ],
       super_lux: [
-        f('Imported dark porcelain', 'Imported anti-slip porcelain, dark stone.', 'm2', 2600, mat('#5E554C', 'slate', 0.65, 1.2)),
-        f('Imported veined porcelain', 'Imported anti-slip veined porcelain.', 'm2', 2700, mat('#E4DED4', 'marble', 0.6, 1.4)),
+        f('Imported dark porcelain', 'Imported anti-slip porcelain, dark stone.', 'm2', 2600, mat('#5E554C', 'granite', 0.65, 1.2)),
+        f('Imported veined porcelain', 'Imported anti-slip veined porcelain.', 'm2', 2700, mat('#E4DED4', undefined, 0.6, 1.4)),
       ],
       ultra_super_lux: [
-        f('Natural dark marble floor', 'Honed natural dark marble.', 'm2', 8800, mat('#4F4640', 'marble', 0.5, 1.4)),
-        f('Natural veined marble floor', 'Honed natural veined marble.', 'm2', 8600, mat('#E4DED4', 'marble', 0.5, 1.4)),
+        f('Natural dark marble floor', 'Honed natural dark marble.', 'm2', 8800, mat('#4F4640', undefined, 0.5, 1.4)),
+        f('Natural veined marble floor', 'Honed natural veined marble.', 'm2', 8600, mat('#E4DED4', undefined, 0.5, 1.4)),
       ],
     },
     bath_fittings: {
@@ -467,30 +467,30 @@ const quietLuxury: LookSrc = {
     },
     kitchen_counter: {
       lux: [
-        f('Marble-look quartz', 'Quartz worktop, marble look.', 'lm', 7500, mat('#ECE7DF', 'marble', 0.3, 1.4)),
+        f('Marble-look quartz', 'Quartz worktop, marble look.', 'lm', 7500, mat('#ECE7DF', undefined, 0.3, 1.4)),
         f('Dark quartz', 'Quartz worktop, dark stone.', 'lm', 7500, mat('#4F4640', 'granite', 0.3, 1.2)),
       ],
       super_lux: [
-        f('Marble-look sintered stone', 'Sintered stone, dramatic vein.', 'lm', 13000, mat('#E9E4DC', 'marble', 0.28, 1.4)),
-        f('Dark sintered stone', 'Sintered stone, dark with bronze vein.', 'lm', 13500, mat('#4F4640', 'marble', 0.3, 1.4)),
+        f('Marble-look sintered stone', 'Sintered stone, dramatic vein.', 'lm', 13000, mat('#E9E4DC', undefined, 0.28, 1.4)),
+        f('Dark sintered stone', 'Sintered stone, dark with bronze vein.', 'lm', 13500, mat('#4F4640', undefined, 0.3, 1.4)),
       ],
       ultra_super_lux: [
-        f('Natural stone island', 'Natural veined marble, waterfall island.', 'lm', 26000, mat('#E8E3DB', 'marble', 0.25, 1.4)),
-        f('Natural dark marble', 'Natural dark marble, leathered.', 'lm', 25000, mat('#4F4640', 'marble', 0.35, 1.4)),
+        f('Natural stone island', 'Natural veined marble, waterfall island.', 'lm', 26000, mat('#E8E3DB', undefined, 0.25, 1.4)),
+        f('Natural dark marble', 'Natural dark marble, leathered.', 'lm', 25000, mat('#4F4640', undefined, 0.35, 1.4)),
       ],
     },
     kitchen_backsplash: {
       lux: [
-        f('Veined porcelain splash', 'Polished veined porcelain.', 'm2', 600, mat('#E7E2DA', 'marble', 0.3, 1.4), ['marble', 'onix']),
-        f('Dark porcelain splash', 'Honed dark porcelain.', 'm2', 580, mat('#5E554C', 'slate', 0.5, 1.2), ['dark', 'anthracite', 'antracite']),
+        f('Veined porcelain splash', 'Polished veined porcelain.', 'm2', 600, mat('#E7E2DA', undefined, 0.3, 1.4), ['marble', 'onix']),
+        f('Dark porcelain splash', 'Honed dark porcelain.', 'm2', 580, mat('#5E554C', 'granite', 0.5, 1.2), ['dark', 'anthracite', 'antracite']),
       ],
       super_lux: [
-        f('Book-matched sintered splash', 'Sintered stone splash, book-matched.', 'm2', 3200, mat('#E9E4DC', 'marble', 0.28, 1.4)),
+        f('Book-matched sintered splash', 'Sintered stone splash, book-matched.', 'm2', 3200, mat('#E9E4DC', undefined, 0.28, 1.4)),
         f('Bronze-mirror splash', 'Bronze-tinted mirror splash.', 'm2', 2600, mat('#8A6A45', undefined, 0.15, undefined, 0.7)),
       ],
       ultra_super_lux: [
-        f('Natural marble slab splash', 'Full-height natural marble.', 'm2', 9000, mat('#E8E3DB', 'marble', 0.25, 1.4)),
-        f('Natural dark marble splash', 'Full-height natural dark marble.', 'm2', 9200, mat('#4F4640', 'marble', 0.25, 1.4)),
+        f('Natural marble slab splash', 'Full-height natural marble.', 'm2', 9000, mat('#E8E3DB', undefined, 0.25, 1.4)),
+        f('Natural dark marble splash', 'Full-height natural dark marble.', 'm2', 9200, mat('#4F4640', undefined, 0.25, 1.4)),
       ],
     },
     doors: {
@@ -536,22 +536,22 @@ const neoClassic: LookSrc = {
   finishes: {
     floor: {
       lux: [
-        f('Polished calacatta-look porcelain 60×120', 'Polished porcelain, calacatta look.', 'm2', 580, mat('#EFEDE8', 'marble', 0.25, 1.4), ['calacatta', 'statuario', 'carrara', 'marble', 'onix', 'white']),
-        f('Polished ivory marble-look porcelain', 'Polished porcelain, ivory marble.', 'm2', 540, mat('#EDE6D8', 'marble', 0.25, 1.4), ['ivory', 'crema', 'marfil']),
+        f('Polished calacatta-look porcelain 60×120', 'Polished porcelain, calacatta look.', 'm2', 580, mat('#EFEDE8', undefined, 0.25, 1.4), ['calacatta', 'statuario', 'carrara', 'marble', 'onix', 'white']),
+        f('Polished ivory marble-look porcelain', 'Polished porcelain, ivory marble.', 'm2', 540, mat('#EDE6D8', undefined, 0.25, 1.4), ['ivory', 'crema', 'marfil']),
       ],
       super_lux: [
-        f('Book-matched porcelain with border', 'Imported book-matched slabs with a border in reception.', 'm2', 3600, mat('#EFEDE8', 'marble', 0.22, 1.4)),
-        f('Imported polished calacatta porcelain', 'Imported polished large-format calacatta.', 'm2', 3100, mat('#F0EDE7', 'marble', 0.22, 1.4)),
+        f('Book-matched porcelain with border', 'Imported book-matched slabs with a border in reception.', 'm2', 3600, mat('#EFEDE8', undefined, 0.22, 1.4)),
+        f('Imported polished calacatta porcelain', 'Imported polished large-format calacatta.', 'm2', 3100, mat('#F0EDE7', undefined, 0.22, 1.4)),
       ],
       ultra_super_lux: [
-        f('Natural marble with inlay', 'Natural calacatta marble with inlay in reception.', 'm2', 9800, mat('#EEEBE5', 'marble', 0.2, 1.4)),
-        f('Natural crema marble', 'Natural crema marble, polished.', 'm2', 8200, mat('#E6DCC8', 'marble', 0.22, 1.4)),
+        f('Natural marble with inlay', 'Natural calacatta marble with inlay in reception.', 'm2', 9800, mat('#EEEBE5', undefined, 0.2, 1.4)),
+        f('Natural crema marble', 'Natural crema marble, polished.', 'm2', 8200, mat('#E6DCC8', undefined, 0.22, 1.4)),
       ],
     },
     bedroom_floor: {
       lux: [
         f('Herringbone-look porcelain', 'Porcelain plank laid herringbone, warm oak.', 'm2', 520, mat('#B58C62', 'herringbone', 0.55, 1.1), ['wood', 'oak', 'parquet']),
-        f('Ivory marble-look porcelain', 'Same polished floor as reception.', 'm2', 540, mat('#EDE6D8', 'marble', 0.25, 1.4), ['ivory', 'crema']),
+        f('Ivory marble-look porcelain', 'Same polished floor as reception.', 'm2', 540, mat('#EDE6D8', undefined, 0.25, 1.4), ['ivory', 'crema']),
       ],
       super_lux: [
         f('Oak herringbone parquet', 'Engineered oak herringbone, satin.', 'm2', 3900, mat('#B58C62', 'herringbone', 0.5, 1.1)),
@@ -592,30 +592,30 @@ const neoClassic: LookSrc = {
     },
     bath_walls: {
       lux: [
-        f('Marble-look porcelain', 'Polished marble-look porcelain.', 'm2', 560, mat('#EFEDE8', 'marble', 0.25, 1.4), ['calacatta', 'marble', 'onix', 'statuario']),
-        f('Ivory marble-look ceramic', 'Glazed ceramic, ivory marble.', 'm2', 460, mat('#EDE6D8', 'marble', 0.3, 1.4), ['ivory', 'crema']),
+        f('Marble-look porcelain', 'Polished marble-look porcelain.', 'm2', 560, mat('#EFEDE8', undefined, 0.25, 1.4), ['calacatta', 'marble', 'onix', 'statuario']),
+        f('Ivory marble-look ceramic', 'Glazed ceramic, ivory marble.', 'm2', 460, mat('#EDE6D8', undefined, 0.3, 1.4), ['ivory', 'crema']),
       ],
       super_lux: [
-        f('Book-matched porcelain', 'Imported book-matched porcelain slabs.', 'm2', 3400, mat('#EFEDE8', 'marble', 0.22, 1.4)),
-        f('Imported calacatta porcelain', 'Imported polished calacatta porcelain.', 'm2', 3000, mat('#F0EDE7', 'marble', 0.22, 1.4)),
+        f('Book-matched porcelain', 'Imported book-matched porcelain slabs.', 'm2', 3400, mat('#EFEDE8', undefined, 0.22, 1.4)),
+        f('Imported calacatta porcelain', 'Imported polished calacatta porcelain.', 'm2', 3000, mat('#F0EDE7', undefined, 0.22, 1.4)),
       ],
       ultra_super_lux: [
-        f('Natural calacatta marble', 'Natural calacatta, book-matched.', 'm2', 10500, mat('#EEEBE5', 'marble', 0.2, 1.4)),
-        f('Natural crema marble', 'Natural crema marble with gold-tone fittings.', 'm2', 8800, mat('#E6DCC8', 'marble', 0.22, 1.4)),
+        f('Natural calacatta marble', 'Natural calacatta, book-matched.', 'm2', 10500, mat('#EEEBE5', undefined, 0.2, 1.4)),
+        f('Natural crema marble', 'Natural crema marble with gold-tone fittings.', 'm2', 8800, mat('#E6DCC8', undefined, 0.22, 1.4)),
       ],
     },
     bath_floor: {
       lux: [
-        f('Marble-look porcelain 60×60', 'Anti-slip marble-look porcelain.', 'm2', 520, mat('#E9E6E0', 'marble', 0.55, 1.4), ['marble', 'calacatta', 'white']),
-        f('Crema marble-look porcelain', 'Anti-slip crema marble look.', 'm2', 500, mat('#E3D9C6', 'marble', 0.55, 1.4), ['crema', 'ivory', 'beige']),
+        f('Marble-look porcelain 60×60', 'Anti-slip marble-look porcelain.', 'm2', 520, mat('#E9E6E0', undefined, 0.55, 1.4), ['marble', 'calacatta', 'white']),
+        f('Crema marble-look porcelain', 'Anti-slip crema marble look.', 'm2', 500, mat('#E3D9C6', undefined, 0.55, 1.4), ['crema', 'ivory', 'beige']),
       ],
       super_lux: [
-        f('Imported marble-look porcelain', 'Imported anti-slip porcelain.', 'm2', 2600, mat('#E9E6E0', 'marble', 0.5, 1.4)),
-        f('Imported mosaic floor', 'Imported marble-look mosaic.', 'm2', 3200, mat('#E6E2DB', 'square-tiles', 0.5, 0.3)),
+        f('Imported marble-look porcelain', 'Imported anti-slip porcelain.', 'm2', 2600, mat('#E9E6E0', undefined, 0.5, 1.4)),
+        f('Imported mosaic floor', 'Imported marble-look mosaic.', 'm2', 3200, mat('#E6E2DB', undefined, 0.5, 0.3)),
       ],
       ultra_super_lux: [
-        f('Natural marble with inlay', 'Honed natural marble with inlaid border.', 'm2', 9600, mat('#EAE7E1', 'marble', 0.45, 1.4)),
-        f('Natural marble mosaic', 'Natural marble mosaic.', 'm2', 9800, mat('#E6E2DB', 'square-tiles', 0.45, 0.3)),
+        f('Natural marble with inlay', 'Honed natural marble with inlaid border.', 'm2', 9600, mat('#EAE7E1', undefined, 0.45, 1.4)),
+        f('Natural marble mosaic', 'Natural marble mosaic.', 'm2', 9800, mat('#E6E2DB', undefined, 0.45, 0.3)),
       ],
     },
     bath_fittings: {
@@ -648,29 +648,29 @@ const neoClassic: LookSrc = {
     },
     kitchen_counter: {
       lux: [
-        f('Marble-look quartz', 'Quartz worktop, calacatta look.', 'lm', 7500, mat('#EFEDE8', 'marble', 0.3, 1.4)),
-        f('Crema quartz', 'Quartz worktop, crema.', 'lm', 7200, mat('#E6DCC8', 'marble', 0.3, 1.4)),
+        f('Marble-look quartz', 'Quartz worktop, calacatta look.', 'lm', 7500, mat('#EFEDE8', undefined, 0.3, 1.4)),
+        f('Crema quartz', 'Quartz worktop, crema.', 'lm', 7200, mat('#E6DCC8', undefined, 0.3, 1.4)),
       ],
       super_lux: [
-        f('Calacatta sintered stone', 'Sintered stone, calacatta, ogee edge.', 'lm', 13500, mat('#EFEDE8', 'marble', 0.25, 1.4)),
-        f('Crema sintered stone', 'Sintered stone, crema.', 'lm', 12800, mat('#E6DCC8', 'marble', 0.25, 1.4)),
+        f('Calacatta sintered stone', 'Sintered stone, calacatta, ogee edge.', 'lm', 13500, mat('#EFEDE8', undefined, 0.25, 1.4)),
+        f('Crema sintered stone', 'Sintered stone, crema.', 'lm', 12800, mat('#E6DCC8', undefined, 0.25, 1.4)),
       ],
       ultra_super_lux: [
-        f('Natural calacatta marble', 'Natural calacatta, ogee edge.', 'lm', 27000, mat('#EEEBE5', 'marble', 0.22, 1.4)),
-        f('Natural crema marble', 'Natural crema marble.', 'lm', 23000, mat('#E6DCC8', 'marble', 0.22, 1.4)),
+        f('Natural calacatta marble', 'Natural calacatta, ogee edge.', 'lm', 27000, mat('#EEEBE5', undefined, 0.22, 1.4)),
+        f('Natural crema marble', 'Natural crema marble.', 'lm', 23000, mat('#E6DCC8', undefined, 0.22, 1.4)),
       ],
     },
     kitchen_backsplash: {
       lux: [
-        f('Marble-look porcelain splash', 'Polished marble-look porcelain.', 'm2', 600, mat('#EFEDE8', 'marble', 0.25, 1.4), ['calacatta', 'marble', 'white']),
-        f('Bevelled ceramic splash', 'Bevelled metro ceramic, ivory.', 'm2', 520, mat('#EFE9DF', 'square-tiles', 0.35, 0.3), ['ivory', 'white']),
+        f('Marble-look porcelain splash', 'Polished marble-look porcelain.', 'm2', 600, mat('#EFEDE8', undefined, 0.25, 1.4), ['calacatta', 'marble', 'white']),
+        f('Bevelled ceramic splash', 'Bevelled metro ceramic, ivory.', 'm2', 520, mat('#EFE9DF', undefined, 0.35, 0.3), ['ivory', 'white']),
       ],
       super_lux: [
-        f('Calacatta sintered splash', 'Sintered stone splash.', 'm2', 3300, mat('#EFEDE8', 'marble', 0.25, 1.4)),
+        f('Calacatta sintered splash', 'Sintered stone splash.', 'm2', 3300, mat('#EFEDE8', undefined, 0.25, 1.4)),
         f('Marble-look herringbone mosaic', 'Imported herringbone mosaic.', 'm2', 2800, mat('#EAE6DF', 'herringbone', 0.35, 0.6)),
       ],
       ultra_super_lux: [
-        f('Natural calacatta splash', 'Full-height natural calacatta.', 'm2', 9500, mat('#EEEBE5', 'marble', 0.22, 1.4)),
+        f('Natural calacatta splash', 'Full-height natural calacatta.', 'm2', 9500, mat('#EEEBE5', undefined, 0.22, 1.4)),
         f('Natural marble herringbone', 'Natural marble herringbone mosaic.', 'm2', 8800, mat('#EAE6DF', 'herringbone', 0.3, 0.6)),
       ],
     },
@@ -718,12 +718,12 @@ const boho: LookSrc = {
   finishes: {
     floor: {
       lux: [
-        f('Warm cement-look porcelain 60×120', 'Matte porcelain, warm cement.', 'm2', 480, mat('#CDBFAE', 'concrete', 0.75, 1.5), ['cement', 'beige', 'sand', 'earth']),
+        f('Warm cement-look porcelain 60×120', 'Matte porcelain, warm cement.', 'm2', 480, mat('#CDBFAE', 'plastered-wall', 0.75, 1.5), ['cement', 'beige', 'sand', 'earth']),
         f('Terracotta-look porcelain 60×60', 'Matte porcelain, terracotta.', 'm2', 460, mat('#C08462', 'terracotta', 0.75, 1.1), ['terracotta', 'cotto', 'red', 'brown']),
       ],
       super_lux: [
         f('Terracotta-look porcelain + patterned inlay', 'Imported terracotta-look porcelain with a patterned-tile inlay at the entrance.', 'm2', 2300, mat('#C08462', 'terracotta', 0.72, 1.1)),
-        f('Imported cement-look porcelain', 'Imported warm cement-look porcelain.', 'm2', 2100, mat('#CDBFAE', 'concrete', 0.72, 1.5)),
+        f('Imported cement-look porcelain', 'Imported warm cement-look porcelain.', 'm2', 2100, mat('#CDBFAE', 'plastered-wall', 0.72, 1.5)),
       ],
       ultra_super_lux: [
         f('Handmade terracotta tiles', 'Handmade terracotta, oiled.', 'm2', 5600, mat('#B8754F', 'terracotta', 0.7, 1.1)),
@@ -733,15 +733,15 @@ const boho: LookSrc = {
     bedroom_floor: {
       lux: [
         f('Oak-look porcelain plank', 'Porcelain plank, mid oak.', 'm2', 460, mat('#A67C52', 'laminate', 0.6, 2), ['oak', 'wood', 'natural']),
-        f('Warm cement-look porcelain', 'Same floor as the living areas.', 'm2', 480, mat('#CDBFAE', 'concrete', 0.75, 1.5), ['cement', 'beige']),
+        f('Warm cement-look porcelain', 'Same floor as the living areas.', 'm2', 480, mat('#CDBFAE', 'plastered-wall', 0.75, 1.5), ['cement', 'beige']),
       ],
       super_lux: [
-        f('Engineered oak, natural oil', 'Engineered oak planks, natural oil.', 'm2', 3200, mat('#A67C52', 'wood-floor', 0.6, 2)),
-        f('Engineered oak planks, rustic', 'Rustic-grade engineered oak.', 'm2', 3000, mat('#9C7450', 'planks', 0.62, 2)),
+        f('Engineered oak, natural oil', 'Engineered oak planks, natural oil.', 'm2', 3200, mat('#A67C52', 'laminate', 0.6, 2)),
+        f('Engineered oak planks, rustic', 'Rustic-grade engineered oak.', 'm2', 3000, mat('#9C7450', 'laminate', 0.62, 2)),
       ],
       ultra_super_lux: [
-        f('Solid oak planks, rustic', 'Solid rustic oak, hand-oiled.', 'm2', 5400, mat('#9C7450', 'planks', 0.6, 2)),
-        f('Reclaimed-look oak', 'Engineered oak, reclaimed look.', 'm2', 5800, mat('#8E6A48', 'planks', 0.62, 2)),
+        f('Solid oak planks, rustic', 'Solid rustic oak, hand-oiled.', 'm2', 5400, mat('#9C7450', 'laminate', 0.6, 2)),
+        f('Reclaimed-look oak', 'Engineered oak, reclaimed look.', 'm2', 5800, mat('#8E6A48', 'laminate', 0.62, 2)),
       ],
     },
     walls: {
@@ -774,16 +774,16 @@ const boho: LookSrc = {
     },
     bath_walls: {
       lux: [
-        f('White ceramic + patterned band', 'White ceramic with a patterned tile band.', 'm2', 440, mat('#F2EEE8', 'square-tiles', 0.4, 0.3), ['white', 'decor', 'pattern']),
-        f('Warm white glazed ceramic', 'Glazed ceramic, warm white.', 'm2', 420, mat('#EFE8DC', 'square-tiles', 0.35, 0.3), ['ivory', 'cream']),
+        f('White ceramic + patterned band', 'White ceramic with a patterned tile band.', 'm2', 440, mat('#F2EEE8', undefined, 0.4, 0.3), ['white', 'decor', 'pattern']),
+        f('Warm white glazed ceramic', 'Glazed ceramic, warm white.', 'm2', 420, mat('#EFE8DC', undefined, 0.35, 0.3), ['ivory', 'cream']),
       ],
       super_lux: [
-        f('Zellige-look glazed tile', 'Imported zellige-look glazed tile in the shower.', 'm2', 2400, mat('#DCCFB8', 'square-tiles', 0.25, 0.15)),
-        f('Sage glazed tile', 'Imported glazed tile, sage.', 'm2', 2300, mat('#9DAE93', 'square-tiles', 0.25, 0.15)),
+        f('Zellige-look glazed tile', 'Imported zellige-look glazed tile in the shower.', 'm2', 2400, mat('#DCCFB8', undefined, 0.25, 0.15)),
+        f('Sage glazed tile', 'Imported glazed tile, sage.', 'm2', 2300, mat('#9DAE93', undefined, 0.25, 0.15)),
       ],
       ultra_super_lux: [
-        f('Handmade zellige', 'Handmade zellige, full height in shower.', 'm2', 6800, mat('#E3D6BF', 'square-tiles', 0.2, 0.15)),
-        f('Handmade terracotta zellige', 'Handmade terracotta-glaze zellige.', 'm2', 7000, mat('#B8653F', 'square-tiles', 0.2, 0.15)),
+        f('Handmade zellige', 'Handmade zellige, full height in shower.', 'm2', 6800, mat('#E3D6BF', undefined, 0.2, 0.15)),
+        f('Handmade terracotta zellige', 'Handmade terracotta-glaze zellige.', 'm2', 7000, mat('#B8653F', undefined, 0.2, 0.15)),
       ],
     },
     bath_floor: {
@@ -831,14 +831,14 @@ const boho: LookSrc = {
     kitchen_counter: {
       lux: [
         f('Oak-look laminate counter', 'Durable oak-look worktop.', 'lm', 5200, mat('#A67C52', 'laminate', 0.5, 2)),
-        f('Warm white quartz', 'Quartz worktop, warm white.', 'lm', 7000, mat('#EFE8DC', 'marble', 0.35, 1.4)),
+        f('Warm white quartz', 'Quartz worktop, warm white.', 'lm', 7000, mat('#EFE8DC', undefined, 0.35, 1.4)),
       ],
       super_lux: [
         f('Terrazzo-look quartz', 'Quartz with terrazzo chips.', 'lm', 10500, mat('#E3D9CB', 'terrazzo', 0.35, 1.2)),
         f('Solid oak counter', 'Solid oak worktop, oiled.', 'lm', 11000, mat('#A67C52', 'laminate', 0.5, 2)),
       ],
       ultra_super_lux: [
-        f('Natural stone counter', 'Honed natural stone.', 'lm', 19000, mat('#E0D5C4', 'marble', 0.4, 1.4)),
+        f('Natural stone counter', 'Honed natural stone.', 'lm', 19000, mat('#E0D5C4', undefined, 0.4, 1.4)),
         f('Real terrazzo counter', 'Cast terrazzo worktop.', 'lm', 20000, mat('#E3D9CB', 'terrazzo', 0.35, 1.2)),
       ],
     },
@@ -848,12 +848,12 @@ const boho: LookSrc = {
         f('Terracotta ceramic splash', 'Glazed terracotta ceramic.', 'm2', 560, mat('#C08462', 'terracotta', 0.4, 1.1), ['terracotta', 'cotto']),
       ],
       super_lux: [
-        f('Zellige-look splash', 'Imported zellige-look glazed tile.', 'm2', 2400, mat('#DCCFB8', 'square-tiles', 0.25, 0.15)),
+        f('Zellige-look splash', 'Imported zellige-look glazed tile.', 'm2', 2400, mat('#DCCFB8', undefined, 0.25, 0.15)),
         f('Patterned imported tile', 'Imported patterned porcelain.', 'm2', 2200, mat('#D6C8B5', 'terrazzo', 0.4, 0.4)),
       ],
       ultra_super_lux: [
-        f('Handmade zellige splash', 'Handmade zellige.', 'm2', 6800, mat('#E3D6BF', 'square-tiles', 0.2, 0.15)),
-        f('Handmade terracotta-glaze zellige', 'Handmade terracotta-glaze zellige.', 'm2', 7000, mat('#B8653F', 'square-tiles', 0.2, 0.15)),
+        f('Handmade zellige splash', 'Handmade zellige.', 'm2', 6800, mat('#E3D6BF', undefined, 0.2, 0.15)),
+        f('Handmade terracotta-glaze zellige', 'Handmade terracotta-glaze zellige.', 'm2', 7000, mat('#B8653F', undefined, 0.2, 0.15)),
       ],
     },
     doors: {

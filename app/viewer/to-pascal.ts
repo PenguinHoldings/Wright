@@ -1,0 +1,240 @@
+/**
+ * Engine SceneModel → Pascal scene graph.
+ *
+ * Plan space is x east / y north (metres). Pascal world is x east / z south, so plan (x, y)
+ * maps to Pascal (x, -y). Item headings: 0 = front faces north; Pascal rotationY = 180° − heading.
+ */
+import {
+  BuildingNode,
+  CeilingNode,
+  DoorNode,
+  LevelNode,
+  SiteNode,
+  SlabNode,
+  WallNode,
+  WindowNode,
+  ZoneNode,
+  type AnyNode,
+  type AnyNodeId,
+  type SceneGraph,
+} from '@pascal-app/core'
+import { ProceduralItemNode } from '@pascal-app/core/procedural-items'
+import { RECIPES, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
+import { materialBundle, type MaterialBundle } from './materials'
+
+export const toPascal = ([x, y]: [number, number]): [number, number] => [x, -y]
+export const headingToRotationY = (heading: number) => ((180 - heading) * Math.PI) / 180
+
+/** What a Pascal node id stands for in Wright terms — the tap-to-choose lookup. */
+export type NodeTarget =
+  | { kind: 'item'; itemId: string; roomId: string; slot: string }
+  | { kind: 'fixture'; roomId: string; surface: 'kitchen_fronts' | 'kitchen_counter' | 'kitchen_backsplash' }
+  | { kind: 'floor'; roomId: string }
+  | { kind: 'ceiling'; roomId: string }
+  | { kind: 'wall'; wallId: string; front: string | null; back: string | null }
+  | { kind: 'door' }
+
+export interface PascalScene {
+  graph: SceneGraph
+  targets: Map<string, NodeTarget>
+  /** Room id → node ids that belong to it (for isolation / focus). */
+  roomNodes: Map<string, string[]>
+  itemNodeIds: Map<string, string>
+  library: MaterialBundle['library']
+  levelId: string
+}
+
+/** Visual-only wall trims per look (skirting everywhere; crown mouldings for Neo-Classic). */
+const TRIMS: Record<string, { skirting?: Record<string, unknown>; crown?: Record<string, unknown> }> = {
+  'neo-classic': {
+    skirting: { enabled: true, sides: 'both', height: 0.14, proud: 0.018, profile: 'base-colonial' },
+    crown: { enabled: true, sides: 'both', height: 0.16, proud: 0.06, profile: 'crown-ogee' },
+  },
+  'quiet-luxury': { skirting: { enabled: true, sides: 'both', height: 0.08, proud: 0.01, profile: 'flat' } },
+  'sand-linen': { skirting: { enabled: true, sides: 'both', height: 0.09, proud: 0.012, profile: 'base-modern' } },
+  boho: { skirting: { enabled: true, sides: 'both', height: 0.1, proud: 0.012, profile: 'bullnose' } },
+}
+
+const safe = (s: string) => s.toLowerCase().replace(/[^a-z0-9_-]+/g, '-')
+
+function meta(extra: Record<string, unknown>) {
+  return JSON.parse(JSON.stringify({ wright: extra })) as Record<string, unknown>
+}
+
+export interface PascalOptions {
+  /** Dollhouse: walls cut to 1.1 m; door leaves, windows and pendants hidden. */
+  overview?: boolean
+}
+
+export const OVERVIEW_WALL_HEIGHT = 1.1
+
+export function modelToPascal(model: SceneModel, options: PascalOptions = {}): PascalScene {
+  const cut = !!options.overview
+  const mats = materialBundle()
+  const nodes: Record<string, AnyNode> = {}
+  const targets = new Map<string, NodeTarget>()
+  const roomNodes = new Map<string, string[]>()
+  const itemNodeIds = new Map<string, string>()
+  const levelId = `level_${safe(model.planId)}`
+  const buildingId = `building_${safe(model.planId)}`
+  const siteId = `site_${safe(model.planId)}`
+  const children: string[] = []
+  const inRoom = (roomId: string, id: string) => roomNodes.set(roomId, [...(roomNodes.get(roomId) ?? []), id])
+  const trims = TRIMS[model.lookId] ?? {}
+
+  const wallIds = new Map<string, string>()
+  for (const w of model.walls) {
+    const id = `wall_${safe(model.planId)}-${w.id}`
+    wallIds.set(w.id, id)
+    // Pascal's "front" face is the left side of start→end in plan space (verified in the viewer).
+    const front = w.left?.material
+    const back = w.right?.material
+    const openingChildren = model.openings.filter((o) => o.wallId === w.id).map((o) => `${o.type}_${safe(model.planId)}-${safe(o.id)}`)
+    nodes[id] = WallNode.parse({
+      id, name: w.id, parentId: levelId, children: openingChildren,
+      start: toPascal(w.start), end: toPascal(w.end),
+      height: cut ? OVERVIEW_WALL_HEIGHT : w.height, thickness: w.thickness,
+      frontSide: front ? 'interior' : 'exterior',
+      backSide: back ? 'interior' : 'exterior',
+      slots: {
+        interior: mats.refFor(front ?? back ?? { color: '#efeae2', roughness: 0.9, metalness: 0 }),
+        exterior: mats.refFor(back ?? { color: '#e6e1d8', roughness: 0.9, metalness: 0 }),
+      },
+      ...(w.exterior ? {} : trims),
+      metadata: meta({ wallId: w.id, rooms: w.rooms }),
+    }) as AnyNode
+    targets.set(id, { kind: 'wall', wallId: w.id, front: w.left?.roomId ?? null, back: w.right?.roomId ?? null })
+    children.push(id)
+    for (const r of w.rooms) inRoom(r, id)
+  }
+
+  for (const o of model.openings) {
+    const wallId = wallIds.get(o.wallId)
+    if (!wallId) continue
+    const wall = model.walls.find((w) => w.id === o.wallId)!
+    const id = `${o.type}_${safe(model.planId)}-${safe(o.id)}`
+    const y = o.type === 'window' ? o.sill + o.height / 2 : o.height / 2
+    // Offsets run from wall start; Pascal measures along the same direction (start → end).
+    const common = {
+      id, name: o.id, parentId: wallId, wallId,
+      position: [o.offset, y, 0], rotation: [0, 0, 0], width: o.width, height: o.height,
+      visible: !cut,
+      metadata: meta({ openingId: o.id }),
+    }
+    nodes[id] = (o.type === 'door' ? DoorNode.parse(common) : WindowNode.parse(common)) as AnyNode
+    targets.set(id, { kind: 'door' })
+    for (const r of wall.rooms) inRoom(r, id)
+  }
+
+  for (const z of model.zones) {
+    const zoneId = `zone_${safe(model.planId)}-${safe(z.roomId)}`
+    const slabId = `slab_${safe(model.planId)}-${safe(z.roomId)}`
+    const ceilingId = `ceiling_${safe(model.planId)}-${safe(z.roomId)}`
+    const polygon = z.polygon.map(toPascal)
+    nodes[zoneId] = ZoneNode.parse({
+      id: zoneId, name: z.name, parentId: levelId, polygon, color: '#9aa393', spaceRole: 'room',
+      ceilingHeight: z.ceilingHeight, metadata: meta({ roomId: z.roomId }),
+    }) as AnyNode
+    nodes[slabId] = SlabNode.parse({
+      id: slabId, name: `${z.name} floor`, parentId: levelId, polygon, holes: [],
+      elevation: 0.02, thickness: 0.02, slots: { surface: mats.refFor(z.floor.material) },
+      metadata: meta({ roomId: z.roomId, surface: 'floor' }),
+    }) as AnyNode
+    nodes[ceilingId] = CeilingNode.parse({
+      id: ceilingId, name: `${z.name} ceiling`, parentId: levelId, polygon, holes: [],
+      height: z.ceilingHeight, slots: { surface: mats.refFor(z.ceiling.material) },
+      metadata: meta({ roomId: z.roomId, surface: 'ceiling' }),
+    }) as AnyNode
+    targets.set(slabId, { kind: 'floor', roomId: z.roomId })
+    targets.set(ceilingId, { kind: 'ceiling', roomId: z.roomId })
+    children.push(zoneId, slabId, ceilingId)
+    for (const id of [zoneId, slabId, ceilingId]) inRoom(z.roomId, id)
+  }
+
+  for (const item of model.items) {
+    const id = `procedural-item_${safe(model.planId)}-${safe(item.id)}`
+    nodes[id] = { ...itemNode(id, levelId, item, mats), visible: !(cut && item.slot === 'pendant') } as AnyNode
+    targets.set(id, { kind: 'item', itemId: item.id, roomId: item.roomId, slot: item.slot })
+    itemNodeIds.set(item.id, id)
+    children.push(id)
+    inRoom(item.roomId, id)
+  }
+
+  for (const f of model.fixtures) {
+    const id = `procedural-item_${safe(model.planId)}-${safe(f.id)}`
+    nodes[id] = fixtureNode(id, levelId, f, mats) as AnyNode
+    const surface = f.kind === 'backsplash' ? 'kitchen_backsplash' : 'kitchen_fronts'
+    targets.set(id, { kind: 'fixture', roomId: f.roomId, surface })
+    children.push(id)
+    inRoom(f.roomId, id)
+  }
+
+  const xs = model.zones.flatMap((z) => z.polygon.map((p) => p[0]))
+  const ys = model.zones.flatMap((z) => z.polygon.map((p) => p[1]))
+  const [minX, maxX, minY, maxY] = [Math.min(...xs) - 3, Math.max(...xs) + 3, Math.min(...ys) - 3, Math.max(...ys) + 3]
+
+  nodes[levelId] = LevelNode.parse({ id: levelId, name: 'Apartment', parentId: buildingId, level: 0, height: model.wallHeight, children }) as AnyNode
+  nodes[buildingId] = BuildingNode.parse({ id: buildingId, name: 'Apartment', parentId: siteId, children: [levelId] }) as AnyNode
+  nodes[siteId] = SiteNode.parse({
+    id: siteId, name: 'Site', parentId: null, children: [buildingId],
+    polygon: { type: 'polygon', points: [[minX, -minY], [maxX, -minY], [maxX, -maxY], [minX, -maxY]] },
+  }) as AnyNode
+
+  return {
+    graph: {
+      nodes: nodes as Record<AnyNodeId, AnyNode>,
+      rootNodeIds: [siteId as AnyNodeId],
+      collections: {},
+      materials: mats.sceneMaterials,
+      installedPlugins: [],
+    },
+    targets,
+    roomNodes,
+    itemNodeIds,
+    library: mats.library,
+    levelId,
+  }
+}
+
+export function itemNode(id: string, levelId: string, item: SceneItem, mats: MaterialBundle) {
+  const recipe = RECIPES[item.model.recipe as keyof typeof RECIPES]
+  const slots: Record<string, string> = {}
+  for (const [slot, hex] of Object.entries(item.model.colors)) slots[slot] = hex
+  void mats
+  return ProceduralItemNode.parse({
+    id, name: item.name, parentId: levelId, recipe,
+    parameters: item.model.params,
+    slots,
+    position: [item.at[0], item.elevation, -item.at[1]],
+    rotation: [0, headingToRotationY(item.rot), 0],
+    metadata: meta({ itemId: item.id, catalogId: item.catalogId, roomId: item.roomId, slot: item.slot }),
+  })
+}
+
+export function fixtureNode(id: string, levelId: string, f: SceneFixture, mats: MaterialBundle) {
+  const front = mats.refFor(f.fronts.material)
+  if (f.kind === 'backsplash') {
+    return ProceduralItemNode.parse({
+      id, name: 'backsplash', parentId: levelId, recipe: RECIPES.wall_panel,
+      parameters: { width: f.w, depth: 0.02, height: f.h, frame: 0.005 },
+      slots: { frame: front, panel: front },
+      position: [f.at[0], f.elevation, -f.at[1]],
+      rotation: [0, headingToRotationY(f.rot), 0],
+      metadata: meta({ fixtureId: f.id, roomId: f.roomId }),
+    })
+  }
+  const recipe = RECIPES.cabinet
+  const doors = Math.max(1, Math.min(6, Math.round(f.w / 0.6)))
+  const top = f.top ? mats.refFor(f.top.material) : front
+  return ProceduralItemNode.parse({
+    id, name: f.kind, parentId: levelId, recipe,
+    parameters: {
+      width: f.w, depth: Math.max(0.3, f.d), height: Math.max(0.4, f.h),
+      plinth: f.kind === 'kitchen_base' ? 0.1 : 0.02, top: f.kind === 'kitchen_base' ? 0.03 : 0.01, doors,
+    },
+    slots: { body: front, fronts: front, top, plinth: '#3b3833' },
+    position: [f.at[0], f.elevation, -f.at[1]],
+    rotation: [0, headingToRotationY(f.rot), 0],
+    metadata: meta({ fixtureId: f.id, roomId: f.roomId }),
+  })
+}
