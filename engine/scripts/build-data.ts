@@ -88,7 +88,8 @@ const IKEA_CATEGORIES: Partial<Record<Slot, string[]>> = {
   sofa: ['sofa'], lounge_chair: ['armchair'], armchair: ['armchair'], coffee_table: ['coffee table'],
   side_table: ['side table'], nightstand: ['side table'], rug: ['rug'], dining_table: ['dining table'], dining_chair: ['dining chair'],
   sideboard: ['sideboard'], pendant: ['pendant lamp'], media_unit: ['tv bench'], floor_lamp: ['floor lamp'],
-  bed: ['bed frame'], wardrobe: ['wardrobe'], desk: ['desk'],
+  wardrobe: ['wardrobe'], desk: ['desk'],
+  // bed: IKEA sells frames without mattresses, so the model is an empty frame — needs a bedding layer.
   // bath_mirror: IKEA's mirror glass renders black without scene reflections — revisit with mirrors.
 }
 

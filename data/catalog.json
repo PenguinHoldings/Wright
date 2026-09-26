@@ -5172,24 +5172,24 @@
    "id": "sand-linen.bed.lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Kleppstad Bed frame 180x200 cm",
-   "description": "Kleppstad Bed frame 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/kleppstad-bed-frame-white-vissle-beige-10492686/",
-   "image": "https://www.ikea.com/eg/en/images/products/kleppstad-bed-frame-white-vissle-beige__1035340_pe840527_s5.jpg",
-   "price_egp": 16895,
+   "name": "Vento Bed",
+   "description": "Vento Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/vento-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/4_copy_26.jpg?v=1755802438",
+   "price_egp": 17134,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "10492686"
+    "retailer": "ariika",
+    "sku": "9004219334887"
    },
    "dims": {
-    "w": 1.86,
-    "d": 2.07,
-    "h": 0.86
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -5208,33 +5208,30 @@
      "pillows": "#EAE3D6"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "10492686"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bed.lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Malm Bed frame, high 160x200 cm",
-   "description": "Malm Bed frame, high 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/malm-bed-frame-high-white-luroey-s29002433/",
-   "image": "https://www.ikea.com/eg/en/images/products/malm-bed-frame-high-white-luroey__0749130_pe745499_s5.jpg",
-   "price_egp": 15695,
+   "name": "Noche Bed",
+   "description": "Noche Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/noche-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2_copy_89_540x_b0989790-a988-4363-8ffb-51a2799806ad.webp?v=1767099451",
+   "price_egp": 18469,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "29002433"
+    "retailer": "ariika",
+    "sku": "9004223332583"
    },
    "dims": {
-    "w": 1.76,
-    "d": 2.09,
+    "w": 1.9,
+    "d": 2.2,
     "h": 1
    },
    "model": {
@@ -5254,34 +5251,31 @@
      "pillows": "#7A7A55"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "29002433"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bed.super_lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Brimnes Bed frame with storage 180x200 cm",
-   "description": "Brimnes Bed frame with storage 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/brimnes-bed-frame-with-storage-white-s99902939/",
-   "image": "https://www.ikea.com/eg/en/images/products/brimnes-bed-frame-with-storage-white__1151024_pe884762_s5.jpg",
-   "price_egp": 20895,
+   "name": "Elena Bed",
+   "description": "Elena Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/noko-bed-copy",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Copy_of_200.02.jpg?v=1758792626",
+   "price_egp": 24436,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "99902939"
+    "retailer": "ariika",
+    "sku": "9357550715111"
    },
    "dims": {
-    "w": 1.86,
-    "d": 2.06,
-    "h": 0.47
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -5300,33 +5294,30 @@
      "pillows": "#EAE3D6"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "99902939"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bed.super_lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Malm Bed frame, high, w 4 storage boxes 160x200 cm",
-   "description": "Malm Bed frame, high, w 4 storage boxes 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/malm-bed-frame-high-w-4-storage-boxes-white-s99931611/",
-   "image": "https://www.ikea.com/eg/en/images/products/malm-bed-frame-high-w-4-storage-boxes-white__1154393_pe886042_s5.jpg",
-   "price_egp": 27295,
+   "name": "Plush Bed",
+   "description": "Plush Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/plush-bed-1",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Untitled-7_540x_1f23a435-1a28-4192-8341-a05b2185d2a4.webp?v=1772653331",
+   "price_egp": 19421,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "99931611"
+    "retailer": "ariika",
+    "sku": "9433874464999"
    },
    "dims": {
-    "w": 1.76,
-    "d": 2.09,
+    "w": 1.9,
+    "d": 2.2,
     "h": 1
    },
    "model": {
@@ -5346,34 +5337,31 @@
      "pillows": "#7A7A55"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "99931611"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bed.ultra_super_lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Björksnäs Bed frame 160x200 cm",
-   "description": "Björksnäs Bed frame 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/bjoerksnaes-bed-frame-birch-birch-veneer-s59501731/",
-   "image": "https://www.ikea.com/eg/en/images/products/bjoerksnaes-bed-frame-birch-birch-veneer__1175828_pe894830_s5.jpg",
-   "price_egp": 30295,
+   "name": "Haven Bed",
+   "description": "Haven Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/haven-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-6_9f0d0d52-6a9a-45cf-b10a-02a200bcbc1d.jpg?v=1755803417",
+   "price_egp": 24495,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "59501731"
+    "retailer": "ariika",
+    "sku": "7568871784679"
    },
    "dims": {
-    "w": 1.8,
-    "d": 2.14,
-    "h": 0.43
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -5392,34 +5380,31 @@
      "pillows": "#EAE3D6"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "59501731"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bed.ultra_super_lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Brimnes Bed frame w storage and headboard 180x200 cm",
-   "description": "Brimnes Bed frame w storage and headboard 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/brimnes-bed-frame-w-storage-and-headboard-white-luroey-s79157451/",
-   "image": "https://www.ikea.com/eg/en/images/products/brimnes-bed-frame-w-storage-and-headboard-white-luroey__1151032_pe884763_s5.jpg",
-   "price_egp": 30495,
+   "name": "Uma Bed",
+   "description": "Uma Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/uma-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/100.01_540x_def59e4a-f0a3-4c1a-a76e-1be9af873038.webp?v=1767861226",
+   "price_egp": 34100,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "79157451"
+    "retailer": "ariika",
+    "sku": "9173730787559"
    },
    "dims": {
-    "w": 1.86,
-    "d": 2.34,
-    "h": 1.11
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1
    },
    "model": {
     "recipe": "bed",
@@ -5438,10 +5423,7 @@
      "pillows": "#7A7A55"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "79157451"
-   },
+   "asset": null,
    "material": null
   },
   {
@@ -12431,24 +12413,24 @@
    "id": "quiet-luxury.bed.lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Vihals Bed frame 160x200 cm",
-   "description": "Vihals Bed frame 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/vihals-bed-frame-white-60602442/",
-   "image": "https://www.ikea.com/eg/en/images/products/vihals-bed-frame-white__1447011_pe988918_s5.jpg",
-   "price_egp": 8395,
+   "name": "Kaia Bed",
+   "description": "Kaia Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/kaia-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1_copy_78_ca702579-f1cb-46ad-8a10-4c2ec85346ad.jpg?v=1765397310",
+   "price_egp": 16123,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "60602442"
+    "retailer": "ariika",
+    "sku": "9004214911207"
    },
    "dims": {
-    "w": 1.66,
-    "d": 2.06,
-    "h": 0.66
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -12467,34 +12449,31 @@
      "pillows": "#D8CFC3"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "60602442"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bed.lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Vevelstad Bed frame 160x200 cm",
-   "description": "Vevelstad Bed frame 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/vevelstad-bed-frame-white-80506388/",
-   "image": "https://www.ikea.com/eg/en/images/products/vevelstad-bed-frame-white__1035358_pe840534_s5.jpg",
-   "price_egp": 13995,
+   "name": "Lyra Bed",
+   "description": "Lyra Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/lyra-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2_copy_93_540x_5ea59cb4-be46-4057-ba1d-5aec1f561e97.webp?v=1767100121",
+   "price_egp": 17134,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "80506388"
+    "retailer": "ariika",
+    "sku": "9004221038823"
    },
    "dims": {
-    "w": 1.66,
-    "d": 2.07,
-    "h": 0.27
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1
    },
    "model": {
     "recipe": "bed",
@@ -12513,34 +12492,31 @@
      "pillows": "#4A3428"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "80506388"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bed.super_lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Malm Bed frame, high, w 2 storage boxes 140x200 cm",
-   "description": "Malm Bed frame, high, w 2 storage boxes 140x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/malm-bed-frame-high-w-2-storage-boxes-black-brown-s19176259/",
-   "image": "https://www.ikea.com/eg/en/images/products/malm-bed-frame-high-w-2-storage-boxes-black-brown__1154412_pe886059_s5.jpg",
-   "price_egp": 19295,
+   "name": "Brisa Bed",
+   "description": "Brisa Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/brisa-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1copy_75.jpg?v=1755802433",
+   "price_egp": 21112,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "19176259"
+    "retailer": "ariika",
+    "sku": "9004222480615"
    },
    "dims": {
-    "w": 1.56,
-    "d": 2.09,
-    "h": 1
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -12559,33 +12535,30 @@
      "pillows": "#D8CFC3"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "19176259"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bed.super_lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Malm Bed frame, high, w 4 storage boxes 160x200 cm",
-   "description": "Malm Bed frame, high, w 4 storage boxes 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/malm-bed-frame-high-w-4-storage-boxes-white-s99931611/",
-   "image": "https://www.ikea.com/eg/en/images/products/malm-bed-frame-high-w-4-storage-boxes-white__1154393_pe886042_s5.jpg",
-   "price_egp": 27295,
+   "name": "Curvy Uma Bed",
+   "description": "Curvy Uma Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/curvy-uma-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/front_2.jpg?v=1773562743",
+   "price_egp": 23693,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "99931611"
+    "retailer": "ariika",
+    "sku": "9463832641767"
    },
    "dims": {
-    "w": 1.76,
-    "d": 2.09,
+    "w": 1.9,
+    "d": 2.2,
     "h": 1
    },
    "model": {
@@ -12605,34 +12578,31 @@
      "pillows": "#4A3428"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "99931611"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bed.ultra_super_lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Nordli Bed frame w storage and headboard 140x200 cm",
-   "description": "Nordli Bed frame w storage and headboard 140x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/nordli-bed-frame-w-storage-and-headboard-white-s09241420/",
-   "image": "https://www.ikea.com/eg/en/images/products/nordli-bed-frame-w-storage-and-headboard-white__1151039_pe884742_s5.jpg",
-   "price_egp": 47695,
+   "name": "Bliss Bed",
+   "description": "Bliss Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/bliss-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-3_2aa108e8-0f93-4184-8d3d-fa31db1df80c.jpg?v=1755803421",
+   "price_egp": 32298,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "09241420"
+    "retailer": "ariika",
+    "sku": "7568871194855"
    },
    "dims": {
-    "w": 2.4,
-    "d": 2.02,
-    "h": 0.3
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -12651,34 +12621,31 @@
      "pillows": "#D8CFC3"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "09241420"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bed.ultra_super_lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Björksnäs Bed frame 160x200 cm",
-   "description": "Björksnäs Bed frame 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/bjoerksnaes-bed-frame-birch-birch-veneer-s59501731/",
-   "image": "https://www.ikea.com/eg/en/images/products/bjoerksnaes-bed-frame-birch-birch-veneer__1175828_pe894830_s5.jpg",
-   "price_egp": 30295,
+   "name": "Noko Bed",
+   "description": "Noko Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/noko-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/200.01_54b18d6e-4759-449e-bbb8-cebe10e3f048.jpg?v=1755801631",
+   "price_egp": 32715,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "59501731"
+    "retailer": "ariika",
+    "sku": "9221518229735"
    },
    "dims": {
-    "w": 1.8,
-    "d": 2.14,
-    "h": 0.43
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1
    },
    "model": {
     "recipe": "bed",
@@ -12697,10 +12664,7 @@
      "pillows": "#4A3428"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "59501731"
-   },
+   "asset": null,
    "material": null
   },
   {
@@ -19682,24 +19646,24 @@
    "id": "neo-classic.bed.lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Kleppstad Bed frame 180x200 cm",
-   "description": "Kleppstad Bed frame 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/kleppstad-bed-frame-white-vissle-beige-10492686/",
-   "image": "https://www.ikea.com/eg/en/images/products/kleppstad-bed-frame-white-vissle-beige__1035340_pe840527_s5.jpg",
-   "price_egp": 16895,
+   "name": "Lyra Bed",
+   "description": "Lyra Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/lyra-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2_copy_93_540x_5ea59cb4-be46-4057-ba1d-5aec1f561e97.webp?v=1767100121",
+   "price_egp": 17134,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "10492686"
+    "retailer": "ariika",
+    "sku": "9004221038823"
    },
    "dims": {
-    "w": 1.86,
-    "d": 2.07,
-    "h": 0.86
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -19718,33 +19682,30 @@
      "pillows": "#EFE9DF"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "10492686"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bed.lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Malm Bed frame, high 160x200 cm",
-   "description": "Malm Bed frame, high 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/malm-bed-frame-high-white-luroey-s29002433/",
-   "image": "https://www.ikea.com/eg/en/images/products/malm-bed-frame-high-white-luroey__0749130_pe745499_s5.jpg",
-   "price_egp": 15695,
+   "name": "Noche Bed",
+   "description": "Noche Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/noche-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2_copy_89_540x_b0989790-a988-4363-8ffb-51a2799806ad.webp?v=1767099451",
+   "price_egp": 18469,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "29002433"
+    "retailer": "ariika",
+    "sku": "9004223332583"
    },
    "dims": {
-    "w": 1.76,
-    "d": 2.09,
+    "w": 1.9,
+    "d": 2.2,
     "h": 1
    },
    "model": {
@@ -19764,33 +19725,73 @@
      "pillows": "#243247"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "29002433"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bed.super_lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Malm Bed frame, high, w 4 storage boxes 160x200 cm",
-   "description": "Malm Bed frame, high, w 4 storage boxes 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/malm-bed-frame-high-w-4-storage-boxes-white-s99931611/",
-   "image": "https://www.ikea.com/eg/en/images/products/malm-bed-frame-high-w-4-storage-boxes-white__1154393_pe886042_s5.jpg",
-   "price_egp": 27295,
+   "name": "Elena Bed",
+   "description": "Elena Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/noko-bed-copy",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Copy_of_200.02.jpg?v=1758792626",
+   "price_egp": 24436,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "99931611"
+    "retailer": "ariika",
+    "sku": "9357550715111"
    },
    "dims": {
-    "w": 1.76,
-    "d": 2.09,
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
+   },
+   "model": {
+    "recipe": "bed",
+    "params": {
+     "width": 1.9,
+     "depth": 2.2,
+     "height": 1.2,
+     "frame": 0.32,
+     "round": 0.04,
+     "pillows": 2
+    },
+    "colors": {
+     "frame": "#CFC6B8",
+     "headboard": "#CFC6B8",
+     "linen": "#f1ece3",
+     "pillows": "#EFE9DF"
+    }
+   },
+   "asset": null,
+   "material": null
+  },
+  {
+   "id": "neo-classic.bed.super_lux.2",
+   "kind": "furniture",
+   "category": "bed",
+   "name": "Plush Bed",
+   "description": "Plush Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/plush-bed-1",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Untitled-7_540x_1f23a435-1a28-4192-8341-a05b2185d2a4.webp?v=1772653331",
+   "price_egp": 19421,
+   "unit": "piece",
+   "grade": "super_lux",
+   "unbound": false,
+   "source": {
+    "retailer": "ariika",
+    "sku": "9433874464999"
+   },
+   "dims": {
+    "w": 1.9,
+    "d": 2.2,
     "h": 1
    },
    "model": {
@@ -19798,52 +19799,6 @@
     "params": {
      "width": 1.9,
      "depth": 2.2,
-     "height": 1.2,
-     "frame": 0.32,
-     "round": 0.04,
-     "pillows": 2
-    },
-    "colors": {
-     "frame": "#CFC6B8",
-     "headboard": "#CFC6B8",
-     "linen": "#f1ece3",
-     "pillows": "#EFE9DF"
-    }
-   },
-   "asset": {
-    "kind": "ikea",
-    "id": "99931611"
-   },
-   "material": null
-  },
-  {
-   "id": "neo-classic.bed.super_lux.2",
-   "kind": "furniture",
-   "category": "bed",
-   "name": "Brimnes Bed frame with storage 180x200 cm",
-   "description": "Brimnes Bed frame with storage 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/brimnes-bed-frame-with-storage-white-s99902939/",
-   "image": "https://www.ikea.com/eg/en/images/products/brimnes-bed-frame-with-storage-white__1151024_pe884762_s5.jpg",
-   "price_egp": 20895,
-   "unit": "piece",
-   "grade": "super_lux",
-   "unbound": false,
-   "source": {
-    "retailer": "ikea_eg",
-    "sku": "99902939"
-   },
-   "dims": {
-    "w": 1.86,
-    "d": 2.06,
-    "h": 0.47
-   },
-   "model": {
-    "recipe": "bed",
-    "params": {
-     "width": 1.9,
-     "depth": 2.2,
      "height": 1,
      "frame": 0.32,
      "round": 0.04,
@@ -19856,34 +19811,31 @@
      "pillows": "#243247"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "99902939"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bed.ultra_super_lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Brimnes Bed frame w storage and headboard 180x200 cm",
-   "description": "Brimnes Bed frame w storage and headboard 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/brimnes-bed-frame-w-storage-and-headboard-white-luroey-s79157451/",
-   "image": "https://www.ikea.com/eg/en/images/products/brimnes-bed-frame-w-storage-and-headboard-white-luroey__1151032_pe884763_s5.jpg",
-   "price_egp": 30495,
+   "name": "Uma Bed",
+   "description": "Uma Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/uma-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/100.01_540x_def59e4a-f0a3-4c1a-a76e-1be9af873038.webp?v=1767861226",
+   "price_egp": 34100,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "79157451"
+    "retailer": "ariika",
+    "sku": "9173730787559"
    },
    "dims": {
-    "w": 1.86,
-    "d": 2.34,
-    "h": 1.11
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -19902,34 +19854,31 @@
      "pillows": "#EFE9DF"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "79157451"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bed.ultra_super_lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Nordli Bed frame w storage and headboard 140x200 cm",
-   "description": "Nordli Bed frame w storage and headboard 140x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/nordli-bed-frame-w-storage-and-headboard-white-s09241420/",
-   "image": "https://www.ikea.com/eg/en/images/products/nordli-bed-frame-w-storage-and-headboard-white__1151039_pe884742_s5.jpg",
-   "price_egp": 47695,
+   "name": "Haven Bed",
+   "description": "Haven Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/haven-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-6_9f0d0d52-6a9a-45cf-b10a-02a200bcbc1d.jpg?v=1755803417",
+   "price_egp": 24495,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "09241420"
+    "retailer": "ariika",
+    "sku": "7568871784679"
    },
    "dims": {
-    "w": 2.4,
-    "d": 2.02,
-    "h": 0.3
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1
    },
    "model": {
     "recipe": "bed",
@@ -19948,10 +19897,7 @@
      "pillows": "#243247"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "09241420"
-   },
+   "asset": null,
    "material": null
   },
   {
@@ -26928,24 +26874,24 @@
    "id": "boho.bed.lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Kleppstad Bed frame 180x200 cm",
-   "description": "Kleppstad Bed frame 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/kleppstad-bed-frame-white-vissle-beige-10492686/",
-   "image": "https://www.ikea.com/eg/en/images/products/kleppstad-bed-frame-white-vissle-beige__1035340_pe840527_s5.jpg",
-   "price_egp": 16895,
+   "name": "Lyra Bed",
+   "description": "Lyra Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/lyra-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2_copy_93_540x_5ea59cb4-be46-4057-ba1d-5aec1f561e97.webp?v=1767100121",
+   "price_egp": 17134,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "10492686"
+    "retailer": "ariika",
+    "sku": "9004221038823"
    },
    "dims": {
-    "w": 1.86,
-    "d": 2.07,
-    "h": 0.86
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -26964,79 +26910,30 @@
      "pillows": "#E6D9C4"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "10492686"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bed.lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Vihals Bed frame 160x200 cm",
-   "description": "Vihals Bed frame 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/vihals-bed-frame-white-60602442/",
-   "image": "https://www.ikea.com/eg/en/images/products/vihals-bed-frame-white__1447011_pe988918_s5.jpg",
-   "price_egp": 8395,
+   "name": "Vento Bed",
+   "description": "Vento Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/vento-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/4_copy_26.jpg?v=1755802438",
+   "price_egp": 17134,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "60602442"
+    "retailer": "ariika",
+    "sku": "9004219334887"
    },
    "dims": {
-    "w": 1.66,
-    "d": 2.06,
-    "h": 0.66
-   },
-   "model": {
-    "recipe": "bed",
-    "params": {
-     "width": 1.9,
-     "depth": 2.2,
-     "height": 1,
-     "frame": 0.32,
-     "round": 0.04,
-     "pillows": 2
-    },
-    "colors": {
-     "frame": "#A67C52",
-     "headboard": "#A67C52",
-     "linen": "#f1ece3",
-     "pillows": "#9DAE93"
-    }
-   },
-   "asset": {
-    "kind": "ikea",
-    "id": "60602442"
-   },
-   "material": null
-  },
-  {
-   "id": "boho.bed.super_lux.1",
-   "kind": "furniture",
-   "category": "bed",
-   "name": "Malm Bed frame, high, w 4 storage boxes 160x200 cm",
-   "description": "Malm Bed frame, high, w 4 storage boxes 160x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/malm-bed-frame-high-w-4-storage-boxes-white-s99931611/",
-   "image": "https://www.ikea.com/eg/en/images/products/malm-bed-frame-high-w-4-storage-boxes-white__1154393_pe886042_s5.jpg",
-   "price_egp": 27295,
-   "unit": "piece",
-   "grade": "super_lux",
-   "unbound": false,
-   "source": {
-    "retailer": "ikea_eg",
-    "sku": "99931611"
-   },
-   "dims": {
-    "w": 1.76,
-    "d": 2.09,
+    "w": 1.9,
+    "d": 2.2,
     "h": 1
    },
    "model": {
@@ -27044,6 +26941,49 @@
     "params": {
      "width": 1.9,
      "depth": 2.2,
+     "height": 1,
+     "frame": 0.32,
+     "round": 0.04,
+     "pillows": 2
+    },
+    "colors": {
+     "frame": "#A67C52",
+     "headboard": "#A67C52",
+     "linen": "#f1ece3",
+     "pillows": "#9DAE93"
+    }
+   },
+   "asset": null,
+   "material": null
+  },
+  {
+   "id": "boho.bed.super_lux.1",
+   "kind": "furniture",
+   "category": "bed",
+   "name": "Elena Bed",
+   "description": "Elena Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/noko-bed-copy",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Copy_of_200.02.jpg?v=1758792626",
+   "price_egp": 24436,
+   "unit": "piece",
+   "grade": "super_lux",
+   "unbound": false,
+   "source": {
+    "retailer": "ariika",
+    "sku": "9357550715111"
+   },
+   "dims": {
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
+   },
+   "model": {
+    "recipe": "bed",
+    "params": {
+     "width": 1.9,
+     "depth": 2.2,
      "height": 1.2,
      "frame": 0.32,
      "round": 0.04,
@@ -27056,34 +26996,31 @@
      "pillows": "#E6D9C4"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "99931611"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bed.super_lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Brimnes Bed frame with storage 180x200 cm",
-   "description": "Brimnes Bed frame with storage 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/brimnes-bed-frame-with-storage-white-s99902939/",
-   "image": "https://www.ikea.com/eg/en/images/products/brimnes-bed-frame-with-storage-white__1151024_pe884762_s5.jpg",
-   "price_egp": 20895,
+   "name": "Curvy Uma Bed",
+   "description": "Curvy Uma Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/curvy-uma-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/front_2.jpg?v=1773562743",
+   "price_egp": 23693,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "99902939"
+    "retailer": "ariika",
+    "sku": "9463832641767"
    },
    "dims": {
-    "w": 1.86,
-    "d": 2.06,
-    "h": 0.47
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1
    },
    "model": {
     "recipe": "bed",
@@ -27102,34 +27039,31 @@
      "pillows": "#9DAE93"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "99902939"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bed.ultra_super_lux.1",
    "kind": "furniture",
    "category": "bed",
-   "name": "Vevelstad Bed frame with 2 headboards 180x200 cm",
-   "description": "Vevelstad Bed frame with 2 headboards 180x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/vevelstad-bed-frame-with-2-headboards-white-tolkning-rattan-s59441737/",
-   "image": "https://www.ikea.com/eg/en/images/products/vevelstad-bed-frame-with-2-headboards-white-tolkning-rattan__1113895_pe871585_s5.jpg",
-   "price_egp": 29995,
+   "name": "Bliss Bed",
+   "description": "Bliss Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/bliss-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-3_2aa108e8-0f93-4184-8d3d-fa31db1df80c.jpg?v=1755803421",
+   "price_egp": 32298,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "59441737"
+    "retailer": "ariika",
+    "sku": "7568871194855"
    },
    "dims": {
-    "w": 1.86,
-    "d": 2.07,
-    "h": 0.27
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1.2
    },
    "model": {
     "recipe": "bed",
@@ -27148,34 +27082,31 @@
      "pillows": "#E6D9C4"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "59441737"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bed.ultra_super_lux.2",
    "kind": "furniture",
    "category": "bed",
-   "name": "Nordli Bed frame w storage and headboard 140x200 cm",
-   "description": "Nordli Bed frame w storage and headboard 140x200 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/nordli-bed-frame-w-storage-and-headboard-white-s09241420/",
-   "image": "https://www.ikea.com/eg/en/images/products/nordli-bed-frame-w-storage-and-headboard-white__1151039_pe884742_s5.jpg",
-   "price_egp": 47695,
+   "name": "Haven Bed",
+   "description": "Haven Bed by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/haven-bed",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-6_9f0d0d52-6a9a-45cf-b10a-02a200bcbc1d.jpg?v=1755803417",
+   "price_egp": 24495,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "09241420"
+    "retailer": "ariika",
+    "sku": "7568871784679"
    },
    "dims": {
-    "w": 2.4,
-    "d": 2.02,
-    "h": 0.3
+    "w": 1.9,
+    "d": 2.2,
+    "h": 1
    },
    "model": {
     "recipe": "bed",
@@ -27194,10 +27125,7 @@
      "pillows": "#9DAE93"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "09241420"
-   },
+   "asset": null,
    "material": null
   },
   {

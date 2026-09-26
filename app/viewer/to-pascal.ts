@@ -23,6 +23,7 @@ import { ProceduralItemNode } from '@pascal-app/core/procedural-items'
 import { RECIPES, entry, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
 import { itemNodeId, safeId as safe } from './ids'
 import { kitchenNodes } from './kitchen'
+import { doorProps, windowProps } from './openings'
 import { materialBundle, type MaterialBundle } from './materials'
 
 export const toPascal = ([x, y]: [number, number]): [number, number] => [x, -y]
@@ -123,7 +124,9 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
       visible: !cut,
       metadata: meta({ openingId: o.id }),
     }
-    nodes[id] = (o.type === 'door' ? DoorNode.parse(common) : WindowNode.parse(common)) as AnyNode
+    nodes[id] = (o.type === 'door'
+      ? DoorNode.parse({ ...common, ...doorProps(model.lookId, o.finish, mats) })
+      : WindowNode.parse({ ...common, ...windowProps(model.lookId, mats) })) as AnyNode
     targets.set(id, { kind: 'door' })
     for (const r of wall.rooms) inRoom(r, id)
   }
