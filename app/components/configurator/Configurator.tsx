@@ -8,6 +8,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Chip, Swatches } from '@/components/ui'
 import { compiled, egp, shownDesign, useDesign } from '@/lib/design-store'
 import type { NodeTarget } from '@/viewer/to-pascal'
+import Composer from './Composer'
 import LookSheet from './LookSheet'
 import OptionSheet from './OptionSheet'
 import PreviewBar from './PreviewBar'
@@ -96,7 +97,8 @@ export default function Configurator() {
             <Chip key={r.id} testId={`room-chip-${r.id}`} active={view.kind === 'room' && view.roomId === r.id} onClick={() => setView({ kind: 'room', roomId: r.id })}>{r.name}</Chip>
           ))}
         </nav>
-        <div className="px-3">
+        <div className="space-y-2 px-3">
+          <div className="md:hidden"><Composer variant="bar" focus={view.kind === 'room' ? view.roomId : undefined} /></div>
           <button
             data-testid="look-bar"
             onClick={() => setLookOpen(true)}
@@ -116,15 +118,19 @@ export default function Configurator() {
           <p data-testid="total-desktop" data-value={Math.round(c.bom.total)} className="tabular mt-0.5 text-[26px] font-semibold tracking-[-0.02em]">{egp(c.bom.total)}</p>
           <p className="tabular mt-1 text-[12px] text-mute">{Math.round(c.bom.area)} m² · EGP {c.bom.perM2.toLocaleString('en-US')}/m² · {Math.round((1 - c.bom.estimateShare) * 100)}% priced from real products</p>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="max-h-[38%] overflow-y-auto border-b border-hairline px-6 py-4">
           <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-mute">By trade</p>
           <ul className="mt-2 space-y-1.5">
             {Object.entries(c.bom.byTrade).filter(([, v]) => v > 0).map(([t, v]) => (
               <li key={t} className="flex justify-between text-[13px]"><span className="text-ink-soft">{t}</span><span className="tabular">{egp(v)}</span></li>
             ))}
           </ul>
-          <Link href="/book" className="mt-6 flex h-11 items-center justify-center rounded-full bg-ink text-[13.5px] font-medium text-panel">Open the Design Book</Link>
-          <p className="mt-3 text-[12px] leading-5 text-mute">Tap anything in the apartment — a sofa, the floor, a wall — to see the alternatives in {look.name}.</p>
+          <Link href="/book" className="mt-4 flex h-10 items-center justify-center rounded-full bg-ink text-[13px] font-medium text-panel">Open the Design Book</Link>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col px-6 py-4">
+          <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-mute">Ask Wright</p>
+          <p className="mt-1 text-[12px] leading-5 text-mute">Or tap anything in the apartment to see the alternatives in {look.name}.</p>
+          <Composer variant="panel" focus={view.kind === 'room' ? view.roomId : undefined} />
         </div>
       </aside>
 

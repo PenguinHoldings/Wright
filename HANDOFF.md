@@ -2,6 +2,32 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 
+## 2026-09-26 — M5: the design agent
+
+- **Old resolver deleted** (50 scene-mutation tools, 700-line prompt, chat route, providers).
+  `resolver/errors.py` stays (safe failure classification).
+- **New surface** (`backend/designer/`): exactly 8 tools — `recommend_look`, `set_look`,
+  `set_grade`, `list_options`, `swap`, `set_layout`, `fit_budget`, `ask_user` — over Design
+  choices only. System prompt ≈ 500 tokens (cached stable prefix; volatile tail = the engine's
+  `describeDesign` + total + focus). `POST /api/designer` is one stateless round (quota +
+  usage metering when a real model is used).
+- **The loop runs in the browser** (`app/lib/agent.ts`): up to 4 rounds; each tool executes
+  against the engine on a working copy; errors return `ERROR: …` with the valid choices so the
+  model self-corrects. The result becomes a **preview** (Before/After, Keep/Undo) — the agent
+  never edits the saved design directly.
+- **No key → deterministic stand-in** (`designer/fake.py`): handles look switches, grades, budgets,
+  "warmer/cheaper" swaps via list_options → swap, and taste questions; says plainly when it
+  can't do something. Set `OPENROUTER_API_KEY` (+ optional `DESIGNER_MODEL`) for the real one;
+  photos need a vision-capable model.
+- **UI:** composer on the configurator (bar on phone, conversation panel on desktop); "Not
+  sure? Tell us what you like" on the look step (text or up to 3 downscaled photos).
+- **Eval:** `app/lib/agent.test.ts` replays recorded model outputs through the real executor and
+  engine: invented ids and other looks' ids are rejected, recovery after an error, budgets hold,
+  looks never mix, ask_user ends the turn, round limit. Live eval against a real model is not run
+  (no key in this environment).
+- **Verification:** `node e2e/agent.mjs` (app :3000 + backend :8000) at both sizes: preview →
+  Before/After → Keep; budget request lands under the figure → Undo; taste question → Boho.
+
 ## 2026-09-26 — M4: product flow + Design Book
 
 - **Flow:** `/` home (gallery of real posters) → `/start` unit (drawn floor plans from engine

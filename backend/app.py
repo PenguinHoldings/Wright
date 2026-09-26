@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import ALLOWED_ORIGINS, APP_ENV
 import os
 import job_handlers  # noqa: F401 — registers the job handlers on import
-from routes import account, catalog, chat, events, jobs, projects, refs, render, share, sourcing
+from routes import account, catalog, designer, events, jobs, projects, refs, render, share, sourcing
 
 
 @asynccontextmanager
@@ -30,19 +30,12 @@ async def lifespan(app: FastAPI):
     # @app.on_event once a lifespan is passed, so a startup hook there is dead code.)
     import logging
 
-    _reasoning = os.environ.get("OPENROUTER_REASONING", "0").strip().lower() in ("1", "true", "yes", "on")
-    from resolver import tools as _tools
+    from designer import llm as _designer
 
     logging.getLogger("uvicorn.error").warning(
-        "resolver config | reasoning=%s effort=%s temperature=%s max_tokens=%s | tools=%d "
-        "schemes=%s coords_only=%s quotas=%s",
-        "ON" if _reasoning else "off",
-        os.environ.get("OPENROUTER_REASONING_EFFORT", "medium") if _reasoning else "-",
-        os.environ.get("OPENROUTER_TEMPERATURE", "0.1"),
-        os.environ.get("OPENROUTER_MAX_TOKENS", "16384"),
-        len(_tools.get_tool_schemas("openai")),
-        "off" if _tools.NO_SCHEMES else "ON",
-        os.environ.get("WRIGHT_COORDS_ONLY", "0"),
+        "designer config | llm=%s model=%s quotas=%s",
+        "openrouter" if _designer.has_key() else "fake (no OPENROUTER_API_KEY)",
+        os.environ.get("DESIGNER_MODEL") or os.environ.get("OPENROUTER_MODEL") or _designer.DEFAULT_MODEL,
         "off" if os.environ.get("QUOTAS_ENABLED", "1") == "0" else "on",
     )
     yield
@@ -61,7 +54,7 @@ app.add_middleware(
 
 app.include_router(account.router)
 app.include_router(catalog.router)
-app.include_router(chat.router)
+app.include_router(designer.router)
 app.include_router(events.router)
 app.include_router(jobs.router)
 app.include_router(projects.router)

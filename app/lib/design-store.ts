@@ -25,6 +25,7 @@ interface DesignState {
   future: Design[]
   /** A proposed design (from the agent) shown as a preview until kept or discarded. */
   preview: Design | null
+  previewSummary: string | null
   showBefore: boolean
   view: CameraView
   selection: Selection
@@ -40,7 +41,7 @@ interface DesignState {
   fitBudget: (budget: number, priorities?: string[]) => ReturnType<typeof fitBudget> | null
   undo: () => void
   redo: () => void
-  propose: (next: Design) => void
+  propose: (next: Design, summary?: string) => void
   keepPreview: () => void
   discardPreview: () => void
   setShowBefore: (v: boolean) => void
@@ -75,6 +76,7 @@ export const useDesign = create<DesignState>((set, get) => {
     past: [],
     future: [],
     preview: null,
+    previewSummary: null,
     showBefore: false,
     view: { kind: 'overview' },
     selection: null,
@@ -123,13 +125,13 @@ export const useDesign = create<DesignState>((set, get) => {
       set({ design: next, past: [...past, design], future: future.slice(1) })
       persist(next)
     },
-    propose: (next) => set({ preview: next, showBefore: false }),
+    propose: (next, summary) => set({ preview: next, previewSummary: summary ?? null, showBefore: false }),
     keepPreview: () => {
       const p = get().preview
       if (p) commit(p)
-      set({ preview: null, showBefore: false })
+      set({ preview: null, previewSummary: null, showBefore: false })
     },
-    discardPreview: () => set({ preview: null, showBefore: false }),
+    discardPreview: () => set({ preview: null, previewSummary: null, showBefore: false }),
     setShowBefore: (v) => set({ showBefore: v }),
     setView: (view) => set({ view, selection: null }),
     select: (selection) => set({ selection }),

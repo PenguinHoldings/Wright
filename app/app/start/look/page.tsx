@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Header from '@/components/flow/Header'
 import { Swatches } from '@/components/ui'
 import { posterFor } from '@/lib/share'
+import TasteHelper from '@/components/flow/TasteHelper'
 
 export default async function StartLook({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { plan: planId } = await searchParams
@@ -30,6 +31,7 @@ export default async function StartLook({ searchParams }: { searchParams: Promis
             </li>
           ))}
         </ul>
+        <TasteHelper planId={plan.id} />
       </section>
     </main>
   )
