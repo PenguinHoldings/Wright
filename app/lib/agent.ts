@@ -4,7 +4,7 @@
  * person keeps or undoes — the agent never edits the saved design directly.
  */
 import {
-  GRADES, LOOKS, describeDesign, fitBudget, listOptions, look as getLook, setGrade, setLayout, setLook, swap, totalOf,
+  GRADES, GRADE_LABEL, LOOKS, describeDesign, fitBudget, listOptions, look as getLook, setGrade, setLayout, setLook, swap, totalOf,
   type Design, type Grade, type Slot, type Surface,
 } from '@wright/engine'
 
@@ -32,6 +32,9 @@ export interface AgentResult {
   messages: ChatMessage[]
   rounds: number
 }
+
+/** Replies render as plain text: drop markdown emphasis/headings a model may still emit. */
+const plain = (t: string) => t.replace(/\*\*|__|^#+\s*/gm, '').replace(/`([^`]+)`/g, '$1').trim()
 
 const egp = (n: number) => `EGP ${Math.round(n).toLocaleString('en-US')}`
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -68,7 +71,7 @@ export function executeTool(d: Design, call: ToolCall): { design: Design; ok: bo
         const before = totalOf(d)
         const next = setGrade(d, g, room)
         const delta = totalOf(next) - before
-        return { design: next, ok: true, result: `OK ${room ?? 'whole home'} set to ${g}. Total ${delta >= 0 ? '+' : '−'}${egp(Math.abs(delta))}.` }
+        return { design: next, ok: true, result: `OK ${room ?? 'whole home'} set to ${GRADE_LABEL[g]}. Total ${delta >= 0 ? '+' : '−'}${egp(Math.abs(delta))}.` }
       }
       case 'set_layout': {
         const next = setLayout(d, str(a.room_id), str(a.layout_id))
@@ -78,9 +81,11 @@ export function executeTool(d: Design, call: ToolCall): { design: Design; ok: bo
         const budget = Number(a.budget_egp)
         if (!Number.isFinite(budget) || budget <= 0) throw new Error('budget_egp must be a positive number of pounds')
         const priorities = Array.isArray(a.priorities) ? a.priorities.map(String) : []
+        const before = totalOf(d)
         const r = fitBudget(d, budget, priorities)
-        const mix = Object.entries(r.grades).map(([room, g]) => `${room}=${g}`).join(', ')
-        return { design: r.fits ? r.design : d, ok: r.fits, result: r.fits ? `OK ${r.message} Grades: ${mix}.` : `ERROR: ${r.message}` }
+        const mix = Object.entries(r.grades).map(([room, g]) => `${room}=${GRADE_LABEL[g]}`).join(', ')
+        const change = `Total changed from ${egp(before)} to ${egp(r.total)} (budget ${egp(budget)}).`
+        return { design: r.fits ? r.design : d, ok: r.fits, result: r.fits ? `OK ${change} ${r.message} Grades: ${mix}.` : `ERROR: ${r.message}` }
       }
       case 'recommend_look': {
         const ranked = (Array.isArray(a.ranked) ? a.ranked : []) as { look_id?: unknown; reason?: unknown }[]
@@ -141,18 +146,29 @@ export async function runAgent(opts: {
       if (call.name === 'ask_user' && r.ok) stop = true
     }
     if (stop) { reply = extra.question?.text ?? ''; break }
-    if (rounds === MAX_ROUNDS) reply = out.message ?? 'Here’s what I changed.'
+    if (rounds === MAX_ROUNDS) reply = out.message ?? ''
   }
 
+  const changed = JSON.stringify(working) !== JSON.stringify(opts.design)
   return {
     design: working,
-    changed: JSON.stringify(working) !== JSON.stringify(opts.design),
-    reply: reply || (actions.some((x) => !x.ok) ? 'I couldn’t make that change.' : 'Done.'),
+    changed,
+    reply: plain(reply) || fallbackReply(changed, actions, rounds),
     actions,
     messages,
     rounds,
     ...extra,
   }
+}
+
+/** Said only when the model gave no closing message — never claims a change that didn't happen. */
+function fallbackReply(changed: boolean, actions: Action[], rounds: number): string {
+  if (changed) {
+    return 'Here’s the change — keep it or undo.'
+  }
+  if (actions.some((x) => !x.ok)) return 'I couldn’t make that change.'
+  if (rounds >= MAX_ROUNDS) return 'I didn’t get to a change on that one — try asking for one room or one piece at a time.'
+  return 'Nothing needed changing.'
 }
 
 /** The real responder: one round on the backend. */

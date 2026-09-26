@@ -14,10 +14,12 @@ from config import APP_ENV, DATABASE_URL
 
 
 def _normalize(url: str) -> str:
-    """Managed Postgres providers hand out `postgres://`; SQLAlchemy 2 wants `postgresql://`
-    (psycopg2). Normalize the legacy scheme so a copy-pasted connection string just works."""
-    if url.startswith("postgres://"):
-        return "postgresql://" + url[len("postgres://") :]
+    """Managed Postgres providers hand out `postgres://` or bare `postgresql://`. Pin the driver
+    we ship (psycopg2-binary): SQLAlchemy 2.1 made psycopg v3 the default for a bare
+    `postgresql://`, which would fail on first query with "No module named 'psycopg'"."""
+    for scheme in ("postgres://", "postgresql://"):
+        if url.startswith(scheme):
+            return "postgresql+psycopg2://" + url[len(scheme) :]
     return url
 
 

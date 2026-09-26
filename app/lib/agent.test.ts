@@ -144,5 +144,13 @@ describe('recorded conversations', () => {
       respond: scripted([{ tool_calls: [{ id: 'a', name: 'list_options', arguments: { room_id: 'reception', target: 'rug' } }], message: null }]),
     })
     expect(r.rounds).toBe(4)
+    expect(r.changed).toBe(false)
+    expect(r.reply).not.toMatch(/changed/i)
+    expect(r.reply).toMatch(/one room or one piece/)
+  })
+
+  it('strips markdown from replies', async () => {
+    const r = await runAgent({ text: 'hi', design: base, respond: scripted([{ tool_calls: [], message: '**Quiet Luxury** suits you — try `set_look`.' }]) })
+    expect(r.reply).toBe('Quiet Luxury suits you — try set_look.')
   })
 })

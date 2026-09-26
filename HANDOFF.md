@@ -2,6 +2,25 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 
+## 2026-09-26 — First run against real services
+
+With the owner's keys (OpenRouter `qwen/qwen3.7-flash`, FAL, R2; Postgres unreachable from the
+sandbox, so a local SQLite stood in):
+- **Designer, real model:** floor warmer / taste question / fit 2M / master to Ultra Super Lux /
+  cheaper bedrooms all correct in 10–23 s. Fixed what it exposed: it swapped a sofa for "something
+  green" when no green sofa exists (prompt now: be honest, colours come from the look — palettes
+  listed per look); ids and markdown leaked into replies (speak in names; `plain()` strips
+  markdown); fit_budget result now states before → after totals (the model had said "already
+  fits" after cutting 400k); running out of rounds no longer claims "Here's what I changed".
+- **Render, real FAL:** capture → nano-banana edit (`mode: viewport`) → copied to R2 → shown in
+  the book. Faithful to the capture; niches/beams come from the spec text. (The e2e's image-size
+  check reads 0×0 in the sandbox only because headless Chromium bypasses the egress proxy.)
+- **Deploy bug fixed:** SQLAlchemy 2.1 maps a bare `postgresql://` to psycopg v3, but we ship
+  psycopg2 — the API would have failed on its first query. `db._normalize` pins
+  `postgresql+psycopg2://` (tested).
+- **Tests are hermetic:** `tests/conftest.py` overrides DATABASE_URL/keys before import — the
+  suite had been reading a real `backend/.env` (it would have written test rows to Supabase).
+
 ## 2026-09-26 — M7: deploy readiness (stopped at "ready to deploy")
 
 - **Save + Your designs:** a Save button in the configurator top bar is the only place sign-in
