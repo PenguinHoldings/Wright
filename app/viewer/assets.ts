@@ -9,11 +9,28 @@ import { assetUrl } from './to-pascal'
 const status = new Map<string, Promise<boolean>>()
 const key = (a: NonNullable<SceneItem['asset']>) => `${a.kind}:${a.id}`
 
+/**
+ * A sleeping free-tier API answers 429/5xx while it wakes (~30–60 s): retry with backoff before
+ * giving up, so the first visitor after a quiet spell still gets the real models.
+ */
+async function fetchWithRetry(url: string, delays = [3000, 8000, 20000, 30000]): Promise<boolean> {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url)
+      if (r.ok) return true
+      if (r.status === 404 || i >= delays.length) return false
+    } catch {
+      if (i >= delays.length) return false
+    }
+    await new Promise((res) => setTimeout(res, delays[i]))
+  }
+}
+
 function probe(asset: NonNullable<SceneItem['asset']>): Promise<boolean> {
   const k = key(asset)
   let p = status.get(k)
   if (!p) {
-    p = fetch(assetUrl(asset)).then((r) => r.ok).catch(() => false)
+    p = fetchWithRetry(assetUrl(asset))
     status.set(k, p)
   }
   return p

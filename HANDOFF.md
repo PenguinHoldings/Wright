@@ -2,6 +2,40 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 
+## 2026-09-26 — Plan v3 Phase 1: looks real (no spend)
+
+Owner decisions: order realism → taste → plan; **no paid spend for now** (so no image-to-3D);
+IKEA as the one retailer to add; draw floor plans before upload.
+
+- **Real furniture = IKEA's own 3D models (free).** `backend/sourcing/ikea_models.py` enriches
+  the IKEA Egypt snapshot with real measurements + model availability via IKEA's `rotera` API
+  (public client id from their product page; 999 of 1,325 products have models) →
+  `backend/data/prices/ikea_eg_models.json`. IKEA serves GLBs without CORS, so
+  `routes/models.py` proxies `/api/models/ikea/{id}.glb` with a disk cache (known ids only,
+  glTF bytes checked, id list follows the data file's mtime). ⚠ These are IKEA's assets:
+  fine for a prototype that sells IKEA products; get permission before scaling.
+- **Catalog** (`engine/scripts/build-data.ts`): a slot uses IKEA when IKEA has ≥ 6 products of
+  the right type (`IKEA_TYPE`), that fit every placement they may go in (`TIGHTEST`), within
+  height/width limits, and **on the look's palette** (colour words from IKEA's colourway
+  URL; off-palette is excluded — a wrong colour in 3D is worse than a recipe). Otherwise
+  Ariika/recipe as before. Beds and bath mirrors stay off IKEA (frames ship without mattresses;
+  mirror glass renders black without reflections). Real-model options: Boho 66, Sand & Linen
+  60, Neo-Classic 48, Quiet Luxury 24 — IKEA barely covers walnut/bouclé/chocolate.
+- **Viewer:** `item` nodes with the GLB at true size (`assetItemNode`); a probe with backoff
+  falls back to the recipe if a model can't load (no red placeholders; free-tier wake-up 429s).
+  Kitchens are native Pascal cabinet runs (`viewer/kitchen.ts`): sink + dishwasher, gas hob,
+  fridge column, drawers, wall units, per-look fronts/handles, panel-ready appliances.
+  Doors take the design's door finish + per-look hardware; windows per-look frames and sills
+  (`viewer/openings.ts`; Pascal ignores panel segments / glazing bars for these types).
+  Gypsum perimeter drop ceilings in dry rooms (`viewer/ceiling.ts`).
+- **Camera/materials:** room cameras aim nearly level (1.15 m, 55° lens) so rooms read at
+  2.9 m; dollhouse walls 1.9 m. Real scanned marble (ambientCG CC0: Carrara, Nero Marquina;
+  `scripts/marble.mjs`) replaces the procedural stripes, untinted.
+- Posters regenerated from the new 3D. Tests: engine 55, app 33, backend 137; e2e
+  configurator + flow pass at both sizes. Render e2e not run (it would spend FAL credit).
+- **Next:** bedding layer for IKEA beds; reflective mirrors; cove light/downlights; lighting on
+  a real device; then Track B (taste) and C (draw a plan).
+
 ## 2026-09-26 — Plan v3 + image-to-3D spike
 
 - `REWORK.md` rewritten as **Plan v3** (looks real → your taste → your plan); the v2 plan is
