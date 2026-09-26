@@ -1,0 +1,2011 @@
+[
+ {
+  "id": "sand-linen",
+  "name": "Sand & Linen",
+  "subtitle": "Warm modern",
+  "story": "Calm, warm and effortless. Stone-coloured floors, soft limewash walls, pale oak, linen. The apartment that always looks clean.",
+  "audience": "The default recommendation — for buyers who want calm and timeless.",
+  "palette": [
+   {
+    "role": "walls",
+    "name": "Warm chalk",
+    "hex": "#EDE6DA"
+   },
+   {
+    "role": "secondary",
+    "name": "Sand",
+    "hex": "#D9CBB4"
+   },
+   {
+    "role": "wood",
+    "name": "Pale oak",
+    "hex": "#C9A97E"
+   },
+   {
+    "role": "textile",
+    "name": "Undyed linen",
+    "hex": "#E4DCCD"
+   },
+   {
+    "role": "accent",
+    "name": "Olive",
+    "hex": "#7A7A55"
+   },
+   {
+    "role": "metal",
+    "name": "Brushed brass",
+    "hex": "#B08D57"
+   },
+   {
+    "role": "contrast",
+    "name": "Soft charcoal",
+    "hex": "#3B3833"
+   }
+  ],
+  "finishes": {
+   "floor": {
+    "lux": [
+     "sand-linen.floor.lux.1",
+     "sand-linen.floor.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.floor.super_lux.1",
+     "sand-linen.floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.floor.ultra_super_lux.1",
+     "sand-linen.floor.ultra_super_lux.2"
+    ]
+   },
+   "bedroom_floor": {
+    "lux": [
+     "sand-linen.bedroom_floor.lux.1",
+     "sand-linen.bedroom_floor.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.bedroom_floor.super_lux.1",
+     "sand-linen.bedroom_floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.bedroom_floor.ultra_super_lux.1",
+     "sand-linen.bedroom_floor.ultra_super_lux.2"
+    ]
+   },
+   "walls": {
+    "lux": [
+     "sand-linen.walls.lux.1",
+     "sand-linen.walls.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.walls.super_lux.1",
+     "sand-linen.walls.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.walls.ultra_super_lux.1",
+     "sand-linen.walls.ultra_super_lux.2"
+    ]
+   },
+   "ceiling": {
+    "lux": [
+     "sand-linen.ceiling.lux.1",
+     "sand-linen.ceiling.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.ceiling.super_lux.1",
+     "sand-linen.ceiling.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.ceiling.ultra_super_lux.1",
+     "sand-linen.ceiling.ultra_super_lux.2"
+    ]
+   },
+   "bath_walls": {
+    "lux": [
+     "sand-linen.bath_walls.lux.1",
+     "sand-linen.bath_walls.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.bath_walls.super_lux.1",
+     "sand-linen.bath_walls.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.bath_walls.ultra_super_lux.1",
+     "sand-linen.bath_walls.ultra_super_lux.2"
+    ]
+   },
+   "bath_floor": {
+    "lux": [
+     "sand-linen.bath_floor.lux.1",
+     "sand-linen.bath_floor.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.bath_floor.super_lux.1",
+     "sand-linen.bath_floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.bath_floor.ultra_super_lux.1",
+     "sand-linen.bath_floor.ultra_super_lux.2"
+    ]
+   },
+   "bath_fittings": {
+    "lux": [
+     "sand-linen.bath_fittings.lux.1",
+     "sand-linen.bath_fittings.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.bath_fittings.super_lux.1",
+     "sand-linen.bath_fittings.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.bath_fittings.ultra_super_lux.1",
+     "sand-linen.bath_fittings.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_fronts": {
+    "lux": [
+     "sand-linen.kitchen_fronts.lux.1",
+     "sand-linen.kitchen_fronts.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.kitchen_fronts.super_lux.1",
+     "sand-linen.kitchen_fronts.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.kitchen_fronts.ultra_super_lux.1",
+     "sand-linen.kitchen_fronts.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_counter": {
+    "lux": [
+     "sand-linen.kitchen_counter.lux.1",
+     "sand-linen.kitchen_counter.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.kitchen_counter.super_lux.1",
+     "sand-linen.kitchen_counter.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.kitchen_counter.ultra_super_lux.1",
+     "sand-linen.kitchen_counter.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_backsplash": {
+    "lux": [
+     "sand-linen.kitchen_backsplash.lux.1",
+     "sand-linen.kitchen_backsplash.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.kitchen_backsplash.super_lux.1",
+     "sand-linen.kitchen_backsplash.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.kitchen_backsplash.ultra_super_lux.1",
+     "sand-linen.kitchen_backsplash.ultra_super_lux.2"
+    ]
+   },
+   "doors": {
+    "lux": [
+     "sand-linen.doors.lux.1",
+     "sand-linen.doors.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.doors.super_lux.1",
+     "sand-linen.doors.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.doors.ultra_super_lux.1",
+     "sand-linen.doors.ultra_super_lux.2"
+    ]
+   }
+  },
+  "furniture": {
+   "sofa": {
+    "lux": [
+     "sand-linen.sofa.lux.1",
+     "sand-linen.sofa.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.sofa.super_lux.1",
+     "sand-linen.sofa.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.sofa.ultra_super_lux.1",
+     "sand-linen.sofa.ultra_super_lux.2"
+    ]
+   },
+   "lounge_chair": {
+    "lux": [
+     "sand-linen.lounge_chair.lux.1",
+     "sand-linen.lounge_chair.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.lounge_chair.super_lux.1",
+     "sand-linen.lounge_chair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.lounge_chair.ultra_super_lux.1",
+     "sand-linen.lounge_chair.ultra_super_lux.2"
+    ]
+   },
+   "armchair": {
+    "lux": [
+     "sand-linen.armchair.lux.1",
+     "sand-linen.armchair.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.armchair.super_lux.1",
+     "sand-linen.armchair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.armchair.ultra_super_lux.1",
+     "sand-linen.armchair.ultra_super_lux.2"
+    ]
+   },
+   "coffee_table": {
+    "lux": [
+     "sand-linen.coffee_table.lux.1",
+     "sand-linen.coffee_table.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.coffee_table.super_lux.1",
+     "sand-linen.coffee_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.coffee_table.ultra_super_lux.1",
+     "sand-linen.coffee_table.ultra_super_lux.2"
+    ]
+   },
+   "side_table": {
+    "lux": [
+     "sand-linen.side_table.lux.1",
+     "sand-linen.side_table.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.side_table.super_lux.1",
+     "sand-linen.side_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.side_table.ultra_super_lux.1",
+     "sand-linen.side_table.ultra_super_lux.2"
+    ]
+   },
+   "rug": {
+    "lux": [
+     "sand-linen.rug.lux.1",
+     "sand-linen.rug.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.rug.super_lux.1",
+     "sand-linen.rug.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.rug.ultra_super_lux.1",
+     "sand-linen.rug.ultra_super_lux.2"
+    ]
+   },
+   "dining_table": {
+    "lux": [
+     "sand-linen.dining_table.lux.1",
+     "sand-linen.dining_table.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.dining_table.super_lux.1",
+     "sand-linen.dining_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.dining_table.ultra_super_lux.1",
+     "sand-linen.dining_table.ultra_super_lux.2"
+    ]
+   },
+   "dining_chair": {
+    "lux": [
+     "sand-linen.dining_chair.lux.1",
+     "sand-linen.dining_chair.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.dining_chair.super_lux.1",
+     "sand-linen.dining_chair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.dining_chair.ultra_super_lux.1",
+     "sand-linen.dining_chair.ultra_super_lux.2"
+    ]
+   },
+   "sideboard": {
+    "lux": [
+     "sand-linen.sideboard.lux.1",
+     "sand-linen.sideboard.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.sideboard.super_lux.1",
+     "sand-linen.sideboard.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.sideboard.ultra_super_lux.1",
+     "sand-linen.sideboard.ultra_super_lux.2"
+    ]
+   },
+   "pendant": {
+    "lux": [
+     "sand-linen.pendant.lux.1",
+     "sand-linen.pendant.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.pendant.super_lux.1",
+     "sand-linen.pendant.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.pendant.ultra_super_lux.1",
+     "sand-linen.pendant.ultra_super_lux.2"
+    ]
+   },
+   "wall_art": {
+    "lux": [
+     "sand-linen.wall_art.lux.1",
+     "sand-linen.wall_art.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.wall_art.super_lux.1",
+     "sand-linen.wall_art.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.wall_art.ultra_super_lux.1",
+     "sand-linen.wall_art.ultra_super_lux.2"
+    ]
+   },
+   "media_unit": {
+    "lux": [
+     "sand-linen.media_unit.lux.1",
+     "sand-linen.media_unit.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.media_unit.super_lux.1",
+     "sand-linen.media_unit.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.media_unit.ultra_super_lux.1",
+     "sand-linen.media_unit.ultra_super_lux.2"
+    ]
+   },
+   "floor_lamp": {
+    "lux": [
+     "sand-linen.floor_lamp.lux.1",
+     "sand-linen.floor_lamp.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.floor_lamp.super_lux.1",
+     "sand-linen.floor_lamp.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.floor_lamp.ultra_super_lux.1",
+     "sand-linen.floor_lamp.ultra_super_lux.2"
+    ]
+   },
+   "bed": {
+    "lux": [
+     "sand-linen.bed.lux.1",
+     "sand-linen.bed.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.bed.super_lux.1",
+     "sand-linen.bed.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.bed.ultra_super_lux.1",
+     "sand-linen.bed.ultra_super_lux.2"
+    ]
+   },
+   "nightstand": {
+    "lux": [
+     "sand-linen.nightstand.lux.1",
+     "sand-linen.nightstand.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.nightstand.super_lux.1",
+     "sand-linen.nightstand.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.nightstand.ultra_super_lux.1",
+     "sand-linen.nightstand.ultra_super_lux.2"
+    ]
+   },
+   "wardrobe": {
+    "lux": [
+     "sand-linen.wardrobe.lux.1",
+     "sand-linen.wardrobe.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.wardrobe.super_lux.1",
+     "sand-linen.wardrobe.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.wardrobe.ultra_super_lux.1",
+     "sand-linen.wardrobe.ultra_super_lux.2"
+    ]
+   },
+   "dresser": {
+    "lux": [
+     "sand-linen.dresser.lux.1",
+     "sand-linen.dresser.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.dresser.super_lux.1",
+     "sand-linen.dresser.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.dresser.ultra_super_lux.1",
+     "sand-linen.dresser.ultra_super_lux.2"
+    ]
+   },
+   "desk": {
+    "lux": [
+     "sand-linen.desk.lux.1",
+     "sand-linen.desk.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.desk.super_lux.1",
+     "sand-linen.desk.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.desk.ultra_super_lux.1",
+     "sand-linen.desk.ultra_super_lux.2"
+    ]
+   },
+   "vanity": {
+    "lux": [
+     "sand-linen.vanity.lux.1",
+     "sand-linen.vanity.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.vanity.super_lux.1",
+     "sand-linen.vanity.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.vanity.ultra_super_lux.1",
+     "sand-linen.vanity.ultra_super_lux.2"
+    ]
+   },
+   "bath_mirror": {
+    "lux": [
+     "sand-linen.bath_mirror.lux.1",
+     "sand-linen.bath_mirror.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.bath_mirror.super_lux.1",
+     "sand-linen.bath_mirror.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.bath_mirror.ultra_super_lux.1",
+     "sand-linen.bath_mirror.ultra_super_lux.2"
+    ]
+   },
+   "console": {
+    "lux": [
+     "sand-linen.console.lux.1",
+     "sand-linen.console.lux.2"
+    ],
+    "super_lux": [
+     "sand-linen.console.super_lux.1",
+     "sand-linen.console.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "sand-linen.console.ultra_super_lux.1",
+     "sand-linen.console.ultra_super_lux.2"
+    ]
+   }
+  },
+  "rules": [
+   "One accent colour per room (olive or charcoal).",
+   "No chrome, no high gloss.",
+   "Lighting at or below 3000 K."
+  ],
+  "references": [],
+  "render_style": "Soft late-morning daylight through sheer curtains, warm neutral grade, editorial calm, uncluttered."
+ },
+ {
+  "id": "quiet-luxury",
+  "name": "Quiet Luxury",
+  "subtitle": "Modern luxe",
+  "story": "Understated wealth. Dramatic-veined stone, dark walnut, bouclé, bronze, and one deep colour drenching a room. Nothing shouts; everything is expensive.",
+  "audience": "For buyers who find neo-classic too ornate and warm modern too plain.",
+  "palette": [
+   {
+    "role": "walls",
+    "name": "Warm greige",
+    "hex": "#D8CFC3"
+   },
+   {
+    "role": "deep",
+    "name": "Chocolate",
+    "hex": "#4A3428"
+   },
+   {
+    "role": "stone",
+    "name": "Veined marble",
+    "hex": "#E7E2DA"
+   },
+   {
+    "role": "wood",
+    "name": "Dark walnut",
+    "hex": "#4E3829"
+   },
+   {
+    "role": "textile",
+    "name": "Bouclé ivory",
+    "hex": "#EEE8DD"
+   },
+   {
+    "role": "metal",
+    "name": "Bronze",
+    "hex": "#8A6A45"
+   },
+   {
+    "role": "accent",
+    "name": "Forest",
+    "hex": "#2F3D33"
+   }
+  ],
+  "finishes": {
+   "floor": {
+    "lux": [
+     "quiet-luxury.floor.lux.1",
+     "quiet-luxury.floor.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.floor.super_lux.1",
+     "quiet-luxury.floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.floor.ultra_super_lux.1",
+     "quiet-luxury.floor.ultra_super_lux.2"
+    ]
+   },
+   "bedroom_floor": {
+    "lux": [
+     "quiet-luxury.bedroom_floor.lux.1",
+     "quiet-luxury.bedroom_floor.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.bedroom_floor.super_lux.1",
+     "quiet-luxury.bedroom_floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.bedroom_floor.ultra_super_lux.1",
+     "quiet-luxury.bedroom_floor.ultra_super_lux.2"
+    ]
+   },
+   "walls": {
+    "lux": [
+     "quiet-luxury.walls.lux.1",
+     "quiet-luxury.walls.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.walls.super_lux.1",
+     "quiet-luxury.walls.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.walls.ultra_super_lux.1",
+     "quiet-luxury.walls.ultra_super_lux.2"
+    ]
+   },
+   "ceiling": {
+    "lux": [
+     "quiet-luxury.ceiling.lux.1",
+     "quiet-luxury.ceiling.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.ceiling.super_lux.1",
+     "quiet-luxury.ceiling.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.ceiling.ultra_super_lux.1",
+     "quiet-luxury.ceiling.ultra_super_lux.2"
+    ]
+   },
+   "bath_walls": {
+    "lux": [
+     "quiet-luxury.bath_walls.lux.1",
+     "quiet-luxury.bath_walls.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.bath_walls.super_lux.1",
+     "quiet-luxury.bath_walls.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.bath_walls.ultra_super_lux.1",
+     "quiet-luxury.bath_walls.ultra_super_lux.2"
+    ]
+   },
+   "bath_floor": {
+    "lux": [
+     "quiet-luxury.bath_floor.lux.1",
+     "quiet-luxury.bath_floor.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.bath_floor.super_lux.1",
+     "quiet-luxury.bath_floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.bath_floor.ultra_super_lux.1",
+     "quiet-luxury.bath_floor.ultra_super_lux.2"
+    ]
+   },
+   "bath_fittings": {
+    "lux": [
+     "quiet-luxury.bath_fittings.lux.1",
+     "quiet-luxury.bath_fittings.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.bath_fittings.super_lux.1",
+     "quiet-luxury.bath_fittings.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.bath_fittings.ultra_super_lux.1",
+     "quiet-luxury.bath_fittings.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_fronts": {
+    "lux": [
+     "quiet-luxury.kitchen_fronts.lux.1",
+     "quiet-luxury.kitchen_fronts.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.kitchen_fronts.super_lux.1",
+     "quiet-luxury.kitchen_fronts.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.kitchen_fronts.ultra_super_lux.1",
+     "quiet-luxury.kitchen_fronts.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_counter": {
+    "lux": [
+     "quiet-luxury.kitchen_counter.lux.1",
+     "quiet-luxury.kitchen_counter.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.kitchen_counter.super_lux.1",
+     "quiet-luxury.kitchen_counter.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.kitchen_counter.ultra_super_lux.1",
+     "quiet-luxury.kitchen_counter.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_backsplash": {
+    "lux": [
+     "quiet-luxury.kitchen_backsplash.lux.1",
+     "quiet-luxury.kitchen_backsplash.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.kitchen_backsplash.super_lux.1",
+     "quiet-luxury.kitchen_backsplash.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.kitchen_backsplash.ultra_super_lux.1",
+     "quiet-luxury.kitchen_backsplash.ultra_super_lux.2"
+    ]
+   },
+   "doors": {
+    "lux": [
+     "quiet-luxury.doors.lux.1",
+     "quiet-luxury.doors.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.doors.super_lux.1",
+     "quiet-luxury.doors.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.doors.ultra_super_lux.1",
+     "quiet-luxury.doors.ultra_super_lux.2"
+    ]
+   }
+  },
+  "furniture": {
+   "sofa": {
+    "lux": [
+     "quiet-luxury.sofa.lux.1",
+     "quiet-luxury.sofa.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.sofa.super_lux.1",
+     "quiet-luxury.sofa.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.sofa.ultra_super_lux.1",
+     "quiet-luxury.sofa.ultra_super_lux.2"
+    ]
+   },
+   "lounge_chair": {
+    "lux": [
+     "quiet-luxury.lounge_chair.lux.1",
+     "quiet-luxury.lounge_chair.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.lounge_chair.super_lux.1",
+     "quiet-luxury.lounge_chair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.lounge_chair.ultra_super_lux.1",
+     "quiet-luxury.lounge_chair.ultra_super_lux.2"
+    ]
+   },
+   "armchair": {
+    "lux": [
+     "quiet-luxury.armchair.lux.1",
+     "quiet-luxury.armchair.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.armchair.super_lux.1",
+     "quiet-luxury.armchair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.armchair.ultra_super_lux.1",
+     "quiet-luxury.armchair.ultra_super_lux.2"
+    ]
+   },
+   "coffee_table": {
+    "lux": [
+     "quiet-luxury.coffee_table.lux.1",
+     "quiet-luxury.coffee_table.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.coffee_table.super_lux.1",
+     "quiet-luxury.coffee_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.coffee_table.ultra_super_lux.1",
+     "quiet-luxury.coffee_table.ultra_super_lux.2"
+    ]
+   },
+   "side_table": {
+    "lux": [
+     "quiet-luxury.side_table.lux.1",
+     "quiet-luxury.side_table.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.side_table.super_lux.1",
+     "quiet-luxury.side_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.side_table.ultra_super_lux.1",
+     "quiet-luxury.side_table.ultra_super_lux.2"
+    ]
+   },
+   "rug": {
+    "lux": [
+     "quiet-luxury.rug.lux.1",
+     "quiet-luxury.rug.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.rug.super_lux.1",
+     "quiet-luxury.rug.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.rug.ultra_super_lux.1",
+     "quiet-luxury.rug.ultra_super_lux.2"
+    ]
+   },
+   "dining_table": {
+    "lux": [
+     "quiet-luxury.dining_table.lux.1",
+     "quiet-luxury.dining_table.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.dining_table.super_lux.1",
+     "quiet-luxury.dining_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.dining_table.ultra_super_lux.1",
+     "quiet-luxury.dining_table.ultra_super_lux.2"
+    ]
+   },
+   "dining_chair": {
+    "lux": [
+     "quiet-luxury.dining_chair.lux.1",
+     "quiet-luxury.dining_chair.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.dining_chair.super_lux.1",
+     "quiet-luxury.dining_chair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.dining_chair.ultra_super_lux.1",
+     "quiet-luxury.dining_chair.ultra_super_lux.2"
+    ]
+   },
+   "sideboard": {
+    "lux": [
+     "quiet-luxury.sideboard.lux.1",
+     "quiet-luxury.sideboard.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.sideboard.super_lux.1",
+     "quiet-luxury.sideboard.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.sideboard.ultra_super_lux.1",
+     "quiet-luxury.sideboard.ultra_super_lux.2"
+    ]
+   },
+   "pendant": {
+    "lux": [
+     "quiet-luxury.pendant.lux.1",
+     "quiet-luxury.pendant.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.pendant.super_lux.1",
+     "quiet-luxury.pendant.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.pendant.ultra_super_lux.1",
+     "quiet-luxury.pendant.ultra_super_lux.2"
+    ]
+   },
+   "wall_art": {
+    "lux": [
+     "quiet-luxury.wall_art.lux.1",
+     "quiet-luxury.wall_art.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.wall_art.super_lux.1",
+     "quiet-luxury.wall_art.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.wall_art.ultra_super_lux.1",
+     "quiet-luxury.wall_art.ultra_super_lux.2"
+    ]
+   },
+   "media_unit": {
+    "lux": [
+     "quiet-luxury.media_unit.lux.1",
+     "quiet-luxury.media_unit.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.media_unit.super_lux.1",
+     "quiet-luxury.media_unit.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.media_unit.ultra_super_lux.1",
+     "quiet-luxury.media_unit.ultra_super_lux.2"
+    ]
+   },
+   "floor_lamp": {
+    "lux": [
+     "quiet-luxury.floor_lamp.lux.1",
+     "quiet-luxury.floor_lamp.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.floor_lamp.super_lux.1",
+     "quiet-luxury.floor_lamp.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.floor_lamp.ultra_super_lux.1",
+     "quiet-luxury.floor_lamp.ultra_super_lux.2"
+    ]
+   },
+   "bed": {
+    "lux": [
+     "quiet-luxury.bed.lux.1",
+     "quiet-luxury.bed.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.bed.super_lux.1",
+     "quiet-luxury.bed.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.bed.ultra_super_lux.1",
+     "quiet-luxury.bed.ultra_super_lux.2"
+    ]
+   },
+   "nightstand": {
+    "lux": [
+     "quiet-luxury.nightstand.lux.1",
+     "quiet-luxury.nightstand.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.nightstand.super_lux.1",
+     "quiet-luxury.nightstand.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.nightstand.ultra_super_lux.1",
+     "quiet-luxury.nightstand.ultra_super_lux.2"
+    ]
+   },
+   "wardrobe": {
+    "lux": [
+     "quiet-luxury.wardrobe.lux.1",
+     "quiet-luxury.wardrobe.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.wardrobe.super_lux.1",
+     "quiet-luxury.wardrobe.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.wardrobe.ultra_super_lux.1",
+     "quiet-luxury.wardrobe.ultra_super_lux.2"
+    ]
+   },
+   "dresser": {
+    "lux": [
+     "quiet-luxury.dresser.lux.1",
+     "quiet-luxury.dresser.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.dresser.super_lux.1",
+     "quiet-luxury.dresser.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.dresser.ultra_super_lux.1",
+     "quiet-luxury.dresser.ultra_super_lux.2"
+    ]
+   },
+   "desk": {
+    "lux": [
+     "quiet-luxury.desk.lux.1",
+     "quiet-luxury.desk.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.desk.super_lux.1",
+     "quiet-luxury.desk.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.desk.ultra_super_lux.1",
+     "quiet-luxury.desk.ultra_super_lux.2"
+    ]
+   },
+   "vanity": {
+    "lux": [
+     "quiet-luxury.vanity.lux.1",
+     "quiet-luxury.vanity.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.vanity.super_lux.1",
+     "quiet-luxury.vanity.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.vanity.ultra_super_lux.1",
+     "quiet-luxury.vanity.ultra_super_lux.2"
+    ]
+   },
+   "bath_mirror": {
+    "lux": [
+     "quiet-luxury.bath_mirror.lux.1",
+     "quiet-luxury.bath_mirror.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.bath_mirror.super_lux.1",
+     "quiet-luxury.bath_mirror.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.bath_mirror.ultra_super_lux.1",
+     "quiet-luxury.bath_mirror.ultra_super_lux.2"
+    ]
+   },
+   "console": {
+    "lux": [
+     "quiet-luxury.console.lux.1",
+     "quiet-luxury.console.lux.2"
+    ],
+    "super_lux": [
+     "quiet-luxury.console.super_lux.1",
+     "quiet-luxury.console.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "quiet-luxury.console.ultra_super_lux.1",
+     "quiet-luxury.console.ultra_super_lux.2"
+    ]
+   }
+  },
+  "rules": [
+   "At most one deep-tone drenched room.",
+   "Bronze only — no gold, no chrome.",
+   "Stone is the hero: one statement stone per room."
+  ],
+  "references": [],
+  "render_style": "Early evening, layered warm interior light, stone reflections, boutique-hotel mood."
+ },
+ {
+  "id": "neo-classic",
+  "name": "Neo-Classic",
+  "subtitle": "Classic, made current",
+  "story": "Classic elegance, made current. Tonal wall mouldings, marble, restrained gold or navy accents, symmetry. Grand for guests, livable for family.",
+  "audience": "For buyers who want a formal, timeless reception.",
+  "palette": [
+   {
+    "role": "walls",
+    "name": "Warm ivory",
+    "hex": "#F1ECE3"
+   },
+   {
+    "role": "secondary",
+    "name": "Soft grey-beige",
+    "hex": "#CFC6B8"
+   },
+   {
+    "role": "stone",
+    "name": "Calacatta-look white",
+    "hex": "#EFEDE8"
+   },
+   {
+    "role": "accent",
+    "name": "Navy",
+    "hex": "#243247"
+   },
+   {
+    "role": "metal",
+    "name": "Satin gold",
+    "hex": "#B38E4F"
+   },
+   {
+    "role": "wood",
+    "name": "Walnut",
+    "hex": "#5A4133"
+   }
+  ],
+  "finishes": {
+   "floor": {
+    "lux": [
+     "neo-classic.floor.lux.1",
+     "neo-classic.floor.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.floor.super_lux.1",
+     "neo-classic.floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.floor.ultra_super_lux.1",
+     "neo-classic.floor.ultra_super_lux.2"
+    ]
+   },
+   "bedroom_floor": {
+    "lux": [
+     "neo-classic.bedroom_floor.lux.1",
+     "neo-classic.bedroom_floor.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.bedroom_floor.super_lux.1",
+     "neo-classic.bedroom_floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.bedroom_floor.ultra_super_lux.1",
+     "neo-classic.bedroom_floor.ultra_super_lux.2"
+    ]
+   },
+   "walls": {
+    "lux": [
+     "neo-classic.walls.lux.1",
+     "neo-classic.walls.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.walls.super_lux.1",
+     "neo-classic.walls.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.walls.ultra_super_lux.1",
+     "neo-classic.walls.ultra_super_lux.2"
+    ]
+   },
+   "ceiling": {
+    "lux": [
+     "neo-classic.ceiling.lux.1",
+     "neo-classic.ceiling.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.ceiling.super_lux.1",
+     "neo-classic.ceiling.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.ceiling.ultra_super_lux.1",
+     "neo-classic.ceiling.ultra_super_lux.2"
+    ]
+   },
+   "bath_walls": {
+    "lux": [
+     "neo-classic.bath_walls.lux.1",
+     "neo-classic.bath_walls.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.bath_walls.super_lux.1",
+     "neo-classic.bath_walls.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.bath_walls.ultra_super_lux.1",
+     "neo-classic.bath_walls.ultra_super_lux.2"
+    ]
+   },
+   "bath_floor": {
+    "lux": [
+     "neo-classic.bath_floor.lux.1",
+     "neo-classic.bath_floor.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.bath_floor.super_lux.1",
+     "neo-classic.bath_floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.bath_floor.ultra_super_lux.1",
+     "neo-classic.bath_floor.ultra_super_lux.2"
+    ]
+   },
+   "bath_fittings": {
+    "lux": [
+     "neo-classic.bath_fittings.lux.1",
+     "neo-classic.bath_fittings.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.bath_fittings.super_lux.1",
+     "neo-classic.bath_fittings.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.bath_fittings.ultra_super_lux.1",
+     "neo-classic.bath_fittings.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_fronts": {
+    "lux": [
+     "neo-classic.kitchen_fronts.lux.1",
+     "neo-classic.kitchen_fronts.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.kitchen_fronts.super_lux.1",
+     "neo-classic.kitchen_fronts.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.kitchen_fronts.ultra_super_lux.1",
+     "neo-classic.kitchen_fronts.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_counter": {
+    "lux": [
+     "neo-classic.kitchen_counter.lux.1",
+     "neo-classic.kitchen_counter.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.kitchen_counter.super_lux.1",
+     "neo-classic.kitchen_counter.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.kitchen_counter.ultra_super_lux.1",
+     "neo-classic.kitchen_counter.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_backsplash": {
+    "lux": [
+     "neo-classic.kitchen_backsplash.lux.1",
+     "neo-classic.kitchen_backsplash.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.kitchen_backsplash.super_lux.1",
+     "neo-classic.kitchen_backsplash.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.kitchen_backsplash.ultra_super_lux.1",
+     "neo-classic.kitchen_backsplash.ultra_super_lux.2"
+    ]
+   },
+   "doors": {
+    "lux": [
+     "neo-classic.doors.lux.1",
+     "neo-classic.doors.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.doors.super_lux.1",
+     "neo-classic.doors.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.doors.ultra_super_lux.1",
+     "neo-classic.doors.ultra_super_lux.2"
+    ]
+   }
+  },
+  "furniture": {
+   "sofa": {
+    "lux": [
+     "neo-classic.sofa.lux.1",
+     "neo-classic.sofa.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.sofa.super_lux.1",
+     "neo-classic.sofa.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.sofa.ultra_super_lux.1",
+     "neo-classic.sofa.ultra_super_lux.2"
+    ]
+   },
+   "lounge_chair": {
+    "lux": [
+     "neo-classic.lounge_chair.lux.1",
+     "neo-classic.lounge_chair.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.lounge_chair.super_lux.1",
+     "neo-classic.lounge_chair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.lounge_chair.ultra_super_lux.1",
+     "neo-classic.lounge_chair.ultra_super_lux.2"
+    ]
+   },
+   "armchair": {
+    "lux": [
+     "neo-classic.armchair.lux.1",
+     "neo-classic.armchair.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.armchair.super_lux.1",
+     "neo-classic.armchair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.armchair.ultra_super_lux.1",
+     "neo-classic.armchair.ultra_super_lux.2"
+    ]
+   },
+   "coffee_table": {
+    "lux": [
+     "neo-classic.coffee_table.lux.1",
+     "neo-classic.coffee_table.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.coffee_table.super_lux.1",
+     "neo-classic.coffee_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.coffee_table.ultra_super_lux.1",
+     "neo-classic.coffee_table.ultra_super_lux.2"
+    ]
+   },
+   "side_table": {
+    "lux": [
+     "neo-classic.side_table.lux.1",
+     "neo-classic.side_table.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.side_table.super_lux.1",
+     "neo-classic.side_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.side_table.ultra_super_lux.1",
+     "neo-classic.side_table.ultra_super_lux.2"
+    ]
+   },
+   "rug": {
+    "lux": [
+     "neo-classic.rug.lux.1",
+     "neo-classic.rug.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.rug.super_lux.1",
+     "neo-classic.rug.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.rug.ultra_super_lux.1",
+     "neo-classic.rug.ultra_super_lux.2"
+    ]
+   },
+   "dining_table": {
+    "lux": [
+     "neo-classic.dining_table.lux.1",
+     "neo-classic.dining_table.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.dining_table.super_lux.1",
+     "neo-classic.dining_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.dining_table.ultra_super_lux.1",
+     "neo-classic.dining_table.ultra_super_lux.2"
+    ]
+   },
+   "dining_chair": {
+    "lux": [
+     "neo-classic.dining_chair.lux.1",
+     "neo-classic.dining_chair.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.dining_chair.super_lux.1",
+     "neo-classic.dining_chair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.dining_chair.ultra_super_lux.1",
+     "neo-classic.dining_chair.ultra_super_lux.2"
+    ]
+   },
+   "sideboard": {
+    "lux": [
+     "neo-classic.sideboard.lux.1",
+     "neo-classic.sideboard.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.sideboard.super_lux.1",
+     "neo-classic.sideboard.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.sideboard.ultra_super_lux.1",
+     "neo-classic.sideboard.ultra_super_lux.2"
+    ]
+   },
+   "pendant": {
+    "lux": [
+     "neo-classic.pendant.lux.1",
+     "neo-classic.pendant.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.pendant.super_lux.1",
+     "neo-classic.pendant.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.pendant.ultra_super_lux.1",
+     "neo-classic.pendant.ultra_super_lux.2"
+    ]
+   },
+   "wall_art": {
+    "lux": [
+     "neo-classic.wall_art.lux.1",
+     "neo-classic.wall_art.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.wall_art.super_lux.1",
+     "neo-classic.wall_art.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.wall_art.ultra_super_lux.1",
+     "neo-classic.wall_art.ultra_super_lux.2"
+    ]
+   },
+   "media_unit": {
+    "lux": [
+     "neo-classic.media_unit.lux.1",
+     "neo-classic.media_unit.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.media_unit.super_lux.1",
+     "neo-classic.media_unit.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.media_unit.ultra_super_lux.1",
+     "neo-classic.media_unit.ultra_super_lux.2"
+    ]
+   },
+   "floor_lamp": {
+    "lux": [
+     "neo-classic.floor_lamp.lux.1",
+     "neo-classic.floor_lamp.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.floor_lamp.super_lux.1",
+     "neo-classic.floor_lamp.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.floor_lamp.ultra_super_lux.1",
+     "neo-classic.floor_lamp.ultra_super_lux.2"
+    ]
+   },
+   "bed": {
+    "lux": [
+     "neo-classic.bed.lux.1",
+     "neo-classic.bed.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.bed.super_lux.1",
+     "neo-classic.bed.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.bed.ultra_super_lux.1",
+     "neo-classic.bed.ultra_super_lux.2"
+    ]
+   },
+   "nightstand": {
+    "lux": [
+     "neo-classic.nightstand.lux.1",
+     "neo-classic.nightstand.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.nightstand.super_lux.1",
+     "neo-classic.nightstand.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.nightstand.ultra_super_lux.1",
+     "neo-classic.nightstand.ultra_super_lux.2"
+    ]
+   },
+   "wardrobe": {
+    "lux": [
+     "neo-classic.wardrobe.lux.1",
+     "neo-classic.wardrobe.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.wardrobe.super_lux.1",
+     "neo-classic.wardrobe.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.wardrobe.ultra_super_lux.1",
+     "neo-classic.wardrobe.ultra_super_lux.2"
+    ]
+   },
+   "dresser": {
+    "lux": [
+     "neo-classic.dresser.lux.1",
+     "neo-classic.dresser.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.dresser.super_lux.1",
+     "neo-classic.dresser.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.dresser.ultra_super_lux.1",
+     "neo-classic.dresser.ultra_super_lux.2"
+    ]
+   },
+   "desk": {
+    "lux": [
+     "neo-classic.desk.lux.1",
+     "neo-classic.desk.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.desk.super_lux.1",
+     "neo-classic.desk.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.desk.ultra_super_lux.1",
+     "neo-classic.desk.ultra_super_lux.2"
+    ]
+   },
+   "vanity": {
+    "lux": [
+     "neo-classic.vanity.lux.1",
+     "neo-classic.vanity.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.vanity.super_lux.1",
+     "neo-classic.vanity.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.vanity.ultra_super_lux.1",
+     "neo-classic.vanity.ultra_super_lux.2"
+    ]
+   },
+   "bath_mirror": {
+    "lux": [
+     "neo-classic.bath_mirror.lux.1",
+     "neo-classic.bath_mirror.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.bath_mirror.super_lux.1",
+     "neo-classic.bath_mirror.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.bath_mirror.ultra_super_lux.1",
+     "neo-classic.bath_mirror.ultra_super_lux.2"
+    ]
+   },
+   "console": {
+    "lux": [
+     "neo-classic.console.lux.1",
+     "neo-classic.console.lux.2"
+    ],
+    "super_lux": [
+     "neo-classic.console.super_lux.1",
+     "neo-classic.console.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "neo-classic.console.ultra_super_lux.1",
+     "neo-classic.console.ultra_super_lux.2"
+    ]
+   }
+  },
+  "rules": [
+   "Mouldings are always painted the wall colour.",
+   "Gold only in satin or brushed finishes.",
+   "Symmetry in the reception.",
+   "No baroque carving, no heavy tasselled drapes."
+  ],
+  "references": [],
+  "render_style": "Evening, warm interior light, cove glow, polished-floor reflections, grand but calm."
+ },
+ {
+  "id": "boho",
+  "name": "Boho",
+  "subtitle": "Relaxed and layered",
+  "story": "Relaxed, layered and earthy. Rattan, jute, linen, kilim, handmade ceramics, plants. Warm and personal — upscale, not student-flat.",
+  "audience": "For younger upscale buyers who want a home that feels lived-in.",
+  "palette": [
+   {
+    "role": "walls",
+    "name": "Warm white",
+    "hex": "#F3EEE6"
+   },
+   {
+    "role": "secondary",
+    "name": "Clay",
+    "hex": "#B8653F"
+   },
+   {
+    "role": "fibre",
+    "name": "Rattan",
+    "hex": "#C49A63"
+   },
+   {
+    "role": "wood",
+    "name": "Mid oak",
+    "hex": "#A67C52"
+   },
+   {
+    "role": "accent",
+    "name": "Sage",
+    "hex": "#9DAE93"
+   },
+   {
+    "role": "accent2",
+    "name": "Mustard",
+    "hex": "#C9A23A"
+   },
+   {
+    "role": "textile",
+    "name": "Natural cotton",
+    "hex": "#EDE5D8"
+   }
+  ],
+  "finishes": {
+   "floor": {
+    "lux": [
+     "boho.floor.lux.1",
+     "boho.floor.lux.2"
+    ],
+    "super_lux": [
+     "boho.floor.super_lux.1",
+     "boho.floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.floor.ultra_super_lux.1",
+     "boho.floor.ultra_super_lux.2"
+    ]
+   },
+   "bedroom_floor": {
+    "lux": [
+     "boho.bedroom_floor.lux.1",
+     "boho.bedroom_floor.lux.2"
+    ],
+    "super_lux": [
+     "boho.bedroom_floor.super_lux.1",
+     "boho.bedroom_floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.bedroom_floor.ultra_super_lux.1",
+     "boho.bedroom_floor.ultra_super_lux.2"
+    ]
+   },
+   "walls": {
+    "lux": [
+     "boho.walls.lux.1",
+     "boho.walls.lux.2"
+    ],
+    "super_lux": [
+     "boho.walls.super_lux.1",
+     "boho.walls.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.walls.ultra_super_lux.1",
+     "boho.walls.ultra_super_lux.2"
+    ]
+   },
+   "ceiling": {
+    "lux": [
+     "boho.ceiling.lux.1",
+     "boho.ceiling.lux.2"
+    ],
+    "super_lux": [
+     "boho.ceiling.super_lux.1",
+     "boho.ceiling.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.ceiling.ultra_super_lux.1",
+     "boho.ceiling.ultra_super_lux.2"
+    ]
+   },
+   "bath_walls": {
+    "lux": [
+     "boho.bath_walls.lux.1",
+     "boho.bath_walls.lux.2"
+    ],
+    "super_lux": [
+     "boho.bath_walls.super_lux.1",
+     "boho.bath_walls.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.bath_walls.ultra_super_lux.1",
+     "boho.bath_walls.ultra_super_lux.2"
+    ]
+   },
+   "bath_floor": {
+    "lux": [
+     "boho.bath_floor.lux.1",
+     "boho.bath_floor.lux.2"
+    ],
+    "super_lux": [
+     "boho.bath_floor.super_lux.1",
+     "boho.bath_floor.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.bath_floor.ultra_super_lux.1",
+     "boho.bath_floor.ultra_super_lux.2"
+    ]
+   },
+   "bath_fittings": {
+    "lux": [
+     "boho.bath_fittings.lux.1",
+     "boho.bath_fittings.lux.2"
+    ],
+    "super_lux": [
+     "boho.bath_fittings.super_lux.1",
+     "boho.bath_fittings.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.bath_fittings.ultra_super_lux.1",
+     "boho.bath_fittings.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_fronts": {
+    "lux": [
+     "boho.kitchen_fronts.lux.1",
+     "boho.kitchen_fronts.lux.2"
+    ],
+    "super_lux": [
+     "boho.kitchen_fronts.super_lux.1",
+     "boho.kitchen_fronts.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.kitchen_fronts.ultra_super_lux.1",
+     "boho.kitchen_fronts.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_counter": {
+    "lux": [
+     "boho.kitchen_counter.lux.1",
+     "boho.kitchen_counter.lux.2"
+    ],
+    "super_lux": [
+     "boho.kitchen_counter.super_lux.1",
+     "boho.kitchen_counter.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.kitchen_counter.ultra_super_lux.1",
+     "boho.kitchen_counter.ultra_super_lux.2"
+    ]
+   },
+   "kitchen_backsplash": {
+    "lux": [
+     "boho.kitchen_backsplash.lux.1",
+     "boho.kitchen_backsplash.lux.2"
+    ],
+    "super_lux": [
+     "boho.kitchen_backsplash.super_lux.1",
+     "boho.kitchen_backsplash.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.kitchen_backsplash.ultra_super_lux.1",
+     "boho.kitchen_backsplash.ultra_super_lux.2"
+    ]
+   },
+   "doors": {
+    "lux": [
+     "boho.doors.lux.1",
+     "boho.doors.lux.2"
+    ],
+    "super_lux": [
+     "boho.doors.super_lux.1",
+     "boho.doors.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.doors.ultra_super_lux.1",
+     "boho.doors.ultra_super_lux.2"
+    ]
+   }
+  },
+  "furniture": {
+   "sofa": {
+    "lux": [
+     "boho.sofa.lux.1",
+     "boho.sofa.lux.2"
+    ],
+    "super_lux": [
+     "boho.sofa.super_lux.1",
+     "boho.sofa.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.sofa.ultra_super_lux.1",
+     "boho.sofa.ultra_super_lux.2"
+    ]
+   },
+   "lounge_chair": {
+    "lux": [
+     "boho.lounge_chair.lux.1",
+     "boho.lounge_chair.lux.2"
+    ],
+    "super_lux": [
+     "boho.lounge_chair.super_lux.1",
+     "boho.lounge_chair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.lounge_chair.ultra_super_lux.1",
+     "boho.lounge_chair.ultra_super_lux.2"
+    ]
+   },
+   "armchair": {
+    "lux": [
+     "boho.armchair.lux.1",
+     "boho.armchair.lux.2"
+    ],
+    "super_lux": [
+     "boho.armchair.super_lux.1",
+     "boho.armchair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.armchair.ultra_super_lux.1",
+     "boho.armchair.ultra_super_lux.2"
+    ]
+   },
+   "coffee_table": {
+    "lux": [
+     "boho.coffee_table.lux.1",
+     "boho.coffee_table.lux.2"
+    ],
+    "super_lux": [
+     "boho.coffee_table.super_lux.1",
+     "boho.coffee_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.coffee_table.ultra_super_lux.1",
+     "boho.coffee_table.ultra_super_lux.2"
+    ]
+   },
+   "side_table": {
+    "lux": [
+     "boho.side_table.lux.1",
+     "boho.side_table.lux.2"
+    ],
+    "super_lux": [
+     "boho.side_table.super_lux.1",
+     "boho.side_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.side_table.ultra_super_lux.1",
+     "boho.side_table.ultra_super_lux.2"
+    ]
+   },
+   "rug": {
+    "lux": [
+     "boho.rug.lux.1",
+     "boho.rug.lux.2"
+    ],
+    "super_lux": [
+     "boho.rug.super_lux.1",
+     "boho.rug.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.rug.ultra_super_lux.1",
+     "boho.rug.ultra_super_lux.2"
+    ]
+   },
+   "dining_table": {
+    "lux": [
+     "boho.dining_table.lux.1",
+     "boho.dining_table.lux.2"
+    ],
+    "super_lux": [
+     "boho.dining_table.super_lux.1",
+     "boho.dining_table.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.dining_table.ultra_super_lux.1",
+     "boho.dining_table.ultra_super_lux.2"
+    ]
+   },
+   "dining_chair": {
+    "lux": [
+     "boho.dining_chair.lux.1",
+     "boho.dining_chair.lux.2"
+    ],
+    "super_lux": [
+     "boho.dining_chair.super_lux.1",
+     "boho.dining_chair.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.dining_chair.ultra_super_lux.1",
+     "boho.dining_chair.ultra_super_lux.2"
+    ]
+   },
+   "sideboard": {
+    "lux": [
+     "boho.sideboard.lux.1",
+     "boho.sideboard.lux.2"
+    ],
+    "super_lux": [
+     "boho.sideboard.super_lux.1",
+     "boho.sideboard.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.sideboard.ultra_super_lux.1",
+     "boho.sideboard.ultra_super_lux.2"
+    ]
+   },
+   "pendant": {
+    "lux": [
+     "boho.pendant.lux.1",
+     "boho.pendant.lux.2"
+    ],
+    "super_lux": [
+     "boho.pendant.super_lux.1",
+     "boho.pendant.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.pendant.ultra_super_lux.1",
+     "boho.pendant.ultra_super_lux.2"
+    ]
+   },
+   "wall_art": {
+    "lux": [
+     "boho.wall_art.lux.1",
+     "boho.wall_art.lux.2"
+    ],
+    "super_lux": [
+     "boho.wall_art.super_lux.1",
+     "boho.wall_art.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.wall_art.ultra_super_lux.1",
+     "boho.wall_art.ultra_super_lux.2"
+    ]
+   },
+   "media_unit": {
+    "lux": [
+     "boho.media_unit.lux.1",
+     "boho.media_unit.lux.2"
+    ],
+    "super_lux": [
+     "boho.media_unit.super_lux.1",
+     "boho.media_unit.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.media_unit.ultra_super_lux.1",
+     "boho.media_unit.ultra_super_lux.2"
+    ]
+   },
+   "floor_lamp": {
+    "lux": [
+     "boho.floor_lamp.lux.1",
+     "boho.floor_lamp.lux.2"
+    ],
+    "super_lux": [
+     "boho.floor_lamp.super_lux.1",
+     "boho.floor_lamp.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.floor_lamp.ultra_super_lux.1",
+     "boho.floor_lamp.ultra_super_lux.2"
+    ]
+   },
+   "bed": {
+    "lux": [
+     "boho.bed.lux.1",
+     "boho.bed.lux.2"
+    ],
+    "super_lux": [
+     "boho.bed.super_lux.1",
+     "boho.bed.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.bed.ultra_super_lux.1",
+     "boho.bed.ultra_super_lux.2"
+    ]
+   },
+   "nightstand": {
+    "lux": [
+     "boho.nightstand.lux.1",
+     "boho.nightstand.lux.2"
+    ],
+    "super_lux": [
+     "boho.nightstand.super_lux.1",
+     "boho.nightstand.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.nightstand.ultra_super_lux.1",
+     "boho.nightstand.ultra_super_lux.2"
+    ]
+   },
+   "wardrobe": {
+    "lux": [
+     "boho.wardrobe.lux.1",
+     "boho.wardrobe.lux.2"
+    ],
+    "super_lux": [
+     "boho.wardrobe.super_lux.1",
+     "boho.wardrobe.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.wardrobe.ultra_super_lux.1",
+     "boho.wardrobe.ultra_super_lux.2"
+    ]
+   },
+   "dresser": {
+    "lux": [
+     "boho.dresser.lux.1",
+     "boho.dresser.lux.2"
+    ],
+    "super_lux": [
+     "boho.dresser.super_lux.1",
+     "boho.dresser.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.dresser.ultra_super_lux.1",
+     "boho.dresser.ultra_super_lux.2"
+    ]
+   },
+   "desk": {
+    "lux": [
+     "boho.desk.lux.1",
+     "boho.desk.lux.2"
+    ],
+    "super_lux": [
+     "boho.desk.super_lux.1",
+     "boho.desk.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.desk.ultra_super_lux.1",
+     "boho.desk.ultra_super_lux.2"
+    ]
+   },
+   "vanity": {
+    "lux": [
+     "boho.vanity.lux.1",
+     "boho.vanity.lux.2"
+    ],
+    "super_lux": [
+     "boho.vanity.super_lux.1",
+     "boho.vanity.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.vanity.ultra_super_lux.1",
+     "boho.vanity.ultra_super_lux.2"
+    ]
+   },
+   "bath_mirror": {
+    "lux": [
+     "boho.bath_mirror.lux.1",
+     "boho.bath_mirror.lux.2"
+    ],
+    "super_lux": [
+     "boho.bath_mirror.super_lux.1",
+     "boho.bath_mirror.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.bath_mirror.ultra_super_lux.1",
+     "boho.bath_mirror.ultra_super_lux.2"
+    ]
+   },
+   "console": {
+    "lux": [
+     "boho.console.lux.1",
+     "boho.console.lux.2"
+    ],
+    "super_lux": [
+     "boho.console.super_lux.1",
+     "boho.console.super_lux.2"
+    ],
+    "ultra_super_lux": [
+     "boho.console.ultra_super_lux.1",
+     "boho.console.ultra_super_lux.2"
+    ]
+   }
+  },
+  "rules": [
+   "At most two pattern sources per room.",
+   "Plants in every living space.",
+   "Natural fibres only.",
+   "Keep walls light so the layers read calm, not cluttered."
+  ],
+  "references": [],
+  "render_style": "Warm afternoon sun, dappled plant shadows, soft film-like grade."
+ }
+]

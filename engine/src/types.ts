@@ -1,0 +1,271 @@
+import { z } from 'zod'
+
+/** Plan coordinates in metres: x east, y north. */
+export const Vec2 = z.tuple([z.number(), z.number()])
+export type Vec2 = z.infer<typeof Vec2>
+
+// ─── Grades ────────────────────────────────────────────────────────────────
+
+/** The Egyptian finishing market's own tiers. No economy tier for this segment. */
+export const GRADES = ['lux', 'super_lux', 'ultra_super_lux'] as const
+export const Grade = z.enum(GRADES)
+export type Grade = z.infer<typeof Grade>
+export const GRADE_LABEL: Record<Grade, string> = {
+  lux: 'Lux',
+  super_lux: 'Super Lux',
+  ultra_super_lux: 'Ultra Super Lux',
+}
+
+// ─── Rooms, surfaces, slots ────────────────────────────────────────────────
+
+export const ROOM_TYPES = [
+  'reception', 'living', 'kitchen', 'master', 'bedroom', 'bath', 'guest_wc',
+  'entrance', 'corridor', 'utility',
+] as const
+export const RoomType = z.enum(ROOM_TYPES)
+export type RoomType = z.infer<typeof RoomType>
+
+/** Rooms with no furniture slots of their own. */
+export const CIRCULATION: readonly RoomType[] = ['entrance', 'corridor', 'utility']
+export const WET_ROOMS: readonly RoomType[] = ['bath', 'guest_wc']
+export const BEDROOMS: readonly RoomType[] = ['master', 'bedroom']
+
+/** Finish surfaces a look defines. Each maps to rooms in `surfaceRooms`. */
+export const SURFACES = [
+  'floor', 'bedroom_floor', 'walls', 'ceiling',
+  'bath_walls', 'bath_floor', 'bath_fittings',
+  'kitchen_fronts', 'kitchen_counter', 'kitchen_backsplash',
+  'doors',
+] as const
+export const Surface = z.enum(SURFACES)
+export type Surface = z.infer<typeof Surface>
+
+export const SURFACE_LABEL: Record<Surface, string> = {
+  floor: 'Floor',
+  bedroom_floor: 'Bedroom floor',
+  walls: 'Walls',
+  ceiling: 'Ceiling',
+  bath_walls: 'Bathroom walls',
+  bath_floor: 'Bathroom floor',
+  bath_fittings: 'Bathroom fittings',
+  kitchen_fronts: 'Kitchen fronts',
+  kitchen_counter: 'Counter',
+  kitchen_backsplash: 'Backsplash',
+  doors: 'Doors',
+}
+
+/** Furniture slots per room type (LOOKS.md cross-look rules). */
+export const ROOM_SLOTS = {
+  reception: ['sofa', 'lounge_chair', 'coffee_table', 'side_table', 'rug', 'dining_table', 'dining_chair', 'sideboard', 'pendant', 'wall_art'],
+  living: ['sofa', 'armchair', 'rug', 'media_unit', 'coffee_table', 'floor_lamp'],
+  master: ['bed', 'nightstand', 'wardrobe', 'rug', 'dresser', 'pendant'],
+  bedroom: ['bed', 'desk', 'wardrobe', 'rug'],
+  bath: ['vanity', 'bath_mirror'],
+  guest_wc: ['vanity', 'bath_mirror'],
+  kitchen: [],
+  entrance: ['console'],
+  corridor: [],
+  utility: [],
+} as const satisfies Record<RoomType, readonly string[]>
+
+export const SLOTS = [
+  'sofa', 'lounge_chair', 'armchair', 'coffee_table', 'side_table', 'rug', 'dining_table',
+  'dining_chair', 'sideboard', 'pendant', 'wall_art', 'media_unit', 'floor_lamp', 'bed',
+  'nightstand', 'wardrobe', 'dresser', 'desk', 'vanity', 'bath_mirror', 'console',
+] as const
+export const Slot = z.enum(SLOTS)
+export type Slot = z.infer<typeof Slot>
+
+/**
+ * Slots whose products are sold in sizes or modules (bed widths, rug sizes, wardrobe modules,
+ * vanity widths). They are sized to the placement envelope at compile time, with the price
+ * scaled to the size actually ordered.
+ */
+export const SIZED_SLOTS: readonly Slot[] = ['bed', 'rug', 'wardrobe', 'vanity']
+
+/** Pieces that legitimately overlap in plan (chairs tuck under tables, rugs lie under). */
+export const TUCKS: readonly [Slot, Slot][] = [['dining_chair', 'dining_table']]
+
+export const SLOT_LABEL: Record<Slot, string> = {
+  sofa: 'Sofa', lounge_chair: 'Lounge chair', armchair: 'Armchair', coffee_table: 'Coffee table',
+  side_table: 'Side table', rug: 'Rug', dining_table: 'Dining table', dining_chair: 'Dining chair',
+  sideboard: 'Sideboard', pendant: 'Pendant', wall_art: 'Mirror or art', media_unit: 'Media unit',
+  floor_lamp: 'Floor lamp', bed: 'Bed', nightstand: 'Nightstand', wardrobe: 'Wardrobe',
+  dresser: 'Dresser', desk: 'Desk', vanity: 'Vanity', bath_mirror: 'Mirror', console: 'Console',
+}
+
+// ─── Catalog ───────────────────────────────────────────────────────────────
+
+export const Dims = z.object({ w: z.number().positive(), d: z.number().positive(), h: z.number().positive() })
+export type Dims = z.infer<typeof Dims>
+
+/** A procedural stand-in model: a Pascal procedural recipe id + parameters + slot colours. */
+export const ModelSpec = z.object({
+  recipe: z.string(),
+  params: z.record(z.string(), z.number()),
+  colors: z.record(z.string(), z.string().regex(/^#[0-9a-fA-F]{6}$/)),
+})
+export type ModelSpec = z.infer<typeof ModelSpec>
+
+/** How a finish looks in the viewport. `texture` is a texture-set id in app/public/textures. */
+export const MaterialSpec = z.object({
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  texture: z.string().optional(),
+  roughness: z.number().min(0).max(1),
+  metalness: z.number().min(0).max(1).default(0),
+  /** Real-world repeat of the texture in metres. */
+  tile: z.number().positive().optional(),
+})
+export type MaterialSpec = z.infer<typeof MaterialSpec>
+
+export const Unit = z.enum(['piece', 'm2', 'lm', 'set', 'door'])
+export type Unit = z.infer<typeof Unit>
+
+export const CatalogEntry = z.object({
+  id: z.string().regex(/^[a-z0-9_.-]+$/),
+  kind: z.enum(['furniture', 'finish']),
+  /** A Slot for furniture, a Surface for finishes. */
+  category: z.string(),
+  name: z.string(),
+  description: z.string(),
+  brand: z.string().nullable(),
+  retailer: z.string().nullable(),
+  url: z.string().nullable(),
+  image: z.string().nullable(),
+  price_egp: z.number().nonnegative(),
+  unit: Unit,
+  grade: Grade,
+  /** True when no real SKU backs this option yet — the price is an estimate. */
+  unbound: z.boolean(),
+  source: z.object({ retailer: z.string(), sku: z.string() }).nullable(),
+  dims: Dims.nullable(),
+  model: ModelSpec.nullable(),
+  material: MaterialSpec.nullable(),
+})
+export type CatalogEntry = z.infer<typeof CatalogEntry>
+
+// ─── Looks ─────────────────────────────────────────────────────────────────
+
+export const PaletteColor = z.object({ role: z.string(), name: z.string(), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/) })
+
+const ByGrade = z.object({ lux: z.array(z.string()).min(1), super_lux: z.array(z.string()).min(1), ultra_super_lux: z.array(z.string()).min(1) })
+export type ByGrade = z.infer<typeof ByGrade>
+
+export const Look = z.object({
+  id: z.string(),
+  name: z.string(),
+  subtitle: z.string(),
+  story: z.string(),
+  audience: z.string(),
+  palette: z.array(PaletteColor).min(4),
+  finishes: z.record(Surface, ByGrade),
+  furniture: z.record(Slot, ByGrade),
+  rules: z.array(z.string()),
+  references: z.array(z.string()),
+  render_style: z.string(),
+})
+export type Look = z.infer<typeof Look>
+
+// ─── Plans ─────────────────────────────────────────────────────────────────
+
+export const Room = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: RoomType,
+  /** Axis-aligned rectangle: SW corner + size. */
+  x: z.number(), y: z.number(), w: z.number().positive(), h: z.number().positive(),
+})
+export type Room = z.infer<typeof Room>
+
+export const Opening = z.object({
+  id: z.string(),
+  type: z.enum(['door', 'window']),
+  /** A point on the wall line where the opening is centred. */
+  at: Vec2,
+  width: z.number().positive(),
+  height: z.number().positive(),
+  sill: z.number().nonnegative().default(0),
+})
+export type Opening = z.infer<typeof Opening>
+
+export const SlotPlacement = z.object({
+  slot: Slot,
+  /** Centre of the footprint in plan metres. */
+  at: Vec2,
+  /** Heading in degrees, 0 = the item's front faces north (+y). */
+  rot: z.number(),
+  /** The largest footprint this placement accepts (w along the item's width axis). */
+  envelope: z.object({ w: z.number().positive(), d: z.number().positive() }),
+  /** Height above floor for wall/ceiling-mounted items. */
+  elevation: z.number().default(0),
+})
+export type SlotPlacement = z.infer<typeof SlotPlacement>
+
+export const CameraPreset = z.object({
+  id: z.string(),
+  label: z.string(),
+  /** Plan position + eye height. */
+  eye: z.tuple([z.number(), z.number(), z.number()]),
+  target: z.tuple([z.number(), z.number(), z.number()]),
+  fov: z.number().default(55),
+})
+export type CameraPreset = z.infer<typeof CameraPreset>
+
+/** Built-in joinery the look finishes (kitchen runs). Width runs along the item's x axis. */
+export const Fixture = z.object({
+  kind: z.enum(['kitchen_base', 'kitchen_upper']),
+  at: Vec2,
+  rot: z.number(),
+  w: z.number().positive(),
+  d: z.number().positive(),
+  h: z.number().positive(),
+  elevation: z.number().default(0),
+})
+export type Fixture = z.infer<typeof Fixture>
+
+export const LayoutVariant = z.object({
+  id: z.string(),
+  name: z.string(),
+  placements: z.array(SlotPlacement),
+  fixtures: z.array(Fixture).default([]),
+  cameras: z.array(CameraPreset).min(1),
+})
+export type LayoutVariant = z.infer<typeof LayoutVariant>
+
+export const Plan = z.object({
+  id: z.string(),
+  name: z.string(),
+  summary: z.string(),
+  bedrooms: z.number().int(),
+  wallHeight: z.number().positive(),
+  rooms: z.array(Room).min(1),
+  openings: z.array(Opening),
+  /** Layout variants per room id. The first is the default. */
+  layouts: z.record(z.string(), z.array(LayoutVariant).min(1)),
+})
+export type Plan = z.infer<typeof Plan>
+
+// ─── Design (the only thing users and the agent edit) ─────────────────────
+
+export const RoomChoice = z.object({
+  layout: z.string().optional(),
+  /** Per-room grade override. */
+  grade: Grade.optional(),
+  /** Surface → catalog id overrides for this room. */
+  finishes: z.partialRecord(Surface, z.string()).default({}),
+  /** Slot → catalog id overrides for this room. */
+  furniture: z.partialRecord(Slot, z.string()).default({}),
+})
+export type RoomChoice = z.infer<typeof RoomChoice>
+
+export const Design = z.object({
+  version: z.literal(1),
+  plan: z.string(),
+  look: z.string(),
+  grade: Grade,
+  budget_egp: z.number().positive().nullable().default(null),
+  /** Whole-home surface overrides (apply to every room using that surface). */
+  finishes: z.partialRecord(Surface, z.string()).default({}),
+  rooms: z.record(z.string(), RoomChoice).default({}),
+})
+export type Design = z.infer<typeof Design>
