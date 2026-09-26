@@ -27,6 +27,9 @@ function mix(hex: string, amount: number): string {
   return `#${[16, 8, 0].map((s) => ch(s).toString(16).padStart(2, '0')).join('')}`
 }
 
+/** Scanned stone sets shown exactly as photographed (scripts/marble.mjs). */
+const PHOTO_TRUE = new Set(['veined-marble', 'dark-marble'])
+
 export function textureBase(): string {
   const configured = process.env.NEXT_PUBLIC_TEXTURE_BASE_URL
   if (configured) return configured.replace(/\/$/, '')
@@ -49,7 +52,8 @@ export function materialBundle(): MaterialBundle {
   const refFor = (spec: MaterialSpec): string => {
     const color = spec.color.toLowerCase()
     if (spec.texture) {
-      const tint = TINTABLE.has(spec.texture) ? color : mix(color, 0.45)
+      // Photographed stone is its own colour: tinting a scan of Carrara just greys it.
+      const tint = TINTABLE.has(spec.texture) ? color : PHOTO_TRUE.has(spec.texture) ? '#ffffff' : mix(color, 0.45)
       const id = `wright-${spec.texture}-${tint.slice(1)}-${Math.round(spec.roughness * 100)}-${Math.round((spec.tile ?? 1.2) * 100)}`
       if (!library.has(id)) {
         const repeat = 1 / (spec.tile ?? 1.2)

@@ -88,7 +88,8 @@ const IKEA_CATEGORIES: Partial<Record<Slot, string[]>> = {
   sofa: ['sofa'], lounge_chair: ['armchair'], armchair: ['armchair'], coffee_table: ['coffee table'],
   side_table: ['side table'], nightstand: ['side table'], rug: ['rug'], dining_table: ['dining table'], dining_chair: ['dining chair'],
   sideboard: ['sideboard'], pendant: ['pendant lamp'], media_unit: ['tv bench'], floor_lamp: ['floor lamp'],
-  bed: ['bed frame'], wardrobe: ['wardrobe'], desk: ['desk'], bath_mirror: ['mirror'],
+  bed: ['bed frame'], wardrobe: ['wardrobe'], desk: ['desk'],
+  // bath_mirror: IKEA's mirror glass renders black without scene reflections — revisit with mirrors.
 }
 
 /**
@@ -265,7 +266,7 @@ function withVeins(spec: FinishSpec, surface: string): FinishSpec['material'] {
   if (surface === 'walls' || m.texture || !VEINED.test(`${spec.name} ${spec.description}`) || (m.metalness ?? 0) > 0.3) return m
   const n = parseInt(m.color.slice(1), 16)
   const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255
-  return { ...m, texture: lum < 0.45 ? 'dark-marble' : 'veined-marble', tile: 2.4 }
+  return { ...m, texture: lum < 0.45 ? 'dark-marble' : 'veined-marble', tile: 1.6 }
 }
 
 // ─── Build ─────────────────────────────────────────────────────────────────

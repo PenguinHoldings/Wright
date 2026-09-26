@@ -786,7 +786,7 @@
     "texture": "veined-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -1267,7 +1267,7 @@
     "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -1319,7 +1319,7 @@
     "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -1345,7 +1345,7 @@
     "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -1371,7 +1371,7 @@
     "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -1528,7 +1528,7 @@
     "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -6768,24 +6768,24 @@
    "id": "sand-linen.bath_mirror.lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Dvärgsyren Mirror 28x37 cm",
-   "description": "Dvärgsyren Mirror 28x37 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/dvaergsyren-mirror-oak-veneer-70591594/",
-   "image": "https://www.ikea.com/eg/en/images/products/dvaergsyren-mirror-oak-veneer__1357497_pe953599_s5.jpg",
-   "price_egp": 2499,
+   "name": "Loren Mirror",
+   "description": "Loren Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/loren-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/LorenMirror.png?v=1777965029",
+   "price_egp": 8284,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "70591594"
+    "retailer": "ariika",
+    "sku": "9531508981991"
    },
    "dims": {
-    "w": 0.28,
-    "d": 0.07,
-    "h": 0.37
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -6800,34 +6800,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "70591594"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bath_mirror.lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Nysjön Mirror with shelf 50x60 cm",
-   "description": "Nysjön Mirror with shelf 50x60 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/nysjoen-mirror-with-shelf-white-60470837/",
-   "image": "https://www.ikea.com/eg/en/images/products/nysjoen-mirror-with-shelf-white__0971588_pe811394_s5.jpg",
-   "price_egp": 1995,
+   "name": "Standing Mirror",
+   "description": "Standing Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/standing-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/A7FDE0A3-14A7-4928-A8A8-F46C41327679_74c8694e-69e8-4d97-ad61-5008c9c1e42f.jpg?v=1762939147",
+   "price_egp": 4231,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "60470837"
+    "retailer": "ariika",
+    "sku": "9067231379687"
    },
    "dims": {
-    "w": 0.5,
-    "d": 0.14,
-    "h": 0.6
+    "w": 0.7,
+    "d": 0.04,
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -6842,34 +6839,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "60470837"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bath_mirror.super_lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Dvärgsyren Mirror 40x50 cm",
-   "description": "Dvärgsyren Mirror 40x50 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/dvaergsyren-mirror-oak-veneer-30591591/",
-   "image": "https://www.ikea.com/eg/en/images/products/dvaergsyren-mirror-oak-veneer__1357526_pe953619_s5.jpg",
-   "price_egp": 3499,
+   "name": "Teardrop Mirror",
+   "description": "Teardrop Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/teardrop-led-mirror-for-sophisticated-spaces",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TeardropLEDMirrorforSophisticatedSpaces-lighting.png?v=1755801693",
+   "price_egp": 11194,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "30591591"
+    "retailer": "ariika",
+    "sku": "9185216135399"
    },
    "dims": {
-    "w": 0.4,
-    "d": 0.08,
-    "h": 0.5
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -6884,34 +6878,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "30591591"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bath_mirror.super_lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Pingstsyren Mirror 60x80 cm",
-   "description": "Pingstsyren Mirror 60x80 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/pingstsyren-mirror-white-10610091/",
-   "image": "https://www.ikea.com/eg/en/images/products/pingstsyren-mirror-white__1419644_pe977053_s5.jpg",
-   "price_egp": 4999,
+   "name": "Phoebe Mirror",
+   "description": "Phoebe Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/phoebe-curve-mirror-for-modern-interiors",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/PhoebeCurveMirrorforModernInteriors-lighting.png?v=1755801701",
+   "price_egp": 10097,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "10610091"
+    "retailer": "ariika",
+    "sku": "9185211875559"
    },
    "dims": {
-    "w": 0.6,
+    "w": 0.7,
     "d": 0.04,
-    "h": 0.8
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -6926,34 +6917,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "10610091"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bath_mirror.ultra_super_lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Pingstsyren Mirror 60x120 cm",
-   "description": "Pingstsyren Mirror 60x120 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/pingstsyren-mirror-white-50610094/",
-   "image": "https://www.ikea.com/eg/en/images/products/pingstsyren-mirror-white__1419646_pe977054_s5.jpg",
-   "price_egp": 7999,
+   "name": "Thea Rustic Mirror",
+   "description": "Thea Rustic Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/thea-rustic-full-length-wooden-mirror-natural",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TheaRusticFull-LengthWoodenMirror-Natural.png?v=1755801706",
+   "price_egp": 31326,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "50610094"
+    "retailer": "ariika",
+    "sku": "9185194508519"
    },
    "dims": {
-    "w": 0.6,
+    "w": 0.8,
     "d": 0.04,
-    "h": 1.2
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -6968,34 +6956,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "50610094"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "sand-linen.bath_mirror.ultra_super_lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Ikornnes Standing mirror 52x167 cm",
-   "description": "Ikornnes Standing mirror 52x167 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/ikornnes-standing-mirror-ash-30298396/",
-   "image": "https://www.ikea.com/eg/en/images/products/ikornnes-standing-mirror-ash__0633524_pe695900_s5.jpg",
-   "price_egp": 10995,
+   "name": "Ella Mirror",
+   "description": "Ella Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/ella-abstract-round-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/EllaAbstractRoundMirror-lighting.png?v=1755801698",
+   "price_egp": 13892,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "30298396"
+    "retailer": "ariika",
+    "sku": "9185214693607"
    },
    "dims": {
-    "w": 0.52,
-    "d": 0.52,
-    "h": 1.67
+    "w": 0.7,
+    "d": 0.04,
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -7010,10 +6995,7 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "30298396"
-   },
+   "asset": null,
    "material": null
   },
   {
@@ -7294,7 +7276,7 @@
     "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -7375,7 +7357,7 @@
     "texture": "veined-marble",
     "roughness": 0.28,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -7401,7 +7383,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -7921,7 +7903,7 @@
     "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -7976,7 +7958,7 @@
     "texture": "veined-marble",
     "roughness": 0.28,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8028,7 +8010,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8054,7 +8036,7 @@
     "texture": "dark-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8112,7 +8094,7 @@
     "texture": "veined-marble",
     "roughness": 0.6,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8164,7 +8146,7 @@
     "texture": "veined-marble",
     "roughness": 0.6,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8190,7 +8172,7 @@
     "texture": "dark-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8216,7 +8198,7 @@
     "texture": "veined-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8538,7 +8520,7 @@
     "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8590,7 +8572,7 @@
     "texture": "veined-marble",
     "roughness": 0.28,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8616,7 +8598,7 @@
     "texture": "dark-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8642,7 +8624,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8668,7 +8650,7 @@
     "texture": "dark-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8697,7 +8679,7 @@
     "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8752,7 +8734,7 @@
     "texture": "veined-marble",
     "roughness": 0.28,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8802,7 +8784,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -8828,7 +8810,7 @@
     "texture": "dark-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -14045,24 +14027,24 @@
    "id": "quiet-luxury.bath_mirror.lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Nyponbuske Mirror 65x65 cm",
-   "description": "Nyponbuske Mirror 65x65 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/nyponbuske-mirror-black-50609887/",
-   "image": "https://www.ikea.com/eg/en/images/products/nyponbuske-mirror-black__1419657_pe977061_s5.jpg",
-   "price_egp": 2449,
+   "name": "Arc Mirror",
+   "description": "Arc Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/arc-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Surur-2070_db106145-2f01-4259-bc22-dca5b8744d42.jpg?v=1762939145",
+   "price_egp": 8804,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "50609887"
+    "retailer": "ariika",
+    "sku": "9067220959463"
    },
    "dims": {
-    "w": 0.65,
-    "d": 0.035,
-    "h": 0.65
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -14077,34 +14059,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "50609887"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bath_mirror.lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Våthult LED cab/mirror light 350 mm",
-   "description": "Våthult LED cab/mirror light 350 mm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/vathult-led-cab-mirror-light-aluminium-colour-80519871/",
-   "image": "https://www.ikea.com/eg/en/images/products/vathult-led-cab-mirror-light-aluminium-colour__1008969_pe827396_s5.jpg",
-   "price_egp": 1999,
+   "name": "Big Standing Mirror",
+   "description": "Big Standing Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/big-standing-mirror-kids",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1P0A0537_fa9d75f9-9c7b-4955-842c-7da1b20f66d7.webp?v=1762939222",
+   "price_egp": 6311,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "80519871"
+    "retailer": "ariika",
+    "sku": "9395579453671"
    },
    "dims": {
-    "w": 0.35,
-    "d": 0.12,
-    "h": 0.033
+    "w": 0.7,
+    "d": 0.04,
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -14119,34 +14098,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "80519871"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bath_mirror.super_lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Nyponbuske Mirror 40x135 cm",
-   "description": "Nyponbuske Mirror 40x135 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/nyponbuske-mirror-black-90609890/",
-   "image": "https://www.ikea.com/eg/en/images/products/nyponbuske-mirror-black__1419663_pe977064_s5.jpg",
-   "price_egp": 2999,
+   "name": "Phoebe Mirror",
+   "description": "Phoebe Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/phoebe-curve-mirror-for-modern-interiors",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/PhoebeCurveMirrorforModernInteriors-lighting.png?v=1755801701",
+   "price_egp": 10097,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "90609890"
+    "retailer": "ariika",
+    "sku": "9185211875559"
    },
    "dims": {
-    "w": 0.4,
-    "d": 0.035,
-    "h": 1.35
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -14161,34 +14137,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "90609890"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bath_mirror.super_lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Nyponbuske Mirror 65x135 cm",
-   "description": "Nyponbuske Mirror 65x135 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/nyponbuske-mirror-black-70609886/",
-   "image": "https://www.ikea.com/eg/en/images/products/nyponbuske-mirror-black__1419661_pe977063_s5.jpg",
-   "price_egp": 3799,
+   "name": "Willie Mirror",
+   "description": "Willie Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/willie-modern-round-wall-mirror-for-minimalist-spaces",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/WillieModernRoundWallMirrorforMinimalistSpaces-lighting.png?v=1755801700",
+   "price_egp": 10097,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "70609886"
+    "retailer": "ariika",
+    "sku": "9185214103783"
    },
    "dims": {
-    "w": 0.65,
-    "d": 0.035,
-    "h": 1.35
+    "w": 0.7,
+    "d": 0.04,
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -14203,34 +14176,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "70609886"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bath_mirror.ultra_super_lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Karmsund Standing mirror 40x167 cm",
-   "description": "Karmsund Standing mirror 40x167 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/karmsund-standing-mirror-black-40294982/",
-   "image": "https://www.ikea.com/eg/en/images/products/karmsund-standing-mirror-black__0633525_pe695899_s5.jpg",
-   "price_egp": 6995,
+   "name": "Cait Mirror",
+   "description": "Cait Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/cait-curved-edge-decorative-mirror-kids",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/CaitCurvedEdgeDecorativeMirrorlighting_67f790a8-614c-46cf-b36b-9a9b4b2c9f61.png?v=1762939210",
+   "price_egp": 14985,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "40294982"
+    "retailer": "ariika",
+    "sku": "9395579125991"
    },
    "dims": {
-    "w": 0.4,
-    "d": 0.45,
-    "h": 1.67
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -14245,34 +14215,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "40294982"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "quiet-luxury.bath_mirror.ultra_super_lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Treasjön Mirror cab 1 door/built-in lighting 50x17x75 cm",
-   "description": "Treasjön Mirror cab 1 door/built-in lighting 50x17x75 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/treasjoen-mirror-cab-1-door-built-in-lighting-50564445/",
-   "image": "https://www.ikea.com/eg/en/images/products/treasjoen-mirror-cab-1-door-built-in-lighting__1241592_pe919884_s5.jpg",
-   "price_egp": 13995,
+   "name": "Cait Mirror",
+   "description": "Cait Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/cait-curved-edge-decorative-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/CaitCurvedEdgeDecorativeMirrorlighting.png?v=1755801694",
+   "price_egp": 14985,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "50564445"
+    "retailer": "ariika",
+    "sku": "9185215480039"
    },
    "dims": {
-    "w": 0.5,
-    "d": 0.17,
-    "h": 0.75
+    "w": 0.7,
+    "d": 0.04,
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -14287,10 +14254,7 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "50564445"
-   },
+   "asset": null,
    "material": null
   },
   {
@@ -14571,7 +14535,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -14600,7 +14564,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -14626,7 +14590,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -14652,7 +14616,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -14678,7 +14642,7 @@
     "texture": "veined-marble",
     "roughness": 0.2,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -14704,7 +14668,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -14762,7 +14726,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15197,7 +15161,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15226,7 +15190,7 @@
     "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15252,7 +15216,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15278,7 +15242,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15304,7 +15268,7 @@
     "texture": "veined-marble",
     "roughness": 0.2,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15330,7 +15294,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15359,7 +15323,7 @@
     "texture": "veined-marble",
     "roughness": 0.55,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15388,7 +15352,7 @@
     "texture": "veined-marble",
     "roughness": 0.55,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15414,7 +15378,7 @@
     "texture": "veined-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15440,7 +15404,7 @@
     "texture": "veined-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15466,7 +15430,7 @@
     "texture": "veined-marble",
     "roughness": 0.45,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15492,7 +15456,7 @@
     "texture": "veined-marble",
     "roughness": 0.45,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15808,7 +15772,7 @@
     "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15834,7 +15798,7 @@
     "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15860,7 +15824,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15886,7 +15850,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15912,7 +15876,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15938,7 +15902,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -15967,7 +15931,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -16021,7 +15985,7 @@
     "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -16073,7 +16037,7 @@
     "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -21314,24 +21278,24 @@
    "id": "neo-classic.bath_mirror.lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Flaknan Standing mirror 30x150 cm",
-   "description": "Flaknan Standing mirror 30x150 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/flaknan-standing-mirror-white-40341568/",
-   "image": "https://www.ikea.com/eg/en/images/products/flaknan-standing-mirror-white__0364265_pe547480_s5.jpg",
-   "price_egp": 2495,
+   "name": "Alma Mirror",
+   "description": "Alma Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/alma-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/AlmaMirror.jpg?v=1777965636",
+   "price_egp": 9343,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "40341568"
+    "retailer": "ariika",
+    "sku": "9531511144679"
    },
    "dims": {
-    "w": 0.3,
-    "d": 0.53,
-    "h": 1.5
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -21346,34 +21310,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "40341568"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bath_mirror.lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Dvärgsyren Mirror 28x37 cm",
-   "description": "Dvärgsyren Mirror 28x37 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/dvaergsyren-mirror-oak-veneer-70591594/",
-   "image": "https://www.ikea.com/eg/en/images/products/dvaergsyren-mirror-oak-veneer__1357497_pe953599_s5.jpg",
-   "price_egp": 2499,
+   "name": "Polly Mirror",
+   "description": "Polly Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/polly-round-minimalist-wall-mirror-boho-accent-kids",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/PollyRoundMinimalistWallMirror_BohoAccent-lighting_966653af-3be2-4909-b835-520b171eba57.png?v=1762939201",
+   "price_egp": 9583,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "70591594"
+    "retailer": "ariika",
+    "sku": "9395578896615"
    },
    "dims": {
-    "w": 0.28,
-    "d": 0.07,
-    "h": 0.37
+    "w": 0.7,
+    "d": 0.04,
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -21388,34 +21349,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "70591594"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bath_mirror.super_lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Dvärgsyren Mirror 40x50 cm",
-   "description": "Dvärgsyren Mirror 40x50 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/dvaergsyren-mirror-oak-veneer-30591591/",
-   "image": "https://www.ikea.com/eg/en/images/products/dvaergsyren-mirror-oak-veneer__1357526_pe953619_s5.jpg",
-   "price_egp": 3499,
+   "name": "Tazia Mirror",
+   "description": "Tazia Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/tazia-unique-artistic-design-mirror-for-a-stylish-space",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TaziaUniqueArtisticDesignMirrorforaStylishSpace-lighting.png?v=1755801702",
+   "price_egp": 11695,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "30591591"
+    "retailer": "ariika",
+    "sku": "9185210433767"
    },
    "dims": {
-    "w": 0.4,
-    "d": 0.08,
-    "h": 0.5
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -21430,34 +21388,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "30591591"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bath_mirror.super_lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Pingstsyren Mirror 60x80 cm",
-   "description": "Pingstsyren Mirror 60x80 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/pingstsyren-mirror-white-10610091/",
-   "image": "https://www.ikea.com/eg/en/images/products/pingstsyren-mirror-white__1419644_pe977053_s5.jpg",
-   "price_egp": 4999,
+   "name": "Rai Mirror",
+   "description": "Rai Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/rai-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_7254_69ae3c9b-ae02-4509-8d29-fba62d90e087.webp?v=1762939162",
+   "price_egp": 9884,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "10610091"
+    "retailer": "ariika",
+    "sku": "9083566817511"
    },
    "dims": {
-    "w": 0.6,
+    "w": 0.7,
     "d": 0.04,
-    "h": 0.8
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -21472,34 +21427,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "10610091"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bath_mirror.ultra_super_lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Knapper Standing mirror 48x160 cm",
-   "description": "Knapper Standing mirror 48x160 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/knapper-standing-mirror-white-00396242/",
-   "image": "https://www.ikea.com/eg/en/images/products/knapper-standing-mirror-white__0594294_pe676198_s5.jpg",
-   "price_egp": 6995,
+   "name": "Erica Mirror Set",
+   "description": "Erica Mirror Set by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/erica-sleek-vertical-panel-mirror-set",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/EricaSleekVerticalPanelMirrorSet-ModernEleganceforYourWalls-lighting.png?v=1755801705",
+   "price_egp": 16013,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "00396242"
+    "retailer": "ariika",
+    "sku": "9185202831591"
    },
    "dims": {
-    "w": 0.48,
-    "d": 0.53,
-    "h": 1.6
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -21514,34 +21466,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "00396242"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "neo-classic.bath_mirror.ultra_super_lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Pingstsyren Mirror 60x120 cm",
-   "description": "Pingstsyren Mirror 60x120 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/pingstsyren-mirror-white-50610094/",
-   "image": "https://www.ikea.com/eg/en/images/products/pingstsyren-mirror-white__1419646_pe977054_s5.jpg",
-   "price_egp": 7999,
+   "name": "Rosa Freeform Mirror",
+   "description": "Rosa Freeform Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/rosa-freeform-minimalist-mirror-for-modern-spaces-kids",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/RosaFreeformMinimalistMirrorforModernSpaces-lighting_b959a7a5-5451-462a-a32b-6395fee1bca1.png?v=1762939213",
+   "price_egp": 18907,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "50610094"
+    "retailer": "ariika",
+    "sku": "9395579224295"
    },
    "dims": {
-    "w": 0.6,
+    "w": 0.7,
     "d": 0.04,
-    "h": 1.2
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -21556,10 +21505,7 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "50610094"
-   },
+   "asset": null,
    "material": null
   },
   {
@@ -23100,7 +23046,7 @@
     "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 2.4
+    "tile": 1.6
    }
   },
   {
@@ -28578,24 +28524,24 @@
    "id": "boho.bath_mirror.lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Flaknan Standing mirror 30x150 cm",
-   "description": "Flaknan Standing mirror 30x150 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/flaknan-standing-mirror-white-40341568/",
-   "image": "https://www.ikea.com/eg/en/images/products/flaknan-standing-mirror-white__0364265_pe547480_s5.jpg",
-   "price_egp": 2495,
+   "name": "Polly Mirror",
+   "description": "Polly Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/polly-round-minimalist-wall-mirror-boho-accent-kids",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/PollyRoundMinimalistWallMirror_BohoAccent-lighting_966653af-3be2-4909-b835-520b171eba57.png?v=1762939201",
+   "price_egp": 9583,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "40341568"
+    "retailer": "ariika",
+    "sku": "9395578896615"
    },
    "dims": {
-    "w": 0.3,
-    "d": 0.53,
-    "h": 1.5
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -28610,34 +28556,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "40341568"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bath_mirror.lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Nysjön Mirror with shelf 50x60 cm",
-   "description": "Nysjön Mirror with shelf 50x60 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/nysjoen-mirror-with-shelf-white-60470837/",
-   "image": "https://www.ikea.com/eg/en/images/products/nysjoen-mirror-with-shelf-white__0971588_pe811394_s5.jpg",
-   "price_egp": 1995,
+   "name": "Reindeer Mirror",
+   "description": "Reindeer Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/reindeer-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/hornmirror.jpg?v=1766588836",
+   "price_egp": 2392,
    "unit": "piece",
    "grade": "lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "60470837"
+    "retailer": "ariika",
+    "sku": "9426747719911"
    },
    "dims": {
-    "w": 0.5,
-    "d": 0.14,
-    "h": 0.6
+    "w": 0.7,
+    "d": 0.04,
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -28652,34 +28595,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "60470837"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bath_mirror.super_lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Dvärgsyren Mirror 40x50 cm",
-   "description": "Dvärgsyren Mirror 40x50 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/dvaergsyren-mirror-oak-veneer-30591591/",
-   "image": "https://www.ikea.com/eg/en/images/products/dvaergsyren-mirror-oak-veneer__1357526_pe953619_s5.jpg",
-   "price_egp": 3499,
+   "name": "Rattan Mirror",
+   "description": "Rattan Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/rattan-mirror",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Gemini_Generated_Image_yp5iclyp5iclyp5i-057b7792-46e7-49d8-9e8d-e5d5287f593d.jpg?v=1781170574",
+   "price_egp": 10564,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "30591591"
+    "retailer": "ariika",
+    "sku": "9067230396647"
    },
    "dims": {
-    "w": 0.4,
-    "d": 0.08,
-    "h": 0.5
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -28694,34 +28634,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "30591591"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bath_mirror.super_lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Pingstsyren Mirror 60x80 cm",
-   "description": "Pingstsyren Mirror 60x80 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/pingstsyren-mirror-white-10610091/",
-   "image": "https://www.ikea.com/eg/en/images/products/pingstsyren-mirror-white__1419644_pe977053_s5.jpg",
-   "price_egp": 4999,
+   "name": "Pearl Mirror",
+   "description": "Pearl Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/pearl-circular-mirror-for-modern-interiors",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/PearlCircularMirrorforModernInteriors-lighting.png?v=1755801695",
+   "price_egp": 10675,
    "unit": "piece",
    "grade": "super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "10610091"
+    "retailer": "ariika",
+    "sku": "9185215185127"
    },
    "dims": {
-    "w": 0.6,
+    "w": 0.7,
     "d": 0.04,
-    "h": 0.8
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -28736,34 +28673,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "10610091"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bath_mirror.ultra_super_lux.1",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Knapper Standing mirror 48x160 cm",
-   "description": "Knapper Standing mirror 48x160 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/knapper-standing-mirror-white-00396242/",
-   "image": "https://www.ikea.com/eg/en/images/products/knapper-standing-mirror-white__0594294_pe676198_s5.jpg",
-   "price_egp": 6995,
+   "name": "Thea Rustic Mirror",
+   "description": "Thea Rustic Mirror by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/thea-rustic-full-length-wooden-mirror-natural",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TheaRusticFull-LengthWoodenMirror-Natural.png?v=1755801706",
+   "price_egp": 31326,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "00396242"
+    "retailer": "ariika",
+    "sku": "9185194508519"
    },
    "dims": {
-    "w": 0.48,
-    "d": 0.53,
-    "h": 1.6
+    "w": 0.8,
+    "d": 0.04,
+    "h": 0.9
    },
    "model": {
     "recipe": "wall_panel",
@@ -28778,34 +28712,31 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "00396242"
-   },
+   "asset": null,
    "material": null
   },
   {
    "id": "boho.bath_mirror.ultra_super_lux.2",
    "kind": "furniture",
    "category": "bath_mirror",
-   "name": "Pingstsyren Mirror 60x120 cm",
-   "description": "Pingstsyren Mirror 60x120 cm by IKEA — shown as the real product, at its real size.",
-   "brand": "IKEA",
-   "retailer": "IKEA",
-   "url": "https://www.ikea.com/eg/en/p/pingstsyren-mirror-white-50610094/",
-   "image": "https://www.ikea.com/eg/en/images/products/pingstsyren-mirror-white__1419646_pe977054_s5.jpg",
-   "price_egp": 7999,
+   "name": "Keira Mirror Set",
+   "description": "Keira Mirror Set by Ariika. Shown in the look's colours.",
+   "brand": "Ariika",
+   "retailer": "Ariika",
+   "url": "https://ariika.com/products/keira-irregular-shape-champagne-set-of-2",
+   "image": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KeiraIrregularShapeChampagne-FramedWalllighting.png?v=1755801704",
+   "price_egp": 24126,
    "unit": "piece",
    "grade": "ultra_super_lux",
    "unbound": false,
    "source": {
-    "retailer": "ikea_eg",
-    "sku": "50610094"
+    "retailer": "ariika",
+    "sku": "9185205747943"
    },
    "dims": {
-    "w": 0.6,
+    "w": 0.7,
     "d": 0.04,
-    "h": 1.2
+    "h": 1
    },
    "model": {
     "recipe": "wall_panel",
@@ -28820,10 +28751,7 @@
      "panel": "#cfd6d8"
     }
    },
-   "asset": {
-    "kind": "ikea",
-    "id": "50610094"
-   },
+   "asset": null,
    "material": null
   },
   {

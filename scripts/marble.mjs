@@ -1,69 +1,39 @@
 /**
- * Procedural veined marble (no licensing questions): turbulence-driven veins over a soft base.
- * Writes app/public/textures/{veined-marble,dark-marble}/{diff,nor,rough}.jpg at 1024².
+ * Real scanned marble for the veined-stone finishes (ambientCG, CC0 — no attribution needed):
+ *   veined-marble ← Marble012 (Carrara: white with grey veining)
+ *   dark-marble   ← Marble016 (Nero Marquina: black with white veining)
+ * Writes 1K diffuse/normal/roughness JPGs to app/public/textures/<set>/{diff,nor,rough}.jpg.
+ * Replaces the earlier procedural marble, which read as cartoonish (soft, regular stripes).
+ * Run: node scripts/marble.mjs
  */
-import { mkdirSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import sharp from 'sharp'
 
-const N = 1024
-function makeNoise(seed) {
-  const G = 256
-  const rnd = (() => { let s = seed; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296) })()
-  const grid = Float32Array.from({ length: G * G }, rnd)
-  const at = (x, y) => grid[((y % G) + G) % G * G + ((x % G) + G) % G]
-  const smooth = (t) => t * t * (3 - 2 * t)
-  return (x, y) => {
-    const xi = Math.floor(x), yi = Math.floor(y), xf = smooth(x - xi), yf = smooth(y - yi)
-    const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1)
-    return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf
-  }
-}
-function turbulence(noise, x, y, octaves, period) {
-  // Tileable: wrap coordinates at the grid period of each octave.
-  let t = 0, amp = 1, f = 1, norm = 0
-  for (let o = 0; o < octaves; o++) {
-    t += amp * noise((x * f * period) / N, (y * f * period) / N)
-    norm += amp; amp *= 0.5; f *= 2
-  }
-  return t / norm
-}
+const SETS = { 'veined-marble': 'Marble012', 'dark-marble': 'Marble016' }
+/**
+ * Levels per set: scans are captured darker and cooler than stone reads indoors. Carrara is
+ * lifted to ≈ 225/255 mean and warmed off its blue cast; Nero Marquina stays as scanned.
+ */
+const LEVELS = { 'veined-marble': { a: [1.18, 1.18, 1.15], b: [22, 20, 8] } }
+const MAPS = { diff: 'Color', nor: 'NormalGL', rough: 'Roughness' }
+const out = resolve(import.meta.dirname, '..', 'app', 'public', 'textures')
 
-async function marble(name, { base, vein, veinStrength, seed, sharpness, period, roughness }) {
-  const noise = makeNoise(seed)
-  const height = new Float32Array(N * N)
-  const rgb = Buffer.alloc(N * N * 3)
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const t = turbulence(noise, x, y, 5, period)
-    const t2 = turbulence(noise, x + 517, y + 233, 5, period * 2)
-    // Main veins run diagonally (one direction, gently wandering); secondary hairlines cross them.
-    const v = Math.sin((x / N) * Math.PI * 2 * 1 + (y / N) * Math.PI * 2 * 2 + t * 3.2)
-    const vein1 = Math.pow(1 - Math.abs(v), sharpness)
-    const w = Math.sin((x / N) * Math.PI * 2 * 3 - (y / N) * Math.PI * 2 * 1 + t2 * 4.5)
-    const fine = Math.pow(1 - Math.abs(w), sharpness * 4) * 0.45
-    const cloud = (turbulence(noise, x + 311, y + 97, 4, period / 2) - 0.5) * 0.12
-    const k = Math.min(1, (vein1 + fine) * veinStrength)
-    const i = (y * N + x) * 3
-    for (let ch = 0; ch < 3; ch++) rgb[i + ch] = Math.max(0, Math.min(255, (base[ch] * (1 + cloud)) * (1 - k) + vein[ch] * k))
-    height[y * N + x] = k
+for (const [set, id] of Object.entries(SETS)) {
+  const dir = mkdtempSync(join(tmpdir(), `${id}-`))
+  const zip = join(dir, `${id}.zip`)
+  const res = await fetch(`https://ambientcg.com/get?file=${id}_1K-JPG.zip`)
+  if (!res.ok) throw new Error(`${id}: HTTP ${res.status}`)
+  writeFileSync(zip, Buffer.from(await res.arrayBuffer()))
+  execFileSync('unzip', ['-o', '-q', zip, '-d', dir])
+  mkdirSync(resolve(out, set), { recursive: true })
+  for (const [name, suffix] of Object.entries(MAPS)) {
+    const file = readdirSync(dir).find((f) => f.endsWith(`_${suffix}.jpg`))
+    if (!file) throw new Error(`${id}: no ${suffix} map`)
+    const lv = name === 'diff' ? LEVELS[set] : null
+    await (lv ? sharp(join(dir, file)).linear(lv.a, lv.b) : sharp(join(dir, file))).resize(1024, 1024).jpeg({ quality: name === 'diff' ? 86 : 80, mozjpeg: true }).toFile(resolve(out, set, `${name}.jpg`))
   }
-  const dir = resolve(import.meta.dirname, '..', 'app', 'public', 'textures', name)
-  mkdirSync(dir, { recursive: true })
-  await sharp(rgb, { raw: { width: N, height: N, channels: 3 } }).jpeg({ quality: 86, mozjpeg: true }).toFile(`${dir}/diff.jpg`)
-  // Polished stone: nearly flat normals, low roughness with slightly rougher veins.
-  const nor = Buffer.alloc(N * N * 3), rough = Buffer.alloc(N * N * 3)
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const h = (xx, yy) => height[((yy + N) % N) * N + ((xx + N) % N)]
-    const dx = (h(x + 1, y) - h(x - 1, y)) * 0.6, dy = (h(x, y + 1) - h(x, y - 1)) * 0.6
-    const len = Math.hypot(dx, dy, 1)
-    const i = (y * N + x) * 3
-    nor[i] = 128 + (-dx / len) * 127; nor[i + 1] = 128 + (dy / len) * 127; nor[i + 2] = 128 + (1 / len) * 127
-    rough.fill(Math.round(255 * (roughness + height[y * N + x] * 0.15)), i, i + 3)
-  }
-  await sharp(nor, { raw: { width: N, height: N, channels: 3 } }).jpeg({ quality: 82 }).toFile(`${dir}/nor.jpg`)
-  await sharp(rough, { raw: { width: N, height: N, channels: 3 } }).jpeg({ quality: 82 }).toFile(`${dir}/rough.jpg`)
-  console.log('✓', name)
+  console.log('✓', set, '←', id)
 }
-
-await marble('veined-marble', { base: [238, 235, 229], vein: [128, 120, 110], veinStrength: 0.7, seed: 7, sharpness: 9, period: 4, roughness: 0.18 })
-await marble('dark-marble', { base: [62, 56, 52], vein: [186, 160, 120], veinStrength: 0.75, seed: 19, sharpness: 12, period: 4, roughness: 0.2 })
