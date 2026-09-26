@@ -63,9 +63,12 @@ describe('walls', () => {
 describe('data build', () => {
   it('committed JSON equals a fresh build', () => {
     const root = resolve(__dirname, '..', '..')
-    const before = ['looks', 'catalog', 'plans'].map((f) => readFileSync(resolve(root, 'data', `${f}.json`), 'utf8'))
-    execFileSync('npx', ['tsx', 'scripts/build-data.ts'], { cwd: resolve(root, 'engine'), stdio: 'pipe' })
-    const after = ['looks', 'catalog', 'plans'].map((f) => readFileSync(resolve(root, 'data', `${f}.json`), 'utf8'))
+    // Line endings are normalised: a Windows checkout may hold the committed files as CRLF.
+    const read = () => ['looks', 'catalog', 'plans', 'pool'].map((f) => readFileSync(resolve(root, 'data', `${f}.json`), 'utf8').replace(/\r\n/g, '\n'))
+    const before = read()
+    // tsx's CLI through node itself: spawning `npx` needs a shell on Windows.
+    execFileSync(process.execPath, [resolve(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'scripts/build-data.ts'], { cwd: resolve(root, 'engine'), stdio: 'pipe' })
+    const after = read()
     expect(after).toEqual(before)
   }, 60_000)
 })

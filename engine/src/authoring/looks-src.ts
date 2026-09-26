@@ -10,6 +10,7 @@
  */
 import type { Grade, MaterialSpec, Slot, Surface, Unit } from '../types'
 import type { RecipeId } from '../recipes'
+import type { Tags } from '../taste/vocabulary'
 
 export interface FinishSpec {
   name: string
@@ -19,6 +20,8 @@ export interface FinishSpec {
   material: MaterialSpec
   /** Bind to a real tile SKU from the Ceramica Cleopatra snapshot by title keywords. */
   bindTile?: string[]
+  /** Authored taste tags that override what the build parses from the name and material. */
+  tags?: Tags
 }
 
 export interface FurnitureStyle {

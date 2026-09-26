@@ -32,6 +32,26 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   `python -m sourcing.ikea_models` refreshes IKEA measurements/models; `node scripts/posters.mjs`
   regenerates home posters (app must be running).
 
+## 2026-09-27 — Taste T1 in progress (uncommitted, Windows session)
+
+- Owner answered `docs/taste-design.md` §11 (recorded there): S3 images = GPT Image 2 via the
+  owner's Codex sub, prompted from target profile vectors (tags known by construction); three
+  sliders + "Why this?"; couples get blend / by room / tie-break; IKEA-only thinness OK.
+- **Built (not committed):** `engine/src/taste/vocabulary.ts` (dimensions, tag sources, zod
+  `Tags`), `engine/src/taste/tagger.ts` (Lab colour → lightness/temperature/saturation/family;
+  word, finish and IKEA-colourway taggers; `mergeTags`), `engine/src/authoring/ikea-families.ts`
+  (~90 hand-tagged families: line/weight/ornament/formality, source `hand`), optional
+  `FinishSpec.tags`. `build-data.ts` now tags every catalog entry and adds IKEA products that fit
+  but no look uses (`ikea.<slot>.<sku>`) → `data/pool.json` (`extra` 123, `tags` 891). Existing
+  data JSON unchanged (content-identical).
+- **Next:** engine tests for the taggers + pool coverage (every entry has colour tags; finishes
+  carry their surface's architecture dim); add `pool.json` to the drift test; expose the pool
+  via an `@wright/engine/taste` subpath (keep it out of the app bundle until T3); then T2.
+  The drift test fails on Windows in 12 ms: probably `execFileSync('npx')` needs `shell: true`
+  on win32. Check that before assuming the data drifted.
+- Stash `stash@{0}` holds uncommitted `pascal-deploy-proof` edits (CLAUDE.md, CONTEXT.md,
+  deleted `research/pascal-production-plan.md`) from before switching here.
+
 ## 2026-09-26 — Plan v3 Phase 1: looks real (no spend)
 
 Owner decisions: order realism → taste → plan; **no paid spend for now** (so no image-to-3D);

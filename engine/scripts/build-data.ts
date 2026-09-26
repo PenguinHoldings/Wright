@@ -13,9 +13,12 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LOOKS_SRC, type FinishSpec, type FurnitureStyle } from '../src/authoring/looks-src'
+import { LOOKS_SRC, type FinishSpec, type FurnitureStyle, type LookSrc } from '../src/authoring/looks-src'
 import { PLANS_SRC } from '../src/authoring/plans-src'
-import { RECIPES } from '../src/recipes'
+import { RECIPES, type RecipeId } from '../src/recipes'
+import { familyForm } from '../src/authoring/ikea-families'
+import { COLOUR_HEX, colourTags, colourWords, finishTags, mergeTags, metalOf, woodToneOf, wordTags } from '../src/taste/tagger'
+import { clamp1, Tags as TagsSchema, type Tags } from '../src/taste/vocabulary'
 import { CatalogEntry, GRADES, Look, Plan, SIZED_SLOTS, SLOTS, SURFACES, type Grade, type Slot } from '../src/types'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -150,33 +153,18 @@ const fitsEverywhere = (slot: Slot, sku: string) => {
 /**
  * Colour is what you see first in 3D, so it decides IKEA picks. IKEA URLs end with the
  * colourway ("…-vissle-dark-grey-…"); each look accepts a set of colour words and rejects the
- * rest. Two-word colours are matched before single words ("dark-grey" is not "grey").
+ * rest (`colourWords` matches two-word colours before single words: "dark-grey" is not "grey").
  */
-const COLOUR_WORDS = [
-  'dark-grey', 'light-grey', 'grey-beige', 'dark-blue', 'light-blue', 'dark-brown', 'light-brown', 'dark-green',
-  'off-white', 'white', 'black', 'anthracite', 'grey', 'beige', 'brown', 'blue', 'green', 'red', 'yellow', 'pink',
-  'orange', 'turquoise', 'lilac', 'purple', 'multicolour', 'natural', 'oak', 'walnut', 'birch', 'ash', 'rattan',
-  'bamboo', 'gold', 'brass', 'cream', 'terracotta', 'olive', 'bright', 'glass',
-]
 const LOOK_COLOURS: Record<string, string[]> = {
   'sand-linen': ['beige', 'off-white', 'white', 'cream', 'natural', 'oak', 'birch', 'ash', 'grey-beige', 'light-brown', 'olive', 'light-grey'],
   'quiet-luxury': ['beige', 'grey-beige', 'dark-brown', 'brown', 'walnut', 'dark-green', 'off-white', 'cream', 'brass', 'oak', 'natural'],
   'neo-classic': ['white', 'off-white', 'beige', 'cream', 'dark-blue', 'gold', 'brass', 'walnut', 'grey-beige', 'light-grey', 'oak'],
   boho: ['natural', 'rattan', 'bamboo', 'off-white', 'white', 'beige', 'light-brown', 'brown', 'oak', 'terracotta', 'olive', 'green', 'cream'],
 }
-function colours(url: string | null): string[] {
-  let slug = (url ?? '').toLowerCase().replace(/\/$/, '').split('/').pop() ?? ''
-  const found: string[] = []
-  for (const c of COLOUR_WORDS) {
-    const re = new RegExp(`(^|-)${c}(?=-|$)`, 'g')
-    if (re.test(slug)) { found.push(c); slug = slug.replace(re, '-') }
-  }
-  return found
-}
 const colourScore = (look: string, r: PriceRow) => {
   const ok = LOOK_COLOURS[look] ?? []
   // A wrong colour must outweigh any keyword match: you see colour before anything else.
-  return colours(r.url).reduce((s, c) => s + (ok.includes(c) ? 4 : -40), 0)
+  return colourWords(r.url).reduce((s, c) => s + (ok.includes(c) ? 4 : -40), 0)
 }
 
 /** …and big enough: no single beds in a master bedroom, no 1.2 m rugs under a sofa. */
@@ -270,9 +258,75 @@ function withVeins(spec: FinishSpec, surface: string): FinishSpec['material'] {
   return { ...m, texture: lum < 0.45 ? 'dark-marble' : 'veined-marble', tile: 1.6 }
 }
 
+const eligibleFor = (slot: Slot, r: PriceRow) => r.price_egp >= (MIN_PRICE[slot] ?? 0) && !EXCLUDE[slot]?.test(r.title)
+
+/** IKEA products that are the right type for a slot and fit everywhere it may go (any colour). */
+const ikeaFor = (slot: Slot) => ikea.filter((r) => (IKEA_CATEGORIES[slot] ?? []).includes(r.raw_category ?? '') && eligibleFor(slot, r)
+  && !!IKEA_TYPE[slot]?.test(r.title) && !IKEA_EXCLUDE.test(`${r.title} ${r.url}`) && !IKEA_SLOT_EXCLUDE[slot]?.test(r.title)
+  && fitsEverywhere(slot, r.retailer_sku))
+
+// ─── Taste tags (docs/taste-design.md §4) ──────────────────────────────────
+
+/** The recipe slot that carries a procedural piece's main colour. */
+const MAIN_SLOT: Record<RecipeId, string> = {
+  sofa: 'upholstery', chair: 'upholstery', table: 'top', round_table: 'top', cabinet: 'fronts',
+  bed: 'headboard', rug: 'field', pendant: 'shade', floor_lamp: 'shade', wall_panel: 'frame',
+}
+
+/**
+ * A procedural piece as shown: its main colour, and wood / metal where its slots use the look's
+ * wood or metal. Authored — these are the colours we chose for it.
+ */
+function recipeTags(model: { recipe: string; params: Record<string, number>; colors: Record<string, string> }, palette: LookSrc['palette']): Tags {
+  const hexes = Object.values(model.colors).map((c) => c.toLowerCase())
+  const role = (r: string) => palette.find((p) => p.role === r)?.hex.toLowerCase()
+  const wood = role('wood')
+  const metal = role('metal')
+  const t: Tags = { ...colourTags(model.colors[MAIN_SLOT[model.recipe as RecipeId]] ?? hexes[0]!, 'authored') }
+  const woodShare = wood ? hexes.filter((h) => h === wood).length / hexes.length : 0
+  t.wood_tone = { v: woodShare > 0 ? woodToneOf(wood!) : 'none', src: 'authored' }
+  t.wood_presence = { v: woodShare > 0 ? Math.round((0.2 + 0.8 * woodShare) * 100) / 100 : -0.4, src: 'authored' }
+  if (metal && hexes.includes(metal)) t.metal = { v: metalOf(metal), src: 'authored' }
+  // Sofas and chairs: the corner radius reads as rectilinear ↔ curved.
+  if (model.params.round !== undefined) t.line = { v: clamp1(Math.round(((model.params.round - 0.06) / 0.05) * 100) / 100), src: 'authored' }
+  if (model.recipe === 'round_table') t.line = { v: 0.8, src: 'authored' }
+  return t
+}
+
+/** An IKEA product: colour from its colourway, materials from its words, form from its family. */
+function ikeaTags(r: PriceRow, shown?: Tags): Tags {
+  const slug = (r.url ?? '').toLowerCase().replace(/\/$/, '').split('/').pop() ?? ''
+  const words = colourWords(r.url)
+  const t = wordTags(`${r.title} ${slug.replace(/-/g, ' ')}`)
+  const main = words.find((w) => !['glass', 'bright'].includes(w)) ?? words[0]
+  // Materials that name a colour but aren't look colourway words (so look picks stay unchanged).
+  const materialHex = /acacia/.test(slug) ? '#9a6b43' : /transparent/.test(slug) ? COLOUR_HEX.glass : undefined
+  const hex = main ? COLOUR_HEX[main] : materialHex
+  if (hex) Object.assign(t, colourTags(hex, 'parsed'))
+  else if (shown) {
+    // No colour in the name: fall back to the colours it is shown in, as a weak tag.
+    for (const dim of ['lightness', 'temperature', 'saturation', 'neutral', 'accent'] as const) if (shown[dim]) t[dim] = { ...shown[dim], src: 'parsed' }
+  } else Object.assign(t, colourTags(COLOUR_HEX.white!, 'parsed'))
+  if (/acacia/.test(slug) && !t.wood_tone) t.wood_tone = { v: 'mid', src: 'parsed' }
+  const wood = words.find((w) => ['oak', 'walnut', 'birch', 'ash', 'bamboo', 'natural', 'light-brown', 'dark-brown'].includes(w))
+  if (wood && !t.wood_tone) t.wood_tone = { v: woodToneOf(COLOUR_HEX[wood]!), src: 'parsed' }
+  if (wood) t.wood_presence ??= { v: 0.6, src: 'parsed' }
+  t.wood_tone ??= { v: 'none', src: 'parsed' }
+  const fam = familyForm(r.title)
+  if (fam) {
+    const [line, weight, ornament, formality] = fam.form
+    Object.assign(t, mergeTags(t, {
+      line: { v: line, src: 'hand' }, weight: { v: weight, src: 'hand' },
+      ornament: { v: ornament, src: 'hand' }, formality: { v: formality, src: 'hand' },
+    }))
+  }
+  return t
+}
+
 // ─── Build ─────────────────────────────────────────────────────────────────
 
 const catalog: CatalogEntry[] = []
+const tags: Record<string, Tags> = {}
 const looks: Look[] = []
 const usedFurniture = new Map<string, Set<string>>() // slot → skus already used by an earlier look
 
@@ -311,6 +365,7 @@ for (const src of LOOKS_SRC) {
           }
         }
         catalog.push(CatalogEntry.parse(entry))
+        tags[id] = finishTags(surface, entry.name, entry.description, entry.material!, spec.tags)
         lookFinishes[surface][grade].push(id)
       })
     }
@@ -318,12 +373,9 @@ for (const src of LOOKS_SRC) {
 
   for (const slot of SLOTS) {
     lookFurniture[slot] = { lux: [], super_lux: [], ultra_super_lux: [] }
-    const eligible = (r: PriceRow) => r.price_egp >= (MIN_PRICE[slot] ?? 0) && !EXCLUDE[slot]?.test(r.title)
-    const ikeaPool = ikea.filter((r) => (IKEA_CATEGORIES[slot] ?? []).includes(r.raw_category ?? '') && eligible(r)
-      && !!IKEA_TYPE[slot]?.test(r.title) && !IKEA_EXCLUDE.test(`${r.title} ${r.url}`) && !IKEA_SLOT_EXCLUDE[slot]?.test(r.title)
-      && fitsEverywhere(slot, r.retailer_sku)
-      // Only on-palette products: a wrong colour in 3D is worse than a recipe in the look's colours.
-      && colourScore(src.id, r) >= 0)
+    const eligible = (r: PriceRow) => eligibleFor(slot, r)
+    // Only on-palette products: a wrong colour in 3D is worse than a recipe in the look's colours.
+    const ikeaPool = ikeaFor(slot).filter((r) => colourScore(src.id, r) >= 0)
     // IKEA (real 3D) when it has enough choice for three grades; otherwise Ariika.
     const fromIkea = ikeaPool.length >= 6
     const pool = fromIkea ? ikeaPool : ariika.filter((r) => ARIIKA_CATEGORIES[slot].includes(r.raw_category ?? '') && eligible(r))
@@ -378,6 +430,7 @@ for (const src of LOOKS_SRC) {
           }
         }
         catalog.push(CatalogEntry.parse(entry))
+        tags[id] = pick && fromIkea ? ikeaTags(pick, recipeTags(model, src.palette)) : mergeTags(recipeTags(model, src.palette), wordTags(pick ? `${style.name} ${pick.title}` : style.name))
         lookFurniture[slot][grade].push(id)
       })
     }
@@ -392,10 +445,51 @@ for (const src of LOOKS_SRC) {
 
 const plans = PLANS_SRC.map((p) => Plan.parse(p))
 
+// ─── The shared taste pool: the catalog + every other fitting IKEA product ─
+
+/**
+ * Every IKEA product with a model that fits a slot, in any colour, joins the pool (the style
+ * compiler picks by taste, not by look). Grades are price terciles within the slot, as for looks.
+ * The recipe is the fallback while the model loads, in the product's own colour.
+ */
+const extra: CatalogEntry[] = []
+for (const slot of SLOTS) {
+  const pool = ikeaFor(slot)
+  if (!pool.length) continue
+  const inCatalog = new Set(catalog.filter((e) => e.category === slot && e.source?.retailer === 'ikea_eg').map((e) => e.source!.sku))
+  const byGrade = bands(pool)
+  const archetype = LOOKS_SRC[0]!.furniture[slot][0]!
+  const { params } = dimsFor(archetype)
+  for (const grade of GRADES) {
+    for (const r of byGrade[grade]) {
+      if (inCatalog.has(r.retailer_sku)) continue
+      const id = `ikea.${slot}.${r.retailer_sku}`
+      const real = ikeaModels[r.retailer_sku]!.dims!
+      const hex = COLOUR_HEX[colourWords(r.url).find((w) => !['glass', 'bright'].includes(w)) ?? 'natural']!
+      const colors = Object.fromEntries(Object.entries(archetype.colors).map(([k, v]) => [k, ['linen', 'panel'].includes(k) ? v : hex]))
+      extra.push(CatalogEntry.parse({
+        id, kind: 'furniture', category: slot, name: titleCase(r.title),
+        description: `${titleCase(r.title)} by IKEA — shown as the real product, at its real size.`,
+        brand: 'IKEA', retailer: 'IKEA', url: r.url, image: r.image, price_egp: r.price_egp,
+        unit: 'piece', grade, unbound: false, source: { retailer: 'ikea_eg', sku: r.retailer_sku },
+        dims: { w: real.w, d: real.d, h: real.h! }, model: { recipe: archetype.recipe, params, colors },
+        asset: { kind: 'ikea', id: r.retailer_sku }, material: null,
+      }))
+      tags[id] = ikeaTags(r)
+    }
+  }
+}
+for (const [id, t] of Object.entries(tags)) {
+  const ok = TagsSchema.safeParse(t)
+  if (!ok.success) throw new Error(`Bad tags on ${id}: ${ok.error.message}`)
+}
+
 const json = (v: unknown) => `${JSON.stringify(v, null, 1)}\n`
 writeFileSync(resolve(root, 'data', 'looks.json'), json(looks))
 writeFileSync(resolve(root, 'data', 'catalog.json'), json({ snapshot: snapshotDate, entries: catalog }))
 writeFileSync(resolve(root, 'data', 'plans.json'), json(plans))
+// Tags are compact (one line per entry): 1,700 entries × ~15 dimensions.
+writeFileSync(resolve(root, 'data', 'pool.json'), `{"extra":${json(extra).trimEnd()},\n"tags":{\n${Object.entries(tags).map(([id, t]) => `${JSON.stringify(id)}:${JSON.stringify(t)}`).join(',\n')}\n}}\n`)
 
 // ─── UNBOUND.md ────────────────────────────────────────────────────────────
 

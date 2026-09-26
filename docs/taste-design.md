@@ -213,7 +213,20 @@ grade ("this marble at Lux is marble-look porcelain"). References feed the same 
 | T5 | References via vision | waits for the testing budget |
 | T6 | AI designer edits the profile ("warmer", "less busy") | agent tools act on the profile, not only on slots |
 
-## 11. Questions for the owner
+## 11. Owner answers (2026-09-27)
+
+1. **S3 images:** generated with **GPT Image 2** (through the owner's Codex subscription, so no
+   API spend), guided by reference photos. Each image is prompted from a **target profile
+   vector**, so its tags are known by construction (source `authored`) — no vision tagging
+   needed. The prompts and target vectors live in the repo; the images are produced offline.
+2. **Control:** the three plain sliders (lighter ↔ darker, calmer ↔ bolder, warmer ↔ cooler)
+   plus "Why this?" swaps. No per-dimension controls.
+3. **Couples:** offer all three — blend, by room (Wright proposes the split), or one tie-break
+   round; the couple chooses and the choice is recorded.
+4. **Catalog breadth:** IKEA-only thinness at the quiet-luxury / neo-classic end is acceptable
+   for the first tests; be honest where options are thin. A second source comes after testing.
+
+### The original questions
 
 1. **S3 images:** our own renders of the pool (free, consistent, shows *buildable* rooms) — or
    real interior photography (more aspirational, needs licensing and tagging)?
