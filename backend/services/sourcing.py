@@ -18,7 +18,9 @@ research/sourcing-layer.md for the deferral rationale.
 from __future__ import annotations
 
 import logging
-from typing import Literal, TypedDict
+from typing import Literal
+
+from typing_extensions import TypedDict  # pydantic needs this on Python < 3.12
 
 from config import load_sources
 from sourcing import pricebook

@@ -1,3 +1,14 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env
+.env*.local
+backend/.venv/
+__pycache__/
+*.pyc
+backend/*.db
+test-results/
+playwright-report/
 Demo/
 Floor plans/
 product refrences/

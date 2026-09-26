@@ -10,11 +10,94 @@ load_dotenv()
 BACKEND_DIR = Path(__file__).parent
 DATA_DIR = BACKEND_DIR / "data"
 
-ALLOWED_ORIGINS = ["http://localhost:5173"]
-DEFAULT_PROVIDER = os.environ.get("LLM_PROVIDER", "anthropic")
-# Vision-capable model for turns with attached reference images (OpenRouter id). Text-only
-# turns keep the cheap default model; this routes ONLY the multimodal turns.
-VISION_MODEL = os.environ.get("VISION_MODEL", "google/gemini-2.5-flash")
+
+def _env_list(name: str, default: str) -> list[str]:
+    """Comma-separated env var → list, blanks stripped. Deploy config, not constants."""
+    return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, str(default)).strip())
+    except ValueError:
+        return default
+
+
+def _env_flag(name: str, default: bool) -> bool:
+    """A boolean env var, read forgivingly.
+
+    `QUOTAS_ENABLED != "0"` looked exact and correct and was neither: on Windows cmd,
+    `set QUOTAS_ENABLED=0 && uvicorn ...` assigns the string "0 " -- the space before the &&
+    is part of the value -- so the flag silently stayed ON and the daily cap kept firing with
+    no way to tell from the outside. Strip, lowercase, and accept the obvious spellings.
+    """
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    v = raw.strip().lower()
+    if v in ("0", "false", "no", "off"):
+        return False
+    if v in ("1", "true", "yes", "on"):
+        return True
+    return default
+
+
+# --- Deploy-time config (Stage B: config, not constants) --------------------------------
+# Everything a host sets differs per environment, so nothing here is hardcoded. Local dev
+# gets working defaults; production overrides via env.
+
+APP_ENV = os.environ.get("APP_ENV", "development")  # "development" | "production"
+
+# CORS allowlist. Comma-separated origins; NEVER a wildcard once auth cookies exist. Local
+# dev defaults to the Vite dev server; production passes its real origin(s).
+ALLOWED_ORIGINS = _env_list("ALLOWED_ORIGINS", "http://localhost:5173")
+
+# Resolver provider. OpenRouter in practice (see CLAUDE.md); default fixed here so a deploy
+# that forgets to set LLM_PROVIDER doesn't fall back to the ignored Anthropic path.
+DEFAULT_PROVIDER = os.environ.get("LLM_PROVIDER", "openrouter")
+
+# Persistence (Stage B). Defaults to a local SQLite file so `make dev` and the test suite run
+# with zero setup; production sets DATABASE_URL to its managed Postgres.
+DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'wright.db'}")
+
+# Supabase — auth token verification fetches the project's public JWKS (ECC/RS signing keys),
+# so no secret is needed. Empty in dev, where auth short-circuits to a local user.
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+
+# Fallback vision model for image turns, used ONLY when the default model cannot read
+# images. Empty by default because the default IS multimodal (see resolver/providers/
+# openrouter.py) -- one model for the whole session, no mid-conversation switch.
+#
+# Set it to an OpenRouter id to re-enable routing if you pin a text-only default. It used to
+# default to google/gemini-2.5-flash, which measured 0/2 on the co-editing check: it moved a
+# piece the user had positioned by hand, both runs, while scoring 100% on everything else.
+# Since a pinned reference stays in history, that model was handling EVERY later turn of a
+# reference-led session -- at $0.30/$2.50 per M against the default's $0.03/$0.13.
+VISION_MODEL = os.environ.get("VISION_MODEL", "")
+
+# --- Stage C: per-user quotas + rate limits ------------------------------------------
+# The one hard gate before a public URL: bound each user's spend on the paid APIs. Counts
+# come from usage_events, so no extra store is needed. Defaults are generous (a real design
+# session stays well under them); tune per env. Set QUOTAS_ENABLED=0 to disable entirely.
+QUOTAS_ENABLED = _env_flag("QUOTAS_ENABLED", True)
+# Rolling 24h cap per metered action.
+QUOTA_PER_DAY = {
+    "resolver": _env_int("QUOTA_RESOLVER_PER_DAY", 300),
+    "render": _env_int("QUOTA_RENDER_PER_DAY", 50),
+    "index": _env_int("QUOTA_INDEX_PER_DAY", 150),
+    "sam3d": _env_int("QUOTA_SAM3D_PER_DAY", 30),
+}
+# Burst limit across all metered actions, per rolling minute (0 disables).
+RATE_PER_MIN = _env_int("RATE_PER_MIN", 30)
+
+# Public share links are bearer capabilities, so every link gets a finite lifetime at issue
+# time.  The value is copied into `share_links.expires_at`; changing this setting affects only
+# future links and never revives or shortens an existing one.
+SHARE_LINK_TTL_SECONDS = max(60, _env_int("SHARE_LINK_TTL_SECONDS", 7 * 24 * 60 * 60))
+
+# Private-object delivery is deliberately short-lived.  Callers should persist an object key
+# (not this URL) and ask the storage layer for a fresh URL when they need to display it.
+PRIVATE_OBJECT_URL_TTL_SECONDS = max(60, _env_int("PRIVATE_OBJECT_URL_TTL_SECONDS", 15 * 60))
 
 
 def load_profiles() -> list[dict]:
@@ -22,7 +105,7 @@ def load_profiles() -> list[dict]:
 
 
 def load_assets() -> list[dict]:
-    return json.loads((DATA_DIR / "assets.json").read_text())
+    return json.loads((DATA_DIR / "assets.json").read_text(encoding="utf-8"))
 
 
 def load_finishes() -> list[dict]:

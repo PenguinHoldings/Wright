@@ -5,9 +5,18 @@
     "description": "Lime plaster, pale oak, linen — calm and uncluttered.",
     "profile_id": "japandi",
     "decisions": [
-      { "key": "wall_material", "value": "warm cream plaster" },
-      { "key": "floor_material", "value": "light oak planks" },
-      { "key": "sofa", "value": "sofa.white_linen" }
+      {
+        "key": "wall_material",
+        "value": "warm cream plaster"
+      },
+      {
+        "key": "floor_material",
+        "value": "light oak planks"
+      },
+      {
+        "key": "sofa",
+        "value": "sofa.ikea_rocksjon"
+      }
     ]
   },
   {
@@ -16,9 +25,18 @@
     "description": "Board-formed concrete, controlled light, spare furniture.",
     "profile_id": "tadao_ando",
     "decisions": [
-      { "key": "wall_material", "value": "smooth concrete" },
-      { "key": "floor_material", "value": "polished concrete" },
-      { "key": "sofa", "value": "sofa.leather_classic" }
+      {
+        "key": "wall_material",
+        "value": "smooth concrete"
+      },
+      {
+        "key": "floor_material",
+        "value": "polished concrete"
+      },
+      {
+        "key": "sofa",
+        "value": "sofa.ikea_landskrona"
+      }
     ]
   },
   {
@@ -27,9 +45,18 @@
     "description": "Terracotta, brass, layered texture — bold but lived-in.",
     "profile_id": "kelly_wearstler",
     "decisions": [
-      { "key": "wall_material", "value": "warm terracotta plaster" },
-      { "key": "floor_material", "value": "oak herringbone parquet" },
-      { "key": "lamp", "value": "lamp.floor_gold_statement" }
+      {
+        "key": "wall_material",
+        "value": "warm terracotta plaster"
+      },
+      {
+        "key": "floor_material",
+        "value": "oak herringbone parquet"
+      },
+      {
+        "key": "lamp",
+        "value": "floor_lamps.ikea_kryssmast"
+      }
     ]
   }
 ]

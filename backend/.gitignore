@@ -6,3 +6,11 @@ __pycache__/
 .png
 .jpg
 .jpeg
+
+# Backups of .env — never commit (they carry live keys)
+.env.bak
+.env.*.bak
+
+# Local SQLite dev database (Stage B default when DATABASE_URL is unset)
+*.db
+*.db-journal

@@ -1,0 +1,21 @@
+{
+  "name": "wright",
+  "private": true,
+  "workspaces": ["engine", "app"],
+  "scripts": {
+    "dev": "npm run dev -w app",
+    "build": "npm run build -w app",
+    "typecheck": "npm run typecheck -w engine && npm run typecheck -w app",
+    "lint": "eslint .",
+    "test": "npm run test -w engine && npm run test -w app",
+    "check": "npm run typecheck && npm run lint && npm run test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "3.2.7"
+  }
+}

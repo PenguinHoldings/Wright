@@ -1,0 +1,74 @@
+# Render blueprint — Pascal web runtime plus the FastAPI backend.
+# Data + auth live in Supabase (Postgres + Auth); the heavy GLB/texture assets live on
+# Cloudflare R2 (zero egress); the Pascal web app deploys as a standalone Next.js
+# container built from pascal-experiment/Dockerfile. Secrets marked
+# `sync: false` are set in the Render dashboard, never committed.
+# Docker env vars double as build args, so NEXT_PUBLIC_* values are embedded
+# at build time. WRIGHT_API_ORIGIN is also consumed at build time by the Next rewrite;
+# R2_PUBLIC_BASE_URL remains available to the running server-side fallback routes.
+#   - DATABASE_URL      → Supabase Postgres connection string (use the pooler URL)
+#   - SUPABASE_JWT_SECRET / SUPABASE_URL → for verifying Supabase auth JWTs in the backend
+services:
+  - type: web
+    name: wright-web
+    runtime: docker
+    dockerfilePath: ./pascal-experiment/Dockerfile
+    dockerContext: ./pascal-experiment
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: WRIGHT_API_ORIGIN
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: NEXT_PUBLIC_OPENROUTER_MODEL
+        sync: false
+      - key: NEXT_PUBLIC_ASSET_BASE_URL
+        value: https://pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev
+      - key: NEXT_PUBLIC_TEXTURE_BASE_URL
+        value: https://pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev
+      - key: R2_PUBLIC_BASE_URL
+        value: https://pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev
+
+  - type: web
+    name: wright-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LLM_PROVIDER
+        value: openrouter
+      - key: OPENROUTER_MODEL
+        sync: false
+      - key: SHARE_LINK_TTL_SECONDS
+        value: 604800
+      - key: PRIVATE_OBJECT_URL_TTL_SECONDS
+        value: 900
+      - key: ALLOWED_ORIGINS       # the deployed frontend origin(s), comma-separated
+        sync: false
+      - key: DATABASE_URL          # Supabase Postgres (session pooler) connection string
+        sync: false
+      - key: SUPABASE_URL          # auth JWTs verified via its JWKS — no secret needed
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: FAL_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ENDPOINT
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
+        sync: false

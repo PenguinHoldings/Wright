@@ -1,116 +1,3773 @@
 [
   {
-    "key": "sofa.leather_classic",
-    "name": "Classic Leather Sofa",
+    "key": "sofa.ikea_rocksjon",
+    "name": "ROCKSJÖN 2-seat sofa, blekinge white",
     "category": "sofa",
-    "profile_tags": ["tadao_ando", "kelly_wearstler"],
-    "glb_url": "/assets/Leather_Sofa.glb",
-    "dimensions": {"width": 2.4, "depth": 0.95, "height": 0.85},
-    "description": "Low three-seat leather sofa in warm tan, mid-century silhouette",
-    "transform": {"rotationY": 180}
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/19508857.glb",
+    "dimensions": {
+      "width": 1.42,
+      "depth": 0.77,
+      "height": 0.8
+    },
+    "description": "ROCKSJÖN 2-seat sofa, blekinge white",
+    "price_egp": 12995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "19508857",
+      "url": "https://www.ikea.com/eg/en/p/rocksjoen-2-seat-sofa-blekinge-white-s19508857/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/19508857/PS01_S01_NV_01/simple/glb_draco/1c2b0b053a912f246747ef9fbf945c21-G-19508857-b438619fe08b1e578574f4406663450e2a957d87-simple+draco.glb?cn=pip"
+    }
   },
   {
-    "key": "sofa.white_linen",
-    "name": "White Linen Sofa",
+    "key": "sofa.ikea_saltsjobaden",
+    "name": "SALTSJÖBADEN 2-seat sofa, blekinge white",
     "category": "sofa",
-    "profile_tags": ["japandi", "tadao_ando"],
-    "glb_url": "/assets/White_sofa.glb",
-    "dimensions": {"width": 2.4, "depth": 0.95, "height": 0.8},
-    "description": "Clean modern sofa in oatmeal linen with slim wood legs",
-    "transform": {"rotationY": 180}
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/89579177.glb",
+    "dimensions": {
+      "width": 1.64,
+      "depth": 0.88,
+      "height": 0.9
+    },
+    "description": "SALTSJÖBADEN 2-seat sofa, blekinge white",
+    "price_egp": 20995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "89579177",
+      "url": "https://www.ikea.com/eg/en/p/saltsjoebaden-2-seat-sofa-blekinge-white-s89579177/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/89579177/PS01_S01_NV_01/simple/glb_draco/500e94c6f545e942d67c9e306dd0ee02-G-89579177-1edacc84bae4672d78c387aa3f4d3560e4d643e3-simple+draco.glb?cn=pip"
+    }
   },
   {
-    "key": "chair.white_classic_armchair",
-    "name": "Classic White Armchair",
+    "key": "sofa.ikea_smedstorp",
+    "name": "SMEDSTORP 3-seat sofa, djuparp dark grey black",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/89418599.glb",
+    "dimensions": {
+      "width": 2.05,
+      "depth": 0.939,
+      "height": 0.877
+    },
+    "description": "SMEDSTORP 3-seat sofa, djuparp dark grey black",
+    "price_egp": 29595,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "89418599",
+      "url": "https://www.ikea.com/eg/en/p/smedstorp-3-seat-sofa-djuparp-dark-grey-black-s89418599/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/89418599/PS01_S01_NV_01/simple/glb_draco/b66062097fe245a49658d8530a8e9576-G-89418599-a93fe0246d7c4a9dcd023bc722226eec1ef798e1-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_ekholma",
+    "name": "EKHOLMA 2-seat sofa, hakebo dark grey",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/99535588.glb",
+    "dimensions": {
+      "width": 1.67,
+      "depth": 0.85,
+      "height": 0.94
+    },
+    "description": "EKHOLMA 2-seat sofa, hakebo dark grey",
+    "price_egp": 29995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "99535588",
+      "url": "https://www.ikea.com/eg/en/p/ekholma-2-seat-sofa-hakebo-dark-grey-s99535588/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/99535588/PS01_S01_NV_01/simple/glb/d8917097dd5bbe7d4b8763630476d648-G-99535588-fa1c1334b432187c7e9ef81fe9f9ed62bf39c2bf-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_landskrona",
+    "name": "LANDSKRONA 2-seat sofa, grann bomstad golden brown metal",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/19270266.glb",
+    "dimensions": {
+      "width": 1.653,
+      "depth": 0.921,
+      "height": 0.783
+    },
+    "description": "LANDSKRONA 2-seat sofa, grann bomstad golden brown metal",
+    "price_egp": 33195,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "19270266",
+      "url": "https://www.ikea.com/eg/en/p/landskrona-2-seat-sofa-grann-bomstad-golden-brown-metal-s19270266/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/19270266/PS01_S01_NV01/isp3/glb_draco/19270266_PS01_S01_NV01_ISP3_2.0_f169d24f6a11422385f5211df64f5705.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_lillesater",
+    "name": "LILLESÄTER 3-seat sofa, gunnared bright green yellow",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30618492.glb",
+    "dimensions": {
+      "width": 2.02,
+      "depth": 0.9,
+      "height": 0.692
+    },
+    "description": "LILLESÄTER 3-seat sofa, gunnared bright green yellow",
+    "price_egp": 37995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30618492",
+      "url": "https://www.ikea.com/eg/en/p/lillesaeter-3-seat-sofa-gunnared-bright-green-yellow-30618492/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30618492/PS01_S01_NV01/rqp3/glb_draco/c9cb2b222a247bbd5586cf15a6bb4faa-30618492_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_friheten",
+    "name": "FRIHETEN Three-seat sofa-bed, bomstad black",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20341135.glb",
+    "dimensions": {
+      "width": 2.276,
+      "depth": 1.049,
+      "height": 0.861
+    },
+    "description": "FRIHETEN Three-seat sofa-bed, bomstad black",
+    "price_egp": 38995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20341135",
+      "url": "https://www.ikea.com/eg/en/p/friheten-three-seat-sofa-bed-bomstad-black-20341135/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20341135/PS01_S01_NV01/isp1/glb_draco/20341135_PS01_S01_NV01_ISP1_2.0_d4fa626c2eb341a5b42d6b101aa4bf57.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_kivik",
+    "name": "KIVIK 3-seat sofa, tibbleby beige grey",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/49440597.glb",
+    "dimensions": {
+      "width": 2.295,
+      "depth": 0.945,
+      "height": 0.845
+    },
+    "description": "KIVIK 3-seat sofa, tibbleby beige grey",
+    "price_egp": 41495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "49440597",
+      "url": "https://www.ikea.com/eg/en/p/kivik-3-seat-sofa-tibbleby-beige-grey-s49440597/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/49440597/PS01_S01_NV_01/simple/glb_draco/8119558fc7a947029009a419d4c1d5f8-G-49440597-20c26370d353e757c0ff6a28b2bf2602601bcc8c-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_applaryd",
+    "name": "ÄPPLARYD 2-seat sofa, lejde light grey",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80506227.glb",
+    "dimensions": {
+      "width": 2.01,
+      "depth": 0.95,
+      "height": 0.832
+    },
+    "description": "ÄPPLARYD 2-seat sofa, lejde light grey",
+    "price_egp": 49495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80506227",
+      "url": "https://www.ikea.com/eg/en/p/aepplaryd-2-seat-sofa-lejde-light-grey-80506227/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80506227/PS01_S01_NV01/rqp3/glb_draco/b84a00c6a08f4b6483d465db9c1c002d-80506227_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_barslov",
+    "name": "BÅRSLÖV 3-seat sofa-bed with chaise longue, barsloev tibbleby beige grey",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80541594.glb",
+    "dimensions": {
+      "width": 2.36,
+      "depth": 1.53,
+      "height": 0.9
+    },
+    "description": "BÅRSLÖV 3-seat sofa-bed with chaise longue, barsloev tibbleby beige grey",
+    "price_egp": 55995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80541594",
+      "url": "https://www.ikea.com/eg/en/p/barsloev-3-seat-sofa-bed-with-chaise-longue-tibbleby-beige-grey-80541594/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80541594/PS01_S01_NV01/rqp3/glb_draco/0491544565ca1118db8b19698f67ddfc-80541594_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_stockholm",
+    "name": "STOCKHOLM 2025 3-seat sofa, sundhamn beige",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90586092.glb",
+    "dimensions": {
+      "width": 2.353,
+      "depth": 1.032,
+      "height": 0.854
+    },
+    "description": "STOCKHOLM 2025 3-seat sofa, sundhamn beige",
+    "price_egp": 61995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90586092",
+      "url": "https://www.ikea.com/eg/en/p/stockholm-2025-3-seat-sofa-sundhamn-beige-90586092/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90586092/PS01_S01_NV01/rqp3/glb_draco/6c2a134335df4a44403c03a3e8e6d441-90586092_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_landskrona_0354",
+    "name": "LANDSKRONA 4-seat sofa, with chaise longue grann bomstad golden brown metal",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/59270354.glb",
+    "dimensions": {
+      "width": 2.836,
+      "depth": 1.594,
+      "height": 0.784
+    },
+    "description": "LANDSKRONA 4-seat sofa, with chaise longue grann bomstad golden brown metal",
+    "price_egp": 66390,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "59270354",
+      "url": "https://www.ikea.com/eg/en/p/landskrona-4-seat-sofa-with-chaise-longue-grann-bomstad-golden-brown-metal-s59270354/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/59270354/PS01_S01_NV01/isp3/glb_draco/59270354_PS01_S01_NV01_ISP3_2.0_c7dc7874f9ff4fe489cdb6a2647678b0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_viskafors",
+    "name": "VISKAFORS 3-seat sofa, lejde grey green brown",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/99443367.glb",
+    "dimensions": {
+      "width": 2.256,
+      "depth": 0.909,
+      "height": 0.743
+    },
+    "description": "VISKAFORS 3-seat sofa, lejde grey green brown",
+    "price_egp": 71195,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "99443367",
+      "url": "https://www.ikea.com/eg/en/p/viskafors-3-seat-sofa-lejde-grey-green-brown-s99443367/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/99443367/PS01_S01_NV_01/simple/glb_draco/bef513e59abce58236749e7e1eec48d1-G-99443367-008aa8349f63cdb91f5b40771c6656d4c362e5a5-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_kivik_3013",
+    "name": "KIVIK Corner sofa, 4-seat, kelinge grey turquoise",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/99443013.glb",
+    "dimensions": {
+      "width": 2.632,
+      "depth": 2.651,
+      "height": 0.86
+    },
+    "description": "KIVIK Corner sofa, 4-seat, kelinge grey turquoise",
+    "price_egp": 88490,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "99443013",
+      "url": "https://www.ikea.com/eg/en/p/kivik-corner-sofa-4-seat-kelinge-grey-turquoise-s99443013/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/99443013/PS01_S01_NV_01/simple/glb_draco/15ab7527b15a32c8c0143ee6417b2fa8-G-99443013-75c97fbc120dc09760d70ae535b7efab78e990df-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "sofa.ikea_glostad",
+    "name": "GLOSTAD 2-seat sofa, knisa dark grey",
+    "category": "sofa",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50489012.glb",
+    "dimensions": {
+      "width": 1.235,
+      "depth": 0.794,
+      "height": 0.766
+    },
+    "description": "GLOSTAD 2-seat sofa, knisa dark grey",
+    "price_egp": 9995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50489012",
+      "url": "https://www.ikea.com/eg/en/p/glostad-2-seat-sofa-knisa-dark-grey-50489012/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50489012/PS01_S01_NV01/rqp3/glb_draco/ebed5d130c3a5b6cd367e81f296d1256-50489012_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_poang",
+    "name": "POÄNG Armchair cushion, kelinge dark yellow",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00624908.glb",
+    "dimensions": {
+      "width": 0.567,
+      "depth": 0.852,
+      "height": 0.725
+    },
+    "description": "POÄNG Armchair cushion, kelinge dark yellow",
+    "price_egp": 2500,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00624908",
+      "url": "https://www.ikea.com/eg/en/p/poaeng-armchair-cushion-kelinge-dark-yellow-00624908/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/00624908/PS01_S01_NV01/rqp3/glb_draco/357b08576b0a8fecbeedb7a4b3492eb2-00624908_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_poang_5023",
+    "name": "POÄNG Armchair, walnut effect knisa light beige",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/89625023.glb",
+    "dimensions": {
+      "width": 0.686,
+      "depth": 0.815,
+      "height": 1.015
+    },
+    "description": "POÄNG Armchair, walnut effect knisa light beige",
+    "price_egp": 5495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "89625023",
+      "url": "https://www.ikea.com/eg/en/p/poaeng-armchair-walnut-effect-knisa-light-beige-s89625023/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/89625023/PS01_S01_NV_01/simple/glb_draco/09fb02d85e8aebcd03570af2e72c5114-G-89625023-cf41b93168f9105f0e34f68234e52eb777028810-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_agen",
+    "name": "AGEN Armchair with cushion, rattan norna natural",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/19390773.glb",
+    "dimensions": {
+      "width": 0.591,
+      "depth": 0.599,
+      "height": 0.805
+    },
+    "description": "AGEN Armchair with cushion, rattan norna natural",
+    "price_egp": 5995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "19390773",
+      "url": "https://www.ikea.com/eg/en/p/agen-armchair-with-cushion-rattan-norna-natural-s19390773/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/19390773/PS01_S01_NV_01/simple/glb_draco/6ca875f749cd449a9d7dffd82e4ba7ba-G-19390773-50080de67abd83b093271c9a7d2d0f3d85aa38c6-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_herrakra",
+    "name": "HERRÅKRA Armchair, vissle grey",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40544716.glb",
+    "dimensions": {
+      "width": 0.706,
+      "depth": 0.659,
+      "height": 0.724
+    },
+    "description": "HERRÅKRA Armchair, vissle grey",
+    "price_egp": 9995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40544716",
+      "url": "https://www.ikea.com/eg/en/p/herrakra-armchair-vissle-grey-40544716/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40544716/PS01_S01_NV01/rqp3/glb_draco/d9a25a20a4414b75bdeff28727cc60db-40544716_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_salno",
+    "name": "SALNÖ Armchair, rattan",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60500778.glb",
+    "dimensions": {
+      "width": 0.643,
+      "depth": 0.837,
+      "height": 1.101
+    },
+    "description": "SALNÖ Armchair, rattan",
+    "price_egp": 10995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60500778",
+      "url": "https://www.ikea.com/eg/en/p/salnoe-armchair-rattan-60500778/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/60500778/LPT_S01_NV01/rqp3/glb_draco/05fa2639f0ebb484beec924efee9d72d-60500778_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_tullsta",
+    "name": "TULLSTA Armchair, nordvalla medium grey",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/59284662.glb",
+    "dimensions": {
+      "width": 0.819,
+      "depth": 0.724,
+      "height": 0.776
+    },
+    "description": "TULLSTA Armchair, nordvalla medium grey",
+    "price_egp": 13995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "59284662",
+      "url": "https://www.ikea.com/eg/en/p/tullsta-armchair-nordvalla-medium-grey-s59284662/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/59284662/PS01_S01_NV01/isp1/glb_draco/59284662_PS01_S01_NV01_ISP1_2.0_29c50ebf8fc341d998d83683601ab58f.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_buskbo",
+    "name": "BUSKBO Armchair, rattan",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70434311.glb",
+    "dimensions": {
+      "width": 0.711,
+      "depth": 0.631,
+      "height": 0.752
+    },
+    "description": "BUSKBO Armchair, rattan",
+    "price_egp": 14995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70434311",
+      "url": "https://www.ikea.com/eg/en/p/buskbo-armchair-rattan-70434311/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70434311/PS01_S01_NV01/rqp3/glb_draco/b01589c6c19348eaebdc4df3bccf022b-70434311_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_oskarshamn",
+    "name": "OSKARSHAMN Wing chair, tibbleby beige grey",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20523611.glb",
+    "dimensions": {
+      "width": 0.835,
+      "depth": 0.88,
+      "height": 0.994
+    },
+    "description": "OSKARSHAMN Wing chair, tibbleby beige grey",
+    "price_egp": 17495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20523611",
+      "url": "https://www.ikea.com/eg/en/p/oskarshamn-wing-chair-tibbleby-beige-grey-20523611/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20523611/PS01_S01_NV01/rqp3/glb_draco/951eb54c4798430992fd859b46d26e69-20523611_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_stockholm",
+    "name": "STOCKHOLM 2025 Armchair, djurmo grey white",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20594750.glb",
+    "dimensions": {
+      "width": 0.776,
+      "depth": 0.74,
+      "height": 0.686
+    },
+    "description": "STOCKHOLM 2025 Armchair, djurmo grey white",
+    "price_egp": 19995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20594750",
+      "url": "https://www.ikea.com/eg/en/p/stockholm-2025-armchair-djurmo-grey-white-20594750/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20594750/PS01_S01_NV01/rqp3/glb_draco/4762d92f387df8665b35f1ffc10ca854-20594750_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_saltsjobaden",
+    "name": "SALTSJÖBADEN Armchair, fridtuna light beige",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/19599579.glb",
+    "dimensions": {
+      "width": 0.93,
+      "depth": 0.82,
+      "height": 0.9
+    },
+    "description": "SALTSJÖBADEN Armchair, fridtuna light beige",
+    "price_egp": 23495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "19599579",
+      "url": "https://www.ikea.com/eg/en/p/saltsjoebaden-armchair-fridtuna-light-beige-s19599579/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/19599579/PS01_S01_NV_01/simple/glb_draco/75a10e8530bf766f572d84cd9eb9fb0d-G-19599579-2b8c3b40c2d450bd905c05ef5dd9d341b1f92f9c-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_strandmon",
+    "name": "STRANDMON Armchair and footstool, grann bomstad dark brown",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/09483904.glb",
+    "dimensions": {
+      "width": 0.81,
+      "depth": 1.592,
+      "height": 1.013
+    },
+    "description": "STRANDMON Armchair and footstool, grann bomstad dark brown",
+    "price_egp": 33490,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "09483904",
+      "url": "https://www.ikea.com/eg/en/p/strandmon-armchair-and-footstool-grann-bomstad-dark-brown-s09483904/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/09483904/PS01_S01_NV_01/simple/glb_draco/83d751a3a45a49f183057559d622bafe-G-09483904-e0a3dfc88994e2f822cb39b48f26766a92ce31ff-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "stool.ikea_gultarp",
+    "name": "GULTARP Stool, light yellow remmarn yellow",
+    "category": "stool",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20612990.glb",
+    "dimensions": {
+      "width": 0.408,
+      "depth": 0.408,
+      "height": 0.44
+    },
+    "description": "GULTARP Stool, light yellow remmarn yellow",
+    "price_egp": 695,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20612990",
+      "url": "https://www.ikea.com/eg/en/p/gultarp-stool-light-yellow-remmarn-yellow-20612990/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20612990/PS01_S01_NV01/rqp3/glb_draco/f223c49f7d4c504bf4678ba1be40acf8-20612990_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "stool.ikea_poang",
+    "name": "POÄNG Footstool cushion, kelinge beige",
+    "category": "stool",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90624980.glb",
+    "dimensions": {
+      "width": 0.552,
+      "depth": 0.508,
+      "height": 0.11
+    },
+    "description": "POÄNG Footstool cushion, kelinge beige",
+    "price_egp": 2000,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90624980",
+      "url": "https://www.ikea.com/eg/en/p/poaeng-footstool-cushion-kelinge-beige-90624980/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90624980/PS01_S01_NV01/rqp3/glb_draco/e57d0d60aba6649de7b58de4dd52b1f3-90624980_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "stool.ikea_sandared",
+    "name": "SANDARED Pouffe 56 cm, grey",
+    "category": "stool",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00385309.glb",
+    "dimensions": {
+      "width": 0.56,
+      "depth": 0.56,
+      "height": 0.41
+    },
+    "description": "SANDARED Pouffe 56 cm, grey",
+    "price_egp": 2995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00385309",
+      "url": "https://www.ikea.com/eg/en/p/sandared-pouffe-grey-00385309/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/00385309/PS01_S01_NV_01/simple/glb_draco/be48adb2bf67d06f8bda106c4e6d8537-G-00385309-123a147bc0164a6c3d38ad373c0c4e4424bd4a46-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "stool.ikea_sakarias",
+    "name": "SAKARIAS Stool, black kvillsfors",
+    "category": "stool",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/59417723.glb",
+    "dimensions": {
+      "width": 0.51,
+      "depth": 0.39,
+      "height": 0.495
+    },
+    "description": "SAKARIAS Stool, black kvillsfors",
+    "price_egp": 3295,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "59417723",
+      "url": "https://www.ikea.com/eg/en/p/sakarias-stool-black-kvillsfors-s59417723/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/59417723/PS01_S01_NV01/rqp3/glb_draco/59417723-glb_draco-4.0_0f06808c51c148289e62ddfe60f74fda.glb?cn=pip"
+    }
+  },
+  {
+    "key": "stool.ikea_aterloga",
+    "name": "ÅTERLÖGA Pouffe, aterloega with storage kilanda light blue",
+    "category": "stool",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00570241.glb",
+    "dimensions": {
+      "width": 0.492,
+      "depth": 0.496,
+      "height": 0.394
+    },
+    "description": "ÅTERLÖGA Pouffe, aterloega with storage kilanda light blue",
+    "price_egp": 3995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00570241",
+      "url": "https://www.ikea.com/eg/en/p/aterloega-pouffe-with-storage-kilanda-light-blue-00570241/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/00570241/LPT_S01_NV01/rqp3/glb_draco/66b3f36b4bf5d4fd90c90f240084607c-00570241_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "stool.ikea_gamlehult",
+    "name": "GAMLEHULT Footstool with storage, rattan anthracite",
+    "category": "stool",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10434309.glb",
+    "dimensions": {
+      "width": 0.62,
+      "depth": 0.525,
+      "height": 0.36
+    },
+    "description": "GAMLEHULT Footstool with storage, rattan anthracite",
+    "price_egp": 5995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10434309",
+      "url": "https://www.ikea.com/eg/en/p/gamlehult-footstool-with-storage-rattan-anthracite-10434309/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/10434309/PS01_S01_NV_01/simple/glb_draco/2330685bf35f40da95c371661f9d51e2-G-10434309-6ab7cd502063479024ef62f2a34fd9d6e3277faf-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "stool.ikea_sandared_3970",
+    "name": "SANDARED Pouffe 71 cm, dark blue",
+    "category": "stool",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50363970.glb",
+    "dimensions": {
+      "width": 0.7,
+      "depth": 0.711,
+      "height": 0.438
+    },
+    "description": "SANDARED Pouffe 71 cm, dark blue",
+    "price_egp": 7995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50363970",
+      "url": "https://www.ikea.com/eg/en/p/sandared-pouffe-dark-blue-50363970/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50363970/PS01_S01_NV01/rqp3/glb_draco/2bfd5eb60f824e91854ff4189386b3d6-50363970_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "stool.ikea_norden",
+    "name": "NORDEN / KYRRE Table and 4 stools 26/89/152 cm, birch birch",
+    "category": "stool",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/79568891.glb",
+    "dimensions": {
+      "width": 1.52,
+      "depth": 1.62,
+      "height": 0.74
+    },
+    "description": "NORDEN / KYRRE Table and 4 stools 26/89/152 cm, birch birch",
+    "price_egp": 35975,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "79568891",
+      "url": "https://www.ikea.com/eg/en/p/norden-kyrre-table-and-4-stools-birch-birch-s79568891/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/79568891/PS01_S01_NV_01/simple/glb/a5fb748723aec79483706a6b607787f8-G-79568891-ceb7f93495201274e3fcfaf9ece70ba65e4d039c-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "dining_table.ikea_danderyd",
+    "name": "DANDERYD Dining table 180x90 cm, black",
+    "category": "dining_table",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80568729.glb",
+    "dimensions": {
+      "width": 1.8,
+      "depth": 0.9,
+      "height": 0.75
+    },
+    "description": "DANDERYD Dining table 180x90 cm, black",
+    "price_egp": 21995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80568729",
+      "url": "https://www.ikea.com/eg/en/p/danderyd-dining-table-black-80568729/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80568729/PS01_S01_NV01/rqp3/glb_draco/535e5ebcd9f49f4493539692e58ed738-80568729_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "dining_table.ikea_klimpfjall",
+    "name": "KLIMPFJÄLL Dining table 240x95 cm, grey brown",
+    "category": "dining_table",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30434657.glb",
+    "dimensions": {
+      "width": 2.4,
+      "depth": 0.95,
+      "height": 0.749
+    },
+    "description": "KLIMPFJÄLL Dining table 240x95 cm, grey brown",
+    "price_egp": 35995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30434657",
+      "url": "https://www.ikea.com/eg/en/p/klimpfjaell-dining-table-grey-brown-30434657/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30434657/PS01_S01_NV01/iqp3/glb_draco/f513a06bb5cc4d57b60e98ee6e2e3a72-30434657_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "dining_table.ikea_skogsta",
+    "name": "SKOGSTA Dining table 235x100 cm, acacia black",
+    "category": "dining_table",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70419264.glb",
+    "dimensions": {
+      "width": 2.35,
+      "depth": 1.005,
+      "height": 0.743
+    },
+    "description": "SKOGSTA Dining table 235x100 cm, acacia black",
+    "price_egp": 49995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70419264",
+      "url": "https://www.ikea.com/eg/en/p/skogsta-dining-table-acacia-black-70419264/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70419264/PS01_S01_NV01/isp3/glb_draco/70419264_PS01_S01_NV01_ISP3_2.0_e93bc3ce4ae84e11bb55320294528d5e.glb?cn=pip"
+    }
+  },
+  {
+    "key": "chair.ikea_grotan",
+    "name": "GRÖTÅN Chair, groetan tibbleby dark beige",
     "category": "chair",
-    "profile_tags": ["japandi"],
-    "glb_url": "/assets/classic_white_armchair.glb",
-    "dimensions": {"width": 0.85, "depth": 0.85, "height": 0.9},
-    "description": "Curved classic armchair in cream upholstery",
-    "transform": {"rotationY": 225}
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10610425.glb",
+    "dimensions": {
+      "width": 0.43,
+      "depth": 0.488,
+      "height": 0.801
+    },
+    "description": "GRÖTÅN Chair, groetan tibbleby dark beige",
+    "price_egp": 2295,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10610425",
+      "url": "https://www.ikea.com/eg/en/p/groetan-chair-tibbleby-dark-beige-10610425/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/10610425/PS01_S01_NV01/rqp3/glb_draco/788ea87be3aaecd2c8d2562de24c650b-10610425_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
   },
   {
-    "key": "chair.leather_lounge",
-    "name": "Leather Lounge Chair",
+    "key": "chair.ikea_krylbo",
+    "name": "KRYLBO Swivel chair, tonerud blue",
     "category": "chair",
-    "profile_tags": ["tadao_ando", "kelly_wearstler"],
-    "glb_url": "/assets/leather_armchair.glb",
-    "dimensions": {"width": 0.85, "depth": 0.9, "height": 0.95},
-    "description": "Mid-century leather lounge chair on a wooden base",
-    "transform": {"rotationY": 90}
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50573591.glb",
+    "dimensions": {
+      "width": 0.635,
+      "depth": 0.635,
+      "height": 0.77
+    },
+    "description": "KRYLBO Swivel chair, tonerud blue",
+    "price_egp": 6195,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50573591",
+      "url": "https://www.ikea.com/eg/en/p/krylbo-swivel-chair-tonerud-blue-50573591/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50573591/LPT_S01_NV01/rqp3/glb_draco/f917ce0276d0f5484c964907f8f81f51-50573591_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
   },
   {
-    "key": "table.coffee_brown_classic",
-    "name": "Classic Brown Coffee Table",
+    "key": "chair.ikea_skansnas",
+    "name": "SKANSNÄS Chair, brown beech",
+    "category": "chair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70563242.glb",
+    "dimensions": {
+      "width": 0.483,
+      "depth": 0.52,
+      "height": 0.789
+    },
+    "description": "SKANSNÄS Chair, brown beech",
+    "price_egp": 7995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70563242",
+      "url": "https://www.ikea.com/eg/en/p/skansnaes-chair-brown-beech-70563242/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70563242/PS01_S01_NV01/rqp3/glb_draco/d84a620406b090321b4350776d8a991d-70563242_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "chair.ikea_bjorkberget",
+    "name": "BJÖRKBERGET Swivel chair, idekulla blue",
+    "category": "chair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60481794.glb",
+    "dimensions": {
+      "width": 0.571,
+      "depth": 0.577,
+      "height": 0.887
+    },
+    "description": "BJÖRKBERGET Swivel chair, idekulla blue",
+    "price_egp": 7995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60481794",
+      "url": "https://www.ikea.com/eg/en/p/bjoerkberget-swivel-chair-idekulla-blue-60481794/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/60481794/PS01_S01_NV01/rqp3/glb_draco/063868cb67a5c2dfe6691705e931a53a-60481794_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "chair.ikea_renberget",
+    "name": "RENBERGET Swivel chair, bomstad black",
+    "category": "chair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60493546.glb",
+    "dimensions": {
+      "width": 0.677,
+      "depth": 0.654,
+      "height": 1.025
+    },
+    "description": "RENBERGET Swivel chair, bomstad black",
+    "price_egp": 9995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60493546",
+      "url": "https://www.ikea.com/eg/en/p/renberget-swivel-chair-bomstad-black-60493546/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/60493546/PS01_S01_NV01/rqp3/glb_draco/632dfce80da64e17946c303fb38d9099-60493546_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "chair.ikea_smorkull",
+    "name": "SMÖRKULL Office chair with armrests, graesnaes dark grey",
+    "category": "chair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80503436.glb",
+    "dimensions": {
+      "width": 0.674,
+      "depth": 0.686,
+      "height": 1.055
+    },
+    "description": "SMÖRKULL Office chair with armrests, graesnaes dark grey",
+    "price_egp": 14995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80503436",
+      "url": "https://www.ikea.com/eg/en/p/smoerkull-office-chair-with-armrests-graesnaes-dark-grey-80503436/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80503436/LPT_S01_NV01/rqp3/glb_draco/92708a5d29bac64c886f6114e4db8960-80503436_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "chair.ikea_hattefjall",
+    "name": "HATTEFJÄLL Office chair with armrests, gunnared beige white",
+    "category": "chair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60538955.glb",
+    "dimensions": {
+      "width": 0.681,
+      "depth": 0.651,
+      "height": 0.929
+    },
+    "description": "HATTEFJÄLL Office chair with armrests, gunnared beige white",
+    "price_egp": 23995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60538955",
+      "url": "https://www.ikea.com/eg/en/p/hattefjaell-office-chair-with-armrests-gunnared-beige-white-60538955/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/49252119/PS01_S01_NV_01/simple/glb_draco/77516c2f42644600a18884a284e0e438-G-49252119-23dd294acd558966bce8e1b29a5caa03eba27767-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "table.ikea_lack",
+    "name": "LACK Coffee table 90x55 cm, white",
     "category": "table",
-    "profile_tags": ["japandi", "tadao_ando"],
-    "glb_url": "/assets/clasisic_brown_coffee_table.glb",
-    "dimensions": {"width": 1.2, "depth": 0.7, "height": 0.4},
-    "description": "Warm brown timber coffee table with a tapered profile"
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90449905.glb",
+    "dimensions": {
+      "width": 0.9,
+      "depth": 0.55,
+      "height": 0.449
+    },
+    "description": "LACK Coffee table 90x55 cm, white",
+    "price_egp": 1995,
+    "retailer": "IKEA",
+    "transform": {
+      "rotationY": 90
+    },
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90449905",
+      "url": "https://www.ikea.com/eg/en/p/lack-coffee-table-white-90449905/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90449905/PS01_S01_NV01/iqp3/glb_draco/a7609eb41d544ac7ac021e7c4e944fe1-90449905_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
   },
   {
-    "key": "table.coffee_glass",
-    "name": "Glass Coffee Table",
+    "key": "table.ikea_torsjo",
+    "name": "TORSJÖ Coffee table 88 cm, gold effect glass",
     "category": "table",
-    "profile_tags": ["kelly_wearstler"],
-    "glb_url": "/assets/glass_cofee_table.glb",
-    "dimensions": {"width": 1.2, "depth": 0.7, "height": 0.4},
-    "description": "Minimal glass-top coffee table on a metal frame"
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50590406.glb",
+    "dimensions": {
+      "width": 0.885,
+      "depth": 0.885,
+      "height": 0.454
+    },
+    "description": "TORSJÖ Coffee table 88 cm, gold effect glass",
+    "price_egp": 8495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50590406",
+      "url": "https://www.ikea.com/eg/en/p/torsjoe-coffee-table-gold-effect-glass-50590406/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50590406/LPT_S01_NV01/rqp3/glb_draco/ca32d1d010b322178010c3009f5e9739-50590406_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
   },
   {
-    "key": "table.record_cabinet",
-    "name": "Record Cabinet",
+    "key": "table.ikea_stockholm",
+    "name": "STOCKHOLM Nest of tables, set of 2, walnut veneer",
     "category": "table",
-    "profile_tags": ["kelly_wearstler"],
-    "glb_url": "/assets/record_table.glb",
-    "dimensions": {"width": 1.0, "depth": 0.5, "height": 0.6},
-    "description": "Low record cabinet with vintage character"
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10239713.glb",
+    "dimensions": {
+      "width": 0.873,
+      "depth": 0.758,
+      "height": 0.36
+    },
+    "description": "STOCKHOLM Nest of tables, set of 2, walnut veneer",
+    "price_egp": 9495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10239713",
+      "url": "https://www.ikea.com/eg/en/p/stockholm-nest-of-tables-set-of-2-walnut-veneer-10239713/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/10239713/PS01_S01_NV01/isp3/glb_draco/10239713_PS01_S01_NV01_ISP3_2.0_fa6406e1af2d40b486f6d3874a725c62.glb?cn=pip"
+    }
   },
   {
-    "key": "table.side_marble",
-    "name": "White Marble Side Table",
+    "key": "table.ikea_borgeby",
+    "name": "BORGEBY Coffee table 70 cm, black",
     "category": "table",
-    "profile_tags": ["tadao_ando", "kelly_wearstler", "japandi"],
-    "glb_url": "/assets/white_marble_side_table.glb",
-    "dimensions": {"width": 0.45, "depth": 0.45, "height": 0.55},
-    "description": "Honed white marble side table on a slim base"
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30500355.glb",
+    "dimensions": {
+      "width": 0.7,
+      "depth": 0.7,
+      "height": 0.42
+    },
+    "description": "BORGEBY Coffee table 70 cm, black",
+    "price_egp": 9995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30500355",
+      "url": "https://www.ikea.com/eg/en/p/borgeby-coffee-table-black-30500355/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30500355/PS01_S01_NV01/iqp3/glb_draco/95e9c6583a0643758225ed1f1cc34951-30500355_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
   },
   {
-    "key": "lamp.floor_black_minimal",
-    "name": "Black Floor Lamp",
-    "category": "lamp",
-    "profile_tags": ["tadao_ando", "japandi"],
-    "glb_url": "/assets/black_floor_lamp.glb",
-    "dimensions": {"width": 0.4, "depth": 0.4, "height": 1.6},
-    "description": "Minimal black floor lamp with a clean linear silhouette",
-    "transform": {"rotationY": 90}
+    "key": "table.ikea_vitteryd",
+    "name": "VITTERYD Adjustable coffee table 97 cm, white",
+    "category": "table",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20530065.glb",
+    "dimensions": {
+      "width": 0.972,
+      "depth": 0.622,
+      "height": 0.494
+    },
+    "description": "VITTERYD Adjustable coffee table 97 cm, white",
+    "price_egp": 10995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20530065",
+      "url": "https://www.ikea.com/eg/en/p/vitteryd-adjustable-coffee-table-white-20530065/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20530065/PS01_S01_NV01/rqp3/glb_draco/19694cabaa2d7cd1e7c92713d3ae4645-20530065_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
   },
   {
-    "key": "lamp.floor_gold_statement",
-    "name": "Gold Floor Lamp",
-    "category": "lamp",
-    "profile_tags": ["kelly_wearstler"],
-    "glb_url": "/assets/gold_floor_lamp.glb",
-    "dimensions": {"width": 0.5, "depth": 0.9, "height": 1.9},
-    "description": "Brass arc floor lamp with a sculptural curve"
+    "key": "table.ikea_valnas",
+    "name": "VALNÄS Coffee table 118x72 cm, oak veneer",
+    "category": "table",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20628038.glb",
+    "dimensions": {
+      "width": 1.175,
+      "depth": 0.715,
+      "height": 0.503
+    },
+    "description": "VALNÄS Coffee table 118x72 cm, oak veneer",
+    "price_egp": 14995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20628038",
+      "url": "https://www.ikea.com/eg/en/p/valnaes-coffee-table-oak-veneer-20628038/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20628038/PS01_S01_NV01/rqp3/glb_draco/d77ada97a6613809462575be9140c980-20628038_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
   },
   {
-    "key": "shelf.bookshelf_tall",
-    "name": "Tall Bookshelf",
+    "key": "nightstand.ikea_lack",
+    "name": "LACK Side table 35x35 cm, white",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30514791.glb",
+    "dimensions": {
+      "width": 0.35,
+      "depth": 0.35,
+      "height": 0.35
+    },
+    "description": "LACK Side table 35x35 cm, white",
+    "price_egp": 495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30514791",
+      "url": "https://www.ikea.com/eg/en/p/lack-side-table-white-30514791/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30514791/PS01_S01_NV01/iqp3/glb_draco/2d2757d79bc94c7293886fa4864a66a9-30514791_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_tingby",
+    "name": "TINGBY Side table on castors 50x50 cm, white",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20295930.glb",
+    "dimensions": {
+      "width": 0.512,
+      "depth": 0.512,
+      "height": 0.45
+    },
+    "description": "TINGBY Side table on castors 50x50 cm, white",
+    "price_egp": 1495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20295930",
+      "url": "https://www.ikea.com/eg/en/p/tingby-side-table-on-castors-white-20295930/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20295930/PS01_S01_NV01/iqp3/glb_draco/6b0e4f5ead01409c8226bafb2651f631-20295930_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_ikea",
+    "name": "IKEA PS 2026 Side table 50x40 cm, dark red",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80621067.glb",
+    "dimensions": {
+      "width": 0.502,
+      "depth": 0.396,
+      "height": 0.664
+    },
+    "description": "IKEA PS 2026 Side table 50x40 cm, dark red",
+    "price_egp": 2495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80621067",
+      "url": "https://www.ikea.com/eg/en/p/ikea-ps-2026-side-table-dark-red-80621067/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80621067/PS01_S01_NV01/rqp3/glb_draco/02b8c7b27806326594502c599c60468c-80621067_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_ammaryd",
+    "name": "ÄMMARYD Side table 59x40 cm, white",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80609126.glb",
+    "dimensions": {
+      "width": 0.585,
+      "depth": 0.4,
+      "height": 0.583
+    },
+    "description": "ÄMMARYD Side table 59x40 cm, white",
+    "price_egp": 2995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80609126",
+      "url": "https://www.ikea.com/eg/en/p/aemmaryd-side-table-white-80609126/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80609126/PS01_S01_NV01/rqp3/glb_draco/518e3dbdff2f7616811d5ac31a7f1cd2-80609126_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_burvik",
+    "name": "BURVIK Side table 38 cm, black",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70340384.glb",
+    "dimensions": {
+      "width": 0.444,
+      "depth": 0.444,
+      "height": 0.776
+    },
+    "description": "BURVIK Side table 38 cm, black",
+    "price_egp": 3795,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70340384",
+      "url": "https://www.ikea.com/eg/en/p/burvik-side-table-black-70340384/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70340384/PS01_S01_NV01/iqp3/glb_draco/6e97814149294b2a887a1a912b70b2cf-70340384_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_tranered",
+    "name": "TRANERED Side table, black",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30609001.glb",
+    "dimensions": {
+      "width": 0.439,
+      "depth": 0.439,
+      "height": 0.52
+    },
+    "description": "TRANERED Side table, black",
+    "price_egp": 3995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30609001",
+      "url": "https://www.ikea.com/eg/en/p/tranered-side-table-black-30609001/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30609001/PS01_S01_NV01/rqp3/glb_draco/ac0ac72d124e63024a718c03cfce453d-30609001_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_lovbacken",
+    "name": "LÖVBACKEN Side table 77x39 cm, medium brown",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80270125.glb",
+    "dimensions": {
+      "width": 0.775,
+      "depth": 0.439,
+      "height": 0.516
+    },
+    "description": "LÖVBACKEN Side table 77x39 cm, medium brown",
+    "price_egp": 5495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80270125",
+      "url": "https://www.ikea.com/eg/en/p/loevbacken-side-table-medium-brown-80270125/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80270125/PS01_S01_NV01/iqp3/glb_draco/bfbd36456dac4bd486411a300f5065d2-80270125_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_tonstad",
+    "name": "TONSTAD Bedside table 40x40x59 cm, off white",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80510007.glb",
+    "dimensions": {
+      "width": 0.401,
+      "depth": 0.401,
+      "height": 0.59
+    },
+    "description": "TONSTAD Bedside table 40x40x59 cm, off white",
+    "price_egp": 6495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80510007",
+      "url": "https://www.ikea.com/eg/en/p/tonstad-bedside-table-off-white-80510007/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80510007/LPT_S01_NV01/rqp3/glb_draco/84798f057f6e047067429b03d3f7f20c-80510007_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_frotorp",
+    "name": "FRÖTORP Side table 48 cm, white chrome plated white glass",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30622093.glb",
+    "dimensions": {
+      "width": 0.483,
+      "depth": 0.483,
+      "height": 0.449
+    },
+    "description": "FRÖTORP Side table 48 cm, white chrome plated white glass",
+    "price_egp": 7995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30622093",
+      "url": "https://www.ikea.com/eg/en/p/froetorp-side-table-white-chrome-plated-white-glass-30622093/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30622093/PS01_S01_NV01/rqp3/glb_draco/c8d2d0c3a701e60b997f40df14f0c595-30622093_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_nordkisa",
+    "name": "NORDKISA Bedside table 40x40 cm, bamboo",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60447677.glb",
+    "dimensions": {
+      "width": 0.4,
+      "depth": 0.4,
+      "height": 0.675
+    },
+    "description": "NORDKISA Bedside table 40x40 cm, bamboo",
+    "price_egp": 8995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60447677",
+      "url": "https://www.ikea.com/eg/en/p/nordkisa-bedside-table-bamboo-60447677/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/60447677/PS01_S01_NV01/isp3/glb_draco/60447677_PS01_S01_NV01_ISP3_2.0_6959ed4d8d9f4250b3ac73c21f7530de.glb?cn=pip"
+    }
+  },
+  {
+    "key": "desk.ikea_skrutt",
+    "name": "SKRUTT Desk pad 65x45 cm, black",
+    "category": "desk",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60291746.glb",
+    "dimensions": {
+      "width": 0.65,
+      "depth": 0.45,
+      "height": 0.002
+    },
+    "description": "SKRUTT Desk pad 65x45 cm, black",
+    "price_egp": 429,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60291746",
+      "url": "https://www.ikea.com/eg/en/p/skrutt-desk-pad-black-60291746/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/60291746/PS01_S01_NV01/iqp3/glb_draco/596e623b25f141bda50b0eea3da9be82-60291746_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "desk.ikea_lagkapten",
+    "name": "LAGKAPTEN / SPÄND Desk 120x60 cm, grid multicolour white",
+    "category": "desk",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/99582773.glb",
+    "dimensions": {
+      "width": 1.2,
+      "depth": 0.6,
+      "height": 0.734
+    },
+    "description": "LAGKAPTEN / SPÄND Desk 120x60 cm, grid multicolour white",
+    "price_egp": 4895,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "99582773",
+      "url": "https://www.ikea.com/eg/en/p/lagkapten-spaend-desk-grid-multicolour-white-s99582773/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/99582773/PS01_S01_NV01/rqp3/glb_draco/8d84c82669675838ce66a27e61131cf4-99582773_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "desk.ikea_mittplan",
+    "name": "MITTPLAN Desk 80x60 cm, white",
+    "category": "desk",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10549428.glb",
+    "dimensions": {
+      "width": 0.836,
+      "depth": 0.614,
+      "height": 0.97
+    },
+    "description": "MITTPLAN Desk 80x60 cm, white",
+    "price_egp": 7895,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10549428",
+      "url": "https://www.ikea.com/eg/en/p/mittplan-desk-white-10549428/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/10549428/PS01_S01_NV_01/simple/glb/e5ec33d41d63cce5e45b0757d1b1c5f7-G-10549428-5f854120c2dc03ec8a4718482cc861a8bfd8be4c-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "desk.ikea_relatera",
+    "name": "RELATERA Desk combination 117x60 cm, white",
+    "category": "desk",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/69555766.glb",
+    "dimensions": {
+      "width": 1.175,
+      "depth": 0.6,
+      "height": 0.752
+    },
+    "description": "RELATERA Desk combination 117x60 cm, white",
+    "price_egp": 12695,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "69555766",
+      "url": "https://www.ikea.com/eg/en/p/relatera-desk-combination-white-s69555766/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/69555766/PS01_S01_NV_01/simple/glb/a9a1fae80a7f875dbf853ac2a8da3829-G-69555766-aef95fac2a521f033bec4fc6635b4bed5971fc92-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "desk.ikea_malm",
+    "name": "MALM Desk 140x65 cm, white",
+    "category": "desk",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60214159.glb",
+    "dimensions": {
+      "width": 1.401,
+      "depth": 0.652,
+      "height": 0.731
+    },
+    "description": "MALM Desk 140x65 cm, white",
+    "price_egp": 15795,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60214159",
+      "url": "https://www.ikea.com/eg/en/p/malm-desk-white-60214159/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/60214159/PS01_S01_NV01/isp3/glb_draco/60214159_PS01_S01_NV01_ISP3_2.0_ac9e4392b815416c96ebb7729657b025.glb?cn=pip"
+    }
+  },
+  {
+    "key": "desk.ikea_kullaberg",
+    "name": "KULLABERG Desk 110x70 cm, pine",
+    "category": "desk",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80499444.glb",
+    "dimensions": {
+      "width": 1.1,
+      "depth": 0.7,
+      "height": 0.746
+    },
+    "description": "KULLABERG Desk 110x70 cm, pine",
+    "price_egp": 21995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80499444",
+      "url": "https://www.ikea.com/eg/en/p/kullaberg-desk-pine-80499444/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80499444/PS01_S01_NV01/iqp3/glb_draco/e4ac561922d5419089e55af5ebe6af6f-80499444_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_lack",
+    "name": "LACK TV bench 90x26x45 cm, black",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90243297.glb",
+    "dimensions": {
+      "width": 0.9,
+      "depth": 0.267,
+      "height": 0.449
+    },
+    "description": "LACK TV bench 90x26x45 cm, black",
+    "price_egp": 1295,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90243297",
+      "url": "https://www.ikea.com/eg/en/p/lack-tv-bench-black-90243297/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90243297/PS01_S01_NV01/iqp3/glb_draco/2e2a08f66c8149269bc3bb389177b452-90243297_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_besta",
+    "name": "BESTÅ TV bench 120x40x64 cm, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40299890.glb",
+    "dimensions": {
+      "width": 1.2,
+      "depth": 0.396,
+      "height": 0.65
+    },
+    "description": "BESTÅ TV bench 120x40x64 cm, white",
+    "price_egp": 6495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40299890",
+      "url": "https://www.ikea.com/eg/en/p/besta-tv-bench-white-40299890/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40299890/PS01_S01_NV01/iqp3/glb_draco/e9a1c2ef8b394ad69da0c99d19772b4c-40299890_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_skruvby",
+    "name": "SKRUVBY TV bench 156x38x60 cm, black blue",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10520364.glb",
+    "dimensions": {
+      "width": 1.566,
+      "depth": 0.387,
+      "height": 0.601
+    },
+    "description": "SKRUVBY TV bench 156x38x60 cm, black blue",
+    "price_egp": 8995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10520364",
+      "url": "https://www.ikea.com/eg/en/p/skruvby-tv-bench-black-blue-10520364/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/10520364/PS01_S01_NV01/rqp3/glb_draco/140d43c56f814fb38c4c79f982b894f4-10520364_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_jattesta",
+    "name": "JÄTTESTA TV bench 160x40x49 cm, black",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70508934.glb",
+    "dimensions": {
+      "width": 1.606,
+      "depth": 0.403,
+      "height": 0.494
+    },
+    "description": "JÄTTESTA TV bench 160x40x49 cm, black",
+    "price_egp": 12995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70508934",
+      "url": "https://www.ikea.com/eg/en/p/jaettesta-tv-bench-black-70508934/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70508934/PS01_S01_NV01/rqp3/glb_draco/50a1e09deefc4b2bbe12a9dc19f34bee-70508934_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_hauga",
+    "name": "HAUGA TV bench 206x46x54 cm, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80593385.glb",
+    "dimensions": {
+      "width": 2.06,
+      "depth": 0.472,
+      "height": 0.535
+    },
+    "description": "HAUGA TV bench 206x46x54 cm, white",
+    "price_egp": 15495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80593385",
+      "url": "https://www.ikea.com/eg/en/p/hauga-tv-bench-white-80593385/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80593385/PS01_S01_NV01/rqp3/glb_draco/58ef25c2e51931affd9697321cc85d0f-80593385_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_havsta",
+    "name": "HAVSTA TV bench with plinth 160x47x62 cm, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10529270.glb",
+    "dimensions": {
+      "width": 1.595,
+      "depth": 0.472,
+      "height": 0.617
+    },
+    "description": "HAVSTA TV bench with plinth 160x47x62 cm, white",
+    "price_egp": 17995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10529270",
+      "url": "https://www.ikea.com/eg/en/p/havsta-tv-bench-with-plinth-white-10529270/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/10529270/LPT_S01_NV01/rqp3/glb_draco/31f6cdb960ffa91790b8d6744fa91e8f-10529270_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_stockholm",
+    "name": "STOCKHOLM 2025 TV bench with sliding doors 179x42x56 cm, oak veneer",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40586508.glb",
+    "dimensions": {
+      "width": 1.788,
+      "depth": 0.432,
+      "height": 0.562
+    },
+    "description": "STOCKHOLM 2025 TV bench with sliding doors 179x42x56 cm, oak veneer",
+    "price_egp": 21995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40586508",
+      "url": "https://www.ikea.com/eg/en/p/stockholm-2025-tv-bench-with-sliding-doors-oak-veneer-40586508/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40586508/LPT_S01_NV01/rqp3/glb_draco/9cf56c69a16ba9b4fd2a1eec40f2dee0-40586508_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_fryksas",
+    "name": "FRYKSÅS TV bench 157x41x49 cm, rattan",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80574099.glb",
+    "dimensions": {
+      "width": 1.576,
+      "depth": 0.421,
+      "height": 0.485
+    },
+    "description": "FRYKSÅS TV bench 157x41x49 cm, rattan",
+    "price_egp": 24995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80574099",
+      "url": "https://www.ikea.com/eg/en/p/fryksas-tv-bench-rattan-80574099/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80574099/PS01_S01_NV01/rqp3/glb_draco/dcee85a823b7b7bcc5198f9351dcfb98-80574099_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_hauga",
+    "name": "HAUGA Shelf 56 cm, grey",
     "category": "shelf",
-    "profile_tags": ["japandi", "tadao_ando", "kelly_wearstler"],
-    "glb_url": "/assets/book_shelf.glb",
-    "dimensions": {"width": 1.4, "depth": 0.4, "height": 2.0},
-    "description": "Tall open bookshelf in warm wood"
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10459781.glb",
+    "dimensions": {
+      "width": 0.564,
+      "depth": 0.472,
+      "height": 0.02
+    },
+    "description": "HAUGA Shelf 56 cm, grey",
+    "price_egp": 300,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10459781",
+      "url": "https://www.ikea.com/eg/en/p/hauga-shelf-grey-10459781/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/10459781/PS01_S01_NV01/iqp3/glb_draco/388410ec8d5b42d7be5a5383af145f5c-10459781_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
   },
   {
-    "key": "rug.white_round",
-    "name": "White Round Rug",
+    "key": "shelf.ikea_laiva",
+    "name": "LAIVA Bookcase 62x165 cm, black brown",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40178591.glb",
+    "dimensions": {
+      "width": 0.619,
+      "depth": 0.246,
+      "height": 1.646
+    },
+    "description": "LAIVA Bookcase 62x165 cm, black brown",
+    "price_egp": 2495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40178591",
+      "url": "https://www.ikea.com/eg/en/p/laiva-bookcase-black-brown-40178591/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40178591/PS01_S01_NV01/iqp3/glb_draco/cff404dfa73a49438604804e63b3aba5-40178591_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_platsa",
+    "name": "PLATSA Open shelving unit 60x40x40 cm, white",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80452583.glb",
+    "dimensions": {
+      "width": 0.601,
+      "depth": 0.418,
+      "height": 0.4
+    },
+    "description": "PLATSA Open shelving unit 60x40x40 cm, white",
+    "price_egp": 3995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80452583",
+      "url": "https://www.ikea.com/eg/en/p/platsa-open-shelving-unit-white-80452583/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/80452583/PS01_S01_NV_01/simple/glb_draco/15cfd34104d3f7a59b0a9545d7575e13-G-80452583-90d8b2d52b8ca0d4ae4e74c3ec61bfebbc7f59a4-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_billy",
+    "name": "BILLY Bookcase 80x28x106 cm, brown walnut effect",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30508648.glb",
+    "dimensions": {
+      "width": 0.798,
+      "depth": 0.285,
+      "height": 1.06
+    },
+    "description": "BILLY Bookcase 80x28x106 cm, brown walnut effect",
+    "price_egp": 4995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30508648",
+      "url": "https://www.ikea.com/eg/en/p/billy-bookcase-brown-walnut-effect-30508648/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30508648/PS01_S01_NV01/rqp3/glb_draco/d00830aa54eb9a70b3b97726e47a4f46-30508648_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_jonaxel",
+    "name": "JONAXEL Shelving unit 80x38x160 cm, white",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50419972.glb",
+    "dimensions": {
+      "width": 0.796,
+      "depth": 0.383,
+      "height": 1.604
+    },
+    "description": "JONAXEL Shelving unit 80x38x160 cm, white",
+    "price_egp": 6295,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50419972",
+      "url": "https://www.ikea.com/eg/en/p/jonaxel-shelving-unit-white-50419972/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50419972/PS01_S01_NV01/iqp3/glb_draco/ff191b6c3bac4ce397a2449474dc649a-50419972_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_billy_0042",
+    "name": "BILLY / OXBERG Bookcase with doors 80x30x106 cm, white",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/49280042.glb",
+    "dimensions": {
+      "width": 0.799,
+      "depth": 0.321,
+      "height": 1.06
+    },
+    "description": "BILLY / OXBERG Bookcase with doors 80x30x106 cm, white",
+    "price_egp": 8895,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "49280042",
+      "url": "https://www.ikea.com/eg/en/p/billy-oxberg-bookcase-with-doors-white-s49280042/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/49280042/PS01_S01_NV01/isp3/glb_draco/49280042_PS01_S01_NV01_ISP3_2.0_d38cf7402acc4d1d9879a4f7abe2860a.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_tonstad",
+    "name": "TONSTAD Shelving unit 121x37x120 cm, brown stained oak veneer",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70489290.glb",
+    "dimensions": {
+      "width": 1.206,
+      "depth": 0.372,
+      "height": 1.199
+    },
+    "description": "TONSTAD Shelving unit 121x37x120 cm, brown stained oak veneer",
+    "price_egp": 9995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70489290",
+      "url": "https://www.ikea.com/eg/en/p/tonstad-shelving-unit-brown-stained-oak-veneer-70489290/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70489290/PS01_S01_NV01/rqp3/glb_draco/003675d01d7a441a88021ed1dc35e5b0-70489290_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_bror",
+    "name": "BROR Shelving unit 85x40x190 cm, black",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/09619403.glb",
+    "dimensions": {
+      "width": 0.85,
+      "depth": 0.404,
+      "height": 1.9
+    },
+    "description": "BROR Shelving unit 85x40x190 cm, black",
+    "price_egp": 12375,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "09619403",
+      "url": "https://www.ikea.com/eg/en/p/bror-shelving-unit-black-s09619403/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/09619403/PS01_S01_NV_01/simple/glb_draco/8a6334cd9a2a8b66ef9abf82ad80bc20-G-09619403-2effd137e3530f2b32d1e2a114402c7d6b6bf573-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_ikea",
+    "name": "IKEA PS 2026 Shelving unit 160x35x161 cm, pine",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50616816.glb",
+    "dimensions": {
+      "width": 1.6,
+      "depth": 0.35,
+      "height": 1.606
+    },
+    "description": "IKEA PS 2026 Shelving unit 160x35x161 cm, pine",
+    "price_egp": 14995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50616816",
+      "url": "https://www.ikea.com/eg/en/p/ikea-ps-2026-shelving-unit-pine-50616816/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50616816/PS01_S01_NV01/rqp3/glb_draco/3f77cccb33045829178a6a04d0029278-50616816_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_grillskar",
+    "name": "GRILLSKÄR Kitchen island shelf unit 86x61 cm, stainless steel",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/29390107.glb",
+    "dimensions": {
+      "width": 0.86,
+      "depth": 0.623,
+      "height": 0.94
+    },
+    "description": "GRILLSKÄR Kitchen island shelf unit 86x61 cm, stainless steel",
+    "price_egp": 20490,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "29390107",
+      "url": "https://www.ikea.com/eg/en/p/grillskaer-kitchen-island-shelf-unit-stainless-steel-s29390107/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/29390107/PS01_S01_NV_01/simple/glb/481510071778705632e630efc4c9866d-G-29390107-41f2b8f754a5a64e9caa02b7fb6c3c899538c952-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "shelf.ikea_stockholm",
+    "name": "STOCKHOLM 2025 Shelving unit 120x40x188 cm, oak veneer dark brown",
+    "category": "shelf",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50586635.glb",
+    "dimensions": {
+      "width": 1.205,
+      "depth": 0.405,
+      "height": 1.912
+    },
+    "description": "STOCKHOLM 2025 Shelving unit 120x40x188 cm, oak veneer dark brown",
+    "price_egp": 29995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50586635",
+      "url": "https://www.ikea.com/eg/en/p/stockholm-2025-shelving-unit-oak-veneer-dark-brown-50586635/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50586635/PS01_S01_NV01/rqp3/glb_draco/b150a8d1a590a289c2e609f36e0cb94e-50586635_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_utrusta",
+    "name": "UTRUSTA Hinge for kitchen corner cabinet 95 °, with built in damper",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80607373.glb",
+    "dimensions": {
+      "width": 0.194,
+      "depth": 0.057,
+      "height": 0.057
+    },
+    "description": "UTRUSTA Hinge for kitchen corner cabinet 95 °, with built in damper",
+    "price_egp": 450,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80607373",
+      "url": "https://www.ikea.com/eg/en/p/utrusta-hinge-for-kitchen-corner-cabinet-with-built-in-damper-80607373/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80607373/LPT_S01_NV01/rqp3/glb_draco/e72f9a00b1cb1dedd19dd4821ebf610c-80607373_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_knoxhult",
+    "name": "KNOXHULT Wall cabinet with door 60x75 cm, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40496310.glb",
+    "dimensions": {
+      "width": 0.6,
+      "depth": 0.306,
+      "height": 0.75
+    },
+    "description": "KNOXHULT Wall cabinet with door 60x75 cm, white",
+    "price_egp": 2500,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40496310",
+      "url": "https://www.ikea.com/eg/en/p/knoxhult-wall-cabinet-with-door-white-40496310/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40496310/PS01_S01_NV01/iqp3/glb_draco/401d9706b24143b18bc0ead7d0c3b334-40496310_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_knoxhult_4020",
+    "name": "KNOXHULT Wall cabinet with sliding doors 120x29x37.5 cm, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80604020.glb",
+    "dimensions": {
+      "width": 1.2,
+      "depth": 0.375,
+      "height": 0.29
+    },
+    "description": "KNOXHULT Wall cabinet with sliding doors 120x29x37.5 cm, white",
+    "price_egp": 3995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80604020",
+      "url": "https://www.ikea.com/eg/en/p/knoxhult-wall-cabinet-with-sliding-doors-white-80604020/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80604020/PS01_S01_NV01/rqp3/glb_draco/1a98ea260bb1b99b2bb81f837fc814ef-80604020_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_metod",
+    "name": "METOD Corner base cabinet 128x60x80 cm, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40596753.glb",
+    "dimensions": {
+      "width": 1.275,
+      "depth": 0.675,
+      "height": 0.804
+    },
+    "description": "METOD Corner base cabinet 128x60x80 cm, white",
+    "price_egp": 7795,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40596753",
+      "url": "https://www.ikea.com/eg/en/p/metod-corner-base-cabinet-white-40596753/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40596753/PS01_S01_NV01/rqp3/glb_draco/1f5e5daf06735ef8f4e91ba62c4e87a2-40596753_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_trotten",
+    "name": "TROTTEN Drawer unit w 3 drawers on castors, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80485098.glb",
+    "dimensions": {
+      "width": 0.4,
+      "depth": 0.47,
+      "height": 0.558
+    },
+    "description": "TROTTEN Drawer unit w 3 drawers on castors, white",
+    "price_egp": 9495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80485098",
+      "url": "https://www.ikea.com/eg/en/p/trotten-drawer-unit-w-3-drawers-on-castors-white-80485098/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80485098/PS01_S01_NV01/iqp3/glb_draco/cc6962b039744192a33fbd847fecb55f-80485098_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_rudsta",
+    "name": "RUDSTA Glass-door cabinet 42x37x155 cm, blue",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90601417.glb",
+    "dimensions": {
+      "width": 0.423,
+      "depth": 0.395,
+      "height": 1.545
+    },
+    "description": "RUDSTA Glass-door cabinet 42x37x155 cm, blue",
+    "price_egp": 13995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90601417",
+      "url": "https://www.ikea.com/eg/en/p/rudsta-glass-door-cabinet-blue-90601417/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90601417/LPT_S01_NV01/rqp3/glb_draco/3888dea46b46712025dbe6e9e011307b-90601417_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_lettan",
+    "name": "LETTAN Mirror cabinet with doors 80x15x95 cm, effect glass",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80534923.glb",
+    "dimensions": {
+      "width": 0.8,
+      "depth": 0.95,
+      "height": 0.151
+    },
+    "description": "LETTAN Mirror cabinet with doors 80x15x95 cm, effect glass",
+    "price_egp": 17495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80534923",
+      "url": "https://www.ikea.com/eg/en/p/lettan-mirror-cabinet-with-doors-mirror-effect-mirror-glass-80534923/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80534923/PS01_S01_NV01/rqp3/glb_draco/8e789fccda79652d737f746136c52565-80534923_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_brimnes",
+    "name": "BRIMNES Day-bed frame with 2 drawers 80x200 cm, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00228705.glb",
+    "dimensions": {
+      "width": 2.048,
+      "depth": 0.891,
+      "height": 0.574
+    },
+    "description": "BRIMNES Day-bed frame with 2 drawers 80x200 cm, white",
+    "price_egp": 20995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00228705",
+      "url": "https://www.ikea.com/eg/en/p/brimnes-day-bed-frame-with-2-drawers-white-00228705/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/00228705/PS01_S01_NV01/isp3/glb_draco/00228705_PS01_S01_NV01_ISP3_2.0_bded531d59284105b87748a262c4acb4.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_havsta_9242",
+    "name": "HAVSTA Cabinet with plinth 81x47x89 cm, white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00529242.glb",
+    "dimensions": {
+      "width": 0.809,
+      "depth": 0.484,
+      "height": 0.891
+    },
+    "description": "HAVSTA Cabinet with plinth 81x47x89 cm, white",
+    "price_egp": 22495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00529242",
+      "url": "https://www.ikea.com/eg/en/p/havsta-cabinet-with-plinth-white-00529242/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/00529242/LPT_S01_NV01/rqp3/glb_draco/5c3bf68f7b55162cdd46471c5496120c-00529242_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_tonstad",
+    "name": "TONSTAD Cabinet with sliding doors 81x37x116 cm, off white",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30488886.glb",
+    "dimensions": {
+      "width": 0.81,
+      "depth": 0.383,
+      "height": 1.155
+    },
+    "description": "TONSTAD Cabinet with sliding doors 81x37x116 cm, off white",
+    "price_egp": 25795,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30488886",
+      "url": "https://www.ikea.com/eg/en/p/tonstad-cabinet-with-sliding-doors-off-white-30488886/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30488886/LPT_S01_NV01/rqp3/glb_draco/f644e39492e3872c5531496f1ae5179c-30488886_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "console.ikea_lommarp",
+    "name": "LOMMARP Cabinet with glass doors 86x199 cm, light beige",
+    "category": "console",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80436994.glb",
+    "dimensions": {
+      "width": 0.856,
+      "depth": 0.519,
+      "height": 1.992
+    },
+    "description": "LOMMARP Cabinet with glass doors 86x199 cm, light beige",
+    "price_egp": 30995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80436994",
+      "url": "https://www.ikea.com/eg/en/p/lommarp-cabinet-with-glass-doors-light-beige-80436994/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80436994/PS01_S01_NV01/rqp3/glb_draco/654ee98a1f2a4befa8271f7649c6abfe-80436994_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "wardrobe.ikea_pax",
+    "name": "PAX 2 wardrobe frames 200x35x201 cm, white",
+    "category": "wardrobe",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/89494753.glb",
+    "dimensions": {
+      "width": 1.997,
+      "depth": 0.357,
+      "height": 2.014
+    },
+    "description": "PAX 2 wardrobe frames 200x35x201 cm, white",
+    "price_egp": 7000,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "89494753",
+      "url": "https://www.ikea.com/eg/en/p/pax-2-wardrobe-frames-white-s89494753/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/69895308/PS01_S01_NV_01/simple/glb_draco/165b084eb89746748d50e852c5ee002f-G-69895308-ddd5835c4c9732d33d152859c093a6a975578510-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "wardrobe.ikea_kleppstad",
+    "name": "KLEPPSTAD Wardrobe with sliding doors 117x55x176 cm, white",
+    "category": "wardrobe",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90437238.glb",
+    "dimensions": {
+      "width": 1.174,
+      "depth": 0.575,
+      "height": 1.761
+    },
+    "description": "KLEPPSTAD Wardrobe with sliding doors 117x55x176 cm, white",
+    "price_egp": 13995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90437238",
+      "url": "https://www.ikea.com/eg/en/p/kleppstad-wardrobe-with-sliding-doors-white-90437238/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90437238/PS01_S01_NV01/isp3/glb_draco/90437238_PS01_S01_NV01_ISP3_2.0_ecb5650e9fcb4e7ab702913ee7d48bc4.glb?cn=pip"
+    }
+  },
+  {
+    "key": "wardrobe.ikea_pax_4796",
+    "name": "PAX 3 wardrobe frames 200x58x236 cm, white",
+    "category": "wardrobe",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/79494796.glb",
+    "dimensions": {
+      "width": 1.993,
+      "depth": 0.581,
+      "height": 2.365
+    },
+    "description": "PAX 3 wardrobe frames 200x58x236 cm, white",
+    "price_egp": 25000,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "79494796",
+      "url": "https://www.ikea.com/eg/en/p/pax-3-wardrobe-frames-white-s79494796/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/59895318/PS01_S01_NV_01/simple/glb_draco/ce0734e0a9aa19766b328f3a8a20cd92-G-59895318-4443080f6e85b3fa001be7a0f4fea41929914879-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "wardrobe.ikea_kronoren",
+    "name": "KRONÖREN Open wardrobe 90x49x181 cm, pine",
+    "category": "wardrobe",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40610805.glb",
+    "dimensions": {
+      "width": 0.9,
+      "depth": 0.494,
+      "height": 1.813
+    },
+    "description": "KRONÖREN Open wardrobe 90x49x181 cm, pine",
+    "price_egp": 2995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40610805",
+      "url": "https://www.ikea.com/eg/en/p/kronoeren-open-wardrobe-pine-40610805/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40610805/PS01_S01_NV01/rqp3/glb_draco/5a271ca60047279c16a532ce056cf20b-40610805_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "wardrobe.ikea_gursken",
+    "name": "GURSKEN Wardrobe 49x55x186 cm, light beige",
+    "category": "wardrobe",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20486326.glb",
+    "dimensions": {
+      "width": 0.495,
+      "depth": 0.57,
+      "height": 1.861
+    },
+    "description": "GURSKEN Wardrobe 49x55x186 cm, light beige",
+    "price_egp": 6495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20486326",
+      "url": "https://www.ikea.com/eg/en/p/gursken-wardrobe-light-beige-20486326/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20486326/PS01_S01_NV01/isp3/glb_draco/20486326_PS01_S01_NV01_ISP3_2.0_ac3800a34cea478da603a62f7e7ecade.glb?cn=pip"
+    }
+  },
+  {
+    "key": "bed.ikea_neiden",
+    "name": "NEIDEN Bed frame 90x200 cm, pine",
+    "category": "bed",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40395245.glb",
+    "dimensions": {
+      "width": 0.944,
+      "depth": 2.057,
+      "height": 0.645
+    },
+    "description": "NEIDEN Bed frame 90x200 cm, pine",
+    "price_egp": 3695,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40395245",
+      "url": "https://www.ikea.com/eg/en/p/neiden-bed-frame-pine-40395245/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40395245/PS01_S01_NV01/iqp3/glb_draco/0b3195f4a362483caa9d08df7c3f00e9-40395245_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
+  },
+  {
+    "key": "bed.ikea_malm",
+    "name": "MALM Bed storage box for high bed frame 200 cm, white",
+    "category": "bed",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40249541.glb",
+    "dimensions": {
+      "width": 1,
+      "depth": 0.623,
+      "height": 0.289
+    },
+    "description": "MALM Bed storage box for high bed frame 200 cm, white",
+    "price_egp": 7000,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40249541",
+      "url": "https://www.ikea.com/eg/en/p/malm-bed-storage-box-for-high-bed-frame-white-40249541/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40249541/PS01_S01_NV01/iqp3/glb_draco/871f24f5006948ff9a0cf863d925f4a4-40249541_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "bed.ikea_slakt",
+    "name": "SLÄKT Bed frame with slatted bed base 90x200 cm, white",
+    "category": "bed",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/79227755.glb",
+    "dimensions": {
+      "width": 0.959,
+      "depth": 2.059,
+      "height": 0.781
+    },
+    "description": "SLÄKT Bed frame with slatted bed base 90x200 cm, white",
+    "price_egp": 12295,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "79227755",
+      "url": "https://www.ikea.com/eg/en/p/slaekt-bed-frame-with-slatted-bed-base-white-s79227755/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/79227755/PS01_S01_NV01/isp3/glb_draco/79227755_PS01_S01_NV01_ISP3_2.0_175649b64e504d46b2f228df37c91d84.glb?cn=pip"
+    }
+  },
+  {
+    "key": "bed.ikea_vevelstad",
+    "name": "VEVELSTAD Bed frame 160x200 cm, white",
+    "category": "bed",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80506388.glb",
+    "dimensions": {
+      "width": 1.66,
+      "depth": 2.066,
+      "height": 0.274
+    },
+    "description": "VEVELSTAD Bed frame 160x200 cm, white",
+    "price_egp": 13995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80506388",
+      "url": "https://www.ikea.com/eg/en/p/vevelstad-bed-frame-white-80506388/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80506388/PS01_S01_NV01/rqp3/glb_draco/d26cdb0ca38048e9a0c211081d7bcf0c-80506388_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "bed.ikea_gullaberg",
+    "name": "GULLABERG Bed frame 180x200 cm, white",
+    "category": "bed",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80608122.glb",
+    "dimensions": {
+      "width": 1.904,
+      "depth": 2.083,
+      "height": 1.123
+    },
+    "description": "GULLABERG Bed frame 180x200 cm, white",
+    "price_egp": 15595,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80608122",
+      "url": "https://www.ikea.com/eg/en/p/gullaberg-bed-frame-white-80608122/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80608122/PS01_S01_NV01/rqp3/glb_draco/7110cd009f21e2a383fc800c6d288722-80608122_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "bed.ikea_tonstad",
+    "name": "TONSTAD Bed frame with storage 90x200 cm, off white",
+    "category": "bed",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30489094.glb",
+    "dimensions": {
+      "width": 0.993,
+      "depth": 2.089,
+      "height": 1.165
+    },
+    "description": "TONSTAD Bed frame with storage 90x200 cm, off white",
+    "price_egp": 17695,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30489094",
+      "url": "https://www.ikea.com/eg/en/p/tonstad-bed-frame-with-storage-off-white-30489094/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30489094/LPT_S01_NV01/rqp3/glb_draco/c72e3a9851248d208e26cf13afe56b08-30489094_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "bed.ikea_smyga",
+    "name": "SMYGA Bed frame with storage 90x200 cm, light grey",
+    "category": "bed",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/59444142.glb",
+    "dimensions": {
+      "width": 0.965,
+      "depth": 2.079,
+      "height": 0.926
+    },
+    "description": "SMYGA Bed frame with storage 90x200 cm, light grey",
+    "price_egp": 19490,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "59444142",
+      "url": "https://www.ikea.com/eg/en/p/smyga-bed-frame-with-storage-light-grey-s59444142/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/59444142/PS01_S01_NV_01/simple/glb/322a14561e8593403de08c3989444d0a-G-59444142-778a6a820b27ae81088730339a314a2665108152-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "bed.ikea_songesand",
+    "name": "SONGESAND Bed frame with 4 storage boxes 160x200 cm, brown",
+    "category": "bed",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/99241166.glb",
+    "dimensions": {
+      "width": 1.725,
+      "depth": 2.064,
+      "height": 0.949
+    },
+    "description": "SONGESAND Bed frame with 4 storage boxes 160x200 cm, brown",
+    "price_egp": 23195,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "99241166",
+      "url": "https://www.ikea.com/eg/en/p/songesand-bed-frame-with-4-storage-boxes-brown-s99241166/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/99241166/PS01_S01_NV01/isp3/glb_draco/99241166_PS01_S01_NV01_ISP3_2.0_be6701eebd0c4e56b7664440938cf46d.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_tiphede",
+    "name": "TIPHEDE Rug, flatwoven 50x80 cm, natural black",
     "category": "rug",
-    "profile_tags": ["japandi", "kelly_wearstler"],
-    "glb_url": "/assets/White_rug.glb",
-    "dimensions": {"width": 2.4, "depth": 2.4, "height": 0.04},
-    "description": "Off-white round rug in soft pile",
-    "transform": {"liftY": 0.01}
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40592825.glb",
+    "dimensions": {
+      "width": 0.5,
+      "depth": 0.799,
+      "height": 0.005
+    },
+    "description": "TIPHEDE Rug, flatwoven 50x80 cm, natural black",
+    "price_egp": 199,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40592825",
+      "url": "https://www.ikea.com/eg/en/p/tiphede-rug-flatwoven-natural-black-40592825/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/40592825/PS01_S01_NV_01/simple/glb_draco/7f0f019bed250757db26e29d9117aa76-G-40592825-6dbb90a9f09dbea1bb7dd8153ef728a080fcd765-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_tiphede_6757",
+    "name": "TIPHEDE Rug, flatwoven 120x180 cm, natural black",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40456757.glb",
+    "dimensions": {
+      "width": 1.2,
+      "depth": 1.799,
+      "height": 0.011
+    },
+    "description": "TIPHEDE Rug, flatwoven 120x180 cm, natural black",
+    "price_egp": 999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40456757",
+      "url": "https://www.ikea.com/eg/en/p/tiphede-rug-flatwoven-natural-black-40456757/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40456757/PS01_S01_NV01/rqp3/glb_draco/cbc20d75bff420ae5e40de65d0f1d6f5-40456757_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_vagskylt",
+    "name": "VÄGSKYLT Rug, flatwoven 80x150 cm, blue green black",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40587032.glb",
+    "dimensions": {
+      "width": 0.8,
+      "depth": 1.5,
+      "height": 0.009
+    },
+    "description": "VÄGSKYLT Rug, flatwoven 80x150 cm, blue green black",
+    "price_egp": 1999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40587032",
+      "url": "https://www.ikea.com/eg/en/p/vaegskylt-rug-flatwoven-blue-green-black-40587032/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/40587032/PS01_S01_NV_01/simple/glb_draco/640632913c727948dd8216546d5a3bc0-G-40587032-37dad4f1cac069953cb42eeaf0825063c7bc8899-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_elsystem",
+    "name": "ELSYSTEM Rug, low pile 80x200 cm, black white stripe",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90597321.glb",
+    "dimensions": {
+      "width": 0.802,
+      "depth": 2.001,
+      "height": 0.007
+    },
+    "description": "ELSYSTEM Rug, low pile 80x200 cm, black white stripe",
+    "price_egp": 2599,
+    "retailer": "IKEA",
+    "transform": {
+      "rotationY": 90
+    },
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90597321",
+      "url": "https://www.ikea.com/eg/en/p/elsystem-rug-low-pile-black-white-stripe-90597321/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90597321/PS01_S01_NV01/rqp3/glb_draco/e5b2cf2ceec4f97b865d33d992adb080-90597321_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_ridstig",
+    "name": "RIDSTIG Rug, flatwoven 170x240 cm, off white red",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90575300.glb",
+    "dimensions": {
+      "width": 1.7,
+      "depth": 2.399,
+      "height": 0.009
+    },
+    "description": "RIDSTIG Rug, flatwoven 170x240 cm, off white red",
+    "price_egp": 3499,
+    "retailer": "IKEA",
+    "transform": {
+      "rotationY": 90
+    },
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90575300",
+      "url": "https://www.ikea.com/eg/en/p/ridstig-rug-flatwoven-off-white-red-90575300/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90575300/PS01_S01_NV01/rqp3/glb_draco/79b4b6c9f68d43da8a4be0e570277fe1-90575300_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_skogsduva",
+    "name": "SKOGSDUVA Rug, high pile 133x160 cm, green",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40578278.glb",
+    "dimensions": {
+      "width": 1.321,
+      "depth": 1.601,
+      "height": 0.028
+    },
+    "description": "SKOGSDUVA Rug, high pile 133x160 cm, green",
+    "price_egp": 3799,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40578278",
+      "url": "https://www.ikea.com/eg/en/p/skogsduva-rug-high-pile-green-40578278/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/40578278/PS01_S01_NV_01/simple/glb_draco/af8071ccffb5f67874f7bfc02d84bdd1-G-40578278-0d716183f5a6652d1e434067ad746a0b0d7b2660-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_elsystem_0922",
+    "name": "ELSYSTEM Rug, low pile 133x195 cm, multicolour",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30580922.glb",
+    "dimensions": {
+      "width": 1.33,
+      "depth": 1.95,
+      "height": 0.007
+    },
+    "description": "ELSYSTEM Rug, low pile 133x195 cm, multicolour",
+    "price_egp": 5299,
+    "retailer": "IKEA",
+    "transform": {
+      "rotationY": 90
+    },
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30580922",
+      "url": "https://www.ikea.com/eg/en/p/elsystem-rug-low-pile-multicolour-30580922/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30580922/PS01_S01_NV01/rqp3/glb_draco/45b8feff66554a1b208be47eb05a8aa6-30580922_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_lattbetong",
+    "name": "LÄTTBETONG Rug flatwoven, in/outdoor 160x230 cm, beige light brown",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10595712.glb",
+    "dimensions": {
+      "width": 1.6,
+      "depth": 2.3,
+      "height": 0.004
+    },
+    "description": "LÄTTBETONG Rug flatwoven, in/outdoor 160x230 cm, beige light brown",
+    "price_egp": 5999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10595712",
+      "url": "https://www.ikea.com/eg/en/p/laettbetong-rug-flatwoven-in-outdoor-beige-light-brown-10595712/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/10595712/PS01_S01_NV_01/simple/glb_draco/c382c5f62add2765eeff22b5a9bfd553-G-10595712-33ec733b803d78a718f332af3a882c6fe9a28ab6-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_mavinn",
+    "name": "MÄVINN Rug 170x240 cm, beige green",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20601010.glb",
+    "dimensions": {
+      "width": 1.702,
+      "depth": 2.4,
+      "height": 0.006
+    },
+    "description": "MÄVINN Rug 170x240 cm, beige green",
+    "price_egp": 6999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20601010",
+      "url": "https://www.ikea.com/eg/en/p/maevinn-rug-beige-green-20601010/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/20601010/PS01_S01_NV_01/simple/glb_draco/c950fb3218caadc8a52ab41580416525-G-20601010-3c9802d44eaaadb9c700abd0a059df273a907769-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_busenkel",
+    "name": "BUSENKEL Rug 130x160 cm, harlequin pattern multicolour",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60520427.glb",
+    "dimensions": {
+      "width": 1.301,
+      "depth": 1.6,
+      "height": 0.006
+    },
+    "description": "BUSENKEL Rug 130x160 cm, harlequin pattern multicolour",
+    "price_egp": 7999,
+    "retailer": "IKEA",
+    "transform": {
+      "rotationY": 90
+    },
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60520427",
+      "url": "https://www.ikea.com/eg/en/p/busenkel-rug-harlequin-pattern-multicolour-60520427/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/60520427/PS01_S01_NV01/rqp3/glb_draco/5428ed1fdff84414b17fdafdbf0177a8-60520427_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_landbana",
+    "name": "LANDBANA Rug, flatwoven 160x230 cm, dark blue",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50560579.glb",
+    "dimensions": {
+      "width": 1.598,
+      "depth": 2.3,
+      "height": 0.015
+    },
+    "description": "LANDBANA Rug, flatwoven 160x230 cm, dark blue",
+    "price_egp": 9999,
+    "retailer": "IKEA",
+    "transform": {
+      "rotationY": 90
+    },
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50560579",
+      "url": "https://www.ikea.com/eg/en/p/landbana-rug-flatwoven-dark-blue-50560579/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50560579/PS01_S01_NV01/rqp3/glb_draco/35298eeda08dca4b921b44e66202eefa-50560579_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_hotellrum",
+    "name": "HOTELLRUM Rug, high pile 200x300 cm, blue green yellow",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90577648.glb",
+    "dimensions": {
+      "width": 2,
+      "depth": 3.001,
+      "height": 0.028
+    },
+    "description": "HOTELLRUM Rug, high pile 200x300 cm, blue green yellow",
+    "price_egp": 12999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90577648",
+      "url": "https://www.ikea.com/eg/en/p/hotellrum-rug-high-pile-blue-green-yellow-90577648/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/90577648/PS01_S01_NV_01/simple/glb_draco/12e0f0118edfbdf168b43d20def358fd-G-90577648-fb4aea134fbec8206a1c385f60a047a65ff36ef4-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_vollerslev",
+    "name": "VOLLERSLEV Rug, high pile 200x300 cm, beige",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60614256.glb",
+    "dimensions": {
+      "width": 2.001,
+      "depth": 3,
+      "height": 0.029
+    },
+    "description": "VOLLERSLEV Rug, high pile 200x300 cm, beige",
+    "price_egp": 18999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60614256",
+      "url": "https://www.ikea.com/eg/en/p/vollerslev-rug-high-pile-beige-60614256/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/60614256/PS01_S01_NV_01/simple/glb_draco/a24d0d27048117640618704c917686ab-G-60614256-87f2696eb5edbd90dafeda469e91d4993d2f5ae7-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_elljusspar",
+    "name": "ELLJUSSPÅR Rug, low pile 170x240 cm, multicolour striped handmade",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60541477.glb",
+    "dimensions": {
+      "width": 1.7,
+      "depth": 2.4,
+      "height": 0.008
+    },
+    "description": "ELLJUSSPÅR Rug, low pile 170x240 cm, multicolour striped handmade",
+    "price_egp": 21999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60541477",
+      "url": "https://www.ikea.com/eg/en/p/elljusspar-rug-low-pile-multicolour-striped-handmade-60541477/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/60541477/PS01_S01_NV_01/simple/glb_draco/29b1bd9be0b1d1a444060e1d9eaeff36-G-60541477-da1217d4c6168ff1961fca04c0773613a827efbc-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_barlast",
+    "name": "BARLAST Floor lamp 150 cm, black white",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50437810.glb",
+    "dimensions": {
+      "width": 0.34,
+      "depth": 0.34,
+      "height": 1.504
+    },
+    "description": "BARLAST Floor lamp 150 cm, black white",
+    "price_egp": 649,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50437810",
+      "url": "https://www.ikea.com/eg/en/p/barlast-floor-lamp-black-white-50437810/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/10430368/PS01_S01_NV_01/simple/glb_draco/bf48231bd2ae4366b460ec8d7ba55da8-G-10430368-6e2afc3c1487ad95df11cd44ead0c03788c1f403-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_hektogram",
+    "name": "HEKTOGRAM Floor uplighter, silver colour white",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80477729.glb",
+    "dimensions": {
+      "width": 0.24,
+      "depth": 0.402,
+      "height": 1.762
+    },
+    "description": "HEKTOGRAM Floor uplighter, silver colour white",
+    "price_egp": 2449,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80477729",
+      "url": "https://www.ikea.com/eg/en/p/hektogram-floor-uplighter-silver-colour-white-80477729/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/40477726/PS01_S01_NV_01/simple/glb_draco/32522d445bee473782e70400fd5c58b1-G-40477726-14ad6b757b4eb8b12afe8ac03a7bb38e943bf0a9-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_kryssmast",
+    "name": "KRYSSMAST Floor lamp base, brass plated",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40405720.glb",
+    "dimensions": {
+      "width": 0.3,
+      "depth": 0.299,
+      "height": 1.378
+    },
+    "description": "KRYSSMAST Floor lamp base, brass plated",
+    "price_egp": 4000,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40405720",
+      "url": "https://www.ikea.com/eg/en/p/kryssmast-floor-lamp-base-brass-plated-40405720/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40405701/PS01_S01_NV01/isp1/glb_draco/40405701_PS01_S01_NV01_ISP1_2.0_346db49c4c344291a0d1c59b33091b5f.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_vidja",
+    "name": "VIDJA Floor lamp 138 cm, white",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80309203.glb",
+    "dimensions": {
+      "width": 0.298,
+      "depth": 0.192,
+      "height": 1.38
+    },
+    "description": "VIDJA Floor lamp 138 cm, white",
+    "price_egp": 4999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80309203",
+      "url": "https://www.ikea.com/eg/en/p/vidja-floor-lamp-white-80309203/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/00309198/PS01_S01_NV01/isp1/glb_draco/00309198_PS01_S01_NV01_ISP1_2.0_32c76ad96eaf45bdb130f945604fa209.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_lauters",
+    "name": "LAUTERS Floor lamp, ash white",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40405046.glb",
+    "dimensions": {
+      "width": 0.517,
+      "depth": 0.552,
+      "height": 1.435
+    },
+    "description": "LAUTERS Floor lamp, ash white",
+    "price_egp": 5999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40405046",
+      "url": "https://www.ikea.com/eg/en/p/lauters-floor-lamp-ash-white-40405046/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30405042/PS01_S01_NV01/isp3/glb_draco/30405042_PS01_S01_NV01_ISP3_2.0_ca06df0aca094997837f7a2d5952f0ac.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_nymane",
+    "name": "NYMÅNE Floor lamp with 3-spot, white",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10455486.glb",
+    "dimensions": {
+      "width": 0.25,
+      "depth": 0.257,
+      "height": 1.581
+    },
+    "description": "NYMÅNE Floor lamp with 3-spot, white",
+    "price_egp": 7399,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10455486",
+      "url": "https://www.ikea.com/eg/en/p/nymane-floor-lamp-with-3-spot-white-10455486/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/80455483/PS01_S01_NV_01/simple/glb_draco/8f0f26bf81c654daad0303e7f0623e6a-G-80455483-928295f07f5943218ad29137352cbc0f9bc79548-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_isjakt",
+    "name": "ISJAKT LED floor uplighter/reading lamp 180 cm, dimmable nickel plated",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50519877.glb",
+    "dimensions": {
+      "width": 0.235,
+      "depth": 0.572,
+      "height": 1.815
+    },
+    "description": "ISJAKT LED floor uplighter/reading lamp 180 cm, dimmable nickel plated",
+    "price_egp": 8499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50519877",
+      "url": "https://www.ikea.com/eg/en/p/isjakt-led-floor-uplighter-reading-lamp-dimmable-nickel-plated-50519877/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/40459708/PS01_S01_NV_01/simple/glb_draco/507ba1f41c8d4d24a0b12604ef1c3c15-G-40459708-edca9d89b620410728887c62070ef079b61d89ed-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_skottorp",
+    "name": "SKOTTORP / SKAFTET Floor lamp, arched, light grey",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/19387544.glb",
+    "dimensions": {
+      "width": 0.48,
+      "depth": 1.73,
+      "height": 2.14
+    },
+    "description": "SKOTTORP / SKAFTET Floor lamp, arched, light grey",
+    "price_egp": 9199,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "19387544",
+      "url": "https://www.ikea.com/eg/en/p/skottorp-skaftet-floor-lamp-arched-light-grey-s19387544/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/49385987/PS01_S01_NV_01/simple/glb_draco/c117fd0deb59d43b051f57c2bdcf740e-G-49385987-192ba2fd788e06ea12128f6c9b5471bb62c504cd-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_uppvind",
+    "name": "UPPVIND Floor lamp 150 cm, brass plated white",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60488291.glb",
+    "dimensions": {
+      "width": 0.449,
+      "depth": 0.191,
+      "height": 1.507
+    },
+    "description": "UPPVIND Floor lamp 150 cm, brass plated white",
+    "price_egp": 9995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60488291",
+      "url": "https://www.ikea.com/eg/en/p/uppvind-floor-lamp-brass-plated-white-60488291/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/50483152/PS01_S01_NV_01/simple/glb_draco/27cd993f90804fb699760e17d977972a-G-50483152-bcc1d73acaa19bba7eb582f88b9dcebae422e45f-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_barlast",
+    "name": "BARLAST Table lamp 31 cm, black white",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80504563.glb",
+    "dimensions": {
+      "width": 0.16,
+      "depth": 0.18,
+      "height": 0.308
+    },
+    "description": "BARLAST Table lamp 31 cm, black white",
+    "price_egp": 399,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80504563",
+      "url": "https://www.ikea.com/eg/en/p/barlast-table-lamp-black-white-80504563/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/00504557/PS01_S01_NV_01/simple/glb_draco/238e6902b37947c7a1c07a674f1e2db5-G-00504557-fd7f6777e226890ea23a4a0a58add56682645a08-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_tvarhand",
+    "name": "TVÄRHAND Table lamp, black bamboo",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40518411.glb",
+    "dimensions": {
+      "width": 0.12,
+      "depth": 0.212,
+      "height": 0.47
+    },
+    "description": "TVÄRHAND Table lamp, black bamboo",
+    "price_egp": 1299,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40518411",
+      "url": "https://www.ikea.com/eg/en/p/tvaerhand-table-lamp-black-bamboo-40518411/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/90510894/PS01_S01_NV_01/simple/glb_draco/9c4d625309d74823b49071a94194786a-G-90510894-d3c828236083632c5788e602f7af90948e73be5f-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_flyghojd",
+    "name": "FLYGHÖJD Table lamp 54 cm, nickel plated white",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70559971.glb",
+    "dimensions": {
+      "width": 0.222,
+      "depth": 0.263,
+      "height": 0.543
+    },
+    "description": "FLYGHÖJD Table lamp 54 cm, nickel plated white",
+    "price_egp": 1499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70559971",
+      "url": "https://www.ikea.com/eg/en/p/flyghoejd-table-lamp-nickel-plated-white-70559971/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/90559965/PS01_S01_NV_01/simple/glb/bd239673faa467ff2fdcf9d22be5bb62-G-90559965-7dc1be99e3d8bf9ca4218a2f2fdf3cef09143281-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_tomelilla",
+    "name": "TOMELILLA Table lamp 36 cm, nickel plated white",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50463998.glb",
+    "dimensions": {
+      "width": 0.32,
+      "depth": 0.31,
+      "height": 0.497
+    },
+    "description": "TOMELILLA Table lamp 36 cm, nickel plated white",
+    "price_egp": 1699,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50463998",
+      "url": "https://www.ikea.com/eg/en/p/tomelilla-table-lamp-nickel-plated-white-50463998/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/80450414/PS01_S01_NV_01/simple/glb_draco/8ba7fdb5e7f641e297871a2274e2f829-G-80450414-b163f6cb33f5b34234ed032d97fc4bd5c67daf86-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_solbo",
+    "name": "SOLBO Table lamp 23 cm, white owl",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30325696.glb",
+    "dimensions": {
+      "width": 0.148,
+      "depth": 0.18,
+      "height": 0.226
+    },
+    "description": "SOLBO Table lamp 23 cm, white owl",
+    "price_egp": 1899,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30325696",
+      "url": "https://www.ikea.com/eg/en/p/solbo-table-lamp-white-owl-30325696/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/60347847/PS01_S01_NV_01/simple/glb/5bf0605364c44b9f960226cb2de76131-G-60347847-d7feaa703efb02225905e3206d555d9e9a29bf5d-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_navlinge",
+    "name": "NÄVLINGE LED work lamp, white",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90404921.glb",
+    "dimensions": {
+      "width": 0.119,
+      "depth": 0.351,
+      "height": 0.455
+    },
+    "description": "NÄVLINGE LED work lamp, white",
+    "price_egp": 2199,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90404921",
+      "url": "https://www.ikea.com/eg/en/p/naevlinge-led-work-lamp-white-90404921/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/50404918/PS01_S01_NV_01/simple/glb/0c20ad4123c244a7a43db2ae96782fa7-G-50404918-540c7728237ea34d327530f94cd84a364a10322d-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_solklint",
+    "name": "SOLKLINT Table lamp 28 cm, brass grey clear glass",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90464279.glb",
+    "dimensions": {
+      "width": 0.16,
+      "depth": 0.235,
+      "height": 0.28
+    },
+    "description": "SOLKLINT Table lamp 28 cm, brass grey clear glass",
+    "price_egp": 2799,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90464279",
+      "url": "https://www.ikea.com/eg/en/p/solklint-table-lamp-brass-grey-clear-glass-90464279/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/70464275/PS01_S01_NV_01/simple/glb_draco/482aa2e1f86e421ca29332c09bccf668-G-70464275-ed7ec86885c24ecf8f04f4d91b5d8e7a31149010-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_pelarboj",
+    "name": "PELARBOJ LED table lamp, multicolour",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90423019.glb",
+    "dimensions": {
+      "width": 0.115,
+      "depth": 0.137,
+      "height": 0.29
+    },
+    "description": "PELARBOJ LED table lamp, multicolour",
+    "price_egp": 3399,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90423019",
+      "url": "https://www.ikea.com/eg/en/p/pelarboj-led-table-lamp-multicolour-90423019/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/20401515/PS01_S01_NV_01/simple/glb/991df24f46b84aadb3aafeba744915f5-G-20401515-4772301689ae300c2a81cdea9fca7d495347bcc4-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_ranarp",
+    "name": "RANARP Work lamp, off white",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70231318.glb",
+    "dimensions": {
+      "width": 0.531,
+      "depth": 0.188,
+      "height": 0.448
+    },
+    "description": "RANARP Work lamp, off white",
+    "price_egp": 4499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70231318",
+      "url": "https://www.ikea.com/eg/en/p/ranarp-work-lamp-off-white-70231318/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/30231315/PS01_S01_NV_01/simple/glb/69b64c553841475cbac21fb35ff1ec2e-G-30231315-97f53b098acbcc1ba7c5b43a792b05b63a7193c1-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_gullsudare",
+    "name": "GULLSUDARE Pendant lamp shade 45 cm, white handmade",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90603869.glb",
+    "dimensions": {
+      "width": 0.451,
+      "depth": 0.451,
+      "height": 0.454
+    },
+    "description": "GULLSUDARE Pendant lamp shade 45 cm, white handmade",
+    "price_egp": 339,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90603869",
+      "url": "https://www.ikea.com/eg/en/p/gullsudare-pendant-lamp-shade-white-handmade-90603869/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90603869/PS01_S01_NV01/rqp3/glb_draco/498fddff72a3cd9deba5dd3407851e83-90603869_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_brunsta",
+    "name": "BRUNSTA Pendant lamp shade 20 cm, black",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90579770.glb",
+    "dimensions": {
+      "width": 0.2,
+      "depth": 0.176,
+      "height": 0.181
+    },
+    "description": "BRUNSTA Pendant lamp shade 20 cm, black",
+    "price_egp": 649,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90579770",
+      "url": "https://www.ikea.com/eg/en/p/brunsta-pendant-lamp-shade-black-90579770/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90579770/PS01_S01_NV01/rqp3/glb_draco/90579770_PS01_S01_NV01_RQP3_4.0_ba225e1dd3c14048bd981ab97c2e4765.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_trettioen",
+    "name": "TRETTIOEN Pendant lamp 38 cm, white",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80564104.glb",
+    "dimensions": {
+      "width": 0.379,
+      "depth": 0.379,
+      "height": 0.567
+    },
+    "description": "TRETTIOEN Pendant lamp 38 cm, white",
+    "price_egp": 999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80564104",
+      "url": "https://www.ikea.com/eg/en/p/trettioen-pendant-lamp-white-80564104/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80564104/PS01_S01_NV01/rqp3/glb_draco/8fe15e344aede0afc60cb6fc2bfbd609-80564104_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_ackja",
+    "name": "ACKJA Pendant lamp 60 cm, wave shaped black",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30558916.glb",
+    "dimensions": {
+      "width": 0.596,
+      "depth": 0.131,
+      "height": 0.993
+    },
+    "description": "ACKJA Pendant lamp 60 cm, wave shaped black",
+    "price_egp": 1599,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30558916",
+      "url": "https://www.ikea.com/eg/en/p/ackja-pendant-lamp-wave-shaped-black-30558916/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30558916/LPT_S01_NV01/rqp3/glb_draco/b3431bd27130dee3f82fb55eb221a7f2-30558916_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_sandkorn",
+    "name": "SANDKORN Pendant lamp shade 45 cm, handmade rattan",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80598123.glb",
+    "dimensions": {
+      "width": 0.431,
+      "depth": 0.449,
+      "height": 0.271
+    },
+    "description": "SANDKORN Pendant lamp shade 45 cm, handmade rattan",
+    "price_egp": 1999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80598123",
+      "url": "https://www.ikea.com/eg/en/p/sandkorn-pendant-lamp-shade-handmade-rattan-80598123/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80598123/PS01_S01_NV01/rqp3/glb_draco/326b50619e55266aae9222dcb1901667-80598123_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_ytlage",
+    "name": "YTLÄGE Pendant lamp 43 cm, white",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70540019.glb",
+    "dimensions": {
+      "width": 0.777,
+      "depth": 0.777,
+      "height": 1.363
+    },
+    "description": "YTLÄGE Pendant lamp 43 cm, white",
+    "price_egp": 2799,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70540019",
+      "url": "https://www.ikea.com/eg/en/p/ytlaege-pendant-lamp-white-70540019/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70540019/PS01_S01_NV01/rqp3/glb_draco/70540019_PS01_S01_NV01_RQP3_4.0_3233f875381c4781a37af956bb3ab4d3.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_kransalg",
+    "name": "KRANSALG Pendant lamp with 5 lamps 113 cm, black",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00539972.glb",
+    "dimensions": {
+      "width": 1.126,
+      "depth": 0.069,
+      "height": 0.738
+    },
+    "description": "KRANSALG Pendant lamp with 5 lamps 113 cm, black",
+    "price_egp": 2999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00539972",
+      "url": "https://www.ikea.com/eg/en/p/kransalg-pendant-lamp-with-5-lamps-black-00539972/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/00539972/PS01_S01_NV01/rqp3/glb_draco/8715b4f54289382076137b165affb8fb-00539972_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_hektar",
+    "name": "HEKTAR Pendant lamp 38 cm, dark grey",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40296108.glb",
+    "dimensions": {
+      "width": 0.372,
+      "depth": 0.371,
+      "height": 1.438
+    },
+    "description": "HEKTAR Pendant lamp 38 cm, dark grey",
+    "price_egp": 3799,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40296108",
+      "url": "https://www.ikea.com/eg/en/p/hektar-pendant-lamp-dark-grey-40296108/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40296108/PS01_S01_NV01/rqp3/glb_draco/52de337d91a94ee0949655b2d8c9de44-40296108_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_knixhult",
+    "name": "KNIXHULT Pendant lamp 40 cm, bamboo handmade",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40404886.glb",
+    "dimensions": {
+      "width": 0.407,
+      "depth": 0.406,
+      "height": 2.018
+    },
+    "description": "KNIXHULT Pendant lamp 40 cm, bamboo handmade",
+    "price_egp": 5499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40404886",
+      "url": "https://www.ikea.com/eg/en/p/knixhult-pendant-lamp-bamboo-handmade-40404886/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/40404886/PS01_S01_NV01/rqp3/glb_draco/5fd55ccce004443d9943421bf3a74f92-40404886_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_stockholm",
+    "name": "STOCKHOLM 2025 Pendant lamp 38 cm, glass brass plated",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50586305.glb",
+    "dimensions": {
+      "width": 0.384,
+      "depth": 0.378,
+      "height": 0.904
+    },
+    "description": "STOCKHOLM 2025 Pendant lamp 38 cm, glass brass plated",
+    "price_egp": 7999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50586305",
+      "url": "https://www.ikea.com/eg/en/p/stockholm-2025-pendant-lamp-glass-brass-plated-50586305/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50586305/PS01_S01_NV01/rqp3/glb_draco/d012a1a888a229f415aec259f7124a5c-50586305_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "mirror.ikea_lonsas",
+    "name": "LÖNSÅS Mirror 21x30 cm, loensas",
+    "category": "mirror",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50471026.glb",
+    "dimensions": {
+      "width": 0.21,
+      "depth": 0.3,
+      "height": 0.002
+    },
+    "description": "LÖNSÅS Mirror 21x30 cm, loensas",
+    "price_egp": 149,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50471026",
+      "url": "https://www.ikea.com/eg/en/p/loensas-mirror-50471026/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50471026/PS01_S01_NV01/iqp3/glb_draco/967b0b42e90e42539ee842271279ee3f-50471026_PS01_S01_NV01_IQP3_2.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "mirror.ikea_humlesjon",
+    "name": "HUMLESJÖN Mirror with suction cup, orange",
+    "category": "mirror",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00628925.glb",
+    "dimensions": {
+      "width": 0.246,
+      "depth": 0.246,
+      "height": 0.044
+    },
+    "description": "HUMLESJÖN Mirror with suction cup, orange",
+    "price_egp": 599,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00628925",
+      "url": "https://www.ikea.com/eg/en/p/humlesjoen-mirror-with-suction-cup-orange-00628925/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/00628925/PS01_S01_NV01/rqp3/glb_draco/378aa5cbec2cca8aac36ebb6a456b803-00628925_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "mirror.ikea_lassbyn",
+    "name": "LASSBYN Table mirror 17 cm, gold colour",
+    "category": "mirror",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30471032.glb",
+    "dimensions": {
+      "width": 0.203,
+      "depth": 0.09,
+      "height": 0.243
+    },
+    "description": "LASSBYN Table mirror 17 cm, gold colour",
+    "price_egp": 1299,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30471032",
+      "url": "https://www.ikea.com/eg/en/p/lassbyn-table-mirror-gold-colour-30471032/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30471032/PS01_S01_NV01/rqp3/glb_draco/93cc6aabc2994b969cfe4f090d46bca4-30471032_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "mirror.ikea_svartbjork",
+    "name": "SVARTBJÖRK Decorative convex mirror 41 cm, black",
+    "category": "mirror",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/80517122.glb",
+    "dimensions": {
+      "width": 0.413,
+      "depth": 0.413,
+      "height": 0.052
+    },
+    "description": "SVARTBJÖRK Decorative convex mirror 41 cm, black",
+    "price_egp": 2499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "80517122",
+      "url": "https://www.ikea.com/eg/en/p/svartbjoerk-decorative-convex-mirror-black-80517122/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/80517122/PS01_S01_NV01/rqp3/glb_draco/08fdf3130b494cf6a8ec5c97b956dac7-80517122_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "mirror.ikea_lindbyn",
+    "name": "LINDBYN Mirror 60x120 cm, gold colour",
+    "category": "mirror",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90485597.glb",
+    "dimensions": {
+      "width": 0.6,
+      "depth": 1.2,
+      "height": 0.022
+    },
+    "description": "LINDBYN Mirror 60x120 cm, gold colour",
+    "price_egp": 4499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90485597",
+      "url": "https://www.ikea.com/eg/en/p/lindbyn-mirror-gold-colour-90485597/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90485597/PS01_S01_NV01/iqp3/glb_draco/90485597_PS01_S01_NV01_IQP3_2.0_38dabfe8fbc206f153327dc50f75c908.glb?cn=pip"
+    }
+  },
+  {
+    "key": "mirror.ikea_svansele",
+    "name": "SVANSELE Mirror 73x158 cm, gold colour",
+    "category": "mirror",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70479291.glb",
+    "dimensions": {
+      "width": 0.73,
+      "depth": 0.04,
+      "height": 1.58
+    },
+    "description": "SVANSELE Mirror 73x158 cm, gold colour",
+    "price_egp": 6799,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70479291",
+      "url": "https://www.ikea.com/eg/en/p/svansele-mirror-gold-colour-70479291/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70479291/PS01_S01_NV01/iqp3/glb_draco/70479291_PS01_S01_NV01_IQP3_2.0_6874194dde1985ea481a18b350d357e5.glb?cn=pip"
+    }
+  },
+  {
+    "key": "art.ikea_kallax",
+    "name": "KALLAX Wire basket 40x33 cm, brass colour",
+    "category": "art",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10345073.glb",
+    "dimensions": {
+      "width": 0.398,
+      "depth": 0.326,
+      "height": 0.146
+    },
+    "description": "KALLAX Wire basket 40x33 cm, brass colour",
+    "price_egp": 500,
+    "retailer": "IKEA",
+    "transform": {
+      "rotationY": 90
+    },
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10345073",
+      "url": "https://www.ikea.com/eg/en/p/kallax-wire-basket-brass-colour-10345073/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/10345073/PS01_S01_NV01/iqp3/glb_draco/722b44fb1e824244a1e47a19ee766554-10345073_PS01_S01_NV01_iqp3_v1.4.11.glb?cn=pip"
+    }
+  },
+  {
+    "key": "art.ikea_uppdatera",
+    "name": "UPPDATERA Tray with knife rack 20x50 cm, white anthracite",
+    "category": "art",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/39432692.glb",
+    "dimensions": {
+      "width": 0.2,
+      "depth": 0.5,
+      "height": 0.05
+    },
+    "description": "UPPDATERA Tray with knife rack 20x50 cm, white anthracite",
+    "price_egp": 678,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "39432692",
+      "url": "https://www.ikea.com/eg/en/p/uppdatera-tray-with-knife-rack-white-anthracite-s39432692/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/39432692/PS01_S01_NV_01/simple/glb/62e540856b91878f55c3af692b98e064-G-39432692-17c122448aedc94aabf546bc98d9c678c4d9ffb5-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "art.ikea_gladom",
+    "name": "GLADOM Tray table 45x53 cm, light blue",
+    "category": "art",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10534002.glb",
+    "dimensions": {
+      "width": 0.495,
+      "depth": 0.495,
+      "height": 0.526
+    },
+    "description": "GLADOM Tray table 45x53 cm, light blue",
+    "price_egp": 2495,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10534002",
+      "url": "https://www.ikea.com/eg/en/p/gladom-tray-table-light-blue-10534002/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/10534002/PS01_S01_NV01/rqp3/glb_draco/bf6a168a31ea2f1116f9d8ef4c09a2d1-10534002_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "art.ikea_bengta",
+    "name": "BENGTA Block-out curtain, 1 piece 210x300 cm, beige with heading tape",
+    "category": "art",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30602090.glb",
+    "dimensions": {
+      "width": 0.819,
+      "depth": 0.203,
+      "height": 3.053
+    },
+    "description": "BENGTA Block-out curtain, 1 piece 210x300 cm, beige with heading tape",
+    "price_egp": 1499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30602090",
+      "url": "https://www.ikea.com/eg/en/p/bengta-block-out-curtain-1-piece-beige-with-heading-tape-30602090/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30602090/PS01_S02_NV01/rqp3/glb_draco/2de7bc6c5eb94ce1bb5f3e4e23544dbc-30602090_PS01_S02_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "art.ikea_stockholm",
+    "name": "STOCKHOLM 2025 Sheer curtain, 1 piece 300x300 cm, off white with heading tape",
+    "category": "art",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/90601002.glb",
+    "dimensions": {
+      "width": 1.663,
+      "depth": 0.187,
+      "height": 3.056
+    },
+    "description": "STOCKHOLM 2025 Sheer curtain, 1 piece 300x300 cm, off white with heading tape",
+    "price_egp": 3499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "90601002",
+      "url": "https://www.ikea.com/eg/en/p/stockholm-2025-sheer-curtain-1-piece-off-white-with-heading-tape-90601002/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/90601002/PS01_S01_NV01/rqp3/glb_draco/8043c54f2d900411ac47260de0d888a3-90601002_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_tagarp",
+    "name": "TÅGARP Floor uplighter/reading lamp, black white",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/40486392.glb",
+    "dimensions": {
+      "width": 0.24,
+      "depth": 0.387,
+      "height": 1.75
+    },
+    "description": "TÅGARP Floor uplighter/reading lamp, black white",
+    "price_egp": 1399,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "40486392",
+      "url": "https://www.ikea.com/eg/en/p/tagarp-floor-uplighter-reading-lamp-black-white-40486392/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/40486387/PS01_S01_NV_01/simple/glb_draco/75b12b88fef84822b5862759507452c8-G-40486387-a7e09103c661a6c98315b685083bfbfaed8c4887-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_lack_9028",
+    "name": "LACK Side table 55x55 cm, white stained oak effect",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/70319028.glb",
+    "dimensions": {
+      "width": 0.55,
+      "depth": 0.55,
+      "height": 0.45
+    },
+    "description": "LACK Side table 55x55 cm, white stained oak effect",
+    "price_egp": 795,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "70319028",
+      "url": "https://www.ikea.com/eg/en/p/lack-side-table-white-stained-oak-effect-70319028/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/70319028/PS01_S01_NV01/rqp3/glb_draco/18dec9c789314be98bf4e737a1548d14-70319028_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_blidvader",
+    "name": "BLIDVÄDER Table lamp 50 cm, off white ceramic beige",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60514167.glb",
+    "dimensions": {
+      "width": 0.381,
+      "depth": 0.381,
+      "height": 0.64
+    },
+    "description": "BLIDVÄDER Table lamp 50 cm, off white ceramic beige",
+    "price_egp": 5499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60514167",
+      "url": "https://www.ikea.com/eg/en/p/blidvaeder-table-lamp-off-white-ceramic-beige-60514167/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/80501258/PS01_S01_NV_01/simple/glb_draco/4d2ca55516454481b946a1fb6b4c5a5d-G-80501258-8a0d7bae5c0c7d9905880cd72cc7ff67ce64664a-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "armchair.ikea_skalboda",
+    "name": "SKÅLBODA Armchair, white",
+    "category": "armchair",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/20582035.glb",
+    "dimensions": {
+      "width": 0.64,
+      "depth": 0.69,
+      "height": 0.71
+    },
+    "description": "SKÅLBODA Armchair, white",
+    "price_egp": 5995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "20582035",
+      "url": "https://www.ikea.com/eg/en/p/skalboda-armchair-white-20582035/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/20582035/PS01_S01_NV_01/simple/glb/d86c8760dc69b88f3eaa6c060cd6cad6-G-20582035-7a0d5f795b375d7b4b9482dd4085d39e39bc1105-simple.glb?cn=pip"
+    }
+  },
+  {
+    "key": "table.ikea_sonhult",
+    "name": "SONHULT Nest of tables, set of 2, grey walnut effect",
+    "category": "table",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/30578556.glb",
+    "dimensions": {
+      "width": 1.325,
+      "depth": 0.55,
+      "height": 0.451
+    },
+    "description": "SONHULT Nest of tables, set of 2, grey walnut effect",
+    "price_egp": 4395,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "30578556",
+      "url": "https://www.ikea.com/eg/en/p/sonhult-nest-of-tables-set-of-2-grey-walnut-effect-30578556/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/30578556/LPT_S01_NV01/rqp3/glb_draco/500b1a18ff2790ec1c92f5b16efb1979-30578556_LPT_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_tingby_9444",
+    "name": "TINGBY Side table on castors 50x50 cm, grey",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00349444.glb",
+    "dimensions": {
+      "width": 0.512,
+      "depth": 0.512,
+      "height": 0.45
+    },
+    "description": "TINGBY Side table on castors 50x50 cm, grey",
+    "price_egp": 3195,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00349444",
+      "url": "https://www.ikea.com/eg/en/p/tingby-side-table-on-castors-grey-00349444/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/00349444/PS01_S01_NV01/rqp3/glb_draco/bbce004295554217a48424eb9fca8f97-00349444_PS01_S01_NV01_RQP3_3.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "nightstand.ikea_hemnes",
+    "name": "HEMNES Bedside table 46x35 cm, grey green light brown stained",
+    "category": "nightstand",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/50610739.glb",
+    "dimensions": {
+      "width": 0.462,
+      "depth": 0.35,
+      "height": 0.699
+    },
+    "description": "HEMNES Bedside table 46x35 cm, grey green light brown stained",
+    "price_egp": 5995,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "50610739",
+      "url": "https://www.ikea.com/eg/en/p/hemnes-bedside-table-grey-green-light-brown-stained-50610739/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/50610739/PS01_S01_NV01/rqp3/glb_draco/08037cd3d0e970b01a4f5e733c259f13-50610739_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_tidtabell",
+    "name": "TIDTABELL Rug, flatwoven 133x195 cm, grey",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/10561854.glb",
+    "dimensions": {
+      "width": 1.334,
+      "depth": 1.949,
+      "height": 0.011
+    },
+    "description": "TIDTABELL Rug, flatwoven 133x195 cm, grey",
+    "price_egp": 3999,
+    "retailer": "IKEA",
+    "transform": {
+      "rotationY": 90
+    },
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "10561854",
+      "url": "https://www.ikea.com/eg/en/p/tidtabell-rug-flatwoven-grey-10561854/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/10561854/PS01_S01_NV01/rqp3/glb_draco/aad45a3254b94235de6ebddde97e44cd-10561854_PS01_S01_NV01_RQP3_4.0.glb?cn=pip"
+    }
+  },
+  {
+    "key": "rug.ikea_arende",
+    "name": "ÄRENDE Rug, high pile 160x230 cm, grey",
+    "category": "rug",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00576436.glb",
+    "dimensions": {
+      "width": 1.6,
+      "depth": 2.3,
+      "height": 0.012
+    },
+    "description": "ÄRENDE Rug, high pile 160x230 cm, grey",
+    "price_egp": 4999,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00576436",
+      "url": "https://www.ikea.com/eg/en/p/aerende-rug-high-pile-grey-00576436/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/00576436/PS01_S01_NV_01/simple/glb_draco/b8a6477a690a81581dd1cb916ac9a540-G-00576436-d7d667cb89e1c39abe07bcae6909ae39aaed685e-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "floor_lamps.ikea_hektar",
+    "name": "HEKTAR Floor lamp with 3-spot, dark grey",
+    "category": "floor_lamps",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/60393603.glb",
+    "dimensions": {
+      "width": 0.486,
+      "depth": 0.412,
+      "height": 1.861
+    },
+    "description": "HEKTAR Floor lamp with 3-spot, dark grey",
+    "price_egp": 8499,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "60393603",
+      "url": "https://www.ikea.com/eg/en/p/hektar-floor-lamp-with-3-spot-dark-grey-60393603/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/1.2/20393600/PS01_S01_NV01/isp3/glb_draco/20393600_PS01_S01_NV01_ISP3_2.0_b2dfefd8bd6b4927b9906f3a541019f6.glb?cn=pip"
+    }
+  },
+  {
+    "key": "lamp.ikea_hogvind",
+    "name": "HÖGVIND Table lamp, nickel plated grey glass",
+    "category": "lamp",
+    "profile_tags": [],
+    "glb_url": "/assets/ikea/00568224.glb",
+    "dimensions": {
+      "width": 0.22,
+      "depth": 0.22,
+      "height": 0.25
+    },
+    "description": "HÖGVIND Table lamp, nickel plated grey glass",
+    "price_egp": 2799,
+    "retailer": "IKEA",
+    "source": {
+      "retailer": "ikea_eg",
+      "sku": "00568224",
+      "url": "https://www.ikea.com/eg/en/p/hoegvind-table-lamp-nickel-plated-grey-glass-00568224/",
+      "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/70568211/PS01_S01_NV_01/simple/glb_draco/087364ef08f659d3a683327fd8e5c04e-G-70568211-a731f68ce9d10667671fe1092609012f815770f4-simple+draco.glb?cn=pip"
+    }
+  },
+  {
+    "key": "chair.dining_wood",
+    "name": "Wooden Dining Chair",
+    "category": "dining_chair",
+    "profile_tags": [
+      "japandi"
+    ],
+    "glb_url": "/assets/ph_dining_chair_02.glb",
+    "dimensions": {
+      "width": 0.434,
+      "depth": 0.576,
+      "height": 0.973
+    },
+    "description": "Simple wooden dining chair (Poly Haven CC0, true scale)"
+  },
+  {
+    "key": "plant.potted_large",
+    "name": "FEJKA Artificial potted plant, in/outdoor",
+    "category": "plant",
+    "profile_tags": [],
+    "glb_url": "/assets/ph_potted_plant_01.glb",
+    "dimensions": {
+      "width": 0.587,
+      "depth": 0.634,
+      "height": 1.35
+    },
+    "description": "Tall leafy potted plant, ~1.4 m — corner greenery (Poly Haven CC0)",
+    "price_egp": 1290,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/search/?q=fejka"
+  },
+  {
+    "key": "plant.potted_small",
+    "name": "FEJKA Artificial potted plant",
+    "category": "plant",
+    "profile_tags": [],
+    "glb_url": "/assets/ph_potted_plant_04.glb",
+    "dimensions": {
+      "width": 0.168,
+      "depth": 0.185,
+      "height": 0.267
+    },
+    "description": "Small tabletop potted plant (Poly Haven CC0)",
+    "price_egp": 199,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/search/?q=fejka"
+  },
+  {
+    "key": "plant.potted_medium",
+    "name": "FEJKA Artificial potted plant",
+    "category": "plant",
+    "profile_tags": [],
+    "glb_url": "/assets/ph_potted_plant_02.glb",
+    "dimensions": {
+      "width": 0.701,
+      "depth": 0.657,
+      "height": 0.841
+    },
+    "description": "Bushy medium potted plant (Poly Haven CC0)",
+    "price_egp": 549,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/search/?q=fejka"
+  },
+  {
+    "key": "dining_chair.skalsta_chair",
+    "name": "SKÅLSTA Chair",
+    "category": "dining_chair",
+    "profile_tags": [],
+    "glb_url": "/assets/skalsta_chair.glb",
+    "dimensions": {
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.9
+    },
+    "description": "SKÅLSTA Chair — generated from the retailer product photo (SAM 3D)",
+    "generated": true,
+    "price_egp": 4995,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/p/skalsta-chair-plastic-beige-tubular-metal-light-grey-beige-s99590768/"
+  },
+  {
+    "key": "dining_chair.manhult_chair",
+    "name": "MÅNHULT Chair",
+    "category": "dining_chair",
+    "profile_tags": [],
+    "glb_url": "/assets/manhult_chair.glb",
+    "dimensions": {
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.9
+    },
+    "description": "MÅNHULT Chair — generated from the retailer product photo (SAM 3D)",
+    "generated": true,
+    "price_egp": 4995,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/p/manhult-chair-black-hakebo-grey-green-00547057/"
+  },
+  {
+    "key": "dining_chair.nasinge_chair",
+    "name": "NÄSINGE Chair",
+    "category": "dining_chair",
+    "profile_tags": [],
+    "glb_url": "/assets/nasinge_chair.glb",
+    "dimensions": {
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.9
+    },
+    "description": "NÄSINGE Chair — generated from the retailer product photo (SAM 3D)",
+    "generated": true,
+    "price_egp": 5495,
+    "retailer": "ikea_eg",
+    "product_url": "https://www.ikea.com/eg/en/p/naesinge-chair-dark-brown-stained-kilanda-light-beige-40587503/"
   }
 ]

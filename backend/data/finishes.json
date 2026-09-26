@@ -7,9 +7,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 180, "product": "Pachin Super Vetonit emulsion", "retailer": "local paint supplier" },
-      "standard": { "price": 320, "product": "GLC Maxi Silk emulsion", "retailer": "GLC dealer" },
-      "premium": { "price": 560, "product": "Jotun Fenomastic Wonderwall", "retailer": "Jotun Multicolor centre" }
+      "economy": {
+        "price": 180,
+        "product": "Pachin Super Vetonit emulsion",
+        "retailer": "local paint supplier"
+      },
+      "standard": {
+        "price": 320,
+        "product": "GLC Maxi Silk emulsion",
+        "retailer": "GLC dealer"
+      },
+      "premium": {
+        "price": 560,
+        "product": "Jotun Fenomastic Wonderwall",
+        "retailer": "Jotun Multicolor centre"
+      }
     }
   },
   {
@@ -20,9 +32,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 180, "product": "Pachin Super Vetonit emulsion", "retailer": "local paint supplier" },
-      "standard": { "price": 320, "product": "GLC Maxi Silk emulsion", "retailer": "GLC dealer" },
-      "premium": { "price": 560, "product": "Jotun Fenomastic Wonderwall", "retailer": "Jotun Multicolor centre" }
+      "economy": {
+        "price": 180,
+        "product": "Pachin Super Vetonit emulsion",
+        "retailer": "local paint supplier"
+      },
+      "standard": {
+        "price": 320,
+        "product": "GLC Maxi Silk emulsion",
+        "retailer": "GLC dealer"
+      },
+      "premium": {
+        "price": 560,
+        "product": "Jotun Fenomastic Wonderwall",
+        "retailer": "Jotun Multicolor centre"
+      }
     }
   },
   {
@@ -32,9 +56,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 250, "product": "local textured render", "retailer": "finishing contractor" },
-      "standard": { "price": 480, "product": "acrylic stucco system", "retailer": "finishing contractor" },
-      "premium": { "price": 900, "product": "Venetian lime plaster", "retailer": "specialist applicator" }
+      "economy": {
+        "price": 250,
+        "product": "local textured render",
+        "retailer": "finishing contractor"
+      },
+      "standard": {
+        "price": 480,
+        "product": "acrylic stucco system",
+        "retailer": "finishing contractor"
+      },
+      "premium": {
+        "price": 900,
+        "product": "Venetian lime plaster",
+        "retailer": "specialist applicator"
+      }
     }
   },
   {
@@ -44,9 +80,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 350, "product": "local clay brick slips", "retailer": "building materials market" },
-      "standard": { "price": 650, "product": "pressed facing brick veneer", "retailer": "cladding supplier" },
-      "premium": { "price": 1150, "product": "imported reclaimed-face brick slips", "retailer": "specialist importer" }
+      "economy": {
+        "price": 350,
+        "product": "local clay brick slips",
+        "retailer": "building materials market"
+      },
+      "standard": {
+        "price": 650,
+        "product": "pressed facing brick veneer",
+        "retailer": "cladding supplier"
+      },
+      "premium": {
+        "price": 1150,
+        "product": "imported reclaimed-face brick slips",
+        "retailer": "specialist importer"
+      }
     }
   },
   {
@@ -56,9 +104,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 650, "product": "Galala cream marble", "retailer": "Shaq El Thoban market" },
-      "standard": { "price": 1250, "product": "Sunny Menia polished slab", "retailer": "Shaq El Thoban market" },
-      "premium": { "price": 3200, "product": "imported Carrara C slab", "retailer": "stone importer" }
+      "economy": {
+        "price": 650,
+        "product": "Galala cream marble",
+        "retailer": "Shaq El Thoban market"
+      },
+      "standard": {
+        "price": 1250,
+        "product": "Sunny Menia polished slab",
+        "retailer": "Shaq El Thoban market"
+      },
+      "premium": {
+        "price": 3200,
+        "product": "imported Carrara C slab",
+        "retailer": "stone importer"
+      }
     }
   },
   {
@@ -68,9 +128,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 550, "product": "Aswan red granite", "retailer": "Shaq El Thoban market" },
-      "standard": { "price": 950, "product": "Gandola grey polished", "retailer": "Shaq El Thoban market" },
-      "premium": { "price": 2100, "product": "imported black galaxy", "retailer": "stone importer" }
+      "economy": {
+        "price": 550,
+        "product": "Aswan red granite",
+        "retailer": "Shaq El Thoban market"
+      },
+      "standard": {
+        "price": 950,
+        "product": "Gandola grey polished",
+        "retailer": "Shaq El Thoban market"
+      },
+      "premium": {
+        "price": 2100,
+        "product": "imported black galaxy",
+        "retailer": "stone importer"
+      }
     }
   },
   {
@@ -80,9 +152,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 450, "product": "cement screed + sealer", "retailer": "finishing contractor" },
-      "standard": { "price": 900, "product": "microcement system, 2-coat", "retailer": "specialist applicator" },
-      "premium": { "price": 1600, "product": "imported microtopping, burnished", "retailer": "specialist applicator" }
+      "economy": {
+        "price": 450,
+        "product": "cement screed + sealer",
+        "retailer": "finishing contractor"
+      },
+      "standard": {
+        "price": 900,
+        "product": "microcement system, 2-coat",
+        "retailer": "specialist applicator"
+      },
+      "premium": {
+        "price": 1600,
+        "product": "imported microtopping, burnished",
+        "retailer": "specialist applicator"
+      }
     }
   },
   {
@@ -92,9 +176,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 400, "product": "Ceramica Cleopatra porcelain 60×60", "retailer": "Cleopatra showroom" },
-      "standard": { "price": 750, "product": "RAK large-format porcelain", "retailer": "tile showroom" },
-      "premium": { "price": 1500, "product": "imported Italian porcelain 120×60", "retailer": "tile importer" }
+      "economy": {
+        "price": 400,
+        "product": "Ceramica Cleopatra porcelain 60×60",
+        "retailer": "Cleopatra showroom"
+      },
+      "standard": {
+        "price": 750,
+        "product": "RAK large-format porcelain",
+        "retailer": "tile showroom"
+      },
+      "premium": {
+        "price": 1500,
+        "product": "imported Italian porcelain 120×60",
+        "retailer": "tile importer"
+      }
     }
   },
   {
@@ -104,9 +200,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 260, "product": "Ceramica Cleopatra ceramic 30×60", "retailer": "Cleopatra showroom" },
-      "standard": { "price": 480, "product": "Gemma glazed ceramic", "retailer": "tile showroom" },
-      "premium": { "price": 950, "product": "Spanish glazed ceramic", "retailer": "tile importer" }
+      "economy": {
+        "price": 260,
+        "product": "Ceramica Cleopatra ceramic 30×60",
+        "retailer": "Cleopatra showroom"
+      },
+      "standard": {
+        "price": 480,
+        "product": "Gemma glazed ceramic",
+        "retailer": "tile showroom"
+      },
+      "premium": {
+        "price": 950,
+        "product": "Spanish glazed ceramic",
+        "retailer": "tile importer"
+      }
     }
   },
   {
@@ -116,9 +224,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 300, "product": "local floor tile", "retailer": "tile showroom" },
-      "standard": { "price": 550, "product": "branded floor tile", "retailer": "tile showroom" },
-      "premium": { "price": 1100, "product": "imported feature tile", "retailer": "tile importer" }
+      "economy": {
+        "price": 300,
+        "product": "local floor tile",
+        "retailer": "tile showroom"
+      },
+      "standard": {
+        "price": 550,
+        "product": "branded floor tile",
+        "retailer": "tile showroom"
+      },
+      "premium": {
+        "price": 1100,
+        "product": "imported feature tile",
+        "retailer": "tile importer"
+      }
     }
   },
   {
@@ -128,9 +248,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 500, "product": "HDF herringbone laminate", "retailer": "flooring showroom" },
-      "standard": { "price": 1100, "product": "engineered oak herringbone", "retailer": "flooring showroom" },
-      "premium": { "price": 2400, "product": "solid oak parquet, site-finished", "retailer": "flooring specialist" }
+      "economy": {
+        "price": 500,
+        "product": "HDF herringbone laminate",
+        "retailer": "flooring showroom"
+      },
+      "standard": {
+        "price": 1100,
+        "product": "engineered oak herringbone",
+        "retailer": "flooring showroom"
+      },
+      "premium": {
+        "price": 2400,
+        "product": "solid oak parquet, site-finished",
+        "retailer": "flooring specialist"
+      }
     }
   },
   {
@@ -140,9 +272,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 450, "product": "oak-effect laminate 8 mm", "retailer": "flooring showroom" },
-      "standard": { "price": 900, "product": "engineered oak 3-layer", "retailer": "flooring showroom" },
-      "premium": { "price": 1900, "product": "wide-plank engineered oak, brushed & oiled", "retailer": "flooring specialist" }
+      "economy": {
+        "price": 450,
+        "product": "oak-effect laminate 8 mm",
+        "retailer": "flooring showroom"
+      },
+      "standard": {
+        "price": 900,
+        "product": "engineered oak 3-layer",
+        "retailer": "flooring showroom"
+      },
+      "premium": {
+        "price": 1900,
+        "product": "wide-plank engineered oak, brushed & oiled",
+        "retailer": "flooring specialist"
+      }
     }
   },
   {
@@ -152,9 +296,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 500, "product": "walnut-effect laminate", "retailer": "flooring showroom" },
-      "standard": { "price": 1050, "product": "engineered walnut", "retailer": "flooring showroom" },
-      "premium": { "price": 2200, "product": "American black walnut engineered", "retailer": "flooring specialist" }
+      "economy": {
+        "price": 500,
+        "product": "walnut-effect laminate",
+        "retailer": "flooring showroom"
+      },
+      "standard": {
+        "price": 1050,
+        "product": "engineered walnut",
+        "retailer": "flooring showroom"
+      },
+      "premium": {
+        "price": 2200,
+        "product": "American black walnut engineered",
+        "retailer": "flooring specialist"
+      }
     }
   },
   {
@@ -164,9 +320,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 420, "product": "wood-effect laminate", "retailer": "flooring showroom" },
-      "standard": { "price": 850, "product": "engineered wood plank", "retailer": "flooring showroom" },
-      "premium": { "price": 1800, "product": "premium engineered plank", "retailer": "flooring specialist" }
+      "economy": {
+        "price": 420,
+        "product": "wood-effect laminate",
+        "retailer": "flooring showroom"
+      },
+      "standard": {
+        "price": 850,
+        "product": "engineered wood plank",
+        "retailer": "flooring showroom"
+      },
+      "premium": {
+        "price": 1800,
+        "product": "premium engineered plank",
+        "retailer": "flooring specialist"
+      }
     }
   },
   {
@@ -176,9 +344,21 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 400, "product": "precast terrazzo tile", "retailer": "tile showroom" },
-      "standard": { "price": 800, "product": "cast in-situ terrazzo", "retailer": "terrazzo contractor" },
-      "premium": { "price": 1700, "product": "resin terrazzo, custom aggregate", "retailer": "terrazzo specialist" }
+      "economy": {
+        "price": 400,
+        "product": "precast terrazzo tile",
+        "retailer": "tile showroom"
+      },
+      "standard": {
+        "price": 800,
+        "product": "cast in-situ terrazzo",
+        "retailer": "terrazzo contractor"
+      },
+      "premium": {
+        "price": 1700,
+        "product": "resin terrazzo, custom aggregate",
+        "retailer": "terrazzo specialist"
+      }
     }
   },
   {
@@ -188,9 +368,165 @@
     "currency": "EGP",
     "estimate": true,
     "tiers": {
-      "economy": { "price": 450, "product": "local slate tile", "retailer": "stone market" },
-      "standard": { "price": 850, "product": "calibrated slate 60×30", "retailer": "stone supplier" },
-      "premium": { "price": 1600, "product": "imported riven slate", "retailer": "stone importer" }
+      "economy": {
+        "price": 450,
+        "product": "local slate tile",
+        "retailer": "stone market"
+      },
+      "standard": {
+        "price": 850,
+        "product": "calibrated slate 60×30",
+        "retailer": "stone supplier"
+      },
+      "premium": {
+        "price": 1600,
+        "product": "imported riven slate",
+        "retailer": "stone importer"
+      }
+    }
+  },
+  {
+    "match": "grass",
+    "kind": "landscaping",
+    "unit": "m²",
+    "currency": "EGP",
+    "estimate": true,
+    "tiers": {
+      "economy": {
+        "price": 150,
+        "product": "hydroseeded lawn",
+        "retailer": "landscaping supplier"
+      },
+      "standard": {
+        "price": 300,
+        "product": "roll turf, laid",
+        "retailer": "landscaping supplier"
+      },
+      "premium": {
+        "price": 520,
+        "product": "premium turf + soil prep",
+        "retailer": "landscaping specialist"
+      }
+    }
+  },
+  {
+    "match": "lawn",
+    "kind": "landscaping",
+    "unit": "m²",
+    "currency": "EGP",
+    "estimate": true,
+    "tiers": {
+      "economy": {
+        "price": 150,
+        "product": "hydroseeded lawn",
+        "retailer": "landscaping supplier"
+      },
+      "standard": {
+        "price": 300,
+        "product": "roll turf, laid",
+        "retailer": "landscaping supplier"
+      },
+      "premium": {
+        "price": 520,
+        "product": "premium turf + soil prep",
+        "retailer": "landscaping specialist"
+      }
+    }
+  },
+  {
+    "match": "decking",
+    "kind": "landscaping",
+    "unit": "m²",
+    "currency": "EGP",
+    "estimate": true,
+    "tiers": {
+      "economy": {
+        "price": 950,
+        "product": "WPC composite deck",
+        "retailer": "landscaping supplier"
+      },
+      "standard": {
+        "price": 1700,
+        "product": "hardwood deck (bangkirai)",
+        "retailer": "landscaping supplier"
+      },
+      "premium": {
+        "price": 2900,
+        "product": "ipe/teak deck, site-finished",
+        "retailer": "landscaping specialist"
+      }
+    }
+  },
+  {
+    "match": "gravel",
+    "kind": "landscaping",
+    "unit": "m²",
+    "currency": "EGP",
+    "estimate": true,
+    "tiers": {
+      "economy": {
+        "price": 120,
+        "product": "crushed gravel bed",
+        "retailer": "landscaping supplier"
+      },
+      "standard": {
+        "price": 240,
+        "product": "graded pea gravel + membrane",
+        "retailer": "landscaping supplier"
+      },
+      "premium": {
+        "price": 430,
+        "product": "decorative aggregate + edging",
+        "retailer": "landscaping specialist"
+      }
+    }
+  },
+  {
+    "match": "paving",
+    "kind": "landscaping",
+    "unit": "m²",
+    "currency": "EGP",
+    "estimate": true,
+    "tiers": {
+      "economy": {
+        "price": 420,
+        "product": "concrete pavers",
+        "retailer": "landscaping supplier"
+      },
+      "standard": {
+        "price": 820,
+        "product": "natural stone flags",
+        "retailer": "landscaping supplier"
+      },
+      "premium": {
+        "price": 1550,
+        "product": "travertine/granite paving",
+        "retailer": "landscaping specialist"
+      }
+    }
+  },
+  {
+    "match": "patio",
+    "kind": "landscaping",
+    "unit": "m²",
+    "currency": "EGP",
+    "estimate": true,
+    "tiers": {
+      "economy": {
+        "price": 420,
+        "product": "concrete pavers",
+        "retailer": "landscaping supplier"
+      },
+      "standard": {
+        "price": 820,
+        "product": "natural stone flags",
+        "retailer": "landscaping supplier"
+      },
+      "premium": {
+        "price": 1550,
+        "product": "travertine/granite paving",
+        "retailer": "landscaping specialist"
+      }
     }
   }
 ]

@@ -20,18 +20,35 @@ from __future__ import annotations
 import html
 import json
 import logging
+import os
 import re
+from urllib.parse import urljoin
 
 import fal_client
-import httpx
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+import models
+from auth import get_current_user
+from db import get_session
+from services.quota import enforce_quota
+from services.safe_fetch import BlockedURLError, safe_get
+from services.usage import record_usage
+from storage import store_bytes
+
+
+def _host_image(data: bytes, content_type: str) -> str:
+    """Host a user image and return its URL. Prefers our own R2 — content-addressed (so the key
+    is non-enumerable), on storage we control and can delete — over FAL's public, uncontrollable
+    upload (§04 High). Falls back to fal_client.upload only when R2 isn't configured (dev)."""
+    return store_bytes(data, content_type, key_prefix="user-content") or fal_client.upload(data, content_type)
 
 router = APIRouter(prefix="/api/refs")
 log = logging.getLogger("wright.refs")
 
 # Same family the resolver's vision turns use; called once per reference, cost ≈ nothing.
-INDEX_MODEL = "google/gemini-2.5-flash"
+INDEX_MODEL = os.environ.get("FAL_INDEX_MODEL", "google/gemini-2.5-flash")
 
 FETCH_HEADERS = {
     # Pinterest & friends serve og tags to browser-looking agents only.
@@ -62,7 +79,7 @@ async def upload(file: UploadFile) -> dict:
     if not content_type.startswith("image/"):
         raise HTTPException(415, "only images can be added to the library")
     try:
-        url = fal_client.upload(data, content_type)
+        url = _host_image(data, content_type)
     except Exception as exc:  # noqa: BLE001 — surface as a clean 502, not a stack trace
         log.warning("refs upload failed: %s", exc)
         raise HTTPException(502, "upload failed") from exc
@@ -82,36 +99,41 @@ _OG_IMAGE = re.compile(
 
 @router.post("/fetch")
 def fetch(req: FetchRequest) -> dict:
-    """Turn a pasted page URL into a hosted reference image URL."""
+    """Turn a pasted page URL into a hosted reference image URL. Every outbound request goes
+    through the SSRF guard (scheme allowlist + no private/link-local/loopback hosts, redirects
+    re-validated) — a user-pasted URL is attacker-controlled, so the page fetch AND the
+    extracted og:image fetch are both guarded."""
     target = req.url.strip()
-    if not target.startswith(("http://", "https://")):
-        raise HTTPException(422, "not a URL")
     try:
-        with httpx.Client(follow_redirects=True, timeout=20, headers=FETCH_HEADERS) as client:
-            resp = client.get(target)
-            resp.raise_for_status()
-            ctype = resp.headers.get("content-type", "").split(";")[0].strip()
-            if ctype.startswith("image/"):
-                data, image_type = resp.content, ctype
-            else:
-                m = _OG_IMAGE.search(resp.text)
-                image_url = html.unescape((m.group(1) or m.group(2))) if m else None
-                if not image_url:
-                    raise HTTPException(422, "no image found at that URL")
-                img = client.get(image_url)
-                img.raise_for_status()
-                data = img.content
-                image_type = img.headers.get("content-type", "image/jpeg").split(";")[0].strip()
+        page, ctype, _ = safe_get(target, headers=FETCH_HEADERS, timeout=20, max_bytes=MAX_IMAGE_BYTES)
+        if ctype.startswith("image/"):
+            data, image_type = page, ctype
+        else:
+            m = _OG_IMAGE.search(page.decode("utf-8", "replace"))
+            image_url = html.unescape((m.group(1) or m.group(2))) if m else None
+            if not image_url:
+                raise HTTPException(422, "no image found at that URL")
+            image_url = urljoin(target, image_url)  # og:image may be a relative path
+            data, image_type, _ = safe_get(
+                image_url, headers=FETCH_HEADERS, timeout=20, max_bytes=MAX_IMAGE_BYTES
+            )
+            image_type = image_type or "image/jpeg"
+    except BlockedURLError as exc:
+        # Refused before/at request time — this is user input, not a server fault.
+        log.info("refs fetch blocked %r: %s", target, exc)
+        raise HTTPException(422, "that URL isn't allowed") from exc
+    except ValueError as exc:  # response too large (streamed cap)
+        raise HTTPException(413, "image too large (15 MB max)") from exc
     except HTTPException:
         raise
     except Exception as exc:  # noqa: BLE001 — network/parse failures are expected inputs here
         log.warning("refs fetch failed for %r: %s", target, exc)
         raise HTTPException(502, "could not fetch that URL") from exc
 
-    if len(data) > MAX_IMAGE_BYTES:
-        raise HTTPException(413, "image too large (15 MB max)")
+    if not (image_type or "").startswith("image/"):
+        raise HTTPException(422, "no image found at that URL")
     try:
-        url = fal_client.upload(data, image_type or "image/jpeg")
+        url = _host_image(data, image_type or "image/jpeg")
     except Exception as exc:  # noqa: BLE001
         log.warning("refs fetch re-host failed: %s", exc)
         raise HTTPException(502, "upload failed") from exc
@@ -152,13 +174,20 @@ def _index_once(image_url: str) -> RefIndex:
 
 
 @router.post("/index")
-def index(req: IndexRequest) -> RefIndex:
+def index(
+    req: IndexRequest,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> RefIndex:
     """One factual read per reference; one retry on parse failure; 502 on give-up
     (the card stays unindexed — import is never blocked)."""
+    enforce_quota(db, user.id, "index")
     last_exc: Exception | None = None
     for _ in range(2):
         try:
-            return _index_once(req.image_url)
+            result = _index_once(req.image_url)
+            record_usage(db, user.id, "index")  # one metered vision read
+            return result
         except Exception as exc:  # noqa: BLE001 — model output is untrusted; retry once
             last_exc = exc
     log.warning("refs index failed for %r: %s", req.image_url, last_exc)
