@@ -1,6 +1,6 @@
 # Handoff — Wright v2
 
-Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
+Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 
 ## 2026-09-26 — Deployed to Render (free plan)
 
@@ -15,6 +15,8 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 - **Verified live (both sizes):** configurator, flow (share page SSR + OG tags checked by curl),
   real FAL render into the Design Book, real designer proposals (~12–16 s), Save → sign-in sheet.
   Not verified: completing a magic-link sign-in (needs the owner's inbox).
+- Supabase redirect URL `https://wright-web.onrender.com/design` added by the owner (magic link
+  returns to the app).
 - The Render **blueprint** (`exs-da73ruad0e5s73d70k20`) still tracks `deepseek` with auto-sync;
   point it at `rework` or detach it so a push there can't reconfigure these services.
 - `E2E_PROXY=<proxy>` lets the e2e scripts reach a deployed site from a proxied sandbox.

@@ -8,30 +8,27 @@ description: Launch and drive Wright locally to verify a change end-to-end.
 ## Launch (two background processes)
 
 ```bash
-# backend (no activation needed — call the venv python directly)
-cd backend && ./.venv/Scripts/python.exe -m uvicorn app:app --port 8000
-# frontend
-cd frontend && npm run dev        # Vite on http://localhost:5173, proxies /api → :8000
+cd backend && .venv/bin/uvicorn app:app --port 8000     # Windows: .venv\Scripts\python -m uvicorn …
+npm run dev                                             # repo root → Next on http://localhost:3000
 ```
 
-Backend is healthy when `/api/catalog/finishes|assets|profiles` return 200 in its log.
-Chat edits work if `OPENROUTER_API_KEY` is set in `backend/.env` (it usually is).
+- `/api/*` is proxied to :8000 by Next (`WRIGHT_API_ORIGIN`). Health: `GET /api/health`.
+- Without keys the designer uses its deterministic fake and renders return the 3D capture.
+  With `backend/.env` keys (OpenRouter, FAL, R2) they are real — and cost money.
+- Production-like: `npm run build`, copy `.next/static` + `public` into
+  `app/.next/standalone/app/`, run `node app/server.js` there (see `app/Dockerfile`).
 
-## Drive (Claude-in-Chrome)
+## Drive
 
-- Open `http://localhost:5173`. The workspace loads the persisted scene from localStorage.
-- **Hard-reload (Ctrl+Shift+R) before judging any viewport/render change** — Vite HMR
-  breaks the r3f canvas (standing policy, see CLAUDE.md).
-- Chat composer is bottom-left ("Describe a change..."); a cheap deterministic scene
-  mutation for testing reactivity: "remove the coffee table".
-- Shop button (top-right) → bill drawer; grade switch at its top re-prices live.
-- Do NOT click "Print / Save PDF" in the spec sheet — the print dialog is a blocking
-  browser modal that kills the extension session. Verify the sheet visually instead.
+- Headless Chromium: `executablePath` from `PLAYWRIGHT_BROWSERS_PATH` + SwiftShader args
+  (see any `e2e/*.mjs`). Wait for `[data-testid=status]` to read `ready` before judging 3D.
+- Suites: `npm run e2e` (configurator, flow, agent, render, save) — each runs at 1440×900
+  and 390×844. Pass a base URL to test a deployed site; set `E2E_PROXY` behind a proxy.
+- One-off screenshot: `node scripts/shot.mjs <url> <out.png> [w] [h]`.
 
 ## Gotchas
 
-- Sourcing results are memoized hard in localStorage under `wright.sourcing.*` — after
-  editing `backend/data/sources.json`, clear those keys or curated SKUs won't appear.
-- `finishes.json` / `sources.json` load lazily per request server-side (no restart needed),
-  but always with `encoding="utf-8"`.
-- The whole scene lives in localStorage; `?dev` shows dev chrome incl. a Reset button.
+- `/design` boots from `?plan&look&grade` only on that exact path; otherwise from
+  localStorage (`wright.design.v1`).
+- The agent e2e asserts the fake designer's behaviour — run it without `OPENROUTER_API_KEY`.
+- SwiftShader is slow and soft; judge performance on a real device, not in CI.

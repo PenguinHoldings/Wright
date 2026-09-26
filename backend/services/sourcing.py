@@ -12,8 +12,7 @@ This is the provider seam for the "shoppable scene" feature. Two sources today:
     [] rather than a 500, and the frontend caches results hard.
 
 Layer 2 (a self-hosted CLIP reverse-image matcher against a corpus we own) slots in here as
-a third branch with the same `ProductMatch` shape — no caller changes. See
-research/sourcing-layer.md for the deferral rationale.
+a third branch with the same `ProductMatch` shape — no caller changes (deferred: no corpus yet).
 """
 from __future__ import annotations
 

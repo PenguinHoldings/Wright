@@ -9,7 +9,7 @@ apartment: pick the unit → pick a look → set a grade/budget → a live **3D 
 apartment where every furniture piece and surface swaps between vetted options → a shareable
 **Design Book** (renders, finish schedule, priced bill, sequence of works, contractor quote sheet).
 
-- **Product plan (authority):** `REWORK.md`. **Looks:** `LOOKS.md`. **Build brief:** `GOAL.md`.
+- **Product plan (authority):** `REWORK.md`. **Looks:** `LOOKS.md`.
 - **Engineering log:** `HANDOFF.md` (latest first). `research/` and `main.tex` are historical.
 
 ## Architecture rules (do not break)

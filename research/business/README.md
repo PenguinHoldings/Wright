@@ -1,5 +1,8 @@
 # Wright — Business Due Diligence
 
+> Historical (June 2026). The market research still holds; the technical references
+> (scene-IR thesis docs) were removed with the v2 rework — see git history if needed.
+
 Groundwork for the "is Wright viable, and is it the right product?" question
 (June 2026). Read in this order:
 
