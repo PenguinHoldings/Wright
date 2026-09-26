@@ -20,7 +20,7 @@ export default function DevStage() {
   return (
     <main className="fixed inset-0 bg-ground">
       <Stage model={model} view={view} onReady={setReady} onTap={(t) => setTapped(JSON.stringify(t))} />
-      <div data-testid="status" className="pointer-events-none absolute left-2 top-2 rounded bg-panel/90 px-2 py-1 text-[11px]">
+      <div data-testid="status" className="sr-only">
         {ready ? 'ready' : 'loading'} {tapped}
       </div>
     </main>

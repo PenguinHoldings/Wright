@@ -12,7 +12,10 @@
     "lint": "eslint .",
     "test": "npm run test -w engine && npm run test -w app",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "data": "npm run data -w engine"
+    "data": "npm run data -w engine",
+    "e2e": "node e2e/configurator.mjs",
+    "posters": "node scripts/posters.mjs",
+    "textures": "node scripts/textures.mjs && node scripts/marble.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

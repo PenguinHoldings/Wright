@@ -753,9 +753,10 @@
    "model": null,
    "material": {
     "color": "#D6C4A8",
+    "texture": "veined-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -1214,9 +1215,10 @@
    "model": null,
    "material": {
     "color": "#EEE8DE",
+    "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -1263,9 +1265,10 @@
    "model": null,
    "material": {
     "color": "#EDE8E0",
+    "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -1287,9 +1290,10 @@
    "model": null,
    "material": {
     "color": "#DCCDB5",
+    "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -1311,9 +1315,10 @@
    "model": null,
    "material": {
     "color": "#E6DDCE",
+    "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -1461,9 +1466,10 @@
    "model": null,
    "material": {
     "color": "#E6DDCE",
+    "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -6801,9 +6807,10 @@
    "model": null,
    "material": {
     "color": "#E7E2DA",
+    "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -6838,30 +6845,6 @@
    "id": "quiet-luxury.floor.super_lux.1",
    "kind": "finish",
    "category": "floor",
-   "name": "Book-matched porcelain slabs 120×240",
-   "description": "Imported porcelain slabs, book-matched veining.",
-   "brand": null,
-   "retailer": null,
-   "url": null,
-   "image": null,
-   "price_egp": 2550,
-   "unit": "m2",
-   "grade": "super_lux",
-   "unbound": true,
-   "source": null,
-   "dims": null,
-   "model": null,
-   "material": {
-    "color": "#E9E4DC",
-    "roughness": 0.28,
-    "metalness": 0,
-    "tile": 1.4
-   }
-  },
-  {
-   "id": "quiet-luxury.floor.super_lux.2",
-   "kind": "finish",
-   "category": "floor",
    "name": "Imported honed stone-look porcelain",
    "description": "Imported honed porcelain, grey-brown stone.",
    "brand": null,
@@ -6884,6 +6867,31 @@
    }
   },
   {
+   "id": "quiet-luxury.floor.super_lux.2",
+   "kind": "finish",
+   "category": "floor",
+   "name": "Book-matched porcelain slabs 120×240",
+   "description": "Imported porcelain slabs, book-matched veining.",
+   "brand": null,
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "price_egp": 2550,
+   "unit": "m2",
+   "grade": "super_lux",
+   "unbound": true,
+   "source": null,
+   "dims": null,
+   "model": null,
+   "material": {
+    "color": "#E9E4DC",
+    "texture": "veined-marble",
+    "roughness": 0.28,
+    "metalness": 0,
+    "tile": 2.4
+   }
+  },
+  {
    "id": "quiet-luxury.floor.ultra_super_lux.1",
    "kind": "finish",
    "category": "floor",
@@ -6902,9 +6910,10 @@
    "model": null,
    "material": {
     "color": "#E8E3DB",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7401,9 +7410,10 @@
    "model": null,
    "material": {
     "color": "#E7E2DA",
+    "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7453,9 +7463,10 @@
    "model": null,
    "material": {
     "color": "#E9E4DC",
+    "texture": "veined-marble",
     "roughness": 0.28,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7502,9 +7513,10 @@
    "model": null,
    "material": {
     "color": "#E8E3DB",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7526,9 +7538,10 @@
    "model": null,
    "material": {
     "color": "#4F4640",
+    "texture": "dark-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7581,9 +7594,10 @@
    "model": null,
    "material": {
     "color": "#E2DCD2",
+    "texture": "veined-marble",
     "roughness": 0.6,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7630,9 +7644,10 @@
    "model": null,
    "material": {
     "color": "#E4DED4",
+    "texture": "veined-marble",
     "roughness": 0.6,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7654,9 +7669,10 @@
    "model": null,
    "material": {
     "color": "#4F4640",
+    "texture": "dark-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7678,9 +7694,10 @@
    "model": null,
    "material": {
     "color": "#E4DED4",
+    "texture": "veined-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -7986,9 +8003,10 @@
    "model": null,
    "material": {
     "color": "#ECE7DF",
+    "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -8035,9 +8053,10 @@
    "model": null,
    "material": {
     "color": "#E9E4DC",
+    "texture": "veined-marble",
     "roughness": 0.28,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -8059,9 +8078,10 @@
    "model": null,
    "material": {
     "color": "#4F4640",
+    "texture": "dark-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -8083,9 +8103,10 @@
    "model": null,
    "material": {
     "color": "#E8E3DB",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -8107,9 +8128,10 @@
    "model": null,
    "material": {
     "color": "#4F4640",
+    "texture": "dark-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -8134,9 +8156,10 @@
    "model": null,
    "material": {
     "color": "#E7E2DA",
+    "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -8186,9 +8209,10 @@
    "model": null,
    "material": {
     "color": "#E9E4DC",
+    "texture": "veined-marble",
     "roughness": 0.28,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -8233,9 +8257,10 @@
    "model": null,
    "material": {
     "color": "#E8E3DB",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -8257,9 +8282,10 @@
    "model": null,
    "material": {
     "color": "#4F4640",
+    "texture": "dark-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -13575,9 +13601,10 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -13602,9 +13629,10 @@
    "model": null,
    "material": {
     "color": "#EDE6D8",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -13626,9 +13654,10 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -13650,9 +13679,10 @@
    "model": null,
    "material": {
     "color": "#F0EDE7",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -13674,9 +13704,10 @@
    "model": null,
    "material": {
     "color": "#EEEBE5",
+    "texture": "veined-marble",
     "roughness": 0.2,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -13698,9 +13729,10 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -13753,9 +13785,10 @@
    "model": null,
    "material": {
     "color": "#EDE6D8",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14170,9 +14203,10 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14197,9 +14231,10 @@
    "model": null,
    "material": {
     "color": "#EDE6D8",
+    "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14221,9 +14256,10 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14245,9 +14281,10 @@
    "model": null,
    "material": {
     "color": "#F0EDE7",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14269,9 +14306,10 @@
    "model": null,
    "material": {
     "color": "#EEEBE5",
+    "texture": "veined-marble",
     "roughness": 0.2,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14293,9 +14331,10 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14320,9 +14359,10 @@
    "model": null,
    "material": {
     "color": "#E9E6E0",
+    "texture": "veined-marble",
     "roughness": 0.55,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14347,9 +14387,10 @@
    "model": null,
    "material": {
     "color": "#E3D9C6",
+    "texture": "veined-marble",
     "roughness": 0.55,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14371,9 +14412,10 @@
    "model": null,
    "material": {
     "color": "#E9E6E0",
+    "texture": "veined-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14395,9 +14437,10 @@
    "model": null,
    "material": {
     "color": "#E6E2DB",
+    "texture": "veined-marble",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 0.3
+    "tile": 2.4
    }
   },
   {
@@ -14419,9 +14462,10 @@
    "model": null,
    "material": {
     "color": "#EAE7E1",
+    "texture": "veined-marble",
     "roughness": 0.45,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14443,9 +14487,10 @@
    "model": null,
    "material": {
     "color": "#E6E2DB",
+    "texture": "veined-marble",
     "roughness": 0.45,
     "metalness": 0,
-    "tile": 0.3
+    "tile": 2.4
    }
   },
   {
@@ -14745,9 +14790,10 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
+    "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14769,9 +14815,10 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
+    "texture": "veined-marble",
     "roughness": 0.3,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14793,9 +14840,10 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14817,9 +14865,10 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14841,9 +14890,10 @@
    "model": null,
    "material": {
     "color": "#EEEBE5",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14865,9 +14915,10 @@
    "model": null,
    "material": {
     "color": "#E6DCC8",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14892,9 +14943,10 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14943,9 +14995,10 @@
    "model": null,
    "material": {
     "color": "#EFEDE8",
+    "texture": "veined-marble",
     "roughness": 0.25,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -14992,9 +15045,10 @@
    "model": null,
    "material": {
     "color": "#EEEBE5",
+    "texture": "veined-marble",
     "roughness": 0.22,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {
@@ -20371,31 +20425,6 @@
    "id": "boho.floor.super_lux.1",
    "kind": "finish",
    "category": "floor",
-   "name": "Terracotta-look porcelain + patterned inlay",
-   "description": "Imported terracotta-look porcelain with a patterned-tile inlay at the entrance.",
-   "brand": null,
-   "retailer": null,
-   "url": null,
-   "image": null,
-   "price_egp": 1730,
-   "unit": "m2",
-   "grade": "super_lux",
-   "unbound": true,
-   "source": null,
-   "dims": null,
-   "model": null,
-   "material": {
-    "color": "#C08462",
-    "texture": "terracotta",
-    "roughness": 0.72,
-    "metalness": 0,
-    "tile": 1.1
-   }
-  },
-  {
-   "id": "boho.floor.super_lux.2",
-   "kind": "finish",
-   "category": "floor",
    "name": "Imported cement-look porcelain",
    "description": "Imported warm cement-look porcelain.",
    "brand": null,
@@ -20415,6 +20444,31 @@
     "roughness": 0.72,
     "metalness": 0,
     "tile": 1.5
+   }
+  },
+  {
+   "id": "boho.floor.super_lux.2",
+   "kind": "finish",
+   "category": "floor",
+   "name": "Terracotta-look porcelain + patterned inlay",
+   "description": "Imported terracotta-look porcelain with a patterned-tile inlay at the entrance.",
+   "brand": null,
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "price_egp": 1730,
+   "unit": "m2",
+   "grade": "super_lux",
+   "unbound": true,
+   "source": null,
+   "dims": null,
+   "model": null,
+   "material": {
+    "color": "#C08462",
+    "texture": "terracotta",
+    "roughness": 0.72,
+    "metalness": 0,
+    "tile": 1.1
    }
   },
   {
@@ -21544,9 +21598,10 @@
    "model": null,
    "material": {
     "color": "#EFE8DC",
+    "texture": "veined-marble",
     "roughness": 0.35,
     "metalness": 0,
-    "tile": 1.4
+    "tile": 2.4
    }
   },
   {

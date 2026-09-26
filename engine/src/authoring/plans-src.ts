@@ -103,7 +103,7 @@ const threeBed: Plan = {
         put('sideboard', 6.2, 5.74, 180, 2.2, 0.5),
         put('pendant', 6.2, 3.0, 0, 1.0, 1.0),
       ], [
-        cam('seating', 'Seating', [6.9, 0.7, 1.55], [2.0, 4.2, 0.8]),
+        cam('seating', 'Seating', [0.5, 0.45, 1.55], [4.6, 4.3, 0.75], 66),
         cam('dining', 'Dining', [1.2, 0.8, 1.6], [6.2, 3.4, 0.9]),
       ]),
     ],
@@ -237,7 +237,7 @@ const twoBed: Plan = {
         put('sideboard', 5.4, 5.24, 180, 2.2, 0.5),
         put('pendant', 5.4, 2.75, 0, 1.0, 1.0),
       ], [
-        cam('seating', 'Seating', [6.2, 0.6, 1.55], [1.7, 3.9, 0.8]),
+        cam('seating', 'Seating', [0.45, 0.4, 1.55], [4.1, 3.9, 0.75], 66),
         cam('dining', 'Dining', [0.8, 0.7, 1.6], [5.4, 3.1, 0.9]),
       ]),
     ],

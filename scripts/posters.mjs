@@ -1,0 +1,37 @@
+/**
+ * Capture poster stills of every look × plan from the running app (the real 3D stage), for
+ * poster-first loading, the home gallery and the look picker.
+ *   app/public/posters/<plan>__<look>.jpg            dollhouse overview
+ *   app/public/posters/<plan>__<look>__reception.jpg  reception, eye level
+ * Usage: node scripts/posters.mjs [baseUrl]   (app must be running)
+ */
+import { mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { chromium } from 'playwright'
+import sharp from 'sharp'
+
+const base = process.argv[2] ?? 'http://localhost:3000'
+const out = resolve(import.meta.dirname, '..', 'app', 'public', 'posters')
+mkdirSync(out, { recursive: true })
+const looks = ['sand-linen', 'quiet-luxury', 'neo-classic', 'boho']
+const plans = ['compound-3br-165', 'compound-2br-126']
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+})
+const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } })
+for (const plan of plans) {
+  for (const look of looks) {
+    for (const room of [null, 'reception']) {
+      const url = `${base}/dev/stage?plan=${plan}&look=${look}&grade=super_lux${room ? `&room=${room}` : ''}`
+      await page.goto(url)
+      await page.waitForFunction(() => document.querySelector('[data-testid=status]')?.textContent?.startsWith('ready'), null, { timeout: 240000 })
+      await page.waitForTimeout(2500)
+      const png = await page.screenshot()
+      const file = resolve(out, `${plan}__${look}${room ? `__${room}` : ''}.jpg`)
+      await sharp(png).resize(1200).jpeg({ quality: 78, mozjpeg: true }).toFile(file)
+      console.log('✓', file.split('/').pop())
+    }
+  }
+}
+await browser.close()

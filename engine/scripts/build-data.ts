@@ -132,6 +132,16 @@ function dimsFor(style: FurnitureStyle) {
   return { params, dims: { w: params.width!, d: params.depth!, h: params.height! } }
 }
 
+/** Untextured stone-like finishes get the procedural veined marble (light or dark by colour). */
+const VEINED = /marble|calacatta|veined|book-matched|onix|statuario|sintered|quartz|stone slab/i
+function withVeins(spec: FinishSpec): FinishSpec['material'] {
+  const m = spec.material
+  if (m.texture || !VEINED.test(`${spec.name} ${spec.description}`) || (m.metalness ?? 0) > 0.3) return m
+  const n = parseInt(m.color.slice(1), 16)
+  const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255
+  return { ...m, texture: lum < 0.45 ? 'dark-marble' : 'veined-marble', tile: 2.4 }
+}
+
 // ─── Build ─────────────────────────────────────────────────────────────────
 
 const catalog: CatalogEntry[] = []
@@ -153,7 +163,7 @@ for (const src of LOOKS_SRC) {
         let entry: CatalogEntry = {
           id, kind: 'finish', category: surface, name: spec.name, description: spec.description,
           brand: null, retailer: null, url: null, image: null, price_egp: round(spec.price * ESTIMATE_CALIBRATION[grade], 10), unit: spec.unit, grade,
-          unbound: true, source: null, dims: null, model: null, material: spec.material,
+          unbound: true, source: null, dims: null, model: null, material: withVeins(spec),
         }
         if (spec.bindTile && grade === 'lux') {
           const candidates = cleopatra

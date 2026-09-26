@@ -8,6 +8,7 @@ import type { SceneModel } from '@wright/engine'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, Vector3 } from 'three'
 import { registerLibrary } from './materials'
+import E2EProbe from './E2EProbe'
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
 
 export type CameraView =
@@ -24,6 +25,26 @@ export interface StageProps {
   maxFps?: number
   paused?: boolean
   postFx?: boolean
+}
+
+const HERO_ORDER = ['sofa', 'bed', 'dining_table', 'vanity', 'console']
+
+/** The piece a room is about — what the camera must keep in frame on a phone. */
+function heroOf(model: SceneModel, roomId: string): [number, number] | null {
+  const items = model.items.filter((i) => i.roomId === roomId)
+  for (const slot of HERO_ORDER) {
+    const hit = items.find((i) => i.slot === slot)
+    if (hit) return hit.at
+  }
+  const fixture = model.fixtures.find((f) => f.roomId === roomId && f.kind === 'kitchen_base')
+  return fixture ? fixture.at : null
+}
+
+function setLens(camera: unknown, fov: number) {
+  const cam = camera as { isPerspectiveCamera?: boolean; fov: number; updateProjectionMatrix: () => void }
+  if (!cam.isPerspectiveCamera || cam.fov === fov) return
+  cam.fov = fov
+  cam.updateProjectionMatrix()
 }
 
 const toWorld = ([x, y, z]: [number, number, number]): [number, number, number] => [x, z, -y]
@@ -62,6 +83,7 @@ function applyGraph(next: PascalScene, prev: PascalScene | null) {
 
 export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx = false }: StageProps) {
   const overview = view.kind === 'overview'
+  const [e2e] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('e2e'))
   const pascal = useMemo(() => modelToPascal(model, { overview }), [model, overview])
   const applied = useRef<PascalScene | null>(null)
   const [controls, setControls] = useState<CameraControlsImpl | null>(null)
@@ -94,9 +116,17 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
   const onTapRef = useRef(onTap)
   useEffect(() => { onTapRef.current = onTap }, [onTap])
   useEffect(() => {
-    const handler = (payload: { node: { id: string } }) => {
+    // R3F delivers a pointer event to every object along the ray, nearest first: act on the
+    // first Wright target per native event and ignore the rest.
+    let lastNative: unknown = null
+    const handler = (payload: { node: { id: string }; nativeEvent?: { nativeEvent?: unknown }; stopPropagation?: () => void }) => {
       const target = applied.current?.targets.get(payload.node.id)
-      if (target) onTapRef.current?.(target, payload.node.id)
+      if (!target) return
+      const native = payload.nativeEvent?.nativeEvent ?? payload.nativeEvent
+      if (native && native === lastNative) return
+      lastNative = native
+      payload.stopPropagation?.()
+      onTapRef.current?.(target, payload.node.id)
     }
     emitter.on('node:click' as never, handler as never)
     return () => emitter.off('node:click' as never, handler as never)
@@ -122,6 +152,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     if (!c) return
     const { x0, x1, y0, y1 } = bounds
     if (view.kind === 'overview') {
+      setLens(c.camera, 50)
       // Turn the apartment so its long side runs along the screen's long side, fit it with room
       // for the bottom controls, then tilt into a dollhouse view.
       const portrait = ((c.camera as { aspect?: number }).aspect ?? 1) < 1
@@ -133,7 +164,12 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     }
     const cam = model.cameras.find((k) => k.roomId === view.roomId && (!view.cameraId || k.id === view.cameraId))
     if (!cam) return
-    void c.setLookAt(...toWorld(cam.eye), ...toWorld(cam.target), true)
+    const portrait = ((c.camera as { aspect?: number }).aspect ?? 1) < 1
+    setLens(c.camera, portrait ? 72 : 60)
+    // In portrait the frame is narrow: aim at the room's hero piece so it is always in view.
+    const hero = portrait ? heroOf(model, view.roomId) : null
+    const target: [number, number, number] = hero ? [hero[0], hero[1], 0.7] : cam.target
+    void c.setLookAt(...toWorld(cam.eye), ...toWorld(target), true)
     // Only re-frame when the requested view changes, not on every design edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomKey, model.planId, controls, aspectKey, readyKey])
@@ -160,9 +196,12 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
           maxPolarAngle={overview ? 1.05 : 1.65}
           minDistance={overview ? bounds.span * 0.35 : 0.3}
           maxDistance={overview ? bounds.span * 2.2 : 8}
-          onStart={() => useViewer.getState().setCameraDragging(true)}
-          onEnd={() => useViewer.getState().setCameraDragging(false)}
+          // A tap is not a drag: only flag dragging once the camera actually moves under the
+          // pointer, otherwise Pascal suppresses the tap that follows pointer-down.
+          onControl={() => { if (!useViewer.getState().cameraDragging) useViewer.getState().setCameraDragging(true) }}
+          onEnd={() => setTimeout(() => useViewer.getState().setCameraDragging(false), 0)}
         />
+        {e2e && <E2EProbe model={model} />}
       </Viewer>
     </div>
   )

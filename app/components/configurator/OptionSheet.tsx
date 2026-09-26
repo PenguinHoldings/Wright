@@ -10,8 +10,9 @@ import { Sheet } from '@/components/ui'
 import { egpFull, useDesign, type Selection } from '@/lib/design-store'
 
 export function Thumb({ e, size = 'h-20 w-full' }: { e: CatalogEntry; size?: string }) {
-  if (e.image) {
-    return <img src={e.image} alt="" className={`${size} rounded-xl bg-inset object-cover`} loading="lazy" onError={(ev) => { (ev.target as HTMLImageElement).style.visibility = 'hidden' }} />
+  const [broken, setBroken] = useState(false)
+  if (e.image && !broken) {
+    return <img src={e.image} alt="" className={`${size} rounded-xl bg-inset object-cover`} loading="lazy" onError={() => setBroken(true)} />
   }
   if (e.material) {
     const tex = e.material.texture ? `url(/textures/${e.material.texture}/diff.jpg)` : undefined

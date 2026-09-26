@@ -10,6 +10,7 @@ import { compiled, egp, shownDesign, useDesign } from '@/lib/design-store'
 import type { NodeTarget } from '@/viewer/to-pascal'
 import LookSheet from './LookSheet'
 import OptionSheet from './OptionSheet'
+import PreviewBar from './PreviewBar'
 import { roomOrder, selectionFor } from './targets'
 
 const Stage = dynamic(() => import('@/viewer/Stage'), { ssr: false })
@@ -77,7 +78,7 @@ export default function Configurator() {
             <Undo2 className="h-4 w-4" />
           </button>
         )}
-        <Link href="/book" data-testid="total" className="pointer-events-auto flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-panel shadow-sm md:hidden">
+        <Link href="/book" data-testid="total" data-value={Math.round(c.bom.total)} className="pointer-events-auto flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-panel shadow-sm md:hidden">
           <span className="tabular text-[13px] font-medium">{egp(c.bom.total)}</span>
           <FileText className="h-4 w-4 opacity-70" />
         </Link>
@@ -112,7 +113,7 @@ export default function Configurator() {
       <aside className="absolute inset-y-0 right-0 hidden w-[420px] flex-col border-l border-hairline bg-panel md:flex">
         <div className="border-b border-hairline px-6 py-5">
           <p className="text-[12px] text-mute">Estimated total</p>
-          <p data-testid="total-desktop" className="tabular mt-0.5 text-[26px] font-semibold tracking-[-0.02em]">{egp(c.bom.total)}</p>
+          <p data-testid="total-desktop" data-value={Math.round(c.bom.total)} className="tabular mt-0.5 text-[26px] font-semibold tracking-[-0.02em]">{egp(c.bom.total)}</p>
           <p className="tabular mt-1 text-[12px] text-mute">{Math.round(c.bom.area)} m² · EGP {c.bom.perM2.toLocaleString('en-US')}/m² · {Math.round((1 - c.bom.estimateShare) * 100)}% priced from real products</p>
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-4">
@@ -127,6 +128,7 @@ export default function Configurator() {
         </div>
       </aside>
 
+      <PreviewBar />
       {selection && <OptionSheet design={shown} selection={selection} onClose={() => select(null)} />}
       {lookOpen && <LookSheet design={shown} onClose={() => setLookOpen(false)} />}
     </main>

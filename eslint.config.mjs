@@ -34,6 +34,6 @@ export default tseslint.config(
       ] }],
     },
   },
-  { files: ['scripts/**/*.mjs', 'engine/scripts/**/*.ts'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { files: ['scripts/**/*.mjs', 'e2e/**/*.mjs', 'engine/scripts/**/*.ts'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   { rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }] } },
 )

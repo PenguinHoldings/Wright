@@ -359,8 +359,8 @@ const quietLuxury: LookSrc = {
         f('Warm grey stone-look porcelain 60×120', 'Honed porcelain, warm grey stone.', 'm2', 520, mat('#CFC6BA', 'marble', 0.55, 1.2), ['grey', 'greige', 'stone']),
       ],
       super_lux: [
-        f('Book-matched porcelain slabs 120×240', 'Imported porcelain slabs, book-matched veining.', 'm2', 3400, mat('#E9E4DC', undefined, 0.28, 1.4)),
         f('Imported honed stone-look porcelain', 'Imported honed porcelain, grey-brown stone.', 'm2', 2800, mat('#CFC4B6', 'marble', 0.5, 1.2)),
+        f('Book-matched porcelain slabs 120×240', 'Imported porcelain slabs, book-matched veining.', 'm2', 3400, mat('#E9E4DC', undefined, 0.28, 1.4)),
       ],
       ultra_super_lux: [
         f('Natural marble, reception', 'Natural veined marble, polished, in reception.', 'm2', 8500, mat('#E8E3DB', undefined, 0.25, 1.4)),
@@ -722,8 +722,8 @@ const boho: LookSrc = {
         f('Terracotta-look porcelain 60×60', 'Matte porcelain, terracotta.', 'm2', 460, mat('#C08462', 'terracotta', 0.75, 1.1), ['terracotta', 'cotto', 'red', 'brown']),
       ],
       super_lux: [
-        f('Terracotta-look porcelain + patterned inlay', 'Imported terracotta-look porcelain with a patterned-tile inlay at the entrance.', 'm2', 2300, mat('#C08462', 'terracotta', 0.72, 1.1)),
         f('Imported cement-look porcelain', 'Imported warm cement-look porcelain.', 'm2', 2100, mat('#CDBFAE', 'plastered-wall', 0.72, 1.5)),
+        f('Terracotta-look porcelain + patterned inlay', 'Imported terracotta-look porcelain with a patterned-tile inlay at the entrance.', 'm2', 2300, mat('#C08462', 'terracotta', 0.72, 1.1)),
       ],
       ultra_super_lux: [
         f('Handmade terracotta tiles', 'Handmade terracotta, oiled.', 'm2', 5600, mat('#B8754F', 'terracotta', 0.7, 1.1)),

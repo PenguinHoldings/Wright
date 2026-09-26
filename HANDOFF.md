@@ -2,6 +2,37 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 
+## 2026-09-26 — M3: the 3D configurator
+
+- **Pascal 1.0.3 viewer, no editor.** `app/viewer/` is the only Pascal importer (lint-enforced).
+  `to-pascal.ts` turns the engine SceneModel into a validated Pascal graph; `Stage.tsx` applies
+  node-level diffs (create/update/delete) so swaps and look changes don't reload the scene.
+- **Dollhouse overview:** walls cut to 1.1 m, door leaves/windows/pendants hidden; camera fitted
+  to the plan with room for the controls and turned so the plan's long side follows the screen's
+  long side (portrait vs landscape). Pascal's own `down`/`cutaway` modes render hidden walls as
+  dotted ghosts — rejected for homeowners.
+- **Room view:** authored eye; in portrait the camera aims at the room's hero piece (sofa / bed /
+  vanity / kitchen run) so it is always in frame; wider lens indoors.
+- **Tap-to-choose:** Pascal `node:click` → Wright target (item, floor, ceiling, wall side,
+  kitchen run, door). R3F delivers events to every object on the ray — only the nearest hit per
+  native event is used. Camera "dragging" is flagged only on real movement (otherwise Pascal
+  swallows taps).
+- **Materials:** 1K CC0 PBR library (`npm run textures`), remapped by what each photo actually
+  is (the `marble_01` set is limestone blocks, etc.); paint finishes use relief maps only with
+  the finish colour; procedural veined marble (light + dark) for all marble/sintered finishes.
+- **Configurator UI (desktop + phone):** room chips, look & grade sheet with live totals per
+  option, option sheet with exact price deltas (engine-computed) and room/home scope, undo,
+  preview bar (Before/After, Keep/Undo — used by the agent in M5), desktop bill column.
+- **Posters** (`npm run posters`): stills of every look × plan (overview + reception) captured
+  from the real stage — used for poster-first loading and the M4 gallery/look picker.
+- **Verification:** `npm run e2e` (dev server on :3000) drives open → room → tap the sofa on the
+  canvas → swap (exact total changes) → switch look → switch grade, at 1440×900 and 390×844,
+  zero page errors. Screenshots in `docs/verification/`.
+- **Performance — honest status:** measured only on SwiftShader (software GL in the sandbox):
+  first interactive 3D ≈ 11–20 s, which says nothing about phones. Procedural furniture means no
+  model downloads; textures total 6 MB (1K). Device tiers and a real-device measurement (≥ 30 fps
+  Room state, < 4 s interactive on a mid-range phone) are still OPEN — needs a physical device.
+
 ## 2026-09-26 — M2: the engine
 
 - `compile(design) → { resolved, scene, bom, spec }` (`engine/src/compile.ts`), ~5 ms per design.
