@@ -1,4 +1,5 @@
 'use client'
+import { uuid } from './uuid'
 
 /**
  * First-party funnel analytics: batched, cookieless, fire-and-forget (never breaks a flow).
@@ -13,7 +14,7 @@ function sessionId(): string {
   try {
     let id = localStorage.getItem('wright.session')
     if (!id) {
-      id = crypto.randomUUID().replace(/-/g, '')
+      id = uuid().replace(/-/g, '')
       localStorage.setItem('wright.session', id)
     }
     return id

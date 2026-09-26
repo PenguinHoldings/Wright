@@ -7,6 +7,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w app",
+    "dev:lan": "npm run dev:lan -w app",
     "build": "npm run build -w app",
     "typecheck": "npm run typecheck -w engine && npm run typecheck -w app",
     "lint": "eslint .",

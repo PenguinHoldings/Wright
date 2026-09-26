@@ -5,6 +5,7 @@
  * (no NEXT_PUBLIC_SUPABASE_URL) the backend's dev user applies and no sign-in is needed.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { uuid } from './uuid'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -42,10 +43,10 @@ export function guestId(): string {
   const KEY = 'wright.guest'
   try {
     let id = localStorage.getItem(KEY)
-    if (!id) { id = crypto.randomUUID(); localStorage.setItem(KEY, id) }
+    if (!id) { id = uuid(); localStorage.setItem(KEY, id) }
     return id
   } catch {
-    return (globalThis as { __wrightGuest?: string }).__wrightGuest ??= crypto.randomUUID()
+    return (globalThis as { __wrightGuest?: string }).__wrightGuest ??= uuid()
   }
 }
 
