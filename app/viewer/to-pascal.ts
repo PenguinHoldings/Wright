@@ -64,11 +64,11 @@ function meta(extra: Record<string, unknown>) {
 }
 
 export interface PascalOptions {
-  /** Dollhouse: walls cut to 1.1 m; door leaves, windows and pendants hidden. */
+  /** Dollhouse: walls cut to 1.9 m; door leaves, windows and pendants hidden. */
   overview?: boolean
 }
 
-export const OVERVIEW_WALL_HEIGHT = 1.1
+export const OVERVIEW_WALL_HEIGHT = 1.9
 
 export function modelToPascal(model: SceneModel, options: PascalOptions = {}): PascalScene {
   const cut = !!options.overview

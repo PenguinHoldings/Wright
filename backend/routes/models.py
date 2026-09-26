@@ -24,14 +24,21 @@ MAX_BYTES = 15 * 1024 * 1024
 HEADERS = {"Cache-Control": "public, max-age=2592000, immutable"}
 
 
-@lru_cache(maxsize=1)
-def _known() -> dict[str, str]:
-    """item → IKEA model URL, from the offline enrichment (sourcing/ikea_models.py)."""
-    path = BACKEND / "data" / "prices" / "ikea_eg_models.json"
-    if not path.exists():
-        return {}
-    items = json.loads(path.read_text(encoding="utf-8")).get("items", {})
+MODELS_FILE = BACKEND / "data" / "prices" / "ikea_eg_models.json"
+
+
+@lru_cache(maxsize=4)
+def _load(mtime: float) -> dict[str, str]:
+    items = json.loads(MODELS_FILE.read_text(encoding="utf-8")).get("items", {})
     return {k: v["model_url"] for k, v in items.items() if v.get("model_url")}
+
+
+def _known() -> dict[str, str]:
+    """item → IKEA model URL, from the offline enrichment (sourcing/ikea_models.py). Re-read
+    when the file changes, so a refresh never needs a restart."""
+    if not MODELS_FILE.exists():
+        return {}
+    return _load(MODELS_FILE.stat().st_mtime)
 
 
 @router.get("/ikea/{item}.glb")

@@ -10,6 +10,7 @@ import { Box3, Vector3 } from 'three'
 import { registerLibrary } from './materials'
 import Capture, { type Capturer } from './Capture'
 import E2EProbe from './E2EProbe'
+import { failedAssets, withoutFailed } from './assets'
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
 
 export type CameraView =
@@ -42,6 +43,9 @@ function heroOf(model: SceneModel, roomId: string): [number, number] | null {
   const fixture = model.fixtures.find((f) => f.roomId === roomId && f.kind === 'kitchen_base')
   return fixture ? fixture.at : null
 }
+
+/** Height the room cameras aim at (eye ≈ 1.5–1.6 m): a slight, photographer's downward tilt. */
+const LEVEL_AIM = 1.15
 
 function setLens(camera: unknown, fov: number) {
   const cam = camera as { isPerspectiveCamera?: boolean; fov: number; updateProjectionMatrix: () => void }
@@ -87,7 +91,14 @@ function applyGraph(next: PascalScene, prev: PascalScene | null) {
 export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx = false, onCapturer }: StageProps) {
   const overview = view.kind === 'overview'
   const [e2e] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('e2e'))
-  const pascal = useMemo(() => modelToPascal(model, { overview }), [model, overview])
+  // Pieces whose real model fails to load fall back to their recipe (no red placeholders).
+  const [failed, setFailed] = useState<Set<string>>(() => new Set())
+  useEffect(() => {
+    let live = true
+    void failedAssets(model).then((f) => { if (live && f.size) setFailed((prev) => (f.size === prev.size && [...f].every((k) => prev.has(k)) ? prev : f)) })
+    return () => { live = false }
+  }, [model])
+  const pascal = useMemo(() => modelToPascal(withoutFailed(model, failed), { overview }), [model, failed, overview])
   const applied = useRef<PascalScene | null>(null)
   const [controls, setControls] = useState<CameraControlsImpl | null>(null)
   const [aspectKey, setAspectKey] = useState(0)
@@ -168,10 +179,12 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     const cam = model.cameras.find((k) => k.roomId === view.roomId && (!view.cameraId || k.id === view.cameraId))
     if (!cam) return
     const portrait = ((c.camera as { aspect?: number }).aspect ?? 1) < 1
-    setLens(c.camera, portrait ? 72 : 60)
+    setLens(c.camera, portrait ? 70 : 55)
     // In portrait the frame is narrow: aim at the room's hero piece so it is always in view.
+    // Aim nearly level (as an architectural photographer would): tilting down converges the
+    // verticals and makes 2.9 m rooms read as low.
     const hero = portrait ? heroOf(model, view.roomId) : null
-    const target: [number, number, number] = hero ? [hero[0], hero[1], 0.7] : cam.target
+    const target: [number, number, number] = hero ? [hero[0], hero[1], LEVEL_AIM] : [cam.target[0], cam.target[1], LEVEL_AIM]
     void c.setLookAt(...toWorld(cam.eye), ...toWorld(target), true)
     // Only re-frame when the requested view changes, not on every design edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
