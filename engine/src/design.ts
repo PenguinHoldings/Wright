@@ -3,7 +3,7 @@
  * Design (immutable) or throws with a message the agent can read and correct from.
  */
 import { LOOKS, entry, look as getLook, plan as getPlan } from './data'
-import { finishOptions, furnitureOptions, layoutFor, resolveDesign, slotsFor, surfacesFor } from './resolve'
+import { layoutFor, offeredOptions, resolveDesign, slotsFor, surfacesFor } from './resolve'
 import { Design, GRADES, SLOTS, SURFACES, type CatalogEntry, type Grade, type Slot, type Surface } from './types'
 
 export function defaultDesign(planId: string, lookId: string = LOOKS[0]!.id, grade: Grade = 'super_lux'): Design {
@@ -12,11 +12,16 @@ export function defaultDesign(planId: string, lookId: string = LOOKS[0]!.id, gra
   return Design.parse({ version: 1, plan: planId, look: lookId, grade, budget_egp: null, finishes: {}, rooms: {} })
 }
 
-/** Switching look keeps the plan, grade, layouts and budget; product choices reset (they belong to a look). */
+/**
+ * Switching look keeps the plan, grade, layouts and budget; product choices reset (they belong
+ * to a look) and any taste profile is dropped — a look is the curated design.
+ */
 export function setLook(d: Design, lookId: string): Design {
   getLook(lookId)
   const rooms = Object.fromEntries(Object.entries(d.rooms).map(([id, r]) => [id, { layout: r.layout, grade: r.grade, finishes: {}, furniture: {} }]))
-  return { ...d, look: lookId, finishes: {}, rooms }
+  const next: Design = { ...d, look: lookId, finishes: {}, rooms }
+  delete next.taste
+  return next
 }
 
 /** Change the grade of the whole home or one room. Choices in that scope reset to the grade's defaults. */
@@ -64,18 +69,18 @@ export function listOptions(d: Design, roomId: string, target: Slot | Surface): 
   const r = resolveDesign(d)
   const x = r.rooms.find((y) => y.room.id === roomId)
   if (!x) throw new Error(`Unknown room ${roomId}. Rooms: ${r.rooms.map((y) => y.room.id).join(', ')}`)
-  if (target === 'doors') return finishOptions(r.look, 'doors', d.grade).map((e) => view(e, r.doors.id))
+  if (target === 'doors') return offeredOptions(d, r.look, 'doors', 'finish', d.grade, x.room.type, undefined, r.doors.id).map((e) => view(e, r.doors.id))
   if ((SURFACES as readonly string[]).includes(target)) {
     const surface = target as Surface
     if (!surfacesFor(x.room.type).includes(surface)) throw new Error(`${x.room.name} has no ${surface}. It has: ${surfacesFor(x.room.type).join(', ')}`)
-    return finishOptions(r.look, surface, x.grade).map((e) => view(e, x.finishes[surface]?.id))
+    return offeredOptions(d, r.look, surface, 'finish', x.grade, x.room.type, undefined, x.finishes[surface]?.id).map((e) => view(e, x.finishes[surface]?.id))
   }
   if ((SLOTS as readonly string[]).includes(target)) {
     const slot = target as Slot
     if (!slotsFor(x.room.type).includes(slot) || !x.layout.placements.some((p) => p.slot === slot)) {
       throw new Error(`${x.room.name} has no ${slot}. It has: ${Object.keys(x.furniture).join(', ')}`)
     }
-    return furnitureOptions(r.look, slot, x.grade, x.layout).map((e) => view(e, x.furniture[slot]?.id))
+    return offeredOptions(d, r.look, slot, 'furniture', x.grade, x.room.type, x.layout, x.furniture[slot]?.id).map((e) => view(e, x.furniture[slot]?.id))
   }
   throw new Error(`Unknown target ${target}`)
 }

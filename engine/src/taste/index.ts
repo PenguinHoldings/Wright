@@ -1,3 +1,7 @@
 export * from './vocabulary'
 export * from './tagger'
 export * from './pool'
+export * from './profile'
+export * from './compiler'
+export * from './looks'
+export * from './design'

@@ -486,10 +486,11 @@ for (const [id, t] of Object.entries(tags)) {
 
 const json = (v: unknown) => `${JSON.stringify(v, null, 1)}\n`
 writeFileSync(resolve(root, 'data', 'looks.json'), json(looks))
-writeFileSync(resolve(root, 'data', 'catalog.json'), json({ snapshot: snapshotDate, entries: catalog }))
+// The catalog is the whole taste pool: every look's options, then the other fitting IKEA products.
+writeFileSync(resolve(root, 'data', 'catalog.json'), json({ snapshot: snapshotDate, entries: [...catalog, ...extra] }))
 writeFileSync(resolve(root, 'data', 'plans.json'), json(plans))
-// Tags are compact (one line per entry): 1,700 entries × ~15 dimensions.
-writeFileSync(resolve(root, 'data', 'pool.json'), `{"extra":${json(extra).trimEnd()},\n"tags":{\n${Object.entries(tags).map(([id, t]) => `${JSON.stringify(id)}:${JSON.stringify(t)}`).join(',\n')}\n}}\n`)
+// Tags are compact: one line per entry.
+writeFileSync(resolve(root, 'data', 'tags.json'), `{\n${Object.entries(tags).map(([id, t]) => `${JSON.stringify(id)}:${JSON.stringify(t)}`).join(',\n')}\n}\n`)
 
 // ─── UNBOUND.md ────────────────────────────────────────────────────────────
 

@@ -5,7 +5,9 @@
  * (first option) at the room's effective grade. Overrides must be options the look offers at
  * that grade; anything else is ignored and reported, never silently kept.
  */
-import { entry, look as getLook, plan as getPlan } from './data'
+import { CATALOG, entry, look as getLook, plan as getPlan } from './data'
+import { compileStyle, rankOptions } from './taste/compiler'
+import type { Profile } from './taste/profile'
 import { fitsEnvelope } from './validate'
 import {
   BEDROOMS, CIRCULATION, ROOM_SLOTS, SIZED_SLOTS, WET_ROOMS,
@@ -59,6 +61,27 @@ export function furnitureOptions(look: Look, slot: Slot, grade: Grade, layout?: 
   return all.filter((e) => placements.every((p) => fitsEnvelope(e, p)))
 }
 
+/** With a taste profile: every pool finish for the surface at the grade. */
+export function poolFinishes(surface: Surface, grade: Grade): CatalogEntry[] {
+  return CATALOG.filter((e) => e.kind === 'finish' && e.category === surface && e.grade === grade)
+}
+
+/** With a taste profile: every pool piece for the slot at the grade that fits the layout. */
+export function poolFurniture(slot: Slot, grade: Grade, layout?: LayoutVariant): CatalogEntry[] {
+  const placements = layout?.placements.filter((p) => p.slot === slot) ?? []
+  return CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && e.grade === grade && placements.every((p) => fitsEnvelope(e, p)))
+}
+
+/**
+ * The options offered for a slot or surface: the look's vetted options, or — for a taste design —
+ * the pool ranked by the profile (best first, vetoes removed, the current pick always included).
+ */
+export function offeredOptions(design: Design, look: Look, target: Slot | Surface, kind: 'finish' | 'furniture', grade: Grade, roomType: RoomType, layout?: LayoutVariant, current?: string, n = 8): CatalogEntry[] {
+  if (!design.taste) return kind === 'finish' ? finishOptions(look, target as Surface, grade) : furnitureOptions(look, target as Slot, grade, layout)
+  const pool = kind === 'finish' ? poolFinishes(target as Surface, grade) : poolFurniture(target as Slot, grade, layout)
+  return rankOptions(design.taste, pool, roomType, n, current)
+}
+
 export function layoutFor(plan: Plan, roomId: string, layoutId?: string): LayoutVariant {
   const variants = plan.layouts[roomId]
   if (!variants?.length) throw new Error(`No layout for room ${roomId}`)
@@ -69,36 +92,43 @@ export function resolveDesign(design: Design): ResolvedDesign {
   const plan = getPlan(design.plan)
   const look = getLook(design.look)
   const warnings: string[] = []
+  const taste: Profile | undefined = design.taste
+  const layouts = Object.fromEntries(plan.rooms.map((r) => [r.id, layoutFor(plan, r.id, design.rooms[r.id]?.layout)]))
+  const style = taste
+    ? compileStyle(taste, plan, Object.fromEntries(plan.rooms.map((r) => [r.id, effectiveGrade(design, r.id)])), design.grade, layouts, surfacesFor, slotsFor)
+    : undefined
 
   const rooms = plan.rooms.map((room): ResolvedRoom => {
     const choice = design.rooms[room.id]
     const grade = effectiveGrade(design, room.id)
-    const layout = layoutFor(plan, room.id, choice?.layout)
+    const layout = layouts[room.id]!
     if (choice?.layout && layout.id !== choice.layout) warnings.push(`${room.id}: unknown layout ${choice.layout}`)
 
     const finishes: ResolvedRoom['finishes'] = {}
     for (const surface of surfacesFor(room.type)) {
-      const options = finishOptions(look, surface, grade)
+      const options = taste ? poolFinishes(surface, grade) : finishOptions(look, surface, grade)
       const wanted = choice?.finishes?.[surface] ?? design.finishes[surface]
       const picked = wanted ? options.find((o) => o.id === wanted) : undefined
-      if (wanted && !picked) warnings.push(`${room.id}.${surface}: ${wanted} is not a ${grade} option in ${look.name}`)
-      finishes[surface] = picked ?? options[0]!
+      if (wanted && !picked) warnings.push(`${room.id}.${surface}: ${wanted} is not a ${grade} option${taste ? '' : ` in ${look.name}`}`)
+      const styled = style?.finishes.picks[`${surface}|${grade}`]
+      finishes[surface] = picked ?? (styled ? entry(styled) : options[0]!)
     }
 
     const furniture: ResolvedRoom['furniture'] = {}
     if (!CIRCULATION.includes(room.type) || room.type === 'entrance') {
       for (const slot of slotsFor(room.type)) {
         if (!layout.placements.some((p) => p.slot === slot)) continue
-        const options = furnitureOptions(look, slot, grade, layout)
-        const all = look.furniture[slot][grade]
+        const options = taste ? poolFurniture(slot, grade, layout) : furnitureOptions(look, slot, grade, layout)
+        const all = taste ? poolFurniture(slot, grade).map((e) => e.id) : look.furniture[slot][grade]
         const wanted = choice?.furniture?.[slot]
         const picked = wanted ? options.find((o) => o.id === wanted) : undefined
         if (wanted && !picked) {
           warnings.push(all.includes(wanted)
             ? `${room.id}.${slot}: ${wanted} does not fit this room`
-            : `${room.id}.${slot}: ${wanted} is not a ${grade} option in ${look.name}`)
+            : `${room.id}.${slot}: ${wanted} is not a ${grade} option${taste ? '' : ` in ${look.name}`}`)
         }
-        const fallback = options[0] ?? (SIZED_SLOTS.includes(slot) ? entry(all[0]!) : undefined)
+        const styled = style?.rooms[room.id]?.[slot]
+        const fallback = (styled ? entry(styled) : undefined) ?? options[0] ?? (SIZED_SLOTS.includes(slot) && all[0] ? entry(all[0]) : undefined)
         const chosen = picked ?? fallback
         if (chosen) furniture[slot] = chosen
         else warnings.push(`${room.id}.${slot}: no option fits`)
@@ -107,9 +137,10 @@ export function resolveDesign(design: Design): ResolvedDesign {
     return { room, grade, layout, finishes, furniture }
   })
 
-  const doorOptions = finishOptions(look, 'doors', design.grade)
+  const doorOptions = taste ? poolFinishes('doors', design.grade) : finishOptions(look, 'doors', design.grade)
   const wantedDoor = design.finishes.doors
-  const doors = (wantedDoor && doorOptions.find((o) => o.id === wantedDoor)) || doorOptions[0]!
+  const styledDoor = style?.finishes.picks[`doors|${design.grade}`]
+  const doors = (wantedDoor && doorOptions.find((o) => o.id === wantedDoor)) || (styledDoor ? entry(styledDoor) : doorOptions[0]!)
   if (wantedDoor && doors.id !== wantedDoor) warnings.push(`doors: ${wantedDoor} is not a ${design.grade} option`)
 
   return { design, plan, look, rooms, doors, warnings }

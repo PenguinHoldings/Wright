@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { Profile } from './taste/profile'
 
 /** Plan coordinates in metres: x east, y north. */
 export const Vec2 = z.tuple([z.number(), z.number()])
@@ -273,5 +274,11 @@ export const Design = z.object({
   /** Whole-home surface overrides (apply to every room using that surface). */
   finishes: z.partialRecord(Surface, z.string()).default({}),
   rooms: z.record(z.string(), RoomChoice).default({}),
+  /**
+   * A taste profile (docs/taste-design.md). When set, every slot and surface defaults to the
+   * style compiler's pick from the whole pool instead of the look's first option, and any pool
+   * option that fits may be chosen; `look` is then the nearest look (name, render style).
+   */
+  taste: Profile.optional(),
 })
 export type Design = z.infer<typeof Design>
