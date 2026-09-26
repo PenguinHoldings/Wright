@@ -8,7 +8,7 @@
 
 This document is the input for the build "goal prompt". It is grounded in the code as it exists on `pascal-deploy-proof` (Sep 19) and the original Wright scene code (`frontend/src/scene/`), not in the older docs.
 
-**Branching:** the rework lives on `rework`, branched from `main` so `main` becomes the trunk again (the Aug 27+ branches `deepseek`, `experiemnts/fork`, `pascal-deploy-proof` share no history with `main` and can't be merged). The build starts by clearing the old July app on this branch, then **porting kept modules by path** from `pascal-deploy-proof` / the original `frontend/src/scene/` (§4 lists exact paths) — no branch merges, no carried-over scaffolding.
+**Branching:** the rework lives on `rework`, branched from `main` so `main` becomes the trunk again (the Aug 27+ branches `deepseek`, `experiemnts/fork`, `pascal-deploy-proof` share no history with `main` and can't be merged). The build starts by clearing the old July app on this branch, then **porting kept modules by path** from `pascal-deploy-proof` (including its `frontend/src/scene/` layout modules; §4 lists exact paths) — no branch merges, no carried-over scaffolding.
 
 ---
 
