@@ -28,7 +28,7 @@ Scope decision (Sep 26): **software only.** Wright guarantees the plan; contract
 2. **Taste lives in data, not in the model.** Humans author looks; the model chooses among good options and never invents from nothing. Nothing the model outputs can be ugly because every option it can pick is pre-vetted.
 3. **Configurator, not editor.** The user makes a few big choices (unit → look → budget) and refines by swapping within curated options. No free-form 3D editing on the default path.
 4. **3D is the stage, renders are the souvenir.** The user's own unit, live in 3D (Pascal's viewer, no editor chrome), is where every choice lands instantly — the way a car configurator works. Photoreal renders are the "take a picture" moment: what goes in the Design Book and on WhatsApp. The 3D scene is also what guarantees renders match the real plan and real products.
-5. **Mobile-first, Arabic-first (RTL), WhatsApp-native.** Egyptian homeowners live on phones; every output has a share link with a render preview.
+5. **Mobile-first, bilingual (English default, Arabic/RTL toggle built in from day one), WhatsApp-native.** Egyptian homeowners live on phones; every output has a share link with a render preview.
 6. **Fit-out, not furnishing.** Floors, walls, ceilings, bathrooms, kitchen, doors, lighting — then furniture. This is what separates Wright from efreshli.
 7. **One screen, one decision.** Anti-slop rule for all UI (see §5).
 
@@ -84,7 +84,7 @@ A **Look** is a complete design system for an apartment, authored once by a real
 | `references` | 6–10 hero images that define the mood (render guidance) |
 | `render_style` | prompt fragment + reference set for the image model |
 
-**Launch set:** 4 looks × 3 grades, chosen for the Egyptian market (e.g. modern warm-minimal, contemporary neo-classic, soft modern-arabic, bold contemporary). Verify the style names against what buyers actually ask for in the first conversations — don't assume.
+**Launch set:** 4 looks × 3 grades — defined in **`LOOKS.md`**: Sand & Linen (رملي), Modern Classic (مودرن كلاسيك), Mashrabiya Modern (مشربية), Urban (أوربان). Verify names and mix against what buyers actually ask for.
 
 Looks replace today's `backend/data/looks.json` (3 thin entries) and `profiles.json` (merged in).
 
@@ -315,7 +315,7 @@ Sign-up is deferred to step 5/6 (save or share). No account wall before the payo
 - One primary action per screen. No tab bars with 6 items. No toolbars.
 - Images carry the meaning; copy ≤ one line per block; no explanatory paragraphs.
 - Numbers (EGP, m²) in a mono/tabular face; everything else one sans family.
-- Arabic is first-class: RTL layout, **IBM Plex Sans Arabic** + IBM Plex Sans (keeps the current type family), numerals decision (Western digits recommended for prices).
+- Bilingual from day one: English default, Arabic toggle with full RTL layout; **IBM Plex Sans** + **IBM Plex Sans Arabic**; Western digits for prices in both languages.
 - No dev chrome in production; no 3D editing controls ever — the 3D stage has gestures and tap-to-choose only (§3A).
 - New token set; light, photographic, lots of white; single accent.
 
@@ -380,11 +380,11 @@ Distribution runs in parallel from day one — not after the build.
 
 ---
 
-## 8. Open decisions (need an answer before the goal prompt)
+## 8. Decisions (2026-09-26)
 
-1. **Who authors the looks?** You, or a paid Egyptian interior designer (recommended — also credibility and distribution).
-2. **Which compound first?** Needs real access to its buyers.
-3. **Arabic-first confirmed?** (Recommended: Arabic default, English toggle.)
-4. **New Next.js app vs. reuse the Vite frontend?** (Recommended: new app; the Vite shell is what's being thrown out, and SSR share previews matter for WhatsApp.)
-5. **IKEA 3D model rights** — acceptable risk for a pilot, or restrict to rendered images?
-6. **Monetization at launch:** none (free, gather traction) vs. paid full spec pack. (Recommended: free through Phase 2.)
+1. **Looks:** authored by Claude as v1 — see `LOOKS.md` (Sand & Linen · Modern Classic · Mashrabiya Modern · Urban, × 3 grades). A paid review by one Egyptian interior designer in Phase 0 is recommended as cheap insurance, not a blocker.
+2. **Compound:** not chosen. Build on **archetype units** instead — the 2–3 most common new-compound layouts (e.g. 2BR ~120 m², 3BR ~165 m²). Swap in a real compound's unit types when distribution starts; that's when it starts to matter (buyer groups are per-compound).
+3. **Language:** **English default, Arabic toggle.** RTL + IBM Plex Sans Arabic are built in from day one (no retrofit), and all copy lives in translation files. Revisit the default once real Egyptian users arrive.
+4. **App:** new **Next.js** app (SSR share pages for WhatsApp previews).
+5. **IKEA 3D models:** the GLBs were downloaded from IKEA's own servers; IKEA owns them. OK for a **private pilot**. Before any public launch: get permission, or replace them with licensed/own stand-in models of the same size and look, still linking the real IKEA product and price.
+6. **Monetization:** **free** through the self-serve launch. Revisit after traction.
