@@ -9,7 +9,9 @@ const base = process.argv[2] ?? 'http://localhost:3000'
 const out = new URL('../docs/verification/', import.meta.url).pathname
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
+    // E2E_PROXY: reach a deployed site from a sandbox whose egress goes through a proxy.
+    ...(process.env.E2E_PROXY ? [`--proxy-server=${process.env.E2E_PROXY}`, '--proxy-bypass-list=localhost;127.0.0.1', '--ignore-certificate-errors'] : [])],
 })
 let failures = 0
 const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!ok) failures++ }
@@ -63,7 +65,9 @@ for (const size of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phon
   const url = await page.evaluate(() => navigator.clipboard.readText())
   check(/\/s\//.test(url), `share link created (${url.length} chars)`)
 
-  const html = await (await fetch(url)).text()
+  // Fetch the raw server HTML through the browser's network stack (same proxy/TLS as the page).
+  const html = await (await page.request.get(url)).text()
+  if (!/og:title/.test(html)) console.log('  share page HTML head:', html.slice(0, 300).replace(/\s+/g, ' '))
   check(/<meta property="og:title" content="Quiet Luxury/.test(html), 'share page has og:title')
   check(/<meta property="og:image" content="http[^"]+posters\//.test(html), 'share page has absolute og:image')
   check(/data-testid="design-book"/.test(html), 'share page is server-rendered')

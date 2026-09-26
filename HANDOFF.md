@@ -2,6 +2,23 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 
+## 2026-09-26 — Deployed to Render (free plan)
+
+- **Live:** web https://wright-web.onrender.com (new service `srv-das22f60tbcc73dh28v0`,
+  `app/Dockerfile`, repo-root context, branch `rework`); API https://wright-api.onrender.com
+  (existing service switched from `deepseek` to `rework`; `DESIGNER_MODEL=qwen/qwen3.7-flash`,
+  ALLOWED_ORIGINS adds the web origin). Both auto-deploy on push to `rework`.
+- **Supabase schema adoption:** the production DB had Wright's tables but no `alembic_version`,
+  so `alembic upgrade head` failed ("relation users already exists"). `scripts/migrate.py` now
+  stamps the newest revision the schema reflects, then upgrades — live it stamped
+  `a1c2e3f40db7` and added `share_links.expires_at`. Tested on fresh/untracked/partial DBs.
+- **Verified live (both sizes):** configurator, flow (share page SSR + OG tags checked by curl),
+  real FAL render into the Design Book, real designer proposals (~12–16 s), Save → sign-in sheet.
+  Not verified: completing a magic-link sign-in (needs the owner's inbox).
+- The Render **blueprint** (`exs-da73ruad0e5s73d70k20`) still tracks `deepseek` with auto-sync;
+  point it at `rework` or detach it so a push there can't reconfigure these services.
+- `E2E_PROXY=<proxy>` lets the e2e scripts reach a deployed site from a proxied sandbox.
+
 ## 2026-09-26 — First run against real services
 
 With the owner's keys (OpenRouter `qwen/qwen3.7-flash`, FAL, R2; Postgres unreachable from the

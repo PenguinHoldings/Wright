@@ -7,7 +7,9 @@ import { chromium } from 'playwright'
 const [url, out, width = '1280', height = '800', timeout = '90000'] = process.argv.slice(2)
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
+    // E2E_PROXY: reach a deployed site from a sandbox whose egress goes through a proxy.
+    ...(process.env.E2E_PROXY ? [`--proxy-server=${process.env.E2E_PROXY}`, '--proxy-bypass-list=localhost;127.0.0.1', '--ignore-certificate-errors'] : [])],
 })
 const page = await browser.newPage({ viewport: { width: +width, height: +height }, deviceScaleFactor: 1 })
 const logs = []
