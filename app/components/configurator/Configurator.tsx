@@ -13,6 +13,7 @@ import LookSheet from './LookSheet'
 import OptionSheet from './OptionSheet'
 import PreviewBar from './PreviewBar'
 import RendersSheet from './RendersSheet'
+import SaveButton from './SaveButton'
 import { useRenders } from '@/lib/renders'
 import type { Capturer } from '@/viewer/Capture'
 import { roomOrder, selectionFor } from './targets'
@@ -85,13 +86,14 @@ export default function Configurator() {
           <p className="truncate text-[11.5px] leading-4 text-mute">{look.name} · {mixed ? 'Mixed grades' : GRADE_LABEL[shown.grade]}</p>
         </div>
         <div className="flex-1" />
+        <SaveButton />
         {canUndo && (
           <button onClick={undo} aria-label="Undo" className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-panel/90 shadow-sm backdrop-blur">
             <Undo2 className="h-4 w-4" />
           </button>
         )}
-        <Link href="/book" data-testid="total" data-value={Math.round(c.bom.total)} className="pointer-events-auto flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-panel shadow-sm md:hidden">
-          <span className="tabular text-[13px] font-medium">{egp(c.bom.total)}</span>
+        <Link href="/book" data-testid="total" data-value={Math.round(c.bom.total)} className="pointer-events-auto flex h-10 flex-none items-center gap-2 rounded-full bg-ink px-3.5 text-panel shadow-sm md:hidden">
+          <span className="tabular whitespace-nowrap text-[13px] font-medium">{egp(c.bom.total)}</span>
           <FileText className="h-4 w-4 opacity-70" />
         </Link>
       </header>

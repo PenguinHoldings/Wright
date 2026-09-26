@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import models
-from auth import get_current_user
+from auth import get_actor
 from db import get_session
 from jobs import enqueue
 from services.quota import enforce_global, enforce_quota
@@ -49,7 +49,7 @@ class JobOut(BaseModel):
 def create_render_job(
     body: RenderJobIn,
     db: Session = Depends(get_session),
-    user: models.User = Depends(get_current_user),
+    user: models.User = Depends(get_actor),
 ) -> models.Job:
     if body.idempotency_key:
         existing = db.scalar(
@@ -91,7 +91,7 @@ def create_render_job(
 def get_job(
     job_id: str,
     db: Session = Depends(get_session),
-    user: models.User = Depends(get_current_user),
+    user: models.User = Depends(get_actor),
 ) -> models.Job:
     job = db.get(models.Job, job_id)
     if job is None or job.user_id != user.id:

@@ -32,6 +32,8 @@ interface DesignState {
   error: string | null
 
   start: (planId: string, lookId?: string, grade?: Grade) => void
+  /** Replace the design with a fresh history (a newly built or reopened design). */
+  open: (d: Design) => void
   load: () => boolean
   apply: (next: Design) => void
   swap: (roomId: string, target: Slot | Surface, optionId: string, scope?: 'room' | 'home') => void
@@ -85,6 +87,11 @@ export const useDesign = create<DesignState>((set, get) => {
     start: (planId, lookId, grade) => {
       const d = defaultDesign(planId, lookId, grade)
       set({ design: d, past: [], future: [], preview: null, selection: null, view: { kind: 'overview' } })
+      persist(d)
+    },
+    open: (d) => {
+      compile(d) // validates
+      set({ design: d, past: [], future: [], preview: null, selection: null, view: { kind: 'overview' }, error: null })
       persist(d)
     },
     load: () => {

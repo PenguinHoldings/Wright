@@ -7,6 +7,7 @@ and test short-circuit to a stable local user so the app runs with no auth provi
 Every user-scoped route depends on `get_current_user` and then filters by the returned
 user's id — that filtering is the ownership guard (§04 IDOR), not this function.
 """
+import uuid
 from functools import lru_cache
 
 from fastapi import Depends, Header, HTTPException
@@ -116,3 +117,29 @@ def get_optional_user(
         )
     except Exception:  # noqa: BLE001 — analytics must never break on auth; fall back to anonymous
         return None
+
+
+ANON_DOMAIN = "anon.wright.local"
+
+
+def _anon_user(db: Session, anon_id: str | None) -> models.User:
+    """A per-browser anonymous actor. Wright is free and asks for sign-in only at save, so the
+    designer and renders run for strangers too. Spend stays bounded by the per-actor quotas
+    and, since a client can rotate its id, by the service-wide daily caps (enforce_global)."""
+    try:
+        key = str(uuid.UUID(anon_id or ""))
+    except ValueError:
+        raise HTTPException(status_code=401, detail="missing session id")
+    return _get_or_create(db, f"{key}@{ANON_DOMAIN}", name="Guest", provider="anonymous", subject=key)
+
+
+def get_actor(
+    authorization: str | None = Header(default=None),
+    x_dev_user: str | None = Header(default=None),
+    x_wright_anon: str | None = Header(default=None),
+    db: Session = Depends(get_session),
+) -> models.User:
+    """Who is spending: the signed-in user when a bearer token is sent, else a guest."""
+    if APP_ENV != "production" or (authorization and authorization.startswith("Bearer ")):
+        return get_current_user(authorization, x_dev_user, db)
+    return _anon_user(db, x_wright_anon)

@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 import models
-from auth import get_current_user
+from auth import get_actor
 from db import get_session
 from designer import fake, llm
 from designer.prompt import build_prompt
@@ -30,7 +30,7 @@ class DesignerRequest(BaseModel):
 @router.post("/designer")
 def designer_round(
     req: DesignerRequest,
-    user: models.User = Depends(get_current_user),
+    user: models.User = Depends(get_actor),
     session: Session = Depends(get_session),
 ):
     if not req.messages:

@@ -1,6 +1,7 @@
 import { LOOKS, PLANS } from '@wright/engine'
 import Header from '@/components/flow/Header'
 import BudgetPicker from '@/components/flow/BudgetPicker'
+import Track from '@/components/Track'
 
 export default async function StartBudget({ searchParams }: { searchParams: Promise<{ plan?: string; look?: string }> }) {
   const q = await searchParams
@@ -9,6 +10,7 @@ export default async function StartBudget({ searchParams }: { searchParams: Prom
   return (
     <main className="min-h-dvh bg-ground">
       <Header step="3 of 3 · Grade and budget" />
+      <Track name="look_chosen" props={{ plan: planId, look: lookId }} />
       <BudgetPicker planId={planId} lookId={lookId} />
     </main>
   )

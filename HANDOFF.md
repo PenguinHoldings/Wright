@@ -2,6 +2,49 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 
+## 2026-09-26 — M7: deploy readiness (stopped at "ready to deploy")
+
+- **Save + Your designs:** a Save button in the configurator top bar is the only place sign-in
+  is asked for. With `NEXT_PUBLIC_SUPABASE_URL`/`ANON_KEY` set it opens an email magic-link
+  sheet; without them (dev) the backend's dev user applies. Projects store a tiny versioned doc
+  (`format: 'wright-design/1'`, `graphRevision`, Design, render URLs) via the existing
+  `/api/projects` (ownership-scoped, 409 on stale revision). `/designs` lists and reopens them;
+  a new Build starts a new project. Store gained `open(design)` (fresh history — Build no longer
+  leaves a phantom Undo).
+- **Guests in production:** the designer, uploads and renders now depend on `get_actor`: the
+  signed-in user when a bearer token is sent, else a guest keyed by the browser's
+  `X-Wright-Anon` UUID (`lib/auth.ts guestId`). A bad token is still a 401 (never downgraded);
+  projects still require sign-in. Risk accepted: a client can rotate its guest id to dodge the
+  per-visitor quota — the **global daily caps** are the real spend ceiling.
+- **Analytics funnel** (v2 events): home_viewed → unit_chosen → look_chosen → design_built →
+  option_swapped → book_opened → share_created → share_opened (+ agent_turn, render_done,
+  design_saved). Batched `sendBeacon` to `/api/events`.
+- **Deploy config:** `app/Dockerfile` (Next standalone built from the repo root;
+  `outputFileTracingRoot` = root; `/health`), `.dockerignore`, `render.yaml` rewritten for
+  wright-web + wright-api, `app/.env.example`, `backend/.env.example` trimmed to v2.
+  **Fixed:** the API image never ran migrations and production never auto-creates tables — a
+  fresh deploy 500'd on first request. CMD now runs `alembic upgrade head` first (`alembic
+  check`: no drift).
+- Production with neither R2 nor FAL_KEY: render upload returns 503 "Renders aren't set up yet."
+  (dev still uses the local store and returns the capture).
+- **Verification:** `npm run check` (55 engine + 32 app tests), backend 123 passed (incl. guest
+  tests in `test_auth_production.py`); `next build` standalone served with `node app/server.js`;
+  **all five E2E suites pass against the production build at 1440×900 and 390×844**
+  (`configurator`, `flow`, `agent`, `render`, `save`). Backend smoke-tested with
+  `APP_ENV=production` on a fresh migrated SQLite: guest designer 200, no guest id 401, guest
+  projects 401. Docker images were NOT built here (no Docker in the sandbox).
+
+### What an operator needs to go live
+1. Supabase project: Postgres (`DATABASE_URL`, session pooler) + Auth with email magic links
+   (`SUPABASE_URL` on the API; `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` on
+   web; add `<site>/design` to the allowed redirect URLs).
+2. `OPENROUTER_API_KEY` (+ `DESIGNER_MODEL`) for the real designer; `FAL_KEY` for photoreal
+   renders; R2 (`R2_*`) so renders/uploads live on our storage rather than FAL's.
+3. Render: apply `render.yaml`; set `WRIGHT_API_ORIGIN` (the API URL) and `NEXT_PUBLIC_SITE_URL`
+   on web **before its first build** (both are baked in); tune the GLOBAL_/QUOTA_ caps.
+4. Open items: real-device perf (only SwiftShader measured), a real FAL and LLM run, unbound SKUs
+   (`data/UNBOUND.md`), "enter room sizes" not built.
+
 ## 2026-09-26 — M6: renders
 
 - **Capture → render → book:** a camera button in Room view captures the exact frame with

@@ -2,6 +2,7 @@ import { LOOKS, PLANS } from '@wright/engine'
 import Link from 'next/link'
 import Header from '@/components/flow/Header'
 import { posterFor } from '@/lib/share'
+import Track from '@/components/Track'
 
 export default function Home() {
   const tiles = LOOKS.flatMap((l, i) => [
@@ -10,7 +11,8 @@ export default function Home() {
   ])
   return (
     <main className="min-h-dvh bg-ground">
-      <Header right={<Link href="/start" className="rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-panel">Start</Link>} />
+      <Track name="home_viewed" />
+      <Header right={<><Link href="/designs" className="text-[13px] text-ink-soft hover:text-ink">Your designs</Link><Link href="/start" className="rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-panel">Start</Link></>} />
       <section className="mx-auto max-w-6xl px-5 pb-10 pt-14 md:pt-20">
         <h1 className="max-w-3xl text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] md:text-[56px]">Finish your apartment, designed and priced.</h1>
         <p className="mt-4 max-w-xl text-[16px] leading-7 text-ink-soft md:text-[18px]">Pick your unit and a look. Get a 3D design, a priced bill and a spec your contractor can quote.</p>

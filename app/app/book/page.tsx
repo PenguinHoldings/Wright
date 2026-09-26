@@ -8,6 +8,8 @@ import Header from '@/components/flow/Header'
 import { compiled, useDesign } from '@/lib/design-store'
 import { encodeDesign } from '@/lib/share'
 import { useRenders } from '@/lib/renders'
+import { track } from '@/lib/analytics'
+import { useEffect } from 'react'
 
 const subscribe = () => () => {}
 
@@ -23,6 +25,7 @@ function Book() {
   const d = useDesign.getState().design
   const c = useMemo(() => (d ? compiled(d) : null), [d])
   const [copied, setCopied] = useState(false)
+  useEffect(() => { track('book_opened', { look: d?.look ?? null }) }, [d?.look])
   const renders = useRenders((s) => s.items)
   if (!renders.length && typeof window !== 'undefined' && localStorage.getItem('wright.renders.v1')) useRenders.getState().hydrate()
   if (!c || !d) {
@@ -32,6 +35,7 @@ function Book() {
   }
   const share = async () => {
     const url = `${window.location.origin}/s/${encodeDesign(d)}`
+    track('share_created', { look: d.look, plan: d.plan })
     try {
       if (navigator.share) await navigator.share({ title: 'My Wright Design Book', url })
       else await navigator.clipboard.writeText(url)

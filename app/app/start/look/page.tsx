@@ -4,6 +4,7 @@ import Header from '@/components/flow/Header'
 import { Swatches } from '@/components/ui'
 import { posterFor } from '@/lib/share'
 import TasteHelper from '@/components/flow/TasteHelper'
+import Track from '@/components/Track'
 
 export default async function StartLook({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { plan: planId } = await searchParams
@@ -11,6 +12,7 @@ export default async function StartLook({ searchParams }: { searchParams: Promis
   return (
     <main className="min-h-dvh bg-ground">
       <Header step="2 of 3 · Look" />
+      <Track name="unit_chosen" props={{ plan: plan.id }} />
       <section className="mx-auto max-w-6xl px-5 py-10">
         <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[34px]">Pick a look</h1>
         <p className="mt-2 text-[15px] text-ink-soft">Each one shown in your {plan.name.toLowerCase()}. You can switch any time.</p>

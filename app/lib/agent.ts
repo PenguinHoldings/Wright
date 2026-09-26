@@ -157,7 +157,8 @@ export async function runAgent(opts: {
 
 /** The real responder: one round on the backend. */
 export const httpRespond: Respond = async (input) => {
-  const res = await fetch('/api/designer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
+  const { apiFetch } = await import('./auth')
+  const res = await apiFetch('/api/designer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
   if (!res.ok) {
     const body = await res.json().catch(() => ({})) as { detail?: string }
     throw new Error(body.detail ?? `The designer is unavailable (${res.status}).`)

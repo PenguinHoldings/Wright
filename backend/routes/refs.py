@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 import models
-from auth import get_current_user
+from auth import get_actor
 from db import get_session
 from services.quota import enforce_quota
 from services.safe_fetch import BlockedURLError, safe_get
@@ -50,7 +50,11 @@ def _host_image(data: bytes, content_type: str) -> str:
     local = store_local(data, content_type, key_prefix="user-content")
     if local:
         return local
-    raise RuntimeError("no image storage configured")
+    raise StorageUnavailable("no image storage configured")
+
+
+class StorageUnavailable(RuntimeError):
+    """Production with neither R2 nor FAL configured: renders are simply not set up yet."""
 
 router = APIRouter(prefix="/api/refs")
 log = logging.getLogger("wright.refs")
@@ -88,6 +92,8 @@ async def upload(file: UploadFile) -> dict:
         raise HTTPException(415, "only images can be added to the library")
     try:
         url = _host_image(data, content_type)
+    except StorageUnavailable as exc:
+        raise HTTPException(503, "Renders aren’t set up yet.") from exc
     except Exception as exc:  # noqa: BLE001 — surface as a clean 502, not a stack trace
         log.warning("refs upload failed: %s", exc)
         raise HTTPException(502, "upload failed") from exc
@@ -185,7 +191,7 @@ def _index_once(image_url: str) -> RefIndex:
 def index(
     req: IndexRequest,
     db: Session = Depends(get_session),
-    user: models.User = Depends(get_current_user),
+    user: models.User = Depends(get_actor),
 ) -> RefIndex:
     """One factual read per reference; one retry on parse failure; 502 on give-up
     (the card stays unindexed — import is never blocked)."""

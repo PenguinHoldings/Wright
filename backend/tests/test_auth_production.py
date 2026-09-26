@@ -162,3 +162,39 @@ def test_valid_token_authenticates_and_reuses_user(prod_client):
         assert users[0].auth_subject == "supabase-uid-1"
     finally:
         s.close()
+
+
+# --- Guests: Wright is free and asks for sign-in only at save ---------------------------
+
+GUEST = "3f0c1a52-7a3e-4c55-9d7e-1b2a3c4d5e6f"
+
+
+def _designer(client, headers):
+    return client.post("/api/designer", json={"messages": [{"role": "user", "content": "hi"}]}, headers=headers)
+
+
+def test_guest_can_use_the_designer(prod_client, monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    client, Session = prod_client
+    r = _designer(client, {"X-Wright-Anon": GUEST})
+    assert r.status_code == 200
+    with Session() as s:
+        guest = s.scalar(select(models.User).where(models.User.email == f"{GUEST}@{auth.ANON_DOMAIN}"))
+        assert guest is not None and guest.auth_provider == "anonymous"
+
+
+def test_designer_without_session_id_is_401(prod_client):
+    client, _ = prod_client
+    assert _designer(client, {}).status_code == 401
+    assert _designer(client, {"X-Wright-Anon": "not-a-uuid"}).status_code == 401
+
+
+def test_bad_token_is_not_downgraded_to_guest(prod_client):
+    client, _ = prod_client
+    r = _designer(client, {"X-Wright-Anon": GUEST, **_bearer("not-a-jwt")})
+    assert r.status_code == 401
+
+
+def test_guest_cannot_list_projects(prod_client):
+    client, _ = prod_client
+    assert client.get("/api/projects", headers={"X-Wright-Anon": GUEST}).status_code == 401

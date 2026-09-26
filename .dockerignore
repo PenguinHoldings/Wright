@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+backend
+docs
+research
+e2e
+Demo
+Floor plans
+product refrences
+.git
+.env
+**/.env*

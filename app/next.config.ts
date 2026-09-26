@@ -1,8 +1,11 @@
+import path from 'node:path'
 import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  // npm workspace: trace from the repo root so the standalone bundle carries engine + hoisted deps.
+  outputFileTracingRoot: path.join(__dirname, '..'),
   // @pascal-app/nodes imports @pascal-app/editor source (panels/tools) — it must be transpiled
   // even though Wright never renders the editor. ESLint forbids importing it directly.
   transpilePackages: ['@pascal-app/core', '@pascal-app/editor', '@pascal-app/nodes', '@pascal-app/viewer', '@wright/engine'],

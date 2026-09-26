@@ -50,7 +50,7 @@ APP_ENV = os.environ.get("APP_ENV", "development")  # "development" | "productio
 
 # CORS allowlist. Comma-separated origins; NEVER a wildcard once auth cookies exist. Local
 # dev defaults to the Vite dev server; production passes its real origin(s).
-ALLOWED_ORIGINS = _env_list("ALLOWED_ORIGINS", "http://localhost:5173")
+ALLOWED_ORIGINS = _env_list("ALLOWED_ORIGINS", "http://localhost:3000")
 
 # Resolver provider. OpenRouter in practice (see CLAUDE.md); default fixed here so a deploy
 # that forgets to set LLM_PROVIDER doesn't fall back to the ignored Anthropic path.

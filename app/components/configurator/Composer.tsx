@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { httpRespond, runAgent, type AgentResult, type ChatMessage } from '@/lib/agent'
 import { useDesign } from '@/lib/design-store'
+import { track } from '@/lib/analytics'
 
 interface Turn { user: string; result?: AgentResult; error?: string }
 
@@ -26,6 +27,7 @@ export default function Composer({ focus, variant }: { focus?: string; variant: 
     try {
       const r = await runAgent({ text: t, design, history: history.slice(-12), respond: httpRespond, focus })
       setHistory(r.messages)
+      track('agent_turn', { changed: r.changed, rounds: r.rounds, tools: r.actions.map((a) => a.name).join(','), failed: r.actions.filter((a) => !a.ok).length })
       if (r.changed) propose(r.design, r.reply)
       setTurns((ts) => ts.map((x, i) => (i === ts.length - 1 ? { ...x, result: r } : x)))
     } catch (err) {

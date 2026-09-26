@@ -8,6 +8,7 @@ import { Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Sheet } from '@/components/ui'
 import { egpFull, useDesign, type Selection } from '@/lib/design-store'
+import { track } from '@/lib/analytics'
 
 export function Thumb({ e, size = 'h-20 w-full' }: { e: CatalogEntry; size?: string }) {
   const [broken, setBroken] = useState(false)
@@ -82,7 +83,7 @@ export default function OptionSheet({ design, selection, onClose }: { design: De
               <button
                 data-testid="option"
                 data-option-id={o.id}
-                onClick={() => { apply(roomId, target, o.id, scope); onClose() }}
+                onClick={() => { apply(roomId, target, o.id, scope); track('option_swapped', { target, room: roomId, scope, delta: Math.round(d) }); onClose() }}
                 className={`group w-full rounded-2xl p-2 text-left transition-shadow ${o.current ? 'shadow-[inset_0_0_0_1.5px_var(--color-ink)]' : 'shadow-[inset_0_0_0_1px_var(--color-hairline)] hover:shadow-[inset_0_0_0_1px_var(--color-mute)]'}`}
               >
                 <div className="relative">

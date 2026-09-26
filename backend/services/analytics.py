@@ -12,12 +12,14 @@ import models
 
 # The consumer funnel, in order. Each step's count is distinct SESSIONS that fired it — so a
 # refresh or a burst of chats doesn't inflate a step past the visitors who reached it.
+# Wright v2 journey (renders and agent turns are tracked as side events, not funnel steps).
 FUNNEL_STEPS = [
     "home_viewed",
-    "project_created",
-    "room_built",
-    "chat_sent",
-    "render_done",
+    "unit_chosen",
+    "look_chosen",
+    "design_built",
+    "option_swapped",
+    "book_opened",
     "share_created",
     "share_opened",
 ]

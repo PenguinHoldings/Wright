@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import DesignBook from '@/components/book/DesignBook'
 import Header from '@/components/flow/Header'
 import { decodeDesign, posterFor } from '@/lib/share'
+import Track from '@/components/Track'
 
 type Props = { params: Promise<{ token: string }> }
 
@@ -33,6 +34,7 @@ export default async function SharedBook({ params }: Props) {
   return (
     <main className="min-h-dvh bg-ground">
       <Header right={<Link href={`/start/budget?plan=${d.plan}&look=${d.look}`} className="rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-panel">Design yours</Link>} />
+      <Track name="share_opened" props={{ look: d.look, plan: d.plan }} />
       <DesignBook c={c} />
     </main>
   )

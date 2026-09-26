@@ -7,6 +7,8 @@ import {
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { egp, useDesign } from '@/lib/design-store'
+import { track } from '@/lib/analytics'
+import { forgetCurrentProject } from '@/lib/projects'
 
 export default function BudgetPicker({ planId, lookId }: { planId: string; lookId: string }) {
   const router = useRouter()
@@ -36,8 +38,9 @@ export default function BudgetPicker({ planId, lookId }: { planId: string; lookI
     const s = useDesign.getState()
     let d: Design = defaultDesign(planId, lookId, grade)
     if (mode === 'budget' && fit) d = fit.design
-    s.start(planId, lookId, d.grade)
-    s.apply(d)
+    forgetCurrentProject()
+    s.open(d)
+    track('design_built', { plan: planId, look: lookId, grade: d.grade, mode, total: Math.round(compile(d).bom.total) })
     router.push('/design')
   }
 
