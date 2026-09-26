@@ -7,11 +7,11 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 - **Branch:** `rework` (everything is pushed). **Plan:** `REWORK.md` v3.1 — order is taste →
   draw your plan → the Wright package (bill of quantities, drawings, buying plan, checklists) →
   realism → AI designer as the main surface.
-- **Next task:** write a detailed **taste design** for the owner to review *before* coding —
-  exact vocabulary; the phone screens for "pick between versions of your own apartment";
-  how a household's choices combine; how the style compiler turns a profile into a whole
-  apartment; how to test with real buyers. Reading reference photos needs a vision model →
-  waits for the later testing budget; everything else in taste is free.
+- **Next task:** the taste design is written — `docs/taste-design.md` (vocabulary, phone flow,
+  pairwise learning, households, style compiler, tests, build order T1–T6, open questions).
+  Get the owner's answers to its §11 questions, then build **T1** (tag the pool) and **T2**
+  (style compiler; looks become profiles). Reading reference photos (T5) waits for the testing
+  budget; everything else is free.
 - **Owner constraints:** no paid spend for now; English only (bilingual contractor pack later);
   IKEA is the one added retailer; business model TBD (likely subscription + commission).
 - **Live:** web https://wright-web.onrender.com (service `srv-das22f60tbcc73dh28v0`), API

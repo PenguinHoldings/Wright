@@ -46,6 +46,8 @@ $0.001/image) and showcase renders (a few cents each). IKEA is the one added ret
 
 ## 3. Taste
 
+_Detailed design: `docs/taste-design.md`._
+
 - **Recognition over description.** People recognise their taste better than they describe it.
   References only *seed* two or three genuinely different directions shown in **their own
   apartment**; they pick and refine ("more like this", "warmer", "not that"). Each choice updates
