@@ -14,7 +14,7 @@ from db import get_session
 from designer import fake, llm
 from designer.prompt import build_prompt
 from resolver.errors import ResolverFailure
-from services.quota import enforce_quota
+from services.quota import enforce_global, enforce_quota
 from services.usage import record_usage
 
 router = APIRouter(prefix="/api")
@@ -39,6 +39,7 @@ def designer_round(
         out = fake.run_round(req.messages, req.total_egp)
         return {**out, "model": "wright-fake"}
     enforce_quota(session, user.id, "resolver")
+    enforce_global(session, "resolver")
     prompt = build_prompt(req.design_summary, req.total_egp, req.focus)
     try:
         out = llm.run_round(req.messages, prompt)

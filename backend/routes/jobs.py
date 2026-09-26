@@ -17,14 +17,17 @@ import models
 from auth import get_current_user
 from db import get_session
 from jobs import enqueue
-from services.quota import enforce_quota
+from services.quota import enforce_global, enforce_quota
 
 router = APIRouter(prefix="/api/jobs")
 
 
 class RenderJobIn(BaseModel):
-    description: str
+    description: str = Field(max_length=4000)
     profile_id: str = "japandi"
+    # Wright v2: the look's own render style (from data/looks.json) replaces legacy profiles.
+    look_id: str | None = None
+    render_style: str | None = Field(default=None, max_length=600)
     view_hint: str | None = None
     viewport_image_url: str | None = None
     reference_urls: list[str] = Field(default_factory=list)
@@ -59,6 +62,7 @@ def create_render_job(
             return existing  # dedup: same request -> same job, no re-run, no double-bill
 
     enforce_quota(db, user.id, "render")
+    enforce_global(db, "render")
     job = models.Job(
         user_id=user.id,
         kind="render",
@@ -66,6 +70,8 @@ def create_render_job(
         params={
             "description": body.description,
             "profile_id": body.profile_id,
+            "look_id": body.look_id,
+            "render_style": body.render_style,
             "view_hint": body.view_hint,
             "viewport_image_url": body.viewport_image_url,
             "reference_urls": body.reference_urls,

@@ -9,6 +9,7 @@ source URL straight through, so dev works end-to-end with no cloud account. All 
 come from env — no secret is ever hardcoded.
 """
 import hashlib
+from pathlib import Path
 import mimetypes
 import os
 import secrets
@@ -215,3 +216,21 @@ def persist_external_url(source_url: str, key_prefix: str = "") -> str:
         return stored or source_url
     except Exception:  # noqa: BLE001 — storage must not lose a render; fall back to source
         return source_url
+
+
+# ─── Local development store ──────────────────────────────────────────────────
+# With neither R2 nor FAL configured (a laptop, CI, the sandbox), uploads land on local disk and
+# are served by the API under /api/uploads/. Never used in production.
+LOCAL_UPLOADS = Path(__file__).resolve().parent / ".uploads"
+
+
+def store_local(data: bytes, content_type: str | None, key_prefix: str = "") -> str | None:
+    if os.environ.get("APP_ENV", "development") == "production":
+        return None
+    digest = hashlib.sha256(data).hexdigest()
+    ext = _extension("", content_type)
+    rel = f"{key_prefix.strip('/')}/{digest}{ext}" if key_prefix else f"{digest}{ext}"
+    target = LOCAL_UPLOADS / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return f"/api/uploads/{rel}"

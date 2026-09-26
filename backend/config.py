@@ -81,6 +81,12 @@ VISION_MODEL = os.environ.get("VISION_MODEL", "")
 # session stays well under them); tune per env. Set QUOTAS_ENABLED=0 to disable entirely.
 QUOTAS_ENABLED = _env_flag("QUOTAS_ENABLED", True)
 # Rolling 24h cap per metered action.
+# Service-wide daily caps (all users together) — the ceiling on what a traffic spike can spend.
+GLOBAL_PER_DAY = {
+    "render": _env_int("GLOBAL_RENDER_PER_DAY", 400),
+    "resolver": _env_int("GLOBAL_RESOLVER_PER_DAY", 20000),
+}
+
 QUOTA_PER_DAY = {
     "resolver": _env_int("QUOTA_RESOLVER_PER_DAY", 300),
     "render": _env_int("QUOTA_RENDER_PER_DAY", 50),

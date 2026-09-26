@@ -101,3 +101,37 @@ def test_failure_is_recorded_on_the_job(ctx, monkeypatch):
     assert r.status_code == 202
     assert r.json()["status"] == "error"
     assert "fal exploded" in r.json()["error"]
+
+
+def test_render_without_fal_returns_the_capture_honestly(ctx, monkeypatch):
+    client, _ = ctx
+    monkeypatch.delenv("FAL_KEY", raising=False)
+    r = client.post("/api/jobs/render", json={
+        "description": "Reception", "look_id": "sand-linen", "render_style": "soft daylight",
+        "viewport_image_url": "/api/uploads/user-content/abc.webp",
+    }, headers=ALICE)
+    assert r.status_code == 202
+    body = r.json()
+    assert body["status"] == "done"
+    assert body["result"]["mode"] == "capture"
+    assert body["result"]["image_url"] == "/api/uploads/user-content/abc.webp"
+
+
+def test_render_uses_the_look_style_with_fal(ctx, monkeypatch):
+    client, _ = ctx
+    monkeypatch.setenv("FAL_KEY", "k")
+    seen = {}
+
+    def fake_viewport(description, image_url, profile, refs, hint):
+        seen["style"] = profile["render_style_prompt"]
+        return "https://fal/out.jpg"
+
+    import render.fal as fal
+    monkeypatch.setattr(fal, "render_from_viewport", fake_viewport)
+    monkeypatch.setattr("job_handlers.persist_external_url", lambda url, key_prefix="": url)
+    r = client.post("/api/jobs/render", json={
+        "description": "Reception", "look_id": "boho", "render_style": "warm afternoon sun",
+        "viewport_image_url": "https://x/cap.webp",
+    }, headers=ALICE)
+    assert r.json()["result"]["image_url"] == "https://fal/out.jpg"
+    assert seen["style"] == "warm afternoon sun"

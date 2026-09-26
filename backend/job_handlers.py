@@ -13,10 +13,22 @@ from storage import persist_external_url
 
 @handler("render")
 def run_render(params: dict) -> dict:
-    from render.fal import render_from_viewport, render_scene
+    import os
 
     description = params["description"]
-    profile = get_profile(params.get("profile_id", "japandi"))
+    if params.get("render_style"):
+        profile = {"id": params.get("look_id") or "look", "render_style_prompt": params["render_style"]}
+    else:
+        profile = get_profile(params.get("profile_id", "japandi"))
+
+    # No FAL key (dev/CI): the honest result is the 3D capture itself, labelled as such.
+    if not os.environ.get("FAL_KEY"):
+        if not params.get("viewport_image_url"):
+            raise RuntimeError("photoreal rendering is not configured")
+        return {"image_url": params["viewport_image_url"], "mode": "capture", "profile_id": profile["id"],
+                "note": "Photoreal rendering is not configured; this is the 3D capture."}
+
+    from render.fal import render_from_viewport, render_scene
     view_hint = params.get("view_hint")
 
     if params.get("viewport_image_url"):

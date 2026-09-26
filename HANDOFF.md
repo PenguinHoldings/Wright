@@ -2,6 +2,29 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md` / `GOAL.md`.
 
+## 2026-09-26 — M6: renders
+
+- **Capture → render → book:** a camera button in Room view captures the exact frame with
+  Pascal's snapshot pipeline (fixed 1600×1000 landscape from the same camera, whatever the
+  screen shape), uploads it (`/api/refs/upload`), and enqueues `/api/jobs/render` with the
+  engine's `renderBrief` (room, finishes, products, palette) and the **look's own render style**.
+  The result appears in the room's renders sheet and in the Design Book (`/book`).
+- **FAL path unchanged in spirit** (`render/fal.py`): the capture is load-bearing structure,
+  nano-banana-2/edit only relights and adds material realism; outputs are copied to our storage.
+- **No FAL_KEY → honest fallback:** the job returns the capture itself (`mode: "capture"`), shown
+  as “3D capture (photoreal rendering not configured)”. Same code path, so it is tested.
+- **Local dev store:** with neither R2 nor FAL, uploads land in `backend/.uploads/` and are served
+  at `/api/uploads/…` (disabled in production).
+- **Cost caps:** per-user daily render quota (existing, 50) + new **global daily caps**
+  (`GLOBAL_RENDER_PER_DAY` 400, `GLOBAL_RESOLVER_PER_DAY` 20000) → 429 with a friendly message.
+- **`/bake`** (noindex): one design at an authored camera, no chrome — used by
+  `npm run posters`. A server-side capture *worker* (headless Chromium next to the API) is NOT
+  built: phones capture their own frame, which needs no extra infrastructure. Revisit if
+  low-end devices can't run the viewer.
+- Fixed: "veined-stone feature wall" descriptions turned whole walls into marble.
+- **Verification:** `node e2e/render.mjs` at both sizes (capture → job → 1600×1000 image →
+  in the Design Book). A real FAL render was NOT run (no key here).
+
 ## 2026-09-26 — M5: the design agent
 
 - **Old resolver deleted** (50 scene-mutation tools, 700-line prompt, chat route, providers).

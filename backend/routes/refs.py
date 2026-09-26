@@ -35,14 +35,22 @@ from db import get_session
 from services.quota import enforce_quota
 from services.safe_fetch import BlockedURLError, safe_get
 from services.usage import record_usage
-from storage import store_bytes
+from storage import store_local, store_bytes
 
 
 def _host_image(data: bytes, content_type: str) -> str:
     """Host a user image and return its URL. Prefers our own R2 — content-addressed (so the key
     is non-enumerable), on storage we control and can delete — over FAL's public, uncontrollable
     upload (§04 High). Falls back to fal_client.upload only when R2 isn't configured (dev)."""
-    return store_bytes(data, content_type, key_prefix="user-content") or fal_client.upload(data, content_type)
+    hosted = store_bytes(data, content_type, key_prefix="user-content")
+    if hosted:
+        return hosted
+    if os.environ.get("FAL_KEY"):
+        return fal_client.upload(data, content_type)
+    local = store_local(data, content_type, key_prefix="user-content")
+    if local:
+        return local
+    raise RuntimeError("no image storage configured")
 
 router = APIRouter(prefix="/api/refs")
 log = logging.getLogger("wright.refs")

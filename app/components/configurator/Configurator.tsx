@@ -1,10 +1,10 @@
 'use client'
 
 import { GRADE_LABEL, look as getLook, plan as getPlan } from '@wright/engine'
-import { ChevronLeft, FileText, Undo2 } from 'lucide-react'
+import { Camera, ChevronLeft, FileText, Images, Loader2, Undo2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Chip, Swatches } from '@/components/ui'
 import { compiled, egp, shownDesign, useDesign } from '@/lib/design-store'
 import type { NodeTarget } from '@/viewer/to-pascal'
@@ -12,6 +12,9 @@ import Composer from './Composer'
 import LookSheet from './LookSheet'
 import OptionSheet from './OptionSheet'
 import PreviewBar from './PreviewBar'
+import RendersSheet from './RendersSheet'
+import { useRenders } from '@/lib/renders'
+import type { Capturer } from '@/viewer/Capture'
 import { roomOrder, selectionFor } from './targets'
 
 const Stage = dynamic(() => import('@/viewer/Stage'), { ssr: false })
@@ -29,6 +32,13 @@ export default function Configurator() {
   const error = useDesign((s) => s.error)
   const [ready, setReady] = useState(false)
   const [lookOpen, setLookOpen] = useState(false)
+  const [rendersOpen, setRendersOpen] = useState(false)
+  const [capturer, setCapturer] = useState<{ fn: Capturer } | null>(null)
+  const onCapturer = useCallback((fn: Capturer | null) => setCapturer(fn ? { fn } : null), [])
+  const renders = useRenders((s) => s.items)
+  const pending = useRenders((s) => s.pending)
+  const renderError = useRenders((s) => s.error)
+  useEffect(() => { useRenders.getState().hydrate() }, [])
 
   const shown = shownDesign({ design, preview, showBefore })
   const c = useMemo(() => (shown ? compiled(shown) : null), [shown])
@@ -50,12 +60,13 @@ export default function Configurator() {
   }, [plan, view, setView, select])
 
   if (!shown || !c || !plan || !look) return null
+  const designRenders = renders.filter((r) => r.planId === shown.plan && r.lookId === shown.look)
   const mixed = Object.values(shown.rooms).some((r) => r.grade)
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-ground">
       <div className="absolute inset-0 md:right-[420px]">
-        <Stage model={c.scene} view={view} onTap={onTap} onReady={setReady} selectedNodeIds={selectedNodeIds} />
+        <Stage model={c.scene} view={view} onTap={onTap} onReady={setReady} selectedNodeIds={selectedNodeIds} onCapturer={onCapturer} />
         <span data-testid="status" className="sr-only">{ready ? 'ready' : 'loading'}</span>
         {!ready && (
           <div data-testid="stage-loading" className="absolute inset-0 grid place-items-center bg-ground">
@@ -88,6 +99,28 @@ export default function Configurator() {
       {error && (
         <p role="alert" className="absolute inset-x-3 top-16 z-30 mx-auto max-w-md rounded-2xl bg-panel px-4 py-3 text-[12.5px] shadow-md" onClick={() => useDesign.getState().clearError()}>{error}</p>
       )}
+
+      {/* Capture + renders (Room view) */}
+      <div className="absolute right-3 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2 md:right-[432px]">
+        {view.kind === 'room' && capturer && (
+          <button
+            data-testid="capture"
+            aria-label="Render this view"
+            disabled={!!pending[view.roomId]}
+            onClick={() => void useRenders.getState().render(shown, view.roomId, capturer.fn)}
+            className="grid h-12 w-12 place-items-center rounded-full bg-panel shadow-[0_2px_16px_rgba(28,27,25,0.12)]"
+          >
+            {pending[view.roomId] ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />}
+          </button>
+        )}
+        {designRenders.length > 0 && (
+          <button data-testid="renders-open" aria-label="Renders" onClick={() => setRendersOpen(true)} className="relative h-12 w-12 overflow-hidden rounded-full bg-panel shadow-[0_2px_16px_rgba(28,27,25,0.12)]">
+            <img src={designRenders[0]!.url} alt="" className="h-full w-full object-cover" />
+            <span className="absolute inset-0 grid place-items-center bg-ink/25 text-panel"><Images className="h-4 w-4" /></span>
+          </button>
+        )}
+      </div>
+      {renderError && <p role="alert" className="absolute inset-x-3 top-16 z-30 mx-auto max-w-md rounded-2xl bg-panel px-4 py-3 text-[12.5px] shadow-md">{renderError}</p>}
 
       {/* Bottom controls */}
       <footer className="absolute inset-x-0 bottom-0 z-20 pb-[max(12px,env(safe-area-inset-bottom))] md:right-[420px]">
@@ -137,6 +170,7 @@ export default function Configurator() {
       <PreviewBar />
       {selection && <OptionSheet design={shown} selection={selection} onClose={() => select(null)} />}
       {lookOpen && <LookSheet design={shown} onClose={() => setLookOpen(false)} />}
+      {rendersOpen && <RendersSheet items={designRenders} planId={shown.plan} onClose={() => setRendersOpen(false)} />}
     </main>
   )
 }

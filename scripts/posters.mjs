@@ -23,7 +23,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } })
 for (const plan of plans) {
   for (const look of looks) {
     for (const room of [null, 'reception']) {
-      const url = `${base}/dev/stage?plan=${plan}&look=${look}&grade=super_lux${room ? `&room=${room}` : ''}`
+      const url = `${base}/bake?plan=${plan}&look=${look}&grade=super_lux${room ? `&room=${room}` : ''}`
       await page.goto(url)
       await page.waitForFunction(() => document.querySelector('[data-testid=status]')?.textContent?.startsWith('ready'), null, { timeout: 240000 })
       await page.waitForTimeout(2500)

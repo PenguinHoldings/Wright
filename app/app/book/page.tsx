@@ -7,6 +7,7 @@ import DesignBook from '@/components/book/DesignBook'
 import Header from '@/components/flow/Header'
 import { compiled, useDesign } from '@/lib/design-store'
 import { encodeDesign } from '@/lib/share'
+import { useRenders } from '@/lib/renders'
 
 const subscribe = () => () => {}
 
@@ -22,6 +23,8 @@ function Book() {
   const d = useDesign.getState().design
   const c = useMemo(() => (d ? compiled(d) : null), [d])
   const [copied, setCopied] = useState(false)
+  const renders = useRenders((s) => s.items)
+  if (!renders.length && typeof window !== 'undefined' && localStorage.getItem('wright.renders.v1')) useRenders.getState().hydrate()
   if (!c || !d) {
     return (
       <main className="min-h-dvh bg-ground"><Header /><p className="px-5 py-16 text-center text-[14px] text-mute">No design yet. <Link href="/start" className="text-ink underline">Start one</Link>.</p></main>
@@ -48,7 +51,7 @@ function Book() {
           </div>
         }
       />
-      <DesignBook c={c} />
+      <DesignBook c={c} renders={renders.filter((r) => r.planId === d.plan && r.lookId === d.look).slice(0, 8)} />
     </main>
   )
 }

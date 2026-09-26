@@ -42,3 +42,19 @@ def enforce_quota(db: Session, user_id: str, kind: str) -> None:
             status_code=429,
             detail=f"Daily {kind} limit reached ({limit}). Resets in 24h.",
         )
+
+
+def enforce_global(db: Session, kind: str) -> None:
+    """Raise 429 when the whole service has used its daily allowance for `kind` (all users)."""
+    if not config.QUOTAS_ENABLED:
+        return
+    limit = config.GLOBAL_PER_DAY.get(kind)
+    if limit is None:
+        return
+    since = datetime.now(timezone.utc) - timedelta(days=1)
+    used = db.scalar(
+        select(func.count()).select_from(models.UsageEvent)
+        .where(models.UsageEvent.kind == kind, models.UsageEvent.created_at >= since)
+    ) or 0
+    if used >= limit:
+        raise HTTPException(status_code=429, detail="Wright is very busy today — renders resume tomorrow.")

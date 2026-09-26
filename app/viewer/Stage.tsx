@@ -8,6 +8,7 @@ import type { SceneModel } from '@wright/engine'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, Vector3 } from 'three'
 import { registerLibrary } from './materials'
+import Capture, { type Capturer } from './Capture'
 import E2EProbe from './E2EProbe'
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
 
@@ -25,6 +26,8 @@ export interface StageProps {
   maxFps?: number
   paused?: boolean
   postFx?: boolean
+  /** Receives a function that captures the current frame (or null when unavailable). */
+  onCapturer?: (capture: Capturer | null) => void
 }
 
 const HERO_ORDER = ['sofa', 'bed', 'dining_table', 'vanity', 'console']
@@ -81,7 +84,7 @@ function applyGraph(next: PascalScene, prev: PascalScene | null) {
   return false
 }
 
-export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx = false }: StageProps) {
+export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx = false, onCapturer }: StageProps) {
   const overview = view.kind === 'overview'
   const [e2e] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('e2e'))
   const pascal = useMemo(() => modelToPascal(model, { overview }), [model, overview])
@@ -202,6 +205,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
           onEnd={() => setTimeout(() => useViewer.getState().setCameraDragging(false), 0)}
         />
         {e2e && <E2EProbe model={model} />}
+        {onCapturer && <Capture onReady={onCapturer} />}
       </Viewer>
     </div>
   )

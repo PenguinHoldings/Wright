@@ -37,7 +37,7 @@ function Section({ id, title, children, subtitle }: { id: string; title: string;
   )
 }
 
-export default function DesignBook({ c }: { c: Compiled }) {
+export default function DesignBook({ c, renders = [] }: { c: Compiled; renders?: { roomId: string; url: string; mode: string }[] }) {
   const { spec, bom, resolved } = c
   const plan = getPlan(resolved.design.plan)
   const look = getLook(resolved.design.look)
@@ -62,6 +62,19 @@ export default function DesignBook({ c }: { c: Compiled }) {
         </dl>
         <p className="mt-4 text-[12px] text-mute">Prices from retailer listings as of {PRICE_SNAPSHOT}. Lines marked “estimate” are not yet tied to a specific product.</p>
       </header>
+
+      {renders.length > 0 && (
+        <Section id="renders" title="Renders" subtitle="Photographs of this design, rendered from the 3D model">
+          <div data-testid="book-renders" className="grid gap-3 md:grid-cols-2">
+            {renders.map((r, i) => (
+              <figure key={i}>
+                <img src={r.url} alt="" className="aspect-[16/10] w-full rounded-2xl bg-inset object-cover" loading="lazy" />
+                <figcaption className="mt-1 text-[12px] text-mute">{plan.rooms.find((x) => x.id === r.roomId)?.name}{r.mode === 'capture' ? ' · 3D capture' : ''}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </Section>
+      )}
 
       <Section id="plan" title="Plan" subtitle={plan.summary}>
         <div className="rounded-3xl bg-panel p-4 shadow-[inset_0_0_0_1px_var(--color-hairline)]">

@@ -154,3 +154,17 @@ describe('fitBudget', () => {
     expect(r.design.grade).toBe('ultra_super_lux')
   })
 })
+
+describe('renderBrief', () => {
+  it('names the specified finishes, pieces and the look style', async () => {
+    const { renderBrief } = await import('../src/render-brief')
+    const d = defaultDesign('compound-3br-165', 'quiet-luxury', 'super_lux')
+    const b = renderBrief(d, 'reception')
+    const c = compile(d)
+    const rec = c.resolved.rooms.find((r) => r.room.id === 'reception')!
+    expect(b.description).toContain(rec.finishes.floor!.name.toLowerCase())
+    expect(b.description).toContain(rec.furniture.sofa!.name)
+    expect(b.style).toBe(c.resolved.look.render_style)
+    expect(b.description.length).toBeLessThan(4000)
+  })
+})

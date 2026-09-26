@@ -64,3 +64,33 @@ def test_disabled_is_a_noop(session, monkeypatch):
     monkeypatch.setattr(config, "QUOTAS_ENABLED", False)
     _add(s, u.id, "render", 100)
     enforce_quota(s, u.id, "render")  # no raise even far over any limit
+
+
+def test_global_render_cap_applies_across_users(monkeypatch):
+    from datetime import datetime, timezone
+
+    from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    import config
+    import models
+    from db import Base
+    from services.quota import enforce_global
+
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    db = sessionmaker(bind=engine)()
+    monkeypatch.setattr(config, "QUOTAS_ENABLED", True)
+    monkeypatch.setitem(config.GLOBAL_PER_DAY, "render", 2)
+    for i, email in enumerate(["a@x", "b@x"]):
+        u = models.User(email=email, name=email)
+        db.add(u)
+        db.flush()
+        db.add(models.UsageEvent(user_id=u.id, kind="render", meta={}, created_at=datetime.now(timezone.utc)))
+    db.commit()
+    import pytest
+    with pytest.raises(HTTPException) as raised:
+        enforce_global(db, "render")
+    assert raised.value.status_code == 429

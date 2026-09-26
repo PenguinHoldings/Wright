@@ -12,3 +12,6 @@ playwright-report/
 Demo/
 Floor plans/
 product refrences/
+
+# Local development upload store (see backend/storage.py)
+backend/.uploads/
