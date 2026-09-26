@@ -17,7 +17,9 @@ const looks = ['sand-linen', 'quiet-luxury', 'neo-classic', 'boho']
 const plans = ['compound-3br-165', 'compound-2br-126']
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
+    // E2E_PROXY: behind an egress proxy (the Draco decoder for real models comes from gstatic).
+    ...(process.env.E2E_PROXY ? [`--proxy-server=${process.env.E2E_PROXY}`, '--proxy-bypass-list=localhost;127.0.0.1', '--ignore-certificate-errors'] : [])],
 })
 const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } })
 for (const plan of plans) {
@@ -26,7 +28,9 @@ for (const plan of plans) {
       const url = `${base}/bake?plan=${plan}&look=${look}&grade=super_lux${room ? `&room=${room}` : ''}`
       await page.goto(url)
       await page.waitForFunction(() => document.querySelector('[data-testid=status]')?.textContent?.startsWith('ready'), null, { timeout: 240000 })
-      await page.waitForTimeout(2500)
+      // Real product models stream in after the scene is ready; wait for them to land.
+      await page.waitForLoadState('networkidle').catch(() => {})
+      await page.waitForTimeout(4000)
       const png = await page.screenshot()
       const file = resolve(out, `${plan}__${look}${room ? `__${room}` : ''}.jpg`)
       await sharp(png).resize(1200).jpeg({ quality: 78, mozjpeg: true }).toFile(file)

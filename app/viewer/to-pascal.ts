@@ -22,6 +22,7 @@ import {
 import { ProceduralItemNode } from '@pascal-app/core/procedural-items'
 import { RECIPES, entry, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
 import { itemNodeId, safeId as safe } from './ids'
+import { dropCeilingNodes } from './ceiling'
 import { kitchenNodes } from './kitchen'
 import { doorProps, windowProps } from './openings'
 import { materialBundle, type MaterialBundle } from './materials'
@@ -154,6 +155,15 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
     targets.set(ceilingId, { kind: 'ceiling', roomId: z.roomId })
     children.push(zoneId, slabId, ceilingId)
     for (const id of [zoneId, slabId, ceilingId]) inRoom(z.roomId, id)
+    const drop = dropCeilingNodes(z, model.planId, levelId, mats, !cut)
+    if (drop) {
+      Object.assign(nodes, drop.nodes)
+      for (const id of drop.ids) {
+        targets.set(id, { kind: 'ceiling', roomId: z.roomId })
+        children.push(id)
+        inRoom(z.roomId, id)
+      }
+    }
   }
 
   for (const item of model.items) {

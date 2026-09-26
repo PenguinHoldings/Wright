@@ -12,7 +12,13 @@ describe('SceneModel → Pascal graph', () => {
       const real = scene.items.filter((i) => i.asset)
       const backsplash = scene.fixtures.filter((f) => f.kind === 'backsplash')
       expect(real.length).toBeGreaterThan(10)
-      expect(nodes.filter((n) => n.type === 'procedural-item')).toHaveLength(scene.items.length - real.length + backsplash.length)
+      const fascia = nodes.filter((n) => n.type === 'procedural-item' && n.name === 'gypsum fascia')
+      expect(fascia.length).toBeGreaterThan(0)
+      expect(nodes.filter((n) => n.type === 'procedural-item')).toHaveLength(scene.items.length - real.length + backsplash.length + fascia.length)
+      // Dry rooms get a gypsum drop band; wet rooms keep a flat ceiling.
+      const drops = nodes.filter((n) => n.type === 'ceiling' && String(n.id).endsWith('-drop'))
+      expect(drops.length).toBeGreaterThan(3)
+      expect(drops.some((n) => /bath|wc/.test(String(n.id)))).toBe(false)
       const items = nodes.filter((n) => n.type === 'item') as unknown as { asset: { src: string } }[]
       expect(items).toHaveLength(real.length)
       for (const it of items) expect(it.asset.src).toMatch(/\/api\/models\/ikea\/\d{8}\.glb$/)
