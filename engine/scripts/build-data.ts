@@ -160,7 +160,7 @@ const COLOUR_WORDS = [
 ]
 const LOOK_COLOURS: Record<string, string[]> = {
   'sand-linen': ['beige', 'off-white', 'white', 'cream', 'natural', 'oak', 'birch', 'ash', 'grey-beige', 'light-brown', 'olive', 'light-grey'],
-  'quiet-luxury': ['beige', 'grey-beige', 'dark-brown', 'brown', 'walnut', 'dark-grey', 'anthracite', 'dark-green', 'off-white', 'brass', 'black', 'oak'],
+  'quiet-luxury': ['beige', 'grey-beige', 'dark-brown', 'brown', 'walnut', 'dark-green', 'off-white', 'cream', 'brass', 'oak', 'natural'],
   'neo-classic': ['white', 'off-white', 'beige', 'cream', 'dark-blue', 'gold', 'brass', 'walnut', 'grey-beige', 'light-grey', 'oak'],
   boho: ['natural', 'rattan', 'bamboo', 'off-white', 'white', 'beige', 'light-brown', 'brown', 'oak', 'terracotta', 'olive', 'green', 'cream'],
 }
@@ -321,7 +321,9 @@ for (const src of LOOKS_SRC) {
     const eligible = (r: PriceRow) => r.price_egp >= (MIN_PRICE[slot] ?? 0) && !EXCLUDE[slot]?.test(r.title)
     const ikeaPool = ikea.filter((r) => (IKEA_CATEGORIES[slot] ?? []).includes(r.raw_category ?? '') && eligible(r)
       && !!IKEA_TYPE[slot]?.test(r.title) && !IKEA_EXCLUDE.test(`${r.title} ${r.url}`) && !IKEA_SLOT_EXCLUDE[slot]?.test(r.title)
-      && fitsEverywhere(slot, r.retailer_sku))
+      && fitsEverywhere(slot, r.retailer_sku)
+      // Only on-palette products: a wrong colour in 3D is worse than a recipe in the look's colours.
+      && colourScore(src.id, r) >= 0)
     // IKEA (real 3D) when it has enough choice for three grades; otherwise Ariika.
     const fromIkea = ikeaPool.length >= 6
     const pool = fromIkea ? ikeaPool : ariika.filter((r) => ARIIKA_CATEGORIES[slot].includes(r.raw_category ?? '') && eligible(r))

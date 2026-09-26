@@ -7,14 +7,14 @@ exports[`compile > snapshot: Sand & Linen 3BR Super Lux headline numbers 1`] = `
     "Ceilings & lighting": 130350,
     "Doors": 169500,
     "Flooring": 325259,
-    "Furniture": 708309,
+    "Furniture": 717801,
     "Kitchen": 131264,
     "Labour": 212852,
     "Services (MEP)": 264000,
     "Walls": 52237,
   },
-  "lines": 44,
-  "perM2": 14035,
-  "total": 2315853,
+  "lines": 45,
+  "perM2": 14093,
+  "total": 2325345,
 }
 `;
