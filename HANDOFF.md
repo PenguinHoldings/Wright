@@ -2,6 +2,17 @@
 
 Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 
+## 2026-09-26 — Plan v3 + image-to-3D spike
+
+- `REWORK.md` rewritten as **Plan v3** (looks real → your taste → your plan); the v2 plan is
+  built and lives in git history. The floor-plan import design is folded into Track C.
+- **Spike:** product photo → GLB on FAL for two Ariika SKUs (TRELLIS ~40 s / ~$0.02;
+  Hunyuan 3D 2.1 ~65 s, `input_image_url`, returns `model_glb` + `model_glb_pbr`). Faithful
+  to the photos, plausible backs. Comparison: `docs/verification/spike-image-to-3d.png`.
+- Pascal 1.0.3 already has `item` (GLB `asset.src`), `cabinet` (drawers/doors/sink/countertop;
+  slab/shaker/raised-arch fronts) and rich `window` params — none used yet.
+- Docs cleanup: removed GOAL.md and the pre-rework research plans; `verify` skill rewritten.
+
 ## 2026-09-26 — Deployed to Render (free plan)
 
 - **Live:** web https://wright-web.onrender.com (new service `srv-das22f60tbcc73dh28v0`,
