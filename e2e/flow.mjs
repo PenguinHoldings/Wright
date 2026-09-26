@@ -41,7 +41,7 @@ for (const size of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phon
   await page.click('[data-testid=mode-budget]')
   const slider = page.locator('[data-testid=budget-slider]')
   const [min, max] = await slider.evaluate((el) => [+el.min, +el.max])
-  await slider.evaluate((el, v) => { const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })) }, String(Math.round((min + (max - min) * 0.35) / 50000) * 50000))
+  await slider.evaluate((el, v) => { const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })) }, String(Math.round((min + (max - min) * 0.3) / 50000) * 50000))  // 30%: lands between two grades → a mixed fit (35% happens to be all Super Lux)
   await page.waitForFunction(() => /Lux:/.test(document.querySelector('[data-testid=budget-mix]')?.textContent ?? ''), null, { timeout: 30000 })
   const mix = await page.textContent('[data-testid=budget-mix]')
   check(/Super Lux|Ultra/.test(mix ?? ''), `budget fitter upgraded some rooms (${mix?.slice(0, 80)}…)`)

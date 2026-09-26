@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { LOOKS_SRC, type FinishSpec, type FurnitureStyle } from '../src/authoring/looks-src'
 import { PLANS_SRC } from '../src/authoring/plans-src'
 import { RECIPES } from '../src/recipes'
-import { CatalogEntry, GRADES, Look, Plan, SLOTS, SURFACES, type Grade, type Slot } from '../src/types'
+import { CatalogEntry, GRADES, Look, Plan, SIZED_SLOTS, SLOTS, SURFACES, type Grade, type Slot } from '../src/types'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const pricesDir = resolve(root, 'backend', 'data', 'prices')
@@ -39,6 +39,22 @@ const rows = (file: string): PriceRow[] =>
     .filter((r) => r.price_egp > 0)
 
 const ariika = rows('ariika.json')
+
+/**
+ * IKEA Egypt rows that have IKEA's own 3D model and real measurements
+ * (backend/sourcing/ikea_models.py). These are preferred for furniture: the viewer shows the
+ * actual product at its true size.
+ */
+type IkeaModel = { model_url: string | null; dims: { w: number; d: number; h: number | null } | null }
+const ikeaModels = (() => {
+  try {
+    return (JSON.parse(readFileSync(resolve(pricesDir, 'ikea_eg_models.json'), 'utf8')) as { items: Record<string, IkeaModel> }).items
+  } catch { return {} as Record<string, IkeaModel> }
+})()
+const ikea = rows('ikea_eg.json').filter((r) => {
+  const m = ikeaModels[r.retailer_sku]
+  return !!m?.model_url && !!m.dims && !!m.dims.h && m.dims.w > 0.1
+})
 const cleopatra = rows('cleopatra_store.json')
 const snapshotDate = (JSON.parse(readFileSync(resolve(pricesDir, 'ariika.json'), 'utf8')) as { scraped_at: string }).scraped_at.slice(0, 10)
 
@@ -65,6 +81,111 @@ const ARIIKA_CATEGORIES: Record<Slot, string[]> = {
   vanity: [],
   bath_mirror: ['Mirrors', 'Mirror'],
   console: ['Consoles'],
+}
+
+/** IKEA raw categories per slot (the snapshot's search queries). */
+const IKEA_CATEGORIES: Partial<Record<Slot, string[]>> = {
+  sofa: ['sofa'], lounge_chair: ['armchair'], armchair: ['armchair'], coffee_table: ['coffee table'],
+  side_table: ['side table'], nightstand: ['side table'], rug: ['rug'], dining_table: ['dining table'], dining_chair: ['dining chair'],
+  sideboard: ['sideboard'], pendant: ['pendant lamp'], media_unit: ['tv bench'], floor_lamp: ['floor lamp'],
+  bed: ['bed frame'], wardrobe: ['wardrobe'], desk: ['desk'], bath_mirror: ['mirror'],
+}
+
+/**
+ * IKEA category searches return near-misses (glass-door cabinets under "sideboard", outdoor
+ * stools under "side table"). A row must name the right product type for its slot.
+ */
+const IKEA_TYPE: Partial<Record<Slot, RegExp>> = {
+  sofa: /\b[34]-seat sofa\b/i,
+  lounge_chair: /armchair|wing chair|easy chair/i,
+  armchair: /armchair|wing chair|easy chair/i,
+  coffee_table: /coffee table/i,
+  side_table: /(?<!bed)side table/i,
+  nightstand: /bedside table/i,
+  rug: /\brug\b/i,
+  dining_table: /\btable\b/i,
+  dining_chair: /\bchair\b/i,
+  sideboard: /sideboard|buffet|storage combination/i,
+  pendant: /pendant lamp/i,
+  media_unit: /tv bench|tv storage|tv unit/i,
+  floor_lamp: /floor lamp/i,
+  bed: /bed frame/i,
+  wardrobe: /wardrobe/i,
+  desk: /\bdesk\b/i,
+  bath_mirror: /\bmirror\b/i,
+}
+const IKEA_EXCLUDE = /outdoor|in\/outdoor|children|kids|junior|baby|toddler|bunk|loft bed|day-bed|bar stool|bar table|gaming|cabinet|\bstool\b|armchair cover|cover for/i
+const IKEA_SLOT_EXCLUDE: Partial<Record<Slot, RegExp>> = { dining_chair: /armchair|swivel|office/i, bath_mirror: /cabinet/i }
+
+/**
+ * The tightest footprint each slot must fit, across every layout of every plan. A real product
+ * has one real size, so IKEA options are only offered where they fit everywhere they may go.
+ */
+const TIGHTEST = (() => {
+  const t = new Map<Slot, { w: number; d: number }>()
+  for (const plan of PLANS_SRC) {
+    for (const variants of Object.values(plan.layouts) as { placements: { slot: Slot; envelope: { w: number; d: number } }[] }[][]) {
+      for (const v of variants) {
+        for (const p of v.placements) {
+          const cur = t.get(p.slot)
+          t.set(p.slot, cur ? { w: Math.min(cur.w, p.envelope.w), d: Math.min(cur.d, p.envelope.d) } : { ...p.envelope })
+        }
+      }
+    }
+  }
+  return t
+})()
+const fitsEverywhere = (slot: Slot, sku: string) => {
+  const dims = ikeaModels[sku]?.dims
+  if (dims?.h && dims.h > (MAX_HEIGHT[slot] ?? Infinity)) return false
+  if (dims && dims.w < (MIN_WIDTH[slot] ?? 0)) return false
+  const env = TIGHTEST.get(slot)
+  if (!dims || !env || SIZED_SLOTS.includes(slot)) return !!dims
+  const wallMounted = slot === 'wall_art' || slot === 'bath_mirror'
+  return dims.w <= env.w + 1e-6 && (wallMounted || dims.d <= env.d + 1e-6)
+}
+
+/**
+ * Colour is what you see first in 3D, so it decides IKEA picks. IKEA URLs end with the
+ * colourway ("…-vissle-dark-grey-…"); each look accepts a set of colour words and rejects the
+ * rest. Two-word colours are matched before single words ("dark-grey" is not "grey").
+ */
+const COLOUR_WORDS = [
+  'dark-grey', 'light-grey', 'grey-beige', 'dark-blue', 'light-blue', 'dark-brown', 'light-brown', 'dark-green',
+  'off-white', 'white', 'black', 'anthracite', 'grey', 'beige', 'brown', 'blue', 'green', 'red', 'yellow', 'pink',
+  'orange', 'turquoise', 'lilac', 'purple', 'multicolour', 'natural', 'oak', 'walnut', 'birch', 'ash', 'rattan',
+  'bamboo', 'gold', 'brass', 'cream', 'terracotta', 'olive', 'bright', 'glass',
+]
+const LOOK_COLOURS: Record<string, string[]> = {
+  'sand-linen': ['beige', 'off-white', 'white', 'cream', 'natural', 'oak', 'birch', 'ash', 'grey-beige', 'light-brown', 'olive', 'light-grey'],
+  'quiet-luxury': ['beige', 'grey-beige', 'dark-brown', 'brown', 'walnut', 'dark-grey', 'anthracite', 'dark-green', 'off-white', 'brass', 'black', 'oak'],
+  'neo-classic': ['white', 'off-white', 'beige', 'cream', 'dark-blue', 'gold', 'brass', 'walnut', 'grey-beige', 'light-grey', 'oak'],
+  boho: ['natural', 'rattan', 'bamboo', 'off-white', 'white', 'beige', 'light-brown', 'brown', 'oak', 'terracotta', 'olive', 'green', 'cream'],
+}
+function colours(url: string | null): string[] {
+  let slug = (url ?? '').toLowerCase().replace(/\/$/, '').split('/').pop() ?? ''
+  const found: string[] = []
+  for (const c of COLOUR_WORDS) {
+    const re = new RegExp(`(^|-)${c}(?=-|$)`, 'g')
+    if (re.test(slug)) { found.push(c); slug = slug.replace(re, '-') }
+  }
+  return found
+}
+const colourScore = (look: string, r: PriceRow) => {
+  const ok = LOOK_COLOURS[look] ?? []
+  // A wrong colour must outweigh any keyword match: you see colour before anything else.
+  return colours(r.url).reduce((s, c) => s + (ok.includes(c) ? 4 : -40), 0)
+}
+
+/** …and big enough: no single beds in a master bedroom, no 1.2 m rugs under a sofa. */
+const MIN_WIDTH: Partial<Record<Slot, number>> = {
+  bed: 1.55, sofa: 1.9, rug: 1.6, wardrobe: 1.0, dining_table: 1.2, sideboard: 1.0, media_unit: 1.2, desk: 0.9,
+}
+
+/** Real products must also be the right height for the slot (no 2 m "sideboards"). */
+const MAX_HEIGHT: Partial<Record<Slot, number>> = {
+  sideboard: 1.0, media_unit: 0.75, side_table: 0.7, nightstand: 0.75, coffee_table: 0.55, console: 1.0,
+  desk: 0.8, dining_table: 0.8, sofa: 1.0, lounge_chair: 1.15, armchair: 1.15,
 }
 
 /** Titles that disqualify a row for a slot (sets, sofa beds, kids' items …). */
@@ -100,6 +221,10 @@ const hash = (s: string): number => {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
   return h >>> 0
 }
+
+/** "GLOSTAD 3-seat sofa" → "Glostad 3-seat sofa". */
+const titleCase = (t: string) =>
+  t.replace(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu, (w) => (/^(TV|LED|USB)$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())).replace(/\s+/g, ' ').trim()
 
 const round = (n: number, to = 50) => Math.round(n / to) * to
 
@@ -191,7 +316,13 @@ for (const src of LOOKS_SRC) {
 
   for (const slot of SLOTS) {
     lookFurniture[slot] = { lux: [], super_lux: [], ultra_super_lux: [] }
-    const pool = ariika.filter((r) => ARIIKA_CATEGORIES[slot].includes(r.raw_category ?? '') && r.price_egp >= (MIN_PRICE[slot] ?? 0) && !EXCLUDE[slot]?.test(r.title))
+    const eligible = (r: PriceRow) => r.price_egp >= (MIN_PRICE[slot] ?? 0) && !EXCLUDE[slot]?.test(r.title)
+    const ikeaPool = ikea.filter((r) => (IKEA_CATEGORIES[slot] ?? []).includes(r.raw_category ?? '') && eligible(r)
+      && !!IKEA_TYPE[slot]?.test(r.title) && !IKEA_EXCLUDE.test(`${r.title} ${r.url}`) && !IKEA_SLOT_EXCLUDE[slot]?.test(r.title)
+      && fitsEverywhere(slot, r.retailer_sku))
+    // IKEA (real 3D) when it has enough choice for three grades; otherwise Ariika.
+    const fromIkea = ikeaPool.length >= 6
+    const pool = fromIkea ? ikeaPool : ariika.filter((r) => ARIIKA_CATEGORIES[slot].includes(r.raw_category ?? '') && eligible(r))
     const byGrade = bands(pool)
     const used = usedFurniture.get(slot) ?? new Set<string>()
     usedFurniture.set(slot, used)
@@ -207,7 +338,8 @@ for (const src of LOOKS_SRC) {
           .filter((r) => !taken.has(r.retailer_sku))
           .map((r) => ({
             r,
-            s: score(r.title, style.keywords) * 10 - score(r.title, avoid) * 12 - (used.has(r.retailer_sku) ? 5 : 0) + (hash(src.id + slot + i + r.retailer_sku) % 97) / 100,
+            s: score(`${r.title} ${r.url}`, style.keywords) * 10 - score(`${r.title} ${r.url}`, avoid) * 12 + (fromIkea ? colourScore(src.id, r) : 0)
+              - (used.has(r.retailer_sku) ? 5 : 0) + (hash(src.id + slot + i + r.retailer_sku) % 97) / 100,
           }))
           .sort((a, b) => b.s - a.s || a.r.retailer_sku.localeCompare(b.r.retailer_sku))[0]?.r
 
@@ -216,12 +348,19 @@ for (const src of LOOKS_SRC) {
         if (pick) {
           taken.add(pick.retailer_sku)
           used.add(pick.retailer_sku)
-          entry = {
+          const real = fromIkea ? ikeaModels[pick.retailer_sku]!.dims! : null
+          entry = fromIkea ? {
+            id, kind: 'furniture', category: slot, name: titleCase(pick.title),
+            description: `${titleCase(pick.title)} by IKEA — shown as the real product, at its real size.`,
+            brand: 'IKEA', retailer: 'IKEA', url: pick.url, image: pick.image, price_egp: pick.price_egp,
+            unit: 'piece', grade, unbound: false, source: { retailer: 'ikea_eg', sku: pick.retailer_sku },
+            dims: { w: real.w, d: real.d, h: real.h! }, model, asset: { kind: 'ikea', id: pick.retailer_sku }, material: null,
+          } : {
             id, kind: 'furniture', category: slot, name: pick.title,
             description: `${pick.title} by Ariika. Shown in the look's colours.`,
             brand: 'Ariika', retailer: 'Ariika', url: pick.url, image: pick.image, price_egp: pick.price_egp,
             unit: 'piece', grade, unbound: false, source: { retailer: 'ariika', sku: pick.retailer_sku },
-            dims, model, material: null,
+            dims, model, asset: null, material: null,
           }
         } else {
           const bandPrices = band.map((r) => r.price_egp).sort((a, b) => a - b)
@@ -231,7 +370,7 @@ for (const src of LOOKS_SRC) {
             id, kind: 'furniture', category: slot, name: style.name,
             description: 'Placeholder — price is an estimate until a real product is sourced.',
             brand: null, retailer: null, url: null, image: null, price_egp: round(estimate),
-            unit: 'piece', grade, unbound: true, source: null, dims, model, material: null,
+            unit: 'piece', grade, unbound: true, source: null, dims, model, asset: null, material: null,
           }
         }
         catalog.push(CatalogEntry.parse(entry))

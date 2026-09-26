@@ -15,3 +15,6 @@ product refrences/
 
 # Local development upload store (see backend/storage.py)
 backend/.uploads/
+
+# Cached third-party 3D models (routes/models.py)
+backend/.cache/

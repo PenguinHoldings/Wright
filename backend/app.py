@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import ALLOWED_ORIGINS, APP_ENV
 import os
 import job_handlers  # noqa: F401 — registers the job handlers on import
-from routes import account, catalog, designer, events, jobs, projects, refs, render, share, sourcing, uploads
+from routes import account, catalog, designer, events, jobs, models, projects, refs, render, share, sourcing, uploads
 
 
 @asynccontextmanager
@@ -63,6 +63,7 @@ app.include_router(render.router)
 app.include_router(share.router)
 app.include_router(sourcing.router)
 app.include_router(uploads.router)
+app.include_router(models.router)
 
 
 @app.get("/api/health")

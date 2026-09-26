@@ -5,7 +5,7 @@
 import { planGeometry, type PlacedOpening, type WallSegment } from './geometry'
 import { RECIPES } from './recipes'
 import type { ResolvedDesign, ResolvedRoom } from './resolve'
-import { SIZED_SLOTS, WET_ROOMS, type CatalogEntry, type MaterialSpec, type ModelSpec, type Slot, type Vec2 } from './types'
+import { SIZED_SLOTS, WET_ROOMS, type AssetRef, type CatalogEntry, type MaterialSpec, type ModelSpec, type Slot, type Vec2 } from './types'
 
 export interface SceneWall extends WallSegment {
   height: number
@@ -37,6 +37,8 @@ export interface SceneItem {
   catalogId: string
   name: string
   model: ModelSpec
+  /** The product's real 3D model, when the catalog has one. */
+  asset: AssetRef | null
   /** Ordered size (sized slots are fitted to the room). */
   dims: { w: number; d: number; h: number }
   at: Vec2
@@ -151,10 +153,13 @@ export function compileScene(r: ResolvedDesign): SceneModel {
       counts.set(p.slot, n + 1)
       const { dims } = sizedFor(e, p.slot, p.envelope)
       const model = modelFor(e, dims)
-      const elevation = p.slot === 'pendant' ? plan.wallHeight - (model.params.height ?? 0.9) : p.elevation
+      // A real model has no cord: hang its shade ~0.75 m below the ceiling.
+      const elevation = p.slot !== 'pendant' ? p.elevation
+        : e.asset ? Math.max(2.0, plan.wallHeight - 0.75 - dims.h)
+        : plan.wallHeight - (model.params.height ?? 0.9)
       items.push({
         id: `${x.room.id}.${p.slot}.${n}`, roomId: x.room.id, slot: p.slot, catalogId: e.id, name: e.name,
-        model, dims, at: p.at, rot: p.rot, elevation,
+        model, asset: e.asset ?? null, dims, at: p.at, rot: p.rot, elevation,
       })
     }
     x.layout.fixtures.forEach((f, i) => {

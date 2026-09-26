@@ -8,6 +8,7 @@ import {
   BuildingNode,
   CeilingNode,
   DoorNode,
+  ItemNode,
   LevelNode,
   SiteNode,
   SlabNode,
@@ -19,7 +20,9 @@ import {
   type SceneGraph,
 } from '@pascal-app/core'
 import { ProceduralItemNode } from '@pascal-app/core/procedural-items'
-import { RECIPES, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
+import { RECIPES, entry, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
+import { itemNodeId, safeId as safe } from './ids'
+import { kitchenNodes } from './kitchen'
 import { materialBundle, type MaterialBundle } from './materials'
 
 export const toPascal = ([x, y]: [number, number]): [number, number] => [x, -y]
@@ -55,7 +58,6 @@ const TRIMS: Record<string, { skirting?: Record<string, unknown>; crown?: Record
   boho: { skirting: { enabled: true, sides: 'both', height: 0.1, proud: 0.012, profile: 'bullnose' } },
 }
 
-const safe = (s: string) => s.toLowerCase().replace(/[^a-z0-9_-]+/g, '-')
 
 function meta(extra: Record<string, unknown>) {
   return JSON.parse(JSON.stringify({ wright: extra })) as Record<string, unknown>
@@ -152,19 +154,27 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
   }
 
   for (const item of model.items) {
-    const id = `procedural-item_${safe(model.planId)}-${safe(item.id)}`
-    nodes[id] = { ...itemNode(id, levelId, item, mats), visible: !(cut && item.slot === 'pendant') } as AnyNode
+    const id = itemNodeId(model.planId, item)
+    const node = item.asset ? assetItemNode(id, levelId, item) : itemNode(id, levelId, item, mats)
+    nodes[id] = { ...node, visible: !(cut && item.slot === 'pendant') } as AnyNode
     targets.set(id, { kind: 'item', itemId: item.id, roomId: item.roomId, slot: item.slot })
     itemNodeIds.set(item.id, id)
     children.push(id)
     inRoom(item.roomId, id)
   }
 
-  for (const f of model.fixtures) {
+  // Base and wall units are Pascal's native cabinets; the backsplash stays a panel.
+  const kitchen = kitchenNodes(model, levelId, mats)
+  Object.assign(nodes, kitchen.nodes)
+  for (const run of kitchen.runs) {
+    for (const id of run.ids) targets.set(id, { kind: 'fixture', roomId: run.roomId, surface: 'kitchen_fronts' })
+    children.push(run.ids[0]!, ...run.ids.slice(1).filter((id) => id.startsWith('cabinet_')))
+    for (const id of run.ids) inRoom(run.roomId, id)
+  }
+  for (const f of model.fixtures.filter((x) => x.kind === 'backsplash')) {
     const id = `procedural-item_${safe(model.planId)}-${safe(f.id)}`
     nodes[id] = fixtureNode(id, levelId, f, mats) as AnyNode
-    const surface = f.kind === 'backsplash' ? 'kitchen_backsplash' : 'kitchen_fronts'
-    targets.set(id, { kind: 'fixture', roomId: f.roomId, surface })
+    targets.set(id, { kind: 'fixture', roomId: f.roomId, surface: 'kitchen_backsplash' })
     children.push(id)
     inRoom(f.roomId, id)
   }
@@ -209,6 +219,37 @@ export function itemNode(id: string, levelId: string, item: SceneItem, mats: Mat
     rotation: [0, headingToRotationY(item.rot), 0],
     metadata: meta({ itemId: item.id, catalogId: item.catalogId, roomId: item.roomId, slot: item.slot }),
   })
+}
+
+/** Where the app serves a product's real model (backend/routes/models.py, same origin). */
+export function assetUrl(asset: NonNullable<SceneItem['asset']>): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://wright.local'
+  return `${origin}/api/models/${asset.kind}/${asset.id}.glb`
+}
+
+/**
+ * A real product model (IKEA's own GLB: origin on the floor at the centre, width along x, front
+ * facing +z — the recipe convention, so the heading maths is shared). Sized slots (beds, rugs,
+ * wardrobes) are scaled from the product's real size to the size actually ordered.
+ */
+export function assetItemNode(id: string, levelId: string, item: SceneItem) {
+  const asset = item.asset!
+  const real = entry(item.catalogId).dims ?? item.dims
+  const scale: [number, number, number] = [item.dims.w / real.w, item.dims.h / real.h, item.dims.d / real.d]
+  const node = ItemNode.parse({
+    id, name: item.name, parentId: levelId,
+    position: [item.at[0], item.elevation, -item.at[1]],
+    rotation: [0, headingToRotationY(item.rot), 0],
+    asset: {
+      id: `${asset.kind}-${asset.id}`, category: item.slot, name: item.name, thumbnail: '',
+      // Validated as https; the real (same-origin, possibly http in dev) URL is set below.
+      src: 'https://wright.local/model.glb',
+      dimensions: [item.dims.w, item.dims.h, item.dims.d],
+      scale,
+    },
+    metadata: meta({ itemId: item.id, catalogId: item.catalogId, roomId: item.roomId, slot: item.slot }),
+  })
+  return { ...node, asset: { ...node.asset, src: assetUrl(asset) } }
 }
 
 export function fixtureNode(id: string, levelId: string, f: SceneFixture, mats: MaterialBundle) {

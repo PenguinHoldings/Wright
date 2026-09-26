@@ -121,6 +121,10 @@ export type MaterialSpec = z.infer<typeof MaterialSpec>
 export const Unit = z.enum(['piece', 'm2', 'lm', 'set', 'door'])
 export type Unit = z.infer<typeof Unit>
 
+/** A real 3D model of the product (today: IKEA's own model, served via /api/models). */
+export const AssetRef = z.object({ kind: z.literal('ikea'), id: z.string().regex(/^\d{8}$/) })
+export type AssetRef = z.infer<typeof AssetRef>
+
 export const CatalogEntry = z.object({
   id: z.string().regex(/^[a-z0-9_.-]+$/),
   kind: z.enum(['furniture', 'finish']),
@@ -140,6 +144,8 @@ export const CatalogEntry = z.object({
   source: z.object({ retailer: z.string(), sku: z.string() }).nullable(),
   dims: Dims.nullable(),
   model: ModelSpec.nullable(),
+  /** When set, the viewer shows this model; `model` (a recipe) is the fallback. */
+  asset: AssetRef.nullable().default(null),
   material: MaterialSpec.nullable(),
 })
 export type CatalogEntry = z.infer<typeof CatalogEntry>

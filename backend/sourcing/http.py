@@ -46,14 +46,14 @@ class PoliteClient:
             follow_redirects=True,
         )
 
-    def get(self, url: str) -> httpx.Response | None:
+    def get(self, url: str, headers: dict[str, str] | None = None) -> httpx.Response | None:
         """GET with rate limit + retries. Returns None (and logs) instead of raising on
         exhausted retries or 4xx — one bad URL must not kill a run."""
         delay = 2.0
         for attempt in range(self.max_retries + 1):
             self._throttle()
             try:
-                resp = self._client.get(url)
+                resp = self._client.get(url, headers=headers)
             except httpx.HTTPError as exc:
                 log.warning("GET %s failed (%s), attempt %d", url, exc, attempt + 1)
                 resp = None
@@ -77,8 +77,8 @@ class PoliteClient:
             return min(float(raw), MAX_BACKOFF)
         return fallback
 
-    def get_json(self, url: str) -> object | None:
-        resp = self.get(url)
+    def get_json(self, url: str, headers: dict[str, str] | None = None) -> object | None:
+        resp = self.get(url, headers=headers)
         if resp is None:
             return None
         try:

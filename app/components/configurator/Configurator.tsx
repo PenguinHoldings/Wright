@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Chip, Swatches } from '@/components/ui'
 import { compiled, egp, shownDesign, useDesign } from '@/lib/design-store'
+import { itemNodeId } from '@/viewer/ids'
 import type { NodeTarget } from '@/viewer/to-pascal'
 import Composer from './Composer'
 import LookSheet from './LookSheet'
@@ -49,7 +50,7 @@ export default function Configurator() {
 
   const selectedNodeIds = useMemo(() => {
     if (!selection || selection.kind !== 'slot' || !c) return []
-    return c.scene.items.filter((i) => i.roomId === selection.roomId && i.slot === selection.slot).map((i) => `procedural-item_${c.scene.planId}-${i.id.replace(/[^a-z0-9_-]+/gi, '-').toLowerCase()}`)
+    return c.scene.items.filter((i) => i.roomId === selection.roomId && i.slot === selection.slot).map((i) => itemNodeId(c.scene.planId, i))
   }, [selection, c])
 
   const onTap = useCallback((target: NodeTarget) => {

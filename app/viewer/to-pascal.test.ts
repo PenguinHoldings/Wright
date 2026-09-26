@@ -9,7 +9,19 @@ describe('SceneModel → Pascal graph', () => {
       const out = modelToPascal(scene)
       const nodes = Object.values(out.graph.nodes)
       expect(nodes.filter((n) => n.type === 'wall')).toHaveLength(scene.walls.length)
-      expect(nodes.filter((n) => n.type === 'procedural-item')).toHaveLength(scene.items.length + scene.fixtures.length)
+      const real = scene.items.filter((i) => i.asset)
+      const backsplash = scene.fixtures.filter((f) => f.kind === 'backsplash')
+      expect(real.length).toBeGreaterThan(10)
+      expect(nodes.filter((n) => n.type === 'procedural-item')).toHaveLength(scene.items.length - real.length + backsplash.length)
+      const items = nodes.filter((n) => n.type === 'item') as unknown as { asset: { src: string } }[]
+      expect(items).toHaveLength(real.length)
+      for (const it of items) expect(it.asset.src).toMatch(/\/api\/models\/ikea\/\d{8}\.glb$/)
+      // Every kitchen run is a native cabinet with modules (sink, hob, fridge column …).
+      const runs = nodes.filter((n) => n.type === 'cabinet') as unknown as { children: string[] }[]
+      expect(runs.length).toBeGreaterThanOrEqual(scene.fixtures.length - backsplash.length)
+      for (const r of runs) expect(r.children.length).toBeGreaterThan(0)
+      const stacks = JSON.stringify(nodes.filter((n) => n.type === 'cabinet-module'))
+      for (const part of ['"sink"', '"cooktop-gas"', '"dishwasher"']) expect(stacks).toContain(part)
       // Every child reference resolves.
       for (const n of nodes) for (const c of ((n as { children?: string[] }).children ?? [])) expect(out.graph.nodes[c as keyof typeof out.graph.nodes]).toBeTruthy()
       // Every tappable item maps back to the engine.
