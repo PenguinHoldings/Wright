@@ -8,6 +8,7 @@
 import { CATALOG, entry, look as getLook, plan as getPlan } from './data'
 import { compileStyle, rankOptions } from './taste/compiler'
 import { roomProfile } from './taste/household'
+import { ensurePlan } from './layout/draft'
 import type { Profile } from './taste/profile'
 import { fitsEnvelope } from './validate'
 import {
@@ -97,6 +98,7 @@ export function layoutFor(plan: Plan, roomId: string, layoutId?: string): Layout
 }
 
 export function resolveDesign(design: Design): ResolvedDesign {
+  ensurePlan(design)
   const plan = getPlan(design.plan)
   const look = getLook(design.look)
   const warnings: string[] = []

@@ -253,6 +253,18 @@ export const Plan = z.object({
 })
 export type Plan = z.infer<typeof Plan>
 
+/**
+ * A plan someone drew (REWORK.md §4): rooms and openings only. `layout/draft.planFromDraft`
+ * expands it into a full Plan with auto-furnished layouts.
+ */
+export const PlanDraft = z.object({
+  name: z.string().min(1).max(60).default('My apartment'),
+  wallHeight: z.number().min(2.4).max(4).default(2.9),
+  rooms: z.array(Room).min(1).max(30),
+  openings: z.array(Opening).max(80).default([]),
+})
+export type PlanDraft = z.infer<typeof PlanDraft>
+
 // ─── Design (the only thing users and the agent edit) ─────────────────────
 
 export const RoomChoice = z.object({
@@ -283,5 +295,7 @@ export const Design = z.object({
   taste: Profile.optional(),
   /** Two people's tastes and how they were resolved (blend / by room / tie-break). */
   household: Household.optional(),
+  /** A drawn plan (then `plan` is its generated `custom-…` id). */
+  customPlan: PlanDraft.optional(),
 })
 export type Design = z.infer<typeof Design>

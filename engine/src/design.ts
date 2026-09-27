@@ -3,6 +3,7 @@
  * Design (immutable) or throws with a message the agent can read and correct from.
  */
 import { LOOKS, entry, look as getLook, plan as getPlan } from './data'
+import { ensurePlan } from './layout/draft'
 import { layoutFor, offeredOptions, resolveDesign, slotsFor, surfacesFor } from './resolve'
 import { SLIDERS, sliderValue, styleSummary, type Slider } from './taste/design'
 import { describeHousehold } from './taste/household'
@@ -39,6 +40,7 @@ export function setGrade(d: Design, grade: Grade, roomId?: string): Design {
 }
 
 export function setLayout(d: Design, roomId: string, layoutId: string): Design {
+  ensurePlan(d)
   const plan = getPlan(d.plan)
   requireRoom(d, roomId)
   const variants = plan.layouts[roomId] ?? []
@@ -115,6 +117,7 @@ export function swap(d: Design, roomId: string, target: Slot | Surface, optionId
 }
 
 function requireRoom(d: Design, roomId: string) {
+  ensurePlan(d)
   const plan = getPlan(d.plan)
   if (!plan.rooms.some((r) => r.id === roomId)) throw new Error(`Unknown room ${roomId}. Rooms: ${plan.rooms.map((r) => r.id).join(', ')}`)
 }

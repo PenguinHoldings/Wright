@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { egp, useDesign } from '@/lib/design-store'
 import { track } from '@/lib/analytics'
 import { forgetCurrentProject } from '@/lib/projects'
+import { withDraft } from '@/lib/draft-store'
 
 /** Grade or budget for a design — from a ready-made look, or from a taste profile. */
 export interface HouseholdChoice { members: [Member, Member]; mode: Household['mode']; rooms?: Record<string, 0 | 1>; shared?: Profile | null }
@@ -24,6 +25,8 @@ export default function BudgetPicker({ planId, lookId, taste, household }: { pla
     }
     return taste ? tasteDesign(planId, taste, g) : defaultDesign(planId, lookId, g)
   }, [planId, lookId, taste, household])
+  // A drawn plan travels inside the design, so it saves, shares and reopens whole.
+  const build0 = (g: Grade) => withDraft(make(g))
   const styleName = useMemo(() => (taste ? styleSummary(make('super_lux')).name : getLook(lookId ?? make('super_lux').look).name), [taste, lookId, make])
   const byGrade = useMemo(() => new Map(GRADES.map((g) => {
     const c = compile(make(g))
@@ -47,8 +50,8 @@ export default function BudgetPicker({ planId, lookId, taste, household }: { pla
 
   const build = () => {
     const s = useDesign.getState()
-    let d: Design = make(grade)
-    if (mode === 'budget' && fit) d = fit.design
+    let d: Design = build0(grade)
+    if (mode === 'budget' && fit) d = withDraft(fit.design)
     forgetCurrentProject()
     s.open(d)
     track('design_built', { plan: planId, look: d.look, taste: !!taste, household: household?.mode ?? null, grade: d.grade, mode, total: Math.round(compile(d).bom.total) })

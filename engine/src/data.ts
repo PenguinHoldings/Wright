@@ -32,8 +32,16 @@ export function look(id: string): Look {
   return l
 }
 
+/** Plans drawn by people (REWORK.md §4), registered at runtime from a design's draft. */
+const customPlans = new Map<string, Plan>()
+
+export function registerPlan(p: Plan): Plan {
+  customPlans.set(p.id, p)
+  return p
+}
+
 export function plan(id: string): Plan {
-  const p = PLANS.find((x) => x.id === id)
+  const p = PLANS.find((x) => x.id === id) ?? customPlans.get(id)
   if (!p) throw new Error(`Unknown plan ${id}`)
   return p
 }

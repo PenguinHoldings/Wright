@@ -135,7 +135,8 @@ function Live() {
 /** Our own renders of each starting point (scripts/seeds.mjs), or the owner's generated images. */
 function SeedImage({ id, planId }: { id: string; planId: string }) {
   const [src, setSrc] = useState(`/taste/seeds/${id}.jpg`)
-  const fallback = posterFor(planId, { 'quiet-luxury': 'quiet-luxury', 'modern-classic': 'neo-classic', boho: 'boho', moody: 'quiet-luxury', mediterranean: 'boho' }[id] ?? 'sand-linen', 'reception')
+  // Drawn plans have no posters of their own; the 3-bedroom archetype stands in.
+  const fallback = posterFor(planId.startsWith('custom-') ? 'compound-3br-165' : planId, { 'quiet-luxury': 'quiet-luxury', 'modern-classic': 'neo-classic', boho: 'boho', moody: 'quiet-luxury', mediterranean: 'boho' }[id] ?? 'sand-linen', 'reception')
   return <img src={src} alt="" onError={() => setSrc(fallback)} className="aspect-[4/5] w-full object-cover" loading="lazy" />
 }
 

@@ -5,6 +5,7 @@
 import { computeBom } from './bom'
 import { plan as getPlan } from './data'
 import { setGrade } from './design'
+import { ensurePlan } from './layout/draft'
 import { resolveDesign } from './resolve'
 import { GRADES, type Design, type Grade, type RoomType } from './types'
 
@@ -26,6 +27,7 @@ export function totalOf(d: Design): number {
 }
 
 export function fitBudget(base: Design, budget: number, priorities: string[] = []): FitResult {
+  ensurePlan(base)
   const plan = getPlan(base.plan)
   const weight = (roomId: string) => {
     const room = plan.rooms.find((r) => r.id === roomId)!

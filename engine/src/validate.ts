@@ -43,7 +43,11 @@ export function validateLook(look: Look, catalog: Map<string, CatalogEntry>): Is
   return issues
 }
 
-export function validatePlan(plan: Plan): Issue[] {
+/**
+ * `requireAllSlots: false` for auto-furnished plans: a small room may honestly leave a slot out
+ * (no dining table in a 3 m reception); everything that is placed must still be valid.
+ */
+export function validatePlan(plan: Plan, { requireAllSlots = true }: { requireAllSlots?: boolean } = {}): Issue[] {
   const issues: Issue[] = []
   // Rooms must not overlap.
   for (let i = 0; i < plan.rooms.length; i++) {
@@ -85,7 +89,7 @@ export function validatePlan(plan: Plan): Issue[] {
           floorBoxes.push({ slot: p.slot, box })
         }
       }
-      for (const slot of allowed) {
+      if (requireAllSlots) for (const slot of allowed) {
         if (!v.placements.some((p) => p.slot === slot)) issues.push({ where, message: `slot ${slot} has no placement` })
       }
     }

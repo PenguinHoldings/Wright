@@ -9,7 +9,14 @@ export default function StartUnit() {
       <Header step="1 of 3 · Your apartment" />
       <section className="mx-auto max-w-4xl px-5 py-10">
         <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[34px]">Which apartment are you finishing?</h1>
-        <p className="mt-2 text-[15px] text-ink-soft">The two most common new-compound layouts. Yours is probably one of these.</p>
+        <p className="mt-2 text-[15px] text-ink-soft">The two most common new-compound layouts — or draw your own in a few minutes.</p>
+        <Link href="/start/draw" data-testid="unit-draw" className="mt-6 flex items-center justify-between gap-4 rounded-3xl bg-ink px-5 py-4 text-panel">
+          <span>
+            <span className="block text-[16px] font-semibold">Draw my apartment</span>
+            <span className="block text-[13px] text-panel/70">Rooms, doors and windows on your phone · about 5 minutes</span>
+          </span>
+          <span aria-hidden className="text-[20px]">→</span>
+        </Link>
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {PLANS.map((p) => (
             <li key={p.id}>

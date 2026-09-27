@@ -5,7 +5,8 @@
  * first person sent. The partner does their own S2–S5, then S7 shows where they agree.
  */
 import { PLANS, Profile } from '@wright/engine'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useSyncExternalStore } from 'react'
 import Header from '@/components/flow/Header'
 import TasteFlow from '@/components/taste/TasteFlow'
 import { decodeJson } from '@/lib/share'
@@ -22,13 +23,13 @@ function readInvite(raw: string | null): Invite | null {
 
 export default function PartnerTaste() {
   const client = useSyncExternalStore(subscribe, () => true, () => false)
-  return client ? <Partner /> : null
+  return client ? <Suspense fallback={null}><Partner /></Suspense> : null
 }
 
 function Partner() {
   const accept = useTaste((s) => s.accept)
   const invite = useTaste((s) => s.invite)
-  const raw = new URLSearchParams(window.location.search).get('i')
+  const raw = useSearchParams().get('i')
   const incoming = readInvite(raw)
   useEffect(() => {
     const inv = readInvite(raw)
