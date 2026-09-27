@@ -108,3 +108,21 @@ describe('lifestyle', () => {
     expect(practical('sofa', { lightness: { v: 0.9, src: 'parsed' } }, ['kids'])).toBeLessThan(0)
   })
 })
+
+describe('why this, traced', () => {
+  it('names the round where the person chose a reason', async () => {
+    const { whyThis, resolveDesign } = await import('../src')
+    let p = baseProfile()
+    const asked: string[] = []
+    for (let round = 1; round <= 4; round++) {
+      const pair = nextPair(p, plan, 'reception', round, asked)
+      if (!pair) break
+      asked.push(...pair.axes.map((x) => (x.kind === 'scale' ? x.dim : `${x.dim}:${x.a}/${x.b}`)))
+      p = answer(p, pair, 'a')
+    }
+    const d = tasteDesign(plan, p)
+    const r = resolveDesign(d)
+    const reasons = r.rooms.flatMap((x) => Object.values(x.furniture).map((e) => whyThis(p, e!.id, x.room.type))).flat()
+    expect(reasons.some((s) => /you chose it in rounds? \d/.test(s))).toBe(true)
+  })
+})

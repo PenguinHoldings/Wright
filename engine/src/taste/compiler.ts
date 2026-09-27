@@ -13,7 +13,7 @@ import { CATALOG, entry } from '../data'
 import { fitsEnvelope } from '../validate'
 import { BEDROOMS, type CatalogEntry, type Grade, type LayoutVariant, type Plan, type RoomType, type Slot, type Surface } from '../types'
 import { shownTags } from './palette'
-import { explain, scoreTags, vetoed, type Profile } from './profile'
+import { contributions, scoreTags, vetoed, type Profile } from './profile'
 import type { Tags } from './vocabulary'
 
 const BEAM = 5
@@ -250,5 +250,13 @@ export function clearStyleCache() {
 
 /** "Why this?" for one option under a profile, in plain words. */
 export function whyThis(p: Profile, id: string, roomType?: RoomType): string[] {
-  return explain(roomType ? roleProfile(p, roomType) : p, shownTags(entry(id), p))
+  const rp = roomType ? roleProfile(p, roomType) : p
+  const top = contributions(rp, shownTags(entry(id), p)).filter((c) => c.score > 0.15).sort((a, b) => b.score - a.score).slice(0, 2)
+  // Trace each reason to the rounds where the person chose it (docs/taste-design.md §5).
+  return top.map((c) => {
+    const rounds = (p.answers ?? []).filter((a) => (a.choice === 'a' || a.choice === 'b') && a.axes.some((x) => x === c.dim || x.startsWith(`${c.dim}:`))).map((a) => a.round)
+    if (!rounds.length) return c.reason
+    const list = rounds.length === 1 ? `round ${rounds[0]}` : `rounds ${rounds.slice(0, -1).join(', ')} and ${rounds.at(-1)}`
+    return `${c.reason} (you chose it in ${list})`
+  })
 }
