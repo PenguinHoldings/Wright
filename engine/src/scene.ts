@@ -4,6 +4,8 @@
  */
 import { planGeometry, type PlacedOpening, type WallSegment } from './geometry'
 import { RECIPES } from './recipes'
+import { styleRooms, type SceneDecor } from './decor'
+import { servicePoints } from './package/services'
 import { recolour } from './taste/palette'
 import type { Profile } from './taste/profile'
 import type { ResolvedDesign, ResolvedRoom } from './resolve'
@@ -72,7 +74,13 @@ export interface SceneModel {
   items: SceneItem[]
   fixtures: SceneFixture[]
   cameras: { roomId: string; id: string; label: string; eye: [number, number, number]; target: [number, number, number]; fov: number }[]
+  /** Styling (curtains, cushions, lamps, plants …): shown, never priced or selectable. */
+  decor: SceneDecor[]
+  /** Where light comes from (services layer + lamps): the viewer lights the room in view. */
+  lights: SceneLight[]
 }
+
+export interface SceneLight { roomId: string; at: Vec2; height: number; kind: 'ceiling' | 'pendant' | 'lamp' }
 
 const ref = (e: CatalogEntry, roomId: string): SurfaceRef => ({ catalogId: e.id, roomId, material: e.material! })
 
@@ -191,6 +199,7 @@ export function compileScene(r: ResolvedDesign): SceneModel {
   }
 
   const doorRef = ref(r.doors, 'home')
+  const decor = styleRooms(r, items.filter((i) => i.elevation === 0))
   return {
     planId: plan.id,
     lookId: r.look.id,
@@ -201,5 +210,10 @@ export function compileScene(r: ResolvedDesign): SceneModel {
     items,
     fixtures,
     cameras,
+    decor,
+    lights: [
+      ...servicePoints(r).filter((p) => p.kind === 'light' || p.kind === 'pendant').map((p): SceneLight => ({ roomId: p.roomId, at: p.at, height: p.kind === 'pendant' ? plan.wallHeight - 0.9 : plan.wallHeight - 0.2, kind: p.kind === 'pendant' ? 'pendant' : 'ceiling' })),
+      ...decor.filter((d) => d.kind === 'table_lamp').map((d): SceneLight => ({ roomId: d.roomId, at: d.at, height: d.elevation + 0.4, kind: 'lamp' })),
+    ],
   }
 }

@@ -1,5 +1,5 @@
 import { evaluateRecipe, parseRecipe } from '@pascal-app/core/procedural-items'
-import { CATALOG, RECIPES } from '@wright/engine'
+import { CATALOG, PLANS, RECIPES, SEEDS, compile, defaultDesign, tasteDesign } from '@wright/engine'
 import { describe, expect, it } from 'vitest'
 
 describe('procedural furniture recipes', () => {
@@ -23,5 +23,25 @@ describe('procedural furniture recipes', () => {
       }
     }
     expect(failures).toEqual([])
+  })
+})
+
+describe('decor', () => {
+  it('every decor piece in real designs evaluates, and rooms are styled', () => {
+    const failures: string[] = []
+    let count = 0
+    for (const d of [defaultDesign(PLANS[0]!.id, 'boho'), defaultDesign(PLANS[1]!.id, 'sand-linen'), tasteDesign(PLANS[0]!.id, SEEDS[6]!.profile)]) {
+      const scene = compile(d).scene
+      for (const x of scene.decor) {
+        count++
+        try {
+          const result = evaluateRecipe(parseRecipe(RECIPES[x.kind]), x.model.params)
+          if (!result.shapes.length) failures.push(`${x.id}: no shapes`)
+        } catch (err) { failures.push(`${x.id}: ${(err as Error).message}`) }
+      }
+      for (const kind of ['curtain', 'cushion', 'table_lamp', 'plant']) expect(scene.decor.some((x) => x.kind === kind), `${d.look} has ${kind}`).toBe(true)
+    }
+    expect(failures).toEqual([])
+    expect(count).toBeGreaterThan(30)
   })
 })

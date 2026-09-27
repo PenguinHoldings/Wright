@@ -88,6 +88,22 @@ function applyGraph(next: PascalScene, prev: PascalScene | null) {
   return false
 }
 
+/**
+ * Warm interior light where the design puts it (the services layer's ceiling points and pendants,
+ * plus table lamps): only the room in view, at most six lights and no shadows, so phones keep up.
+ */
+function RoomLights({ model, roomId }: { model: SceneModel; roomId: string }) {
+  const lights = model.lights.filter((l) => l.roomId === roomId).slice(0, 6)
+  return (
+    <>
+      {lights.map((l, i) => (
+        <pointLight key={`${roomId}-${i}`} position={toWorld([l.at[0], l.at[1], l.height])} color={l.kind === 'lamp' ? '#ffc98a' : '#ffe0b8'}
+          intensity={l.kind === 'lamp' ? 0.9 : l.kind === 'pendant' ? 2.2 : 1.8} distance={7} decay={2} castShadow={false} />
+      ))}
+    </>
+  )
+}
+
 export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx = false, onCapturer }: StageProps) {
   const overview = view.kind === 'overview'
   const [e2e] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('e2e'))
@@ -217,6 +233,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
           onControl={() => { if (!useViewer.getState().cameraDragging) useViewer.getState().setCameraDragging(true) }}
           onEnd={() => setTimeout(() => useViewer.getState().setCameraDragging(false), 0)}
         />
+        {view.kind === 'room' && <RoomLights model={model} roomId={view.roomId} />}
         {e2e && <E2EProbe model={model} />}
         {onCapturer && <Capture onReady={onCapturer} />}
       </Viewer>

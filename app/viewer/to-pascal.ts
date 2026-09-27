@@ -20,7 +20,7 @@ import {
   type SceneGraph,
 } from '@pascal-app/core'
 import { ProceduralItemNode } from '@pascal-app/core/procedural-items'
-import { RECIPES, entry, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
+import { RECIPES, entry, type SceneDecor, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
 import { itemNodeId, safeId as safe } from './ids'
 import { dropCeilingNodes } from './ceiling'
 import { kitchenNodes } from './kitchen'
@@ -176,6 +176,15 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
     inRoom(item.roomId, id)
   }
 
+  // Styling: shown in rooms, never a tap target. Curtains would poke above the dollhouse's cut walls.
+  for (const d of model.decor ?? []) {
+    const id = `procedural-item_${safe(model.planId)}-decor-${safe(d.id)}`
+    // The view out (roomId 'outside') is for room views only; the dollhouse stays clean.
+    nodes[id] = { ...decorNode(id, levelId, d), visible: !(cut && (d.kind === 'curtain' || d.roomId === 'outside')) } as AnyNode
+    children.push(id)
+    inRoom(d.roomId, id)
+  }
+
   // Base and wall units are Pascal's native cabinets; the backsplash stays a panel.
   const kitchen = kitchenNodes(model, levelId, mats)
   Object.assign(nodes, kitchen.nodes)
@@ -231,6 +240,17 @@ export function itemNode(id: string, levelId: string, item: SceneItem, mats: Mat
     position: [item.at[0], item.elevation, -item.at[1]],
     rotation: [0, headingToRotationY(item.rot), 0],
     metadata: meta({ itemId: item.id, catalogId: item.catalogId, roomId: item.roomId, slot: item.slot }),
+  })
+}
+
+export function decorNode(id: string, levelId: string, d: SceneDecor) {
+  return ProceduralItemNode.parse({
+    id, name: d.kind, parentId: levelId, recipe: RECIPES[d.kind],
+    parameters: d.model.params,
+    slots: { ...d.model.colors },
+    position: [d.at[0], d.elevation, -d.at[1]],
+    rotation: [0, headingToRotationY(d.rot), 0],
+    metadata: meta({ decorId: d.id, roomId: d.roomId }),
   })
 }
 

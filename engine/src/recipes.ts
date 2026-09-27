@@ -10,6 +10,7 @@
  *
  * `app/viewer` validates every recipe against Pascal's real parser in its tests.
  */
+import { DECOR_RECIPES } from './decor-recipes'
 
 export type Expr =
   | number
@@ -466,6 +467,16 @@ export const RECIPES = {
   pendant: softened(pendantRecipe),
   floor_lamp: softened(floorLampRecipe),
   wall_panel: softened(wallPanelRecipe),
+  // Styling (decor-recipes.ts): never catalog products, only scene decor.
+  curtain: softened(DECOR_RECIPES.curtain),
+  cushion: softened(DECOR_RECIPES.cushion),
+  plant: softened(DECOR_RECIPES.plant),
+  table_lamp: softened(DECOR_RECIPES.table_lamp),
+  vase: softened(DECOR_RECIPES.vase),
+  throw: softened(DECOR_RECIPES.throw),
+  block: softened(DECOR_RECIPES.block),
+  palm: softened(DECOR_RECIPES.palm),
+  ground: softened(DECOR_RECIPES.ground),
 } as const satisfies Record<string, Recipe>
 
 export type RecipeId = keyof typeof RECIPES

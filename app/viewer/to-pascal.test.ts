@@ -14,7 +14,7 @@ describe('SceneModel → Pascal graph', () => {
       expect(real.length).toBeGreaterThan(10)
       const fascia = nodes.filter((n) => n.type === 'procedural-item' && n.name === 'gypsum fascia')
       expect(fascia.length).toBeGreaterThan(0)
-      expect(nodes.filter((n) => n.type === 'procedural-item')).toHaveLength(scene.items.length - real.length + backsplash.length + fascia.length)
+      expect(nodes.filter((n) => n.type === 'procedural-item')).toHaveLength(scene.items.length - real.length + backsplash.length + fascia.length + scene.decor.length)
       // Dry rooms get a gypsum drop band; wet rooms keep a flat ceiling.
       const drops = nodes.filter((n) => n.type === 'ceiling' && String(n.id).endsWith('-drop'))
       expect(drops.length).toBeGreaterThan(3)
