@@ -313,14 +313,42 @@ export const bedRecipe: Recipe = {
       id: 'mattress', primitive: 'roundedBox', slot: 'linen', radius: 'round', support: true,
       size: [sub('width', 0.04), 0.24, sub('depth', 0.14)], position: [0, add('frame', 0.12), 0.06],
     }] },
+    // A made bed: the duvet covers the mattress from the foot to a turned-down sheet and drapes
+    // over the sides and foot, as bedding does — a bare slab reads as a toy.
+    { id: 'duvet', label: 'Duvet', count: 1, shapes: [
+      { id: 'top', primitive: 'roundedBox', slot: 'linen', radius: 0.025,
+        size: [add('width', 0.04), 0.06, sub('depth', 0.6)], position: [0, add('frame', 0.27), 0.3] },
+      { id: 'side_l', primitive: 'roundedBox', slot: 'linen', radius: 0.012,
+        size: [0.03, 0.28, sub('depth', 0.6)], position: [add(half('width'), 0.01), add('frame', 0.16), 0.3] },
+      { id: 'side_r', primitive: 'roundedBox', slot: 'linen', radius: 0.012,
+        size: [0.03, 0.28, sub('depth', 0.6)], position: [sub(0, add(half('width'), 0.01)), add('frame', 0.16), 0.3] },
+      { id: 'foot', primitive: 'roundedBox', slot: 'linen', radius: 0.012,
+        size: [add('width', 0.04), 0.28, 0.03], position: [0, add('frame', 0.16), add(half('depth'), 0.005)] },
+      // The folded-back top edge, showing the sheet.
+      { id: 'fold', primitive: 'roundedBox', slot: 'pillows', radius: 0.035,
+        size: [add('width', 0.03), 0.08, 0.28], position: [0, add('frame', 0.29), add(half(mul(-1, 'depth')), 0.72)] },
+    ] },
     { id: 'pillows', label: 'Pillows', count: 'pillows', shapes: [{
-      id: 'pillow', primitive: 'roundedBox', slot: 'pillows', radius: 0.05,
-      size: [sub(div(sub('width', 0.12), 'pillows'), 0.04), 0.14, 0.4],
+      // Standing against the headboard, leaning back.
+      id: 'pillow', primitive: 'roundedBox', slot: 'pillows', radius: 0.075,
+      size: [sub(div(sub('width', 0.12), 'pillows'), 0.03), 0.5, 0.16],
       position: [
         sub(mul(add('index', 0.5), div(sub('width', 0.12), 'pillows')), half(sub('width', 0.12))),
-        add('frame', 0.3),
-        add(half(mul(-1, 'depth')), 0.36),
+        add('frame', 0.46),
+        add(half(mul(-1, 'depth')), 0.24),
       ],
+      rotation: [-0.32, 0, 0],
+    }] },
+    { id: 'shams', label: 'Cushions', count: 'pillows', shapes: [{
+      // A smaller square cushion in front of each pillow, in the headboard's fabric.
+      id: 'sham', primitive: 'roundedBox', slot: 'headboard', radius: 0.06,
+      size: [0.42, 0.38, 0.13],
+      position: [
+        sub(mul(add('index', 0.5), div(sub('width', 0.12), 'pillows')), half(sub('width', 0.12))),
+        add('frame', 0.42),
+        add(half(mul(-1, 'depth')), 0.44),
+      ],
+      rotation: [-0.42, 0, 0],
     }] },
   ],
   constraints: [],
@@ -478,6 +506,8 @@ export const RECIPES = {
   palm: softened(DECOR_RECIPES.palm),
   ground: softened(DECOR_RECIPES.ground),
   backplate: softened(DECOR_RECIPES.backplate),
+  wc: softened(DECOR_RECIPES.wc),
+  shower: softened(DECOR_RECIPES.shower),
 } as const satisfies Record<string, Recipe>
 
 export type RecipeId = keyof typeof RECIPES

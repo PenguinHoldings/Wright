@@ -49,13 +49,17 @@ export interface MaterialBundle {
   slotRef: (slot: SlotDef, hex: string, hint?: { mirror?: boolean }) => string
   /** A self-lit photographic view for a backplate panel of this size (scripts/backplates.mjs). */
   backplateRef: (plate: number, width: number, height: number) => string
+  /** A print for a framed wall panel's canvas (scripts/art.mjs), or null when the look has none. */
+  artRef: (look: string, width: number, height: number) => string | null
 }
+
+export const ART_LOOKS = ['sand-linen', 'quiet-luxury', 'neo-classic', 'boho']
 
 export const BACKPLATES = ['compound-garden', 'compound-pool']
 
 export interface SlotDef { id: string; finish?: string }
 
-type SlotLook = { roughness: number; metalness?: number; set?: 'wood-grain' | 'fabric-weave'; tile?: number; normal?: number; glow?: number }
+type SlotLook = { roughness: number; metalness?: number; opacity?: number; set?: 'wood-grain' | 'fabric-weave'; tile?: number; normal?: number; glow?: number }
 
 const FABRIC = new Set(['upholstery', 'cushions', 'fabric', 'headboard', 'linen', 'pillows', 'field', 'border'])
 const METAL = new Set(['metal', 'cord', 'rod'])
@@ -68,6 +72,8 @@ function slotLook(slot: SlotDef, hint: { mirror?: boolean }): SlotLook {
   if (FABRIC.has(slot.id)) return { roughness: slot.id === 'linen' || slot.id === 'pillows' ? 0.95 : 0.88, set: 'fabric-weave', tile: slot.id === 'field' || slot.id === 'border' ? 0.5 : 0.3, normal: 0.7 }
   if (slot.finish === 'wood' || slot.id === 'body' || slot.id === 'trunk') return { roughness: 0.52, set: 'wood-grain', tile: 1.2, normal: 0.35 }
   if (slot.id === 'glass') return { roughness: 0.08, metalness: 0.6 }
+  if (slot.id === 'glazing') return { roughness: 0.02, opacity: 0.16 }
+  if (slot.id === 'ceramic') return { roughness: 0.1 }
   if (slot.id === 'fronts') return { roughness: 0.38 }
   if (slot.id === 'top') return { roughness: 0.28 }
   if (slot.id === 'pot' || slot.id === 'vase') return { roughness: 0.32 }
@@ -138,7 +144,7 @@ export function materialBundle(): MaterialBundle {
   const slotRef = (slot: SlotDef, hex: string, hint: { mirror?: boolean } = {}): string => {
     const look = slotLook(slot, hint)
     const color = hex.toLowerCase()
-    const id = `wright-slot-${look.set ?? 'plain'}-${color.slice(1)}-${Math.round(look.roughness * 100)}-${Math.round((look.metalness ?? 0) * 100)}-${look.glow ? 'glow' : ''}`
+    const id = `wright-slot-${look.set ?? 'plain'}-${color.slice(1)}-${Math.round(look.roughness * 100)}-${Math.round((look.metalness ?? 0) * 100)}-${look.glow ? 'glow' : ''}${look.opacity ? 'clear' : ''}`
     if (!library.has(id)) {
       const dir = look.set ? `${base}/textures/${look.set}` : null
       const repeat = 1 / (look.tile ?? 1)
@@ -155,7 +161,8 @@ export function materialBundle(): MaterialBundle {
             normalScaleX: n, normalScaleY: n, displacementScale: 0,
             // Lampshades glow faintly, as lit fabric does.
             emissiveColor: look.glow ? '#ffc98a' : '#000000', emissiveIntensity: look.glow ?? 1,
-            transparent: false, flipY: false, bumpScale: 1, aoMapIntensity: 1, side: 0, opacity: 1, lightMapIntensity: 1,
+            // Shower glass is clear: see-through, both faces.
+            transparent: !!look.opacity, flipY: false, bumpScale: 1, aoMapIntensity: 1, side: look.opacity ? 2 : 0, opacity: look.opacity ?? 1, lightMapIntensity: 1,
           },
         },
       } as unknown as MaterialCatalogItem)
@@ -187,12 +194,37 @@ export function materialBundle(): MaterialBundle {
     return toLibraryMaterialRef(id)
   }
 
+  const artRef = (look: string, width: number, height: number): string | null => {
+    if (!ART_LOOKS.includes(look)) return null
+    const name = `${look}-${width >= height ? 'l' : 'p'}`
+    const id = `wright-art-${name}-${Math.round(width * 100)}x${Math.round(height * 100)}`
+    if (!library.has(id)) {
+      const url = `${base}/art/${name}.jpg`
+      library.set(id, {
+        id, label: 'art', category: 'other', source: 'workspace', surfaces: ['furniture'],
+        description: 'Wright wall art', previewThumbnailUrl: url, previewColor: '#e7e0d4',
+        preset: {
+          maps: { albedoMap: url },
+          mapProperties: {
+            color: '#ffffff', roughness: 0.8, metalness: 0,
+            // The panel's UVs are centred and the print is rolled by half: one print per canvas.
+            repeatX: 1 / width, repeatY: 1 / height, rotation: 0, wrapS: 'Repeat', wrapT: 'Repeat',
+            normalScaleX: 1, normalScaleY: 1, displacementScale: 0, emissiveColor: '#000000', emissiveIntensity: 1,
+            transparent: false, flipY: true, bumpScale: 1, aoMapIntensity: 1, side: 0, opacity: 1, lightMapIntensity: 1,
+          },
+        },
+      } as unknown as MaterialCatalogItem)
+    }
+    return toLibraryMaterialRef(id)
+  }
+
   return {
     sceneMaterials,
     get library() { return [...library.values()] },
     refFor,
     slotRef,
     backplateRef,
+    artRef,
   }
 }
 

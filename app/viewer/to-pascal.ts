@@ -236,6 +236,12 @@ export function itemNode(id: string, levelId: string, item: SceneItem, mats: Mat
     const def = recipe.slots.find((s) => s.id === slot)
     slots[slot] = def ? mats.slotRef(def, hex, { mirror }) : hex
   }
+  // Artwork, not a blank canvas: a print chosen by the piece's look.
+  if (item.model.recipe === 'wall_panel' && !mirror) {
+    const { width = 1.2, height = 0.9, frame = 0.03 } = item.model.params
+    const art = mats.artRef(item.catalogId.split('.')[0] ?? '', width - 2 * frame, height - 2 * frame)
+    if (art) slots.panel = art
+  }
   return ProceduralItemNode.parse({
     id, name: item.name, parentId: levelId, recipe,
     parameters: item.model.params,

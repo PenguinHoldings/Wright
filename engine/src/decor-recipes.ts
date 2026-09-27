@@ -42,7 +42,11 @@ export const cushionRecipe: Recipe = {
   version: 1, name: 'Cushion', description: 'A plump square cushion.',
   parameters: [p('width', 'Width', 0.45, 0.25, 0.8, { axis: 'x' }), p('depth', 'Depth', 0.14, 0.08, 0.3, { axis: 'z' }), p('height', 'Height', 0.45, 0.25, 0.8, { axis: 'y' })],
   slots: [{ id: 'fabric', label: 'Fabric', color: '#c49a63' }],
-  parts: [{ id: 'cushion', label: 'Cushion', count: 1, shapes: [{ id: 'c', primitive: 'roundedBox', slot: 'fabric', radius: 0.06, size: ['width', 'height', 'depth'], position: [0, half('height'), 0] }] }],
+  // A plump core and a thin seam around its edge (the pinch of a real cushion), leaning back.
+  parts: [{ id: 'cushion', label: 'Cushion', count: 1, shapes: [
+    { id: 'c', primitive: 'roundedBox', slot: 'fabric', radius: mul(0.48, 'depth'), size: [mul(0.96, 'width'), mul(0.96, 'height'), 'depth'], position: [0, add(half('height'), 0.03), 0], rotation: [-0.26, 0, 0] },
+    { id: 'seam', primitive: 'roundedBox', slot: 'fabric', radius: 0.008, size: ['width', 'height', 0.02], position: [0, add(half('height'), 0.03), 0], rotation: [-0.26, 0, 0] },
+  ] }],
   constraints: [],
 }
 
@@ -122,9 +126,15 @@ export const vaseRecipe: Recipe = {
 /** A throw folded across the foot of a bed. */
 export const throwRecipe: Recipe = {
   version: 1, name: 'Throw', description: 'A folded bed throw.',
-  parameters: [p('width', 'Width', 1.6, 0.6, 2.2, { axis: 'x' }), p('depth', 'Depth', 0.5, 0.2, 0.9, { axis: 'z' }), p('height', 'Height', 0.04, 0.01, 0.1, { axis: 'y' })],
+  parameters: [p('width', 'Width', 1.6, 0.6, 2.4, { axis: 'x' }), p('depth', 'Depth', 0.5, 0.2, 0.9, { axis: 'z' }), p('height', 'Height', 0.04, 0.01, 0.1, { axis: 'y' }), p('drape', 'Drape', 0.3, 0.02, 0.5)],
   slots: [{ id: 'fabric', label: 'Fabric', color: '#c49a63' }],
-  parts: [{ id: 'throw', label: 'Throw', count: 1, shapes: [{ id: 't', primitive: 'roundedBox', slot: 'fabric', radius: 0.015, size: ['width', 'height', 'depth'], position: [0, half('height'), 0] }] }],
+  // Across the bed and falling over both sides, with a softer rolled fold along one edge.
+  parts: [{ id: 'throw', label: 'Throw', count: 1, shapes: [
+    { id: 't', primitive: 'roundedBox', slot: 'fabric', radius: 0.012, size: ['width', 'height', 'depth'], position: [0, add('drape', half('height')), 0] },
+    { id: 'l', primitive: 'roundedBox', slot: 'fabric', radius: 0.008, size: [0.02, add('drape', 'height'), mul(0.94, 'depth')], position: [half('width'), half(add('drape', 'height')), 0] },
+    { id: 'r', primitive: 'roundedBox', slot: 'fabric', radius: 0.008, size: [0.02, add('drape', 'height'), mul(0.94, 'depth')], position: [mul(-0.5, 'width'), half(add('drape', 'height')), 0] },
+    { id: 'fold', primitive: 'roundedBox', slot: 'fabric', radius: 0.028, size: [add('width', 0.01), 0.06, 0.1], position: [0, add('drape', 0.03), sub(half('depth'), 0.05)] },
+  ] }],
   constraints: [],
 }
 
@@ -171,6 +181,47 @@ export const backplateRecipe: Recipe = {
   constraints: [],
 }
 
+/** A wall-hung WC with a concealed cistern's flush plate: its back sits against the wall (−z). */
+export const wcRecipe: Recipe = {
+  version: 1, name: 'WC', description: 'A wall-hung WC.',
+  parameters: [p('width', 'Width', 0.38, 0.34, 0.45, { axis: 'x' }), p('depth', 'Depth', 0.55, 0.48, 0.62, { axis: 'z' }), p('height', 'Height', 1.1, 0.9, 1.2, { axis: 'y' })],
+  slots: [{ id: 'ceramic', label: 'Ceramic', color: '#f4f2ee' }, { id: 'metal', label: 'Flush plate', color: '#c8c8c6', finish: 'metal' }],
+  parts: [
+    { id: 'bowl', label: 'Bowl', count: 1, shapes: [
+      { id: 'bowl', primitive: 'roundedBox', slot: 'ceramic', radius: 0.1, size: ['width', 0.3, sub('depth', 0.08)], position: [0, 0.29, 0.04] },
+      { id: 'back', primitive: 'roundedBox', slot: 'ceramic', radius: 0.04, size: [mul(0.85, 'width'), 0.34, 0.12], position: [0, 0.3, sub(mul(-0.5, 'depth'), -0.06)] },
+      { id: 'seat', primitive: 'roundedBox', slot: 'ceramic', radius: 0.012, size: [add('width', 0.01), 0.03, sub('depth', 0.06)], position: [0, 0.455, 0.03] },
+    ] },
+    { id: 'plate', label: 'Flush plate', count: 1, shapes: [{ id: 'plate', primitive: 'roundedBox', slot: 'metal', radius: 0.004, size: [0.24, 0.16, 0.012], position: [0, 1.0, add(mul(-0.5, 'depth'), 0.006)] }] },
+  ],
+  constraints: [],
+}
+
+/**
+ * A walk-in shower in a corner: tray, frameless glass on the two open sides, a rain head and a
+ * mixer. Its back (−z) and left (−x) sides sit against the walls.
+ */
+export const showerRecipe: Recipe = {
+  version: 1, name: 'Shower', description: 'A walk-in shower with glass screens.',
+  parameters: [p('width', 'Width', 0.9, 0.8, 1.4, { axis: 'x' }), p('depth', 'Depth', 0.9, 0.8, 1.4, { axis: 'z' }), p('height', 'Height', 2.0, 1.9, 2.2, { axis: 'y' })],
+  slots: [{ id: 'ceramic', label: 'Tray', color: '#f1eee8' }, { id: 'glazing', label: 'Glass', color: '#e6eef0' }, { id: 'metal', label: 'Fittings', color: '#bfbfbd', finish: 'metal' }],
+  parts: [
+    { id: 'tray', label: 'Tray', count: 1, shapes: [{ id: 'tray', primitive: 'roundedBox', slot: 'ceramic', radius: 0.01, size: ['width', 0.04, 'depth'], position: [0, 0.02, 0] }] },
+    { id: 'glass', label: 'Glass', count: 1, shapes: [
+      // The front screen stops short, leaving the walk-in opening.
+      { id: 'front', primitive: 'box', slot: 'glazing', size: [mul(0.62, 'width'), sub('height', 0.04), 0.008], position: [mul(-0.19, 'width'), add(0.04, half(sub('height', 0.04))), sub(half('depth'), 0.004)] },
+      { id: 'side', primitive: 'box', slot: 'glazing', size: [0.008, sub('height', 0.04), 'depth'], position: [sub(half('width'), 0.004), add(0.04, half(sub('height', 0.04))), 0] },
+    ] },
+    { id: 'fittings', label: 'Fittings', count: 1, shapes: [
+      { id: 'bar', primitive: 'box', slot: 'metal', size: [0.015, 0.015, 'depth'], position: [sub(half('width'), 0.004), 'height', 0] },
+      { id: 'head', primitive: 'cylinder', slot: 'metal', size: [0.25, 0.012, 0.25], position: [0, sub('height', 0.1), add(mul(-0.5, 'depth'), 0.3)] },
+      { id: 'arm', primitive: 'box', slot: 'metal', size: [0.018, 0.018, 0.3], position: [0, sub('height', 0.08), add(mul(-0.5, 'depth'), 0.15)] },
+      { id: 'mixer', primitive: 'cylinder', slot: 'metal', size: [0.07, 0.05, 0.07], position: [0, 1.1, add(mul(-0.5, 'depth'), 0.025)], rotation: [1.5708, 0, 0] },
+    ] },
+  ],
+  constraints: [],
+}
+
 /** The ground a few floors below the apartment. */
 export const groundRecipe: Recipe = {
   version: 1, name: 'Ground', description: 'Landscaped compound ground.',
@@ -182,7 +233,7 @@ export const groundRecipe: Recipe = {
 }
 
 export const DECOR_RECIPES = {
-  block: blockRecipe, palm: palmRecipe, ground: groundRecipe, backplate: backplateRecipe,
+  block: blockRecipe, palm: palmRecipe, ground: groundRecipe, backplate: backplateRecipe, wc: wcRecipe, shower: showerRecipe,
   curtain: curtainRecipe, cushion: cushionRecipe, plant: plantRecipe, table_lamp: tableLampRecipe, vase: vaseRecipe, throw: throwRecipe,
 } as const
 export type DecorRecipeId = keyof typeof DECOR_RECIPES

@@ -13,6 +13,7 @@ import E2EProbe from './E2EProbe'
 import { failedAssets, withoutFailed } from './assets'
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
 import Atmosphere, { OVERVIEW_RIG, ROOM_RIG } from './Atmosphere'
+import Mirrors from './Mirrors'
 import { applySsgi, detectQuality, RenderSettings, type Quality } from './quality'
 
 export type CameraView =
@@ -257,6 +258,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
         <Atmosphere rig={overview ? OVERVIEW_RIG : ROOM_RIG} />
         <RenderSettings quality={quality} />
         {view.kind === 'room' && <RoomLights model={model} roomId={view.roomId} />}
+        {view.kind === 'room' && quality !== 'low' && <Mirrors model={model} roomId={view.roomId} scale={quality === 'high' ? 0.6 : 0.35} />}
         {e2e && <E2EProbe model={model} />}
         {onCapturer && <Capture onReady={onCapturer} />}
       </Viewer>

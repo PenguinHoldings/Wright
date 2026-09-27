@@ -22,7 +22,7 @@ export interface SceneDecor {
 }
 
 /** A placed piece of furniture, as the scene knows it (for anchoring decor). */
-interface Anchor { roomId: string; slot: string; at: Vec2; rot: number; dims: { w: number; d: number; h: number } }
+interface Anchor { roomId: string; slot: string; at: Vec2; rot: number; dims: { w: number; d: number; h: number }; model?: { params?: Record<string, number> } }
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 const HABITABLE = ['reception', 'living', 'master', 'bedroom']
@@ -118,7 +118,9 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
     if (a.slot === 'bed') {
       // A throw across the foot; the bed faces away from its headboard.
       const foot: Vec2 = [a.at[0] + f[0] * (a.dims.d / 2 - 0.4), a.at[1] + f[1] * (a.dims.d / 2 - 0.4)]
-      add(a.roomId, 'throw', model('throw', { width: Math.min(2.1, a.dims.w + 0.1), depth: 0.5, height: 0.04 }, { fabric: pal.accent }), foot, a.rot, 0.54)
+      // On the duvet: mattress top plus the duvet (engine/src/recipes.ts bed).
+      const top = (a.model?.params?.frame ?? 0.32) + 0.3
+      add(a.roomId, 'throw', model('throw', { width: Math.min(2.3, a.dims.w + 0.08), depth: 0.5, height: 0.03, drape: 0.26 }, { fabric: pal.accent }), foot, a.rot, top - 0.26)
     }
     if (a.slot === 'nightstand' || a.slot === 'side_table') {
       add(a.roomId, 'table_lamp', model('table_lamp', { width: 0.3, depth: 0.3, height: a.slot === 'nightstand' ? 0.5 : 0.45 }, { base: pal.stone, shade: '#f3eee6' }), a.at, a.rot, a.dims.h)
@@ -144,6 +146,49 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       if (blocked || nearDoor) continue
       add(room.id, 'plant', model('plant', { width: 0.6, depth: 0.6, height: 1.4 + (placed % 2) * 0.3 }, { pot: pal.pot, leaves: '#56663f' }), c, 0, 0)
       placed++
+    }
+  }
+  // Sanitaryware: a bathroom with only a vanity reads as a toy. A wall-hung WC in every wet
+  // room and a walk-in shower in the bathrooms, clear of doors and the vanity.
+  for (const x of r.rooms.filter((y) => y.room.type === 'bath' || y.room.type === 'guest_wc')) {
+    const room = x.room
+    const boxes: Box[] = anchors.filter((a) => a.roomId === room.id).map((a) => footprint(a.at, a.rot, a.dims.w + 0.3, a.dims.d + 0.5))
+    const doors = openings.filter((o) => o.type === 'door' && walls.find((w) => w.id === o.wallId)?.rooms.includes(room.id))
+    const free = (c: Vec2, w: number, d: number, rot: number, clear: number) => {
+      const box = footprint(c, rot, w, d)
+      if (box.x0 < room.x - 0.01 || box.y0 < room.y - 0.01 || box.x1 > room.x + room.w + 0.01 || box.y1 > room.y + room.h + 0.01) return false
+      return !boxes.some((b) => Math.min(b.x1, box.x1) - Math.max(b.x0, box.x0) > 0 && Math.min(b.y1, box.y1) - Math.max(b.y0, box.y0) > 0) &&
+        !doors.some((o) => Math.hypot(o.at[0] - c[0], o.at[1] - c[1]) < clear)
+    }
+    if (room.type === 'bath' && Math.min(room.w, room.h) >= 1.6) {
+      // Corners, as (centre offset, rotation): see decor-recipes.ts showerRecipe for the frame.
+      const s = 0.45
+      const corners: [Vec2, number][] = [
+        [[room.x + s, room.y + s], 0], [[room.x + room.w - s, room.y + s], 270],
+        [[room.x + room.w - s, room.y + room.h - s], 180], [[room.x + s, room.y + room.h - s], 90],
+      ]
+      const pick = corners.filter(([c]) => free(c, 0.9, 0.9, 0, 1.4))
+        .sort((a, b) => Math.min(...doors.map((o) => -Math.hypot(o.at[0] - a[0][0], o.at[1] - a[0][1]))) - Math.min(...doors.map((o) => -Math.hypot(o.at[0] - b[0][0], o.at[1] - b[0][1]))))[0]
+      if (pick) {
+        add(room.id, 'shower', model('shower', { width: 0.9, depth: 0.9, height: 2.0 }, { ceramic: '#f1eee8', glazing: '#e6eef0', metal: pal.rod }), pick[0], pick[1], 0)
+        boxes.push(footprint(pick[0], 0, 1.0, 1.0))
+      }
+    }
+    // The WC against a wall, facing into the room, the first free spot along the walls.
+    const sides: [Vec2, Vec2, number][] = [
+      [[room.x, room.y + 0.3], [room.w, 0], 0], [[room.x, room.y + room.h - 0.3], [room.w, 0], 180],
+      [[room.x + 0.3, room.y], [0, room.h], 90], [[room.x + room.w - 0.3, room.y], [0, room.h], 270],
+    ]
+    let done = false
+    for (const [start, run, rot] of sides) {
+      const len = run[0] || run[1]
+      for (let t = 0.45; t <= len - 0.45 && !done; t += 0.15) {
+        const c: Vec2 = run[0] ? [start[0] + t, start[1]] : [start[0], start[1] + t]
+        if (!free(c, 0.8, 0.6, rot, 1.0)) continue
+        add(room.id, 'wc', model('wc', { width: 0.38, depth: 0.55, height: 1.1 }, { ceramic: '#f4f2ee', metal: pal.rod }), c, rot, 0)
+        done = true
+      }
+      if (done) break
     }
   }
   out.push(...backdrop(r))
