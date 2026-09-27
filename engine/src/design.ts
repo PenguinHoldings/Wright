@@ -4,6 +4,8 @@
  */
 import { LOOKS, entry, look as getLook, plan as getPlan } from './data'
 import { layoutFor, offeredOptions, resolveDesign, slotsFor, surfacesFor } from './resolve'
+import { SLIDERS, sliderValue, styleSummary, type Slider } from './taste/design'
+import { describeHousehold } from './taste/household'
 import { Design, GRADES, SLOTS, SURFACES, type CatalogEntry, type Grade, type Slot, type Surface } from './types'
 
 export function defaultDesign(planId: string, lookId: string = LOOKS[0]!.id, grade: Grade = 'super_lux'): Design {
@@ -121,6 +123,12 @@ function requireRoom(d: Design, roomId: string) {
 export function describeDesign(d: Design): string {
   const r = resolveDesign(d)
   const lines = [`Plan: ${r.plan.name} (${r.plan.id}). Look: ${r.look.name} (${r.look.id}). Grade: ${d.grade}.${d.budget_egp ? ` Budget: EGP ${d.budget_egp.toLocaleString('en-US')}.` : ''}`]
+  if (d.taste) {
+    // Taste designs: the model edits the profile (adjust_taste / never / pin) as well as slots.
+    const s = styleSummary(d)
+    const sl = (Object.keys(SLIDERS) as Slider[]).map((k) => `${k}=${sliderValue(d.taste!, k)}`).join(' ')
+    lines.push(`Taste: ${s.name} (a taste design — the look above is only the nearest look). Sliders ${sl} (−1…1).${d.taste.vetoes.length ? ` Never: ${d.taste.vetoes.join(', ')}.` : ''}${d.household ? ` Household: ${describeHousehold(d.household, r.plan)}` : ''}`)
+  }
   for (const x of r.rooms) {
     const f = Object.entries(x.finishes).map(([s, e]) => `${s}=${e!.id}`).join(' ')
     const fu = Object.entries(x.furniture).map(([s, e]) => `${s}=${e!.id}`).join(' ')

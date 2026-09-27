@@ -55,12 +55,38 @@ def _money(text: str) -> float | None:
     return n if n > 100_000 else None
 
 
+# Taste designs: mood words move a slider; "never" words add a veto chip.
+TASTE_MOVES = [
+    (("warmer", "cosier", "cozier"), "warm", 0.5), (("cooler", "colder", "crisper"), "warm", -0.5),
+    (("lighter", "brighter", "airier", "more airy"), "light", 0.5), (("darker", "moodier", "more moody"), "light", -0.5),
+    (("calmer", "less busy", "quieter", "simpler", "more minimal"), "bold", -0.5), (("bolder", "more colour", "more color", "livelier", "more character"), "bold", 0.5),
+]
+VETO_WORDS = [
+    ("dark wood", "dark_wood"), ("grey", "grey"), ("gray", "grey"), ("gold", "gold"), ("brass", "gold"), ("chrome", "chrome"),
+    ("black", "black"), ("gloss", "gloss"), ("shiny", "gloss"), ("pattern", "pattern"), ("marble", "marble"), ("rattan", "rattan"),
+    ("velvet", "velvet"), ("leather", "leather"), ("bright colour", "bright"), ("bright color", "bright"),
+]
+NEVER_CUES = ("no ", "never", "hate", "don't like", "dont like", "without", "get rid of", "remove all")
+
+
+def _taste_round(text: str) -> dict | None:
+    if any(c in text for c in NEVER_CUES):
+        chip = next((c for w, c in VETO_WORDS if w in text), None)
+        if chip:
+            return {"tool_calls": [call("never", {"chip": chip})], "message": None}
+    for words, slider, amount in TASTE_MOVES:
+        if any(w in text for w in words):
+            return {"tool_calls": [call("adjust_taste", {"slider": slider, "amount": amount})], "message": None}
+    return None
+
+
 def call(name: str, args: dict, i: int = 0) -> dict:
     return {"id": f"fake_{name}_{i}", "name": name, "arguments": args}
 
 
-def run_round(messages: list[dict], total_egp: int | None = None) -> dict:
+def run_round(messages: list[dict], total_egp: int | None = None, design_summary: str = "") -> dict:
     text = _last_user(messages)
+    taste = "taste:" in design_summary.lower()
     results = _tool_results_since_user(messages)
 
     # Round 2+: finish what round 1 started.
@@ -103,6 +129,12 @@ def run_round(messages: list[dict], total_egp: int | None = None) -> dict:
             if room:
                 args["room_id"] = room
             return {"tool_calls": [call("set_grade", args)], "message": None}
+    # Taste designs: whole-home mood changes and vetoes act on the profile (unless one piece is named).
+    named = any(t in text for t in ["sofa", "rug", "bed", "floor", "walls", "table", "pendant", "wardrobe", "kitchen"])
+    if taste and not named:
+        move = _taste_round(text)
+        if move:
+            return move
     if ("cheaper" in text or "save" in text) and _room(text):
         return {"tool_calls": [call("set_grade", {"grade": "lux", "room_id": _room(text)})], "message": None}
     target = next((t for t in ["sofa", "rug", "bed", "floor", "walls", "dining table", "coffee table", "pendant", "wardrobe", "kitchen_fronts"] if t in text), None)
@@ -121,6 +153,12 @@ def _summary(results: list[dict]) -> str:
         return "Switched the whole apartment to the new look — every finish and piece is re-picked from it."
     if "set_grade" in names:
         return "Changed the grade — finishes and furniture in that area are re-picked for it."
+    if "adjust_taste" in names:
+        return "Moved your taste and re-picked the whole home from it — have a look."
+    if "never" in names:
+        return "Done — that's gone for good, and the pieces it touched are re-picked."
+    if "pin" in names:
+        return "Pinned — it goes in wherever it fits."
     if "swap" in names:
         return "Swapped it — have a look in 3D and keep it if you like it."
     if "recommend_look" in names:

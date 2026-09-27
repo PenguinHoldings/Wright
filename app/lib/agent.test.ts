@@ -4,7 +4,7 @@
  * ids take effect, budgets are respected, looks never mix — and that errors let it recover.
  * With OPENROUTER_API_KEY and a running backend, `EVAL_LIVE=1` runs the same checks live.
  */
-import { compile, defaultDesign, entry, totalOf, type Design } from '@wright/engine'
+import { compile, defaultDesign, entry, SEEDS, tasteDesign, totalOf, type Design } from '@wright/engine'
 import { describe, expect, it } from 'vitest'
 import { executeTool, runAgent, type Respond, type RoundOutput } from './agent'
 
@@ -152,5 +152,34 @@ describe('recorded conversations', () => {
   it('strips markdown from replies', async () => {
     const r = await runAgent({ text: 'hi', design: base, respond: scripted([{ tool_calls: [], message: '**Quiet Luxury** suits you — try `set_look`.' }]) })
     expect(r.reply).toBe('Quiet Luxury suits you — try set_look.')
+  })
+})
+
+describe('taste designs (T6)', () => {
+  const taste = tasteDesign('compound-3br-165', SEEDS.find((s) => s.id === 'warm-minimal')!.profile)
+
+  it('adjust_taste moves the profile and re-picks the home', () => {
+    const r = executeTool(taste, { id: '1', name: 'adjust_taste', arguments: { slider: 'light', amount: -1 } })
+    expect(r.ok).toBe(true)
+    expect(r.result).toMatch(/^OK taste moved darker/)
+    expect(r.design.taste!.scales.lightness![0]).toBeLessThan(taste.taste!.scales.lightness![0])
+    expect(compile(r.design).resolved.warnings).toEqual([])
+  })
+
+  it('never excludes a chip everywhere; pin pins a listed piece', () => {
+    const r = executeTool(taste, { id: '1', name: 'never', arguments: { chip: 'grey' } })
+    expect(r.ok).toBe(true)
+    expect(r.design.taste!.vetoes).toContain('grey')
+    const sofa = executeTool(taste, { id: '2', name: 'list_options', arguments: { room_id: 'reception', target: 'sofa' } }).result.split('\n')[2]!.slice(2).split(' | ')[0]!
+    const p = executeTool(taste, { id: '3', name: 'pin', arguments: { option_id: sofa } })
+    expect(p.ok).toBe(true)
+    expect(compile(p.design).resolved.rooms.find((x) => x.room.id === 'reception')!.furniture.sofa!.id).toBe(sofa)
+  })
+
+  it('refuses taste tools on a look design, with the route to take instead', () => {
+    const r = executeTool(base, { id: '1', name: 'adjust_taste', arguments: { slider: 'warm', amount: 0.5 } })
+    expect(r.ok).toBe(false)
+    expect(r.result).toMatch(/ready-made look.*list_options/)
+    expect(executeTool(taste, { id: '1', name: 'never', arguments: { chip: 'purple' } }).result).toMatch(/Chips: grey/)
   })
 })

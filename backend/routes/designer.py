@@ -36,7 +36,7 @@ def designer_round(
     if not req.messages:
         raise HTTPException(status_code=422, detail="messages must not be empty")
     if not llm.has_key():
-        out = fake.run_round(req.messages, req.total_egp)
+        out = fake.run_round(req.messages, req.total_egp, req.design_summary)
         return {**out, "model": "wright-fake"}
     enforce_quota(session, user.id, "resolver")
     enforce_global(session, "resolver")

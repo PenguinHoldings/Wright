@@ -72,6 +72,25 @@ TOOLS: list[dict] = [
         },
     },
     {
+        "name": "adjust_taste",
+        "description": "Taste designs only (the summary has a 'Taste:' line): move the person's taste along one plain slider and re-pick the whole home from it. light: darker (-) ↔ lighter (+); bold: calmer (-) ↔ bolder (+); warm: cooler (-) ↔ warmer (+). amount -1…1 (0.5 is a clear step).",
+        "parameters": {
+            "type": "object",
+            "properties": {"slider": {"type": "string", "enum": ["light", "bold", "warm"]}, "amount": {"type": "number", "minimum": -1, "maximum": 1}},
+            "required": ["slider", "amount"],
+        },
+    },
+    {
+        "name": "never",
+        "description": "Taste designs only: exclude something everywhere, for good ('no grey', 'I hate gold'). chip is one of: grey, gold, chrome, dark_wood, black, gloss, pattern, marble, rattan, velvet, leather, bright.",
+        "parameters": {"type": "object", "properties": {"chip": {"type": "string"}}, "required": ["chip"]},
+    },
+    {
+        "name": "pin",
+        "description": "Taste designs only: pin a specific piece the person loves (an id from list_options) so it goes in wherever it fits.",
+        "parameters": {"type": "object", "properties": {"option_id": {"type": "string"}}, "required": ["option_id"]},
+    },
+    {
         "name": "ask_user",
         "description": "Ask one short question when the request is genuinely ambiguous. Offer 2–4 choices. Ends your turn.",
         "parameters": {

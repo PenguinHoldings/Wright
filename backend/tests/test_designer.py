@@ -9,8 +9,9 @@ from designer.prompt import STABLE, build_prompt
 from designer.tools import TOOL_NAMES, TOOLS, openai_tools
 
 
-def test_tool_surface_is_exactly_the_eight_tools():
-    assert TOOL_NAMES == ["recommend_look", "set_look", "set_grade", "list_options", "swap", "set_layout", "fit_budget", "ask_user"]
+def test_tool_surface_is_exactly_the_eleven_tools():
+    assert TOOL_NAMES == ["recommend_look", "set_look", "set_grade", "list_options", "swap", "set_layout", "fit_budget",
+                          "adjust_taste", "never", "pin", "ask_user"]
     for t in openai_tools():
         assert t["type"] == "function" and t["function"]["parameters"]["type"] == "object"
     json.dumps(TOOLS)
@@ -113,3 +114,28 @@ def test_fake_answers_taste_questions_with_recommendations():
     call = out["tool_calls"][0]
     assert call["name"] == "recommend_look"
     assert call["arguments"]["ranked"][0]["look_id"] == "boho"
+
+
+TASTE_SUMMARY = "Plan: 3-bedroom. Look: Sand & Linen (sand-linen). Grade: super_lux. Taste: Warm minimal (a taste design). Sliders light=0.6 bold=-0.3 warm=0.4 (-1…1)."
+
+
+def test_fake_moves_taste_on_mood_words_for_taste_designs():
+    out = fake.run_round(_user("make it a bit warmer"), None, TASTE_SUMMARY)
+    assert out["tool_calls"][0]["name"] == "adjust_taste"
+    assert out["tool_calls"][0]["arguments"] == {"slider": "warm", "amount": 0.5}
+    out = fake.run_round(_user("less busy please"), None, TASTE_SUMMARY)
+    assert out["tool_calls"][0]["arguments"]["slider"] == "bold" and out["tool_calls"][0]["arguments"]["amount"] < 0
+
+
+def test_fake_adds_a_veto_for_never_requests():
+    out = fake.run_round(_user("I hate grey, no grey anywhere"), None, TASTE_SUMMARY)
+    assert out["tool_calls"][0] == {"id": "fake_never_0", "name": "never", "arguments": {"chip": "grey"}}
+
+
+def test_fake_keeps_look_designs_on_slot_edits():
+    # Without a taste profile, "warmer" still means a warmer option within the look.
+    out = fake.run_round(_user("make the reception floor warmer"), None, "Plan: x. Look: Sand & Linen.")
+    assert out["tool_calls"][0]["name"] == "list_options"
+    # A named piece in a taste design is a slot edit too.
+    out = fake.run_round(_user("warmer sofa in the reception"), None, TASTE_SUMMARY)
+    assert out["tool_calls"][0]["name"] == "list_options"

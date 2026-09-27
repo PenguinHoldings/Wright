@@ -4,8 +4,9 @@
  * person keeps or undoes — the agent never edits the saved design directly.
  */
 import {
-  GRADES, GRADE_LABEL, LOOKS, describeDesign, fitBudget, listOptions, look as getLook, setGrade, setLayout, setLook, swap, totalOf,
-  type Design, type Grade, type Slot, type Surface,
+  GRADES, GRADE_LABEL, LOOKS, SLIDERS, VETOES, adjust, describeDesign, fitBudget, listOptions, look as getLook, maybeEntry, setGrade, setLayout, setLook,
+  setTaste, styleSummary, swap, totalOf,
+  type Design, type Grade, type Slider, type Slot, type Surface,
 } from '@wright/engine'
 
 export const MAX_ROUNDS = 4
@@ -92,6 +93,35 @@ export function executeTool(d: Design, call: ToolCall): { design: Design; ok: bo
         const recs = ranked.filter((r) => LOOKS.some((l) => l.id === r.look_id)).map((r) => ({ look_id: String(r.look_id), name: getLook(String(r.look_id)).name, reason: str(r.reason) }))
         if (!recs.length) throw new Error(`No valid look ids. Looks: ${LOOKS.map((l) => l.id).join(', ')}`)
         return { design: d, ok: true, result: `OK shown ${recs.map((r) => r.look_id).join(', ')}.`, extra: { recommendations: recs } }
+      }
+      // ─── Taste designs (T6): the agent edits the profile, and the whole home follows ───
+      case 'adjust_taste': {
+        if (!d.taste) throw new Error('This design follows a ready-made look, not a taste profile. Use list_options and swap, or set_look.')
+        const slider = str(a.slider) as Slider
+        if (!(slider in SLIDERS)) throw new Error(`Unknown slider ${slider}. Sliders: ${Object.keys(SLIDERS).join(', ')}`)
+        const amount = Math.max(-1, Math.min(1, Number(a.amount ?? 0.5)))
+        if (!Number.isFinite(amount) || amount === 0) throw new Error('amount must be a number between -1 and 1 (negative = darker / calmer / cooler)')
+        const before = totalOf(d)
+        const next = setTaste(d, adjust(d.taste, slider, amount))
+        const delta = totalOf(next) - before
+        const dir = SLIDERS[slider].label[amount > 0 ? 1 : 0].toLowerCase()
+        return { design: next, ok: true, result: `OK taste moved ${dir}; every finish and piece re-picked. Style: ${styleSummary(next).name}. Total ${delta >= 0 ? '+' : '−'}${egp(Math.abs(delta))}.` }
+      }
+      case 'never': {
+        if (!d.taste) throw new Error('This design follows a ready-made look, not a taste profile. Use list_options and swap instead.')
+        const chip = str(a.chip)
+        if (!VETOES[chip]) throw new Error(`Unknown chip ${chip}. Chips: ${Object.keys(VETOES).join(', ')}`)
+        if (d.taste.vetoes.includes(chip)) return { design: d, ok: true, result: `OK ${VETOES[chip]!.label} was already excluded.` }
+        const next = setTaste(d, { ...d.taste, vetoes: [...d.taste.vetoes, chip] })
+        return { design: next, ok: true, result: `OK ${VETOES[chip]!.label} is now excluded everywhere; affected pieces were re-picked.` }
+      }
+      case 'pin': {
+        if (!d.taste) throw new Error('This design follows a ready-made look, not a taste profile. Use swap instead.')
+        const id = str(a.option_id)
+        const e = maybeEntry(id)
+        if (!e) throw new Error(`Unknown option ${id}. Get ids from list_options.`)
+        const next = setTaste(d, { ...d.taste, heroes: [...new Set([...d.taste.heroes, id])] })
+        return { design: next, ok: true, result: `OK ${e.name} is pinned — it goes in wherever it fits the room and grade.` }
       }
       case 'ask_user': {
         const choices = (Array.isArray(a.choices) ? a.choices : []).map(String).slice(0, 4)
