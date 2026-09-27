@@ -36,9 +36,9 @@ export const emptyProfile = (): Profile => ({ scales: {}, sets: {}, multi: {}, v
  * scripts/tune-looks.ts (each look must compile back to its own designs).
  */
 export const DIM_WEIGHT: Partial<Record<Dim, number>> = {
-  lightness: 1.4, temperature: 1.2, saturation: 1, neutral: 1.1, accent: 1,
-  wood_tone: 0.8, wood_presence: 0.6, stone: 1, metal: 1.7, textiles: 0.8, sheen: 0.3,
-  line: 1.1, weight: 0.5, ornament: 0.9, formality: 0.6, pattern: 1.1,
+  lightness: 1.4, temperature: 1.2, saturation: 0.8, neutral: 1.1, accent: 1,
+  wood_tone: 0.8, wood_presence: 0.6, stone: 1, metal: 1.7, textiles: 0.8, sheen: 0,
+  line: 1.3, weight: 0.5, ornament: 0.9, formality: 0.6, pattern: 1.1,
   floor: 1.3, ceiling: 1, walls: 1, doors: 0.9,
 }
 

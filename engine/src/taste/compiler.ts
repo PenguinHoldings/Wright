@@ -12,7 +12,7 @@
 import { CATALOG, entry } from '../data'
 import { fitsEnvelope } from '../validate'
 import { BEDROOMS, type CatalogEntry, type Grade, type LayoutVariant, type Plan, type RoomType, type Slot, type Surface } from '../types'
-import { tagsOf } from './pool'
+import { shownTags } from './palette'
 import { explain, scoreTags, vetoed, type Profile } from './profile'
 import type { Tags } from './vocabulary'
 
@@ -112,7 +112,7 @@ const pickKey = (p: Profile) => JSON.stringify({ ...p, answers: undefined })
 function candidates(pool: CatalogEntry[], p: Profile, target = ''): Decision['candidates'] {
   const hero = pool.find((e) => p.heroes.includes(e.id))
   const scored = pool
-    .map((e) => ({ id: e.id, tags: tagsOf(e.id) }))
+    .map((e) => ({ id: e.id, tags: shownTags(e, p) }))
     .filter((c) => !vetoed(p, c.tags))
     .map((c) => ({ ...c, score: scoreTags(p, c.tags) + practical(target, c.tags, p.lifestyle) + (c.id === hero?.id ? 5 : 0) }))
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
@@ -231,8 +231,8 @@ export function compileStyle(
 export function rankOptions(p: Profile, pool: CatalogEntry[], roomType: RoomType, n: number, current?: string): CatalogEntry[] {
   const rp = roleProfile(p, roomType)
   const ranked = pool
-    .filter((e) => !vetoed(rp, tagsOf(e.id)))
-    .map((e) => ({ e, s: scoreTags(rp, tagsOf(e.id)) + practical(e.category, tagsOf(e.id), rp.lifestyle) }))
+    .filter((e) => !vetoed(rp, shownTags(e, rp)))
+    .map((e) => ({ e, s: scoreTags(rp, shownTags(e, rp)) + practical(e.category, shownTags(e, rp), rp.lifestyle) }))
     .sort((a, b) => b.s - a.s || a.e.id.localeCompare(b.e.id))
     .map((x) => x.e)
   const top = ranked.slice(0, n)
@@ -248,6 +248,5 @@ export function clearStyleCache() {
 
 /** "Why this?" for one option under a profile, in plain words. */
 export function whyThis(p: Profile, id: string, roomType?: RoomType): string[] {
-  entry(id)
-  return explain(roomType ? roleProfile(p, roomType) : p, tagsOf(id))
+  return explain(roomType ? roleProfile(p, roomType) : p, shownTags(entry(id), p))
 }

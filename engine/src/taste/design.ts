@@ -6,6 +6,7 @@ import { LOOKS, plan as getPlan } from '../data'
 import { resolveDesign } from '../resolve'
 import { Design, type Grade } from '../types'
 import { lookProfile, nearestLook } from './looks'
+import { recolour } from './palette'
 import { tagsOf } from './pool'
 import { Profile, profileSimilarity, VETOES } from './profile'
 import { colourFamily, lab, mainColour } from './tagger'
@@ -95,7 +96,8 @@ export function styleSummary(d: Design): StyleSummary {
       add(e?.material?.color, surface.includes('floor') ? area * 0.5 : surface.includes('wall') ? area * 0.6 : area * 0.15)
     }
     for (const e of Object.values(room.furniture)) {
-      const hex = e?.model ? mainColour(e.model) : undefined
+      // What is shown: procedural pieces in the profile's palette, real products in theirs.
+      const hex = e?.model ? mainColour(recolour(e, e.model, p)) : undefined
       // Accents are small pieces but carry the 10% the eye goes to first.
       const accent = hex && colourFamily(hex).dim === 'accent' ? 3 : 1
       add(hex, (e?.dims ? Math.max(0.4, e.dims.w * e.dims.d) * 4 : 1) * accent)

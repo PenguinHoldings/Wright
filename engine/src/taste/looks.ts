@@ -24,7 +24,7 @@ function rawProfile(look: Look): Profile {
  * `sharpen` exaggerates a look's difference from the average look; `focus` turns that
  * difference into confidence.
  */
-export const LOOK_TUNING = { sharpen: 1.6, focus: 0.15 }
+export const LOOK_TUNING = { sharpen: 1.2, focus: 0 }
 
 let profiles: Map<string, Profile> | null = null
 

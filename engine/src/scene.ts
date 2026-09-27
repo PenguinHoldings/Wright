@@ -4,6 +4,8 @@
  */
 import { planGeometry, type PlacedOpening, type WallSegment } from './geometry'
 import { RECIPES } from './recipes'
+import { recolour } from './taste/palette'
+import type { Profile } from './taste/profile'
 import type { ResolvedDesign, ResolvedRoom } from './resolve'
 import { SIZED_SLOTS, WET_ROOMS, type AssetRef, type CatalogEntry, type MaterialSpec, type ModelSpec, type Slot, type Vec2 } from './types'
 
@@ -87,7 +89,7 @@ export function sizedFor(e: CatalogEntry, slot: Slot, envelope: { w: number; d: 
   return { dims: { w, d, h: dims.h }, factor }
 }
 
-function modelFor(e: CatalogEntry, dims: { w: number; d: number; h: number }): ModelSpec {
+function modelFor(e: CatalogEntry, dims: { w: number; d: number; h: number }, taste?: Profile): ModelSpec {
   const recipe = RECIPES[e.model!.recipe as keyof typeof RECIPES]
   const params: Record<string, number> = { ...e.model!.params, width: dims.w, depth: dims.d }
   // Keep every parameter inside the recipe's declared range.
@@ -95,7 +97,9 @@ function modelFor(e: CatalogEntry, dims: { w: number; d: number; h: number }): M
     const v = params[p.id]
     if (v !== undefined) params[p.id] = Math.min(p.max, Math.max(p.min, v))
   }
-  return { ...e.model!, params }
+  // Taste designs: procedural pieces take the profile's palette (real products keep theirs).
+  const base = taste ? recolour(e, e.model!, taste) : e.model!
+  return { ...base, params }
 }
 
 function wallSurface(room: ResolvedRoom): SurfaceRef | null {
@@ -152,7 +156,7 @@ export function compileScene(r: ResolvedDesign): SceneModel {
       const n = counts.get(p.slot) ?? 0
       counts.set(p.slot, n + 1)
       const { dims } = sizedFor(e, p.slot, p.envelope)
-      const model = modelFor(e, dims)
+      const model = modelFor(e, dims, r.design.taste)
       // A real model has no cord: hang its shade ~0.75 m below the ceiling.
       const elevation = p.slot !== 'pendant' ? p.elevation
         : e.asset ? Math.max(2.0, plan.wallHeight - 0.75 - dims.h)

@@ -37,6 +37,7 @@ const honest = (target: Profile, pair: Pair): Choice => {
 }
 
 export function evaluate(): { prediction: number; gain: number; rounds: number } {
+  seed = 7 // every evaluation sees the same buyers and probes
   let correct = 0
   let total = 0
   let gains = 0

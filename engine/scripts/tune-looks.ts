@@ -14,10 +14,20 @@ import { entry, GRADES, LOOKS, PLANS } from '../src'
 import { layoutFor, slotsFor, surfacesFor } from '../src/resolve'
 import { clearStyleCache, compileStyle } from '../src/taste/compiler'
 import { LOOK_TUNING, lookProfile, resetLookProfiles } from '../src/taste/looks'
+import { recolourable } from '../src/taste/palette'
 import { DIM_WEIGHT } from '../src/taste/profile'
 import type { Dim } from '../src/taste/vocabulary'
 
-const product = (id: string) => { const e = entry(id); return e.source ? `${e.source.retailer}:${e.source.sku}:${e.category}` : id }
+/**
+ * What a pick *is*, for the regression: real products and finishes by identity; a procedural piece
+ * by its archetype (slot + archetype index), since every look shares the archetypes and a taste
+ * design recolours them to its own palette ("same families of pieces", §2).
+ */
+const product = (id: string) => {
+  const e = entry(id)
+  if (recolourable(e)) return `archetype:${e.category}:${id.split('.').pop()}`
+  return e.source ? `${e.source.retailer}:${e.source.sku}:${e.category}` : id
+}
 
 export function regression(): { mean: number; worst: number; perLook: Record<string, number> } {
   clearStyleCache()

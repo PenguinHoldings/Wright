@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   adjust, coherence, compile, fitBudget, listOptions, LOOKS, lookProfile, nearestLook, PLANS, resolveDesign, setGrade,
-  setLook, setTaste, sliderValue, styleSummary, swap, tagsOf, tasteDesign, whyThis, type Profile,
+  entry, setLook, setTaste, shownTags, sliderValue, styleSummary, swap, tagsOf, tasteDesign, whyThis, type Profile,
 } from '../src'
 import { regression } from '../scripts/tune-looks'
 
@@ -12,6 +12,9 @@ const warmMinimal: Profile = {
   multi: { textiles: { linen: 1, boucle: 0.5, velvet: -0.5 } },
   vetoes: [], heroes: [],
 }
+
+/** Tags of what a taste design shows (procedural pieces take the profile's palette). */
+const shown = (d: ReturnType<typeof tasteDesign>) => (id: string) => shownTags(entry(id), d.taste!)
 
 const allPicks = (d: ReturnType<typeof tasteDesign>) => {
   const r = resolveDesign(d)
@@ -33,27 +36,29 @@ describe('style compiler', () => {
   })
 
   it('follows the profile: warm minimal gets pale wood, no dark wood, no grey', () => {
-    const ids = allPicks(tasteDesign(plan, warmMinimal))
-    const tags = ids.map(tagsOf)
+    const d = tasteDesign(plan, warmMinimal)
+    const tags = allPicks(d).map(shown(d))
     expect(tags.filter((t) => t.wood_tone?.v === 'dark').length).toBeLessThanOrEqual(1)
     expect(tags.filter((t) => t.wood_tone?.v === 'pale').length).toBeGreaterThan(3)
     expect(tags.filter((t) => t.neutral?.v === 'grey').length).toBeLessThanOrEqual(2)
   })
 
   it('vetoes remove options entirely', () => {
-    const ids = allPicks(tasteDesign(plan, { ...warmMinimal, vetoes: ['grey', 'gloss', 'dark_wood'] }))
-    for (const t of ids.map(tagsOf)) {
+    const d = tasteDesign(plan, { ...warmMinimal, vetoes: ['grey', 'gloss', 'dark_wood'] })
+    for (const t of allPicks(d).map(shown(d))) {
       expect(t.neutral?.v).not.toBe('grey')
       expect(t.wood_tone?.v).not.toBe('dark')
     }
   })
 
   it('keeps one metal family per room and wood tones that sit together', () => {
-    const r = resolveDesign(tasteDesign(plan, warmMinimal))
+    const d = tasteDesign(plan, warmMinimal)
+    const r = resolveDesign(d)
+    const tag = shown(d)
     for (const room of r.rooms) {
-      const metals = new Set(Object.values(room.furniture).map((e) => tagsOf(e!.id).metal?.v).filter(Boolean))
+      const metals = new Set(Object.values(room.furniture).map((e) => tag(e!.id).metal?.v).filter(Boolean))
       expect(metals.size, room.room.id).toBeLessThanOrEqual(1)
-      const woods = new Set(Object.values(room.furniture).map((e) => tagsOf(e!.id).wood_tone?.v).filter((w) => w && w !== 'none'))
+      const woods = new Set(Object.values(room.furniture).map((e) => tag(e!.id).wood_tone?.v).filter((w) => w && w !== 'none'))
       expect(woods.has('pale') && woods.has('dark'), room.room.id).toBe(false)
     }
   })

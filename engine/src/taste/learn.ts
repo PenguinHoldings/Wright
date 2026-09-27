@@ -5,11 +5,12 @@
  *    least sure about; a choice moves the profile toward the chosen side and makes it surer.
  * Every answer is kept on the profile, so a profile can be replayed and explained.
  */
-import { plan as getPlan } from '../data'
+import { entry, plan as getPlan } from '../data'
 import { resolveDesign } from '../resolve'
 import type { Design, RoomType } from '../types'
 import { tasteDesign } from './design'
 import { emptyProfile, Profile, scoreTags } from './profile'
+import { shownTags } from './palette'
 import { tagsOf } from './pool'
 import { clamp1, type Scale, type SetDim } from './vocabulary'
 
@@ -131,7 +132,8 @@ export interface Pair {
 
 export type Choice = 'a' | 'b' | 'both' | 'neither'
 
-const DELTA = 0.7
+/** Learning parameters, tuned with scripts/eval-learning.ts (held-out prediction + gain). */
+export const LEARN_TUNING = { delta: 0.7, lr: 0.15 }
 
 /** How unsure the profile is about each learnable axis (1 = no idea). */
 function uncertainty(p: Profile): { axis: Axis; u: number }[] {
@@ -155,7 +157,7 @@ function nudge(p: Profile, axis: Axis, side: 1 | -1): Profile {
   if (axis.kind === 'scale') {
     const [mu] = p.scales[axis.dim] ?? [0, 1]
     // The two versions sit either side of the current guess, confidently, so they differ visibly.
-    return { ...p, scales: { ...p.scales, [axis.dim]: [clamp1(mu + side * DELTA), 0.1] } }
+    return { ...p, scales: { ...p.scales, [axis.dim]: [clamp1(mu + side * LEARN_TUNING.delta), 0.1] } }
   }
   const w = { ...(p.sets[axis.dim] ?? {}) }
   w[axis.a] = side > 0 ? 1 : -1
@@ -209,7 +211,6 @@ export function nextPair(p: Profile, planId: string, roomId: string, round: numb
   return null
 }
 
-const LR = 0.45
 
 /** Apply one answer: move toward the chosen side and grow surer; record it on the profile. */
 export function answer(p: Profile, pair: Pair, choice: Choice): Profile {
@@ -223,8 +224,8 @@ export function answer(p: Profile, pair: Pair, choice: Choice): Profile {
       else if (choice === 'neither') next.scales[axis.dim] = [r2(mu * 0.5), r2(Math.min(1, spread + 0.15))]
       else {
         // Move toward the chosen version by a share of how unsure we were (bigger steps early).
-        const target = clamp1(mu + dir * DELTA)
-        next.scales[axis.dim] = [r2(mu + (target - mu) * LR * (0.5 + spread)), r2(Math.max(0.12, spread * 0.7))]
+        const target = clamp1(mu + dir * LEARN_TUNING.delta)
+        next.scales[axis.dim] = [r2(clamp1(mu + (target - mu) * Math.min(1, LEARN_TUNING.lr * (0.5 + spread)))), r2(Math.max(0.12, spread * 0.7))]
       }
     } else {
       const w = { ...(next.sets[axis.dim] ?? {}) }
@@ -250,7 +251,8 @@ export function confident(p: Profile, rounds: number, maxRounds = 10): boolean {
 
 /** How well a profile's compiled room matches a hidden target — for synthetic-buyer tests. */
 export function roomAffinity(target: Profile, d: Design, roomId: string): number {
-  return roomPicks(d, roomId).reduce((s, id) => s + scoreTags(target, tagsOf(id)), 0)
+  // Judge what the room shows: procedural pieces in the design's own palette.
+  return roomPicks(d, roomId).reduce((s, id) => s + scoreTags(target, d.taste ? shownTags(entry(id), d.taste) : tagsOf(id)), 0)
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100
