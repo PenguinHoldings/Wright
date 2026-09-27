@@ -42,6 +42,15 @@ export interface Boq {
   points: ServicePoint[]
 }
 
+import devicesJson from '../../../data/devices.json'
+
+type Device = { title: string; price: number; url: string; sku: string } | null
+const DEVICES = devicesJson as { retailer: string; modules: Record<'socket' | 'switch' | 'data' | 'tv', Device>; frames: Record<Grade, Device> }
+/** Point kinds whose device (module + frame) is a real product line of its own. */
+const DEVICE_OF: Partial<Record<PointKind, 'socket' | 'switch' | 'data' | 'tv'>> = { socket: 'socket', socket_counter: 'socket', switch: 'switch', data: 'data', tv: 'tv' }
+/** Share of a point's reference price that is the rough-in (box, conduit, cable) once the device is its own line. */
+const ROUGH_IN = 0.7
+
 const r1 = (n: number) => Math.round(n * 10) / 10
 const GM: Record<Grade, number> = { lux: 1, super_lux: 1.35, ultra_super_lux: 1.9 }
 
@@ -118,7 +127,18 @@ export function computeBoq(r: ResolvedDesign): Boq {
     const n = count[kind]
     if (!n) continue
     const ref = REF.point[POINT_REF[kind] ?? 'socket']
-    add('Electrical', points.find((p) => p.kind === kind)!.label, POINT_SPEC[kind] ?? '', n, kind === 'panel' ? 'no.' : 'point', ref * gm, true, roomsOf(kind))
+    const dev = DEVICE_OF[kind] ? DEVICES.modules[DEVICE_OF[kind]!] : null
+    const frame = DEVICES.frames[grade]
+    const label = points.find((p) => p.kind === kind)!.label
+    if (dev && frame) {
+      // Rough-in by the electrician; the device is a named product the owner can buy.
+      add('Electrical', `${label}: rough-in`, `${POINT_SPEC[kind] ?? ''} Box, conduit and cable to the point; device below.`.trim(), n, 'point', ref * gm * ROUGH_IN, true, roomsOf(kind))
+      // A double socket is two modules in one frame.
+      const mods = kind === 'socket' || kind === 'socket_counter' ? 2 : 1
+      add('Electrical', `${label}: device`, `${mods > 1 ? `${mods} × ` : ''}${dev.title} with ${frame.title} (${DEVICES.retailer}).`, n, 'no.', mods * dev.price + frame.price, false, roomsOf(kind))
+    } else {
+      add('Electrical', label, POINT_SPEC[kind] ?? '', n, kind === 'panel' ? 'no.' : 'point', ref * gm, true, roomsOf(kind))
+    }
   }
   const coveLm = points.filter((p) => p.kind === 'cove').reduce((s, p) => s + (p.meta?.length ?? 0), 0)
   add('Electrical', 'Cove LED strip', '24 V 3000 K LED strip in aluminium profile with diffuser, drivers in accessible positions.', coveLm, 'lm', REF.coveLm * gm, true, roomsOf('cove'))

@@ -541,6 +541,33 @@ writeFileSync(resolve(root, 'data', 'looks.json'), json(looks))
 // The catalog is the whole taste pool: every look's options, then the other fitting IKEA products.
 writeFileSync(resolve(root, 'data', 'catalog.json'), json({ snapshot: snapshotDate, entries: [...catalog, ...extra] }))
 writeFileSync(resolve(root, 'data', 'plans.json'), json(plans))
+
+/**
+ * Wiring devices for the bill of quantities (engine/src/package/boq.ts): a real module per point
+ * type from one range (Schneider New Unica, Shabana Stores) and a frame per grade. The rough-in
+ * (box, conduit, cable) stays a reference estimate; the device is what the owner picks and buys.
+ */
+const device = (re: RegExp, not: RegExp = /$^/) => {
+  const r = shabana.filter((x) => x.category === 'electrical' && x.price_egp > 0 && re.test(x.title) && !not.test(x.title))
+    .sort((a, b) => a.price_egp - b.price_egp || a.retailer_sku.localeCompare(b.retailer_sku))[0]
+  return r ? { title: r.title.replace(/\s+/g, ' ').trim(), price: r.price_egp, url: r.url, sku: r.retailer_sku } : null
+}
+const devices = {
+  snapshot: snapshotDate,
+  retailer: 'Shabana Stores',
+  modules: {
+    socket: device(/socket.*new unica.*16 ?amp|new unica.*socket.*16/i, /usb|extension|telephone|tv|data/i),
+    switch: device(/switch.*new unica|new unica.*switch/i, /curtain|blind|breaker/i),
+    data: device(/cat ?6.*data socket|data socket.*cat ?6/i),
+    tv: device(/tv socket.*new unica|new unica.*tv socket/i),
+  },
+  frames: {
+    lux: device(/1 hole frame.*new unica|new unica.*1 hole/i),
+    super_lux: device(/frame.*studio collection/i, /chassis/i),
+    ultra_super_lux: device(/glass electric frame/i),
+  },
+}
+writeFileSync(resolve(root, 'data', 'devices.json'), json(devices))
 // Tags are compact: one line per entry.
 writeFileSync(resolve(root, 'data', 'tags.json'), `{\n${Object.entries(tags).map(([id, t]) => `${JSON.stringify(id)}:${JSON.stringify(t)}`).join(',\n')}\n}\n`)
 

@@ -17,6 +17,18 @@ describe('the Wright package', () => {
     }
   })
 
+  it('wiring devices are real products on their own lines; the rough-in stays an estimate', () => {
+    const el = p.boq.lines.filter((l) => l.trade === 'Electrical')
+    for (const kind of ['socket', 'switch']) {
+      const device = el.find((l) => /device$/.test(l.item) && new RegExp(kind, 'i').test(l.item))
+      const rough = el.find((l) => /rough-in$/.test(l.item) && new RegExp(kind, 'i').test(l.item))
+      expect(device?.estimate, `${kind} device`).toBe(false)
+      expect(device?.spec).toMatch(/Schneider/)
+      expect(rough?.estimate, `${kind} rough-in`).toBe(true)
+      expect(device!.qty).toBe(rough!.qty)
+    }
+  })
+
   it('services follow practice: sockets both sides of every bed, an AC per habitable room, a WC + shattaf per wet room', () => {
     const r = compile(defaultDesign('compound-3br-165')).resolved
     for (const x of r.rooms) {
