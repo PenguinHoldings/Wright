@@ -25,8 +25,13 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webk
 
 @media print {
   .no-print { display: none !important; }
-  html, body { background: #fff; }
+  html, body, main { background: #fff !important; }
   .book-section { break-inside: avoid-page; }
   .book-room { break-inside: avoid; }
   a { text-decoration: none; }
+  /* The package: tables flow on A4 portrait; each drawing is its own A3 landscape page. */
+  .pkg-section { break-before: page; }
+  .pkg-section:first-child { break-before: auto; }
+  .sheet-page { page: a3sheet; break-before: page; box-shadow: none !important; border-radius: 0 !important; }
 }
+@page a3sheet { size: A3 landscape; margin: 0; }

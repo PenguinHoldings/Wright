@@ -2,7 +2,7 @@
  * The Design Book — the product. Server-renderable (no hooks), used by /book and /s/[token].
  */
 import {
-  GRADE_LABEL, PRICE_SNAPSHOT, entry, look as getLook, plan as getPlan, type Compiled,
+  GRADE_LABEL, PRICE_SNAPSHOT, describeHousehold, entry, look as getLook, plan as getPlan, styleSummary, type Compiled,
 } from '@wright/engine'
 import PlanDrawing from '@/components/PlanDrawing'
 import { posterFor } from '@/lib/share'
@@ -43,17 +43,26 @@ export default function DesignBook({ c, renders = [] }: { c: Compiled; renders?:
   const look = getLook(resolved.design.look)
   const mixed = new Set(resolved.rooms.map((r) => r.grade)).size > 1
   const trades = Object.entries(bom.byTrade).filter(([, v]) => v > 0)
+  // A taste design is its own style: name and story come from the profile, not the nearest look.
+  const summary = resolved.design.taste ? styleSummary(resolved.design) : null
+  const title = summary?.name ?? look.name
+  const story = summary ? summary.learned.join(' ') : look.story
+  const drawn = plan.id.startsWith('custom-')
+  const cover = renders[0]?.url ?? (summary || drawn ? null : posterFor(plan.id, look.id, 'reception'))
 
   return (
     <article data-testid="design-book" className="mx-auto max-w-[880px] px-5 pb-24 md:px-10">
       {/* Cover */}
       <header className="book-section pb-10 pt-6">
         <div className="overflow-hidden rounded-3xl bg-inset">
-          <img src={posterFor(plan.id, look.id, 'reception')} alt={`${look.name} reception`} className="aspect-[16/10] w-full object-cover" />
+          {cover
+            ? <img src={cover} alt={`${title} reception`} className="aspect-[16/10] w-full object-cover" />
+            : <div className="grid aspect-[16/10] w-full place-items-center p-8"><PlanDrawing plan={plan} className="h-full w-full" /></div>}
         </div>
         <p className="mt-6 text-[12.5px] font-medium uppercase tracking-[0.08em] text-mute">Design Book</p>
-        <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-[-0.025em] md:text-[38px]">{look.name} · {plan.name}</h1>
-        <p className="mt-2 max-w-xl text-[15px] leading-6 text-ink-soft">{look.story}</p>
+        <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-[-0.025em] md:text-[38px]">{title} · {plan.name}</h1>
+        <p className="mt-2 max-w-xl text-[15px] leading-6 text-ink-soft">{story}</p>
+        {resolved.design.household && <p data-testid="book-household" className="mt-2 max-w-xl text-[13.5px] text-ink-soft">{describeHousehold(resolved.design.household, plan)}</p>}
         <dl className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
           <div><dt className="text-[12px] text-mute">Estimated total</dt><dd data-testid="book-total" className="tabular mt-0.5 text-[20px] font-semibold">{egpShort(bom.total)}</dd></div>
           <div><dt className="text-[12px] text-mute">Grade</dt><dd data-testid="book-grade" className="mt-0.5 text-[15px] font-medium">{mixed ? 'Mixed' : GRADE_LABEL[resolved.design.grade]}</dd></div>
@@ -193,7 +202,9 @@ export default function DesignBook({ c, renders = [] }: { c: Compiled; renders?:
       <Section id="notes" title="Notes">
         <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-ink-soft">
           {spec.notes.map((n) => <li key={n}>{n}</li>)}
-          {look.rules.map((r) => <li key={r}>{look.name}: {r}</li>)}
+          {!summary && look.rules.map((r) => <li key={r}>{look.name}: {r}</li>)}
+          {summary && <li>Designed from your taste: every piece and finish was chosen from the whole catalogue for {summary.name.toLowerCase()}.</li>}
+          <li className="no-print">For contractors: the <a href="/package" className="text-ink underline">Wright package</a> has the bill of quantities, trade drawings, buying plan and stage checklists.</li>
         </ul>
       </Section>
     </article>

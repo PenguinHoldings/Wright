@@ -166,7 +166,10 @@ export default function Configurator() {
               <li key={t} className="flex justify-between text-[13px]"><span className="text-ink-soft">{t}</span><span className="tabular">{egp(v)}</span></li>
             ))}
           </ul>
-          <Link href="/book" className="mt-4 flex h-10 items-center justify-center rounded-full bg-ink text-[13px] font-medium text-panel">Open the Design Book</Link>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Link href="/book" className="flex h-10 items-center justify-center rounded-full bg-ink text-[13px] font-medium text-panel">Design Book</Link>
+            <Link href="/package" data-testid="open-package" className="flex h-10 items-center justify-center rounded-full bg-panel text-[13px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">Contractor package</Link>
+          </div>
         </div>
         <div className="flex min-h-0 flex-1 flex-col px-6 py-4">
           <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-mute">Ask Wright</p>
