@@ -23,6 +23,7 @@ function compact(d: Design) {
     p: d.plan, l: d.look, g: d.grade, b: d.budget_egp ?? undefined, f: Object.keys(d.finishes).length ? d.finishes : undefined, r: Object.keys(rooms).length ? rooms : undefined,
     // A taste profile travels without its answer history (that stays with the owner).
     t: d.taste ? { ...d.taste, answers: undefined } : undefined,
+    h: d.household ? { ...d.household, members: d.household.members.map((m) => ({ ...m, taste: { ...m.taste, answers: undefined } })) } : undefined,
   }
 }
 
@@ -32,12 +33,18 @@ export function encodeDesign(d: Design): string {
 
 export function decodeDesign(token: string): Design | null {
   try {
-    const c = JSON.parse(fromBase64Url(token)) as { p: string; l: string; g: string; b?: number; f?: object; r?: object; t?: object }
-    const parsed = Design.safeParse({ version: 1, plan: c.p, look: c.l, grade: c.g, budget_egp: c.b ?? null, finishes: c.f ?? {}, rooms: c.r ?? {}, ...(c.t ? { taste: c.t } : {}) })
+    const c = JSON.parse(fromBase64Url(token)) as { p: string; l: string; g: string; b?: number; f?: object; r?: object; t?: object; h?: object }
+    const parsed = Design.safeParse({ version: 1, plan: c.p, look: c.l, grade: c.g, budget_egp: c.b ?? null, finishes: c.f ?? {}, rooms: c.r ?? {}, ...(c.t ? { taste: c.t } : {}), ...(c.h ? { household: c.h } : {}) })
     return parsed.success ? parsed.data : null
   } catch {
     return null
   }
+}
+
+/** Any small JSON payload as a URL-safe token (partner invites). */
+export const encodeJson = (v: unknown) => toBase64Url(JSON.stringify(v))
+export function decodeJson<T>(token: string): T | null {
+  try { return JSON.parse(fromBase64Url(token)) as T } catch { return null }
 }
 
 export const posterFor = (planId: string, lookId: string, room?: string) =>

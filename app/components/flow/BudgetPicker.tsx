@@ -1,8 +1,8 @@
 'use client'
 
 import {
-  GRADES, GRADE_LABEL, compile, defaultDesign, entry, fitBudget, look as getLook, plan as getPlan, styleSummary, tasteDesign,
-  type Design, type FitResult, type Grade, type Profile,
+  GRADES, GRADE_LABEL, compile, defaultDesign, entry, fitBudget, look as getLook, plan as getPlan, householdDesign, setTaste, styleSummary, tasteDesign,
+  type Design, type FitResult, type Grade, type Household, type Member, type Profile,
 } from '@wright/engine'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -11,10 +11,19 @@ import { track } from '@/lib/analytics'
 import { forgetCurrentProject } from '@/lib/projects'
 
 /** Grade or budget for a design — from a ready-made look, or from a taste profile. */
-export default function BudgetPicker({ planId, lookId, taste }: { planId: string; lookId?: string; taste?: Profile }) {
+export interface HouseholdChoice { members: [Member, Member]; mode: Household['mode']; rooms?: Record<string, 0 | 1>; shared?: Profile | null }
+
+export default function BudgetPicker({ planId, lookId, taste, household }: { planId: string; lookId?: string; taste?: Profile; household?: HouseholdChoice }) {
   const router = useRouter()
   const plan = getPlan(planId)
-  const make = useMemo(() => (g: Grade) => (taste ? tasteDesign(planId, taste, g) : defaultDesign(planId, lookId, g)), [planId, lookId, taste])
+  const make = useMemo(() => (g: Grade): Design => {
+    if (household) {
+      const d = householdDesign(planId, household.members, household.mode, g, household.rooms)
+      // A tie-break round refined the blend together: that refined profile leads.
+      return household.shared ? setTaste(d, household.shared) : d
+    }
+    return taste ? tasteDesign(planId, taste, g) : defaultDesign(planId, lookId, g)
+  }, [planId, lookId, taste, household])
   const styleName = useMemo(() => (taste ? styleSummary(make('super_lux')).name : getLook(lookId ?? make('super_lux').look).name), [taste, lookId, make])
   const byGrade = useMemo(() => new Map(GRADES.map((g) => {
     const c = compile(make(g))
@@ -42,7 +51,7 @@ export default function BudgetPicker({ planId, lookId, taste }: { planId: string
     if (mode === 'budget' && fit) d = fit.design
     forgetCurrentProject()
     s.open(d)
-    track('design_built', { plan: planId, look: d.look, taste: !!taste, grade: d.grade, mode, total: Math.round(compile(d).bom.total) })
+    track('design_built', { plan: planId, look: d.look, taste: !!taste, household: household?.mode ?? null, grade: d.grade, mode, total: Math.round(compile(d).bom.total) })
     router.push('/design')
   }
 
@@ -51,7 +60,7 @@ export default function BudgetPicker({ planId, lookId, taste }: { planId: string
   return (
     <section className="mx-auto max-w-4xl px-5 py-10">
       <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[34px]">How far do you want to go?</h1>
-      <p className="mt-2 text-[15px] text-ink-soft">{styleName} in your {plan.name.toLowerCase()}. Totals include finishes, furniture, labour and services.</p>
+      <p className="mt-2 text-[15px] text-ink-soft">{styleName} in {household ? `${household.members[0].name} and ${household.members[1].name}'s` : 'your'} {plan.name.toLowerCase()}. Totals include finishes, furniture, labour and services.</p>
 
       <div className="mt-6 inline-flex rounded-full bg-inset p-1 text-[13px]">
         {(['grade', 'budget'] as const).map((m) => (

@@ -1,6 +1,6 @@
 'use client'
 
-import { GRADES, GRADE_LABEL, LOOKS, setGrade, totalOf, type Design } from '@wright/engine'
+import { GRADES, GRADE_LABEL, LOOKS, describeHousehold, plan as getPlan, setGrade, totalOf, type Design } from '@wright/engine'
 import Link from 'next/link'
 import { useMemo } from 'react'
 import { StyleCard } from '@/components/taste/TasteFlow'
@@ -19,6 +19,7 @@ export default function TasteSheet({ design, onClose }: { design: Design; onClos
   if (!design.taste) return null
   return (
     <Sheet open onClose={onClose} title="Your style" subtitle="Adjust it — the whole home follows" testId="taste-sheet">
+      {design.household && <p data-testid="household-summary" className="mb-3 rounded-2xl bg-inset px-4 py-3 text-[13px] text-ink-soft">{describeHousehold(design.household, getPlan(design.plan))}</p>}
       <StyleCard planId={design.plan} profile={design.taste} onChange={setTaste} />
       <p className="mb-2 mt-5 text-[12px] font-medium uppercase tracking-[0.06em] text-mute">Grade</p>
       <div className="grid grid-cols-3 gap-2">

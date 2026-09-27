@@ -2,17 +2,18 @@
 
 import { useSyncExternalStore } from 'react'
 import BudgetPicker from '@/components/flow/BudgetPicker'
-import { useTaste } from '@/lib/taste-store'
+import { resolvedHousehold, useTaste } from '@/lib/taste-store'
 
 const subscribe = () => () => {}
 
-/** The budget step for a taste design: the profile comes from the taste flow (client-side). */
-export default function TasteBudget({ planId }: { planId: string }) {
+/** The budget step for a taste design (or a couple's): the profile comes from the taste flow. */
+export default function TasteBudget({ planId, household }: { planId: string; household?: boolean }) {
   const client = useSyncExternalStore(subscribe, () => true, () => false)
-  const profile = useTaste((s) => s.profile)
+  const state = useTaste()
   if (!client) return null
-  if (!profile) {
+  if (!state.profile) {
     return <p className="px-5 py-16 text-center text-[14px] text-mute">No taste yet — <a href={`/start/taste?plan=${planId}`} className="text-ink underline">start with your taste</a>.</p>
   }
-  return <BudgetPicker planId={planId} taste={profile} />
+  const h = household ? resolvedHousehold(state) : null
+  return <BudgetPicker planId={planId} taste={state.profile} household={h ?? undefined} />
 }

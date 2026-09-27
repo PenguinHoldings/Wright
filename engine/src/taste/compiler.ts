@@ -211,6 +211,8 @@ export interface StylePicks {
 export function compileStyle(
   p: Profile, plan: Plan, grades: Record<string, Grade>, doorGrade: Grade,
   layouts: Record<string, LayoutVariant>, surfacesFor: (t: RoomType) => Surface[], slotsFor: (t: RoomType) => readonly Slot[],
+  /** Households decided by room: the profile that leads each room's furniture. */
+  roomProfiles: Record<string, Profile> = {},
 ): StylePicks {
   const needs: [Surface, Grade][] = [['doors', doorGrade]]
   for (const r of plan.rooms) for (const s of surfacesFor(r.type)) needs.push([s, grades[r.id]!])
@@ -219,7 +221,7 @@ export function compileStyle(
   const rooms: StylePicks['rooms'] = {}
   for (const r of plan.rooms) {
     const slots = slotsFor(r.type)
-    rooms[r.id] = slots.length ? compileRoom(p, r.type, grades[r.id]!, layouts[r.id]!, slots, home) : {}
+    rooms[r.id] = slots.length ? compileRoom(roomProfiles[r.id] ?? p, r.type, grades[r.id]!, layouts[r.id]!, slots, home) : {}
   }
   return { finishes, rooms }
 }

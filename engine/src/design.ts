@@ -80,7 +80,7 @@ export function listOptions(d: Design, roomId: string, target: Slot | Surface): 
     if (!slotsFor(x.room.type).includes(slot) || !x.layout.placements.some((p) => p.slot === slot)) {
       throw new Error(`${x.room.name} has no ${slot}. It has: ${Object.keys(x.furniture).join(', ')}`)
     }
-    return offeredOptions(d, r.look, slot, 'furniture', x.grade, x.room.type, x.layout, x.furniture[slot]?.id).map((e) => view(e, x.furniture[slot]?.id))
+    return offeredOptions(d, r.look, slot, 'furniture', x.grade, x.room.type, x.layout, x.furniture[slot]?.id, 8, x.room.id).map((e) => view(e, x.furniture[slot]?.id))
   }
   throw new Error(`Unknown target ${target}`)
 }

@@ -4,11 +4,14 @@
  * from its seed's target profile (engine/src/taste/learn.ts SEEDS), so its tags are known.
  *   app/public/taste/seeds/<id>.png  (original)  →  <id>.jpg (900 px, what the app loads)
  *
+ * Style references (docs/inspo/seeds/<id>/*.jpg, Unsplash — see SOURCES.md) are attached as
+ * guidance only: mood, palette, materials and furniture language, never their layout.
+ *
  * Usage: node scripts/seeds.mjs [id …] [--force]
  * Needs: `codex login` with a ChatGPT account. CODEX_MODEL overrides the model.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import sharp from 'sharp'
 
@@ -32,9 +35,15 @@ for (const s of seeds) {
   const jpg = resolve(out, `${s.id}.jpg`)
   if (!force && existsSync(jpg)) { console.log('·', s.id, '(exists)'); continue }
   if (force || !existsSync(png)) {
-    const instruction = `Use your image generation tool to create ONE image from this prompt, landscape 3:2 if you can choose, then save it in the current directory as ${s.id}.png. Do not write any code or other files. Prompt: ${s.prompt}`
+    const refDir = resolve(root, 'docs', 'inspo', 'seeds', s.id)
+    const refs = existsSync(refDir) ? readdirSync(refDir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).map((f) => resolve(refDir, f)) : []
+    const guidance = refs.length
+      ? ' The attached photos are STYLE REFERENCES ONLY: take their mood, palette, materials and furniture language, but create a new, original room — do not copy their layout, composition or any specific object.'
+      : ''
+    const instruction = `Use your image generation tool to create ONE image from this prompt, landscape 3:2 if you can choose, then save it in the current directory as ${s.id}.png. Do not write any code or other files.${guidance} Prompt: ${s.prompt}`
     // The prompt goes on stdin (`-`): on Windows codex is a shell shim, and a shell would split it.
-    const r = spawnSync('codex', ['exec', '--skip-git-repo-check', '-m', model, '-c', 'model_reasoning_effort=low', '-C', out, '-'], { input: instruction, encoding: 'utf8', shell: process.platform === 'win32' })
+    const images = refs.flatMap((f) => ['-i', `"${f}"`])
+    const r = spawnSync('codex', ['exec', '--skip-git-repo-check', '-m', model, '-c', 'model_reasoning_effort=low', '-C', `"${out}"`, '-', ...images], { input: instruction, encoding: 'utf8', shell: process.platform === 'win32' })
     if (!existsSync(png)) { console.error('✗', s.id, (r.stderr || r.stdout).split('\n').filter((l) => /error/i.test(l)).slice(-2).join(' ')); continue }
   }
   await sharp(png).resize(900).jpeg({ quality: 80, mozjpeg: true }).toFile(jpg)

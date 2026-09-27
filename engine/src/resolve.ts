@@ -7,6 +7,7 @@
  */
 import { CATALOG, entry, look as getLook, plan as getPlan } from './data'
 import { compileStyle, rankOptions } from './taste/compiler'
+import { roomProfile } from './taste/household'
 import type { Profile } from './taste/profile'
 import { fitsEnvelope } from './validate'
 import {
@@ -76,10 +77,17 @@ export function poolFurniture(slot: Slot, grade: Grade, layout?: LayoutVariant):
  * The options offered for a slot or surface: the look's vetted options, or — for a taste design —
  * the pool ranked by the profile (best first, vetoes removed, the current pick always included).
  */
-export function offeredOptions(design: Design, look: Look, target: Slot | Surface, kind: 'finish' | 'furniture', grade: Grade, roomType: RoomType, layout?: LayoutVariant, current?: string, n = 8): CatalogEntry[] {
+export function offeredOptions(design: Design, look: Look, target: Slot | Surface, kind: 'finish' | 'furniture', grade: Grade, roomType: RoomType, layout?: LayoutVariant, current?: string, n = 8, roomId?: string): CatalogEntry[] {
   if (!design.taste) return kind === 'finish' ? finishOptions(look, target as Surface, grade) : furnitureOptions(look, target as Slot, grade, layout)
   const pool = kind === 'finish' ? poolFinishes(target as Surface, grade) : poolFurniture(target as Slot, grade, layout)
-  return rankOptions(design.taste, pool, roomType, n, current)
+  // Finishes run through the whole home (the household's blend); furniture follows the room's lead.
+  const taste = kind === 'finish' || !roomId ? design.taste : roomProfile(design.household, design.taste, roomId)
+  return rankOptions(taste, pool, roomType, n, current)
+}
+
+/** The profile that leads a room (a household decided by room), else the design's profile. */
+export function tasteFor(design: Design, roomId: string): Profile | undefined {
+  return design.taste ? roomProfile(design.household, design.taste, roomId) : undefined
 }
 
 export function layoutFor(plan: Plan, roomId: string, layoutId?: string): LayoutVariant {
@@ -95,7 +103,8 @@ export function resolveDesign(design: Design): ResolvedDesign {
   const taste: Profile | undefined = design.taste
   const layouts = Object.fromEntries(plan.rooms.map((r) => [r.id, layoutFor(plan, r.id, design.rooms[r.id]?.layout)]))
   const style = taste
-    ? compileStyle(taste, plan, Object.fromEntries(plan.rooms.map((r) => [r.id, effectiveGrade(design, r.id)])), design.grade, layouts, surfacesFor, slotsFor)
+    ? compileStyle(taste, plan, Object.fromEntries(plan.rooms.map((r) => [r.id, effectiveGrade(design, r.id)])), design.grade, layouts, surfacesFor, slotsFor,
+      Object.fromEntries(plan.rooms.map((r) => [r.id, roomProfile(design.household, taste, r.id)])))
     : undefined
 
   const rooms = plan.rooms.map((room): ResolvedRoom => {

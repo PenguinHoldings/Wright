@@ -32,7 +32,11 @@ const S = (lightness: number, temperature: number, saturation: number, ornament:
 const seed = (id: string, title: string, scales: Profile['scales'], sets: Profile['sets'], textiles: Record<string, number>, prompt: string): Seed =>
   ({ id, title, profile: { ...emptyProfile(), scales, sets, multi: { textiles } }, prompt })
 
-const ROOM = 'Photorealistic interior photograph of the living room of a new apartment in a Cairo compound, 2.9 m ceiling, large window, natural daylight, shot at eye level with a 28 mm lens, no people, no text.'
+/**
+ * Only the essentials are shared; room, camera, light and signature differ per seed so the nine
+ * read as nine different homes at thumbnail size (they must span the taste space).
+ */
+const ROOM = 'Photorealistic editorial interior photograph, a real lived-in new apartment in a Cairo compound, 2.9 m ceiling, no people, no text, no watermark.'
 
 /**
  * Nine starting points spanning the taste space (not the four looks): light ↔ dark, warm ↔
@@ -41,31 +45,31 @@ const ROOM = 'Photorealistic interior photograph of the living room of a new apa
 export const SEEDS: readonly Seed[] = [
   seed('warm-minimal', 'Warm minimal', S(0.75, 0.5, -0.5, -0.7, 0, -0.6, -0.2),
     { wood_tone: { pale: 1, mid: 0.2, dark: -0.8 }, neutral: { cream: 1, beige: 0.8, grey: -0.5 }, floor: { stone: 1, wood: 0.5 }, metal: { brass: 0.4 } },
-    { linen: 1, boucle: 0.3 }, `${ROOM} Warm minimal: limewashed cream walls, travertine-look floor, pale oak, low linen sofa, one olive accent, nothing on the surfaces.`),
+    { linen: 1, boucle: 0.3 }, `${ROOM} WARM MINIMAL living room, straight-on symmetrical view of one wall, soft overcast morning light, 35 mm. Limewashed cream walls, honed travertine floor, a long low linen sofa, a pale oak block coffee table, one olive cushion, completely bare surfaces, a single paper lamp. Calm, tonal, almost empty.`),
   seed('japandi', 'Japandi', S(0.55, 0.3, -0.6, -0.8, -0.4, -0.5, -0.3),
     { wood_tone: { pale: 0.8, mid: 0.6, dark: -0.2 }, neutral: { greige: 1, beige: 0.6, white: 0.3 }, floor: { wood: 1 }, metal: { black: 0.6 } },
-    { linen: 0.8, rattan: 0.3 }, `${ROOM} Japandi: greige plaster walls, wide oak floor, low rectilinear furniture, black metal details, paper pendant, a single branch in a vase.`),
+    { linen: 0.8, rattan: 0.3 }, `${ROOM} JAPANDI dining nook seen from low, sitting eye height, raking afternoon light through a slatted timber screen, 35 mm. Greige plaster, dark-stained oak table on thick legs, woven-seat chairs, black metal details, a paper lantern pendant, a single branch in a stoneware vase. Rectilinear, sparse, wabi-sabi.`),
   seed('quiet-luxury', 'Quiet luxury', S(0.1, 0.4, -0.3, 0.1, 0.5, -0.5, 0.4),
     { wood_tone: { dark: 1, mid: 0.3, pale: -0.6 }, stone: { marble: 1, travertine: 0.6 }, neutral: { greige: 1, beige: 0.5 }, accent: { brown: 0.8, green: 0.4 }, metal: { bronze: 1 } },
-    { boucle: 1, leather: 0.6 }, `${ROOM} Quiet luxury: warm greige walls, veined marble, dark walnut joinery, curved ivory bouclé sofa, bronze details, a chocolate accent chair, evening light.`),
+    { boucle: 1, leather: 0.6 }, `${ROOM} QUIET LUXURY living room at dusk, lamps on, three-quarter view, 24 mm. Floor-to-ceiling book-matched veined marble wall, dark walnut joinery with fluting, a curved ivory bouclé sofa, a chocolate leather lounge chair, bronze floor lamp, deep wool rug. Hushed, expensive, warm pools of light.`),
   seed('modern-classic', 'Modern classic', S(0.7, 0.2, -0.3, 0.7, 0.1, -0.2, 0.7),
     { wood_tone: { dark: 0.4, mid: 0.2 }, stone: { marble: 1 }, neutral: { white: 1, cream: 0.6 }, accent: { blue: 0.8 }, metal: { brass: 1 }, walls: { panelling: 1 }, ceiling: { coffered: 0.8, cove: 0.5 } },
-    { velvet: 0.8, linen: 0.3 }, `${ROOM} Modern classic: ivory walls with painted mouldings, calacatta marble floor, symmetrical tufted sofa, navy velvet accents, satin brass, cove light.`),
+    { velvet: 0.8, linen: 0.3 }, `${ROOM} MODERN CLASSIC salon, perfectly symmetrical view toward double doors, bright daylight, 28 mm. Ivory walls with tall painted wall mouldings, herringbone parquet, a pair of navy velvet armchairs facing a tufted sofa, marble fireplace-style console, satin brass sconces, crystal-free modern chandelier. Formal, Parisian, balanced.`),
   seed('boho', 'Boho', S(0.5, 0.8, 0.4, 0.2, 0.2, 0.7, -0.6),
     { wood_tone: { mid: 1, pale: 0.4 }, neutral: { white: 0.6, beige: 0.8 }, accent: { terracotta: 1, mustard: 0.7, green: 0.6 }, floor: { stone: 0.6, terrazzo: 0.4 } },
-    { rattan: 1, linen: 0.5 }, `${ROOM} Boho: warm white walls, clay and mustard textiles, rattan chairs, kilim rug, mid-oak, many plants, layered but tidy.`),
+    { rattan: 1, linen: 0.5 }, `${ROOM} BOHO living corner, close and intimate, golden late-afternoon sun with plant shadows, 35 mm. Warm white walls hung with woven baskets, a rust and mustard kilim rug, a rattan peacock chair, a low linen sofa piled with patterned cushions, many plants in terracotta pots, macramé. Layered, colourful, relaxed.`),
   seed('mediterranean', 'Mediterranean', S(0.7, 0.7, 0.2, 0.1, 0.6, 0.1, -0.2),
     { wood_tone: { mid: 0.8, dark: 0.2 }, neutral: { white: 1, cream: 0.6 }, accent: { terracotta: 1, blue: 0.4 }, stone: { travertine: 0.8, terrazzo: 0.4 }, doors: { arched: 1 }, walls: { limewash: 1 } },
-    { linen: 0.8, rattan: 0.5 }, `${ROOM} Mediterranean: white limewash walls, arched openings, terracotta and travertine, linen slipcovers, rounded forms, warm sun.`),
+    { linen: 0.8, rattan: 0.5 }, `${ROOM} MEDITERRANEAN living room framed through a deep rounded archway, hard bright midday sun and blue sky, 24 mm. Rough white limewash walls, terracotta tile floor, built-in plaster bench with linen cushions, olive tree in a clay pot, a rustic wood table, a touch of blue. Sun-bleached, sculptural, rounded forms.`),
   seed('moody', 'Deep and moody', S(-0.6, 0.3, 0.2, 0.2, 0.2, -0.2, 0.3),
     { wood_tone: { dark: 1, mid: 0.3, pale: -0.7 }, neutral: { greige: 0.6, grey: 0.4 }, accent: { green: 1, brown: 0.8, black: 0.5 }, metal: { bronze: 0.8, brass: 0.5 }, stone: { dark: 0.8 } },
-    { velvet: 1, leather: 0.7 }, `${ROOM} Deep and moody: forest-green drenched walls, dark walnut, velvet sofa, dark stone, bronze lamps, warm pools of light.`),
+    { velvet: 1, leather: 0.7 }, `${ROOM} DEEP AND MOODY den at night, only lamplight, low angle, 35 mm. Walls, ceiling and panelling all drenched in dark forest green, a cognac leather chesterfield, dark walnut shelving, a dark stone coffee table, bronze lamps, velvet cushions. Enveloping, dramatic, cosy.`),
   seed('cool-contemporary', 'Cool contemporary', S(0.6, -0.4, -0.7, -0.6, -0.6, -0.5, 0.2),
     { wood_tone: { none: 0.6, pale: 0.3, dark: -0.3 }, neutral: { grey: 1, white: 0.8, greige: 0.2 }, metal: { chrome: 0.8, black: 0.6 }, stone: { marble: 0.4 }, floor: { stone: 1 } },
-    { leather: 0.6, boucle: 0.3 }, `${ROOM} Cool contemporary: white and light-grey palette, large porcelain slabs, crisp rectilinear sofa, chrome and black metal, gallery-like calm.`),
+    { leather: 0.6, boucle: 0.3 }, `${ROOM} COOL CONTEMPORARY open living space, wide one-point perspective, crisp even daylight, 20 mm. White and cool light-grey palette, huge grey porcelain slabs, a low modular grey sofa, black metal and chrome details, a linear fireplace, one large abstract black-and-white artwork. Architectural, gallery-like, cool.`),
   seed('mid-century', 'Mid-century', S(0.3, 0.5, 0.3, -0.2, 0.3, 0.2, 0),
     { wood_tone: { mid: 1, dark: 0.5 }, neutral: { cream: 0.6, beige: 0.5 }, accent: { mustard: 0.9, green: 0.6, blue: 0.4 }, metal: { brass: 0.7 }, floor: { wood: 1 } },
-    { leather: 0.6, velvet: 0.3 }, `${ROOM} Mid-century: teak and walnut on slim tapered legs, mustard and olive upholstery, parquet floor, globe pendant, brass details.`),
+    { leather: 0.6, velvet: 0.3 }, `${ROOM} MID-CENTURY living room, three-quarter view, warm midday light, 28 mm. Teak sideboard and walnut pieces on slim tapered legs, a burnt-orange sofa, an olive lounge chair, parquet floor, a sputnik brass pendant, a gallery wall of graphic prints, a sage green accent wall. Retro, playful, graphic.`),
 ]
 
 /** The profile implied by the starting points someone tapped (S3): their average, still unsure. */

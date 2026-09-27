@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { Household } from './taste/household'
 import { Profile } from './taste/profile'
 
 /** Plan coordinates in metres: x east, y north. */
@@ -280,5 +281,7 @@ export const Design = z.object({
    * option that fits may be chosen; `look` is then the nearest look (name, render style).
    */
   taste: Profile.optional(),
+  /** Two people's tastes and how they were resolved (blend / by room / tie-break). */
+  household: Household.optional(),
 })
 export type Design = z.infer<typeof Design>

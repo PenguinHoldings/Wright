@@ -38,6 +38,9 @@ for (const size of sizes) {
   await page.waitForSelector('[data-testid=who-solo]')
   check((await title()) === "Who's designing?", 'S1 who is designing')
   await page.click('[data-testid=who-couple]')
+  await page.fill('[data-testid=name-me]', 'Omar')
+  await page.fill('[data-testid=name-partner]', 'Sara')
+  await page.click('[data-testid=who-next]')
 
   check((await title()) === 'How you live', 'S2 how you live')
   await page.click('[data-testid=life-kids]')

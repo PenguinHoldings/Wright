@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  SLOT_LABEL, SURFACE_LABEL, entry, listOptions, plan as getPlan, swap, totalOf, whyThis,
+  SLOT_LABEL, SURFACE_LABEL, entry, listOptions, plan as getPlan, swap, tasteFor, totalOf, whyThis,
   type CatalogEntry, type Design, type OptionView,
 } from '@wright/engine'
 import { Check } from 'lucide-react'
@@ -56,7 +56,7 @@ export default function OptionSheet({ design, selection, onClose }: { design: De
   const label = selection.kind === 'slot' ? SLOT_LABEL[selection.slot] : SURFACE_LABEL[selection.surface]
   const current = options.find((o) => o.current)
   // Taste designs explain every option in plain words (docs/taste-design.md §5 "Why this?").
-  const why = (id: string) => (design.taste && room ? whyThis(design.taste, id, room.type) : [])
+  const why = (id: string) => { const t = room ? tasteFor(design, room.id) : undefined; return t && room ? whyThis(t, id, room.type) : [] }
 
   return (
     <Sheet

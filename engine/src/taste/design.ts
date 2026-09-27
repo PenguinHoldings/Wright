@@ -5,6 +5,7 @@
 import { LOOKS, plan as getPlan } from '../data'
 import { resolveDesign } from '../resolve'
 import { Design, type Grade } from '../types'
+import { blend, Household, proposeRooms, type Member } from './household'
 import { lookProfile, nearestLook } from './looks'
 import { recolour } from './palette'
 import { tagsOf } from './pool'
@@ -17,6 +18,18 @@ export function tasteDesign(planId: string, profile: Profile, grade: Grade = 'su
   getPlan(planId)
   const taste = Profile.parse(profile)
   return Design.parse({ version: 1, plan: planId, look: nearestLook(taste).id, grade, budget_egp: null, finishes: {}, rooms: {}, taste })
+}
+
+/**
+ * A couple's design (S7): the blend drives the whole home; `rooms` mode lets one person lead
+ * chosen rooms (Wright proposes the split when none is given); `tiebreak` starts from the blend
+ * and is refined by a shared round (`setTaste` with the refined profile).
+ */
+export function householdDesign(planId: string, members: [Member, Member], mode: Household['mode'], grade: Grade = 'super_lux', rooms?: Record<string, 0 | 1>): Design {
+  const plan = getPlan(planId)
+  const [a, b] = members.map((m) => ({ ...m, taste: Profile.parse(m.taste) })) as [Member, Member]
+  const household = Household.parse({ members: [a, b], mode, rooms: mode === 'rooms' ? (rooms ?? proposeRooms(a.taste, b.taste, plan)) : {} })
+  return { ...tasteDesign(planId, blend(a.taste, b.taste), grade), household }
 }
 
 /** Replace a design's profile: layouts, grades and budget stay; choices re-derive from taste. */
