@@ -180,7 +180,7 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
   for (const d of model.decor ?? []) {
     const id = `procedural-item_${safe(model.planId)}-decor-${safe(d.id)}`
     // The view out (roomId 'outside') is for room views only; the dollhouse stays clean.
-    nodes[id] = { ...decorNode(id, levelId, d), visible: !(cut && (d.kind === 'curtain' || d.roomId === 'outside')) } as AnyNode
+    nodes[id] = { ...decorNode(id, levelId, d, mats), visible: !(cut && (d.kind === 'curtain' || d.roomId === 'outside')) } as AnyNode
     children.push(id)
     inRoom(d.roomId, id)
   }
@@ -231,8 +231,11 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
 export function itemNode(id: string, levelId: string, item: SceneItem, mats: MaterialBundle) {
   const recipe = RECIPES[item.model.recipe as keyof typeof RECIPES]
   const slots: Record<string, string> = {}
-  for (const [slot, hex] of Object.entries(item.model.colors)) slots[slot] = hex
-  void mats
+  const mirror = item.slot === 'bath_mirror' || /mirror/i.test(item.name)
+  for (const [slot, hex] of Object.entries(item.model.colors)) {
+    const def = recipe.slots.find((s) => s.id === slot)
+    slots[slot] = def ? mats.slotRef(def, hex, { mirror }) : hex
+  }
   return ProceduralItemNode.parse({
     id, name: item.name, parentId: levelId, recipe,
     parameters: item.model.params,
@@ -243,11 +246,21 @@ export function itemNode(id: string, levelId: string, item: SceneItem, mats: Mat
   })
 }
 
-export function decorNode(id: string, levelId: string, d: SceneDecor) {
+export function decorNode(id: string, levelId: string, d: SceneDecor, mats?: MaterialBundle) {
+  const recipe = RECIPES[d.kind]
+  const slots: Record<string, string> = {}
+  for (const [slot, hex] of Object.entries(d.model.colors)) {
+    const def = recipe.slots.find((s) => s.id === slot)
+    slots[slot] = def && mats ? mats.slotRef(def, hex) : hex
+  }
+  if (d.kind === 'backplate' && mats) {
+    const { plate = 0, width = 30, height = 20 } = d.model.params
+    slots.view = mats.backplateRef(plate, width, height)
+  }
   return ProceduralItemNode.parse({
-    id, name: d.kind, parentId: levelId, recipe: RECIPES[d.kind],
+    id, name: d.kind, parentId: levelId, recipe,
     parameters: d.model.params,
-    slots: { ...d.model.colors },
+    slots,
     position: [d.at[0], d.elevation, -d.at[1]],
     rotation: [0, headingToRotationY(d.rot), 0],
     metadata: meta({ decorId: d.id, roomId: d.roomId }),

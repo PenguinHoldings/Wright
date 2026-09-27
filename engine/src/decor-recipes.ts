@@ -46,20 +46,48 @@ export const cushionRecipe: Recipe = {
   constraints: [],
 }
 
-/** A floor plant: a pot and three stacked leaf masses. */
+/**
+ * A floor plant (a fiddle-leaf fig): pot, soil, a trunk with two branches and a canopy of
+ * individually angled leaves spread by the golden angle — stacked blobs read as a toy.
+ */
+const LEAVES = 54
+const leafShapes = Array.from({ length: LEAVES }, (_, i) => {
+  const a = i * 2.39996 // golden angle
+  const v = 1 - (2 * (i + 0.5)) / LEAVES // +1 top … −1 bottom of the canopy
+  const ring = Math.sqrt(1 - v * v)
+  const r = 0.55 + 0.45 * ((i * 7) % 5) / 4 // not every leaf on the shell
+  const round = (x: number) => Math.round(x * 1000) / 1000
+  const canopy = sub('height', 'pot')
+  return {
+    id: `leaf${i}`, primitive: 'roundedBox' as const, slot: i % 3 === 0 ? 'leaves_light' : 'leaves', radius: 0.0025,
+    size: [mul(0.3, 'width'), 0.006, mul(0.14, 'width')] as [Expr, Expr, Expr],
+    position: [
+      mul('width', round(0.36 * r * ring * Math.cos(a))),
+      add('pot', mul(canopy, round(0.64 + 0.27 * v * r))),
+      mul('depth', round(0.36 * r * ring * Math.sin(a))),
+    ] as [Expr, Expr, Expr],
+    // Point each leaf outward from the canopy, raised at the top and drooping below.
+    rotation: [round(((i * 13) % 7 - 3) * 0.08), round(-a), round(Math.atan2(v, ring) * 0.7 - 0.15)] as [Expr, Expr, Expr],
+  }
+})
 export const plantRecipe: Recipe = {
-  version: 1, name: 'Plant', description: 'A potted floor plant.',
+  version: 1, name: 'Plant', description: 'A potted fiddle-leaf fig.',
   parameters: [p('width', 'Width', 0.6, 0.3, 1.2, { axis: 'x' }), p('depth', 'Depth', 0.6, 0.3, 1.2, { axis: 'z' }), p('height', 'Height', 1.5, 0.6, 2.4, { axis: 'y' }), p('pot', 'Pot height', 0.4, 0.2, 0.7)],
-  slots: [{ id: 'pot', label: 'Pot', color: '#b8653f' }, { id: 'leaves', label: 'Leaves', color: '#56663f' }],
+  slots: [
+    { id: 'pot', label: 'Pot', color: '#b8653f' }, { id: 'leaves', label: 'Leaves', color: '#56663f' },
+    { id: 'leaves_light', label: 'Young leaves', color: '#6f8248' }, { id: 'trunk', label: 'Trunk', color: '#6b5a45', finish: 'wood' },
+    { id: 'soil', label: 'Soil', color: '#3a3029' },
+  ],
   parts: [
     { id: 'pot', label: 'Pot', count: 1, shapes: [{ id: 'pot', primitive: 'cylinder', slot: 'pot', size: [mul(0.6, 'width'), 'pot', mul(0.6, 'depth')], position: [0, half('pot'), 0] }] },
-    { id: 'stem', label: 'Stem', count: 1, shapes: [{ id: 'stem', primitive: 'cylinder', slot: 'leaves', size: [0.04, sub('height', 'pot'), 0.04], position: [0, add('pot', half(sub('height', 'pot'))), 0] }] },
-    { id: 'leaves', label: 'Leaves', count: 3, shapes: [{
-      id: 'leaf', primitive: 'roundedBox', slot: 'leaves', radius: 0.12,
-      size: [mul('width', sub(1, mul(0.18, 'index'))), mul(0.32, sub('height', 'pot')), mul('depth', sub(1, mul(0.18, 'index')))],
-      position: [mul(0.04, sub('index', 1)), add('pot', mul(sub('height', 'pot'), add(0.3, mul(0.25, 'index')))), mul(-0.03, 'index')],
-      rotation: [0, mul(0.7, 'index'), 0],
+    { id: 'soil', label: 'Soil', count: 1, shapes: [{ id: 'soil', primitive: 'cylinder', slot: 'soil', size: [mul(0.55, 'width'), 0.02, mul(0.55, 'depth')], position: [0, sub('pot', 0.02), 0] }] },
+    { id: 'trunk', label: 'Trunk', count: 1, shapes: [{ id: 'trunk', primitive: 'cylinder', slot: 'trunk', size: [0.035, mul(0.62, sub('height', 'pot')), 0.035], position: [0, add('pot', mul(0.31, sub('height', 'pot'))), 0] }] },
+    { id: 'branches', label: 'Branches', count: 2, shapes: [{
+      id: 'branch', primitive: 'cylinder', slot: 'trunk', size: [0.022, mul(0.3, sub('height', 'pot')), 0.022],
+      position: [mul(sub('index', 0.5), mul(0.12, 'width')), add('pot', mul(0.6, sub('height', 'pot'))), 0], rotation: [0, 0, mul(sub(0.5, 'index'), 0.7)],
     }] },
+    // Pascal takes at most 24 shapes per part.
+    ...[0, 1, 2].map((k) => ({ id: `leaves${k}`, label: 'Leaves', count: 1, shapes: leafShapes.slice(k * 18, k * 18 + 18) })),
   ],
   constraints: [],
 }
@@ -131,6 +159,18 @@ export const palmRecipe: Recipe = {
   constraints: [],
 }
 
+/**
+ * A photographic view (app/public/backplates) on a flat panel outside the windows, as
+ * architectural visualisation does it. The viewer shows the photo self-lit; `plate` picks which.
+ */
+export const backplateRecipe: Recipe = {
+  version: 1, name: 'View', description: 'A photographic view outside the windows.',
+  parameters: [p('width', 'Width', 30, 5, 30, { axis: 'x' }), p('depth', 'Depth', 0.05, 0.02, 0.2, { axis: 'z' }), p('height', 'Height', 20, 3, 30, { axis: 'y' }), p('plate', 'Plate', 0, 0, 1, { unit: 'count', step: 1 })],
+  slots: [{ id: 'view', label: 'View', color: '#ffffff' }],
+  parts: [{ id: 'v', label: 'View', count: 1, shapes: [{ id: 'v', primitive: 'box', slot: 'view', size: ['width', 'height', 'depth'], position: [0, half('height'), 0] }] }],
+  constraints: [],
+}
+
 /** The ground a few floors below the apartment. */
 export const groundRecipe: Recipe = {
   version: 1, name: 'Ground', description: 'Landscaped compound ground.',
@@ -142,7 +182,7 @@ export const groundRecipe: Recipe = {
 }
 
 export const DECOR_RECIPES = {
-  block: blockRecipe, palm: palmRecipe, ground: groundRecipe,
+  block: blockRecipe, palm: palmRecipe, ground: groundRecipe, backplate: backplateRecipe,
   curtain: curtainRecipe, cushion: cushionRecipe, plant: plantRecipe, table_lamp: tableLampRecipe, vase: vaseRecipe, throw: throwRecipe,
 } as const
 export type DecorRecipeId = keyof typeof DECOR_RECIPES

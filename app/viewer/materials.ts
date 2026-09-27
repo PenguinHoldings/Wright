@@ -18,6 +18,9 @@ import type { MaterialSpec } from '@wright/engine'
 /** Paint-like sets take the finish colour fully; photographed materials are only steered toward it. */
 const TINTABLE = new Set(['plaster', 'plastered-wall', 'beige-wall'])
 
+/** Relief strength per set: paint only hints at its trowel marks; stone, wood and weave read. */
+const NORMAL_SCALE: Record<string, number> = { plaster: 0.12, 'plastered-wall': 0.18, 'beige-wall': 0.2 }
+
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 function mix(hex: string, amount: number): string {
@@ -42,6 +45,36 @@ export interface MaterialBundle {
   /** Library materials to register before the graph mounts. */
   library: MaterialCatalogItem[]
   refFor: (spec: MaterialSpec) => string
+  /** A procedural piece's part (recipe slot) as a physically plausible material in its colour. */
+  slotRef: (slot: SlotDef, hex: string, hint?: { mirror?: boolean }) => string
+  /** A self-lit photographic view for a backplate panel of this size (scripts/backplates.mjs). */
+  backplateRef: (plate: number, width: number, height: number) => string
+}
+
+export const BACKPLATES = ['compound-garden', 'compound-pool']
+
+export interface SlotDef { id: string; finish?: string }
+
+type SlotLook = { roughness: number; metalness?: number; set?: 'wood-grain' | 'fabric-weave'; tile?: number; normal?: number; glow?: number }
+
+const FABRIC = new Set(['upholstery', 'cushions', 'fabric', 'headboard', 'linen', 'pillows', 'field', 'border'])
+const METAL = new Set(['metal', 'cord', 'rod'])
+
+/** What each kind of part is made of: fabric has weave, wood has grain, metal and mirrors reflect. */
+function slotLook(slot: SlotDef, hint: { mirror?: boolean }): SlotLook {
+  if (slot.id === 'panel') return hint.mirror ? { roughness: 0.03, metalness: 1 } : { roughness: 0.85, set: 'fabric-weave', tile: 0.6, normal: 0.3 }
+  if (slot.finish === 'metal' || METAL.has(slot.id)) return { roughness: 0.3, metalness: 1 }
+  if (slot.id === 'shade') return { roughness: 0.9, set: 'fabric-weave', tile: 0.25, normal: 0.3, glow: 0.35 }
+  if (FABRIC.has(slot.id)) return { roughness: slot.id === 'linen' || slot.id === 'pillows' ? 0.95 : 0.88, set: 'fabric-weave', tile: slot.id === 'field' || slot.id === 'border' ? 0.5 : 0.3, normal: 0.7 }
+  if (slot.finish === 'wood' || slot.id === 'body' || slot.id === 'trunk') return { roughness: 0.52, set: 'wood-grain', tile: 1.2, normal: 0.35 }
+  if (slot.id === 'glass') return { roughness: 0.08, metalness: 0.6 }
+  if (slot.id === 'fronts') return { roughness: 0.38 }
+  if (slot.id === 'top') return { roughness: 0.28 }
+  if (slot.id === 'pot' || slot.id === 'vase') return { roughness: 0.32 }
+  if (slot.id === 'base' || slot.id === 'plinth') return { roughness: 0.4, metalness: 0.3 }
+  if (slot.id === 'leaves' || slot.id === 'leaves_light' || slot.id === 'fronds' || slot.id === 'stems') return { roughness: 0.55 }
+  if (slot.id === 'soil') return { roughness: 1 }
+  return { roughness: 0.8 }
 }
 
 export function materialBundle(): MaterialBundle {
@@ -76,7 +109,7 @@ export function materialBundle(): MaterialBundle {
             mapProperties: {
               color: tint, roughness: spec.roughness, metalness: spec.metalness ?? 0,
               repeatX: repeat, repeatY: repeat, rotation: 0, wrapS: 'Repeat', wrapT: 'Repeat',
-              normalScaleX: 0.8, normalScaleY: 0.8, emissiveIntensity: 1, displacementScale: 0,
+              normalScaleX: NORMAL_SCALE[spec.texture] ?? 0.7, normalScaleY: NORMAL_SCALE[spec.texture] ?? 0.7, emissiveIntensity: 1, displacementScale: 0,
               transparent: false, flipY: false, bumpScale: 1, emissiveColor: '#000000', aoMapIntensity: 1,
               side: 0, opacity: 1, lightMapIntensity: 1,
             },
@@ -102,10 +135,64 @@ export function materialBundle(): MaterialBundle {
     return toSceneMaterialRef(id)
   }
 
+  const slotRef = (slot: SlotDef, hex: string, hint: { mirror?: boolean } = {}): string => {
+    const look = slotLook(slot, hint)
+    const color = hex.toLowerCase()
+    const id = `wright-slot-${look.set ?? 'plain'}-${color.slice(1)}-${Math.round(look.roughness * 100)}-${Math.round((look.metalness ?? 0) * 100)}-${look.glow ? 'glow' : ''}`
+    if (!library.has(id)) {
+      const dir = look.set ? `${base}/textures/${look.set}` : null
+      const repeat = 1 / (look.tile ?? 1)
+      const n = look.normal ?? 0.5
+      library.set(id, {
+        id, label: slot.id, category: 'other', source: 'workspace',
+        surfaces: ['furniture'], description: `Wright ${slot.id}`, previewColor: color,
+        previewThumbnailUrl: dir ? `${dir}/diff.jpg` : undefined,
+        preset: {
+          maps: dir ? { albedoMap: `${dir}/diff.jpg`, normalMap: `${dir}/nor.jpg` } : {},
+          mapProperties: {
+            color, roughness: look.roughness, metalness: look.metalness ?? 0,
+            repeatX: repeat, repeatY: repeat, rotation: 0, wrapS: 'Repeat', wrapT: 'Repeat',
+            normalScaleX: n, normalScaleY: n, displacementScale: 0,
+            // Lampshades glow faintly, as lit fabric does.
+            emissiveColor: look.glow ? '#ffc98a' : '#000000', emissiveIntensity: look.glow ?? 1,
+            transparent: false, flipY: false, bumpScale: 1, aoMapIntensity: 1, side: 0, opacity: 1, lightMapIntensity: 1,
+          },
+        },
+      } as unknown as MaterialCatalogItem)
+    }
+    return toLibraryMaterialRef(id)
+  }
+
+  const backplateRef = (plate: number, width: number, height: number): string => {
+    const name = BACKPLATES[plate % BACKPLATES.length]!
+    const id = `wright-backplate-${name}-${Math.round(width * 10)}x${Math.round(height * 10)}`
+    if (!library.has(id)) {
+      const url = `${base}/backplates/${name}.jpg`
+      library.set(id, {
+        id, label: 'view', category: 'other', source: 'workspace', surfaces: ['furniture'],
+        description: 'Wright view', previewThumbnailUrl: url, previewColor: '#bcd0e0',
+        preset: {
+          // Unlit: the photo is its own light, so it reads as daylight whatever the sun does.
+          maps: { emissiveMap: url },
+          mapProperties: {
+            color: '#000000', roughness: 1, metalness: 0,
+            repeatX: 1 / width, repeatY: 1 / height, rotation: 0, wrapS: 'Repeat', wrapT: 'Repeat',
+            normalScaleX: 1, normalScaleY: 1, displacementScale: 0,
+            emissiveColor: '#ffffff', emissiveIntensity: 1.15,
+            transparent: false, flipY: true, bumpScale: 1, aoMapIntensity: 1, side: 0, opacity: 1, lightMapIntensity: 1,
+          },
+        },
+      } as unknown as MaterialCatalogItem)
+    }
+    return toLibraryMaterialRef(id)
+  }
+
   return {
     sceneMaterials,
     get library() { return [...library.values()] },
     refFor,
+    slotRef,
+    backplateRef,
   }
 }
 

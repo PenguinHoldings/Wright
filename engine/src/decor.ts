@@ -155,8 +155,9 @@ export const FLOOR_BELOW = 9
 
 /**
  * The view out (REWORK.md §6 — "a grey void outside windows"): a Cairo compound seen from the
- * third floor — ground below, a row of palms, and neighbouring blocks across from every glazed
- * facade. Deterministic, a few boxes, hidden in the dollhouse view.
+ * third floor — ground below and, across from every glazed facade, a photographic backplate
+ * whose horizon sits at eye height (cut-out blocks and palms read as a toy). Deterministic,
+ * hidden in the dollhouse view.
  */
 function backdrop(r: ResolvedDesign): SceneDecor[] {
   const out: SceneDecor[] = []
@@ -174,24 +175,21 @@ function backdrop(r: ResolvedDesign): SceneDecor[] {
     const w = walls.find((x) => x.id === o.wallId)!
     return w.start[1] === w.end[1] ? (Math.abs(o.at[1] - y0) < 0.01 ? 'S' : 'N') : (Math.abs(o.at[0] - x0) < 0.01 ? 'W' : 'E')
   }))
-  const tones = ['#e3d7c3', '#ddd0bb', '#e8dfd0', '#d8cab2']
   let k = 0
   for (const side of ['S', 'N', 'W', 'E'] as const) {
     if (!glazed.has(side)) continue
     const horizontal = side === 'S' || side === 'N'
     const [lo, hi] = horizontal ? [x0 - 6, x1 + 6] : [y0 - 6, y1 + 6]
-    // Facing buildings ~22 m across the compound street, palms along it ~7 m out.
+    // 30 × 20 m plates 20 m out subtend the photos' own ~74° lens; the horizon (the photo's
+    // middle) at eye height, 1.5 m above the floor. Panels face the apartment.
     const off = (d: number): number => (side === 'S' ? y0 - d : side === 'N' ? y1 + d : side === 'W' ? x0 - d : x1 + d)
     const rot = { S: 0, N: 180, W: 90, E: 270 }[side]
-    for (let t = lo; t < hi; t += 14) {
-      const height = 15 + ((k * 7) % 4) * 3
-      const at: Vec2 = horizontal ? [t + 6, off(27)] : [off(27), t + 6]
-      add('block', { width: 12, depth: 10, height, floors: Math.round(height / 3) }, { facade: tones[k % tones.length]!, glass: '#6f7d86' }, at, rot, -FLOOR_BELOW)
-      k++
-    }
-    for (let t = lo + 2; t < hi; t += 7) {
-      const at: Vec2 = horizontal ? [t, off(8)] : [off(8), t]
-      add('palm', { width: 3.2, depth: 3.2, height: 11.5 + (k % 3) * 1.2 }, { trunk: '#7a6248', fronds: '#6f7a34' }, at, (k * 37) % 360, -FLOOR_BELOW)
+    const n = Math.max(1, Math.ceil((hi - lo + 24) / 30))
+    const start = (lo + hi) / 2 - (n * 30) / 2 + 15
+    for (let i = 0; i < n; i++) {
+      const t = start + i * 30
+      const at: Vec2 = horizontal ? [t, off(20)] : [off(20), t]
+      add('backplate', { width: 30, depth: 0.05, height: 20, plate: k % 2 }, { view: '#ffffff' }, at, rot, 1.5 - 10)
       k++
     }
   }

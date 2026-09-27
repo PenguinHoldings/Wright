@@ -12,6 +12,8 @@ import Capture, { type Capturer } from './Capture'
 import E2EProbe from './E2EProbe'
 import { failedAssets, withoutFailed } from './assets'
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
+import Atmosphere, { OVERVIEW_RIG, ROOM_RIG } from './Atmosphere'
+import { applySsgi, detectQuality, RenderSettings, type Quality } from './quality'
 
 export type CameraView =
   | { kind: 'overview' }
@@ -26,6 +28,7 @@ export interface StageProps {
   selectedNodeIds?: string[]
   maxFps?: number
   paused?: boolean
+  /** Force post-processing on or off; by default it follows the device (see quality.tsx). */
   postFx?: boolean
   /** Receives a function that captures the current frame (or null when unavailable). */
   onCapturer?: (capture: Capturer | null) => void
@@ -104,7 +107,7 @@ function RoomLights({ model, roomId }: { model: SceneModel; roomId: string }) {
   )
 }
 
-export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx = false, onCapturer }: StageProps) {
+export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx, onCapturer }: StageProps) {
   const overview = view.kind === 'overview'
   const [e2e] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('e2e'))
   // Pieces whose real model fails to load fall back to their recipe (no red placeholders).
@@ -119,6 +122,13 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
   const [controls, setControls] = useState<CameraControlsImpl | null>(null)
   const [aspectKey, setAspectKey] = useState(0)
   const [readyKey, setReadyKey] = useState(0)
+  const [quality, setQuality] = useState<Quality>('low')
+  useEffect(() => {
+    let live = true
+    void detectQuality().then((q) => { if (!live) return; applySsgi(q); setQuality(q) })
+    return () => { live = false }
+  }, [])
+  const fx = postFx ?? quality !== 'low'
 
   useEffect(() => {
     const full = applyGraph(pascal, applied.current)
@@ -137,6 +147,13 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     v.setShowZones(false)
     v.setWallMode('up')
   }, [])
+
+  // The dollhouse reads as an architect's model with fine linework; room views stay photographic.
+  useEffect(() => {
+    const v = useViewer.getState()
+    v.setEdges(overview ? 'soft' : 'off')
+    v.setInkOpacity(overview ? 0.35 : null)
+  }, [overview])
 
   useEffect(() => {
     useViewer.getState().setExternalSelectedIds((selectedNodeIds ?? []) as never)
@@ -195,7 +212,11 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     const cam = model.cameras.find((k) => k.roomId === view.roomId && (!view.cameraId || k.id === view.cameraId))
     if (!cam) return
     const portrait = ((c.camera as { aspect?: number }).aspect ?? 1) < 1
-    setLens(c.camera, portrait ? 70 : 55)
+    // Architectural-photography lens: hold a ~68° horizontal view so wide screens don't stretch
+    // furniture at the frame edges (what makes interiors read as a game), capped at 55° vertical
+    // so squarer canvases still take in the room.
+    const aspect = (c.camera as { aspect?: number }).aspect ?? 1
+    setLens(c.camera, portrait ? 70 : Math.min(55, Math.max(40, (2 * Math.atan(Math.tan((34 * Math.PI) / 180) / aspect) * 180) / Math.PI)))
     // In portrait the frame is narrow: aim at the room's hero piece so it is always in view.
     // Aim nearly level (as an architectural photographer would): tilting down converges the
     // verticals and makes 2.9 m rooms read as low.
@@ -211,7 +232,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
       <Viewer
         selectionManager="custom"
         renderContext="viewer"
-        disablePostFx={!postFx}
+        disablePostFx={!fx}
         maxFps={maxFps}
         renderPaused={paused}
         sceneReadyKey={readyKey}
@@ -233,6 +254,8 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
           onControl={() => { if (!useViewer.getState().cameraDragging) useViewer.getState().setCameraDragging(true) }}
           onEnd={() => setTimeout(() => useViewer.getState().setCameraDragging(false), 0)}
         />
+        <Atmosphere rig={overview ? OVERVIEW_RIG : ROOM_RIG} />
+        <RenderSettings quality={quality} />
         {view.kind === 'room' && <RoomLights model={model} roomId={view.roomId} />}
         {e2e && <E2EProbe model={model} />}
         {onCapturer && <Capture onReady={onCapturer} />}

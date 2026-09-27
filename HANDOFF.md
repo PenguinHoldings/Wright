@@ -33,6 +33,34 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-09-27 — Render quality: from toy to architectural visualisation
+
+Owner: "the 3D still looks toyish — push it as hard as you can." No spend.
+- **Post FX on by device** (`app/viewer/quality.tsx`): `detectQuality()` → high (desktop GPU:
+  SSGI AO 2 slices × 8 steps + light colour bleed), medium (phones: AO only), low (no WebGPU or a
+  software adapter — SwiftShader e2e/bake stay on the plain path). Post FX was off everywhere
+  before. Khronos PBR Neutral tone mapping (ACES pushed warm finishes orange); sun shadow map
+  4096 (2048 on phones). Cost on an Intel Xe iGPU at 1600×1000: GPU 17 ms/frame vs 6.5 without;
+  1 slice saves only ~2 ms and turns grainy.
+- **Light rig** (`app/viewer/Atmosphere.tsx`, Pascal's `SceneAtmosphere` hook): procedural
+  interior IBL (floor bounce, pale walls, two daylight softboxes, a ceiling panel) so glossy
+  floors, metals and mirrors reflect; a warm sun low enough to enter the windows; paper backdrop
+  (`SceneGroundReplacement` removes Pascal's grey vignetted horizon disc). Tune `ROOM_RIG` /
+  `OVERVIEW_RIG`.
+- **Materials per part** (`materials.ts` `slotRef`): procedural pieces used flat 0.75-rough
+  plastic for every slot; now fabric weave, wood grain, metal, a reflective mirror, glowing
+  lampshades, ceramic, glass. `textures/wood-grain` and `textures/fabric-weave` are neutral
+  versions of the Poly Haven dark-wood/velvet sets so any colour takes the grain. Paint normal
+  maps toned down (the diagonal streaks).
+- **Window backplates** (`scripts/backplates.mjs`, GPT Image via Codex — free): two compound
+  views on 30×20 m self-lit panels 20 m out, horizon at eye height; replace the cut-out blocks
+  and palms. The jpgs are rolled by half (procedural UVs are centred).
+- **Plants**: a fiddle-leaf fig of 54 angled leaves (golden angle) instead of stacked blobs.
+- **Camera / overview**: rooms hold a ~68° horizontal lens (≤ 55° vertical) so wide screens don't
+  stretch the edges; the dollhouse gets fine architectural linework (Pascal ink edges, 35%).
+- Still toy-ish: real mirror reflections (planar reflector), IKEA-less pieces (throws, pillows)
+  are simple boxes; wall art panels are blank.
+
 ## 2026-09-27 — The rest of the plan: your plan, the package, realism, the designer
 
 - **Your plan (§4):** `engine/src/layout/` — `PlanDraft` (designs carry `customPlan`, registered

@@ -477,6 +477,7 @@ export const RECIPES = {
   block: softened(DECOR_RECIPES.block),
   palm: softened(DECOR_RECIPES.palm),
   ground: softened(DECOR_RECIPES.ground),
+  backplate: softened(DECOR_RECIPES.backplate),
 } as const satisfies Record<string, Recipe>
 
 export type RecipeId = keyof typeof RECIPES

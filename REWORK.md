@@ -132,7 +132,8 @@ model-failure fallback.
 3. **The Wright package (§5)** — services layer, bill of quantities in contractor trade order,
    A3 trade drawings, buying plan, stage checklists; prints to PDF. *Waiting:* the contractor
    gate (two real contractors price from it).
-4. **Realism (§6)** — styled rooms from taste, warm light from the services layer, a view out of
+4. **Realism (§6)** — archviz rendering on capable devices (AO + colour bleed, studio IBL, neutral
+   tone mapping, real materials per part, photographic window backplates), styled rooms from taste, warm light from the services layer, a view out of
    the windows. *Waiting:* showcase renders (testing budget), mirror reflections.
 5. **The AI designer** leads the configurator and answers from the real bill.
 
