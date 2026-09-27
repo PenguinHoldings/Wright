@@ -3,12 +3,17 @@
  * home → unit → look → budget → build → 3D → Design Book → share link (SSR + OG tags) → PDF.
  * Usage: node e2e/flow.mjs [baseUrl]
  */
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
+const SANDBOX_CHROMIUM = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+
 const base = process.argv[2] ?? 'http://localhost:3000'
-const out = new URL('../docs/verification/', import.meta.url).pathname
+const out = fileURLToPath(new URL('../docs/verification/', import.meta.url))
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  // CHROMIUM_PATH, else the sandbox's Chromium when present, else Playwright's own.
+  executablePath: process.env.CHROMIUM_PATH ?? (existsSync(SANDBOX_CHROMIUM) ? SANDBOX_CHROMIUM : undefined),
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
     // E2E_PROXY: reach a deployed site from a sandbox whose egress goes through a proxy.
     ...(process.env.E2E_PROXY ? [`--proxy-server=${process.env.E2E_PROXY}`, '--proxy-bypass-list=localhost;127.0.0.1', '--ignore-certificate-errors'] : [])],
@@ -32,7 +37,8 @@ for (const size of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phon
   await page.click('[data-testid=cta-start]')
   await page.waitForURL(/\/start$/)
   await shot('2-unit')
-  await page.click('[data-testid=unit-compound-3br-165]')
+  // The ready-made-look path (the unit cards now lead to the taste flow — e2e/taste.mjs).
+  await page.click('[data-testid=skip-to-looks]')
   await page.waitForURL(/\/start\/look/)
   await page.waitForTimeout(500)
   await shot('3-look')

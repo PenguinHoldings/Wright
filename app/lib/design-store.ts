@@ -5,8 +5,8 @@
  * proposed changes. Everything else (scene, bill, spec) is derived with `compile`.
  */
 import {
-  compile, defaultDesign, fitBudget, setGrade, setLayout, setLook, swap,
-  type Compiled, type Design, type Grade, type Slot, type Surface,
+  compile, defaultDesign, fitBudget, setGrade, setLayout, setLook, setTaste, swap,
+  type Compiled, type Design, type Grade, type Profile, type Slot, type Surface,
 } from '@wright/engine'
 import { create } from 'zustand'
 
@@ -38,6 +38,8 @@ interface DesignState {
   apply: (next: Design) => void
   swap: (roomId: string, target: Slot | Surface, optionId: string, scope?: 'room' | 'home') => void
   setLook: (lookId: string) => void
+  /** Replace the taste profile (sliders, style edits); choices re-derive from taste. */
+  setTaste: (profile: Profile) => void
   setGrade: (grade: Grade, roomId?: string) => void
   setLayout: (roomId: string, layoutId: string) => void
   fitBudget: (budget: number, priorities?: string[]) => ReturnType<typeof fitBudget> | null
@@ -109,6 +111,7 @@ export const useDesign = create<DesignState>((set, get) => {
     apply: (next) => commit(next),
     swap: (roomId, target, optionId, scope = 'room') => guarded((d) => swap(d, roomId, target, optionId, scope)),
     setLook: (lookId) => guarded((d) => setLook(d, lookId)),
+    setTaste: (profile) => guarded((d) => setTaste(d, profile)),
     setGrade: (grade, roomId) => guarded((d) => setGrade(d, grade, roomId)),
     setLayout: (roomId, layoutId) => guarded((d) => setLayout(d, roomId, layoutId)),
     fitBudget: (budget, priorities) => {

@@ -19,7 +19,11 @@ function compact(d: Design) {
   const rooms = Object.fromEntries(Object.entries(d.rooms)
     .map(([id, r]) => [id, Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined && !(typeof v === 'object' && v && !Object.keys(v).length)))])
     .filter(([, r]) => Object.keys(r as object).length))
-  return { p: d.plan, l: d.look, g: d.grade, b: d.budget_egp ?? undefined, f: Object.keys(d.finishes).length ? d.finishes : undefined, r: Object.keys(rooms).length ? rooms : undefined }
+  return {
+    p: d.plan, l: d.look, g: d.grade, b: d.budget_egp ?? undefined, f: Object.keys(d.finishes).length ? d.finishes : undefined, r: Object.keys(rooms).length ? rooms : undefined,
+    // A taste profile travels without its answer history (that stays with the owner).
+    t: d.taste ? { ...d.taste, answers: undefined } : undefined,
+  }
 }
 
 export function encodeDesign(d: Design): string {
@@ -28,8 +32,8 @@ export function encodeDesign(d: Design): string {
 
 export function decodeDesign(token: string): Design | null {
   try {
-    const c = JSON.parse(fromBase64Url(token)) as { p: string; l: string; g: string; b?: number; f?: object; r?: object }
-    const parsed = Design.safeParse({ version: 1, plan: c.p, look: c.l, grade: c.g, budget_egp: c.b ?? null, finishes: c.f ?? {}, rooms: c.r ?? {} })
+    const c = JSON.parse(fromBase64Url(token)) as { p: string; l: string; g: string; b?: number; f?: object; r?: object; t?: object }
+    const parsed = Design.safeParse({ version: 1, plan: c.p, look: c.l, grade: c.g, budget_egp: c.b ?? null, finishes: c.f ?? {}, rooms: c.r ?? {}, ...(c.t ? { taste: c.t } : {}) })
     return parsed.success ? parsed.data : null
   } catch {
     return null

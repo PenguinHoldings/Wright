@@ -94,12 +94,27 @@ function beam(decisions: Decision[], p: Profile, home?: { metal?: string; wood?:
 }
 const sig = (s: State) => s.picks.map((x) => x.id).join('|')
 
-function candidates(pool: CatalogEntry[], p: Profile): Decision['candidates'] {
+/**
+ * Lifestyle changes practical choices, not looks (§3): heavy daily cooking keeps marble off the
+ * worktop (it etches); young children and pets keep the palest fabrics off big upholstery.
+ */
+export function practical(target: string, t: Tags, lifestyle: readonly string[] = []): number {
+  let s = 0
+  if (lifestyle.includes('cooks') && target === 'kitchen_counter' && t.stone?.v === 'marble') s -= 1.5
+  if ((lifestyle.includes('kids') || lifestyle.includes('pets')) && ['sofa', 'rug', 'armchair', 'lounge_chair', 'dining_chair'].includes(target)
+    && ((t.lightness?.v as number) ?? 0) > 0.75) s -= 0.8
+  return s
+}
+
+/** The profile as far as picks are concerned (answers are history, not taste) — a cache key. */
+const pickKey = (p: Profile) => JSON.stringify({ ...p, answers: undefined })
+
+function candidates(pool: CatalogEntry[], p: Profile, target = ''): Decision['candidates'] {
   const hero = pool.find((e) => p.heroes.includes(e.id))
   const scored = pool
     .map((e) => ({ id: e.id, tags: tagsOf(e.id) }))
     .filter((c) => !vetoed(p, c.tags))
-    .map((c) => ({ ...c, score: scoreTags(p, c.tags) + (c.id === hero?.id ? 5 : 0) }))
+    .map((c) => ({ ...c, score: scoreTags(p, c.tags) + practical(target, c.tags, p.lifestyle) + (c.id === hero?.id ? 5 : 0) }))
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
   if (hero) return scored.filter((c) => c.id === hero.id)
   return scored.slice(0, CANDIDATES)
@@ -126,15 +141,15 @@ const finishCache = new Map<string, FinishPicks>()
 export function compileFinishes(p: Profile, needs: [Surface, Grade][]): FinishPicks {
   const sorted = [...new Set(needs.map(([s, g]) => `${s}|${g}`))]
     .sort((a, b) => FINISH_ORDER.indexOf(a.split('|')[0] as Surface) - FINISH_ORDER.indexOf(b.split('|')[0] as Surface) || a.localeCompare(b))
-  const key = `${JSON.stringify(p)}#${sorted.join(',')}`
+  const key = `${pickKey(p)}#${sorted.join(',')}`
   const hit = finishCache.get(key)
   if (hit) return hit
   const decisions: Decision[] = sorted.map((k) => {
     const [surface, grade] = k.split('|') as [Surface, Grade]
     const pool = finishPool(surface, grade)
-    const c = candidates(pool, p)
+    const c = candidates(pool, p, surface)
     // Vetoes may empty a surface; never leave it undecided — fall back to the best unvetoed-by-score.
-    return { key: k, big: surface === 'floor' || surface === 'walls', candidates: c.length ? c : candidates(pool, { ...p, vetoes: [] }) }
+    return { key: k, big: surface === 'floor' || surface === 'walls', candidates: c.length ? c : candidates(pool, { ...p, vetoes: [] }, surface) }
   })
   const picks = beam(decisions, p)
   const metalPick = picks.find((x) => x.key.startsWith('bath_fittings'))?.tags.metal?.v as string | undefined
@@ -167,7 +182,7 @@ const SLOT_ORDER: readonly Slot[] = [
 const roomCache = new Map<string, Partial<Record<Slot, string>>>()
 
 export function compileRoom(p: Profile, type: RoomType, grade: Grade, layout: LayoutVariant, slots: readonly Slot[], home: { metal?: string; wood?: string }): Partial<Record<Slot, string>> {
-  const key = `${JSON.stringify(p)}#${type}#${grade}#${JSON.stringify(layout.placements)}#${home.metal}#${home.wood}`
+  const key = `${pickKey(p)}#${type}#${grade}#${JSON.stringify(layout.placements)}#${home.metal}#${home.wood}`
   const hit = roomCache.get(key)
   if (hit) return hit
   const rp = roleProfile(p, type)
@@ -176,8 +191,8 @@ export function compileRoom(p: Profile, type: RoomType, grade: Grade, layout: La
     const placements = layout.placements.filter((x) => x.slot === slot)
     if (!placements.length) continue
     const pool = CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && e.grade === grade && placements.every((x) => fitsEnvelope(e, x)))
-    const c = candidates(pool, rp)
-    const cs = c.length ? c : candidates(pool, { ...rp, vetoes: [] })
+    const c = candidates(pool, rp, slot)
+    const cs = c.length ? c : candidates(pool, { ...rp, vetoes: [] }, slot)
     if (cs.length) decisions.push({ key: slot, big: BIG.includes(slot), candidates: cs })
   }
   const out = Object.fromEntries(beam(decisions, rp, home).map((x) => [x.key, x.id])) as Partial<Record<Slot, string>>
@@ -217,7 +232,7 @@ export function rankOptions(p: Profile, pool: CatalogEntry[], roomType: RoomType
   const rp = roleProfile(p, roomType)
   const ranked = pool
     .filter((e) => !vetoed(rp, tagsOf(e.id)))
-    .map((e) => ({ e, s: scoreTags(rp, tagsOf(e.id)) }))
+    .map((e) => ({ e, s: scoreTags(rp, tagsOf(e.id)) + practical(e.category, tagsOf(e.id), rp.lifestyle) }))
     .sort((a, b) => b.s - a.s || a.e.id.localeCompare(b.e.id))
     .map((x) => x.e)
   const top = ranked.slice(0, n)

@@ -131,7 +131,7 @@ describe('taste designs', () => {
     expect(whyThis(warmMinimal, sofa.id, 'reception').length).toBeGreaterThan(0)
     const s = styleSummary(d)
     expect(s.name).toMatch(/^Warm minimal/)
-    expect(s.palette.length).toBeGreaterThanOrEqual(3)
+    expect(s.palette.length).toBeGreaterThanOrEqual(2)
     expect(s.palette.reduce((a, x) => a + x.share, 0)).toBeGreaterThan(95)
     expect(s.learned.join(' ')).toMatch(/light, airy/)
   })

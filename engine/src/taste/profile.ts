@@ -9,12 +9,23 @@ import { MULTIS, SCALES, SETS, SOURCE_WEIGHT, clamp1, type Dim, type MultiDim, t
 
 const Weights = z.record(z.string(), z.number().min(-1).max(1))
 
+/** Lifestyle facts (S2). `kids` and `cooks` change practical picks (see compiler). */
+export const LIFESTYLE = ['kids', 'teens', 'extended', 'formal_guests', 'family_living', 'cooks', 'helper', 'wfh', 'pets'] as const
+export const LIFESTYLE_LABEL: Record<(typeof LIFESTYLE)[number], string> = {
+  kids: 'Young children', teens: 'Teenagers', extended: 'Extended family', formal_guests: 'Formal guests often',
+  family_living: 'A separate family room', cooks: 'Heavy daily cooking', helper: "A helper's room", wfh: 'Work from home', pets: 'Pets',
+}
+
 export const Profile = z.object({
   scales: z.partialRecord(z.enum(Object.keys(SCALES) as [Scale, ...Scale[]]), z.tuple([z.number().min(-1).max(1), z.number().min(0).max(1)])).default({}),
   sets: z.partialRecord(z.enum(Object.keys(SETS) as [SetDim, ...SetDim[]]), Weights).default({}),
   multi: z.partialRecord(z.enum(Object.keys(MULTIS) as [MultiDim, ...MultiDim[]]), Weights).default({}),
   vetoes: z.array(z.string()).default([]),
   heroes: z.array(z.string()).default([]),
+  /** How they live (S2): changes practical choices, not looks. */
+  lifestyle: z.array(z.enum(LIFESTYLE)).optional(),
+  /** Every "which feels more like home?" answer, in order — the profile is replayable. */
+  answers: z.array(z.object({ round: z.number(), room: z.string(), axes: z.array(z.string()), choice: z.enum(['a', 'b', 'both', 'neither']) })).optional(),
 })
 export type Profile = z.infer<typeof Profile>
 

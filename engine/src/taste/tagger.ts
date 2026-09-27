@@ -60,6 +60,17 @@ export function colourTags(hex: string, src: TagSource): Tags {
   }
 }
 
+/** The recipe slot that carries a procedural piece's main colour (a rug's field, not its border). */
+export const MAIN_SLOT: Record<string, string> = {
+  sofa: 'upholstery', chair: 'upholstery', table: 'top', round_table: 'top', cabinet: 'fronts',
+  bed: 'headboard', rug: 'field', pendant: 'shade', floor_lamp: 'shade', wall_panel: 'frame',
+}
+
+/** The colour a procedural piece mostly shows. */
+export function mainColour(model: { recipe: string; colors: Record<string, string> }): string | undefined {
+  return model.colors[MAIN_SLOT[model.recipe] ?? ''] ?? Object.values(model.colors)[0]
+}
+
 // ─── IKEA colourways ───────────────────────────────────────────────────────
 
 /**

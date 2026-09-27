@@ -1,6 +1,6 @@
 'use client'
 
-import { GRADE_LABEL, look as getLook, plan as getPlan } from '@wright/engine'
+import { GRADE_LABEL, look as getLook, plan as getPlan, styleSummary } from '@wright/engine'
 import { Camera, ChevronLeft, FileText, Images, Loader2, Undo2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -15,6 +15,7 @@ import OptionSheet from './OptionSheet'
 import PreviewBar from './PreviewBar'
 import RendersSheet from './RendersSheet'
 import SaveButton from './SaveButton'
+import TasteSheet from './TasteSheet'
 import { useRenders } from '@/lib/renders'
 import type { Capturer } from '@/viewer/Capture'
 import { roomOrder, selectionFor } from './targets'
@@ -47,6 +48,8 @@ export default function Configurator() {
   const plan = shown ? getPlan(shown.plan) : null
   const look = shown ? getLook(shown.look) : null
   const rooms = useMemo(() => (shown && plan ? roomOrder(shown, plan) : []), [shown, plan])
+  // A taste design is named and coloured by its own style, not by the nearest look.
+  const style = useMemo(() => (shown?.taste ? styleSummary(shown) : null), [shown])
 
   const selectedNodeIds = useMemo(() => {
     if (!selection || selection.kind !== 'slot' || !c) return []
@@ -64,6 +67,8 @@ export default function Configurator() {
   if (!shown || !c || !plan || !look) return null
   const designRenders = renders.filter((r) => r.planId === shown.plan && r.lookId === shown.look)
   const mixed = Object.values(shown.rooms).some((r) => r.grade)
+  const styleName = style?.name ?? look.name
+  const styleColors = style ? style.palette.map((p) => p.hex) : look.palette.slice(0, 5).map((p) => p.hex)
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-ground">
@@ -84,7 +89,7 @@ export default function Configurator() {
         </Link>
         <div className="pointer-events-auto min-w-0 rounded-full bg-panel/90 px-3.5 py-1.5 shadow-sm backdrop-blur">
           <p className="truncate text-[13px] font-medium leading-4">{plan.name}</p>
-          <p className="truncate text-[11.5px] leading-4 text-mute">{look.name} · {mixed ? 'Mixed grades' : GRADE_LABEL[shown.grade]}</p>
+          <p className="truncate text-[11.5px] leading-4 text-mute">{styleName} · {mixed ? 'Mixed grades' : GRADE_LABEL[shown.grade]}</p>
         </div>
         <div className="flex-1" />
         <SaveButton />
@@ -140,8 +145,8 @@ export default function Configurator() {
             onClick={() => setLookOpen(true)}
             className="flex h-12 w-full items-center gap-3 rounded-2xl bg-panel px-3.5 text-left shadow-[0_2px_16px_rgba(28,27,25,0.08)]"
           >
-            <Swatches colors={look.palette.slice(0, 5).map((p) => p.hex)} className="h-6 w-6 flex-none" />
-            <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{look.name}<span className="font-normal text-mute"> · {mixed ? 'Mixed' : GRADE_LABEL[shown.grade]}</span></span>
+            <Swatches colors={styleColors} className="h-6 w-6 flex-none" />
+            <span data-testid="style-bar-name" className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{styleName}<span className="font-normal text-mute"> · {mixed ? 'Mixed' : GRADE_LABEL[shown.grade]}</span></span>
             <span className="text-[12.5px] text-mute">Change</span>
           </button>
         </div>
@@ -165,14 +170,14 @@ export default function Configurator() {
         </div>
         <div className="flex min-h-0 flex-1 flex-col px-6 py-4">
           <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-mute">Ask Wright</p>
-          <p className="mt-1 text-[12px] leading-5 text-mute">Or tap anything in the apartment to see the alternatives in {look.name}.</p>
+          <p className="mt-1 text-[12px] leading-5 text-mute">Or tap anything in the apartment to see the alternatives {shown.taste ? 'chosen for your taste' : `in ${look.name}`}.</p>
           <Composer variant="panel" focus={view.kind === 'room' ? view.roomId : undefined} />
         </div>
       </aside>
 
       <PreviewBar />
       {selection && <OptionSheet design={shown} selection={selection} onClose={() => select(null)} />}
-      {lookOpen && <LookSheet design={shown} onClose={() => setLookOpen(false)} />}
+      {lookOpen && (shown.taste ? <TasteSheet design={shown} onClose={() => setLookOpen(false)} /> : <LookSheet design={shown} onClose={() => setLookOpen(false)} />)}
       {rendersOpen && <RendersSheet items={designRenders} planId={shown.plan} onClose={() => setRendersOpen(false)} />}
     </main>
   )

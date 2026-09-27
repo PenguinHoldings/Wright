@@ -8,7 +8,7 @@ import { Design, type Grade } from '../types'
 import { lookProfile, nearestLook } from './looks'
 import { tagsOf } from './pool'
 import { Profile, profileSimilarity, VETOES } from './profile'
-import { colourFamily, lab } from './tagger'
+import { colourFamily, lab, mainColour } from './tagger'
 import { clamp1, type Scale } from './vocabulary'
 
 /** A new design for a plan, compiled from a profile. */
@@ -76,9 +76,12 @@ export function styleSummary(d: Design): StyleSummary {
   if (!d.taste) throw new Error('Not a taste design')
   const p = d.taste
   const ranked = [...LOOKS].map((l) => ({ l, s: profileSimilarity(p, lookProfile(l)) })).sort((a, b) => b.s - a.s || a.l.id.localeCompare(b.l.id))
-  const base = GENRE[ranked[0]!.l.id]!
+  // The four looks are all warm; a clearly cool profile is its own region.
+  const base = (p.scales.temperature?.[0] ?? 0) < -0.15 ? 'Cool contemporary' : GENRE[ranked[0]!.l.id]!
   const lean = leaning(p) ?? (ranked[1] && ranked[0]!.s - ranked[1].s < 0.08 ? GENRE[ranked[1].l.id] : undefined)
-  const name = lean && lean !== base ? `${base}, leaning ${lean.toLowerCase()}` : base
+  // Proper names keep their capital ("leaning Japandi"); descriptive ones read as words ("leaning warm minimal").
+  const leanWord = lean && (/^(Japandi|Mediterranean|Mid-century)$/.test(lean) ? lean : lean.toLowerCase())
+  const name = lean && lean !== base ? `${base}, leaning ${leanWord}` : base
 
   // Palette: what the compiled home actually shows, weighted by visual size.
   const r = resolveDesign(d)
@@ -86,13 +89,29 @@ export function styleSummary(d: Design): StyleSummary {
   const add = (hex: string | undefined, w: number) => { if (hex) weights.set(hex.toLowerCase(), (weights.get(hex.toLowerCase()) ?? 0) + w) }
   for (const room of r.rooms) {
     const area = room.room.w * room.room.h
-    for (const [surface, e] of Object.entries(room.finishes)) add(e?.material?.color, surface.includes('floor') ? area : surface.includes('wall') ? area * 1.2 : area * 0.2)
+    // Ceilings are white everywhere and fittings are small: the palette is walls, floors and pieces.
+    for (const [surface, e] of Object.entries(room.finishes)) {
+      if (surface === 'ceiling' || surface === 'bath_fittings') continue
+      add(e?.material?.color, surface.includes('floor') ? area * 0.5 : surface.includes('wall') ? area * 0.6 : area * 0.15)
+    }
     for (const e of Object.values(room.furniture)) {
-      const hex = e?.model?.colors ? Object.values(e.model.colors)[0] : undefined
-      add(hex, e?.dims ? e.dims.w * e.dims.d * 2 : 0.5)
+      const hex = e?.model ? mainColour(e.model) : undefined
+      // Accents are small pieces but carry the 10% the eye goes to first.
+      const accent = hex && colourFamily(hex).dim === 'accent' ? 3 : 1
+      add(hex, (e?.dims ? Math.max(0.4, e.dims.w * e.dims.d) * 4 : 1) * accent)
     }
   }
-  const palette = cluster([...weights]).slice(0, 5)
+  // Swatches that read as the same colour name merge; slivers under 3% drop out.
+  const named = new Map<string, { hex: string; w: number }>()
+  for (const c of cluster([...weights])) {
+    const n = colourName(c.hex)
+    const cur = named.get(n)
+    if (cur) cur.w += c.w
+    else named.set(n, { ...c })
+  }
+  const all = [...named.values()].sort((a, b) => b.w - a.w || a.hex.localeCompare(b.hex))
+  const sum = all.reduce((s, x) => s + x.w, 0)
+  const palette = all.filter((x) => x.w / sum >= 0.03).slice(0, 5)
   const total = palette.reduce((s, x) => s + x.w, 0)
 
   const materials = topMaterials(p)
@@ -111,7 +130,8 @@ function leaning(p: Profile): string | undefined {
   const w = (dim: 'wood_tone' | 'accent' | 'stone', v: string) => p.sets[dim]?.[v] ?? 0
   if (w('wood_tone', 'pale') > 0.4 && s('ornament') < -0.2 && s('lightness') > 0.3) return 'Japandi'
   if (w('accent', 'terracotta') > 0.4 && s('temperature') > 0.4) return 'Mediterranean'
-  if (w('wood_tone', 'mid') > 0.4 && s('line') > 0.1 && s('weight') < 0) return 'Mid-century'
+  if (s('lightness') < -0.2) return 'Deep and moody'
+  if (w('wood_tone', 'mid') > 0.4 && s('line') > 0.1 && s('weight') <= 0 && s('saturation') > 0) return 'Mid-century'
   if (s('ornament') > 0.3 && s('formality') > 0.3) return 'Neo-classic'
   return undefined
 }
@@ -172,7 +192,8 @@ function colourName(hex: string): string {
     white: 'white', cream: 'cream', beige: 'sand', greige: 'greige', grey: 'grey', green: 'sage', blue: 'navy',
     terracotta: 'clay', mustard: 'ochre', brown: 'walnut', black: 'charcoal', red: 'rust', purple: 'plum',
   }
-  const n = names[f.v] ?? f.v
+  // Honey-tan "mustard" is almost always oak or rattan, not an ochre accent.
+  const n = f.v === 'mustard' && lab(hex).C < 45 ? 'oak' : names[f.v] ?? f.v
   return (shade + n).replace(/^./, (c) => c.toUpperCase())
 }
 

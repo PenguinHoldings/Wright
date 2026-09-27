@@ -1,8 +1,8 @@
 'use client'
 
 import {
-  GRADES, GRADE_LABEL, compile, defaultDesign, entry, fitBudget, look as getLook, plan as getPlan,
-  type Design, type FitResult, type Grade,
+  GRADES, GRADE_LABEL, compile, defaultDesign, entry, fitBudget, look as getLook, plan as getPlan, styleSummary, tasteDesign,
+  type Design, type FitResult, type Grade, type Profile,
 } from '@wright/engine'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -10,16 +10,18 @@ import { egp, useDesign } from '@/lib/design-store'
 import { track } from '@/lib/analytics'
 import { forgetCurrentProject } from '@/lib/projects'
 
-export default function BudgetPicker({ planId, lookId }: { planId: string; lookId: string }) {
+/** Grade or budget for a design — from a ready-made look, or from a taste profile. */
+export default function BudgetPicker({ planId, lookId, taste }: { planId: string; lookId?: string; taste?: Profile }) {
   const router = useRouter()
   const plan = getPlan(planId)
-  const look = getLook(lookId)
+  const make = useMemo(() => (g: Grade) => (taste ? tasteDesign(planId, taste, g) : defaultDesign(planId, lookId, g)), [planId, lookId, taste])
+  const styleName = useMemo(() => (taste ? styleSummary(make('super_lux')).name : getLook(lookId ?? make('super_lux').look).name), [taste, lookId, make])
   const byGrade = useMemo(() => new Map(GRADES.map((g) => {
-    const c = compile(defaultDesign(planId, lookId, g))
+    const c = compile(make(g))
     const floor = c.resolved.rooms.find((r) => r.room.type === 'reception')?.finishes.floor
     const sofa = c.resolved.rooms.find((r) => r.room.type === 'reception')?.furniture.sofa
     return [g, { total: c.bom.total, floor: floor?.name, sofa: sofa ? entry(sofa.id).name : undefined }]
-  })), [planId, lookId])
+  })), [make])
   const min = Math.round(byGrade.get('lux')!.total / 50_000) * 50_000
   const max = Math.round((byGrade.get('ultra_super_lux')!.total * 1.05) / 50_000) * 50_000
 
@@ -30,17 +32,17 @@ export default function BudgetPicker({ planId, lookId }: { planId: string; lookI
 
   useEffect(() => {
     if (mode !== 'budget') return
-    const t = setTimeout(() => setFit(fitBudget(defaultDesign(planId, lookId, 'lux'), budget)), 250)
+    const t = setTimeout(() => setFit(fitBudget(make('lux'), budget)), 250)
     return () => clearTimeout(t)
-  }, [mode, budget, planId, lookId])
+  }, [mode, budget, make])
 
   const build = () => {
     const s = useDesign.getState()
-    let d: Design = defaultDesign(planId, lookId, grade)
+    let d: Design = make(grade)
     if (mode === 'budget' && fit) d = fit.design
     forgetCurrentProject()
     s.open(d)
-    track('design_built', { plan: planId, look: lookId, grade: d.grade, mode, total: Math.round(compile(d).bom.total) })
+    track('design_built', { plan: planId, look: d.look, taste: !!taste, grade: d.grade, mode, total: Math.round(compile(d).bom.total) })
     router.push('/design')
   }
 
@@ -49,7 +51,7 @@ export default function BudgetPicker({ planId, lookId }: { planId: string; lookI
   return (
     <section className="mx-auto max-w-4xl px-5 py-10">
       <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[34px]">How far do you want to go?</h1>
-      <p className="mt-2 text-[15px] text-ink-soft">{look.name} in your {plan.name.toLowerCase()}. Totals include finishes, furniture, labour and services.</p>
+      <p className="mt-2 text-[15px] text-ink-soft">{styleName} in your {plan.name.toLowerCase()}. Totals include finishes, furniture, labour and services.</p>
 
       <div className="mt-6 inline-flex rounded-full bg-inset p-1 text-[13px]">
         {(['grade', 'budget'] as const).map((m) => (

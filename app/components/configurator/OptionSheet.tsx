@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  SLOT_LABEL, SURFACE_LABEL, entry, listOptions, plan as getPlan, swap, totalOf,
+  SLOT_LABEL, SURFACE_LABEL, entry, listOptions, plan as getPlan, swap, totalOf, whyThis,
   type CatalogEntry, type Design, type OptionView,
 } from '@wright/engine'
 import { Check } from 'lucide-react'
@@ -55,6 +55,8 @@ export default function OptionSheet({ design, selection, onClose }: { design: De
   const isSurface = selection.kind === 'surface'
   const label = selection.kind === 'slot' ? SLOT_LABEL[selection.slot] : SURFACE_LABEL[selection.surface]
   const current = options.find((o) => o.current)
+  // Taste designs explain every option in plain words (docs/taste-design.md §5 "Why this?").
+  const why = (id: string) => (design.taste && room ? whyThis(design.taste, id, room.type) : [])
 
   return (
     <Sheet
@@ -94,6 +96,9 @@ export default function OptionSheet({ design, selection, onClose }: { design: De
                 <p className="mt-1 text-[11.5px] text-mute">
                   {o.retailer ?? (o.estimate ? 'To source' : '')}
                 </p>
+                {design.taste && why(o.id).length > 0 && (
+                  <p data-testid="why" className="mt-1 line-clamp-2 text-[11px] leading-4 text-ink-soft">{why(o.id).join(' · ')}</p>
+                )}
                 <p className={`tabular mt-1 text-[12px] ${o.current ? 'text-mute' : d > 0 ? 'text-ink' : 'text-ink-soft'}`}>
                   {o.current ? 'Selected' : `${d > 0 ? '+' : d < 0 ? '−' : '±'}${egpFull(Math.abs(d)).replace('EGP ', 'EGP ')}`}
                 </p>

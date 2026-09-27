@@ -15,9 +15,9 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LOOKS_SRC, type FinishSpec, type FurnitureStyle, type LookSrc } from '../src/authoring/looks-src'
 import { PLANS_SRC } from '../src/authoring/plans-src'
-import { RECIPES, type RecipeId } from '../src/recipes'
+import { RECIPES } from '../src/recipes'
 import { familyForm } from '../src/authoring/ikea-families'
-import { COLOUR_HEX, colourTags, colourWords, finishTags, mergeTags, metalOf, woodToneOf, wordTags } from '../src/taste/tagger'
+import { COLOUR_HEX, colourTags, colourWords, finishTags, mainColour, mergeTags, metalOf, woodToneOf, wordTags } from '../src/taste/tagger'
 import { clamp1, Tags as TagsSchema, type Tags } from '../src/taste/vocabulary'
 import { CatalogEntry, GRADES, Look, Plan, SIZED_SLOTS, SLOTS, SURFACES, type Grade, type Slot } from '../src/types'
 
@@ -267,12 +267,6 @@ const ikeaFor = (slot: Slot) => ikea.filter((r) => (IKEA_CATEGORIES[slot] ?? [])
 
 // ─── Taste tags (docs/taste-design.md §4) ──────────────────────────────────
 
-/** The recipe slot that carries a procedural piece's main colour. */
-const MAIN_SLOT: Record<RecipeId, string> = {
-  sofa: 'upholstery', chair: 'upholstery', table: 'top', round_table: 'top', cabinet: 'fronts',
-  bed: 'headboard', rug: 'field', pendant: 'shade', floor_lamp: 'shade', wall_panel: 'frame',
-}
-
 /**
  * A procedural piece as shown: its main colour, and wood / metal where its slots use the look's
  * wood or metal. Authored — these are the colours we chose for it.
@@ -282,7 +276,7 @@ function recipeTags(model: { recipe: string; params: Record<string, number>; col
   const role = (r: string) => palette.find((p) => p.role === r)?.hex.toLowerCase()
   const wood = role('wood')
   const metal = role('metal')
-  const t: Tags = { ...colourTags(model.colors[MAIN_SLOT[model.recipe as RecipeId]] ?? hexes[0]!, 'authored') }
+  const t: Tags = { ...colourTags(mainColour(model) ?? hexes[0]!, 'authored') }
   const woodShare = wood ? hexes.filter((h) => h === wood).length / hexes.length : 0
   t.wood_tone = { v: woodShare > 0 ? woodToneOf(wood!) : 'none', src: 'authored' }
   t.wood_presence = { v: woodShare > 0 ? Math.round((0.2 + 0.8 * woodShare) * 100) / 100 : -0.4, src: 'authored' }

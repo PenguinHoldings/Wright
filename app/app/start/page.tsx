@@ -13,7 +13,7 @@ export default function StartUnit() {
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {PLANS.map((p) => (
             <li key={p.id}>
-              <Link href={`/start/look?plan=${p.id}`} data-testid={`unit-${p.id}`} className="block rounded-3xl bg-panel p-5 shadow-[inset_0_0_0_1px_var(--color-hairline)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]">
+              <Link href={`/start/taste?plan=${p.id}`} data-testid={`unit-${p.id}`} className="block rounded-3xl bg-panel p-5 shadow-[inset_0_0_0_1px_var(--color-hairline)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]">
                 <PlanDrawing plan={p} className="aspect-[4/3] w-full" />
                 <p className="mt-4 text-[16px] font-semibold">{p.name}</p>
                 <p className="mt-0.5 text-[13px] text-mute">{p.summary}</p>
@@ -22,6 +22,9 @@ export default function StartUnit() {
           ))}
         </ul>
         <p className="mt-8 text-[13px] text-mute">Different layout? We&apos;re adding more compounds — for now, pick the closest.</p>
+        <p className="mt-2 text-[13px] text-mute">
+          Already know the look you want? <Link href={`/start/look?plan=${PLANS[0]!.id}`} data-testid="skip-to-looks" className="text-ink underline underline-offset-2">Pick a ready-made look</Link>
+        </p>
       </section>
     </main>
   )

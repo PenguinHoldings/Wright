@@ -3,12 +3,17 @@
  * and the Design Book. Without FAL_KEY the job returns the capture (labelled), same path.
  * Usage: node e2e/render.mjs [baseUrl]   (app :3000 + backend :8000)
  */
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
+const SANDBOX_CHROMIUM = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+
 const base = process.argv[2] ?? 'http://localhost:3000'
-const out = new URL('../docs/verification/', import.meta.url).pathname
+const out = fileURLToPath(new URL('../docs/verification/', import.meta.url))
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  // CHROMIUM_PATH, else the sandbox's Chromium when present, else Playwright's own.
+  executablePath: process.env.CHROMIUM_PATH ?? (existsSync(SANDBOX_CHROMIUM) ? SANDBOX_CHROMIUM : undefined),
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
     // E2E_PROXY: reach a deployed site from a sandbox whose egress goes through a proxy.
     ...(process.env.E2E_PROXY ? [`--proxy-server=${process.env.E2E_PROXY}`, '--proxy-bypass-list=localhost;127.0.0.1', '--ignore-certificate-errors'] : [])],
