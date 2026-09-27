@@ -116,8 +116,25 @@ Egyptian practice and the room's furniture; schematic, stamped "engineer to cert
   reflections; Quiet Luxury lacks on-palette IKEA products); a grey void outside windows;
   game-like camera and dollhouse presentation.
 
-## 7. Done so far (Phase 1, no spend)
+## 7. Done so far (no spend)
 
-Real IKEA furniture at true size where it's on-palette; native kitchens; doors/windows per
-look; gypsum drop ceilings; real scanned marble; level room cameras; model-failure fallback.
-Details in `HANDOFF.md`.
+**Phase 1:** real IKEA furniture at true size where it's on-palette; native kitchens;
+doors/windows per look; gypsum drop ceilings; real scanned marble; level room cameras;
+model-failure fallback.
+
+**The plan, built (2026-09-27)** — every step in §2, each tested and with an e2e suite:
+1. **Taste (§3)** — tagged pool, style compiler with coherence rules, looks as profiles, the
+   S1–S7 flow on the live 3D (pairwise learning, 90% held-out prediction on synthetic buyers),
+   households (blend / by room / tie-break), GPT-Image starting points. *Waiting:* reading
+   reference photos (T5, testing budget).
+2. **Your plan (§4)** — phone editor (drag, snap, typed sizes, doors/windows suggested),
+   auto-furnish for any rectangular room, drawn plans carried in the design. *Waiting:* upload.
+3. **The Wright package (§5)** — services layer, bill of quantities in contractor trade order,
+   A3 trade drawings, buying plan, stage checklists; prints to PDF. *Waiting:* the contractor
+   gate (two real contractors price from it).
+4. **Realism (§6)** — styled rooms from taste, warm light from the services layer, a view out of
+   the windows. *Waiting:* showcase renders (testing budget), mirror reflections.
+5. **The AI designer** leads the configurator and answers from the real bill.
+
+Next: put it in front of 5–10 real buyers (§1), then the two-contractor test. Details in
+`HANDOFF.md`.

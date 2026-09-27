@@ -12,6 +12,10 @@ apartment where every furniture piece and surface swaps between vetted options �
 - **Product plan (authority):** `REWORK.md`. **Looks:** `LOOKS.md`.
 - **Engineering log:** `HANDOFF.md` — start with its **▶ Start here** block (next task, live
   services, env not in git). `research/` and `main.tex` are historical.
+- **Taste** (`engine/src/taste/`, `docs/taste-design.md`): designs may carry a profile; the style
+  compiler picks from the whole tagged pool. **Drawn plans** (`engine/src/layout/`): designs may
+  carry a `customPlan` draft, auto-furnished. **Package** (`engine/src/package/`): services, bill
+  of quantities, drawings, buying plan, checklists — all compiled from the design.
 - **Real furniture:** IKEA's own 3D models, served same-origin by `backend/routes/models.py`;
   catalog picks IKEA only where on-palette and fitting (`engine/scripts/build-data.ts`).
   Kitchens, doors/windows and gypsum ceilings are built in `app/viewer/{kitchen,openings,ceiling}.ts`.
@@ -24,13 +28,14 @@ apartment where every furniture piece and surface swaps between vetted options �
 - **Pascal:** `@pascal-app/{core,nodes,viewer}` pinned to `1.0.3`. Only `app/viewer/**` (and the
   bake route) may import `@pascal-app/*`; `@pascal-app/editor` is installed only as a peer of
   `nodes` and must never be imported. ESLint enforces both.
-- **No editor UI:** no toolbars, gizmos, move/rotate/delete, tab bars, dev chrome in production.
+- **No editor UI** in the 3D configurator: no toolbars, gizmos, move/rotate/delete, tab bars, dev chrome in
+  production. The 2D plan editor at `/start/draw` is the deliberate exception (REWORK.md §4).
 - **English only.** No RTL.
 
 ## Layout
 ```
 app/      Next.js App Router (port 3000). app/viewer = Pascal adapter. app/app/bake = capture page.
-engine/   pure TS (no React/three): looks, plans, catalog, compile, layout, budget, bom, spec
+engine/   pure TS (no React/three): looks, plans, catalog, compile, budget, bom, spec, taste/, layout/ (drawn plans, auto-furnish), package/ (services, BOQ, drawings, buying), decor
 data/     looks/, plans/, catalog/ — the taste + product data the engine validates
 backend/  FastAPI (port 8000): auth, projects, share, account, events, jobs, quota/usage,
           storage (R2), sourcing/pricebook, render (FAL), chat

@@ -5,33 +5,51 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 ## ▶ Start here (next session)
 
 - **Branch:** `rework` — **local commits not pushed** (a push auto-deploys the live services; ask
-  the owner first). **Plan:** `REWORK.md` v3.1 — taste → draw your plan → the Wright package →
-  realism → AI designer as the main surface.
-- **Taste is built** (T1–T4, T6; `docs/taste-design.md`). T5 (reading reference photos) waits for
-  the testing budget. **Next:** §4 "Your plan" (general plans, a phone 2D editor, auto-furnish).
+  the owner first). **Plan:** `REWORK.md` v3.1 — **every step in §2 is built** (see §7 there).
+- **Next:** put it in front of 5–10 real buyers (REWORK §1), then the two-contractor test of the
+  package (§5 gate). Waiting on the testing budget: reading reference photos (taste T5) and
+  showcase renders. Later: floor-plan upload (§4), mirror reflections, a second furniture source.
 - **Owner constraints:** no paid spend for now; English only (bilingual contractor pack later);
   IKEA is the one added retailer; business model TBD (likely subscription + commission).
 - **Live:** web https://wright-web.onrender.com (service `srv-das22f60tbcc73dh28v0`), API
   https://wright-api.onrender.com (`srv-da73tdvavr4c73armnn0`), both free plan, both
   auto-deploy on push to `rework`. The Render blueprint still tracks `deepseek` — point it at
   `rework` or detach it. Supabase redirect for `/design` is set.
-- **Not in git (recreate in a new container):** `backend/.env` (owner's keys: OpenRouter, FAL,
-  R2, Supabase `DATABASE_URL`/`SUPABASE_URL`; add `APP_ENV=production` only to test real auth)
-  and `app/.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-  `NEXT_PUBLIC_SITE_URL`). Ask the owner for them. Locally use `DATABASE_URL=sqlite:///…`
-  (`.claude/launch.json` `wright-api` does this) so tests never touch Supabase.
+- **Not in git:** `backend/.env` (owner's keys) and `app/.env.local`. Ask the owner.
+  `.claude/launch.json` `wright-api` runs the API with SQLite and **blank paid keys** (the
+  designer stand-in and capture fallbacks) — keep it that way for tests so nothing ever spends.
 - **Checks:** `npm run check` and `cd backend && python -m pytest tests -q` before every commit
-  (on Windows add `--basetemp=<writable dir>` — pytest's default temp dir is access-denied there).
-  E2E: `node e2e/<suite>.mjs [baseUrl]` against the **production build** (`npm run build`, copy
-  `.next/static` + `public` into `.next/standalone/app`, run `wright-app-prod`); on Windows set
-  `CHROMIUM_PATH` to Playwright's `chromium-1234/chrome-win64/chrome.exe`. Suites: configurator,
-  flow, agent, render (**don't run with a real `FAL_KEY`**), save, **taste**, **household**.
-- **Data rebuild:** `npm run data`; `python -m sourcing.ikea_models`; `node scripts/posters.mjs`;
-  **`node scripts/seeds.mjs [id…] [--force]`** regenerates the S3 images with GPT Image through
-  the owner's Codex login (ChatGPT plan, no API spend; references in `docs/inspo/seeds`).
-- **Tuning:** `npx tsx engine/scripts/tune-looks.ts` (dimension weights so looks compile back to
-  themselves) and `npx tsx engine/scripts/eval-learning.ts` (synthetic buyers: held-out
-  prediction 90%, gain 78%). Both are also test gates.
+  (on Windows add `--basetemp=<writable dir>`). E2E: `npm run e2e` (10 suites) against the
+  **production build** (`npm run build`, copy `.next/static` + `public` into
+  `.next/standalone/app`, run `wright-app-prod`) with the API on :8000; on Windows set
+  `CHROMIUM_PATH` to Playwright's `chromium-1234/chrome-win64/chrome.exe`.
+- **Data / assets:** `npm run data`; `python -m sourcing.ikea_models`; `node scripts/posters.mjs`;
+  `node scripts/seeds.mjs [id…] [--force]` (S3 images with GPT Image via the owner's Codex login,
+  references in `docs/inspo/seeds`); `node scripts/shots.mjs <plan> <look> <rooms>` for visual
+  checks of realism changes.
+- **Tuning gates:** `engine/scripts/tune-looks.ts` (looks compile back to themselves, mean ≥ 0.72)
+  and `engine/scripts/eval-learning.ts` (held-out prediction ≥ 75%, now 90%).
+- **Windows gotchas:** files are CRLF in the working tree — string patches must normalise line
+  endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
+  code. The Next dev server once crashed on memory; prefer the production build for e2e.
+
+## 2026-09-27 — The rest of the plan: your plan, the package, realism, the designer
+
+- **Your plan (§4):** `engine/src/layout/` — `PlanDraft` (designs carry `customPlan`, registered
+  at runtime by `ensurePlan`), `suggestOpenings`, `validateDraft`, `autoLayout` (reproduces every
+  authored slot; validates on 12 random apartments). App `/start/draw` (phone editor). Fixed: the
+  taste pages read `?plan=` from the router — client navigation used to start the 3-bedroom flow
+  for the 2-bedroom card.
+- **Package (§5):** `engine/src/package/` — `servicePoints` (Egyptian practice), `computeBoq`
+  (12 trades, coded, specs, blank labour), `drawings` (plan, electrical, plumbing, ceiling,
+  tiling per wet room, kitchen elevation), `buyingPlan`, `checklists`. App `/package` (A3 sheets,
+  prints whole to PDF). The Design Book of a taste design uses its own style name and story.
+- **Realism (§6):** `engine/src/decor.ts` + `decor-recipes.ts` — curtains (pleated), cushions,
+  throws, lamps, vases, plants, and the view out (ground three floors down, palms, blocks); the
+  Stage lights the room in view from the services layer's light points (≤ 6 point lights).
+- **Designer (§2.5):** `read_bill` tool (answers from the compiled bill), composer opening line
+  and suggestion chips (`engine/src/package/ask.ts`).
+- Tests: engine 132, app 48, backend 141; 10 e2e suites pass at desktop and phone.
 
 ## 2026-09-27 — Taste built (T1–T4, T6)
 
