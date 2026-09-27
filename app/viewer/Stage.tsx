@@ -31,6 +31,8 @@ export interface StageProps {
   paused?: boolean
   /** Force post-processing on or off; by default it follows the device (see quality.tsx). */
   postFx?: boolean
+  /** Frame rooms for comparing two versions: step into the room on narrow frames (taste S4). */
+  compare?: boolean
   /** Receives a function that captures the current frame (or null when unavailable). */
   onCapturer?: (capture: Capturer | null) => void
 }
@@ -51,10 +53,15 @@ function heroOf(model: SceneModel, roomId: string): [number, number] | null {
 /** Height the room cameras aim at (eye ≈ 1.5–1.6 m): a slight, photographer's downward tilt. */
 const LEVEL_AIM = 1.15
 
-function setLens(camera: unknown, fov: number) {
-  const cam = camera as { isPerspectiveCamera?: boolean; fov: number; updateProjectionMatrix: () => void }
-  if (!cam.isPerspectiveCamera || cam.fov === fov) return
+/**
+ * Lens and near clip. Room views clip anything within 0.45 m of the lens, as architectural
+ * visualisation does: a curtain or door frame beside the camera would otherwise fill the frame.
+ */
+function setLens(camera: unknown, fov: number, near = 0.1) {
+  const cam = camera as { isPerspectiveCamera?: boolean; fov: number; near: number; updateProjectionMatrix: () => void }
+  if (!cam.isPerspectiveCamera || (cam.fov === fov && cam.near === near)) return
   cam.fov = fov
+  cam.near = near
   cam.updateProjectionMatrix()
 }
 
@@ -108,7 +115,7 @@ function RoomLights({ model, roomId }: { model: SceneModel; roomId: string }) {
   )
 }
 
-export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx, onCapturer }: StageProps) {
+export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx, compare = false, onCapturer }: StageProps) {
   const overview = view.kind === 'overview'
   const [e2e] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('e2e'))
   // Pieces whose real model fails to load fall back to their recipe (no red placeholders).
@@ -217,16 +224,26 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     // furniture at the frame edges (what makes interiors read as a game), capped at 55° vertical
     // so squarer canvases still take in the room.
     const aspect = (c.camera as { aspect?: number }).aspect ?? 1
-    setLens(c.camera, portrait ? 70 : Math.min(55, Math.max(40, (2 * Math.atan(Math.tan((34 * Math.PI) / 180) / aspect) * 180) / Math.PI)))
+    setLens(c.camera, portrait ? 70 : Math.min(55, Math.max(40, (2 * Math.atan(Math.tan((34 * Math.PI) / 180) / aspect) * 180) / Math.PI)), 0.45)
     // In portrait the frame is narrow: aim at the room's hero piece so it is always in view.
     // Aim nearly level (as an architectural photographer would): tilting down converges the
     // verticals and makes 2.9 m rooms read as low.
     const hero = portrait ? heroOf(model, view.roomId) : null
-    const target: [number, number, number] = hero ? [hero[0], hero[1], LEVEL_AIM] : [cam.target[0], cam.target[1], LEVEL_AIM]
-    void c.setLookAt(...toWorld(cam.eye), ...toWorld(target), true)
+    // A tall portrait frame shows a lot of ceiling at eye level: aim a little lower there.
+    const target: [number, number, number] = hero ? [hero[0], hero[1], LEVEL_AIM - 0.25] : [cam.target[0], cam.target[1], LEVEL_AIM]
+    // Comparing two versions in a small portrait frame, the authored corner is mostly curtain
+    // and bulkhead: step ~0.9 m into the room toward the hero so they fall behind the lens.
+    let eye = cam.eye
+    if (hero && compare) {
+      const [dx, dy] = [target[0] - eye[0], target[1] - eye[1]]
+      const d = Math.hypot(dx, dy)
+      const step = Math.min(0.9, d * 0.3)
+      if (d > 0) eye = [eye[0] + (dx / d) * step, eye[1] + (dy / d) * step, eye[2]]
+    }
+    void c.setLookAt(...toWorld(eye), ...toWorld(target), true)
     // Only re-frame when the requested view changes, not on every design edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomKey, model.planId, controls, aspectKey, readyKey])
+  }, [roomKey, model.planId, controls, aspectKey, readyKey, compare])
 
   return (
     <div className="absolute inset-0 touch-none">

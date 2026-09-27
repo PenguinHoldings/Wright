@@ -6,8 +6,8 @@
  *  in their own apartment (live 3D, A/B) · S5 never · S6 your style (card + three sliders).
  */
 import {
-  LIFESTYLE, LIFESTYLE_LABEL, SEEDS, SLIDERS, VETOES, adjust, blend, compare, confident, nextPair, plan as getPlan, proposeRooms, sliderValue,
-  styleSummary, tasteDesign, type Choice, type Pair, type Profile, type Slider,
+  LIFESTYLE, LIFESTYLE_LABEL, SEEDS, SLIDERS, SLOT_LABEL, SURFACE_LABEL, VETOES, adjust, blend, compare, confident, nextPair, plan as getPlan, proposeRooms, sliderValue,
+  resolveDesign, styleSummary, tasteDesign, type Choice, type Pair, type Profile, type Slider, type Surface,
 } from '@wright/engine'
 import { ArrowLeft, Check, Loader2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
@@ -187,6 +187,38 @@ function pairFor(profile: Profile, planId: string, roomId: string, rounds: numbe
   }
   return pairCache.get(key)!
 }
+/**
+ * What actually differs between A and B in the room on screen, in plain words ("the sofa, the
+ * walls and the floor") — so a buyer knows where to look instead of hunting for the change.
+ */
+const diffCache = new Map<string, string[]>()
+function differences(pair: Pair): string[] {
+  const key = JSON.stringify([pair.a, pair.b, pair.roomId])
+  const hit = diffCache.get(key)
+  if (hit) return hit
+  const [ra, rb] = [pair.a, pair.b].map((d) => resolveDesign(d).rooms.find((x) => x.room.id === pair.roomId))
+  const [sa, sb] = [pair.a, pair.b].map((d) => compiled(d).scene.items.filter((i) => i.roomId === pair.roomId))
+  const out: string[] = []
+  if (ra && rb) {
+    for (const s of Object.keys(SURFACE_LABEL) as Surface[]) {
+      if (ra.finishes[s] && ra.finishes[s]?.id !== rb.finishes[s]?.id) out.push(SURFACE_LABEL[s].toLowerCase())
+    }
+  }
+  for (const i of sa!) {
+    const j = sb!.find((x) => x.id === i.id)
+    if (!j || j.catalogId !== i.catalogId || JSON.stringify(j.model.colors) !== JSON.stringify(i.model.colors)) out.push(SLOT_LABEL[i.slot].toLowerCase())
+  }
+  const list = [...new Set(out)].slice(0, 3)
+  diffCache.set(key, list)
+  if (diffCache.size > 30) diffCache.delete(diffCache.keys().next().value!)
+  return list
+}
+
+const joinThe = (xs: string[]) => {
+  const the = xs.map((x) => `the ${x}`)
+  return the.length < 2 ? the.join('') : `${the.slice(0, -1).join(', ')} and ${the.at(-1)}`
+}
+
 const views = new Map<string, CameraView>()
 const roomView = (roomId: string): CameraView => {
   if (!views.has(roomId)) views.set(roomId, { kind: 'room', roomId })
@@ -220,6 +252,7 @@ function Pairs({ planId }: { planId: string }) {
   const show = (side: 'a' | 'b') => setFlip({ round: pair.round, side })
   const answer = (c: Choice) => { choose(pair, c); track('taste_pair', { round: rounds + 1, choice: c, axes: pair.label }) }
   const roomName = plan.rooms.find((r) => r.id === roomId)!.name.toLowerCase()
+  const diff = differences(pair)
 
   return (
     <section className="mx-auto flex max-w-6xl flex-col px-0 md:px-5 md:py-6">
@@ -229,7 +262,7 @@ function Pairs({ planId }: { planId: string }) {
       </div>
       <div className="relative mt-4 h-[56dvh] overflow-hidden bg-inset md:h-[62dvh] md:rounded-3xl">
         <div data-testid="pair-stage" data-shown={shown} className="absolute inset-0" onClick={() => show(shown === 'a' ? 'b' : 'a')}>
-          <Stage model={model} view={roomView(roomId)} onReady={setReady} />
+          <Stage model={model} view={roomView(roomId)} onReady={setReady} compare />
         </div>
         {!ready && <div className="absolute inset-0 grid place-items-center bg-ground"><p className="text-[13px] text-mute">Building your {roomName}…</p></div>}
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
@@ -241,6 +274,9 @@ function Pairs({ planId }: { planId: string }) {
         </div>
         <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[12px] text-panel drop-shadow">Tap to flip</p>
       </div>
+      {diff.length > 0 && (
+        <p data-testid="pair-hint" className="px-5 pt-3 text-center text-[13px] text-ink-soft md:px-0">Look at {joinThe(diff)}</p>
+      )}
       <div className="grid grid-cols-2 gap-2 px-5 py-4 md:grid-cols-4 md:px-0">
         <button data-testid="pair-a" onClick={() => answer('a')} className="h-12 rounded-full bg-ink text-[14px] font-medium text-panel">A</button>
         <button data-testid="pair-b" onClick={() => answer('b')} className="h-12 rounded-full bg-ink text-[14px] font-medium text-panel">B</button>

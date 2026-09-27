@@ -8,6 +8,7 @@ import Header from '@/components/flow/Header'
 import { compiled, useDesign } from '@/lib/design-store'
 import { encodeDesign } from '@/lib/share'
 import { useRenders } from '@/lib/renders'
+import { coverFor } from '@/lib/cover'
 import { track } from '@/lib/analytics'
 import { useEffect } from 'react'
 
@@ -55,7 +56,7 @@ function Book() {
           </div>
         }
       />
-      <DesignBook c={c} renders={renders.filter((r) => r.planId === d.plan && r.lookId === d.look).slice(0, 8)} />
+      <DesignBook c={c} renders={renders.filter((r) => r.planId === d.plan && r.lookId === d.look).slice(0, 8)} cover={coverFor(d)} />
     </main>
   )
 }

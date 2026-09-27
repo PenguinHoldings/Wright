@@ -3,7 +3,7 @@
  * poster-first loading, the home gallery and the look picker.
  *   app/public/posters/<plan>__<look>.jpg            dollhouse overview
  *   app/public/posters/<plan>__<look>__reception.jpg  reception, eye level
- * Usage: node scripts/posters.mjs [baseUrl]   (app must be running)
+ * Usage: [GPU=1] node scripts/posters.mjs [baseUrl]   (app must be running; GPU=1 for release posters)
  */
 import { existsSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -20,7 +20,9 @@ const plans = ['compound-3br-165', 'compound-2br-126']
 const browser = await chromium.launch({
   // CHROMIUM_PATH, else the sandbox's Chromium when present, else Playwright's own.
   executablePath: process.env.CHROMIUM_PATH ?? (existsSync(SANDBOX_CHROMIUM) ? SANDBOX_CHROMIUM : undefined),
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
+  // GPU=1: capture on the real GPU, with the full render quality (ambient occlusion, reflections —
+  // app/viewer/quality.tsx); the software renderer gets the plain path.
+  args: process.env.GPU ? ['--enable-gpu', '--use-angle=d3d11', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
     // E2E_PROXY: behind an egress proxy (the Draco decoder for real models comes from gstatic).
     ...(process.env.E2E_PROXY ? [`--proxy-server=${process.env.E2E_PROXY}`, '--proxy-bypass-list=localhost;127.0.0.1', '--ignore-certificate-errors'] : [])],
 })

@@ -17,6 +17,7 @@ import RendersSheet from './RendersSheet'
 import SaveButton from './SaveButton'
 import TasteSheet from './TasteSheet'
 import { useRenders } from '@/lib/renders'
+import { saveCover, wantsCover } from '@/lib/cover'
 import type { Capturer } from '@/viewer/Capture'
 import { roomOrder, selectionFor } from './targets'
 
@@ -63,6 +64,15 @@ export default function Configurator() {
     if (view.kind === 'overview') setView({ kind: 'room', roomId: s.roomId })
     select(s)
   }, [plan, view, setView, select])
+
+  // The Design Book's cover: a still of this design, captured once the view has settled.
+  useEffect(() => {
+    if (!ready || !capturer || !design || preview || showBefore) return
+    const room = view.kind === 'room'
+    if (!wantsCover(design, room)) return
+    const t = setTimeout(() => { void capturer.fn().then((blob) => saveCover(design, room, blob)).catch(() => {}) }, 2500)
+    return () => clearTimeout(t)
+  }, [ready, capturer, design, preview, showBefore, view])
 
   if (!shown || !c || !plan || !look) return null
   const designRenders = renders.filter((r) => r.planId === shown.plan && r.lookId === shown.look)

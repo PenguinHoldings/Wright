@@ -37,7 +37,7 @@ function Section({ id, title, children, subtitle }: { id: string; title: string;
   )
 }
 
-export default function DesignBook({ c, renders = [] }: { c: Compiled; renders?: { roomId: string; url: string; mode: string }[] }) {
+export default function DesignBook({ c, renders = [], cover: still = null }: { c: Compiled; renders?: { roomId: string; url: string; mode: string }[]; cover?: string | null }) {
   const { spec, bom, resolved } = c
   const plan = getPlan(resolved.design.plan)
   const look = getLook(resolved.design.look)
@@ -48,7 +48,8 @@ export default function DesignBook({ c, renders = [] }: { c: Compiled; renders?:
   const title = summary?.name ?? look.name
   const story = summary ? summary.learned.join(' ') : look.story
   const drawn = plan.id.startsWith('custom-')
-  const cover = renders[0]?.url ?? (summary || drawn ? null : posterFor(plan.id, look.id, 'reception'))
+  // Their own design first: a render, else a still captured from their 3D, else the look's poster.
+  const cover = renders[0]?.url ?? still ?? (summary || drawn ? null : posterFor(plan.id, look.id, 'reception'))
 
   return (
     <article data-testid="design-book" className="mx-auto max-w-[880px] px-5 pb-24 md:px-10">
