@@ -1,8 +1,12 @@
-"""WooCommerce adapter (Cleopatra Ceramic Store — cleopatraceramics.store).
+"""WooCommerce adapter (Cleopatra Ceramic Store, Shabana Stores).
 
 WooCommerce ships a public, no-auth Store API: `GET /wp-json/wc/store/v1/products
 ?per_page=100&page=N`. Prices arrive in minor units with a `currency_minor_unit`
 divisor. Tile prices on ceramic stores are typically per m² — `unit` comes from config.
+
+A general store is scraped by category instead of whole: `categories` maps a store category id
+to a Wright category ({"824": "doors", "1580": "paint"}), and each is fetched on its own.
+`base_url` may carry a language path (".../en") for stores that translate their catalogue.
 """
 from __future__ import annotations
 
@@ -14,7 +18,7 @@ from sourcing.schema import PriceRow, parse_price
 PAGE_SIZE = 100
 
 
-def parse_products(payload: list, config: dict) -> list[PriceRow]:
+def parse_products(payload: list, config: dict, category: str | None = None) -> list[PriceRow]:
     """Map one Store-API page to rows. Pure — fed by fixtures in tests."""
     rows: list[PriceRow] = []
     for product in payload:
@@ -37,7 +41,7 @@ def parse_products(payload: list, config: dict) -> list[PriceRow]:
                 retailer_sku=str(product.get("id")),
                 title=_strip_tags(product.get("name", "")),
                 url=url,
-                category=config.get("category", "tile"),
+                category=category or config.get("category", "tile"),
                 price_egp=price,
                 compare_at_egp=regular if regular != price else None,
                 unit=config.get("unit", "piece"),
@@ -52,12 +56,25 @@ def parse_products(payload: list, config: dict) -> list[PriceRow]:
 
 def fetch(config: dict, http: PoliteClient) -> Iterator[PriceRow]:
     base = config["base_url"].rstrip("/")
+    categories = config.get("categories")
+    if not categories:
+        yield from _pages(http, f"{base}/wp-json/wc/store/v1/products?per_page={PAGE_SIZE}", config, None)
+        return
+    seen: set[str] = set()
+    for store_id, wright in categories.items():
+        for row in _pages(http, f"{base}/wp-json/wc/store/v1/products?per_page={PAGE_SIZE}&category={store_id}", config, wright):
+            if row.retailer_sku not in seen:
+                seen.add(row.retailer_sku)
+                yield row
+
+
+def _pages(http: PoliteClient, url: str, config: dict, category: str | None) -> Iterator[PriceRow]:
     page = 1
     while True:
-        payload = http.get_json(f"{base}/wp-json/wc/store/v1/products?per_page={PAGE_SIZE}&page={page}")
+        payload = http.get_json(f"{url}&page={page}")
         if not isinstance(payload, list) or not payload:
             return
-        yield from parse_products(payload, config)
+        yield from parse_products(payload, config, category)
         if len(payload) < PAGE_SIZE:
             return
         page += 1

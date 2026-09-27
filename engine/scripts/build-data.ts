@@ -59,6 +59,40 @@ const ikea = rows('ikea_eg.json').filter((r) => {
   return !!m?.model_url && !!m.dims && !!m.dims.h && m.dims.w > 0.1
 })
 const cleopatra = rows('cleopatra_store.json')
+const shabana = (() => { try { return rows('shabana.json') } catch { return [] as PriceRow[] } })()
+
+/**
+ * Lux doors → a real interior door (Shabana Stores), matched on colour/material words. Armoured
+ * entrance doors are a different product; floor-to-ceiling and lacquered doors stay estimates.
+ */
+const DOOR_WORDS: [RegExp, string[]][] = [
+  [/walnut|dark/i, ['dark brown', 'walnut', 'brown']],
+  [/oak/i, ['beige', 'oak', 'natural', 'light']],
+  [/grey|greige/i, ['grey', 'gray', 'beige']],
+  [/paint|lacquer|white|ivory/i, ['white', 'ivory', 'cream']],
+]
+function bindDoor(spec: FinishSpec, used: Set<string>): PriceRow | undefined {
+  const words = DOOR_WORDS.find(([re]) => re.test(`${spec.name} ${spec.description}`))?.[1] ?? []
+  return shabana
+    .filter((r) => r.category === 'doors' && r.price_egp > 3000 && !/armou?red/i.test(r.title) && !used.has(r.retailer_sku))
+    .map((r) => ({ r, s: score(r.title, words) }))
+    .sort((a, b) => b.s - a.s || Math.abs(a.r.price_egp - spec.price) - Math.abs(b.r.price_egp - spec.price) || a.r.retailer_sku.localeCompare(b.r.retailer_sku))[0]?.r
+}
+
+/**
+ * Lux emulsion walls → real Jotun paint, priced per m²: a can covers ~10 m²/L per coat, and the
+ * spec is two coats (the painter's labour is a separate line). Decorative finishes stay estimates.
+ */
+const PAINT_COVERAGE = 10 / 2
+function bindPaint(spec: FinishSpec): { r: PriceRow; litres: number; perM2: number } | undefined {
+  const matte = /matt/i.test(spec.name)
+  return shabana
+    .filter((r) => r.category === 'paint' && /jotun/i.test(r.title) && /fenomastic/i.test(r.title) && r.price_egp > 0)
+    .map((r) => ({ r, litres: Number(/(\d+(?:\.\d+)?)\s*(?:liter|litre|l)\b/i.exec(r.title)?.[1] ?? 0) }))
+    .filter((x) => x.litres >= 2.5)
+    .map((x) => ({ ...x, perM2: Math.round(x.r.price_egp / (x.litres * PAINT_COVERAGE)) }))
+    .sort((a, b) => (matte ? score(b.r.title, ['matt']) - score(a.r.title, ['matt']) : score(b.r.title, ['silk']) - score(a.r.title, ['silk'])) || b.litres - a.litres || a.r.retailer_sku.localeCompare(b.r.retailer_sku))[0]
+}
 const snapshotDate = (JSON.parse(readFileSync(resolve(pricesDir, 'ariika.json'), 'utf8')) as { scraped_at: string }).scraped_at.slice(0, 10)
 
 /** Ariika raw categories per slot. Slots with no match are always unbound. */
@@ -355,6 +389,30 @@ for (const src of LOOKS_SRC) {
               description: `${hit.title} by Ceramica Cleopatra — ${spec.description}`,
               brand: 'Ceramica Cleopatra', retailer: 'Ceramica Cleopatra', url: hit.url, image: hit.image,
               price_egp: hit.price_egp, unbound: false, source: { retailer: hit.retailer, sku: hit.retailer_sku },
+            }
+          }
+        }
+        if (surface === 'doors' && grade === 'lux') {
+          const hit = bindDoor(spec, usedTiles)
+          if (hit) {
+            usedTiles.add(hit.retailer_sku)
+            const brand = /barry wood/i.test(hit.title) ? 'Barry Wood' : null
+            entry = {
+              ...entry,
+              description: `${hit.title} — ${spec.description}`,
+              brand, retailer: 'Shabana Stores', url: hit.url, image: hit.image,
+              price_egp: hit.price_egp, unbound: false, source: { retailer: hit.retailer, sku: hit.retailer_sku },
+            }
+          }
+        }
+        if (surface === 'walls' && grade === 'lux' && /emulsion/i.test(spec.name)) {
+          const hit = bindPaint(spec)
+          if (hit) {
+            entry = {
+              ...entry,
+              description: `${hit.r.title} (${hit.litres} L at EGP ${Math.round(hit.r.price_egp).toLocaleString('en')}, about EGP ${hit.perM2}/m² for two coats) — ${spec.description}`,
+              brand: 'Jotun', retailer: 'Shabana Stores', url: hit.r.url, image: hit.r.image,
+              price_egp: hit.perM2, unbound: false, source: { retailer: hit.r.retailer, sku: hit.r.retailer_sku },
             }
           }
         }

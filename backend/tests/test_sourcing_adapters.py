@@ -53,6 +53,25 @@ def test_woocommerce_parse():
     assert luna.availability == "out_of_stock"
 
 
+def test_woocommerce_by_category():
+    from sourcing.adapters import woocommerce
+
+    calls = []
+
+    class Http:
+        def get_json(self, url):
+            calls.append(url)
+            cat = url.split("category=")[1].split("&")[0]
+            return [{"id": 1 if cat == "10" else 2, "name": "Door &amp; frame", "permalink": f"https://s.example/p/{cat}",
+                     "prices": {"price": "1250000", "currency_minor_unit": 2}}]
+
+    config = {"id": "shop", "base_url": "https://s.example/en", "categories": {"10": "doors", "20": "paint"}}
+    rows = list(woocommerce.fetch(config, Http()))
+    assert [r.category for r in rows] == ["doors", "paint"]
+    assert rows[0].price_egp == 12500.0 and rows[0].title == "Door & frame"
+    assert calls[0].startswith("https://s.example/en/wp-json/wc/store/v1/products?per_page=100&category=10&page=1")
+
+
 def test_ikea_parse():
     rows = ikea.parse_search(load("ikea_search.json"), {"id": "ikea_eg", "category": "furniture"}, query="sofa")
     assert len(rows) == 2  # row without url/itemNo dropped

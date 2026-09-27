@@ -32,6 +32,15 @@
     "brand": "Ceramica Cleopatra"
   },
   {
+    "id": "shabana",
+    "name": "Shabana Stores",
+    "adapter": "woocommerce",
+    "enabled": true,
+    "base_url": "https://www.shabanastores.com/en",
+    "categories": { "827": "doors", "825": "doors", "4568": "doors", "1580": "paint", "171": "electrical", "4932": "electrical", "173": "lighting", "2248": "sanitary", "1438": "sanitary" },
+    "unit": "piece"
+  },
+  {
     "id": "mazloum",
     "name": "Mazloum",
     "adapter": "jsonld",
