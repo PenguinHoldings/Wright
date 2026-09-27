@@ -4,14 +4,11 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 
 ## ▶ Start here (next session)
 
-- **Branch:** `rework` (everything is pushed). **Plan:** `REWORK.md` v3.1 — order is taste →
-  draw your plan → the Wright package (bill of quantities, drawings, buying plan, checklists) →
+- **Branch:** `rework` — **local commits not pushed** (a push auto-deploys the live services; ask
+  the owner first). **Plan:** `REWORK.md` v3.1 — taste → draw your plan → the Wright package →
   realism → AI designer as the main surface.
-- **Next task:** the taste design is written — `docs/taste-design.md` (vocabulary, phone flow,
-  pairwise learning, households, style compiler, tests, build order T1–T6, open questions).
-  Get the owner's answers to its §11 questions, then build **T1** (tag the pool) and **T2**
-  (style compiler; looks become profiles). Reading reference photos (T5) waits for the testing
-  budget; everything else is free.
+- **Taste is built** (T1–T4, T6; `docs/taste-design.md`). T5 (reading reference photos) waits for
+  the testing budget. **Next:** §4 "Your plan" (general plans, a phone 2D editor, auto-furnish).
 - **Owner constraints:** no paid spend for now; English only (bilingual contractor pack later);
   IKEA is the one added retailer; business model TBD (likely subscription + commission).
 - **Live:** web https://wright-web.onrender.com (service `srv-das22f60tbcc73dh28v0`), API
@@ -21,36 +18,39 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 - **Not in git (recreate in a new container):** `backend/.env` (owner's keys: OpenRouter, FAL,
   R2, Supabase `DATABASE_URL`/`SUPABASE_URL`; add `APP_ENV=production` only to test real auth)
   and `app/.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-  `NEXT_PUBLIC_SITE_URL`). Ask the owner for them. The keys were pasted in chat once — the owner
-  plans to rotate them. A cloud sandbox cannot reach Supabase Postgres (port 6543); use
-  `DATABASE_URL=sqlite:///…` locally.
-- **Checks:** `npm run check` (engine + app tests, lint, types) and
-  `cd backend && python -m pytest tests -q` before every commit. E2E: `node e2e/<suite>.mjs
-  [baseUrl]` at both sizes; set `E2E_PROXY=$HTTPS_PROXY` behind a proxy (real models need the
-  Draco decoder from gstatic). **Don't run `e2e/render.mjs` with a real `FAL_KEY`** — it spends.
-- **Data rebuild:** `npm run data` (catalog from snapshots incl. IKEA models);
-  `python -m sourcing.ikea_models` refreshes IKEA measurements/models; `node scripts/posters.mjs`
-  regenerates home posters (app must be running).
+  `NEXT_PUBLIC_SITE_URL`). Ask the owner for them. Locally use `DATABASE_URL=sqlite:///…`
+  (`.claude/launch.json` `wright-api` does this) so tests never touch Supabase.
+- **Checks:** `npm run check` and `cd backend && python -m pytest tests -q` before every commit
+  (on Windows add `--basetemp=<writable dir>` — pytest's default temp dir is access-denied there).
+  E2E: `node e2e/<suite>.mjs [baseUrl]` against the **production build** (`npm run build`, copy
+  `.next/static` + `public` into `.next/standalone/app`, run `wright-app-prod`); on Windows set
+  `CHROMIUM_PATH` to Playwright's `chromium-1234/chrome-win64/chrome.exe`. Suites: configurator,
+  flow, agent, render (**don't run with a real `FAL_KEY`**), save, **taste**, **household**.
+- **Data rebuild:** `npm run data`; `python -m sourcing.ikea_models`; `node scripts/posters.mjs`;
+  **`node scripts/seeds.mjs [id…] [--force]`** regenerates the S3 images with GPT Image through
+  the owner's Codex login (ChatGPT plan, no API spend; references in `docs/inspo/seeds`).
+- **Tuning:** `npx tsx engine/scripts/tune-looks.ts` (dimension weights so looks compile back to
+  themselves) and `npx tsx engine/scripts/eval-learning.ts` (synthetic buyers: held-out
+  prediction 90%, gain 78%). Both are also test gates.
 
-## 2026-09-27 — Taste T1 in progress (uncommitted, Windows session)
+## 2026-09-27 — Taste built (T1–T4, T6)
 
-- Owner answered `docs/taste-design.md` §11 (recorded there): S3 images = GPT Image 2 via the
-  owner's Codex sub, prompted from target profile vectors (tags known by construction); three
-  sliders + "Why this?"; couples get blend / by room / tie-break; IKEA-only thinness OK.
-- **Built (not committed):** `engine/src/taste/vocabulary.ts` (dimensions, tag sources, zod
-  `Tags`), `engine/src/taste/tagger.ts` (Lab colour → lightness/temperature/saturation/family;
-  word, finish and IKEA-colourway taggers; `mergeTags`), `engine/src/authoring/ikea-families.ts`
-  (~90 hand-tagged families: line/weight/ornament/formality, source `hand`), optional
-  `FinishSpec.tags`. `build-data.ts` now tags every catalog entry and adds IKEA products that fit
-  but no look uses (`ikea.<slot>.<sku>`) → `data/pool.json` (`extra` 123, `tags` 891). Existing
-  data JSON unchanged (content-identical).
-- **Next:** engine tests for the taggers + pool coverage (every entry has colour tags; finishes
-  carry their surface's architecture dim); add `pool.json` to the drift test; expose the pool
-  via an `@wright/engine/taste` subpath (keep it out of the app bundle until T3); then T2.
-  The drift test fails on Windows in 12 ms: probably `execFileSync('npx')` needs `shell: true`
-  on win32. Check that before assuming the data drifted.
-- Stash `stash@{0}` holds uncommitted `pascal-deploy-proof` edits (CLAUDE.md, CONTEXT.md,
-  deleted `research/pascal-production-plan.md`) from before switching here.
+- **T1 tagging:** `engine/src/taste/{vocabulary,tagger}.ts`; every catalog entry + the IKEA
+  products no look uses (`ikea.<slot>.<sku>`, now in `catalog.json`) tagged with a source per tag
+  → `data/tags.json`. IKEA form hand-tagged per family (`authoring/ikea-families.ts`).
+- **T2 style compiler** (`taste/compiler.ts`): profile scores options; two-stage beam search
+  (finishes, then each room) with coherence rules; `Design.taste` makes `resolve` default to the
+  compiler's picks and accept any fitting pool option, so grades/budget/swaps just work. Looks
+  are profiles (`taste/looks.ts`, sharpened). Procedural pieces take the profile's palette
+  (`taste/palette.ts`); real products keep theirs.
+- **T3 flow** `/start/taste` (S1–S6) with A/B rounds on the live 3D (`taste/learn.ts`), style card
+  + three sliders, taste-aware configurator ("Your style" sheet, "Why this?" on options).
+- **T4 households** (`taste/household.ts`): partner link → `/start/taste/partner` → S7 "Where you
+  agree" → blend / by room / tie-break; recorded on the design.
+- **T6** agent tools `adjust_taste`, `never`, `pin` (browser executor + backend schemas + stand-in).
+- **Seeds:** GPT Image via Codex, rewritten prompts for contrast, 27 Unsplash references.
+- **Windows fixes:** drift test spawns tsx via node; e2e scripts find Playwright's Chromium; the
+  Next dev server crashed once on a memory allocation (prefer the production build for e2e).
 
 ## 2026-09-26 — Plan v3 Phase 1: looks real (no spend)
 

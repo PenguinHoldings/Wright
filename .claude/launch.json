@@ -2,6 +2,29 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "wright-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000,
+      "cwd": "app"
+    },
+    {
+      "name": "wright-app-prod",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["app/server.js"],
+      "port": 3000,
+      "cwd": "app/.next/standalone",
+      "env": { "PORT": "3000", "HOSTNAME": "127.0.0.1" }
+    },
+    {
+      "name": "wright-api",
+      "runtimeExecutable": ".venv/Scripts/python",
+      "runtimeArgs": ["-m", "uvicorn", "app:app", "--port", "8000"],
+      "port": 8000,
+      "cwd": "backend",
+      "env": { "DATABASE_URL": "sqlite:///./.dev.db" }
+    },
+    {
       "name": "wright-frontend",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
