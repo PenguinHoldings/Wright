@@ -11,7 +11,7 @@ import { chromium } from 'playwright'
 const SANDBOX_CHROMIUM = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
 
 const base = process.argv[2] ?? 'http://localhost:3000'
-const out = fileURLToPath(new URL('../docs/verification/', import.meta.url))
+const out = process.env.E2E_OUT ?? fileURLToPath(new URL('../docs/verification/', import.meta.url))
 mkdirSync(out, { recursive: true })
 const sizes = [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phone', width: 390, height: 844 }]
 const browser = await chromium.launch({

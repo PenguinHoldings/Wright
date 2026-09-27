@@ -71,6 +71,8 @@ def ikea_model(item: str) -> FileResponse:
 
 LIBRARY_FILE = BACKEND / "data" / "library_models.json"
 LIBRARY_CACHE = BACKEND / ".cache" / "models" / "library"
+# Baked for phones (scripts/library-optimize.mjs: simplified, Draco, WebP) — served first.
+LIBRARY_BAKED = BACKEND / "data" / "library"
 LIBRARY_ID = re.compile(r"^[A-Za-z0-9_]{2,64}$")
 POLYHAVEN = "https://dl.polyhaven.org/"
 
@@ -124,6 +126,9 @@ def library_model(model: str) -> FileResponse:
     spec = _library().get(model) if LIBRARY_ID.match(model) else None
     if not spec:
         raise HTTPException(status_code=404, detail="model not found")
+    baked = LIBRARY_BAKED / f"{model}.glb"
+    if baked.exists():
+        return FileResponse(baked, media_type="model/gltf-binary", headers=HEADERS)
     path = LIBRARY_CACHE / f"{model}.glb"
     if not path.exists():
         urls = [spec["gltf"], *spec.get("files", {}).values()]

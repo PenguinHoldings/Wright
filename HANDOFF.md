@@ -33,6 +33,34 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-09-28 — Real models, soft goods, taste UX, real doors/paint/devices
+
+Owner: "find 3D models online (no prices, use them for now); push hard on data, realism, UX and
+the product to get close to users." No spend.
+- **Model library** (`engine/src/library.ts`, `scripts/library.mjs`): CC0 Poly Haven scans served
+  as `/api/models/library/{id}.glb` — `backend/routes/models.py` packs the 1k glTF into one GLB
+  once and caches it (whitelist in `backend/data/library_models.json`). Styling uses real plants,
+  vases, a bowl, books; per-look **stand-ins** (Neo-Classic armchair/console/nightstand/chandelier;
+  Quiet Luxury lounge chair, marble coffee table, walnut cabinet; globe pendants) replace recipe
+  geometry for pieces with no retailer model — price and spec unchanged, scaled uniformly, and
+  never on taste-recoloured pieces. `SceneItem.illustrative` marks them.
+- **Realism**: planar mirror reflections in the room in view (`app/viewer/Mirrors.tsx`); made
+  beds (duvet drape, turn-down, leaning pillows, shams); plump leaning cushions; draped throws;
+  a wall-hung WC in every wet room and a glass walk-in shower in bathrooms (decor recipes); wall
+  art prints per look (`scripts/art.mjs`, GPT Image via Codex).
+- **UX** (from a phone walkthrough, home → package): taste S4 says what differs ("Look at the
+  sofa, the walls and the floor") and its small portrait frame steps into the room
+  (`Stage compare`); room views clip within 0.45 m of the lens; the Design Book cover is a still
+  of the buyer's own design captured from the configurator (`app/lib/cover.ts`); posters
+  re-captured at full quality (`GPU=1 node scripts/posters.mjs`).
+- **Data**: Shabana Stores (WooCommerce, by category) — lux doors bind to real Barry Wood doors,
+  lux emulsions to Jotun Fenomastic priced per m² (10 m²/L/coat, two coats); the bill splits
+  sockets/switches/data/TV into rough-in (estimate) + a real Schneider New Unica device line with
+  a frame per grade (`data/devices.json`). 529/768 options bound. Still estimates: Super Lux/Ultra
+  floors and bathrooms (no open-catalogue store found; Ahmed El Sallab blocks pagination and has
+  no sitemap), kitchens, gypsum, premium doors.
+- E2E suites take `E2E_OUT=<dir>/` for screenshots (OneDrive locks `docs/verification` files).
+
 ## 2026-09-27 — Render quality: from toy to architectural visualisation
 
 Owner: "the 3D still looks toyish — push it as hard as you can." No spend.

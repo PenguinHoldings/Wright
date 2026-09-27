@@ -246,13 +246,20 @@ function Pairs({ planId }: { planId: string }) {
   const shown = pair && flip.round === pair.round ? flip.side : 'a'
   const [ready, setReady] = useState(false)
   useEffect(() => { if (profile && (done || !pair)) go(shared ? 'agree' : 'never') }, [profile, done, pair, go, shared])
+  // What differs (compiles B too): worked out just after the round paints, so the buttons stay
+  // responsive on slow phones; the hint follows a moment later.
+  const [diff, setDiff] = useState<{ round: number; list: string[] }>({ round: 0, list: [] })
+  useEffect(() => {
+    if (!pair) return
+    const t = setTimeout(() => setDiff({ round: pair.round, list: differences(pair) }), 300)
+    return () => clearTimeout(t)
+  }, [pair])
 
   if (!pair) return <p className="px-5 py-16 text-center text-[13px] text-mute"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Learning…</p>
   const model = compiled(shown === 'a' ? pair.a : pair.b).scene
   const show = (side: 'a' | 'b') => setFlip({ round: pair.round, side })
   const answer = (c: Choice) => { choose(pair, c); track('taste_pair', { round: rounds + 1, choice: c, axes: pair.label }) }
   const roomName = plan.rooms.find((r) => r.id === roomId)!.name.toLowerCase()
-  const diff = differences(pair)
 
   return (
     <section className="mx-auto flex max-w-6xl flex-col px-0 md:px-5 md:py-6">
@@ -274,8 +281,8 @@ function Pairs({ planId }: { planId: string }) {
         </div>
         <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[12px] text-panel drop-shadow">Tap to flip</p>
       </div>
-      {diff.length > 0 && (
-        <p data-testid="pair-hint" className="px-5 pt-3 text-center text-[13px] text-ink-soft md:px-0">Look at {joinThe(diff)}</p>
+      {diff.round === pair.round && diff.list.length > 0 && (
+        <p data-testid="pair-hint" className="px-5 pt-3 text-center text-[13px] text-ink-soft md:px-0">Look at {joinThe(diff.list)}</p>
       )}
       <div className="grid grid-cols-2 gap-2 px-5 py-4 md:grid-cols-4 md:px-0">
         <button data-testid="pair-a" onClick={() => answer('a')} className="h-12 rounded-full bg-ink text-[14px] font-medium text-panel">A</button>

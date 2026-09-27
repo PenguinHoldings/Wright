@@ -14,7 +14,7 @@ import { failedAssets, withoutFailed } from './assets'
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
 import Atmosphere, { OVERVIEW_RIG, ROOM_RIG } from './Atmosphere'
 import Mirrors from './Mirrors'
-import { applySsgi, detectQuality, RenderSettings, type Quality } from './quality'
+import { applySsgi, quality as deviceQuality, RenderSettings, type Quality } from './quality'
 
 export type CameraView =
   | { kind: 'overview' }
@@ -133,7 +133,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
   const [quality, setQuality] = useState<Quality>('low')
   useEffect(() => {
     let live = true
-    void detectQuality().then((q) => { if (!live) return; applySsgi(q); setQuality(q) })
+    void deviceQuality().then((q) => { if (!live) return; applySsgi(q); setQuality(q) })
     return () => { live = false }
   }, [])
   const fx = postFx ?? quality !== 'low'

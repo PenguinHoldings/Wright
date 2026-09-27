@@ -30,6 +30,10 @@ export async function detectQuality(): Promise<Quality> {
   return window.matchMedia('(pointer: coarse)').matches ? 'medium' : 'high'
 }
 
+/** detectQuality, asked once per page. */
+let detected: Promise<Quality> | null = null
+export const quality = () => (detected ??= detectQuality())
+
 /** Tune Pascal's SSGI before its pipeline is built (it reads these once, at build time). */
 export function applySsgi(q: Quality) {
   Object.assign(SSGI_PARAMS, q === 'high'

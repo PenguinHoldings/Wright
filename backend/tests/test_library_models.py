@@ -20,6 +20,7 @@ GLTF = {
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(models, "LIBRARY_CACHE", tmp_path)
+    monkeypatch.setattr(models, "LIBRARY_BAKED", tmp_path / "baked")
     monkeypatch.setattr(models, "_library", lambda: {"vase_01": {"gltf": BASE + "v.gltf", "files": {"m.bin": BASE + "m.bin", "textures/d.jpg": BASE + "d.jpg"}}})
     return TestClient(app)
 
@@ -55,3 +56,11 @@ def test_packs_once_into_a_valid_glb(client, monkeypatch, tmp_path):
 def test_refuses_non_polyhaven_urls(client, monkeypatch):
     monkeypatch.setattr(models, "_library", lambda: {"evil": {"gltf": "https://evil.example/x.gltf", "files": {}}})
     assert client.get("/api/models/library/evil.glb").status_code == 404
+
+
+def test_serves_the_baked_model_without_fetching(client, monkeypatch, tmp_path):
+    (tmp_path / "baked").mkdir()
+    (tmp_path / "baked" / "vase_01.glb").write_bytes(b"glTFbaked")
+    monkeypatch.setattr(models.httpx, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no fetch")))
+    r = client.get("/api/models/library/vase_01.glb")
+    assert r.status_code == 200 and r.content == b"glTFbaked"

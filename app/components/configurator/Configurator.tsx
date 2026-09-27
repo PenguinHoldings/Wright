@@ -18,6 +18,7 @@ import SaveButton from './SaveButton'
 import TasteSheet from './TasteSheet'
 import { useRenders } from '@/lib/renders'
 import { saveCover, wantsCover } from '@/lib/cover'
+import { quality } from '@/viewer/quality'
 import type { Capturer } from '@/viewer/Capture'
 import { roomOrder, selectionFor } from './targets'
 
@@ -70,7 +71,8 @@ export default function Configurator() {
     if (!ready || !capturer || !design || preview || showBefore) return
     const room = view.kind === 'room'
     if (!wantsCover(design, room)) return
-    const t = setTimeout(() => { void capturer.fn().then((blob) => saveCover(design, room, blob)).catch(() => {}) }, 2500)
+    // Software rendering captures on the CPU and would freeze the page: no cover there.
+    const t = setTimeout(() => { void quality().then((q) => (q === 'low' ? null : capturer.fn().then((blob) => saveCover(design, room, blob)))).catch(() => {}) }, 2500)
     return () => clearTimeout(t)
   }, [ready, capturer, design, preview, showBefore, view])
 
