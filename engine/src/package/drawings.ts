@@ -145,7 +145,8 @@ export function drawings(r: ResolvedDesign, points: ServicePoint[]): Sheet[] {
       const ty1 = Math.min(room.y + room.h, oy + (j + 1) * th)
       if (tx1 - tx0 < 0.005 || ty1 - ty0 < 0.005) continue
       const full = tx1 - tx0 > tw - 0.005 && ty1 - ty0 > th - 0.005
-      full ? whole++ : cut++
+      if (full) whole++
+      else cut++
       trs.push({ x: r2(tx0), y: r2(ty0), w: r2(tx1 - tx0), h: r2(ty1 - ty0), fill: full ? 'tile' : undefined })
     }
     sheets.push({
