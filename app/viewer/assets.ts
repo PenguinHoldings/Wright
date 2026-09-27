@@ -38,7 +38,8 @@ function probe(asset: NonNullable<SceneItem['asset']>): Promise<boolean> {
 
 /** Keys of the model's assets that failed to load. */
 export async function failedAssets(model: SceneModel): Promise<Set<string>> {
-  const assets = [...new Map(model.items.filter((i) => i.asset).map((i) => [key(i.asset!), i.asset!])).values()]
+  const all = [...model.items, ...(model.decor ?? [])].filter((i) => i.asset).map((i) => i.asset!)
+  const assets = [...new Map(all.map((a) => [key(a), a])).values()]
   const results = await Promise.all(assets.map(async (a) => [key(a), await probe(a)] as const))
   return new Set(results.filter(([, ok]) => !ok).map(([k]) => k))
 }
@@ -46,5 +47,9 @@ export async function failedAssets(model: SceneModel): Promise<Set<string>> {
 /** The model with failed assets replaced by their procedural recipe. */
 export function withoutFailed(model: SceneModel, failed: Set<string>): SceneModel {
   if (!failed.size) return model
-  return { ...model, items: model.items.map((i) => (i.asset && failed.has(key(i.asset)) ? { ...i, asset: null } : i)) }
+  return {
+    ...model,
+    items: model.items.map((i) => (i.asset && failed.has(key(i.asset)) ? { ...i, asset: null } : i)),
+    decor: (model.decor ?? []).map((d) => (d.asset && failed.has(key(d.asset)) ? { ...d, asset: undefined } : d)),
+  }
 }

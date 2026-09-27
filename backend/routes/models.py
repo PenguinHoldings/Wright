@@ -1,4 +1,5 @@
-"""GET /api/models/ikea/{item}.glb — IKEA's own 3D model of a product, via our origin.
+"""GET /api/models/ikea/{item}.glb — IKEA's own 3D model of a product, via our origin; and
+GET /api/models/library/{id}.glb — a CC0 Poly Haven scan, packed into a GLB (see below).
 
 IKEA serves the files without CORS headers, so browsers can't load them directly. We fetch
 on first use and cache on local disk (ephemeral on the host — a restart just refetches).
@@ -59,5 +60,91 @@ def ikea_model(item: str) -> FileResponse:
         CACHE.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".part")
         tmp.write_bytes(resp.content)
+        tmp.replace(path)
+    return FileResponse(path, media_type="model/gltf-binary", headers=HEADERS)
+
+
+# ─── The model library: CC0 Poly Haven scans (scripts/library.mjs) ──────────────────────────
+#
+# GET /api/models/library/{id}.glb — Poly Haven ships glTF as a .gltf, a .bin and textures; we
+# fetch the 1k set once, pack it into a single GLB and cache it. Only whitelisted ids.
+
+LIBRARY_FILE = BACKEND / "data" / "library_models.json"
+LIBRARY_CACHE = BACKEND / ".cache" / "models" / "library"
+LIBRARY_ID = re.compile(r"^[A-Za-z0-9_]{2,64}$")
+POLYHAVEN = "https://dl.polyhaven.org/"
+
+
+@lru_cache(maxsize=4)
+def _load_library(mtime: float) -> dict[str, dict]:
+    return json.loads(LIBRARY_FILE.read_text(encoding="utf-8"))
+
+
+def _library() -> dict[str, dict]:
+    if not LIBRARY_FILE.exists():
+        return {}
+    return _load_library(LIBRARY_FILE.stat().st_mtime)
+
+
+def _pad(data: bytes, fill: bytes) -> bytes:
+    return data + fill * ((4 - len(data) % 4) % 4)
+
+
+def pack_glb(gltf: dict, files: dict[str, bytes]) -> bytes:
+    """A .gltf with external buffers and images → one self-contained GLB."""
+    gltf = json.loads(json.dumps(gltf))
+    blob = bytearray()
+    offsets = []
+    for buf in gltf.get("buffers", []):
+        offsets.append(len(blob))
+        blob += _pad(files[buf["uri"]], b"\x00")
+    for view in gltf.get("bufferViews", []):
+        view["byteOffset"] = view.get("byteOffset", 0) + offsets[view.get("buffer", 0)]
+        view["buffer"] = 0
+    for image in gltf.get("images", []):
+        uri = image.pop("uri", None)
+        if uri is None:
+            continue
+        data = files[uri]
+        gltf["bufferViews"].append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data)})
+        image["bufferView"] = len(gltf["bufferViews"]) - 1
+        image["mimeType"] = "image/png" if uri.lower().endswith(".png") else "image/jpeg"
+        blob = bytearray(_pad(bytes(blob) + data, b"\x00"))
+    gltf["buffers"] = [{"byteLength": len(blob)}]
+    body = _pad(json.dumps(gltf, separators=(",", ":")).encode(), b" ")
+    total = 12 + 8 + len(body) + 8 + len(blob)
+    out = bytearray(b"glTF") + (2).to_bytes(4, "little") + total.to_bytes(4, "little")
+    out += len(body).to_bytes(4, "little") + b"JSON" + body
+    out += len(blob).to_bytes(4, "little") + b"BIN\x00" + bytes(blob)
+    return bytes(out)
+
+
+@router.get("/library/{model}.glb")
+def library_model(model: str) -> FileResponse:
+    spec = _library().get(model) if LIBRARY_ID.match(model) else None
+    if not spec:
+        raise HTTPException(status_code=404, detail="model not found")
+    path = LIBRARY_CACHE / f"{model}.glb"
+    if not path.exists():
+        urls = [spec["gltf"], *spec.get("files", {}).values()]
+        if not all(u.startswith(POLYHAVEN) for u in urls):
+            raise HTTPException(status_code=404, detail="model not found")
+        try:
+            gltf = httpx.get(spec["gltf"], timeout=30, follow_redirects=True)
+            gltf.raise_for_status()
+            files = {}
+            for rel, url in spec.get("files", {}).items():
+                r = httpx.get(url, timeout=60, follow_redirects=True)
+                r.raise_for_status()
+                files[rel] = r.content
+            glb = pack_glb(gltf.json(), files)
+        except (httpx.HTTPError, KeyError, ValueError) as exc:
+            log.warning("library model %s: %s", model, exc)
+            raise HTTPException(status_code=502, detail="model unavailable") from exc
+        if len(glb) > 3 * MAX_BYTES:
+            raise HTTPException(status_code=502, detail="model unavailable")
+        LIBRARY_CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".part")
+        tmp.write_bytes(glb)
         tmp.replace(path)
     return FileResponse(path, media_type="model/gltf-binary", headers=HEADERS)

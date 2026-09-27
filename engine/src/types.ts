@@ -124,7 +124,11 @@ export const Unit = z.enum(['piece', 'm2', 'lm', 'set', 'door'])
 export type Unit = z.infer<typeof Unit>
 
 /** A real 3D model of the product (today: IKEA's own model, served via /api/models). */
-export const AssetRef = z.object({ kind: z.literal('ikea'), id: z.string().regex(/^\d{8}$/) })
+/** A real 3D model: IKEA's own product model, or a CC0 library scan (engine/src/library.ts). */
+export const AssetRef = z.union([
+  z.object({ kind: z.literal('ikea'), id: z.string().regex(/^\d{8}$/) }),
+  z.object({ kind: z.literal('library'), id: z.string().regex(/^[A-Za-z0-9_]{2,64}$/) }),
+])
 export type AssetRef = z.infer<typeof AssetRef>
 
 export const CatalogEntry = z.object({

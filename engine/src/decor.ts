@@ -7,9 +7,10 @@
  */
 import { DECOR_RECIPES, type DecorRecipeId } from './decor-recipes'
 import { footprint, planGeometry, type Box } from './geometry'
+import { LIBRARY, STYLING, libraryAsset } from './library'
 import type { ResolvedDesign } from './resolve'
 import { profilePalette } from './taste/palette'
-import { BEDROOMS, type ModelSpec, type Vec2 } from './types'
+import { BEDROOMS, type AssetRef, type ModelSpec, type Vec2 } from './types'
 
 export interface SceneDecor {
   id: string
@@ -19,6 +20,9 @@ export interface SceneDecor {
   at: Vec2
   rot: number
   elevation: number
+  /** A real scan to show instead of the recipe (engine/src/library.ts), at this size. */
+  asset?: AssetRef
+  dims?: { w: number; d: number; h: number }
 }
 
 /** A placed piece of furniture, as the scene knows it (for anchoring decor). */
@@ -79,8 +83,22 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
   const out: SceneDecor[] = []
   const lv = level(r)
   const pal = palette(r)
-  const add = (roomId: string, kind: DecorRecipeId, m: ModelSpec, at: Vec2, rot: number, elevation: number) =>
-    out.push({ id: `${roomId}.${kind}.${out.filter((d) => d.roomId === roomId && d.kind === kind).length + 1}`, roomId, kind, model: m, at: [r2(at[0]), r2(at[1])], rot, elevation: r2(elevation) })
+  const add = (roomId: string, kind: DecorRecipeId, m: ModelSpec, at: Vec2, rot: number, elevation: number) => {
+    const d: SceneDecor = { id: `${roomId}.${kind}.${out.filter((x) => x.roomId === roomId && x.kind === kind).length + 1}`, roomId, kind, model: m, at: [r2(at[0]), r2(at[1])], rot, elevation: r2(elevation) }
+    out.push(d)
+    return d
+  }
+  // Real scans for the styling where the look has them; the recipe stays as the fallback.
+  const styling = STYLING[r.look.id]
+  let pick = 0
+  const scan = (d: SceneDecor, ids: string[] | undefined, height?: number) => {
+    const id = ids?.[pick++ % ids.length]
+    const m = id ? LIBRARY[id] : undefined
+    if (!id || !m) return
+    const s = height ? height / m.dims.h : 1
+    d.asset = libraryAsset(id)
+    d.dims = { w: r2(m.dims.w * s), d: r2(m.dims.d * s), h: r2(m.dims.h * s) }
+  }
   const { walls, openings } = planGeometry(r.plan)
 
   // Curtains: floor to ceiling, wider than the window, hung just inside the wall.
@@ -126,7 +144,11 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       add(a.roomId, 'table_lamp', model('table_lamp', { width: 0.3, depth: 0.3, height: a.slot === 'nightstand' ? 0.5 : 0.45 }, { base: pal.stone, shade: '#f3eee6' }), a.at, a.rot, a.dims.h)
     }
     if (a.slot === 'dining_table' || a.slot === 'console') {
-      add(a.roomId, 'vase', model('vase', { width: 0.2, depth: 0.2, height: a.slot === 'console' ? 0.6 : 0.5 }, { vase: pal.stone, stems: '#6f7a4f' }), a.at, a.rot, a.dims.h)
+      scan(add(a.roomId, 'vase', model('vase', { width: 0.2, depth: 0.2, height: a.slot === 'console' ? 0.6 : 0.5 }, { vase: pal.stone, stems: '#6f7a4f' }), a.at, a.rot, a.dims.h), styling?.vases)
+    }
+    if (a.slot === 'coffee_table' && styling?.tabletop.length) {
+      // Something on the coffee table: a bowl, a small plant or books.
+      scan(add(a.roomId, 'vase', model('vase', { width: 0.2, depth: 0.2, height: 0.3 }, { vase: pal.stone, stems: '#6f7a4f' }), a.at, a.rot, a.dims.h), styling.tabletop)
     }
   }
 
@@ -144,7 +166,7 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       const blocked = boxes.some((b) => Math.min(b.x1, box.x1) - Math.max(b.x0, box.x0) > 0 && Math.min(b.y1, box.y1) - Math.max(b.y0, box.y0) > 0)
       const nearDoor = doors.some((o) => Math.hypot(o.at[0] - c[0], o.at[1] - c[1]) < 1.3)
       if (blocked || nearDoor) continue
-      add(room.id, 'plant', model('plant', { width: 0.6, depth: 0.6, height: 1.4 + (placed % 2) * 0.3 }, { pot: pal.pot, leaves: '#56663f' }), c, 0, 0)
+      scan(add(room.id, 'plant', model('plant', { width: 0.6, depth: 0.6, height: 1.4 + (placed % 2) * 0.3 }, { pot: pal.pot, leaves: '#56663f' }), c, (placed * 70) % 360, 0), styling?.floorPlants)
       placed++
     }
   }

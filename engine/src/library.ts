@@ -1,0 +1,39 @@
+/**
+ * The model library (scripts/library.mjs): CC0 Poly Haven scans used where no retailer model
+ * exists. Two uses:
+ * - Styling: real plants, vases, a bowl and books instead of built-up primitives.
+ * - Stand-ins: per look, an illustrative model for furniture we price but have no real model of.
+ *   The bill, spec and price stay the catalog entry's; only the picture changes, and only where
+ *   the scan suits the look (a leather lounge chair is not a Sand & Linen chair).
+ */
+import data from './library-data.json'
+import type { AssetRef, CatalogEntry } from './types'
+
+export interface LibraryModel { name: string; dims: { w: number; d: number; h: number }; author: string; license: string; source: string }
+
+export const LIBRARY = data as Record<string, LibraryModel>
+
+export const libraryAsset = (id: string): AssetRef => ({ kind: 'library', id })
+
+/** look → slot → library model: illustrative stand-ins where the scan suits the look. */
+const STAND_INS: Record<string, Partial<Record<string, string>>> = {
+  'neo-classic': { armchair: 'ArmChair_01', lounge_chair: 'ArmChair_01', console: 'ClassicConsole_01', nightstand: 'ClassicNightstand_01', pendant: 'Chandelier_01' },
+  'quiet-luxury': { lounge_chair: 'mid_century_lounge_chair', armchair: 'modern_arm_chair_01', coffee_table: 'coffee_table_round_01', sideboard: 'modern_wooden_cabinet', media_unit: 'modern_wooden_cabinet', pendant: 'modern_ceiling_lamp_01' },
+  'sand-linen': { pendant: 'modern_ceiling_lamp_01' },
+  boho: { pendant: 'modern_ceiling_lamp_01' },
+}
+
+/** The stand-in for a catalog entry with no real model, if its look has a suitable scan. */
+export function standIn(e: CatalogEntry): AssetRef | null {
+  if (e.asset || e.kind !== 'furniture') return null
+  const id = STAND_INS[e.id.split('.')[0] ?? '']?.[e.category]
+  return id && LIBRARY[id] ? libraryAsset(id) : null
+}
+
+/** Styling models per look: floor plants, table plants, vases, coffee-table pieces. */
+export const STYLING: Record<string, { floorPlants: string[]; vases: string[]; tabletop: string[] }> = {
+  'sand-linen': { floorPlants: ['potted_plant_02', 'potted_plant_01'], vases: ['ceramic_vase_01', 'ceramic_vase_04', 'ceramic_vase_02'], tabletop: ['wooden_bowl_01', 'potted_plant_04'] },
+  'quiet-luxury': { floorPlants: ['potted_plant_01'], vases: ['ceramic_vase_03', 'ceramic_vase_01'], tabletop: ['potted_plant_04'] },
+  'neo-classic': { floorPlants: ['potted_plant_01'], vases: ['antique_ceramic_vase_01', 'brass_vase_01'], tabletop: ['book_encyclopedia_set_01'] },
+  boho: { floorPlants: ['potted_plant_02', 'potted_plant_01'], vases: ['ceramic_vase_02', 'ceramic_vase_04'], tabletop: ['wooden_bowl_01', 'potted_plant_04'] },
+}

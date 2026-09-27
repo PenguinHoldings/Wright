@@ -20,7 +20,7 @@ import {
   type SceneGraph,
 } from '@pascal-app/core'
 import { ProceduralItemNode } from '@pascal-app/core/procedural-items'
-import { RECIPES, entry, type SceneDecor, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
+import { LIBRARY, RECIPES, entry, type SceneDecor, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
 import { itemNodeId, safeId as safe } from './ids'
 import { dropCeilingNodes } from './ceiling'
 import { kitchenNodes } from './kitchen'
@@ -178,9 +178,10 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
 
   // Styling: shown in rooms, never a tap target. Curtains would poke above the dollhouse's cut walls.
   for (const d of model.decor ?? []) {
-    const id = `procedural-item_${safe(model.planId)}-decor-${safe(d.id)}`
+    const id = `${d.asset ? 'item' : 'procedural-item'}_${safe(model.planId)}-decor-${safe(d.id)}`
+    const node = d.asset ? decorAssetNode(id, levelId, d) : decorNode(id, levelId, d, mats)
     // The view out (roomId 'outside') is for room views only; the dollhouse stays clean.
-    nodes[id] = { ...decorNode(id, levelId, d, mats), visible: !(cut && (d.kind === 'curtain' || d.roomId === 'outside')) } as AnyNode
+    nodes[id] = { ...node, visible: !(cut && (d.kind === 'curtain' || d.roomId === 'outside')) } as AnyNode
     children.push(id)
     inRoom(d.roomId, id)
   }
@@ -273,6 +274,39 @@ export function decorNode(id: string, levelId: string, d: SceneDecor, mats?: Mat
   })
 }
 
+/**
+ * How to scale a real model to the size the design needs. IKEA models are the product: stretch
+ * to its exact dimensions. Library scans are only illustrative: scale uniformly to fit inside the
+ * box, so a chair never gets squashed into a sofa.
+ */
+export function assetScale(asset: NonNullable<SceneItem['asset']>, dims: SceneItem['dims'], real: SceneItem['dims']): [number, number, number] {
+  if (asset.kind === 'library') {
+    const m = LIBRARY[asset.id]?.dims ?? dims
+    const s = Math.min(dims.w / m.w, dims.d / m.d, dims.h / m.h)
+    return [s, s, s]
+  }
+  return [dims.w / real.w, dims.h / real.h, dims.d / real.d]
+}
+
+/** A styling piece shown as a real scan (engine/src/library.ts). */
+export function decorAssetNode(id: string, levelId: string, d: SceneDecor) {
+  const asset = d.asset!
+  const dims = d.dims!
+  const node = ItemNode.parse({
+    id, name: d.kind, parentId: levelId,
+    position: [d.at[0], d.elevation, -d.at[1]],
+    rotation: [0, headingToRotationY(d.rot), 0],
+    asset: {
+      id: `${asset.kind}-${asset.id}`, category: d.kind, name: d.kind, thumbnail: '',
+      src: 'https://wright.local/model.glb',
+      dimensions: [dims.w, dims.h, dims.d],
+      scale: assetScale(asset, dims, dims),
+    },
+    metadata: meta({ decorId: d.id, roomId: d.roomId }),
+  })
+  return { ...node, asset: { ...node.asset, src: assetUrl(asset) } }
+}
+
 /** Where the app serves a product's real model (backend/routes/models.py, same origin). */
 export function assetUrl(asset: NonNullable<SceneItem['asset']>): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://wright.local'
@@ -286,8 +320,7 @@ export function assetUrl(asset: NonNullable<SceneItem['asset']>): string {
  */
 export function assetItemNode(id: string, levelId: string, item: SceneItem) {
   const asset = item.asset!
-  const real = entry(item.catalogId).dims ?? item.dims
-  const scale: [number, number, number] = [item.dims.w / real.w, item.dims.h / real.h, item.dims.d / real.d]
+  const scale = assetScale(asset, item.dims, entry(item.catalogId).dims ?? item.dims)
   const node = ItemNode.parse({
     id, name: item.name, parentId: levelId,
     position: [item.at[0], item.elevation, -item.at[1]],

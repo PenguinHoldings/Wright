@@ -14,14 +14,16 @@ describe('SceneModel → Pascal graph', () => {
       expect(real.length).toBeGreaterThan(10)
       const fascia = nodes.filter((n) => n.type === 'procedural-item' && n.name === 'gypsum fascia')
       expect(fascia.length).toBeGreaterThan(0)
-      expect(nodes.filter((n) => n.type === 'procedural-item')).toHaveLength(scene.items.length - real.length + backsplash.length + fascia.length + scene.decor.length)
+      expect(nodes.filter((n) => n.type === 'procedural-item')).toHaveLength(scene.items.length - real.length + backsplash.length + fascia.length + scene.decor.filter((d) => !d.asset).length)
       // Dry rooms get a gypsum drop band; wet rooms keep a flat ceiling.
       const drops = nodes.filter((n) => n.type === 'ceiling' && String(n.id).endsWith('-drop'))
       expect(drops.length).toBeGreaterThan(3)
       expect(drops.some((n) => /bath|wc/.test(String(n.id)))).toBe(false)
       const items = nodes.filter((n) => n.type === 'item') as unknown as { asset: { src: string } }[]
-      expect(items).toHaveLength(real.length)
-      for (const it of items) expect(it.asset.src).toMatch(/\/api\/models\/ikea\/\d{8}\.glb$/)
+      // Real models: IKEA products, and library scans (stand-ins and styling), all same-origin.
+      expect(items).toHaveLength(real.length + scene.decor.filter((d) => d.asset).length)
+      for (const it of items) expect(it.asset.src).toMatch(/\/api\/models\/(ikea\/\d{8}|library\/[A-Za-z0-9_]+)\.glb$/)
+      expect(scene.decor.some((d) => d.asset?.kind === 'library')).toBe(true)
       // Every kitchen run is a native cabinet with modules (sink, hob, fridge column …).
       const runs = nodes.filter((n) => n.type === 'cabinet') as unknown as { children: string[] }[]
       expect(runs.length).toBeGreaterThanOrEqual(scene.fixtures.length - backsplash.length)
