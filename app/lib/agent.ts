@@ -5,7 +5,7 @@
  */
 import {
   GRADES, GRADE_LABEL, LOOKS, SLIDERS, VETOES, adjust, describeDesign, fitBudget, listOptions, look as getLook, maybeEntry, setGrade, setLayout, setLook,
-  setTaste, styleSummary, swap, totalOf,
+  billAnswer, resolveDesign, setTaste, styleSummary, swap, totalOf,
   type Design, type Grade, type Slider, type Slot, type Surface,
 } from '@wright/engine'
 
@@ -122,6 +122,11 @@ export function executeTool(d: Design, call: ToolCall): { design: Design; ok: bo
         if (!e) throw new Error(`Unknown option ${id}. Get ids from list_options.`)
         const next = setTaste(d, { ...d.taste, heroes: [...new Set([...d.taste.heroes, id])] })
         return { design: next, ok: true, result: `OK ${e.name} is pinned — it goes in wherever it fits the room and grade.` }
+      }
+      // ─── The bill (§2.5): costs, quantities and services come from the compiled package ───
+      case 'read_bill': {
+        const r = resolveDesign(d)
+        return { design: d, ok: true, result: `BILL\n${billAnswer(r, { roomId: str(a.room_id) || undefined, trade: str(a.trade) || undefined })}` }
       }
       case 'ask_user': {
         const choices = (Array.isArray(a.choices) ? a.choices : []).map(String).slice(0, 4)

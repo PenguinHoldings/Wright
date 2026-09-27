@@ -69,6 +69,13 @@ VETO_WORDS = [
 NEVER_CUES = ("no ", "never", "hate", "don't like", "dont like", "without", "get rid of", "remove all")
 
 
+BILL_TRADES = [
+    ("electric", "electrical"), ("socket", "electrical"), ("plumb", "plumbing"), ("ac", "ac"), ("air con", "ac"),
+    ("kitchen", "kitchen"), ("floor", "floors"), ("paint", "paint"), ("gypsum", "gypsum"), ("ceiling", "gypsum"),
+    ("window", "aluminium"), ("door", "doors"), ("bath", "bathrooms"),
+]
+
+
 def _taste_round(text: str) -> dict | None:
     if any(c in text for c in NEVER_CUES):
         chip = next((c for w, c in VETO_WORDS if w in text), None)
@@ -107,11 +114,25 @@ def run_round(messages: list[dict], total_egp: int | None = None, design_summary
             if pick and (not current or pick[0] != current.group(1)):
                 return {"tool_calls": [call("swap", {"room_id": room, "target": target, "option_id": pick[0], "scope": "home" if "everywhere" in text or "whole" in text else "room"})], "message": None}
             return {"tool_calls": [], "message": "That's already the best match in this look."}
+        if last.get("name") == "read_bill" and content.startswith("BILL"):
+            # A read_bill result is the answer: its first line after the tag.
+            return {"tool_calls": [], "message": content.split("\n")[1] if "\n" in content else content}
         if any("ERROR" in str(r.get("content", "")) for r in results):
             return {"tool_calls": [], "message": "I couldn't make that change — " + str(results[-1].get("content", "")).replace("ERROR:", "").strip()[:160]}
         return {"tool_calls": [], "message": _summary(results)}
 
-    # Round 1. Questions about taste come before commands.
+    # Round 1. Questions about the bill are answered from it (read_bill), never guessed.
+    if re.search(r"\b(how much|how many|cost|costs|price of|what does .* cost|budget breakdown|sockets?)\b", text) and not re.search(r"\b(fit|under|within|cheaper|make)\b", text):
+        args = {}
+        trade = next((t for w, t in BILL_TRADES if w in text), None)
+        room = _room(text)
+        if room and ("socket" in text or "point" in text or "light" in text or not trade):
+            args["room_id"] = room
+        elif trade:
+            args["trade"] = trade
+        return {"tool_calls": [call("read_bill", args)], "message": None}
+
+    # Questions about taste come before commands.
     if "which look" in text or "suits me" in text or "recommend" in text:
         ranked = sorted(LOOKS, key=lambda k: -sum(w in text for w in LOOKS[k]))
         return {"tool_calls": [call("recommend_look", {"ranked": [{"look_id": k, "reason": f"Matches what you described ({LOOKS[k][0]})."} for k in ranked[:3]]})], "message": None}

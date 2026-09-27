@@ -11,7 +11,7 @@ from designer.tools import TOOL_NAMES, TOOLS, openai_tools
 
 def test_tool_surface_is_exactly_the_eleven_tools():
     assert TOOL_NAMES == ["recommend_look", "set_look", "set_grade", "list_options", "swap", "set_layout", "fit_budget",
-                          "adjust_taste", "never", "pin", "ask_user"]
+                          "adjust_taste", "never", "pin", "read_bill", "ask_user"]
     for t in openai_tools():
         assert t["type"] == "function" and t["function"]["parameters"]["type"] == "object"
     json.dumps(TOOLS)
@@ -139,3 +139,18 @@ def test_fake_keeps_look_designs_on_slot_edits():
     # A named piece in a taste design is a slot edit too.
     out = fake.run_round(_user("warmer sofa in the reception"), None, TASTE_SUMMARY)
     assert out["tool_calls"][0]["name"] == "list_options"
+
+
+def test_fake_answers_bill_questions_from_read_bill():
+    out = fake.run_round(_user("how much does the electrical work cost?"))
+    assert out["tool_calls"][0] == {"id": "fake_read_bill_0", "name": "read_bill", "arguments": {"trade": "electrical"}}
+    out = fake.run_round(_user("how many sockets in the master bedroom?"))
+    assert out["tool_calls"][0]["arguments"] == {"room_id": "master"}
+    bill = "BILL\nKitchen: EGP 180,168 in materials over 4 lines.\n- KT-01 ..."
+    msgs = _user("how much is the kitchen?") + [
+        {"role": "assistant", "content": None, "tool_calls": [{"id": "1", "type": "function", "function": {"name": "read_bill", "arguments": "{}"}}]},
+        {"role": "tool", "tool_call_id": "1", "name": "read_bill", "content": bill},
+    ]
+    assert fake.run_round(msgs)["message"] == "Kitchen: EGP 180,168 in materials over 4 lines."
+    # Budget commands still go to fit_budget, not the bill.
+    assert fake.run_round(_user("fit it into 3 million"))["tool_calls"][0]["name"] == "fit_budget"

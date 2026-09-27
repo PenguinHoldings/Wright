@@ -91,6 +91,11 @@ TOOLS: list[dict] = [
         "parameters": {"type": "object", "properties": {"option_id": {"type": "string"}}, "required": ["option_id"]},
     },
     {
+        "name": "read_bill",
+        "description": "Read the real bill and contractor package: the whole-home total by trade, one trade's bill-of-quantities lines (trade: electrical, plumbing, floors, paint, gypsum, aluminium, doors, kitchen, bathrooms, ac …), or one room's furniture cost and service points (room_id). The first line is a complete answer. Use it for any question about cost, quantities, sockets, lights, AC or drawings — never compute these yourself.",
+        "parameters": {"type": "object", "properties": {"trade": {"type": "string"}, "room_id": {"type": "string"}}},
+    },
+    {
         "name": "ask_user",
         "description": "Ask one short question when the request is genuinely ambiguous. Offer 2–4 choices. Ends your turn.",
         "parameters": {

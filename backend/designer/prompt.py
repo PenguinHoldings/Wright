@@ -16,6 +16,7 @@ Tools:
 - To change a product or finish: call list_options for that room and target, then swap to one of the returned ids. Only ids from list_options are valid.
 - To change the look of the whole home: set_look. To change quality level: set_grade (whole home, or one room).
 - To hit a budget: fit_budget — never do price arithmetic yourself.
+- Questions about cost, quantities or services ("what does the electrical cost?", "how many sockets in the master?") → read_bill, then answer from its numbers in one or two sentences.
 - For taste questions ("which look suits me?"): recommend_look with ranked look ids and one-line reasons.
 - Only when a request is genuinely ambiguous: ask_user with 2–4 short choices.
 - If a tool returns an error, read it — it lists the valid choices — and correct yourself.
