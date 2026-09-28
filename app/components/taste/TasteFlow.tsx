@@ -7,7 +7,7 @@
  */
 import {
   LIFESTYLE, LIFESTYLE_LABEL, SEEDS, SLIDERS, SLOT_LABEL, SURFACE_LABEL, VETOES, adjust, blend, compare, confident, nextPair, plan as getPlan, proposeRooms, sliderValue,
-  resolveDesign, styleSummary, tasteDesign, type Choice, type Pair, type Profile, type Slider, type Surface,
+  recolour, recolourable, resolveDesign, styleSummary, tasteDesign, type CatalogEntry, type Choice, type Pair, type Profile, type SceneModel, type Slider, type Slot, type Surface,
 } from '@wright/engine'
 import { ArrowLeft, Check, Loader2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
@@ -196,17 +196,19 @@ function differences(pair: Pair): string[] {
   const key = JSON.stringify([pair.a, pair.b, pair.roomId])
   const hit = diffCache.get(key)
   if (hit) return hit
+  // Resolved rooms only (no full compile): finishes by option, furniture by option and, for
+  // taste-recoloured pieces, by the colours each version shows them in.
   const [ra, rb] = [pair.a, pair.b].map((d) => resolveDesign(d).rooms.find((x) => x.room.id === pair.roomId))
-  const [sa, sb] = [pair.a, pair.b].map((d) => compiled(d).scene.items.filter((i) => i.roomId === pair.roomId))
   const out: string[] = []
   if (ra && rb) {
     for (const s of Object.keys(SURFACE_LABEL) as Surface[]) {
       if (ra.finishes[s] && ra.finishes[s]?.id !== rb.finishes[s]?.id) out.push(SURFACE_LABEL[s].toLowerCase())
     }
-  }
-  for (const i of sa!) {
-    const j = sb!.find((x) => x.id === i.id)
-    if (!j || j.catalogId !== i.catalogId || JSON.stringify(j.model.colors) !== JSON.stringify(i.model.colors)) out.push(SLOT_LABEL[i.slot].toLowerCase())
+    const shown = (e: CatalogEntry | undefined, taste?: Profile) => (e?.model && taste && recolourable(e) ? JSON.stringify(recolour(e, e.model, taste).colors) : e?.id)
+    for (const slot of Object.keys(ra.furniture) as Slot[]) {
+      const [ea, eb] = [ra.furniture[slot], rb.furniture[slot]]
+      if (ea?.id !== eb?.id || shown(ea, pair.a.taste) !== shown(eb, pair.b.taste)) out.push(SLOT_LABEL[slot].toLowerCase())
+    }
   }
   const list = [...new Set(out)].slice(0, 3)
   diffCache.set(key, list)
@@ -217,6 +219,27 @@ function differences(pair: Pair): string[] {
 const joinThe = (xs: string[]) => {
   const the = xs.map((x) => `the ${x}`)
   return the.length < 2 ? the.join('') : `${the.slice(0, -1).join(', ')} and ${the.at(-1)}`
+}
+
+/**
+ * A pair only ever shows one room: furnish just that room (and the view out), so each round
+ * loads a handful of models instead of the whole apartment's.
+ */
+const roomCache = new WeakMap<SceneModel, Map<string, SceneModel>>()
+function inRoom(scene: SceneModel, roomId: string): SceneModel {
+  const byRoom = roomCache.get(scene) ?? new Map<string, SceneModel>()
+  roomCache.set(scene, byRoom)
+  let m = byRoom.get(roomId)
+  if (!m) {
+    m = {
+      ...scene,
+      items: scene.items.filter((i) => i.roomId === roomId),
+      decor: scene.decor.filter((d) => d.roomId === roomId || d.roomId === 'outside'),
+      fixtures: scene.fixtures.filter((f) => f.roomId === roomId),
+    }
+    byRoom.set(roomId, m)
+  }
+  return m
 }
 
 const views = new Map<string, CameraView>()
@@ -256,7 +279,7 @@ function Pairs({ planId }: { planId: string }) {
   }, [pair])
 
   if (!pair) return <p className="px-5 py-16 text-center text-[13px] text-mute"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Learning…</p>
-  const model = compiled(shown === 'a' ? pair.a : pair.b).scene
+  const model = inRoom(compiled(shown === 'a' ? pair.a : pair.b).scene, roomId)
   const show = (side: 'a' | 'b') => setFlip({ round: pair.round, side })
   const answer = (c: Choice) => { choose(pair, c); track('taste_pair', { round: rounds + 1, choice: c, axes: pair.label }) }
   const roomName = plan.rooms.find((r) => r.id === roomId)!.name.toLowerCase()

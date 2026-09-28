@@ -73,6 +73,10 @@ for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) 
     if (await page.$('[data-testid=pair-stop]') || !(await page.$('[data-testid=pair-round]'))) break
     const b = await page.textContent('[data-testid=pair-round]').catch(() => null)
     if (!b) break
+    // Answer once the round has built, as a person would (software rendering compiles shaders on the main thread).
+    await page.waitForFunction(() => !document.body.innerText.includes('Building your'), null, { timeout: 90000 }).catch(() => {})
+    // …and has read what differs (the hint is worked out just after the round paints).
+    await page.waitForSelector('[data-testid=pair-hint]', { timeout: 30000 }).catch(() => {})
     if (!(await page.click('[data-testid=pair-a]', { timeout: 5000 }).then(() => true, () => false))) break
     await page.waitForFunction((x) => document.querySelector('[data-testid=pair-round]')?.textContent !== x, b, { timeout: 15000 })
   }

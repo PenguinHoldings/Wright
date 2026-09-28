@@ -125,20 +125,35 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     void failedAssets(model).then((f) => { if (live && f.size) setFailed((prev) => (f.size === prev.size && [...f].every((k) => prev.has(k)) ? prev : f)) })
     return () => { live = false }
   }, [model])
-  const pascal = useMemo(() => modelToPascal(withoutFailed(model, failed), { overview }), [model, failed, overview])
+  const [quality, setQuality] = useState<Quality>('low')
+  const [known, setKnown] = useState(false)
+  useEffect(() => {
+    let live = true
+    void deviceQuality().then((q) => { if (!live) return; applySsgi(q); setQuality(q); setKnown(true) })
+    return () => { live = false }
+  }, [])
+  // Software rendering parses every model on the CPU: styling pieces (lamps, plants, sanitaryware)
+  // stay their light recipes there; real furniture keeps its real models, except when comparing
+  // two versions round after round (taste S4), where every round would load new ones.
+  const light = known && quality === 'low'
+  const pascal = useMemo(() => {
+    const m = withoutFailed(model, failed)
+    if (!light) return modelToPascal(m, { overview })
+    return modelToPascal({
+      ...m,
+      items: compare ? m.items.map((i) => (i.asset ? { ...i, asset: null } : i)) : m.items,
+      decor: m.decor.map((d) => (d.asset ? { ...d, asset: undefined } : d)),
+    }, { overview })
+  }, [model, failed, overview, light, compare])
   const applied = useRef<PascalScene | null>(null)
   const [controls, setControls] = useState<CameraControlsImpl | null>(null)
   const [aspectKey, setAspectKey] = useState(0)
   const [readyKey, setReadyKey] = useState(0)
-  const [quality, setQuality] = useState<Quality>('low')
-  useEffect(() => {
-    let live = true
-    void deviceQuality().then((q) => { if (!live) return; applySsgi(q); setQuality(q) })
-    return () => { live = false }
-  }, [])
   const fx = postFx ?? quality !== 'low'
 
   useEffect(() => {
+    // Never wait for the device check before building: it asks the GPU for an adapter while the
+    // viewer is creating its device, and holding the scene for it cost ~35 s on a real GPU.
     const full = applyGraph(pascal, applied.current)
     applied.current = pascal
     if (full) setReadyKey((k) => k + 1)
