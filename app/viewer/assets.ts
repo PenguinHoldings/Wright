@@ -50,6 +50,9 @@ export function withoutFailed(model: SceneModel, failed: Set<string>): SceneMode
   return {
     ...model,
     items: model.items.map((i) => (i.asset && failed.has(key(i.asset)) ? { ...i, asset: null } : i)),
-    decor: (model.decor ?? []).map((d) => (d.asset && failed.has(key(d.asset)) ? { ...d, asset: undefined } : d)),
+    // A frame that fell back to its recipe brings its own bedding: drop the layer made for the frame.
+    decor: (model.decor ?? [])
+      .filter((d) => { const it = d.forItem ? model.items.find((i) => i.id === d.forItem) : null; return !(it?.asset && failed.has(key(it.asset))) })
+      .map((d) => (d.asset && failed.has(key(d.asset)) ? { ...d, asset: undefined } : d)),
   }
 }

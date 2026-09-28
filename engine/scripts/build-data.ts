@@ -56,7 +56,8 @@ const ikeaModels = (() => {
 })()
 const ikea = rows('ikea_eg.json').filter((r) => {
   const m = ikeaModels[r.retailer_sku]
-  return !!m?.model_url && !!m.dims && !!m.dims.h && m.dims.w > 0.1
+  // Bed frames often list no height (the headboard's): their width and length are what matter.
+  return !!m?.model_url && !!m.dims && (!!m.dims.h || /bed frame/i.test(r.title)) && m.dims.w > 0.1
 })
 const cleopatra = rows('cleopatra_store.json')
 const shabana = (() => { try { return rows('shabana.json') } catch { return [] as PriceRow[] } })()
@@ -126,7 +127,8 @@ const IKEA_CATEGORIES: Partial<Record<Slot, string[]>> = {
   side_table: ['side table'], nightstand: ['side table'], rug: ['rug'], dining_table: ['dining table'], dining_chair: ['dining chair'],
   sideboard: ['sideboard'], pendant: ['pendant lamp'], media_unit: ['tv bench'], floor_lamp: ['floor lamp'],
   wardrobe: ['wardrobe'], desk: ['desk'],
-  // bed: IKEA sells frames without mattresses, so the model is an empty frame — needs a bedding layer.
+  // IKEA sells frames without mattresses: the scene makes the bed on them (decor 'bedding').
+  bed: ['bed frame'],
   // bath_mirror: IKEA's mirror glass renders black without scene reflections — revisit with mirrors.
 }
 
@@ -217,7 +219,7 @@ const EXCLUDE: Partial<Record<Slot, RegExp>> = {
   sofa: /\+|sofa bed|kids|corner|l-shape|u-shape/i,
   lounge_chair: /\+|kids|nursing|footstool|loveseat|pouf/i,
   armchair: /\+|kids|nursing|footstool|loveseat|pouf/i,
-  bed: /kids|crib|sofa bed/i,
+  bed: /kids|crib|sofa bed|mattress|trundle|four-poster|slatted bed base/i,
   rug: /kids|little|baby/i,
 }
 
@@ -462,7 +464,7 @@ for (const src of LOOKS_SRC) {
             description: `${titleCase(pick.title)} by IKEA — shown as the real product, at its real size.`,
             brand: 'IKEA', retailer: 'IKEA', url: pick.url, image: pick.image, price_egp: pick.price_egp,
             unit: 'piece', grade, unbound: false, source: { retailer: 'ikea_eg', sku: pick.retailer_sku },
-            dims: { w: real.w, d: real.d, h: real.h! }, model, asset: { kind: 'ikea', id: pick.retailer_sku }, material: null,
+            dims: { w: real.w, d: real.d, h: real.h ?? dims.h }, model, asset: { kind: 'ikea', id: pick.retailer_sku }, material: null,
           } : {
             id, kind: 'furniture', category: slot, name: pick.title,
             description: `${pick.title} by Ariika. Shown in the look's colours.`,
@@ -524,7 +526,7 @@ for (const slot of SLOTS) {
         description: `${titleCase(r.title)} by IKEA — shown as the real product, at its real size.`,
         brand: 'IKEA', retailer: 'IKEA', url: r.url, image: r.image, price_egp: r.price_egp,
         unit: 'piece', grade, unbound: false, source: { retailer: 'ikea_eg', sku: r.retailer_sku },
-        dims: { w: real.w, d: real.d, h: real.h! }, model: { recipe: archetype.recipe, params, colors },
+        dims: { w: real.w, d: real.d, h: real.h ?? params.height! }, model: { recipe: archetype.recipe, params, colors },
         asset: { kind: 'ikea', id: r.retailer_sku }, material: null,
       }))
       tags[id] = ikeaTags(r)

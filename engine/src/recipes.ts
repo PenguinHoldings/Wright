@@ -508,6 +508,7 @@ export const RECIPES = {
   backplate: softened(DECOR_RECIPES.backplate),
   wc: softened(DECOR_RECIPES.wc),
   shower: softened(DECOR_RECIPES.shower),
+  bedding: softened(DECOR_RECIPES.bedding),
 } as const satisfies Record<string, Recipe>
 
 export type RecipeId = keyof typeof RECIPES

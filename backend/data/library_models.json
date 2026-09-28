@@ -190,5 +190,11 @@
       "modern_ceiling_lamp_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_ceiling_lamp_01/modern_ceiling_lamp_01.bin",
       "textures/modern_ceiling_lamp_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_nor_gl_1k.jpg"
     }
+  },
+  "wright_wc": {
+    "baked": true
+  },
+  "wright_basin": {
+    "baked": true
   }
 }

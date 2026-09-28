@@ -35,7 +35,7 @@ CLIENT_ID = "4863e7d2-1428-4324-890b-ae5dede24fc6"
 CATEGORIES = {
     "sofa", "armchair", "coffee table", "side table", "rug", "dining table", "dining chair",
     "sideboard", "pendant lamp", "floor lamp", "mirror", "tv bench", "bed frame", "wardrobe",
-    "desk", "bookcase",
+    "desk", "bookcase", "table lamp",
 }
 
 HEIGHT = ("height", "height incl back cshns", "max height", "total height", "height backrest",

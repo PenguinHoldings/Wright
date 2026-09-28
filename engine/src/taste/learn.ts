@@ -137,7 +137,7 @@ export interface Pair {
 export type Choice = 'a' | 'b' | 'both' | 'neither'
 
 /** Learning parameters, tuned with scripts/eval-learning.ts (held-out prediction + gain). */
-export const LEARN_TUNING = { delta: 0.7, lr: 0.15 }
+export const LEARN_TUNING = { delta: 0.8, lr: 0.12 }
 
 /** How unsure the profile is about each learnable axis (1 = no idea). */
 function uncertainty(p: Profile): { axis: Axis; u: number }[] {

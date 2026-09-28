@@ -7,7 +7,7 @@
  */
 import { DECOR_RECIPES, type DecorRecipeId } from './decor-recipes'
 import { footprint, planGeometry, type Box } from './geometry'
-import { LIBRARY, STYLING, libraryAsset } from './library'
+import { LAMPS, LIBRARY, STYLING, libraryAsset } from './library'
 import type { ResolvedDesign } from './resolve'
 import { profilePalette } from './taste/palette'
 import { BEDROOMS, type AssetRef, type ModelSpec, type Vec2 } from './types'
@@ -23,10 +23,16 @@ export interface SceneDecor {
   /** A real scan to show instead of the recipe (engine/src/library.ts), at this size. */
   asset?: AssetRef
   dims?: { w: number; d: number; h: number }
+  /** The item this styling belongs to (bedding on a real frame): dropped if that model fails. */
+  forItem?: string
 }
 
 /** A placed piece of furniture, as the scene knows it (for anchoring decor). */
-interface Anchor { roomId: string; slot: string; at: Vec2; rot: number; dims: { w: number; d: number; h: number }; model?: { params?: Record<string, number> } }
+interface Anchor { id?: string; roomId: string; slot: string; at: Vec2; rot: number; dims: { w: number; d: number; h: number }; model?: { params?: Record<string, number> }; asset?: AssetRef | null }
+
+/** A real bed frame's slats sit about this high; the bedding layer rests on them. */
+const SLATS = 0.22
+const MATTRESS = 0.22
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 const HABITABLE = ['reception', 'living', 'master', 'bedroom']
@@ -136,12 +142,31 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
     if (a.slot === 'bed') {
       // A throw across the foot; the bed faces away from its headboard.
       const foot: Vec2 = [a.at[0] + f[0] * (a.dims.d / 2 - 0.4), a.at[1] + f[1] * (a.dims.d / 2 - 0.4)]
-      // On the duvet: mattress top plus the duvet (engine/src/recipes.ts bed).
-      const top = (a.model?.params?.frame ?? 0.32) + 0.3
+      // A real frame (IKEA) comes bare: make the bed on it.
+      if (a.asset) {
+        const d = add(a.roomId, 'bedding', model('bedding', { width: Math.max(0.8, a.dims.w - 0.1), depth: Math.max(1.8, a.dims.d - 0.12), height: 0.7, mattress: MATTRESS, pillows: a.dims.w >= 1.4 ? 2 : 1 },
+          { linen: '#efe9df', pillows: '#f4f0e8', cushions: pal.second }), [a.at[0] + f[0] * 0.05, a.at[1] + f[1] * 0.05], a.rot, SLATS)
+        if (a.id) d.forItem = a.id
+      }
+      // On the duvet: mattress top plus the duvet (the bed recipe, or the bedding on a real frame).
+      const top = a.asset ? SLATS + MATTRESS + 0.06 : (a.model?.params?.frame ?? 0.32) + 0.3
       add(a.roomId, 'throw', model('throw', { width: Math.min(2.3, a.dims.w + 0.08), depth: 0.5, height: 0.03, drape: 0.26 }, { fabric: pal.accent }), foot, a.rot, top - 0.26)
     }
+    if (a.slot === 'vanity' && LIBRARY.wright_basin) {
+      // A vessel basin and mixer on the vanity top (the vanity recipe has no basin of its own).
+      const b = add(a.roomId, 'vase', model('vase', { width: 0.4, depth: 0.4, height: 0.3 }, { vase: '#f4f2ee', stems: '#c8c8c6' }), a.at, a.rot, a.dims.h)
+      b.asset = libraryAsset('wright_basin')
+      b.dims = LIBRARY.wright_basin.dims
+    }
     if (a.slot === 'nightstand' || a.slot === 'side_table') {
-      add(a.roomId, 'table_lamp', model('table_lamp', { width: 0.3, depth: 0.3, height: a.slot === 'nightstand' ? 0.5 : 0.45 }, { base: pal.stone, shade: '#f3eee6' }), a.at, a.rot, a.dims.h)
+      const lampDecor = add(a.roomId, 'table_lamp', model('table_lamp', { width: 0.3, depth: 0.3, height: a.slot === 'nightstand' ? 0.5 : 0.45 }, { base: pal.stone, shade: '#f3eee6' }), a.at, a.rot, a.dims.h)
+      // A real IKEA lamp where the look has one; the recipe stays as the fallback.
+      const lamps = LAMPS[r.look.id]
+      if (lamps?.length) {
+        const l = lamps[(a.slot === 'nightstand' ? 0 : 1) % lamps.length]!
+        lampDecor.asset = { kind: 'ikea', id: l.id }
+        lampDecor.dims = l.dims
+      }
     }
     if (a.slot === 'dining_table' || a.slot === 'console') {
       scan(add(a.roomId, 'vase', model('vase', { width: 0.2, depth: 0.2, height: a.slot === 'console' ? 0.6 : 0.5 }, { vase: pal.stone, stems: '#6f7a4f' }), a.at, a.rot, a.dims.h), styling?.vases)
@@ -207,7 +232,9 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       for (let t = 0.45; t <= len - 0.45 && !done; t += 0.15) {
         const c: Vec2 = run[0] ? [start[0] + t, start[1]] : [start[0], start[1] + t]
         if (!free(c, 0.8, 0.6, rot, 1.0)) continue
-        add(room.id, 'wc', model('wc', { width: 0.38, depth: 0.55, height: 1.1 }, { ceramic: '#f4f2ee', metal: pal.rod }), c, rot, 0)
+        const wc = add(room.id, 'wc', model('wc', { width: 0.38, depth: 0.55, height: 1.1 }, { ceramic: '#f4f2ee', metal: pal.rod }), c, rot, 0)
+        // The sculpted WC (scripts/sanitary.mjs) where it is built; the recipe is the fallback.
+        if (LIBRARY.wright_wc) { wc.asset = libraryAsset('wright_wc'); wc.dims = LIBRARY.wright_wc.dims }
         done = true
       }
       if (done) break

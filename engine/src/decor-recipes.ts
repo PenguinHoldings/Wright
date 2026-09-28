@@ -37,6 +37,43 @@ export const curtainRecipe: Recipe = {
   constraints: [{ left: mul(2, 'panel'), relation: 'lte', right: 'width', message: 'Panels wider than the rod' }],
 }
 
+/**
+ * Bedding for a real bed frame (IKEA sells frames without mattresses, so the model is an empty
+ * frame): a mattress, a duvet draping over the sides and foot, a turned-down sheet, pillows
+ * against the headboard and square cushions. The origin sits on the frame's slats; the headboard
+ * end is −z, like the bed recipe.
+ */
+export const beddingRecipe: Recipe = {
+  version: 1, name: 'Bedding', description: 'Mattress, duvet and pillows for a bed frame.',
+  parameters: [
+    p('width', 'Width', 1.6, 0.8, 2.2, { axis: 'x' }), p('depth', 'Length', 2.0, 1.8, 2.3, { axis: 'z' }), p('height', 'Height', 0.7, 0.4, 1, { axis: 'y' }),
+    p('mattress', 'Mattress', 0.22, 0.12, 0.35), p('pillows', 'Pillows', 2, 1, 4, { unit: 'count', step: 1 }),
+  ],
+  slots: [{ id: 'linen', label: 'Bedding', color: '#efe9df' }, { id: 'pillows', label: 'Pillows', color: '#e4dccd' }, { id: 'cushions', label: 'Cushions', color: '#d9cbb4' }],
+  parts: [
+    { id: 'mattress', label: 'Mattress', count: 1, shapes: [{ id: 'm', primitive: 'roundedBox', slot: 'linen', radius: 0.04, size: ['width', 'mattress', sub('depth', 0.04)], position: [0, half('mattress'), 0.02] }] },
+    { id: 'duvet', label: 'Duvet', count: 1, shapes: [
+      { id: 'top', primitive: 'roundedBox', slot: 'linen', radius: 0.025, size: [add('width', 0.04), 0.06, sub('depth', 0.5)], position: [0, add('mattress', 0.03), 0.25] },
+      { id: 'side_l', primitive: 'roundedBox', slot: 'linen', radius: 0.012, size: [0.03, 'mattress', sub('depth', 0.5)], position: [add(half('width'), 0.01), add(half('mattress'), 0.06), 0.25] },
+      { id: 'side_r', primitive: 'roundedBox', slot: 'linen', radius: 0.012, size: [0.03, 'mattress', sub('depth', 0.5)], position: [sub(0, add(half('width'), 0.01)), add(half('mattress'), 0.06), 0.25] },
+      { id: 'foot', primitive: 'roundedBox', slot: 'linen', radius: 0.012, size: [add('width', 0.04), 'mattress', 0.03], position: [0, add(half('mattress'), 0.06), add(half('depth'), 0.015)] },
+      { id: 'fold', primitive: 'roundedBox', slot: 'pillows', radius: 0.035, size: [add('width', 0.03), 0.08, 0.28], position: [0, add('mattress', 0.05), add(mul(-0.5, 'depth'), 0.64)] },
+    ] },
+    { id: 'pillows', label: 'Pillows', count: 'pillows', shapes: [{
+      id: 'pillow', primitive: 'roundedBox', slot: 'pillows', radius: 0.075,
+      size: [sub(div(sub('width', 0.08), 'pillows'), 0.03), 0.5, 0.16],
+      position: [sub(mul(add('index', 0.5), div(sub('width', 0.08), 'pillows')), half(sub('width', 0.08))), add('mattress', 0.22), add(mul(-0.5, 'depth'), 0.16)],
+      rotation: [-0.32, 0, 0],
+    }] },
+    { id: 'cushions', label: 'Cushions', count: 'pillows', shapes: [{
+      id: 'cushion', primitive: 'roundedBox', slot: 'cushions', radius: 0.06, size: [0.42, 0.38, 0.13],
+      position: [sub(mul(add('index', 0.5), div(sub('width', 0.08), 'pillows')), half(sub('width', 0.08))), add('mattress', 0.18), add(mul(-0.5, 'depth'), 0.36)],
+      rotation: [-0.42, 0, 0],
+    }] },
+  ],
+  constraints: [],
+}
+
 /** A cushion (sofa or bed), slightly soft. */
 export const cushionRecipe: Recipe = {
   version: 1, name: 'Cushion', description: 'A plump square cushion.',
@@ -233,7 +270,7 @@ export const groundRecipe: Recipe = {
 }
 
 export const DECOR_RECIPES = {
-  block: blockRecipe, palm: palmRecipe, ground: groundRecipe, backplate: backplateRecipe, wc: wcRecipe, shower: showerRecipe,
+  block: blockRecipe, palm: palmRecipe, ground: groundRecipe, backplate: backplateRecipe, wc: wcRecipe, shower: showerRecipe, bedding: beddingRecipe,
   curtain: curtainRecipe, cushion: cushionRecipe, plant: plantRecipe, table_lamp: tableLampRecipe, vase: vaseRecipe, throw: throwRecipe,
 } as const
 export type DecorRecipeId = keyof typeof DECOR_RECIPES

@@ -30,6 +30,19 @@ export function standIn(e: CatalogEntry): AssetRef | null {
   return id && LIBRARY[id] ? libraryAsset(id) : null
 }
 
+/**
+ * Table lamps per look: IKEA's own models (served like the furniture, backend/routes/models.py),
+ * as styling on nightstands and side tables. Sizes from IKEA's measurements or the product name.
+ */
+export interface StylingLamp { id: string; dims: { w: number; d: number; h: number } }
+const lamp = (id: string, w: number, h: number): StylingLamp => ({ id, dims: { w, d: w, h } })
+export const LAMPS: Record<string, StylingLamp[]> = {
+  'sand-linen': [lamp('60514167', 0.3, 0.5), lamp('90520930', 0.19, 0.36)], // Blidväder ceramic, Blåsverk beige
+  'quiet-luxury': [lamp('70559971', 0.3, 0.54), lamp('10096375', 0.25, 0.24)], // Flyghöjd nickel, Fado white glass
+  'neo-classic': [lamp('00437704', 0.3, 0.47), lamp('00280637', 0.22, 0.55)], // Uppvind, Årstid
+  boho: [lamp('10155039', 0.2, 0.4), lamp('90520930', 0.19, 0.36)], // Böja bamboo, Blåsverk beige
+}
+
 /** Styling models per look: floor plants, table plants, vases, coffee-table pieces. */
 export const STYLING: Record<string, { floorPlants: string[]; vases: string[]; tabletop: string[] }> = {
   'sand-linen': { floorPlants: ['potted_plant_02', 'potted_plant_01'], vases: ['ceramic_vase_01', 'ceramic_vase_04', 'ceramic_vase_02'], tabletop: ['wooden_bowl_01', 'potted_plant_04'] },

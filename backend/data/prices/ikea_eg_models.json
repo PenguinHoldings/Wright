@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-09-26T21:14:08+00:00",
+ "fetched_at": "2026-09-28T14:19:06+00:00",
  "items": {
   "00104291": {
    "dims": {
@@ -120,6 +120,17 @@
     "width": 0.6
    }
   },
+  "00280637": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/00280637-mini.glb",
+   "raw": {
+    "base diameter": 0.15,
+    "cord length": 2.03,
+    "height": 0.55,
+    "max.": 75.0,
+    "shade diameter": 0.22
+   }
+  },
   "00294979": {
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/00294979-mini.glb",
@@ -237,6 +248,17 @@
     "height": 1.16,
     "max. load/shelf": 18000.0,
     "width": 0.7
+   }
+  },
+  "00437704": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/00437704-mini.glb",
+   "raw": {
+    "height": 0.47,
+    "max.": 13.0,
+    "shade width": 0.36,
+    "total height": 0.47,
+    "width": 0.26
    }
   },
   "00438360": {
@@ -612,6 +634,20 @@
     "width": 0.59
    }
   },
+  "00539203": {
+   "dims": {
+    "d": 0.2,
+    "h": 0.26,
+    "w": 0.2
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/00539203-mini.glb",
+   "raw": {
+    "base diameter": 0.16,
+    "diameter": 0.2,
+    "max.": 8.6,
+    "total height": 0.26
+   }
+  },
   "00539972": {
    "dims": {
     "d": 0.07,
@@ -653,6 +689,17 @@
     "height": 0.8,
     "seat height": 0.46,
     "width": 0.44
+   }
+  },
+  "00555231": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/00555231-mini.glb",
+   "raw": {
+    "base diameter": 0.151,
+    "cord length": 2.0,
+    "estimated lifetime": 90000.0,
+    "height": 0.307,
+    "power": 2.3
    }
   },
   "00555863": {
@@ -734,6 +781,20 @@
    "raw": {
     "diameter": 0.67,
     "height": 0.39
+   }
+  },
+  "00568224": {
+   "dims": {
+    "d": 0.22,
+    "h": 0.25,
+    "w": 0.22
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/00568224-mini.glb",
+   "raw": {
+    "cord length": 1.8,
+    "diameter": 0.22,
+    "height": 0.25,
+    "max.": 8.6
    }
   },
   "00570000": {
@@ -932,6 +993,11 @@
     "width": 0.42
    }
   },
+  "00594322": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "00594341": {
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/00594341-mini.glb",
@@ -1068,6 +1134,25 @@
     "lum flux": 240.0,
     "width": 0.29
    }
+  },
+  "00619370": {
+   "dims": {
+    "d": 0.14,
+    "h": 0.31,
+    "w": 0.14
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/00619370-mini.glb",
+   "raw": {
+    "diameter": 0.14,
+    "estimated lifetime": 90000.0,
+    "height": 0.31,
+    "lum flux": 3.0
+   }
+  },
+  "00624296": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "00624908": {
    "dims": null,
@@ -1437,6 +1522,45 @@
    "model_url": null,
    "raw": {}
   },
+  "10096375": {
+   "dims": {
+    "d": 0.25,
+    "h": 0.24,
+    "w": 0.25
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/10096375-mini.glb",
+   "raw": {
+    "cord length": 1.85,
+    "diameter": 0.25,
+    "height": 0.24,
+    "max.": 75.0
+   }
+  },
+  "10146766": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/10146766-mini.glb",
+   "raw": {
+    "base diameter": 0.15,
+    "cord length": 1.8,
+    "height": 0.35,
+    "max.": 40.0,
+    "shade diameter": 0.12
+   }
+  },
+  "10155039": {
+   "dims": {
+    "d": 0.2,
+    "h": 0.4,
+    "w": 0.2
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/10155039-mini.glb",
+   "raw": {
+    "cord length": 2.35,
+    "diameter": 0.2,
+    "height": 0.4,
+    "max.": 75.0
+   }
+  },
   "10239713": {
    "dims": {
     "d": 0.47,
@@ -1520,6 +1644,18 @@
     "shade diameter": 0.38
    }
   },
+  "10325471": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/10325471-mini.glb",
+   "raw": {
+    "base diameter": 0.13,
+    "cord length": 1.8,
+    "height": 0.38,
+    "lum flux": 200.0,
+    "max.": 3.4,
+    "shade diameter": 0.07
+   }
+  },
   "10390961": {
    "dims": null,
    "model_url": null,
@@ -1535,6 +1671,16 @@
    "raw": {
     "diameter": 0.57,
     "height": 0.64
+   }
+  },
+  "10405953": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/10405953-mini.glb",
+   "raw": {
+    "base diameter": 0.15,
+    "cord length": 2.0,
+    "height": 0.3,
+    "max.": 8.6
    }
   },
   "10407136": {
@@ -2195,6 +2341,11 @@
     "height": 1.156,
     "width": 0.774
    }
+  },
+  "10601303": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "10608998": {
    "dims": {
@@ -2967,6 +3118,11 @@
     "max. load": 10000.0
    }
   },
+  "20323891": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "20325772": {
    "dims": {
     "d": 0.25,
@@ -3391,6 +3547,22 @@
     "width": 0.82
    }
   },
+  "20525144": {
+   "dims": {
+    "d": 0.3,
+    "h": 0.11,
+    "w": 0.3
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/20525144-mini.glb",
+   "raw": {
+    "cord length": 2.0,
+    "diameter": 0.3,
+    "estimated lifetime": 90000.0,
+    "height": 0.11,
+    "lum flux": 85.0,
+    "power": 1.5
+   }
+  },
   "20525356": {
    "dims": {
     "d": 0.5,
@@ -3681,6 +3853,11 @@
     "width": 0.74
    }
   },
+  "20592628": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "20593802": {
    "dims": {
     "d": 1.2,
@@ -3834,6 +4011,21 @@
     "width": 0.8
    }
   },
+  "20617822": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "20619326": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/20619326-mini.glb",
+   "raw": {
+    "estimated lifetime": 90000.0,
+    "height": 0.18,
+    "lum flux": 4.0,
+    "shade diameter": 0.14
+   }
+  },
   "20628038": {
    "dims": null,
    "model_url": null,
@@ -3947,6 +4139,11 @@
     "max. load": 10000.0,
     "width": 0.8
    }
+  },
+  "29385691": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "29401139": {
    "dims": null,
@@ -4485,6 +4682,17 @@
     "width": 0.52
    }
   },
+  "30325696": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/30325696-mini.glb",
+   "raw": {
+    "base diameter": 0.15,
+    "cord length": 1.8,
+    "height": 0.23,
+    "lum flux": 200.0,
+    "power": 3.0
+   }
+  },
   "30342163": {
    "dims": {
     "d": 0.22,
@@ -4561,6 +4769,11 @@
     "width": 1.05
    }
   },
+  "30421527": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "30433747": {
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/30433747-mini.glb",
@@ -4580,6 +4793,19 @@
     "height": 0.75,
     "length": 2.4,
     "width": 0.95
+   }
+  },
+  "30440837": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/30440837-mini.glb",
+   "raw": {
+    "base diameter": 0.16,
+    "colour temp": 2700.0,
+    "cord length": 2.0,
+    "estimated lifetime": 90000.0,
+    "height": 0.19,
+    "lum flux": 100.0,
+    "power": 2.4
    }
   },
   "30442737": {
@@ -4640,6 +4866,20 @@
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/30459134-mini.glb",
    "raw": {
     "diameter": 0.8
+   }
+  },
+  "30462674": {
+   "dims": {
+    "d": 0.087,
+    "h": 0.11,
+    "w": 0.087
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/30462674-mini.glb",
+   "raw": {
+    "cord length": 1.9,
+    "diameter": 0.087,
+    "height": 0.11,
+    "max.": 13.0
    }
   },
   "30465489": {
@@ -4980,6 +5220,21 @@
     "shade diameter": 0.37
    }
   },
+  "30566412": {
+   "dims": {
+    "d": 0.25,
+    "h": 0.37,
+    "w": 0.25
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/30566412-mini.glb",
+   "raw": {
+    "base diameter": 0.095,
+    "base height": 0.025,
+    "diameter": 0.25,
+    "height": 0.37,
+    "max.": 16.0
+   }
+  },
   "30568133": {
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/30568133-mini.glb",
@@ -4997,6 +5252,11 @@
     "diameter": 1.3,
     "surface density": 1.8
    }
+  },
+  "30573573": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "30574370": {
    "dims": {
@@ -5026,6 +5286,11 @@
     "width": 0.96
    }
   },
+  "30576246": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "30578556": {
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/30578556-mini.glb",
@@ -5051,6 +5316,11 @@
     "thickness": 0.007,
     "width": 1.33
    }
+  },
+  "30583510": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "30586561": {
    "dims": {
@@ -5239,6 +5509,11 @@
     "length": 1.5,
     "width": 0.8
    }
+  },
+  "30613499": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "30614173": {
    "dims": {
@@ -5764,6 +6039,17 @@
     "width": 1.6
    }
   },
+  "40055420": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/40055420-mini.glb",
+   "raw": {
+    "base diameter": 0.13,
+    "cord length": 1.3,
+    "height": 0.29,
+    "max.": 40.0,
+    "shade diameter": 0.19
+   }
+  },
   "40178591": {
    "dims": {
     "d": 0.24,
@@ -5934,6 +6220,11 @@
     "max.": 100.0,
     "shade diameter": 0.36
    }
+  },
+  "40333083": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "40337694": {
    "dims": {
@@ -6253,6 +6544,17 @@
     "width": 1.0
    }
   },
+  "40518411": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/dimma/assets/geomagical/90510894/PS01_S01_NV_01/simple/glb_draco/9c4d625309d74823b49071a94194786a-G-90510894-d3c828236083632c5788e602f7af90948e73be5f-simple+draco.glb",
+   "raw": {
+    "base height": 0.02,
+    "base length": 0.18,
+    "base width": 0.12,
+    "height": 0.47,
+    "max.": 16.0
+   }
+  },
   "40527948": {
    "dims": {
     "d": 0.7,
@@ -6501,6 +6803,16 @@
     "total height": 1.59
    }
   },
+  "40585943": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "40586221": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "40586462": {
    "dims": {
     "d": 0.72,
@@ -6602,6 +6914,11 @@
     "width": 1.7
    }
   },
+  "40594848": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "40595206": {
    "dims": {
     "d": 0.35,
@@ -6692,6 +7009,11 @@
     "width": 0.8
    }
   },
+  "40601269": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "40602424": {
    "dims": {
     "d": 2.06,
@@ -6740,6 +7062,25 @@
    }
   },
   "40610805": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "40612828": {
+   "dims": {
+    "d": 0.06,
+    "h": 0.25,
+    "w": 0.06
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/40612828-mini.glb",
+   "raw": {
+    "cord length": 1.5,
+    "height": 0.25,
+    "length": 0.06,
+    "width": 0.06
+   }
+  },
+  "40619325": {
    "dims": null,
    "model_url": null,
    "raw": {}
@@ -7173,6 +7514,11 @@
     "width": 1.2
    }
   },
+  "49597480": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "49602797": {
    "dims": null,
    "model_url": null,
@@ -7522,6 +7868,16 @@
     "diameter": 0.8
    }
   },
+  "50463998": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/50463998-mini.glb",
+   "raw": {
+    "cord length": 2.0,
+    "height": 0.36,
+    "max.": 8.6,
+    "shade width": 0.25
+   }
+  },
   "50466553": {
    "dims": {
     "d": 0.47,
@@ -7576,6 +7932,11 @@
     "height": 0.27,
     "width": 0.14
    }
+  },
+  "50487758": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "50488734": {
    "dims": {
@@ -7945,6 +8306,17 @@
     "width": 2.31
    }
   },
+  "50575905": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/50575905-mini.glb",
+   "raw": {
+    "colour temp": 2700.0,
+    "estimated lifetime": 90000.0,
+    "height": 0.26,
+    "lum flux": 50.0,
+    "shade diameter": 0.18
+   }
+  },
   "50582581": {
    "dims": {
     "d": 0.65,
@@ -8136,6 +8508,16 @@
     "width": 0.8
    }
   },
+  "50601235": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "50603531": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "50604682": {
    "dims": null,
    "model_url": null,
@@ -8160,6 +8542,11 @@
    "raw": {}
   },
   "50607162": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "50608557": {
    "dims": null,
    "model_url": null,
    "raw": {}
@@ -8224,6 +8611,11 @@
    "raw": {}
   },
   "50621078": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "50622959": {
    "dims": null,
    "model_url": null,
    "raw": {}
@@ -8908,6 +9300,17 @@
     "width": 0.45
    }
   },
+  "60358015": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/60358015-mini.glb",
+   "raw": {
+    "base diameter": 0.08,
+    "cord length": 2.0,
+    "height": 0.15,
+    "max.": 4.4,
+    "shade width": 0.13
+   }
+  },
   "60386527": {
    "dims": {
     "d": 0.28,
@@ -8937,6 +9340,16 @@
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/60404201-mini.glb",
    "raw": {}
+  },
+  "60404989": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/60404989-mini.glb",
+   "raw": {
+    "cord length": 2.0,
+    "height": 0.28,
+    "max.": 13.0,
+    "shade width": 0.256
+   }
   },
   "60407266": {
    "dims": {
@@ -9175,6 +9588,18 @@
    "dims": null,
    "model_url": null,
    "raw": {}
+  },
+  "60514167": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/60514167-mini.glb",
+   "raw": {
+    "base diameter": 0.17,
+    "base height": 0.24,
+    "cord length": 2.3,
+    "height": 0.5,
+    "max.": 16.0,
+    "shade width": 0.3
+   }
   },
   "60515483": {
    "dims": {
@@ -9425,6 +9850,21 @@
     "width": 0.83
    }
   },
+  "60575919": {
+   "dims": {
+    "d": 0.18,
+    "h": 0.22,
+    "w": 0.18
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/60575919-mini.glb",
+   "raw": {
+    "colour temp": 2700.0,
+    "diameter": 0.18,
+    "estimated lifetime": 90000.0,
+    "height": 0.22,
+    "lum flux": 25.0
+   }
+  },
   "60578791": {
    "dims": {
     "d": 0.5,
@@ -9514,6 +9954,31 @@
     "max. load": 10000.0
    }
   },
+  "60594606": {
+   "dims": {
+    "d": 0.15,
+    "h": 0.24,
+    "w": 0.15
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/60594606-mini.glb",
+   "raw": {
+    "colour temp": 2700.0,
+    "diameter": 0.15,
+    "estimated lifetime": 90000.0,
+    "height": 0.24,
+    "lum flux": 80.0
+   }
+  },
+  "60597780": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/60597780-mini.glb",
+   "raw": {
+    "colour temp": 2700.0,
+    "estimated lifetime": 90000.0,
+    "height": 0.32,
+    "lum flux": 55.0
+   }
+  },
   "60597921": {
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/60597921-mini.glb",
@@ -9594,6 +10059,11 @@
     "length": 2.4,
     "width": 1.7
    }
+  },
+  "60614143": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "60614256": {
    "dims": {
@@ -10135,6 +10605,16 @@
     "width": 1.51
    }
   },
+  "70231318": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/70231318-mini.glb",
+   "raw": {
+    "cord length": 1.5,
+    "height": 0.42,
+    "max.": 11.0,
+    "shade diameter": 0.19
+   }
+  },
   "70234185": {
    "dims": {
     "d": 0.79,
@@ -10307,6 +10787,17 @@
     "width": 1.26
    }
   },
+  "70358492": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/70358492-mini.glb",
+   "raw": {
+    "base diameter": 0.16,
+    "cord length": 2.0,
+    "height": 0.35,
+    "max.": 8.6,
+    "shade diameter": 0.11
+   }
+  },
   "70359991": {
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/70359991-mini.glb",
@@ -10329,6 +10820,16 @@
     "height": 1.97,
     "max. load/shelf": 30000.0,
     "width": 0.9
+   }
+  },
+  "70373223": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/70373223-mini.glb",
+   "raw": {
+    "cord length": 1.5,
+    "height": 0.22,
+    "max.": 6.0,
+    "width": 0.1
    }
   },
   "70392542": {
@@ -10462,6 +10963,17 @@
     "depth": 0.55,
     "height": 1.76,
     "width": 1.17
+   }
+  },
+  "70459839": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/70459839-mini.glb",
+   "raw": {
+    "base diameter": 0.15,
+    "cord length": 2.0,
+    "height": 0.52,
+    "max.": 13.0,
+    "shade width": 0.33
    }
   },
   "70479291": {
@@ -10611,6 +11123,16 @@
     "max. load/shelf": 10000.0
    }
   },
+  "70501206": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "70504988": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "70508934": {
    "dims": {
     "d": 0.4,
@@ -10663,6 +11185,11 @@
    "raw": {}
   },
   "70524439": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "70526674": {
    "dims": null,
    "model_url": null,
    "raw": {}
@@ -10771,6 +11298,17 @@
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/70549232-mini.glb",
    "raw": {}
+  },
+  "70559971": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/70559971-mini.glb",
+   "raw": {
+    "base diameter": 0.14,
+    "cord length": 2.05,
+    "height": 0.54,
+    "power": 16.0,
+    "shade width": 0.22
+   }
   },
   "70562087": {
    "dims": {
@@ -10912,6 +11450,11 @@
     "width": 0.28
    }
   },
+  "70591650": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "70594837": {
    "dims": null,
    "model_url": null,
@@ -11034,6 +11577,19 @@
    "dims": null,
    "model_url": null,
    "raw": {}
+  },
+  "70619324": {
+   "dims": {
+    "d": 0.12,
+    "h": 0.2,
+    "w": 0.12
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/70619324-mini.glb",
+   "raw": {
+    "diameter": 0.12,
+    "estimated lifetime": 90000.0,
+    "height": 0.2
+   }
   },
   "70623123": {
    "dims": {
@@ -11233,6 +11789,11 @@
     "length": 0.7,
     "width": 0.35
    }
+  },
+  "79386565": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
   },
   "79387720": {
    "dims": null,
@@ -11915,6 +12476,18 @@
     "width": 0.34
    }
   },
+  "80504563": {
+   "dims": {
+    "d": 0.16,
+    "h": 0.31,
+    "w": 0.16
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/80504563-mini.glb",
+   "raw": {
+    "diameter": 0.16,
+    "height": 0.31
+   }
+  },
   "80506227": {
    "dims": {
     "d": 0.93,
@@ -12410,6 +12983,16 @@
    "model_url": null,
    "raw": {}
   },
+  "80582711": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/80582711-mini.glb",
+   "raw": {
+    "base diameter": 0.16,
+    "height": 0.43,
+    "max.": 8.6,
+    "shade diameter": 0.14
+   }
+  },
   "80583616": {
    "dims": {
     "d": 0.7,
@@ -12433,6 +13016,25 @@
     "length": 0.58,
     "max. load": 25000.0,
     "width": 0.39
+   }
+  },
+  "80589114": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "80591838": {
+   "dims": {
+    "d": 0.25,
+    "h": 0.24,
+    "w": 0.25
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/80591838-mini.glb",
+   "raw": {
+    "cord length": 1.8,
+    "diameter": 0.25,
+    "height": 0.24,
+    "max.": 75.0
    }
   },
   "80593385": {
@@ -13429,6 +14031,20 @@
     "width open": 1.28
    }
   },
+  "90404921": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/90404921-mini.glb",
+   "raw": {
+    "base diameter": 0.12,
+    "cord length": 2.0,
+    "estimated lifetime": 90000.0,
+    "height": 0.52,
+    "length": 0.66,
+    "lum flux": 220.0,
+    "power": 1.9,
+    "shade diameter": 0.05
+   }
+  },
   "90409872": {
    "dims": {
     "d": 0.35,
@@ -13441,6 +14057,16 @@
     "height": 1.9,
     "max. load/shelf": 4000.0,
     "width": 0.8
+   }
+  },
+  "90423019": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/90423019-mini.glb",
+   "raw": {
+    "base diameter": 0.1,
+    "cord length": 2.0,
+    "height": 0.29,
+    "power": 2.0
    }
   },
   "90423887": {
@@ -13492,6 +14118,11 @@
     "width": 1.17
    }
   },
+  "90437629": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "90441018": {
    "dims": null,
    "model_url": null,
@@ -13519,6 +14150,17 @@
    "dims": null,
    "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/90458891-mini.glb",
    "raw": {}
+  },
+  "90464279": {
+   "dims": null,
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/90464279-mini.glb",
+   "raw": {
+    "base diameter": 0.14,
+    "cord length": 2.0,
+    "max.": 13.0,
+    "shade width": 0.16,
+    "total height": 0.28
+   }
   },
   "90467838": {
    "dims": {
@@ -13729,6 +14371,11 @@
     "width": 0.395
    }
   },
+  "90510399": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "90514514": {
    "dims": {
     "d": 0.45,
@@ -13771,6 +14418,21 @@
     "diameter": 0.38,
     "lum flux": 550.0,
     "power": 11.0
+   }
+  },
+  "90520930": {
+   "dims": {
+    "d": 0.19,
+    "h": 0.36,
+    "w": 0.19
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/90520930-mini.glb",
+   "raw": {
+    "base diameter": 0.16,
+    "base height": 0.01,
+    "diameter": 0.19,
+    "height": 0.36,
+    "max.": 4.5
    }
   },
   "90521915": {
@@ -13922,6 +14584,22 @@
    "dims": null,
    "model_url": null,
    "raw": {}
+  },
+  "90552313": {
+   "dims": {
+    "d": 0.15,
+    "h": 0.29,
+    "w": 0.16
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/90552313-mini.glb",
+   "raw": {
+    "cord length": 2.2,
+    "height": 0.29,
+    "length": 0.15,
+    "max.": 8.5,
+    "shade diameter": 0.055,
+    "width": 0.16
+   }
   },
   "90555364": {
    "dims": {
@@ -14095,6 +14773,11 @@
    }
   },
   "90583437": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "90585931": {
    "dims": null,
    "model_url": null,
    "raw": {}
@@ -14279,6 +14962,27 @@
     "width": 0.39
    }
   },
+  "90601200": {
+   "dims": {
+    "d": 0.32,
+    "h": 0.28,
+    "w": 0.32
+   },
+   "model_url": "https://web-api.ikea.com/eg/en/rotera/static/models/90601200-mini.glb",
+   "raw": {
+    "base diameter": 0.13,
+    "base height": 0.19,
+    "cord length": 1.7,
+    "diameter": 0.32,
+    "max.": 4.5,
+    "total height": 0.28
+   }
+  },
+  "90601257": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
   "90601417": {
    "dims": {
     "d": 0.37,
@@ -14404,6 +15108,11 @@
    }
   },
   "90614740": {
+   "dims": null,
+   "model_url": null,
+   "raw": {}
+  },
+  "90619323": {
    "dims": null,
    "model_url": null,
    "raw": {}

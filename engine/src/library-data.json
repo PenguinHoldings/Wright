@@ -218,5 +218,27 @@
     "author": "James Ray Cock",
     "license": "CC0",
     "source": "https://polyhaven.com/a/modern_ceiling_lamp_01"
+  },
+  "wright_wc": {
+    "name": "Wall-hung WC",
+    "dims": {
+      "w": 0.414,
+      "d": 0.591,
+      "h": 1.082
+    },
+    "author": "Wright",
+    "license": "CC0",
+    "source": "scripts/sanitary.mjs"
+  },
+  "wright_basin": {
+    "name": "Vessel basin with mixer",
+    "dims": {
+      "w": 0.41,
+      "d": 0.489,
+      "h": 0.365
+    },
+    "author": "Wright",
+    "license": "CC0",
+    "source": "scripts/sanitary.mjs"
   }
 }

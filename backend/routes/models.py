@@ -129,6 +129,8 @@ def library_model(model: str) -> FileResponse:
     baked = LIBRARY_BAKED / f"{model}.glb"
     if baked.exists():
         return FileResponse(baked, media_type="model/gltf-binary", headers=HEADERS)
+    if not spec.get("gltf"):  # a model we built ourselves (scripts/sanitary.mjs) exists only baked
+        raise HTTPException(status_code=404, detail="model not found")
     path = LIBRARY_CACHE / f"{model}.glb"
     if not path.exists():
         urls = [spec["gltf"], *spec.get("files", {}).values()]
