@@ -6,10 +6,10 @@
  *  in their own apartment (live 3D, A/B) · S5 never · S6 your style (card + three sliders).
  */
 import {
-  LIFESTYLE, LIFESTYLE_LABEL, SEEDS, SLIDERS, SLOT_LABEL, SURFACE_LABEL, VETOES, adjust, blend, compare, confident, nextPair, plan as getPlan, proposeRooms, sliderValue,
+  LIFESTYLE, LIFESTYLE_LABEL, SLIDERS, SLOT_LABEL, SURFACE_LABEL, VETOES, adjust, blend, compare, confident, nextPair, plan as getPlan, proposeRooms, sliderValue,
   recolour, recolourable, resolveDesign, styleSummary, tasteDesign, type CatalogEntry, type Choice, type Pair, type Profile, type SceneModel, type Slider, type Slot, type Surface,
 } from '@wright/engine'
-import { ArrowLeft, Check, Loader2 } from 'lucide-react'
+import { ArrowLeft, Loader2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -17,14 +17,15 @@ import Header from '@/components/flow/Header'
 import { Chip } from '@/components/ui'
 import { track } from '@/lib/analytics'
 import { compiled } from '@/lib/design-store'
-import { encodeJson, posterFor } from '@/lib/share'
+import { encodeJson } from '@/lib/share'
 import { PARTNER_STEPS, STEPS, useTaste, type Invite, type TasteStep } from '@/lib/taste-store'
 import type { CameraView } from '@/viewer/Stage'
+import { BriefLetter, Swipe, Talk } from './Intake'
 
 const Stage = dynamic(() => import('@/viewer/Stage'), { ssr: false })
 
 const TITLES: Record<TasteStep, string> = {
-  who: "Who's designing?", live: 'How you live', seeds: 'Rooms you’d live in', pairs: 'Which feels more like home?',
+  who: "Who's designing?", live: 'How you live', talk: 'Meet your designer', swipe: 'Could you live here?', pairs: 'Which feels more like home?',
   never: 'Anything you never want?', card: 'Your style', agree: 'Where you agree',
 }
 
@@ -40,7 +41,7 @@ export default function TasteFlow({ planId }: { planId: string }) {
 
   return (
     <main className="min-h-dvh bg-ground">
-      <Header step={`2 of 3 · Your taste`} right={index > 0 && step !== 'pairs' ? (
+      <Header step={`2 of 3 · Your taste`} right={index > 0 && step !== 'pairs' && step !== 'swipe' ? (
         <button data-testid="taste-back" onClick={() => go(steps[index - 1]!)} className="flex items-center gap-1 text-[13px] text-mute hover:text-ink"><ArrowLeft className="h-4 w-4" />Back</button>
       ) : undefined} />
       <div className="mx-auto h-0.5 max-w-6xl bg-hairline" aria-hidden>
@@ -48,7 +49,8 @@ export default function TasteFlow({ planId }: { planId: string }) {
       </div>
       {step === 'who' && <Who />}
       {step === 'live' && <Live />}
-      {step === 'seeds' && <Seeds planId={planId} />}
+      {step === 'talk' && <Talk />}
+      {step === 'swipe' && <Swipe />}
       {step === 'pairs' && <Pairs planId={planId} />}
       {step === 'never' && <Never />}
       {step === 'card' && <Card planId={planId} />}
@@ -123,49 +125,8 @@ function Live() {
         {LIFESTYLE.map((id) => <Chip key={id} testId={`life-${id}`} active={lifestyle.includes(id)} onClick={() => toggle(id)}>{LIFESTYLE_LABEL[id]}</Chip>)}
       </div>
       <div className="mt-10 flex items-center gap-4">
-        <Primary testId="live-next" onClick={() => go('seeds')}>Continue</Primary>
-        <button onClick={() => go('seeds')} className="text-[13px] text-mute hover:text-ink">Skip</button>
-      </div>
-    </section>
-  )
-}
-
-// ─── S3 ────────────────────────────────────────────────────────────────────
-
-/** Our own renders of each starting point (scripts/seeds.mjs), or the owner's generated images. */
-function SeedImage({ id, planId }: { id: string; planId: string }) {
-  const [src, setSrc] = useState(`/taste/seeds/${id}.jpg`)
-  // Drawn plans have no posters of their own; the 3-bedroom archetype stands in.
-  const fallback = posterFor(planId.startsWith('custom-') ? 'compound-3br-165' : planId, { 'quiet-luxury': 'quiet-luxury', 'modern-classic': 'neo-classic', boho: 'boho', moody: 'quiet-luxury', mediterranean: 'boho' }[id] ?? 'sand-linen', 'reception')
-  return <img src={src} alt="" onError={() => setSrc(fallback)} className="aspect-[4/5] w-full object-cover" loading="lazy" />
-}
-
-function Seeds({ planId }: { planId: string }) {
-  const seeds = useTaste((s) => s.seeds)
-  const toggle = useTaste((s) => s.toggleSeed)
-  const seeded = useTaste((s) => s.seeded)
-  return (
-    <section className="mx-auto max-w-5xl px-5 py-10">
-      <Title step="seeds" sub="Tap two to four rooms you could see yourself living in." />
-      <ul className="mt-8 grid grid-cols-3 gap-2 md:gap-4">
-        {SEEDS.map((s) => {
-          const on = seeds.includes(s.id)
-          return (
-            <li key={s.id}>
-              <button data-testid={`seed-${s.id}`} aria-pressed={on} onClick={() => toggle(s.id)} className={`relative block w-full overflow-hidden rounded-2xl bg-inset md:rounded-3xl ${on ? 'ring-2 ring-ink ring-offset-2 ring-offset-ground' : ''}`}>
-                <SeedImage id={s.id} planId={planId} />
-                {on && <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-ink text-panel"><Check className="h-3.5 w-3.5" /></span>}
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/60 to-transparent px-2.5 pb-2 pt-6 text-left text-[12px] font-medium text-panel md:text-[13px]">{s.title}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      <div className="sticky bottom-0 mt-6 flex items-center gap-4 bg-ground/90 py-4 backdrop-blur">
-        <Primary testId="seeds-next" disabled={seeds.length < 1} onClick={() => { seeded(); track('taste_seeded', { seeds: seeds.join(',') }) }}>
-          {seeds.length ? `Continue with ${seeds.length}` : 'Pick at least one'}
-        </Primary>
-        <button onClick={seeded} className="text-[13px] text-mute hover:text-ink">None of these</button>
+        <Primary testId="live-next" onClick={() => go('talk')}>Continue</Primary>
+        <button onClick={() => go('talk')} className="text-[13px] text-mute hover:text-ink">Skip</button>
       </div>
     </section>
   )
@@ -176,6 +137,7 @@ function Seeds({ planId }: { planId: string }) {
 const MAX_ROUNDS = 10
 const BEDROOM_ROUNDS = 2
 const TIEBREAK_ROUNDS = 2
+const INTAKE_ROUNDS = 4
 
 /** Pairs are deterministic for a profile, room and round — computed once, reused on re-render. */
 const pairCache = new Map<string, Pair | null>()
@@ -253,7 +215,9 @@ function Pairs({ planId }: { planId: string }) {
   const shared = useTaste((s) => s.shared)
   const own = useTaste((s) => s.profile)
   const profile = shared ?? own
-  const maxRounds = shared ? TIEBREAK_ROUNDS : MAX_ROUNDS
+  // The interview and the deck did most of the learning: a few rounds in their own home confirm it.
+  const intake = useTaste((s) => s.evidence.length > 0)
+  const maxRounds = shared ? TIEBREAK_ROUNDS : intake ? INTAKE_ROUNDS : MAX_ROUNDS
   const rounds = useTaste((s) => s.rounds)
   const asked = useTaste((s) => s.asked)
   const choose = useTaste((s) => s.choose)
@@ -261,7 +225,7 @@ function Pairs({ planId }: { planId: string }) {
   const plan = getPlan(planId)
   const reception = plan.rooms.find((r) => r.type === 'reception')!.id
   const master = plan.rooms.find((r) => r.type === 'master')?.id ?? reception
-  const roomId = !shared && rounds >= MAX_ROUNDS - BEDROOM_ROUNDS ? master : reception
+  const roomId = !shared && rounds >= maxRounds - (intake ? 1 : BEDROOM_ROUNDS) ? master : reception
   const done = !profile || confident(profile, rounds, maxRounds)
   const pair = profile && !done ? pairFor(profile, planId, roomId, rounds, asked) : null
   // Which version is on screen, remembered per round: a new pair always opens on A.
@@ -313,7 +277,7 @@ function Pairs({ planId }: { planId: string }) {
         <button data-testid="pair-both" onClick={() => answer('both')} className="h-11 rounded-full bg-panel text-[13px] shadow-[inset_0_0_0_1px_var(--color-hairline)]">Both are fine</button>
         <button data-testid="pair-neither" onClick={() => answer('neither')} className="h-11 rounded-full bg-panel text-[13px] shadow-[inset_0_0_0_1px_var(--color-hairline)]">Neither</button>
       </div>
-      {!shared && rounds >= 5 && <button data-testid="pair-stop" onClick={() => go('never')} className="mx-auto mb-6 text-[13px] text-mute hover:text-ink">That&apos;s enough — show my style</button>}
+      {!shared && rounds >= (intake ? 2 : 5) && <button data-testid="pair-stop" onClick={() => go('never')} className="mx-auto mb-6 text-[13px] text-mute hover:text-ink">That&apos;s enough — show my style</button>}
     </section>
   )
 }
@@ -405,15 +369,16 @@ function Card({ planId }: { planId: string }) {
   const household = useTaste((s) => s.household)
   const reset = useTaste((s) => s.reset)
   const go = useTaste((s) => s.go)
-  useEffect(() => { if (!profile) go('seeds') }, [profile, go])
+  useEffect(() => { if (!profile) go('talk') }, [profile, go])
   if (!profile) return null
   return (
     <section className="mx-auto grid max-w-5xl gap-6 px-5 py-10 md:grid-cols-[1fr_1.1fr]">
       <div>
-        <Title step="card" sub="What we learned. Adjust it, or build your home — you can change anything later." />
+        <Title step="card" sub="What your designer learned. Correct it, adjust it, or build your home — you can change anything later." />
         <HomePreview planId={planId} profile={profile} />
       </div>
-      <div>
+      <div className="space-y-4">
+        {(profile.evidence?.length ?? 0) > 0 && <BriefLetter planId={planId} profile={profile} />}
         <StyleCard planId={planId} profile={profile} onChange={setProfile} />
         {household === 'couple' && <PartnerInvite planId={planId} profile={profile} />}
         <div className="mt-6 flex flex-wrap items-center gap-4">

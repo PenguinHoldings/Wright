@@ -1,0 +1,3917 @@
+{
+ "cards": [
+  {
+   "id": "salon-cream-travertine",
+   "room": "reception",
+   "genre": "Warm organic minimal",
+   "line": "Sculptural cream seating and travertine create a quiet, sunlit room with grounded warmth.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.75,
+    "saturation": -0.85,
+    "contrast": -0.7,
+    "wood_presence": -0.45,
+    "sheen": -0.4,
+    "line": 0.65,
+    "weight": 0.8,
+    "ornament": -0.85,
+    "formality": -0.3,
+    "pattern": -0.9,
+    "density": -0.65,
+    "symmetry": -0.45
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "green",
+    "wood_tone": "pale",
+    "stone": "travertine",
+    "metal": "black",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": null
+   },
+   "textiles": [
+    "boucle",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "Curved boucle armchairs",
+     "tokens": [
+      "line:+",
+      "weight:+",
+      "textiles:boucle",
+      "neutral:cream"
+     ]
+    },
+    {
+     "label": "Chunky travertine tables",
+     "tokens": [
+      "stone:travertine",
+      "weight:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "Pale wood sideboard",
+     "tokens": [
+      "wood_tone:pale",
+      "line:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "Sheer linen curtains",
+     "tokens": [
+      "textiles:linen",
+      "lightness:+",
+      "weight:-"
+     ]
+    },
+    {
+     "label": "Tonal abstract artwork",
+     "tokens": [
+      "saturation:-",
+      "contrast:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "Polished stone floor",
+     "tokens": [
+      "floor:stone",
+      "sheen:+",
+      "neutral:beige"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family-grey-gloss",
+   "room": "living",
+   "genre": "Polished contemporary",
+   "line": "Glossy grey surfaces and tailored seating create a cool, composed urban lounge.",
+   "scales": {
+    "lightness": -0.55,
+    "temperature": -0.55,
+    "saturation": -0.9,
+    "contrast": 0.25,
+    "wood_presence": -1,
+    "sheen": 0.9,
+    "line": -0.75,
+    "weight": 0.55,
+    "ornament": -0.35,
+    "formality": 0.6,
+    "pattern": 0.25,
+    "density": 0.05,
+    "symmetry": -0.25
+   },
+   "sets": {
+    "neutral": "grey",
+    "accent": "none",
+    "wood_tone": "none",
+    "stone": "marble",
+    "metal": "chrome",
+    "floor": "marble",
+    "ceiling": "cove",
+    "walls": "panelling",
+    "doors": "flush"
+   },
+   "textiles": [
+    "leather",
+    "velvet"
+   ],
+   "elements": [
+    {
+     "label": "Charcoal leather sectional",
+     "tokens": [
+      "textiles:leather",
+      "weight:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Polished grey marble floor",
+     "tokens": [
+      "floor:marble",
+      "sheen:+",
+      "temperature:-",
+      "neutral:grey"
+     ]
+    },
+    {
+     "label": "Glossy grey wall panels",
+     "tokens": [
+      "walls:panelling",
+      "sheen:+",
+      "neutral:grey"
+     ]
+    },
+    {
+     "label": "Glass and chrome table",
+     "tokens": [
+      "metal:chrome",
+      "weight:-",
+      "line:-",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "Geometric grey rug",
+     "tokens": [
+      "pattern:+",
+      "neutral:grey"
+     ]
+    },
+    {
+     "label": "Illuminated cove ceiling",
+     "tokens": [
+      "ceiling:cove",
+      "line:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "master-clay-linen",
+   "room": "master",
+   "genre": "Warm earthy minimal",
+   "line": "Clay walls and rumpled linen bring sunwashed warmth to a quietly grounded bedroom.",
+   "scales": {
+    "lightness": 0.35,
+    "temperature": 0.95,
+    "saturation": 0.35,
+    "contrast": -0.45,
+    "wood_presence": 0.8,
+    "sheen": -0.95,
+    "line": -0.55,
+    "weight": 0.25,
+    "ornament": -0.8,
+    "formality": -0.9,
+    "pattern": -0.45,
+    "density": -0.65,
+    "symmetry": 0.45
+   },
+   "sets": {
+    "neutral": "beige",
+    "accent": "terracotta",
+    "wood_tone": "mid",
+    "stone": "none",
+    "metal": "black",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "limewash",
+    "doors": "flush"
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "Clay limewash walls",
+     "tokens": [
+      "walls:limewash",
+      "accent:terracotta",
+      "temperature:+",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Rumpled linen bedding",
+     "tokens": [
+      "textiles:linen",
+      "neutral:beige",
+      "formality:-"
+     ]
+    },
+    {
+     "label": "Woven bedside bench",
+     "tokens": [
+      "textiles:rattan",
+      "wood_presence:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "Herringbone wood floor",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:mid",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "Paper globe pendant",
+     "tokens": [
+      "line:+",
+      "weight:-",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Sheer linen curtains",
+     "tokens": [
+      "textiles:linen",
+      "lightness:+",
+      "formality:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen-blue-chrome",
+   "room": "kitchen",
+   "genre": "Contemporary Shaker",
+   "line": "Deep blue cabinetry and crisp chrome give this classic kitchen a tailored edge.",
+   "scales": {
+    "lightness": -0.15,
+    "temperature": -0.45,
+    "saturation": -0.15,
+    "contrast": 0.75,
+    "wood_presence": -0.9,
+    "sheen": 0.3,
+    "line": -0.85,
+    "weight": 0.6,
+    "ornament": -0.25,
+    "formality": 0.35,
+    "pattern": -0.8,
+    "density": -0.3,
+    "symmetry": -0.25
+   },
+   "sets": {
+    "neutral": "grey",
+    "accent": "blue",
+    "wood_tone": "mid",
+    "stone": "none",
+    "metal": "chrome",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "panelled"
+   },
+   "textiles": [],
+   "elements": [
+    {
+     "label": "Deep blue Shaker cabinetry",
+     "tokens": [
+      "accent:blue",
+      "weight:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Chrome wire stools",
+     "tokens": [
+      "metal:chrome",
+      "weight:-",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "White peninsula countertop",
+     "tokens": [
+      "neutral:white",
+      "contrast:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "White subway backsplash",
+     "tokens": [
+      "neutral:white",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "Ribbed glass pendant",
+     "tokens": [
+      "line:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "Large grey floor tiles",
+     "tokens": [
+      "neutral:grey",
+      "floor:stone",
+      "saturation:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dining-walnut-brass",
+   "room": "dining",
+   "genre": "Warm modern classic",
+   "line": "Polished marble and walnut anchor a formal dining room with glowing brass details.",
+   "scales": {
+    "lightness": 0.4,
+    "temperature": 0.85,
+    "saturation": -0.45,
+    "contrast": 0.35,
+    "wood_presence": 0.25,
+    "sheen": 0.8,
+    "line": -0.65,
+    "weight": 0.55,
+    "ornament": 0.65,
+    "formality": 0.9,
+    "pattern": null,
+    "density": 0.1,
+    "symmetry": 0.9
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "brown",
+    "wood_tone": "dark",
+    "stone": "marble",
+    "metal": "brass",
+    "floor": "marble",
+    "ceiling": "cove",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "velvet",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "Walnut dining table",
+     "tokens": [
+      "wood_tone:dark",
+      "wood_presence:+",
+      "weight:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Brass crystal chandelier",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "ornament:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "Polished marble floor",
+     "tokens": [
+      "floor:marble",
+      "stone:marble",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "Cream panelled walls",
+     "tokens": [
+      "neutral:cream",
+      "walls:panelling",
+      "ornament:+"
+     ]
+    },
+    {
+     "label": "Velvet dining chairs",
+     "tokens": [
+      "textiles:velvet",
+      "neutral:beige",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "Illuminated cove ceiling",
+     "tokens": [
+      "ceiling:cove",
+      "temperature:+",
+      "symmetry:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bath-charcoal-slate",
+   "room": "bath",
+   "genre": "Dark contemporary minimal",
+   "line": "Charcoal stone and matte black fixtures create a stark, enveloping bathroom.",
+   "scales": {
+    "lightness": -0.9,
+    "temperature": -0.55,
+    "saturation": -0.95,
+    "contrast": -0.4,
+    "wood_presence": -1,
+    "sheen": -0.7,
+    "line": -0.8,
+    "weight": 0.75,
+    "ornament": -0.95,
+    "formality": 0.35,
+    "pattern": -0.8,
+    "density": -0.9,
+    "symmetry": -0.65
+   },
+   "sets": {
+    "neutral": "grey",
+    "accent": "black",
+    "wood_tone": "none",
+    "stone": "dark",
+    "metal": "black",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "stone",
+    "doors": "panelled"
+   },
+   "textiles": [],
+   "elements": [
+    {
+     "label": "Charcoal stone walls",
+     "tokens": [
+      "stone:dark",
+      "walls:stone",
+      "lightness:-",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Matte black vessel basin",
+     "tokens": [
+      "accent:black",
+      "sheen:-",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "Floating black vanity",
+     "tokens": [
+      "accent:black",
+      "line:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "Frameless glass shower",
+     "tokens": [
+      "weight:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "Black wall mounted taps",
+     "tokens": [
+      "metal:black",
+      "sheen:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "Recessed shower niche",
+     "tokens": [
+      "line:-",
+      "ornament:-",
+      "density:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salon-white-cane",
+   "room": "reception",
+   "genre": "Warm Mediterranean minimal",
+   "line": "Soft linen, woven cane, and creamy stone create a relaxed, sunlit Mediterranean room.",
+   "scales": {
+    "lightness": 0.85,
+    "temperature": 0.78,
+    "saturation": -0.8,
+    "contrast": -0.55,
+    "wood_presence": 0.15,
+    "sheen": -0.85,
+    "line": 0.15,
+    "weight": 0.4,
+    "ornament": -0.7,
+    "formality": -0.75,
+    "pattern": -0.8,
+    "density": -0.3,
+    "symmetry": 0.1
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "green",
+    "wood_tone": "mid",
+    "stone": "travertine",
+    "metal": "black",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "limewash",
+    "doors": "arched"
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "Loose linen sofas",
+     "tokens": [
+      "textiles:linen",
+      "neutral:cream",
+      "formality:-",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "Woven cane lounge chair",
+     "tokens": [
+      "textiles:rattan",
+      "wood_tone:mid",
+      "weight:-",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "Rounded stone coffee table",
+     "tokens": [
+      "stone:travertine",
+      "line:+",
+      "weight:+",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Broad plaster archway",
+     "tokens": [
+      "line:+",
+      "ornament:-",
+      "neutral:cream"
+     ]
+    },
+    {
+     "label": "Warm textured walls",
+     "tokens": [
+      "walls:limewash",
+      "temperature:+",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Black wall sconces",
+     "tokens": [
+      "metal:black",
+      "contrast:+",
+      "ornament:-",
+      "symmetry:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "detail-walnut-travertine",
+   "room": "detail",
+   "genre": "Warm minimal",
+   "line": "Rich walnut and porous travertine lend quiet warmth and sculptural weight.",
+   "scales": {
+    "lightness": -0.15,
+    "temperature": 0.85,
+    "saturation": -0.35,
+    "contrast": 0.55,
+    "wood_presence": 0.9,
+    "sheen": -0.65,
+    "line": -0.65,
+    "weight": 0.9,
+    "ornament": -0.45,
+    "formality": 0.15,
+    "pattern": -0.35,
+    "density": -0.75,
+    "symmetry": -0.55
+   },
+   "sets": {
+    "neutral": "beige",
+    "accent": "brown",
+    "wood_tone": "dark",
+    "stone": "travertine",
+    "metal": "bronze",
+    "floor": null,
+    "ceiling": null,
+    "walls": "panelling",
+    "doors": null
+   },
+   "textiles": [
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "Slatted walnut wall",
+     "tokens": [
+      "walls:panelling",
+      "wood_tone:dark",
+      "wood_presence:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Chunky travertine console",
+     "tokens": [
+      "stone:travertine",
+      "weight:+",
+      "line:-",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "Patinated bronze bowl",
+     "tokens": [
+      "metal:bronze",
+      "line:+",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Oversized ceramic vessel",
+     "tokens": [
+      "neutral:beige",
+      "line:+",
+      "weight:+",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Textured linen ottoman",
+     "tokens": [
+      "textiles:linen",
+      "neutral:beige",
+      "formality:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bedroom-sage-oak",
+   "room": "bedroom",
+   "genre": "Warm Scandinavian",
+   "line": "Pale oak and sage linen give this simple bedroom a soft, restful character.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.55,
+    "saturation": -0.7,
+    "contrast": -0.5,
+    "wood_presence": 0.65,
+    "sheen": -0.8,
+    "line": -0.85,
+    "weight": -0.5,
+    "ornament": -0.8,
+    "formality": -0.65,
+    "pattern": -0.45,
+    "density": -0.6,
+    "symmetry": -0.5
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "green",
+    "wood_tone": "pale",
+    "stone": "none",
+    "metal": "black",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": null
+   },
+   "textiles": [
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "Sage green bedding",
+     "tokens": [
+      "accent:green",
+      "saturation:-",
+      "textiles:linen"
+     ]
+    },
+    {
+     "label": "Pale oak bed",
+     "tokens": [
+      "wood_tone:pale",
+      "line:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "Herringbone oak flooring",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:pale",
+      "pattern:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "Full height linen curtains",
+     "tokens": [
+      "textiles:linen",
+      "neutral:cream",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Slender wooden desk chair",
+     "tokens": [
+      "wood_tone:pale",
+      "weight:-",
+      "formality:-"
+     ]
+    },
+    {
+     "label": "Minimal white wardrobes",
+     "tokens": [
+      "neutral:white",
+      "line:-",
+      "ornament:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salon-gilded-classic",
+   "room": "reception",
+   "genre": "Gilded French classic",
+   "line": "Burgundy velvet, gilded carvings, and crystal create an opulent, formally balanced salon.",
+   "scales": {
+    "lightness": 0.15,
+    "temperature": 0.9,
+    "saturation": 0.55,
+    "contrast": 0.65,
+    "wood_presence": -0.45,
+    "sheen": 0.85,
+    "line": 0.7,
+    "weight": 0.8,
+    "ornament": 1,
+    "formality": 1,
+    "pattern": 0.85,
+    "density": 0.85,
+    "symmetry": 0.9
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "red",
+    "wood_tone": "dark",
+    "stone": "marble",
+    "metal": "brass",
+    "floor": "marble",
+    "ceiling": "coffered",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "velvet"
+   ],
+   "elements": [
+    {
+     "label": "Gilded velvet seating",
+     "tokens": [
+      "textiles:velvet",
+      "accent:red",
+      "ornament:+",
+      "line:+"
+     ]
+    },
+    {
+     "label": "Crystal candle chandelier",
+     "tokens": [
+      "sheen:+",
+      "ornament:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "Layered Persian rug",
+     "tokens": [
+      "pattern:+",
+      "accent:red",
+      "density:+"
+     ]
+    },
+    {
+     "label": "Carved marble coffee table",
+     "tokens": [
+      "stone:marble",
+      "ornament:+",
+      "sheen:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "Ornate cream wall panels",
+     "tokens": [
+      "neutral:cream",
+      "walls:panelling",
+      "ornament:+"
+     ]
+    },
+    {
+     "label": "Paired brass wall sconces",
+     "tokens": [
+      "metal:brass",
+      "symmetry:+",
+      "temperature:+",
+      "ornament:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dining-black-white",
+   "room": "dining",
+   "genre": "Monochrome contemporary",
+   "line": "Crisp black silhouettes give this sunlit dining room an upright, architectural character.",
+   "scales": {
+    "lightness": 0.7,
+    "temperature": 0.15,
+    "saturation": -0.9,
+    "contrast": 0.9,
+    "wood_presence": -0.6,
+    "sheen": 0.15,
+    "line": -0.9,
+    "weight": 0.35,
+    "ornament": -0.85,
+    "formality": 0.8,
+    "pattern": -0.55,
+    "density": -0.75,
+    "symmetry": 0.4
+   },
+   "sets": {
+    "neutral": "white",
+    "accent": "black",
+    "wood_tone": "dark",
+    "stone": "marble",
+    "metal": "black",
+    "floor": "stone",
+    "ceiling": "cove",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [
+    "leather"
+   ],
+   "elements": [
+    {
+     "label": "Black slab dining table",
+     "tokens": [
+      "wood_tone:dark",
+      "line:-",
+      "weight:+",
+      "accent:black"
+     ]
+    },
+    {
+     "label": "Black leather dining chairs",
+     "tokens": [
+      "textiles:leather",
+      "formality:+",
+      "accent:black"
+     ]
+    },
+    {
+     "label": "Oversized monochrome abstract art",
+     "tokens": [
+      "contrast:+",
+      "saturation:-",
+      "accent:black"
+     ]
+    },
+    {
+     "label": "Linear black pendant",
+     "tokens": [
+      "metal:black",
+      "line:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "Glossy white sideboard",
+     "tokens": [
+      "neutral:white",
+      "sheen:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Full height glazed walls",
+     "tokens": [
+      "lightness:+",
+      "line:-",
+      "metal:black"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family-mustard-teak",
+   "room": "living",
+   "genre": "Warm mid-century modern",
+   "line": "Mustard upholstery and teak furniture create a relaxed, collected room with nostalgic warmth.",
+   "scales": {
+    "lightness": 0.15,
+    "temperature": 0.95,
+    "saturation": 0.55,
+    "contrast": 0.45,
+    "wood_presence": 0.85,
+    "sheen": -0.65,
+    "line": -0.7,
+    "weight": -0.15,
+    "ornament": -0.15,
+    "formality": -0.75,
+    "pattern": 0.65,
+    "density": 0.7,
+    "symmetry": -0.75
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "mustard",
+    "wood_tone": "mid",
+    "stone": "none",
+    "metal": "brass",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": null
+   },
+   "textiles": [
+    "velvet",
+    "leather",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "Mustard velvet sofa",
+     "tokens": [
+      "accent:mustard",
+      "textiles:velvet",
+      "temperature:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Teak coffee table",
+     "tokens": [
+      "wood_tone:mid",
+      "wood_presence:+",
+      "line:-",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Brown leather armchair",
+     "tokens": [
+      "textiles:leather",
+      "accent:brown",
+      "weight:-"
+     ]
+    },
+    {
+     "label": "Geometric wool rug",
+     "tokens": [
+      "pattern:+",
+      "contrast:+",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Collected framed artwork",
+     "tokens": [
+      "density:+",
+      "symmetry:-",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "Brass dome lamps",
+     "tokens": [
+      "metal:brass",
+      "temperature:+",
+      "sheen:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bath-pink-terrazzo",
+   "room": "bath",
+   "genre": "Soft contemporary",
+   "line": "Blush terrazzo and floating fixtures soften a clean, quietly playful bathroom.",
+   "scales": {
+    "lightness": 0.65,
+    "temperature": 0.25,
+    "saturation": -0.65,
+    "contrast": -0.55,
+    "wood_presence": -1,
+    "sheen": 0.2,
+    "line": 0.1,
+    "weight": -0.35,
+    "ornament": -0.55,
+    "formality": -0.45,
+    "pattern": 0.75,
+    "density": -0.65,
+    "symmetry": 0.35
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "none",
+    "wood_tone": "none",
+    "stone": "terrazzo",
+    "metal": "chrome",
+    "floor": "terrazzo",
+    "ceiling": null,
+    "walls": "stone",
+    "doors": null
+   },
+   "textiles": [],
+   "elements": [
+    {
+     "label": "Blush terrazzo surfaces",
+     "tokens": [
+      "stone:terrazzo",
+      "pattern:+",
+      "temperature:+",
+      "saturation:-"
+     ]
+    },
+    {
+     "label": "Floating blush vanity",
+     "tokens": [
+      "weight:-",
+      "line:-",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Round wall mirror",
+     "tokens": [
+      "line:+",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "Paired globe sconces",
+     "tokens": [
+      "line:+",
+      "symmetry:+"
+     ]
+    },
+    {
+     "label": "Chrome towel radiator",
+     "tokens": [
+      "metal:chrome",
+      "sheen:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Frameless glass shower",
+     "tokens": [
+      "weight:-",
+      "ornament:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen-cream-oak",
+   "room": "kitchen",
+   "genre": "Warm minimal",
+   "line": "Cream cabinetry and pale oak bring quiet warmth to a clean, sunlit kitchen.",
+   "scales": {
+    "lightness": 0.75,
+    "temperature": 0.85,
+    "saturation": -0.75,
+    "contrast": -0.5,
+    "wood_presence": 0.45,
+    "sheen": -0.7,
+    "line": -0.8,
+    "weight": 0.35,
+    "ornament": -0.85,
+    "formality": -0.5,
+    "pattern": -0.75,
+    "density": -0.65,
+    "symmetry": -0.35
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "none",
+    "wood_tone": "pale",
+    "stone": "travertine",
+    "metal": "brass",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "Cream slab cabinetry",
+     "tokens": [
+      "neutral:cream",
+      "ornament:-",
+      "sheen:-",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Pale oak island",
+     "tokens": [
+      "wood_tone:pale",
+      "wood_presence:+",
+      "weight:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "Woven counter stools",
+     "tokens": [
+      "textiles:rattan",
+      "weight:-",
+      "formality:-"
+     ]
+    },
+    {
+     "label": "Brass kitchen fittings",
+     "tokens": [
+      "metal:brass",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "Warm stone flooring",
+     "tokens": [
+      "floor:stone",
+      "neutral:beige",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "Cream bell pendants",
+     "tokens": [
+      "line:+",
+      "neutral:cream",
+      "sheen:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "master-navy-velvet",
+   "room": "master",
+   "genre": "Modern classic",
+   "line": "Navy velvet and tailored symmetry give this warm, panelled bedroom a stately character.",
+   "scales": {
+    "lightness": -0.25,
+    "temperature": 0.65,
+    "saturation": -0.35,
+    "contrast": 0.65,
+    "wood_presence": 0.5,
+    "sheen": -0.2,
+    "line": -0.9,
+    "weight": 0.65,
+    "ornament": 0.65,
+    "formality": 0.85,
+    "pattern": -0.65,
+    "density": 0.05,
+    "symmetry": 0.95
+   },
+   "sets": {
+    "neutral": "greige",
+    "accent": "blue",
+    "wood_tone": "dark",
+    "stone": "none",
+    "metal": "brass",
+    "floor": "wood",
+    "ceiling": "cove",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "velvet",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "Navy velvet headboard",
+     "tokens": [
+      "accent:blue",
+      "textiles:velvet",
+      "weight:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Classical wall mouldings",
+     "tokens": [
+      "walls:panelling",
+      "ornament:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "Brass bedside lamps",
+     "tokens": [
+      "metal:brass",
+      "temperature:+",
+      "symmetry:+"
+     ]
+    },
+    {
+     "label": "Dark herringbone parquet",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:dark",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "Button tufted bench",
+     "tokens": [
+      "ornament:+",
+      "neutral:beige",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "Glowing cove ceiling",
+     "tokens": [
+      "ceiling:cove",
+      "temperature:+",
+      "ornament:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "entrance-screen-bronze",
+   "room": "entrance",
+   "genre": "Contemporary Arabic",
+   "line": "Carved screens and bronze lanterns bring intricate warmth to a grounded, tonal entrance.",
+   "scales": {
+    "lightness": 0.35,
+    "temperature": 0.9,
+    "saturation": -0.35,
+    "contrast": -0.25,
+    "wood_presence": 0.65,
+    "sheen": -0.75,
+    "line": 0.35,
+    "weight": 0.75,
+    "ornament": 0.8,
+    "formality": 0.25,
+    "pattern": 0.7,
+    "density": 0.15,
+    "symmetry": -0.35
+   },
+   "sets": {
+    "neutral": "beige",
+    "accent": "none",
+    "wood_tone": "mid",
+    "stone": "travertine",
+    "metal": "bronze",
+    "floor": "stone",
+    "ceiling": "cove",
+    "walls": "limewash",
+    "doors": "flush"
+   },
+   "textiles": [
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "Carved wooden screens",
+     "tokens": [
+      "ornament:+",
+      "pattern:+",
+      "wood_presence:+",
+      "wood_tone:mid"
+     ]
+    },
+    {
+     "label": "Pierced bronze lantern",
+     "tokens": [
+      "metal:bronze",
+      "ornament:+",
+      "pattern:+",
+      "line:+"
+     ]
+    },
+    {
+     "label": "Blocky travertine console",
+     "tokens": [
+      "stone:travertine",
+      "weight:+",
+      "sheen:-",
+      "line:-"
+     ]
+    },
+    {
+     "label": "Arched bronze mirror",
+     "tokens": [
+      "line:+",
+      "metal:bronze",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "Linen entrance bench",
+     "tokens": [
+      "textiles:linen",
+      "neutral:beige",
+      "formality:-"
+     ]
+    },
+    {
+     "label": "Woven natural runner",
+     "tokens": [
+      "sheen:-",
+      "temperature:+",
+      "formality:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salon-plum-deco",
+   "room": "reception",
+   "genre": "Art Deco modern classic",
+   "line": "Plum velvet, sculptural curves and polished brass create a sumptuous, moody salon.",
+   "scales": {
+    "lightness": -0.65,
+    "temperature": 0.8,
+    "saturation": 0.35,
+    "contrast": 0.7,
+    "wood_presence": 0.55,
+    "sheen": 0.8,
+    "line": 0.75,
+    "weight": 0.85,
+    "ornament": 0.65,
+    "formality": 0.8,
+    "pattern": 0.65,
+    "density": 0.65,
+    "symmetry": 0.25
+   },
+   "sets": {
+    "neutral": "greige",
+    "accent": "purple",
+    "wood_tone": "dark",
+    "stone": "marble",
+    "metal": "brass",
+    "floor": "wood",
+    "ceiling": "cove",
+    "walls": "panelling",
+    "doors": null
+   },
+   "textiles": [
+    "velvet"
+   ],
+   "elements": [
+    {
+     "label": "Plum velvet sofa",
+     "tokens": [
+      "accent:purple",
+      "textiles:velvet",
+      "line:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "Cream scalloped armchairs",
+     "tokens": [
+      "neutral:cream",
+      "line:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "Black marble coffee table",
+     "tokens": [
+      "stone:marble",
+      "sheen:+",
+      "weight:+",
+      "line:+"
+     ]
+    },
+    {
+     "label": "Brass globe chandelier",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "line:+"
+     ]
+    },
+    {
+     "label": "Dark herringbone parquet",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:dark",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "Burl wood curved sideboard",
+     "tokens": [
+      "wood_tone:dark",
+      "line:+",
+      "sheen:+",
+      "pattern:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bedroom-cane-clay",
+   "room": "bedroom",
+   "genre": "earthy Mediterranean bohemian",
+   "line": "A sun-washed, earthy retreat layered with cane, linen and clay.",
+   "scales": {
+    "lightness": 0.7,
+    "temperature": 0.9,
+    "saturation": -0.2,
+    "contrast": -0.5,
+    "wood_presence": 0.7,
+    "sheen": -0.7,
+    "line": 0.3,
+    "weight": -0.1,
+    "ornament": 0.2,
+    "formality": -0.5,
+    "pattern": 0.5,
+    "density": 0.3,
+    "symmetry": 0.2
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "terracotta",
+    "wood_tone": "mid",
+    "stone": "none",
+    "metal": "black",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "limewash",
+    "doors": null
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "cane webbing headboard",
+     "tokens": [
+      "textiles:rattan",
+      "wood_presence:+",
+      "temperature:+",
+      "line:+"
+     ]
+    },
+    {
+     "label": "terracotta linen cushions",
+     "tokens": [
+      "accent:terracotta",
+      "temperature:+",
+      "textiles:linen",
+      "saturation:+"
+     ]
+    },
+    {
+     "label": "rattan pendant light",
+     "tokens": [
+      "textiles:rattan",
+      "line:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "layered kilim and jute rugs",
+     "tokens": [
+      "pattern:+",
+      "ornament:+",
+      "density:+"
+     ]
+    },
+    {
+     "label": "herringbone parquet floor",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:mid",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "sunlit balcony with potted plants",
+     "tokens": [
+      "lightness:+",
+      "accent:green",
+      "temperature:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dining-red-lacquer",
+   "room": "dining",
+   "genre": "Parisian modern classic",
+   "line": "Jewel-toned lacquer and velvet on cream panelling, layered with art and brass.",
+   "scales": {
+    "lightness": 0.3,
+    "temperature": 0.6,
+    "saturation": 0.7,
+    "contrast": 0.6,
+    "wood_presence": 0.3,
+    "sheen": 0.7,
+    "line": -0.2,
+    "weight": 0.4,
+    "ornament": 0.7,
+    "formality": 0.6,
+    "pattern": 0.6,
+    "density": 0.7,
+    "symmetry": 0.5
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "red",
+    "wood_tone": "mid",
+    "stone": "none",
+    "metal": "brass",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "velvet",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "red lacquer dining table",
+     "tokens": [
+      "accent:red",
+      "sheen:+",
+      "saturation:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "navy velvet dining chairs",
+     "tokens": [
+      "textiles:velvet",
+      "accent:blue",
+      "saturation:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "brass dome pendant",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "line:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "herringbone parquet floor",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:mid",
+      "pattern:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "colourful gallery wall",
+     "tokens": [
+      "density:+",
+      "ornament:+",
+      "saturation:+",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "patterned oriental rug",
+     "tokens": [
+      "pattern:+",
+      "accent:red",
+      "density:+",
+      "ornament:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bath-travertine-arch",
+   "room": "bath",
+   "genre": "warm minimal",
+   "line": "A serene travertine-clad spa bath glowing with warm concealed light.",
+   "scales": {
+    "lightness": -0.3,
+    "temperature": 0.9,
+    "saturation": -0.6,
+    "contrast": -0.7,
+    "wood_presence": -0.9,
+    "sheen": -0.4,
+    "line": 0.4,
+    "weight": 0.5,
+    "ornament": -0.7,
+    "formality": 0.3,
+    "pattern": -0.5,
+    "density": -0.7,
+    "symmetry": 0.3
+   },
+   "sets": {
+    "neutral": "beige",
+    "accent": "none",
+    "wood_tone": "none",
+    "stone": "travertine",
+    "metal": "bronze",
+    "floor": "stone",
+    "ceiling": "cove",
+    "walls": "stone",
+    "doors": null
+   },
+   "textiles": [],
+   "elements": [
+    {
+     "label": "arched backlit mirror",
+     "tokens": [
+      "line:+",
+      "temperature:+",
+      "sheen:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "travertine walls and floor",
+     "tokens": [
+      "stone:travertine",
+      "neutral:beige",
+      "temperature:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "stone vessel basin",
+     "tokens": [
+      "line:+",
+      "weight:+",
+      "sheen:-",
+      "stone:travertine"
+     ]
+    },
+    {
+     "label": "brass wall-mounted tap",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "walk-in rain shower",
+     "tokens": [
+      "metal:bronze",
+      "density:-",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "warm cove lighting",
+     "tokens": [
+      "temperature:+",
+      "lightness:-",
+      "ceiling:cove"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family-concrete-steel",
+   "room": "living",
+   "genre": "warm industrial loft",
+   "line": "Raw concrete and aged leather softened by plants and reclaimed wood.",
+   "scales": {
+    "lightness": -0.7,
+    "temperature": 0.3,
+    "saturation": -0.6,
+    "contrast": -0.3,
+    "wood_presence": 0.2,
+    "sheen": -0.5,
+    "line": -0.8,
+    "weight": 0.7,
+    "ornament": -0.6,
+    "formality": -0.6,
+    "pattern": -0.7,
+    "density": 0.4,
+    "symmetry": -0.5
+   },
+   "sets": {
+    "neutral": "grey",
+    "accent": "brown",
+    "wood_tone": "mid",
+    "stone": "dark",
+    "metal": "black",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "limewash",
+    "doors": "flush"
+   },
+   "textiles": [
+    "leather",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "brown leather sofa",
+     "tokens": [
+      "textiles:leather",
+      "accent:brown",
+      "weight:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "reclaimed wood coffee table",
+     "tokens": [
+      "wood_tone:mid",
+      "wood_presence:+",
+      "weight:+",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "concrete limewash walls",
+     "tokens": [
+      "walls:limewash",
+      "neutral:grey",
+      "lightness:-",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "black metal shelving unit",
+     "tokens": [
+      "metal:black",
+      "line:-",
+      "density:+",
+      "weight:-"
+     ]
+    },
+    {
+     "label": "dark stone tile floor",
+     "tokens": [
+      "floor:stone",
+      "stone:dark",
+      "lightness:-",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "black dome floor lamp",
+     "tokens": [
+      "metal:black",
+      "ornament:-",
+      "formality:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salon-sage-mouldings",
+   "room": "reception",
+   "genre": "soft modern classic",
+   "line": "A calm, symmetrical sage salon with classic mouldings, cream upholstery and warm brass.",
+   "scales": {
+    "lightness": 0.7,
+    "temperature": 0.6,
+    "saturation": -0.5,
+    "contrast": -0.5,
+    "wood_presence": 0.3,
+    "sheen": 0.4,
+    "line": -0.3,
+    "weight": 0.5,
+    "ornament": 0.6,
+    "formality": 0.6,
+    "pattern": 0.1,
+    "density": 0.3,
+    "symmetry": 0.9
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "green",
+    "wood_tone": "mid",
+    "stone": "marble",
+    "metal": "brass",
+    "floor": "wood",
+    "ceiling": "stepped",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "linen",
+    "velvet"
+   ],
+   "elements": [
+    {
+     "label": "sage panelled walls",
+     "tokens": [
+      "walls:panelling",
+      "accent:green",
+      "ornament:+",
+      "saturation:-"
+     ]
+    },
+    {
+     "label": "brass ring chandelier",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "marble coffee table",
+     "tokens": [
+      "stone:marble",
+      "weight:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "herringbone parquet floor",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:mid",
+      "pattern:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "green velvet armchairs",
+     "tokens": [
+      "textiles:velvet",
+      "accent:green",
+      "line:+"
+     ]
+    },
+    {
+     "label": "cream linen sofas",
+     "tokens": [
+      "textiles:linen",
+      "neutral:cream",
+      "lightness:+",
+      "weight:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen-terrazzo-green",
+   "room": "kitchen",
+   "genre": "contemporary Mediterranean",
+   "line": "Sunlit sage-green kitchen with polished terrazzo, pale wood stools and leafy balcony light.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.5,
+    "saturation": -0.3,
+    "contrast": -0.2,
+    "wood_presence": 0.2,
+    "sheen": 0.3,
+    "line": -0.4,
+    "weight": 0.3,
+    "ornament": -0.6,
+    "formality": -0.4,
+    "pattern": 0.1,
+    "density": -0.2,
+    "symmetry": -0.4
+   },
+   "sets": {
+    "neutral": "white",
+    "accent": "green",
+    "wood_tone": "pale",
+    "stone": "terrazzo",
+    "metal": "chrome",
+    "floor": "terrazzo",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [],
+   "elements": [
+    {
+     "label": "sage green flat-panel cabinets",
+     "tokens": [
+      "accent:green",
+      "saturation:-",
+      "ornament:-",
+      "line:-"
+     ]
+    },
+    {
+     "label": "polished terrazzo floor",
+     "tokens": [
+      "floor:terrazzo",
+      "stone:terrazzo",
+      "sheen:+",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "light oak bar stools",
+     "tokens": [
+      "wood_tone:pale",
+      "wood_presence:+",
+      "line:+",
+      "formality:-"
+     ]
+    },
+    {
+     "label": "chrome dome pendant",
+     "tokens": [
+      "metal:chrome",
+      "sheen:+",
+      "line:+"
+     ]
+    },
+    {
+     "label": "white square tile backsplash",
+     "tokens": [
+      "neutral:white",
+      "lightness:+",
+      "pattern:-"
+     ]
+    },
+    {
+     "label": "leafy potted plants",
+     "tokens": [
+      "accent:green",
+      "density:+",
+      "temperature:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "detail-red-brass",
+   "room": "detail",
+   "genre": "modern classic",
+   "line": "Lacquered oxblood joinery and aged brass give a moody, old-world grandeur.",
+   "scales": {
+    "lightness": -0.7,
+    "temperature": 0.8,
+    "saturation": 0.8,
+    "contrast": 0.5,
+    "wood_presence": -0.6,
+    "sheen": 0.9,
+    "line": 0.2,
+    "weight": 0.6,
+    "ornament": 0.6,
+    "formality": 0.7,
+    "pattern": -0.7,
+    "density": -0.4,
+    "symmetry": -0.2
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "red",
+    "wood_tone": "none",
+    "stone": "marble",
+    "metal": "brass",
+    "floor": null,
+    "ceiling": null,
+    "walls": "stone",
+    "doors": "panelled"
+   },
+   "textiles": [],
+   "elements": [
+    {
+     "label": "oxblood lacquered panelled door",
+     "tokens": [
+      "accent:red",
+      "saturation:+",
+      "sheen:+",
+      "doors:panelled"
+     ]
+    },
+    {
+     "label": "polished brass lever handle",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "ornament:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "aged brass keyhole escutcheon",
+     "tokens": [
+      "metal:brass",
+      "ornament:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "cream marble architrave",
+     "tokens": [
+      "stone:marble",
+      "neutral:cream",
+      "lightness:+"
+     ]
+    },
+    {
+     "label": "raised panel mouldings",
+     "tokens": [
+      "ornament:+",
+      "doors:panelled",
+      "formality:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "master-white-blue",
+   "room": "master",
+   "genre": "coastal Mediterranean",
+   "line": "Airy coastal calm: crisp white linens, pale oak, and a quiet blue accent.",
+   "scales": {
+    "lightness": 0.9,
+    "temperature": 0.5,
+    "saturation": -0.5,
+    "contrast": -0.5,
+    "wood_presence": 0.5,
+    "sheen": -0.6,
+    "line": -0.3,
+    "weight": -0.2,
+    "ornament": -0.5,
+    "formality": -0.5,
+    "pattern": -0.2,
+    "density": -0.4,
+    "symmetry": 0.6
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "blue",
+    "wood_tone": "pale",
+    "stone": "none",
+    "metal": "black",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "arched"
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "blue striped bench",
+     "tokens": [
+      "accent:blue",
+      "pattern:+",
+      "weight:-"
+     ]
+    },
+    {
+     "label": "herringbone parquet floor",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:pale",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "arched doorway niche",
+     "tokens": [
+      "line:+",
+      "doors:arched",
+      "ornament:+"
+     ]
+    },
+    {
+     "label": "rattan lounge chair",
+     "tokens": [
+      "textiles:rattan",
+      "temperature:+",
+      "weight:-"
+     ]
+    },
+    {
+     "label": "white linen bedding",
+     "tokens": [
+      "textiles:linen",
+      "neutral:white",
+      "lightness:+"
+     ]
+    },
+    {
+     "label": "sheer floor-length curtains",
+     "tokens": [
+      "textiles:linen",
+      "lightness:+",
+      "weight:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dining-dark-stone",
+   "room": "dining",
+   "genre": "moody contemporary luxe",
+   "line": "A moody, polished dining room where dark stone and caramel leather glow warmly.",
+   "scales": {
+    "lightness": -0.9,
+    "temperature": 0.7,
+    "saturation": -0.3,
+    "contrast": -0.4,
+    "wood_presence": 0.3,
+    "sheen": 0.6,
+    "line": 0.4,
+    "weight": 0.7,
+    "ornament": -0.6,
+    "formality": 0.6,
+    "pattern": -0.6,
+    "density": -0.5,
+    "symmetry": 0.4
+   },
+   "sets": {
+    "neutral": "greige",
+    "accent": "brown",
+    "wood_tone": "dark",
+    "stone": "dark",
+    "metal": "brass",
+    "floor": "marble",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [
+    "leather",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "dark marble dining table",
+     "tokens": [
+      "stone:dark",
+      "weight:+",
+      "sheen:+",
+      "lightness:-"
+     ]
+    },
+    {
+     "label": "caramel leather dining chairs",
+     "tokens": [
+      "textiles:leather",
+      "accent:brown",
+      "temperature:+",
+      "line:+"
+     ]
+    },
+    {
+     "label": "long linear pendant light",
+     "tokens": [
+      "line:-",
+      "sheen:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "dark veined marble floor",
+     "tokens": [
+      "floor:marble",
+      "lightness:-",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "brass dome table lamp",
+     "tokens": [
+      "metal:brass",
+      "line:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "moody abstract artwork",
+     "tokens": [
+      "accent:black",
+      "lightness:-",
+      "contrast:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salon-greige-tonal",
+   "room": "reception",
+   "genre": "warm contemporary",
+   "line": "A calm, tonal greige salon balancing tailored symmetry with soft curves and stone.",
+   "scales": {
+    "lightness": 0.7,
+    "temperature": 0.6,
+    "saturation": -0.7,
+    "contrast": -0.6,
+    "wood_presence": -0.2,
+    "sheen": 0.4,
+    "line": -0.2,
+    "weight": 0.5,
+    "ornament": -0.7,
+    "formality": 0.4,
+    "pattern": -0.8,
+    "density": -0.6,
+    "symmetry": 0.8
+   },
+   "sets": {
+    "neutral": "greige",
+    "accent": "none",
+    "wood_tone": "dark",
+    "stone": "travertine",
+    "metal": "brass",
+    "floor": "stone",
+    "ceiling": "cove",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "travertine block coffee table",
+     "tokens": [
+      "stone:travertine",
+      "weight:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "curved linen armchairs",
+     "tokens": [
+      "line:+",
+      "textiles:linen",
+      "neutral:beige"
+     ]
+    },
+    {
+     "label": "brass dome table lamps",
+     "tokens": [
+      "metal:brass",
+      "temperature:+",
+      "sheen:+",
+      "symmetry:+"
+     ]
+    },
+    {
+     "label": "large abstract artwork",
+     "tokens": [
+      "pattern:-",
+      "saturation:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "cove-lit tray ceiling",
+     "tokens": [
+      "ceiling:cove",
+      "lightness:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "dark wood sideboard",
+     "tokens": [
+      "wood_tone:dark",
+      "contrast:+",
+      "weight:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "entrance-black-marble",
+   "room": "entrance",
+   "genre": "modern classic",
+   "line": "Polished black-and-white entrance pairing classical panelling with glamorous marble and mirrored shine.",
+   "scales": {
+    "lightness": 0.3,
+    "temperature": 0.4,
+    "saturation": -0.6,
+    "contrast": 0.9,
+    "wood_presence": -0.8,
+    "sheen": 0.8,
+    "line": -0.7,
+    "weight": 0.5,
+    "ornament": 0.5,
+    "formality": 0.8,
+    "pattern": 0.4,
+    "density": -0.3,
+    "symmetry": 0.8
+   },
+   "sets": {
+    "neutral": "white",
+    "accent": "black",
+    "wood_tone": "none",
+    "stone": "marble",
+    "metal": "chrome",
+    "floor": "marble",
+    "ceiling": "stepped",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "boucle"
+   ],
+   "elements": [
+    {
+     "label": "black and white marble floor",
+     "tokens": [
+      "contrast:+",
+      "stone:marble",
+      "floor:marble",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "black panelled front door",
+     "tokens": [
+      "accent:black",
+      "doors:panelled",
+      "formality:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "black marble console table",
+     "tokens": [
+      "stone:dark",
+      "weight:+",
+      "sheen:+",
+      "accent:black"
+     ]
+    },
+    {
+     "label": "crystal wall sconces",
+     "tokens": [
+      "metal:chrome",
+      "ornament:+",
+      "temperature:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "white panelled walls",
+     "tokens": [
+      "walls:panelling",
+      "neutral:white",
+      "ornament:+",
+      "lightness:+"
+     ]
+    },
+    {
+     "label": "cream upholstered ottoman",
+     "tokens": [
+      "textiles:boucle",
+      "line:+",
+      "weight:-",
+      "neutral:cream"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bath-white-oak",
+   "room": "bath",
+   "genre": "warm minimal",
+   "line": "A calm, light-filled bath softened by pale oak and natural textures.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.5,
+    "saturation": -0.7,
+    "contrast": -0.4,
+    "wood_presence": 0.3,
+    "sheen": -0.3,
+    "line": -0.7,
+    "weight": -0.4,
+    "ornament": -0.8,
+    "formality": 0.2,
+    "pattern": -0.8,
+    "density": -0.6,
+    "symmetry": 0.3
+   },
+   "sets": {
+    "neutral": "white",
+    "accent": "none",
+    "wood_tone": "pale",
+    "stone": "none",
+    "metal": "chrome",
+    "floor": "stone",
+    "ceiling": null,
+    "walls": "paint",
+    "doors": null
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "white oak floating vanity",
+     "tokens": [
+      "wood_tone:pale",
+      "wood_presence:+",
+      "line:-",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "walk-in glass shower",
+     "tokens": [
+      "sheen:+",
+      "line:-",
+      "density:-"
+     ]
+    },
+    {
+     "label": "grey stone floor tiles",
+     "tokens": [
+      "neutral:grey",
+      "sheen:-",
+      "floor:stone"
+     ]
+    },
+    {
+     "label": "large mirrored cabinet",
+     "tokens": [
+      "sheen:+",
+      "lightness:+",
+      "line:-"
+     ]
+    },
+    {
+     "label": "woven rattan basket",
+     "tokens": [
+      "textiles:rattan",
+      "temperature:+",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "linen towel and bath mat",
+     "tokens": [
+      "textiles:linen",
+      "neutral:beige",
+      "saturation:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bedroom-charcoal-brown",
+   "room": "bedroom",
+   "genre": "moody contemporary",
+   "line": "Dark cocoon bedroom warmed by tan leather, walnut and a single brass reading lamp.",
+   "scales": {
+    "lightness": -0.9,
+    "temperature": 0.6,
+    "saturation": -0.4,
+    "contrast": 0.3,
+    "wood_presence": 0.5,
+    "sheen": -0.4,
+    "line": -0.8,
+    "weight": 0.6,
+    "ornament": -0.7,
+    "formality": 0.1,
+    "pattern": -0.4,
+    "density": -0.4,
+    "symmetry": 0.4
+   },
+   "sets": {
+    "neutral": "grey",
+    "accent": "brown",
+    "wood_tone": "dark",
+    "stone": "none",
+    "metal": "bronze",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": null
+   },
+   "textiles": [
+    "linen",
+    "leather"
+   ],
+   "elements": [
+    {
+     "label": "tan leather headboard",
+     "tokens": [
+      "temperature:+",
+      "textiles:leather",
+      "accent:brown",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "charcoal painted walls",
+     "tokens": [
+      "lightness:-",
+      "walls:paint",
+      "neutral:grey",
+      "saturation:-"
+     ]
+    },
+    {
+     "label": "herringbone dark floor",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:dark",
+      "lightness:-",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "brass pharmacy lamp",
+     "tokens": [
+      "metal:bronze",
+      "sheen:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "boucle weave throw",
+     "tokens": [
+      "textiles:boucle",
+      "pattern:+",
+      "saturation:-"
+     ]
+    },
+    {
+     "label": "black frame nightstand",
+     "tokens": [
+      "metal:black",
+      "line:-",
+      "weight:-",
+      "lightness:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family-beige-boucle",
+   "room": "living",
+   "genre": "warm minimal",
+   "line": "Sun-washed beige minimalism with soft curves, bouclé textures and pale oak warmth.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.7,
+    "saturation": -0.7,
+    "contrast": -0.7,
+    "wood_presence": 0.4,
+    "sheen": -0.6,
+    "line": 0.7,
+    "weight": 0.5,
+    "ornament": -0.7,
+    "formality": -0.6,
+    "pattern": -0.6,
+    "density": -0.6,
+    "symmetry": -0.4
+   },
+   "sets": {
+    "neutral": "beige",
+    "accent": "green",
+    "wood_tone": "pale",
+    "stone": "none",
+    "metal": "black",
+    "floor": "stone",
+    "ceiling": "cove",
+    "walls": "limewash",
+    "doors": "flush"
+   },
+   "textiles": [
+    "boucle",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "curved boucle corner sofa",
+     "tokens": [
+      "line:+",
+      "weight:+",
+      "textiles:boucle",
+      "neutral:beige"
+     ]
+    },
+    {
+     "label": "round pale oak coffee table",
+     "tokens": [
+      "wood_tone:pale",
+      "line:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "round boucle ottoman",
+     "tokens": [
+      "textiles:boucle",
+      "line:+",
+      "neutral:cream"
+     ]
+    },
+    {
+     "label": "shaggy cream rug",
+     "tokens": [
+      "lightness:+",
+      "neutral:cream",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "floor-to-ceiling glass doors",
+     "tokens": [
+      "lightness:+",
+      "metal:black",
+      "line:-"
+     ]
+    },
+    {
+     "label": "oversized beige abstract artwork",
+     "tokens": [
+      "ornament:-",
+      "contrast:-",
+      "neutral:beige"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salon-blue-coffers",
+   "room": "reception",
+   "genre": "modern classic",
+   "line": "A formal, perfectly symmetrical salon where navy sofas ground creamy panelling and brass.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.5,
+    "saturation": -0.2,
+    "contrast": 0.4,
+    "wood_presence": -0.1,
+    "sheen": 0.6,
+    "line": -0.7,
+    "weight": 0.4,
+    "ornament": 0.5,
+    "formality": 0.8,
+    "pattern": 0.3,
+    "density": 0.2,
+    "symmetry": 0.9
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "blue",
+    "wood_tone": "dark",
+    "stone": "marble",
+    "metal": "brass",
+    "floor": "marble",
+    "ceiling": "coffered",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "navy blue sofas",
+     "tokens": [
+      "accent:blue",
+      "weight:+",
+      "formality:+",
+      "contrast:+"
+     ]
+    },
+    {
+     "label": "coffered white ceiling",
+     "tokens": [
+      "ceiling:coffered",
+      "ornament:+",
+      "lightness:+",
+      "neutral:white"
+     ]
+    },
+    {
+     "label": "brass chandelier",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "ornament:+",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "polished marble floor",
+     "tokens": [
+      "floor:marble",
+      "sheen:+",
+      "lightness:+"
+     ]
+    },
+    {
+     "label": "patterned area rug",
+     "tokens": [
+      "pattern:+",
+      "neutral:beige",
+      "accent:blue"
+     ]
+    },
+    {
+     "label": "panelled cream walls",
+     "tokens": [
+      "walls:panelling",
+      "neutral:cream",
+      "ornament:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen-black-timber",
+   "room": "kitchen",
+   "genre": "warm contemporary",
+   "line": "Dark moody kitchen warmed by timber slats, brass pendants and cognac leather.",
+   "scales": {
+    "lightness": -0.7,
+    "temperature": 0.6,
+    "saturation": -0.4,
+    "contrast": 0.5,
+    "wood_presence": 0.7,
+    "sheen": -0.3,
+    "line": -0.8,
+    "weight": 0.6,
+    "ornament": -0.6,
+    "formality": 0.3,
+    "pattern": -0.3,
+    "density": -0.4,
+    "symmetry": 0.4
+   },
+   "sets": {
+    "neutral": "grey",
+    "accent": "brown",
+    "wood_tone": "mid",
+    "stone": "dark",
+    "metal": "brass",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [
+    "leather"
+   ],
+   "elements": [
+    {
+     "label": "timber slat ceiling",
+     "tokens": [
+      "wood_presence:+",
+      "temperature:+",
+      "pattern:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "matte black cabinets",
+     "tokens": [
+      "lightness:-",
+      "sheen:-",
+      "accent:black",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "brass pendant lights",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "cognac leather bar stools",
+     "tokens": [
+      "textiles:leather",
+      "accent:brown",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "dark veined stone backsplash",
+     "tokens": [
+      "stone:dark",
+      "contrast:+",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "solid timber island table",
+     "tokens": [
+      "wood_presence:+",
+      "wood_tone:mid",
+      "weight:+",
+      "line:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "master-ivory-marble",
+   "room": "master",
+   "genre": "modern classic",
+   "line": "Polished cream-on-cream hotel-suite classic with marble, brass and soft curves.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.7,
+    "saturation": -0.7,
+    "contrast": -0.6,
+    "wood_presence": -0.8,
+    "sheen": 0.7,
+    "line": 0.4,
+    "weight": 0.5,
+    "ornament": 0.5,
+    "formality": 0.7,
+    "pattern": -0.5,
+    "density": -0.4,
+    "symmetry": 0.9
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "none",
+    "wood_tone": "none",
+    "stone": "marble",
+    "metal": "brass",
+    "floor": "marble",
+    "ceiling": "stepped",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "boucle",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "brass bedside pendants",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "formality:+",
+      "symmetry:+"
+     ]
+    },
+    {
+     "label": "marble feature wall",
+     "tokens": [
+      "stone:marble",
+      "ornament:+",
+      "pattern:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "curved boucle bench",
+     "tokens": [
+      "textiles:boucle",
+      "line:+",
+      "weight:+",
+      "neutral:cream"
+     ]
+    },
+    {
+     "label": "polished marble floor",
+     "tokens": [
+      "floor:marble",
+      "sheen:+",
+      "lightness:+"
+     ]
+    },
+    {
+     "label": "panelled wardrobe wall",
+     "tokens": [
+      "doors:panelled",
+      "walls:panelling",
+      "ornament:+",
+      "symmetry:+"
+     ]
+    },
+    {
+     "label": "cove-lit tray ceiling",
+     "tokens": [
+      "ceiling:stepped",
+      "temperature:+",
+      "formality:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dining-teak-mustard",
+   "room": "dining",
+   "genre": "warm mid-century modern",
+   "line": "Sun-drenched dining room layering mustard velvet, walnut and vintage pattern.",
+   "scales": {
+    "lightness": 0.6,
+    "temperature": 0.9,
+    "saturation": 0.5,
+    "contrast": 0.2,
+    "wood_presence": 0.8,
+    "sheen": -0.4,
+    "line": 0.2,
+    "weight": 0.1,
+    "ornament": 0.2,
+    "formality": 0.1,
+    "pattern": 0.6,
+    "density": 0.4,
+    "symmetry": 0.2
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "mustard",
+    "wood_tone": "mid",
+    "stone": "none",
+    "metal": "black",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [
+    "velvet",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "mustard velvet dining chairs",
+     "tokens": [
+      "accent:mustard",
+      "textiles:velvet",
+      "saturation:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "herringbone wood floor",
+     "tokens": [
+      "floor:wood",
+      "wood_presence:+",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "vintage patterned rug",
+     "tokens": [
+      "pattern:+",
+      "ornament:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "black globe chandelier",
+     "tokens": [
+      "metal:black",
+      "line:+",
+      "contrast:+"
+     ]
+    },
+    {
+     "label": "walnut sideboard",
+     "tokens": [
+      "wood_tone:mid",
+      "wood_presence:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "abstract ochre artwork",
+     "tokens": [
+      "accent:mustard",
+      "contrast:+",
+      "ornament:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "detail-boucle-limewash",
+   "room": "detail",
+   "genre": "warm minimal",
+   "line": "Soft sculptural curves and nubby texture in a hushed tonal palette.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.6,
+    "saturation": -0.8,
+    "contrast": -0.8,
+    "wood_presence": 0.2,
+    "sheen": -0.8,
+    "line": 0.8,
+    "weight": 0.6,
+    "ornament": -0.7,
+    "formality": -0.6,
+    "pattern": -0.8,
+    "density": -0.6,
+    "symmetry": -0.5
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "none",
+    "wood_tone": "pale",
+    "stone": "none",
+    "metal": null,
+    "floor": "wood",
+    "ceiling": null,
+    "walls": "limewash",
+    "doors": null
+   },
+   "textiles": [
+    "boucle",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "curved boucle armchair",
+     "tokens": [
+      "line:+",
+      "weight:+",
+      "textiles:boucle",
+      "neutral:cream"
+     ]
+    },
+    {
+     "label": "limewash plaster wall",
+     "tokens": [
+      "walls:limewash",
+      "sheen:-",
+      "lightness:+",
+      "neutral:greige"
+     ]
+    },
+    {
+     "label": "pale oak side table",
+     "tokens": [
+      "wood_tone:pale",
+      "wood_presence:+",
+      "line:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "sheer linen curtains",
+     "tokens": [
+      "textiles:linen",
+      "lightness:+",
+      "formality:-"
+     ]
+    },
+    {
+     "label": "handmade ceramic bowl",
+     "tokens": [
+      "sheen:-",
+      "line:+",
+      "neutral:cream",
+      "ornament:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salon-walnut-screen",
+   "room": "reception",
+   "genre": "contemporary Arabic",
+   "line": "Sun-washed salon layering carved screens, brass and travertine over a vintage rug.",
+   "scales": {
+    "lightness": 0.6,
+    "temperature": 0.8,
+    "saturation": 0.3,
+    "contrast": -0.3,
+    "wood_presence": 0.5,
+    "sheen": -0.3,
+    "line": 0.5,
+    "weight": 0.5,
+    "ornament": 0.7,
+    "formality": -0.3,
+    "pattern": 0.6,
+    "density": 0.3,
+    "symmetry": 0.2
+   },
+   "sets": {
+    "neutral": "beige",
+    "accent": "terracotta",
+    "wood_tone": "dark",
+    "stone": "travertine",
+    "metal": "brass",
+    "floor": "stone",
+    "ceiling": "cove",
+    "walls": "limewash",
+    "doors": "arched"
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "pierced brass pendant lantern",
+     "tokens": [
+      "metal:brass",
+      "ornament:+",
+      "temperature:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "carved walnut lattice screens",
+     "tokens": [
+      "wood_tone:dark",
+      "ornament:+",
+      "pattern:+",
+      "wood_presence:+"
+     ]
+    },
+    {
+     "label": "travertine hexagonal coffee table",
+     "tokens": [
+      "stone:travertine",
+      "weight:+",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "vintage terracotta Persian rug",
+     "tokens": [
+      "pattern:+",
+      "accent:terracotta",
+      "saturation:+"
+     ]
+    },
+    {
+     "label": "rattan dark wood armchairs",
+     "tokens": [
+      "textiles:rattan",
+      "wood_tone:dark",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "arched terrace openings",
+     "tokens": [
+      "line:+",
+      "doors:arched",
+      "lightness:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family-white-beams",
+   "room": "living",
+   "genre": "modern Mediterranean",
+   "line": "Sun-washed coastal ease: linen, cane, pale beams and one deep blue rug.",
+   "scales": {
+    "lightness": 0.9,
+    "temperature": 0.7,
+    "saturation": -0.4,
+    "contrast": -0.1,
+    "wood_presence": 0.6,
+    "sheen": -0.7,
+    "line": 0.3,
+    "weight": 0.2,
+    "ornament": -0.5,
+    "formality": -0.6,
+    "pattern": -0.1,
+    "density": 0.1,
+    "symmetry": -0.4
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "blue",
+    "wood_tone": "pale",
+    "stone": "travertine",
+    "metal": "black",
+    "floor": "stone",
+    "ceiling": "beams",
+    "walls": "limewash",
+    "doors": "arched"
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "rattan lounge chairs",
+     "tokens": [
+      "textiles:rattan",
+      "wood_presence:+",
+      "weight:-",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "pale exposed ceiling beams",
+     "tokens": [
+      "ceiling:beams",
+      "wood_tone:pale",
+      "wood_presence:+"
+     ]
+    },
+    {
+     "label": "arched balcony doorway",
+     "tokens": [
+      "line:+",
+      "doors:arched"
+     ]
+    },
+    {
+     "label": "indigo striped rug",
+     "tokens": [
+      "accent:blue",
+      "pattern:+",
+      "contrast:+"
+     ]
+    },
+    {
+     "label": "linen slipcovered sofa",
+     "tokens": [
+      "textiles:linen",
+      "neutral:cream",
+      "formality:-",
+      "sheen:-"
+     ]
+    },
+    {
+     "label": "travertine floor tiles",
+     "tokens": [
+      "floor:stone",
+      "stone:travertine",
+      "temperature:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bath-green-marble",
+   "room": "bath",
+   "genre": "modern classic glam",
+   "line": "Dark green marble and warm brass give this bath a moody, hotel-glam polish.",
+   "scales": {
+    "lightness": -0.3,
+    "temperature": 0.8,
+    "saturation": 0.6,
+    "contrast": 0.6,
+    "wood_presence": -1,
+    "sheen": 0.9,
+    "line": -0.2,
+    "weight": 0.2,
+    "ornament": 0.4,
+    "formality": 0.7,
+    "pattern": 0.6,
+    "density": -0.4,
+    "symmetry": 0.6
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "green",
+    "wood_tone": "none",
+    "stone": "marble",
+    "metal": "brass",
+    "floor": "marble",
+    "ceiling": "cove",
+    "walls": "stone",
+    "doors": "flush"
+   },
+   "textiles": [
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "dark green marble walls",
+     "tokens": [
+      "accent:green",
+      "stone:marble",
+      "sheen:+",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "fluted brass wall sconces",
+     "tokens": [
+      "metal:brass",
+      "temperature:+",
+      "ornament:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "oval brass mirror",
+     "tokens": [
+      "metal:brass",
+      "line:+",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "white vessel basin",
+     "tokens": [
+      "neutral:white",
+      "line:+",
+      "weight:-",
+      "sheen:+"
+     ]
+    },
+    {
+     "label": "floating cream vanity",
+     "tokens": [
+      "neutral:cream",
+      "weight:-",
+      "line:-",
+      "density:-"
+     ]
+    },
+    {
+     "label": "brass rain shower",
+     "tokens": [
+      "metal:brass",
+      "formality:+",
+      "sheen:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bedroom-lilac-pattern",
+   "room": "bedroom",
+   "genre": "English country classic",
+   "line": "Lilac florals, panelled walls and brass make a romantic, collected country bedroom.",
+   "scales": {
+    "lightness": 0.6,
+    "temperature": 0.3,
+    "saturation": 0.4,
+    "contrast": -0.3,
+    "wood_presence": 0.4,
+    "sheen": -0.1,
+    "line": 0.4,
+    "weight": 0.3,
+    "ornament": 0.7,
+    "formality": 0.4,
+    "pattern": 0.9,
+    "density": 0.7,
+    "symmetry": 0.6
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "purple",
+    "wood_tone": "dark",
+    "stone": "none",
+    "metal": "brass",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "panelling",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "velvet",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "lilac painted bed frame",
+     "tokens": [
+      "accent:purple",
+      "line:+",
+      "ornament:+"
+     ]
+    },
+    {
+     "label": "floral chintz bedding",
+     "tokens": [
+      "pattern:+",
+      "ornament:+",
+      "accent:purple"
+     ]
+    },
+    {
+     "label": "herringbone parquet floor",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:dark",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "brass table lamps",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "green velvet armchair",
+     "tokens": [
+      "textiles:velvet",
+      "accent:green",
+      "saturation:+"
+     ]
+    },
+    {
+     "label": "lilac panelled wardrobe",
+     "tokens": [
+      "doors:panelled",
+      "accent:purple",
+      "ornament:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "entrance-terrazzo-oak",
+   "room": "entrance",
+   "genre": "warm minimal",
+   "line": "Bright, calm entry where pale terrazzo and warm oak meet quiet black accents.",
+   "scales": {
+    "lightness": 0.8,
+    "temperature": 0.5,
+    "saturation": -0.7,
+    "contrast": -0.2,
+    "wood_presence": 0.4,
+    "sheen": 0.3,
+    "line": -0.5,
+    "weight": -0.3,
+    "ornament": -0.8,
+    "formality": -0.4,
+    "pattern": -0.4,
+    "density": -0.8,
+    "symmetry": 0.2
+   },
+   "sets": {
+    "neutral": "white",
+    "accent": "black",
+    "wood_tone": "mid",
+    "stone": "terrazzo",
+    "metal": "black",
+    "floor": "terrazzo",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "speckled terrazzo floor",
+     "tokens": [
+      "floor:terrazzo",
+      "sheen:+",
+      "pattern:+",
+      "lightness:+"
+     ]
+    },
+    {
+     "label": "round black-framed mirror",
+     "tokens": [
+      "line:+",
+      "accent:black",
+      "contrast:+"
+     ]
+    },
+    {
+     "label": "light oak bench",
+     "tokens": [
+      "wood_tone:mid",
+      "wood_presence:+",
+      "temperature:+",
+      "weight:-"
+     ]
+    },
+    {
+     "label": "floating white console",
+     "tokens": [
+      "weight:-",
+      "neutral:white",
+      "line:-",
+      "ornament:-"
+     ]
+    },
+    {
+     "label": "black wall-mounted coat rack",
+     "tokens": [
+      "accent:black",
+      "metal:black",
+      "contrast:+",
+      "density:-"
+     ]
+    },
+    {
+     "label": "flush oak doors",
+     "tokens": [
+      "doors:flush",
+      "wood_tone:mid",
+      "wood_presence:+",
+      "temperature:+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salon-grey-chrome",
+   "room": "reception",
+   "genre": "grey monochrome contemporary",
+   "line": "Cool tonal grey salon sharpened by polished chrome, glass and black leather accents.",
+   "scales": {
+    "lightness": 0.4,
+    "temperature": -0.8,
+    "saturation": -0.9,
+    "contrast": -0.2,
+    "wood_presence": -0.9,
+    "sheen": 0.7,
+    "line": -0.8,
+    "weight": -0.4,
+    "ornament": -0.8,
+    "formality": 0.5,
+    "pattern": -0.8,
+    "density": -0.5,
+    "symmetry": 0.4
+   },
+   "sets": {
+    "neutral": "grey",
+    "accent": "black",
+    "wood_tone": "none",
+    "stone": "none",
+    "metal": "chrome",
+    "floor": "stone",
+    "ceiling": "stepped",
+    "walls": "paint",
+    "doors": "flush"
+   },
+   "textiles": [
+    "linen",
+    "leather"
+   ],
+   "elements": [
+    {
+     "label": "black leather chrome armchair",
+     "tokens": [
+      "textiles:leather",
+      "metal:chrome",
+      "accent:black",
+      "weight:-"
+     ]
+    },
+    {
+     "label": "chrome glass coffee table",
+     "tokens": [
+      "metal:chrome",
+      "sheen:+",
+      "line:-",
+      "weight:-"
+     ]
+    },
+    {
+     "label": "grey linen sofas",
+     "tokens": [
+      "neutral:grey",
+      "textiles:linen",
+      "saturation:-",
+      "temperature:-"
+     ]
+    },
+    {
+     "label": "floor-length grey curtains",
+     "tokens": [
+      "neutral:grey",
+      "temperature:-",
+      "pattern:-",
+      "formality:+"
+     ]
+    },
+    {
+     "label": "polished grey tile floor",
+     "tokens": [
+      "floor:stone",
+      "sheen:+",
+      "lightness:+",
+      "temperature:-"
+     ]
+    },
+    {
+     "label": "floating white tv console",
+     "tokens": [
+      "neutral:white",
+      "contrast:+",
+      "line:-",
+      "weight:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen-terracotta-bronze",
+   "room": "kitchen",
+   "genre": "warm Mediterranean",
+   "line": "Sun-drenched terracotta kitchen softened by cream tile, brass and trailing greenery.",
+   "scales": {
+    "lightness": 0.6,
+    "temperature": 0.8,
+    "saturation": 0.5,
+    "contrast": -0.2,
+    "wood_presence": -0.4,
+    "sheen": -0.3,
+    "line": -0.7,
+    "weight": 0.5,
+    "ornament": 0.1,
+    "formality": -0.6,
+    "pattern": -0.3,
+    "density": 0.5,
+    "symmetry": -0.5
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "terracotta",
+    "wood_tone": "dark",
+    "stone": "travertine",
+    "metal": "brass",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": "panelled"
+   },
+   "textiles": [
+    "linen",
+    "rattan"
+   ],
+   "elements": [
+    {
+     "label": "terracotta shaker cabinets",
+     "tokens": [
+      "accent:terracotta",
+      "saturation:+",
+      "temperature:+",
+      "weight:+"
+     ]
+    },
+    {
+     "label": "brass tap and pendant",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "cream zellige backsplash",
+     "tokens": [
+      "neutral:cream",
+      "sheen:+",
+      "ornament:+"
+     ]
+    },
+    {
+     "label": "dark wood open shelf",
+     "tokens": [
+      "wood_tone:dark",
+      "density:+",
+      "formality:-"
+     ]
+    },
+    {
+     "label": "woven jute runner",
+     "tokens": [
+      "textiles:rattan",
+      "pattern:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "white freestanding range",
+     "tokens": [
+      "neutral:white",
+      "contrast:+",
+      "formality:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "master-grey-linear",
+   "room": "master",
+   "genre": "monochrome grey minimal",
+   "line": "A hushed monochrome suite where every surface speaks the same soft grey.",
+   "scales": {
+    "lightness": 0.2,
+    "temperature": -0.7,
+    "saturation": -0.9,
+    "contrast": -0.7,
+    "wood_presence": -0.9,
+    "sheen": 0.3,
+    "line": -0.8,
+    "weight": -0.2,
+    "ornament": -0.8,
+    "formality": 0.5,
+    "pattern": -0.8,
+    "density": -0.7,
+    "symmetry": 0.7
+   },
+   "sets": {
+    "neutral": "grey",
+    "accent": "black",
+    "wood_tone": "none",
+    "stone": "none",
+    "metal": "black",
+    "floor": "stone",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": null
+   },
+   "textiles": [
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "floor-to-ceiling windows",
+     "tokens": [
+      "lightness:+",
+      "line:-",
+      "metal:black"
+     ]
+    },
+    {
+     "label": "grey upholstered platform bed",
+     "tokens": [
+      "neutral:grey",
+      "weight:+",
+      "textiles:linen"
+     ]
+    },
+    {
+     "label": "black metal nightstands",
+     "tokens": [
+      "metal:black",
+      "weight:-",
+      "line:-"
+     ]
+    },
+    {
+     "label": "polished grey stone floor",
+     "tokens": [
+      "floor:stone",
+      "sheen:+",
+      "temperature:-"
+     ]
+    },
+    {
+     "label": "abstract grey artwork",
+     "tokens": [
+      "neutral:grey",
+      "saturation:-",
+      "contrast:-"
+     ]
+    },
+    {
+     "label": "flush grey wardrobes",
+     "tokens": [
+      "neutral:grey",
+      "ornament:-",
+      "line:-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family-red-blue",
+   "room": "living",
+   "genre": "eclectic warm maximalism",
+   "line": "Collected, warmly lit salon layering rust velvet, pattern and books against palm views.",
+   "scales": {
+    "lightness": -0.3,
+    "temperature": 0.8,
+    "saturation": 0.6,
+    "contrast": 0.3,
+    "wood_presence": 0.7,
+    "sheen": -0.2,
+    "line": -0.5,
+    "weight": 0.5,
+    "ornament": 0.6,
+    "formality": -0.3,
+    "pattern": 0.8,
+    "density": 0.9,
+    "symmetry": -0.5
+   },
+   "sets": {
+    "neutral": "cream",
+    "accent": "red",
+    "wood_tone": "mid",
+    "stone": "none",
+    "metal": "brass",
+    "floor": "wood",
+    "ceiling": "flat",
+    "walls": "paint",
+    "doors": null
+   },
+   "textiles": [
+    "velvet",
+    "linen"
+   ],
+   "elements": [
+    {
+     "label": "rust velvet sofa",
+     "tokens": [
+      "textiles:velvet",
+      "accent:red",
+      "weight:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "navy velvet armchair",
+     "tokens": [
+      "textiles:velvet",
+      "accent:blue",
+      "weight:+",
+      "saturation:+"
+     ]
+    },
+    {
+     "label": "gallery art wall",
+     "tokens": [
+      "ornament:+",
+      "density:+",
+      "pattern:+"
+     ]
+    },
+    {
+     "label": "patterned kilim rug",
+     "tokens": [
+      "pattern:+",
+      "density:+",
+      "saturation:+"
+     ]
+    },
+    {
+     "label": "brass dome lamps",
+     "tokens": [
+      "metal:brass",
+      "sheen:+",
+      "temperature:+"
+     ]
+    },
+    {
+     "label": "herringbone wood floor",
+     "tokens": [
+      "floor:wood",
+      "wood_tone:mid",
+      "wood_presence:+"
+     ]
+    }
+   ]
+  }
+ ]
+}

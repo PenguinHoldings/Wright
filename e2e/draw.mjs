@@ -82,8 +82,9 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
   // A quick taste pass, then build.
   await page.click('[data-testid=who-solo]')
   await page.click('[data-testid=live-next]')
-  await page.click('[data-testid=seed-warm-minimal]')
-  await page.click('[data-testid=seeds-next]')
+  await page.click('[data-testid=talk-skip]')
+  for (let i = 0; i < 8; i++) { await page.click(i % 3 ? '[data-testid=swipe-keep]' : '[data-testid=swipe-pass]'); await page.waitForTimeout(150) }
+  await page.click('[data-testid=swipe-enough]')
   await page.waitForSelector('[data-testid=pair-round]')
   check(/your reception/.test((await page.textContent('[data-testid=pair-round]')) ?? ''), 'the A/B rounds use the drawn reception')
   let rounds = 0
@@ -101,7 +102,8 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
     await page.waitForFunction((x) => document.querySelector('[data-testid=pair-round]')?.textContent !== x, b, { timeout: 15000 })
     rounds = i + 1
   }
-  check(rounds >= 3, `answered ${rounds} rounds before it had enough`)
+  // After the interview and the deck, two rounds in their own home before the flow offers to stop.
+  check(rounds >= 2, `answered ${rounds} rounds before it had enough`)
   if (await page.$('[data-testid=pair-stop]')) await page.click('[data-testid=pair-stop]')
   await page.waitForSelector('[data-testid=never-next]')
   await page.click('[data-testid=never-next]')

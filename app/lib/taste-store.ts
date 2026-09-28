@@ -6,16 +6,28 @@
  * couples, the partner invite and how the two tastes are resolved (S7).
  * Kept in localStorage so a refresh never loses answers; the design only carries the result.
  */
-import { answer, baseProfile, plan as getPlan, Profile, proposeRooms, seedProfile, type Choice, type Household, type Member, type Pair } from '@wright/engine'
+import { answer, baseProfile, plan as getPlan, Profile, profileFromEvidence, proposeRooms, seedProfile, type Brief, type Choice, type Evidence, type Household, type Member, type Pair } from '@wright/engine'
 import { create } from 'zustand'
 
 const KEY = 'wright.taste.v1'
 
 export type HouseholdKind = 'solo' | 'couple'
-export type TasteStep = 'who' | 'live' | 'seeds' | 'pairs' | 'never' | 'card' | 'agree'
-export const STEPS: TasteStep[] = ['who', 'live', 'seeds', 'pairs', 'never', 'card']
-/** The partner's path: their own S2–S5, then S7 where you agree. */
-export const PARTNER_STEPS: TasteStep[] = ['live', 'seeds', 'pairs', 'never', 'agree']
+export type TasteStep = 'who' | 'live' | 'talk' | 'swipe' | 'pairs' | 'never' | 'card' | 'agree'
+/** docs/taste-intake.md: talk to the designer, swipe rooms, a few rounds in their own home, never, the brief. */
+export const STEPS: TasteStep[] = ['who', 'live', 'talk', 'swipe', 'pairs', 'never', 'card']
+/** The partner's path: their own interview, deck, pairs and nevers, then S7 where you agree. */
+export const PARTNER_STEPS: TasteStep[] = ['live', 'talk', 'swipe', 'pairs', 'never', 'agree']
+
+/** One line of the designer interview; `heard` is what Wright read from a person's answer. */
+export interface Turn { role: 'designer' | 'person'; text: string; heard?: string[] }
+/** What the interview gathered beyond taste tokens: room wishes, places, things that stay. */
+export interface Notes { rooms: Record<string, string>; anchors: string[]; keep: string[] }
+/** One interview reply from the API (backend/routes/taste.py). */
+export interface InterviewTurn {
+  reply: string; quick: string[]; done: boolean; model?: string
+  signals: { token: string; sign: 1 | -1; strength: number; quote: string }[]
+  rooms: { room: string; feel: string }[]; anchors: string[]; keep: string[]; vetoes: string[]; life: string[]
+}
 
 /** What the first person sends their partner. */
 export interface Invite { plan: string; from: string; to: string; taste: Profile }
@@ -37,6 +49,12 @@ interface Saved {
   roomSplit: Record<string, 0 | 1>
   /** Tie-break: the blended profile refined by shared rounds. */
   shared: Profile | null
+  /** The intake's evidence (said, swiped, chosen) — the profile is fitted from it. */
+  evidence: Evidence[]
+  chat: Turn[]
+  quick: string[]
+  talked: boolean
+  notes: Notes
 }
 
 interface TasteState extends Saved {
@@ -55,20 +73,32 @@ interface TasteState extends Saved {
   setResolution: (mode: Household['mode']) => void
   setRoomLead: (roomId: string, who: 0 | 1) => void
   setShared: (p: Profile | null) => void
+  /** Designer interview: the first question, their answer, and what the designer heard and asks next. */
+  opened: (reply: string, quick: string[]) => void
+  said: (text: string) => void
+  heard: (turn: InterviewTurn) => void
+  skipTalk: () => void
+  swiped: (card: string, verdict: 'keep' | 'pass' | 'love', loved: number[], disliked: number[]) => void
+  undoSwipe: () => void
+  /** "That's not me" on the brief: the strongest evidence there is. */
+  corrected: (token: string, sign: 1 | -1, label: string) => void
+  setBrief: (b: Brief) => void
   reset: () => void
 }
 
 const empty: Saved = {
   planId: null, step: 'who', household: 'solo', names: { me: '', partner: '' }, lifestyle: [], seeds: [], profile: null,
   rounds: 0, asked: [], invite: null, resolution: 'blend', roomSplit: {}, shared: null,
+  evidence: [], chat: [], quick: [], talked: false, notes: { rooms: {}, anchors: [], keep: [] },
 }
 
 function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return empty
-    const s = JSON.parse(raw) as Saved
-    return { ...empty, ...s, profile: s.profile ? Profile.parse(s.profile) : null }
+    const s = JSON.parse(raw) as Omit<Saved, 'step'> & { step: TasteStep | 'seeds' }
+    // Saved before the intake existed: the old starting-points step becomes the interview.
+    return { ...empty, ...s, step: s.step === 'seeds' ? 'talk' : s.step, profile: s.profile ? Profile.parse(s.profile) : null }
   } catch {
     return empty
   }
@@ -108,7 +138,11 @@ export const useTaste = create<TasteState>((set, get) => {
       const asked = [...get().asked, ...pair.axes.map((x) => (x.kind === 'scale' ? x.dim : `${x.dim}:${x.a}/${x.b}`))]
       // During a tie-break round the shared (blended) profile learns, not either person's own.
       if (shared) save({ shared: answer(shared, pair, choice), rounds: get().rounds + 1, asked })
-      else save({ profile: answer(get().profile ?? baseProfile(), pair, choice), rounds: get().rounds + 1, asked })
+      else if (get().evidence.length) {
+        // After the intake, a pair is one more piece of evidence and the profile is re-fitted.
+        const evidence: Evidence[] = [...get().evidence, { kind: 'pair', round: pair.round, room: pair.roomId, axes: pair.axes.map((x) => (x.kind === 'scale' ? x.dim : `${x.dim}:${x.a}/${x.b}`)), choice }]
+        save({ evidence, profile: refit(evidence, get().profile), rounds: get().rounds + 1, asked })
+      } else save({ profile: answer(get().profile ?? baseProfile(), pair, choice), rounds: get().rounds + 1, asked })
     },
     toggleVeto: (id) => {
       const p = get().profile ?? baseProfile()
@@ -123,9 +157,52 @@ export const useTaste = create<TasteState>((set, get) => {
     setResolution: (resolution) => save({ resolution }),
     setRoomLead: (roomId, who) => save({ roomSplit: { ...get().roomSplit, [roomId]: who } }),
     setShared: (shared) => save({ shared, rounds: 0, asked: [] }),
+    opened: (reply, quick) => { if (!get().chat.length) save({ chat: [{ role: 'designer', text: reply }], quick }) },
+    said: (text) => save({ chat: [...get().chat, { role: 'person', text: text.slice(0, 1200) }], quick: [] }),
+    heard: (t) => {
+      const said: Evidence[] = t.signals.map((x) => ({ kind: 'said', token: x.token, sign: x.sign, strength: x.strength, quote: x.quote.slice(0, 200) }))
+      const evidence = [...get().evidence, ...said]
+      const cur = get().profile
+      const vetoes = [...new Set([...(cur?.vetoes ?? []), ...t.vetoes])]
+      const lifestyle = [...new Set([...get().lifestyle, ...t.life])]
+      const n = get().notes
+      const notes: Notes = {
+        rooms: { ...n.rooms, ...Object.fromEntries(t.rooms.map((r) => [r.room, r.feel])) },
+        anchors: [...n.anchors, ...t.anchors].slice(0, 5), keep: [...n.keep, ...t.keep].slice(0, 6),
+      }
+      // What the designer heard shows under their answer, as tokens the card turns into words.
+      const chat = [...get().chat]
+      const last = chat.findLastIndex((m) => m.role === 'person')
+      if (last >= 0) chat[last] = { ...chat[last]!, heard: t.signals.map((x) => `${x.sign < 0 ? '!' : ''}${x.token}`) }
+      save({
+        chat: [...chat, { role: 'designer', text: t.reply }], quick: t.quick, talked: t.done, evidence, lifestyle, notes,
+        profile: refit(evidence, { ...(cur ?? baseProfile()), vetoes }, lifestyle),
+      })
+    },
+    skipTalk: () => save({ talked: true, step: 'swipe' }),
+    swiped: (card, verdict, loved, disliked) => {
+      const evidence: Evidence[] = [...get().evidence, { kind: 'swipe', card, verdict, ...(loved.length ? { loved } : {}), ...(disliked.length ? { disliked } : {}) }]
+      save({ evidence, profile: refit(evidence, get().profile, get().lifestyle), rounds: 0, asked: [] })
+    },
+    undoSwipe: () => {
+      const i = get().evidence.findLastIndex((e) => e.kind === 'swipe')
+      if (i < 0) return
+      const evidence = get().evidence.filter((_, k) => k !== i)
+      save({ evidence, profile: refit(evidence, get().profile, get().lifestyle) })
+    },
+    corrected: (token, sign, label) => {
+      const evidence: Evidence[] = [...get().evidence, { kind: 'said', token, sign, strength: 1, quote: `Not me: ${label} (corrected on the brief)` }]
+      save({ evidence, profile: refit(evidence, get().profile, get().lifestyle) })
+    },
+    setBrief: (brief) => { const p = get().profile; if (p) save({ profile: { ...p, brief } }) },
     reset: () => save({ ...empty, planId: get().planId }),
   }
 })
+
+/** The profile fitted from evidence, keeping what evidence doesn't hold (vetoes, heroes, brief, pair answers). */
+function refit(evidence: Evidence[], cur: Profile | null, lifestyle?: string[]): Profile {
+  return profileFromEvidence(evidence, { vetoes: cur?.vetoes ?? [], heroes: cur?.heroes ?? [], brief: cur?.brief, answers: cur?.answers, lifestyle: (lifestyle ?? cur?.lifestyle) as Profile['lifestyle'] })
+}
 
 /** The household the flow resolved to (the partner's browser), for the budget step and the design. */
 export function resolvedHousehold(s: Pick<Saved, 'invite' | 'profile' | 'names' | 'resolution' | 'roomSplit' | 'shared'>) {

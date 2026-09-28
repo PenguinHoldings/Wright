@@ -22,14 +22,27 @@ const browser = await chromium.launch({
 let failures = 0
 const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!ok) failures++ }
 
-/** Answer rounds until the stop link appears (5 rounds), then stop. */
+/** Answer rounds (after the intake there are at most four; the flow moves on by itself). */
 async function rounds(page, n = 5) {
   await page.waitForSelector('[data-testid=pair-round]')
   for (let i = 0; i < n; i++) {
+    if (!(await page.$('[data-testid=pair-round]'))) return
     const before = await page.textContent('[data-testid=pair-round]')
     await page.click(`[data-testid=pair-${['a', 'b', 'a', 'a', 'b'][i % 5]}]`)
     await page.waitForFunction((b) => document.querySelector('[data-testid=pair-round]')?.textContent !== b, before, { timeout: 15000 })
   }
+}
+
+/** Skip the interview; keep the deck's dark, moody rooms (Omar) or its light, calm ones (Sara). */
+const DARK = /charcoal|black|dark|walnut|moody|red|gilded|slate|concrete|grey|lacquer|brown/
+async function swipes(page, likesDark) {
+  await page.click('[data-testid=talk-skip]')
+  for (let i = 0; i < 8; i++) {
+    const id = (await page.getAttribute('[data-testid=swipe-card]', 'data-card')) ?? ''
+    await page.click(DARK.test(id) === likesDark ? '[data-testid=swipe-keep]' : '[data-testid=swipe-pass]')
+    await page.waitForFunction((x) => document.querySelector('[data-testid=swipe-card]')?.getAttribute('data-card') !== x, id)
+  }
+  await page.click('[data-testid=swipe-enough]')
 }
 
 async function omar(size) {
@@ -42,11 +55,9 @@ async function omar(size) {
   await page.fill('[data-testid=name-partner]', 'Sara')
   await page.click('[data-testid=who-next]')
   await page.click('[data-testid=live-next]')
-  await page.click('[data-testid=seed-moody]')
-  await page.click('[data-testid=seed-quiet-luxury]')
-  await page.click('[data-testid=seeds-next]')
+  await swipes(page, true)
   await rounds(page)
-  await page.click('[data-testid=pair-stop]')
+  if (await page.$('[data-testid=pair-stop]')) await page.click('[data-testid=pair-stop]')
   await page.click('[data-testid=never-next]')
   await page.waitForSelector('[data-testid=invite-link]')
   const link = await page.inputValue('[data-testid=invite-link]')
@@ -66,11 +77,9 @@ async function sara(link, size, mode) {
   check((await page.textContent('[data-testid=partner-banner]'))?.includes('Omar') ?? false, 'Sara sees who invited her')
   check((await page.textContent('[data-testid=taste-title]')) === 'How you live', 'Sara starts at how you live')
   await page.click('[data-testid=live-next]')
-  await page.click('[data-testid=seed-warm-minimal]')
-  await page.click('[data-testid=seed-japandi]')
-  await page.click('[data-testid=seeds-next]')
+  await swipes(page, false)
   await rounds(page)
-  await page.click('[data-testid=pair-stop]')
+  if (await page.$('[data-testid=pair-stop]')) await page.click('[data-testid=pair-stop]')
   await page.click('[data-testid=veto-gloss]')
   await page.click('[data-testid=never-next]')
   await page.waitForSelector('[data-testid=agree-summary]')

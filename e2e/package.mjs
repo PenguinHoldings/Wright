@@ -65,8 +65,9 @@ for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) 
   await page.reload()
   await page.click('[data-testid=who-solo]')
   await page.click('[data-testid=live-next]')
-  await page.click('[data-testid=seed-mediterranean]')
-  await page.click('[data-testid=seeds-next]')
+  await page.click('[data-testid=talk-skip]')
+  for (let i = 0; i < 8; i++) { await page.click(i % 3 ? '[data-testid=swipe-keep]' : '[data-testid=swipe-pass]'); await page.waitForTimeout(150) }
+  await page.click('[data-testid=swipe-enough]')
   await page.waitForSelector('[data-testid=pair-round]')
   check(/2-bedroom|reception/.test((await page.textContent('[data-testid=pair-round]')) ?? ''), 'the 2-bedroom card starts the 2-bedroom flow')
   for (let i = 0; i < 10; i++) {

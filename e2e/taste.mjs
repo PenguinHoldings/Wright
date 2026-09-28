@@ -1,6 +1,6 @@
 /**
  * Taste acceptance (docs/taste-design.md §5, T3): the whole taste flow at desktop and phone sizes.
- * unit → who → how you live → starting points → A/B rounds on the live 3D → never → style card
+ * unit → who → how you live → designer interview → swipe deck → A/B rounds on the live 3D → never → brief + style card
  * (sliders move the style) → budget → configurator (style bar, style sheet, "Why this?").
  * Usage: node e2e/taste.mjs [baseUrl]   (app on :3000; backend on :8000 for real models)
  */
@@ -46,14 +46,39 @@ for (const size of sizes) {
   await page.click('[data-testid=life-kids]')
   await page.click('[data-testid=live-next]')
 
-  await page.waitForSelector('[data-testid=seed-warm-minimal]')
-  await page.waitForTimeout(1500)
-  await shot('1-seeds')
-  const seedImgs = await page.$$eval('[data-testid^=seed-] img', (xs) => xs.filter((i) => i.complete && i.naturalWidth > 0).length)
-  check(seedImgs >= 9, `S3 nine starting points load (${seedImgs})`)
-  await page.click('[data-testid=seed-warm-minimal]')
-  await page.click('[data-testid=seed-japandi]')
-  await page.click('[data-testid=seeds-next]')
+  // The designer interview: two real answers (scripted replies without a model), then pictures.
+  await page.waitForSelector('[data-testid=talk-designer]')
+  check((await title()) === 'Meet your designer', 'the interview opens with the designer')
+  await page.fill('[data-testid=talk-input]', "My grandmother's flat in Zamalek: sun, high ceilings, warm wood")
+  await page.click('[data-testid=talk-send]')
+  await page.waitForSelector('[data-testid=talk-heard]', { timeout: 90000 })
+  const heard = await page.textContent('[data-testid=talk-heard]')
+  check(/light|warm|wood/.test(heard ?? ''), `the designer shows what it heard (${heard})`)
+  check((await page.$$('[data-testid=talk-designer]')).length === 2, 'the designer asks a follow-up')
+  await page.click('[data-testid=talk-quick]')
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid=talk-designer]').length === 3, null, { timeout: 90000 })
+  await shot('1-talk')
+  await page.click('[data-testid=talk-skip]')
+
+  // The deck: keep light rooms, pass dark ones, love a detail; the model learns live.
+  await page.waitForSelector('[data-testid=swipe-card] img')
+  check((await title()) === 'Could you live here?', 'the swipe deck')
+  const cards = []
+  for (let i = 0; i < 10; i++) {
+    const id = await page.getAttribute('[data-testid=swipe-card]', 'data-card')
+    cards.push(id)
+    if (i === 1) await page.click('[data-testid=element-0]')
+    await page.click(i % 4 === 3 ? '[data-testid=swipe-pass]' : i === 1 ? '[data-testid=swipe-love]' : '[data-testid=swipe-keep]')
+    await page.waitForFunction((prev) => document.querySelector('[data-testid=swipe-card]')?.getAttribute('data-card') !== prev, id, { timeout: 10000 })
+    if (i === 2) await shot('2-swipe')
+  }
+  check(new Set(cards).size === cards.length, `ten different rooms, chosen adaptively (${cards.slice(0, 4).join(', ')}…)`)
+  check((await page.$$('[data-testid=swipe-learned]')).length > 0, 'what Wright is learning shows while swiping')
+  const before = await page.getAttribute('[data-testid=swipe-card]', 'data-card')
+  await page.click('[data-testid=swipe-undo]')
+  check((await page.getAttribute('[data-testid=swipe-card]', 'data-card')) !== before, 'undo brings the last room back')
+  await page.click('[data-testid=swipe-keep]')
+  await page.click('[data-testid=swipe-enough]')
 
   await page.waitForSelector('[data-testid=pair-round]')
   await page.waitForFunction(() => !!document.querySelector('[data-testid=pair-stage] canvas'), null, { timeout: 60000 })
@@ -65,15 +90,18 @@ for (const size of sizes) {
   await shot('3-pair-b')
   const t0 = Date.now()
   let rounds = 0
+  // After the interview and the deck only a few rounds are needed; the flow moves on by itself.
   for (const c of ['a', 'b', 'a', 'both', 'a', 'b']) {
     const before = await page.textContent('[data-testid=pair-round]')
     await page.click(`[data-testid=pair-${c}]`)
     await page.waitForFunction((b) => document.querySelector('[data-testid=pair-round]')?.textContent !== b, before, { timeout: 15000 })
     rounds++
+    if (!(await page.$('[data-testid=pair-round]'))) break
   }
   const perRound = (Date.now() - t0) / rounds
   check(perRound < 10000, `S4 each round under 10 s (${Math.round(perRound)} ms)`)
-  await page.click('[data-testid=pair-stop]')
+  check(rounds <= 4, `after the intake, at most four rounds in their own home (${rounds})`)
+  if (await page.$('[data-testid=pair-stop]')) await page.click('[data-testid=pair-stop]')
 
   await page.waitForSelector('[data-testid=veto-grey]')
   check((await title()) === 'Anything you never want?', 'S5 vetoes')
@@ -87,6 +115,10 @@ for (const size of sizes) {
   check(/You like/.test(card ?? ''), 'S6 says what was learned')
   check(/grey/.test(card ?? ''), 'S6 lists the veto')
   await page.waitForTimeout(4000)
+  await page.waitForSelector('[data-testid=brief]', { timeout: 90000 })
+  const brief = await page.textContent('[data-testid=brief]')
+  check(((await page.textContent('[data-testid=brief-headline]')) ?? '').length > 3 && /What I heard/.test(brief ?? ''), `the designer's brief (${await page.getAttribute('[data-testid=brief]', 'data-by')})`)
+  check(/You said|You loved|You kept/.test(brief ?? ''), 'the brief traces what it heard to what they said and did')
   await shot('4-card')
   for (let i = 0; i < 3; i++) { await page.click('[data-testid=slider-light-down]'); await page.waitForTimeout(300) }
   const name1 = await page.textContent('[data-testid=style-name]')

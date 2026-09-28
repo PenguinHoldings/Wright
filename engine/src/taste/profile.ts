@@ -5,6 +5,8 @@
  * heroes are catalog ids pinned where they fit.
  */
 import { z } from 'zod'
+import { Brief } from './brief'
+import { Evidence } from './evidence'
 import { MULTIS, SCALES, SETS, SOURCE_WEIGHT, clamp1, type Dim, type MultiDim, type Scale, type SetDim, type Tag, type Tags } from './vocabulary'
 
 const Weights = z.record(z.string(), z.number().min(-1).max(1))
@@ -26,6 +28,10 @@ export const Profile = z.object({
   lifestyle: z.array(z.enum(LIFESTYLE)).optional(),
   /** Every "which feels more like home?" answer, in order — the profile is replayable. */
   answers: z.array(z.object({ round: z.number(), room: z.string(), axes: z.array(z.string()), choice: z.enum(['a', 'b', 'both', 'neither']) })).optional(),
+  /** Everything they said, swiped and chose, in order (evidence.ts) — the numbers above are fitted from it. */
+  evidence: z.array(Evidence).optional(),
+  /** Their designer's written brief (brief.ts): the story, room intents, tensions, what stays. */
+  brief: Brief.optional(),
 })
 export type Profile = z.infer<typeof Profile>
 

@@ -10,6 +10,8 @@
   --color-mute: #8f8b83;
   --color-hairline: #e7e4de;
   --color-line: #d6d2ca;
+  /* The designer's colour: taste and the intake (love, the brief). */
+  --color-brass: #9a7a4c;
 }
 
 html, body { background: var(--color-ground); color: var(--color-ink); }

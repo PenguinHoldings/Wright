@@ -131,6 +131,9 @@ export function describeDesign(d: Design): string {
     const s = styleSummary(d)
     const sl = (Object.keys(SLIDERS) as Slider[]).map((k) => `${k}=${sliderValue(d.taste!, k)}`).join(' ')
     lines.push(`Taste: ${s.name} (a taste design — the look above is only the nearest look). Sliders ${sl} (−1…1).${d.taste.vetoes.length ? ` Never: ${d.taste.vetoes.join(', ')}.` : ''}${d.household ? ` Household: ${describeHousehold(d.household, r.plan)}` : ''}`)
+    // Their designer's brief is the agent's memory of them: every reply should sound like it listened.
+    const b = d.taste.brief
+    if (b) lines.push(`Brief (what you learned about them — design from it): ${b.headline}. ${b.story}${Object.keys(b.rooms).length ? ` Rooms: ${Object.entries(b.rooms).map(([k, v]) => `${k} — ${v}`).join('; ')}.` : ''}${b.tensions.length ? ` Tensions: ${b.tensions.map((t) => `${t.between} → ${t.resolve}`).join('; ')}.` : ''}${b.keep.length ? ` Keeping: ${b.keep.join('; ')}.` : ''}`)
   }
   for (const x of r.rooms) {
     const f = Object.entries(x.finishes).map(([s, e]) => `${s}=${e!.id}`).join(' ')
