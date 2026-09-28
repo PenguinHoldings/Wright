@@ -63,12 +63,12 @@ the product to get close to users." No spend.
 - **Beds, lamps, bathrooms** (owner: "figure them out"): no free modern CC0 bed/WC/basin exists
   (Poly Haven none; FurniMesh is AI-made frames behind an account). So: **IKEA bed frames** are
   on (they list no height — the recipe's is used) and the scene makes the bed on them (decor
-  \`bedding\`: mattress, draped duvet, turn-down, pillows, cushions; dropped if the frame's model
-  fails); **IKEA table lamps** per look as styling (\`LAMPS\` in \`engine/src/library.ts\`; the model
-  lookup now covers "table lamp"); **sanitaryware modelled in three.js** (\`scripts/sanitary.mjs\`:
+  `bedding`: mattress, draped duvet, turn-down, pillows, cushions; dropped if the frame's model
+  fails); **IKEA table lamps** per look as styling (`LAMPS` in `engine/src/library.ts`; the model
+  lookup now covers "table lamp"); **sanitaryware modelled in three.js** (`scripts/sanitary.mjs`:
   wall-hung WC, vessel basin + mixer, Draco, 39/19 KB) served as baked library models — part
   transforms are baked into the vertices (the loader dropped node offsets). Learning retuned for
-  the new pool (\`LEARN_TUNING\` 0.8/0.12: prediction 90%, gain 0.78). Quiet Luxury keeps Ariika
+  the new pool (`LEARN_TUNING` 0.8/0.12: prediction 90%, gain 0.78). Quiet Luxury keeps Ariika
   beds (too few on-palette IKEA frames).
 
 ## 2026-09-27 — Render quality: from toy to architectural visualisation
