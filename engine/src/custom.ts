@@ -1,0 +1,56 @@
+/**
+ * Made-to-measure pieces (Design.custom): what a Cairo workshop builds to a designer's drawing.
+ * Each becomes a catalog entry at runtime — the slot's parametric model at the asked size and
+ * colours, priced as an estimate (the slot's median at that grade, scaled by size) and marked
+ * unbound, so the bill is honest that it is a quote to confirm.
+ */
+import { CATALOG, maybeEntry, registerEntry } from './data'
+import { registerTags } from './taste/pool'
+import { colourTags, mainColour, mergeTags, wordTags } from './taste/tagger'
+import type { CatalogEntry, CustomPiece, Design, Grade, Slot } from './types'
+
+/** The slot's parametric model to build from: a procedural entry, else any entry's fallback recipe. */
+function template(slot: Slot): CatalogEntry | undefined {
+  const all = CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && e.model)
+  return all.find((e) => !e.asset) ?? all[0]
+}
+
+const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)]! : 0 }
+
+/** A workshop estimate: the slot's median price at the grade, scaled by footprint (area^0.7). */
+export function estimate(slot: Slot, grade: Grade, dims: { w: number; d: number }): number {
+  const pool = CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && e.grade === grade && e.dims)
+  if (!pool.length) return 0
+  const price = median(pool.map((e) => e.price_egp))
+  const area = median(pool.map((e) => e.dims!.w * e.dims!.d))
+  // Custom work carries a premium over mass-market pieces of the same size.
+  return Math.round((price * Math.pow(Math.max(0.05, dims.w * dims.d) / Math.max(0.05, area), 0.7) * 1.15) / 100) * 100
+}
+
+/** The catalog entry for a custom piece. */
+export function customEntry(c: CustomPiece): CatalogEntry {
+  const t = template(c.slot)
+  const params = { ...(t?.model?.params ?? {}), width: c.dims.w, depth: c.dims.d, height: c.dims.h }
+  // Rounder corners for a curved piece, within what the recipe accepts.
+  if (c.curved && 'round' in params) params.round = Math.min(0.2, Math.min(c.dims.w, c.dims.d) / 2 - 0.02)
+  const keys = Object.keys(t?.model?.colors ?? {})
+  const given = Object.values(c.colors)
+  const colors = Object.fromEntries(keys.map((k, i) => [k, c.colors[k] ?? given[i % Math.max(1, given.length)] ?? t!.model!.colors[k]!]))
+  // Taste tags from what it is: its main colour, the words of its name and material, its curves.
+  const main = t?.model ? mainColour({ recipe: t.model.recipe, colors }) : undefined
+  registerTags(c.id, mergeTags(main ? colourTags(main, 'parsed') : {}, wordTags(`${c.name} ${c.material}`), c.curved ? { line: { v: 0.8, src: 'parsed' } } : {}))
+  return {
+    id: c.id, kind: 'furniture', category: c.slot, name: c.name, description: `Made to measure${c.material ? ` in ${c.material}` : ''}, ${c.dims.w.toFixed(2)} × ${c.dims.d.toFixed(2)} m.`,
+    brand: null, retailer: 'Workshop (custom)', url: null, image: null,
+    price_egp: estimate(c.slot, c.grade, c.dims), unit: 'piece', grade: c.grade, unbound: true, source: null,
+    dims: c.dims, model: t?.model ? { recipe: t.model.recipe, params, colors } : null, asset: null, material: null,
+  }
+}
+
+/** Make a design's custom pieces known to the engine (idempotent). */
+export function ensureCustom(d: Pick<Design, 'custom'>): void {
+  for (const c of d.custom ?? []) {
+    const cur = maybeEntry(c.id)
+    if (!cur || cur.name !== c.name || JSON.stringify(cur.dims) !== JSON.stringify(c.dims) || JSON.stringify(cur.model?.colors) !== JSON.stringify(c.colors)) registerEntry(customEntry(c))
+  }
+}

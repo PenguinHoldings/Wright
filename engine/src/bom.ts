@@ -3,6 +3,7 @@
  * plus labour and services estimated per trade and grade. Every line says whether its price is
  * a real SKU or an estimate.
  */
+import { pieceFor } from './resolve'
 import { ARCHWAY_WIDTH, planGeometry, roomArea, roomPerimeter } from './geometry'
 import type { ResolvedDesign, ResolvedRoom } from './resolve'
 import { sizedFor } from './scene'
@@ -130,7 +131,7 @@ export function computeBom(r: ResolvedDesign): Bom {
       if (['floor', 'bedroom_floor', 'bath_floor', 'bath_walls', 'kitchen_backsplash'].includes(surface)) tiledM2 += qtyFor(surface, q)
     }
     for (const p of x.layout.placements) {
-      const e = x.furniture[p.slot]
+      const e = pieceFor(x, p)
       if (!e) continue
       const { dims, factor } = sizedFor(e, p.slot, p.envelope)
       const sized = factor !== 1

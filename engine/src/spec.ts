@@ -2,6 +2,7 @@
  * The written specification: per-room schedules, the sequence of works, and a contractor quote
  * sheet (labour lines with blank rates) — the "document they can't argue with".
  */
+import { pieceFor } from './resolve'
 import { computeBom, roomQuantities, type Bom } from './bom'
 import { roomArea } from './geometry'
 import type { ResolvedDesign } from './resolve'
@@ -61,7 +62,7 @@ export function roomSchedules(r: ResolvedDesign): RoomSchedule[] {
     })
     const counts = new Map<string, RoomSchedule['furniture'][number]>()
     for (const p of x.layout.placements) {
-      const e = x.furniture[p.slot]
+      const e = pieceFor(x, p)
       if (!e) continue
       const { dims, factor } = sizedFor(e, p.slot, p.envelope)
       const key = `${p.slot}:${e.id}`

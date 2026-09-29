@@ -26,6 +26,12 @@ export function entry(id: string): CatalogEntry {
 
 export const maybeEntry = (id: string): CatalogEntry | undefined => byId.get(id)
 
+/** Made-to-measure pieces (a design's `custom`), registered at runtime like drawn plans. */
+export function registerEntry(e: CatalogEntry): CatalogEntry {
+  byId.set(e.id, e)
+  return e
+}
+
 export function look(id: string): Look {
   const l = LOOKS.find((x) => x.id === id)
   if (!l) throw new Error(`Unknown look ${id}`)

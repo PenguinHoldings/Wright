@@ -33,6 +33,34 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-09-29 — Folio intake, concepts, and the designer agent
+
+**Intake as a designer's folio** (`app/components/folio/`, `app/components/taste/Intake.tsx`): drafting-paper
+sheets with a title block, each on its own coloured desk with studio objects (paint chips in the
+client's learned colours, swatch, tile, stamps), Libre Caslon for the designer, the designer's
+sepia pen (underlines the client's own words, circles loved details, strikes vetoes). The
+interview uses the client's name, must build on their exact words, and can show 2–3 deck photos
+mid-conversation (a pick is evidence). The deck is a reference table with a cork board and the
+designer's margin notes. The brief is a letter with "Not me" corrections.
+
+**Concepts** (`engine/src/taste/concept.ts`, `backend/taste/concepts.py`, `app/components/taste/Concepts.tsx`):
+three directions after the brief, each BUILT into the apartment — room programmes (formal salon,
+dining size, TV or not, reading corners) drive generated layouts (`layout/auto.ts` now takes a
+`Program`), concept moves drive the picks. The model writes them (constrained to what the engine
+can build; scale moves always +1); a template without a model. The chosen concept rides on
+`profile.concept`.
+
+**The designer agent** (`docs/designer-agent.md` — read it): the model designs a room through
+tools — search the real catalogue, specify made-to-measure pieces (`engine/src/custom.ts`,
+priced estimates, unbound), place by spatial verbs, set finishes — and a checker reports every
+problem with its number (overlaps, door swings, windows, walkways by grid search, clearances).
+Each turn it sees a dimensioned plan (SVG) and a free viewport screenshot from the room's fixed
+camera (`/bake?…&cam=fixed`). Results are design choices: `rooms[id].arrangement` (placements
+with their own `entry`), `design.custom`, room finishes — so 3D, bill, spec and share links work.
+Harness: `npx tsx engine/scripts/designer-agent.ts --client laila|nour|mostafa` (app on :3000,
+`DEV_LLM=codex` default). Entry point `@wright/engine/agent` (kept out of the main index: its
+names clash). `PROGRAM_SLOTS` in types: extra slots a programme or the agent may add.
+
 ## 2026-09-28 — Taste intake: a designer interview, a swipe deck, a brief
 
 The "tap starting points" quiz is replaced by a real intake (`docs/taste-intake.md` — read it):

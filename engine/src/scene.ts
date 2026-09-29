@@ -2,6 +2,7 @@
  * Compile a resolved design into a framework-free scene model. `app/viewer` turns this into a
  * Pascal scene graph; nothing here knows about Pascal or three.js.
  */
+import { pieceFor } from './resolve'
 import { planGeometry, type PlacedOpening, type WallSegment } from './geometry'
 import { RECIPES } from './recipes'
 import { styleRooms, type SceneDecor } from './decor'
@@ -162,8 +163,9 @@ export function compileScene(r: ResolvedDesign): SceneModel {
   for (const x of r.rooms) {
     const counts = new Map<Slot, number>()
     for (const p of x.layout.placements) {
-      const e = x.furniture[p.slot]
-      if (!e) continue
+      const e = pieceFor(x, p)
+      // A piece with nothing to show (no model, no asset) is skipped, never allowed to break the room.
+      if (!e || (!e.model && !e.asset)) continue
       const n = counts.get(p.slot) ?? 0
       counts.set(p.slot, n + 1)
       const { dims } = sizedFor(e, p.slot, p.envelope)

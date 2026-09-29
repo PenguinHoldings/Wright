@@ -16,7 +16,7 @@ export interface CodexCall { prompt: string; schema: object; images?: string[]; 
 const OPENCODE = [join(homedir(), 'AppData/Local/OpenCode/opencode-cli.exe'), 'opencode'].find((p) => p === 'opencode' || existsSync(p))!
 
 /** A usage-capped plan makes the CLIs retry silently forever: every call gets a hard limit. */
-const TIMEOUT_MS = 180_000
+const TIMEOUT_MS = Number(process.env.DEV_LLM_TIMEOUT ?? 360_000)
 
 function run(cmd: string, args: string[], stdin?: string): Promise<string> {
   return new Promise((resolve) => {

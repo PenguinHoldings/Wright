@@ -219,6 +219,8 @@ export const SlotPlacement = z.object({
   envelope: z.object({ w: z.number().positive(), d: z.number().positive() }),
   /** Height above floor for wall/ceiling-mounted items. */
   elevation: z.number().default(0),
+  /** This piece's own product (an arrangement by the designer agent); else the room's pick for the slot. */
+  entry: z.string().optional(),
 })
 export type SlotPlacement = z.infer<typeof SlotPlacement>
 
@@ -288,8 +290,31 @@ export const RoomChoice = z.object({
   finishes: z.partialRecord(Surface, z.string()).default({}),
   /** Slot → catalog id overrides for this room. */
   furniture: z.partialRecord(Slot, z.string()).default({}),
+  /**
+   * The room arranged piece by piece by the designer agent (engine/src/agent): every placement
+   * with its own product or custom piece. Replaces the room's layout; kitchens keep their runs.
+   */
+  arrangement: z.object({ placements: z.array(SlotPlacement).max(40), note: z.string().max(600).optional() }).optional(),
 })
 export type RoomChoice = z.infer<typeof RoomChoice>
+
+/**
+ * A piece made to measure by a Cairo workshop (the designer agent's `custom` tool): a slot, a size
+ * and colours. Shown with the slot's parametric model, priced as an estimate from the catalog.
+ */
+export const CustomPiece = z.object({
+  id: z.string().regex(/^custom\.[a-z0-9-]{1,40}$/),
+  slot: Slot,
+  name: z.string().max(60),
+  grade: Grade,
+  dims: Dims,
+  /** Recipe colour slot → hex (upholstery, legs, top, body, fronts…). */
+  colors: z.record(z.string(), z.string().regex(/^#[0-9a-fA-F]{6}$/)),
+  /** Softer, rounder corners (a curved sofa, a pebble table). */
+  curved: z.boolean().default(false),
+  material: z.string().max(80).default(''),
+})
+export type CustomPiece = z.infer<typeof CustomPiece>
 
 export const Design = z.object({
   version: z.literal(1),
@@ -310,5 +335,7 @@ export const Design = z.object({
   household: Household.optional(),
   /** A drawn plan (then `plan` is its generated `custom-…` id). */
   customPlan: PlanDraft.optional(),
+  /** Made-to-measure pieces the designer agent specified (referenced by placements' `entry`). */
+  custom: z.array(CustomPiece).max(40).optional(),
 })
 export type Design = z.infer<typeof Design>

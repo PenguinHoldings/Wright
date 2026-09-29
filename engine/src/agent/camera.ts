@@ -1,0 +1,27 @@
+/**
+ * The designer agent's eyes: one fixed camera per room, from the room's shape alone (not its
+ * furniture), so every look at the room — before, after, any concept — is from the same place.
+ * Standing in the corner by the door, as you would walking in, looking across the room.
+ */
+import { planGeometry } from '../geometry'
+import type { CameraPreset, Plan, Room } from '../types'
+
+const r2 = (n: number) => Math.round(n * 100) / 100
+
+export const FIXED_CAMERA = 'fixed'
+
+export function fixedCamera(plan: Plan, room: Room): CameraPreset {
+  const { x, y, w, h } = room
+  const inset = 0.35
+  const corners: [number, number][] = [[x + inset, y + inset], [x + w - inset, y + inset], [x + inset, y + h - inset], [x + w - inset, y + h - inset]]
+  // The door into the room: the opening on its boundary.
+  const door = planGeometry(plan).openings.find((o) => o.type === 'door' && o.at[0] >= x - 0.01 && o.at[0] <= x + w + 0.01 && o.at[1] >= y - 0.01 && o.at[1] <= y + h + 0.01
+    && (Math.abs(o.at[0] - x) < 0.01 || Math.abs(o.at[0] - x - w) < 0.01 || Math.abs(o.at[1] - y) < 0.01 || Math.abs(o.at[1] - y - h) < 0.01))
+  const from: [number, number] = door ? [door.at[0], door.at[1]] : [x, y]
+  const eye = [...corners].sort((a, b) => Math.hypot(a[0] - from[0], a[1] - from[1]) - Math.hypot(b[0] - from[0], b[1] - from[1]))[0]!
+  // Aim past the centre, toward the far corner, just below eye level.
+  const far: [number, number] = [2 * (x + w / 2) - eye[0], 2 * (y + h / 2) - eye[1]]
+  const target: [number, number] = [(x + w / 2) * 0.55 + far[0] * 0.45, (y + h / 2) * 0.55 + far[1] * 0.45]
+  const fov = Math.min(w, h) < 2.6 ? 74 : Math.min(w, h) < 4.5 ? 70 : 64
+  return { id: FIXED_CAMERA, label: `${room.name} (fixed)`, eye: [r2(eye[0]), r2(eye[1]), 1.55], target: [r2(target[0]), r2(target[1]), 0.85], fov }
+}

@@ -8,6 +8,7 @@
  * Checklists: what to check before each trade closes, tied to this design's own numbers, so work
  * isn't redone.
  */
+import { pieceFor } from '../resolve'
 import { roomQuantities } from '../bom'
 import { PRICE_SNAPSHOT } from '../data'
 import type { ResolvedDesign } from '../resolve'
@@ -102,7 +103,7 @@ export function buyingPlan(r: ResolvedDesign, boq: Boq, points: ServicePoint[]):
   // Furniture: every placed product.
   const furn = new Map<string, { e: CatalogEntry; label: string; qty: number; price: number }>()
   for (const x of r.rooms) for (const p of x.layout.placements) {
-    const e = x.furniture[p.slot]
+    const e = pieceFor(x, p)
     if (!e) continue
     const { factor } = sizedFor(e, p.slot, p.envelope)
     const cur = furn.get(e.id) ?? { e, label: `${SLOT_LABEL[p.slot]} — ${e.name}`, qty: 0, price: e.price_egp * factor }

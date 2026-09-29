@@ -5,9 +5,11 @@
  * (first option) at the room's effective grade. Overrides must be options the look offers at
  * that grade; anything else is ignored and reported, never silently kept.
  */
-import { CATALOG, entry, look as getLook, plan as getPlan } from './data'
+import { CATALOG, entry, look as getLook, maybeEntry, plan as getPlan } from './data'
 import { compileStyle, rankOptions } from './taste/compiler'
 import { roomProfile } from './taste/household'
+import { fixedCamera } from './agent/camera'
+import { ensureCustom } from './custom'
 import { autoLayout } from './layout/auto'
 import { ensurePlan } from './layout/draft'
 import { applyMoves, roomMove } from './taste/concept'
@@ -16,7 +18,7 @@ import { fitsEnvelope } from './validate'
 import {
   BEDROOMS, CIRCULATION, ROOM_SLOTS, SIZED_SLOTS, WET_ROOMS,
   type CatalogEntry, type Design, type Grade, type LayoutVariant, type Look, type Plan, type Room,
-  type RoomType, type Slot, type Surface,
+  type RoomType, type Slot, type SlotPlacement, type Surface,
 } from './types'
 
 /** Which surfaces a room type carries. `doors` is whole-home and handled separately. */
@@ -130,14 +132,29 @@ export function layoutFor(plan: Plan, roomId: string, layoutId?: string): Layout
   return variants.find((v) => v.id === layoutId) ?? variants[0]!
 }
 
+/** The product a placement shows: its own (an agent's arrangement) or the room's pick for the slot. */
+export function pieceFor(x: ResolvedRoom, p: SlotPlacement): CatalogEntry | undefined {
+  return p.entry ? maybeEntry(p.entry) ?? x.furniture[p.slot] : x.furniture[p.slot]
+}
+
+/** A room arranged by the designer agent: its placements, the room's kitchen runs, the fixed camera. */
+function arranged(plan: Plan, room: Room, base: LayoutVariant, a: NonNullable<Design['rooms'][string]['arrangement']>): LayoutVariant {
+  return { id: 'designer', name: 'Arranged by your designer', placements: a.placements, fixtures: base.fixtures, cameras: [fixedCamera(plan, room), ...base.cameras] }
+}
+
 export function resolveDesign(design: Design): ResolvedDesign {
   ensurePlan(design)
+  ensureCustom(design)
   const plan = getPlan(design.plan)
   const look = getLook(design.look)
   const warnings: string[] = []
   const taste: Profile | undefined = design.taste
   // With a concept, rooms are laid out from its programmes — unless the person picked a layout.
-  const layouts = Object.fromEntries(plan.rooms.map((r) => [r.id, (taste && !design.rooms[r.id]?.layout && conceptLayout(plan, r, taste)) || layoutFor(plan, r.id, design.rooms[r.id]?.layout)]))
+  const layouts = Object.fromEntries(plan.rooms.map((r) => {
+    const base = (taste && !design.rooms[r.id]?.layout && conceptLayout(plan, r, taste)) || layoutFor(plan, r.id, design.rooms[r.id]?.layout)
+    const a = design.rooms[r.id]?.arrangement
+    return [r.id, a ? arranged(plan, r, base, a) : base]
+  }))
   const style = taste
     ? compileStyle(conceptTaste(taste, taste), plan, Object.fromEntries(plan.rooms.map((r) => [r.id, effectiveGrade(design, r.id)])), design.grade, layouts, surfacesFor, slotsFor,
       Object.fromEntries(plan.rooms.map((r) => [r.id, conceptTaste(taste, roomProfile(design.household, taste, r.id), r.type)])))
@@ -172,6 +189,9 @@ export function resolveDesign(design: Design): ResolvedDesign {
             ? `${room.id}.${slot}: ${wanted} does not fit this room`
             : `${room.id}.${slot}: ${wanted} is not a ${grade} option${taste ? '' : ` in ${look.name}`}`)
         }
+        // An arrangement names its own products: the slot shows the first placement's.
+        const own = layout.placements.find((p) => p.slot === slot && p.entry)?.entry
+        if (own && maybeEntry(own)) { furniture[slot] = maybeEntry(own)!; continue }
         const styled = style?.rooms[room.id]?.[slot]
         const fallback = (styled ? entry(styled) : undefined) ?? options[0] ?? (SIZED_SLOTS.includes(slot) && all[0] ? entry(all[0]) : undefined)
         const chosen = picked ?? fallback
