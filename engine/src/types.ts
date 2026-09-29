@@ -70,6 +70,15 @@ export const ROOM_SLOTS = {
   utility: [],
 } as const satisfies Record<RoomType, readonly string[]>
 
+/** Extra slots a concept's programme (taste/concept.ts) or the designer agent may add to a room. */
+export const PROGRAM_SLOTS: Partial<Record<RoomType, readonly (typeof SLOTS)[number][]>> = {
+  reception: ['armchair', 'floor_lamp', 'console'],
+  living: ['sideboard', 'floor_lamp', 'side_table', 'wall_art', 'lounge_chair'],
+  master: ['armchair', 'floor_lamp', 'desk', 'wall_art', 'console'],
+  bedroom: ['armchair', 'nightstand', 'floor_lamp', 'wall_art', 'dresser'],
+  entrance: ['wall_art'],
+}
+
 export const SLOTS = [
   'sofa', 'lounge_chair', 'armchair', 'coffee_table', 'side_table', 'rug', 'dining_table',
   'dining_chair', 'sideboard', 'pendant', 'wall_art', 'media_unit', 'floor_lamp', 'bed',

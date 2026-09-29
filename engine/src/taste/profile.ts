@@ -6,6 +6,7 @@
  */
 import { z } from 'zod'
 import { Brief } from './brief'
+import { Concept } from './concept-schema'
 import { Evidence } from './evidence'
 import { MULTIS, SCALES, SETS, SOURCE_WEIGHT, clamp1, type Dim, type MultiDim, type Scale, type SetDim, type Tag, type Tags } from './vocabulary'
 
@@ -32,6 +33,8 @@ export const Profile = z.object({
   evidence: z.array(Evidence).optional(),
   /** Their designer's written brief (brief.ts): the story, room intents, tensions, what stays. */
   brief: Brief.optional(),
+  /** The design direction they chose (concept.ts): room programmes and moves the home is built from. */
+  concept: Concept.optional(),
 })
 export type Profile = z.infer<typeof Profile>
 

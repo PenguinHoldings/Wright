@@ -3,7 +3,7 @@
  * A problem here is a build error, never something the model improvises around.
  */
 import { buildWalls, doorSwing, footprint, insideRoom, overlapArea, placeOpenings, roomAt, type Box } from './geometry'
-import { GRADES, ROOM_SLOTS, SIZED_SLOTS, SLOTS, SURFACES, TUCKS, type CatalogEntry, type Look, type Plan, type Slot, type SlotPlacement } from './types'
+import { GRADES, PROGRAM_SLOTS, ROOM_SLOTS, SIZED_SLOTS, SLOTS, SURFACES, TUCKS, type CatalogEntry, type Look, type Plan, type Slot, type SlotPlacement } from './types'
 
 export interface Issue { where: string; message: string }
 
@@ -70,7 +70,9 @@ export function validatePlan(plan: Plan, { requireAllSlots = true }: { requireAl
   for (const room of plan.rooms) {
     const variants = plan.layouts[room.id]
     if (!variants?.length) { issues.push({ where: `${plan.id}.${room.id}`, message: 'no layout' }); continue }
-    const allowed = new Set<Slot>(ROOM_SLOTS[room.type] as readonly Slot[])
+    const required = ROOM_SLOTS[room.type] as readonly Slot[]
+    // Programme slots (a reading chair in the master) may appear, but are never required.
+    const allowed = new Set<Slot>([...required, ...(PROGRAM_SLOTS[room.type] ?? [])])
     for (const v of variants) {
       const where = `${plan.id}.${room.id}.${v.id}`
       const floorBoxes: { slot: Slot; box: Box }[] = []
@@ -89,7 +91,7 @@ export function validatePlan(plan: Plan, { requireAllSlots = true }: { requireAl
           floorBoxes.push({ slot: p.slot, box })
         }
       }
-      if (requireAllSlots) for (const slot of allowed) {
+      if (requireAllSlots) for (const slot of required) {
         if (!v.placements.some((p) => p.slot === slot)) issues.push({ where, message: `slot ${slot} has no placement` })
       }
     }

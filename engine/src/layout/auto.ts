@@ -8,6 +8,7 @@
  * room so small rooms get smaller pieces and anything that can't fit is left out honestly.
  */
 import { doorSwing, footprint, insideRoom, overlapArea, planGeometry, type Box } from '../geometry'
+import type { Program } from '../taste/concept-schema'
 import { TUCKS, type CameraPreset, type Fixture, type LayoutVariant, type Plan, type Room, type Slot, type SlotPlacement } from '../types'
 
 type Side = 'S' | 'N' | 'W' | 'E'
@@ -156,7 +157,20 @@ function inward(c: RoomCtx, side: Side, t: number, dist: number): [number, numbe
 
 // ─── Room recipes ──────────────────────────────────────────────────────────
 
-function bedroom(c: RoomCtx, master: boolean) {
+/** A reading corner: an armchair angled into a free corner, a floor lamp beside it. */
+function readingCorner(c: RoomCtx) {
+  const { x, y, w, h } = c.room
+  const corners: [[number, number], number][] = [[[x + 0.6, y + 0.6], 45], [[x + w - 0.6, y + 0.6], 315], [[x + 0.6, y + h - 0.6], 135], [[x + w - 0.6, y + h - 0.6], 225]]
+  for (const [at, rot] of corners) {
+    const chair = placeAt(c, { slot: 'armchair', w: 0.85, d: 0.85, minW: 0.75 }, at, rot)
+    if (!chair) continue
+    const lamp: [number, number] = [at[0] + (at[0] < x + w / 2 ? 0.55 : -0.55) * 0.9, at[1] + (at[1] < y + h / 2 ? -0.25 : 0.25)]
+    if (!placeAt(c, { slot: 'floor_lamp', w: 0.4, d: 0.4, minW: 0.35 }, lamp, 0)) placeAt(c, { slot: 'floor_lamp', w: 0.4, d: 0.4, minW: 0.35 }, [at[0], at[1] + (at[1] < y + h / 2 ? 0.7 : -0.7)], 0)
+    return
+  }
+}
+
+function bedroom(c: RoomCtx, master: boolean, program: Program = {}) {
   const bedW = master ? 1.95 : 1.75
   const bedD = master ? 2.25 : 2.15
   const side = bestWall(c, bedW + (master ? 1.2 : 0.2))
@@ -173,7 +187,12 @@ function bedroom(c: RoomCtx, master: boolean) {
   // Wardrobe: the longest other wall without windows (tall), else any other wall.
   const others = SIDES.filter((s) => s !== side).sort((a, b) => windowsOn(c, a).length - windowsOn(c, b).length || solid(c, b) - solid(c, a))
   for (const s of others) if (placeAgainst(c, s, { slot: 'wardrobe', w: 2.4, d: 0.62, minW: 1.0, tall: true })) break
-  if (master) for (const s of others) if (placeAgainst(c, s, { slot: 'dresser', w: 1.4, d: 0.52, minW: 1.0 })) break
+  if (master && program.desk) {
+    // A desk or dressing table under the window, in place of the dresser.
+    const byWindow = [...others].sort((a, b) => windowsOn(c, b).length - windowsOn(c, a).length)
+    for (const s of byWindow) if (placeAgainst(c, s, { slot: 'desk', w: 1.2, d: 0.55, minW: 0.9 })) break
+  } else if (master) for (const s of others) if (placeAgainst(c, s, { slot: 'dresser', w: 1.4, d: 0.52, minW: 1.0 })) break
+  if (master && program.reading) readingCorner(c)
   if (!master) {
     // A desk under a window reads best; else any free wall.
     const byWindow = others.sort((a, b) => windowsOn(c, b).length - windowsOn(c, a).length)
@@ -187,14 +206,26 @@ function bedroom(c: RoomCtx, master: boolean) {
 }
 
 /** A seating group against a wall, facing into a zone. */
-function seating(c: RoomCtx, side: Side, zoneT: number, zoneDepth: number, living: boolean) {
-  const sofa = placeAgainst(c, side, { slot: 'sofa', w: 3.0, d: 1.05, minW: 1.9 }, zoneT)
+function seating(c: RoomCtx, side: Side, zoneT: number, zoneDepth: number, living: boolean, mode: Program['seating'] = 'sofa_chairs') {
+  const sofa = placeAgainst(c, side, { slot: 'sofa', w: mode === 'facing_sofas' ? 2.6 : 3.0, d: 1.05, minW: 1.9 }, zoneT)
   if (!sofa) return null
   const t = along(side, sofa.at, c.room)
   if (!living) onWallBehind(c, sofa, side, 'wall_art', 1.8, 1.35)
   const tableDist = sofa.envelope.d + 0.45 + 0.4
-  const table = placeAt(c, { slot: 'coffee_table', w: 1.3, d: living ? 0.72 : 1.3, minW: 0.8 }, inward(c, side, t, tableDist), FACING[side])
-  if (!living && zoneDepth >= 3.6) {
+  const round = mode === 'conversation'
+  const table = placeAt(c, { slot: 'coffee_table', w: round ? 1.1 : 1.3, d: living ? 0.72 : round ? 1.1 : 1.3, minW: 0.8 }, inward(c, side, t, tableDist), FACING[side])
+  if (!living && mode === 'facing_sofas' && zoneDepth >= 4.0) {
+    // A formal salon: a second sofa facing the first across the table, a chair at the head.
+    const facing = placeAt(c, { slot: 'sofa', w: sofa.envelope.w, d: 1.0, minW: 1.9 }, inward(c, side, t, tableDist + 0.45 + 0.4 + 0.5), FACING[OPPOSITE[side]])
+    if (!facing) for (const dir of [-1, 1]) placeAt(c, { slot: 'lounge_chair', w: 0.95, d: 0.95, minW: 0.8 }, inward(c, side, t + dir * 0.9, tableDist + 1.25), FACING[OPPOSITE[side]])
+    placeAt(c, { slot: 'lounge_chair', w: 0.9, d: 0.9, minW: 0.8 }, inward(c, side, t + sofa.envelope.w / 2 + 0.75, tableDist), (FACING[side] + 270) % 360)
+  } else if (!living && round && zoneDepth >= 3.4) {
+    // A conversation circle: four chairs around a round table, the sofa closing one side.
+    for (const dir of [-1, 1]) {
+      placeAt(c, { slot: 'lounge_chair', w: 0.85, d: 0.85, minW: 0.75 }, inward(c, side, t + dir * 0.75, tableDist + 1.15), (FACING[OPPOSITE[side]] + dir * 20 + 360) % 360)
+      placeAt(c, { slot: 'lounge_chair', w: 0.85, d: 0.85, minW: 0.75 }, inward(c, side, t + dir * (sofa.envelope.w / 2 + 0.55), tableDist), (FACING[side] + (dir > 0 ? 270 : 90)) % 360)
+    }
+  } else if (!living && zoneDepth >= 3.6) {
     // Two lounge chairs facing the sofa across the table.
     for (const dir of [-1, 1]) placeAt(c, { slot: 'lounge_chair', w: 0.95, d: 0.95, minW: 0.8 }, inward(c, side, t + dir * 0.9, tableDist + 1.25), FACING[OPPOSITE[side]])
   }
@@ -205,7 +236,7 @@ function seating(c: RoomCtx, side: Side, zoneT: number, zoneDepth: number, livin
   return sofa
 }
 
-function reception(c: RoomCtx) {
+function reception(c: RoomCtx, program: Program = {}) {
   const { w, h } = c.room
   const longX = w >= h
   const long = longX ? w : h
@@ -213,9 +244,11 @@ function reception(c: RoomCtx) {
   const zoned = long >= 6.5 && short >= 3.4
   if (!zoned) {
     const side = bestWall(c, 2.2)
-    if (side) seating(c, side, c.length[side] / 2, side === 'S' || side === 'N' ? h : w, false)
+    if (side) seating(c, side, c.length[side] / 2, side === 'S' || side === 'N' ? h : w, false, program.seating)
     return
   }
+  // A big dining programme takes more of the room: the split moves toward the seating half.
+  const dineShare = (program.dining ?? 8) >= 10 ? 0.56 : 0.5
   // Seating in one half, dining in the other; the half with more window light gets the seating.
   const halves: [Side, Side] = longX ? ['W', 'E'] : ['S', 'N']
   const light = (half: Side) => {
@@ -223,21 +256,24 @@ function reception(c: RoomCtx) {
     return sides.reduce((s, sd) => s + windowsOn(c, sd).filter((g) => (half === 'W' || half === 'S' ? g.hi <= long / 2 + 0.5 : g.lo >= long / 2 - 0.5) || sd === half).length, 0)
   }
   const seatHalf = light(halves[0]) >= light(halves[1]) ? halves[0] : halves[1]
-  const seatT = seatHalf === halves[0] ? long / 4 : (3 * long) / 4
-  const dineT = seatHalf === halves[0] ? (3 * long) / 4 : long / 4
+  const seatLen = long * (1 - dineShare)
+  const seatT = seatHalf === halves[0] ? seatLen / 2 : long - seatLen / 2
+  const dineT = seatHalf === halves[0] ? seatLen + (long - seatLen) / 2 : (long - seatLen) / 2
   // Sofa on a long wall (the one with fewer openings), centred on the seating half.
   const longSides: Side[] = longX ? ['S', 'N'] : ['W', 'E']
   const sofaSide = [...longSides].sort((a, b) => (doorsOn(c, a).length * 3 + windowsOn(c, a).length) - (doorsOn(c, b).length * 3 + windowsOn(c, b).length))[0]!
-  seating(c, sofaSide, seatT, short, false)
+  seating(c, sofaSide, seatT, short, false, program.seating)
   // Dining: table centred in its half, long axis along the room.
   const centre: [number, number] = longX ? [c.room.x + dineT, c.room.y + h / 2] : [c.room.x + w / 2, c.room.y + dineT]
-  const tableLen = Math.min(2.6, long / 2 - 1.6)
+  // The table is sized to the seats asked for (0.6 m a place), capped by the dining zone.
+  const seats = program.dining ?? 8
+  const tableLen = r2(Math.min(0.6 * Math.ceil(seats / 2) + 0.2, 3.2, long * dineShare - 1.5))
   const tableRot = longX ? 0 : 90
   const table = tableLen >= 1.2 ? placeAt(c, { slot: 'dining_table', w: tableLen, d: 1.1, minW: 1.2 }, centre, longX ? 90 : 0) : null
   if (table) {
-    const n = Math.max(2, Math.min(4, Math.floor(table.envelope.w / 0.6)))
+    const n = Math.max(2, Math.min(Math.ceil(seats / 2), Math.floor(table.envelope.w / 0.58)))
     for (let i = 0; i < n; i++) {
-      const off = -((n - 1) * 0.6) / 2 + i * 0.6
+      const off = -((n - 1) * 0.58) / 2 + i * 0.58
       const spread = table.envelope.d / 2 + 0.2
       const seats: [[number, number], number][] = longX
         ? [[[centre[0] + off, centre[1] - spread], 0], [[centre[0] + off, centre[1] + spread], 180]]
@@ -252,15 +288,18 @@ function reception(c: RoomCtx) {
   }
 }
 
-function living(c: RoomCtx) {
+function living(c: RoomCtx, program: Program = {}) {
   const side = bestWall(c, 2.2)
   if (!side) return
   const depth = side === 'S' || side === 'N' ? c.room.h : c.room.w
   const sofa = seating(c, side, c.length[side] / 2, depth, true)
   if (!sofa) return
   const t = along(side, sofa.at, c.room)
-  placeAgainst(c, OPPOSITE[side], { slot: 'media_unit', w: 2.4, d: 0.46, minW: 1.2 }, t)
+  // A TV wall, or none: a sideboard where the screen would be.
+  if (program.tv === false) placeAgainst(c, OPPOSITE[side], { slot: 'sideboard', w: 2.0, d: 0.48, minW: 1.0 }, t)
+  else placeAgainst(c, OPPOSITE[side], { slot: 'media_unit', w: 2.4, d: 0.46, minW: 1.2 }, t)
   for (const s of SIDES.filter((x) => x !== side && x !== OPPOSITE[side])) if (placeAgainst(c, s, { slot: 'armchair', w: 0.9, d: 0.92, minW: 0.8 })) break
+  if (program.reading) readingCorner(c)
   // A floor lamp beside the sofa, on whichever end has room.
   for (const dir of [-1, 1]) {
     const tt = t + dir * (sofa.envelope.w / 2 + 0.3)
@@ -340,17 +379,18 @@ function cameraFor(c: RoomCtx, id: string, label: string): CameraPreset {
 }
 
 /** An auto-furnished layout for one room of a plan. */
-export function autoLayout(plan: Plan, room: Room): LayoutVariant {
+export function autoLayout(plan: Plan, room: Room, program: Program = {}): LayoutVariant {
   const c = context(plan, room)
   switch (room.type) {
-    case 'master': bedroom(c, true); break
-    case 'bedroom': bedroom(c, false); break
-    case 'reception': reception(c); break
-    case 'living': living(c); break
+    case 'master': bedroom(c, true, program); break
+    case 'bedroom': bedroom(c, false, program); break
+    case 'reception': reception(c, program); break
+    case 'living': living(c, program); break
     case 'bath': case 'guest_wc': wet(c); break
     case 'entrance': entrance(c); break
     case 'kitchen': kitchen(c); break
     default: break
   }
-  return { id: 'auto', name: 'Designed for your room', placements: c.placements, fixtures: c.fixtures, cameras: [cameraFor(c, room.id, room.name)] }
+  const programmed = Object.keys(program).length > 0
+  return { id: programmed ? 'concept' : 'auto', name: programmed ? 'Designed for your concept' : 'Designed for your room', placements: c.placements, fixtures: c.fixtures, cameras: [cameraFor(c, room.id, room.name)] }
 }

@@ -4,7 +4,7 @@
  */
 import { LOOKS, entry, look as getLook, plan as getPlan } from './data'
 import { ensurePlan } from './layout/draft'
-import { layoutFor, offeredOptions, resolveDesign, slotsFor, surfacesFor } from './resolve'
+import { offeredOptions, resolveDesign, roomSlots, surfacesFor } from './resolve'
 import { SLIDERS, sliderValue, styleSummary, type Slider } from './taste/design'
 import { describeHousehold } from './taste/household'
 import { Design, GRADES, SLOTS, SURFACES, type CatalogEntry, type Grade, type Slot, type Surface } from './types'
@@ -81,7 +81,7 @@ export function listOptions(d: Design, roomId: string, target: Slot | Surface): 
   }
   if ((SLOTS as readonly string[]).includes(target)) {
     const slot = target as Slot
-    if (!slotsFor(x.room.type).includes(slot) || !x.layout.placements.some((p) => p.slot === slot)) {
+    if (!roomSlots(x.room.type, x.layout).includes(slot) || !x.layout.placements.some((p) => p.slot === slot)) {
       throw new Error(`${x.room.name} has no ${slot}. It has: ${Object.keys(x.furniture).join(', ')}`)
     }
     return offeredOptions(d, r.look, slot, 'furniture', x.grade, x.room.type, x.layout, x.furniture[slot]?.id, 8, x.room.id).map((e) => view(e, x.furniture[slot]?.id))
@@ -138,7 +138,7 @@ export function describeDesign(d: Design): string {
   for (const x of r.rooms) {
     const f = Object.entries(x.finishes).map(([s, e]) => `${s}=${e!.id}`).join(' ')
     const fu = Object.entries(x.furniture).map(([s, e]) => `${s}=${e!.id}`).join(' ')
-    lines.push(`- ${x.room.id} [${x.room.type}, ${x.grade}, layout ${layoutFor(r.plan, x.room.id, d.rooms[x.room.id]?.layout).id}] ${f}${fu ? ` | ${fu}` : ''}`)
+    lines.push(`- ${x.room.id} [${x.room.type}, ${x.grade}, layout ${x.layout.id}] ${f}${fu ? ` | ${fu}` : ''}`)
   }
   lines.push(`- doors=${r.doors.id}`)
   return lines.join('\n')

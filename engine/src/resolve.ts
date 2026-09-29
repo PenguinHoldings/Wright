@@ -8,7 +8,9 @@
 import { CATALOG, entry, look as getLook, plan as getPlan } from './data'
 import { compileStyle, rankOptions } from './taste/compiler'
 import { roomProfile } from './taste/household'
+import { autoLayout } from './layout/auto'
 import { ensurePlan } from './layout/draft'
+import { applyMoves, roomMove } from './taste/concept'
 import type { Profile } from './taste/profile'
 import { fitsEnvelope } from './validate'
 import {
@@ -27,6 +29,10 @@ export function surfacesFor(type: RoomType): Surface[] {
 }
 
 export const slotsFor = (type: RoomType): readonly Slot[] => ROOM_SLOTS[type] as readonly Slot[]
+
+/** A room's slots: its type's, plus any a concept's programme added to its layout (a reading chair). */
+export const roomSlots = (type: RoomType, layout: LayoutVariant): readonly Slot[] =>
+  [...new Set([...slotsFor(type), ...layout.placements.map((p) => p.slot)])]
 
 export interface ResolvedRoom {
   room: Room
@@ -82,13 +88,40 @@ export function offeredOptions(design: Design, look: Look, target: Slot | Surfac
   if (!design.taste) return kind === 'finish' ? finishOptions(look, target as Surface, grade) : furnitureOptions(look, target as Slot, grade, layout)
   const pool = kind === 'finish' ? poolFinishes(target as Surface, grade) : poolFurniture(target as Slot, grade, layout)
   // Finishes run through the whole home (the household's blend); furniture follows the room's lead.
-  const taste = kind === 'finish' || !roomId ? design.taste : roomProfile(design.household, design.taste, roomId)
+  const taste = kind === 'finish' || !roomId ? conceptTaste(design.taste, design.taste) : conceptTaste(design.taste, roomProfile(design.household, design.taste, roomId), roomType)
   return rankOptions(taste, pool, roomType, n, current)
 }
 
 /** The profile that leads a room (a household decided by room), else the design's profile. */
 export function tasteFor(design: Design, roomId: string): Profile | undefined {
-  return design.taste ? roomProfile(design.household, design.taste, roomId) : undefined
+  if (!design.taste) return undefined
+  const plan = getPlan(design.plan)
+  const type = plan.rooms.find((r) => r.id === roomId)?.type
+  return conceptTaste(design.taste, roomProfile(design.household, design.taste, roomId), type)
+}
+
+/** The profile a room is picked from: the person's taste, moved by the chosen concept and the room's own shift. */
+function conceptTaste(taste: Profile, base: Profile, type?: RoomType): Profile {
+  const c = taste.concept
+  if (!c) return base
+  return applyMoves(applyMoves(base, c.moves), (type && roomMove(c, type)?.moves) || [])
+}
+
+/** Concept layouts, generated from each room's programme (a formal salon, dining for twelve…). */
+const conceptLayouts = new Map<string, LayoutVariant>()
+function conceptLayout(plan: Plan, room: Room, taste: Profile): LayoutVariant | undefined {
+  const program = roomMove(taste.concept, room.type)?.program
+  if (!taste.concept || !program) return undefined
+  const key = `${plan.id}|${room.id}|${JSON.stringify(program)}`
+  let l = conceptLayouts.get(key)
+  if (!l) {
+    l = autoLayout(plan, room, program)
+    // A programme that leaves out the room's main piece falls back to the authored layout.
+    if (!l.placements.length) return undefined
+    conceptLayouts.set(key, l)
+    if (conceptLayouts.size > 200) conceptLayouts.delete(conceptLayouts.keys().next().value!)
+  }
+  return l
 }
 
 export function layoutFor(plan: Plan, roomId: string, layoutId?: string): LayoutVariant {
@@ -103,10 +136,11 @@ export function resolveDesign(design: Design): ResolvedDesign {
   const look = getLook(design.look)
   const warnings: string[] = []
   const taste: Profile | undefined = design.taste
-  const layouts = Object.fromEntries(plan.rooms.map((r) => [r.id, layoutFor(plan, r.id, design.rooms[r.id]?.layout)]))
+  // With a concept, rooms are laid out from its programmes — unless the person picked a layout.
+  const layouts = Object.fromEntries(plan.rooms.map((r) => [r.id, (taste && !design.rooms[r.id]?.layout && conceptLayout(plan, r, taste)) || layoutFor(plan, r.id, design.rooms[r.id]?.layout)]))
   const style = taste
-    ? compileStyle(taste, plan, Object.fromEntries(plan.rooms.map((r) => [r.id, effectiveGrade(design, r.id)])), design.grade, layouts, surfacesFor, slotsFor,
-      Object.fromEntries(plan.rooms.map((r) => [r.id, roomProfile(design.household, taste, r.id)])))
+    ? compileStyle(conceptTaste(taste, taste), plan, Object.fromEntries(plan.rooms.map((r) => [r.id, effectiveGrade(design, r.id)])), design.grade, layouts, surfacesFor, slotsFor,
+      Object.fromEntries(plan.rooms.map((r) => [r.id, conceptTaste(taste, roomProfile(design.household, taste, r.id), r.type)])))
     : undefined
 
   const rooms = plan.rooms.map((room): ResolvedRoom => {
@@ -127,7 +161,7 @@ export function resolveDesign(design: Design): ResolvedDesign {
 
     const furniture: ResolvedRoom['furniture'] = {}
     if (!CIRCULATION.includes(room.type) || room.type === 'entrance') {
-      for (const slot of slotsFor(room.type)) {
+      for (const slot of roomSlots(room.type, layout)) {
         if (!layout.placements.some((p) => p.slot === slot)) continue
         const options = taste ? poolFurniture(slot, grade, layout) : furnitureOptions(look, slot, grade, layout)
         const all = taste ? poolFurniture(slot, grade).map((e) => e.id) : look.furniture[slot][grade]

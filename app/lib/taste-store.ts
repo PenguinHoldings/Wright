@@ -6,15 +6,15 @@
  * couples, the partner invite and how the two tastes are resolved (S7).
  * Kept in localStorage so a refresh never loses answers; the design only carries the result.
  */
-import { answer, baseProfile, plan as getPlan, Profile, profileFromEvidence, proposeRooms, seedProfile, tokenLabel, type Brief, type Choice, type Evidence, type Household, type Member, type Pair } from '@wright/engine'
+import { answer, baseProfile, plan as getPlan, Profile, profileFromEvidence, proposeRooms, seedProfile, tokenLabel, type Brief, type Concept, type Choice, type Evidence, type Household, type Member, type Pair } from '@wright/engine'
 import { create } from 'zustand'
 
 const KEY = 'wright.taste.v1'
 
 export type HouseholdKind = 'solo' | 'couple'
-export type TasteStep = 'who' | 'live' | 'talk' | 'swipe' | 'pairs' | 'never' | 'card' | 'agree'
+export type TasteStep = 'who' | 'live' | 'talk' | 'swipe' | 'pairs' | 'never' | 'card' | 'concepts' | 'agree'
 /** docs/taste-intake.md: talk to the designer, swipe rooms, a few rounds in their own home, never, the brief. */
-export const STEPS: TasteStep[] = ['who', 'live', 'talk', 'swipe', 'pairs', 'never', 'card']
+export const STEPS: TasteStep[] = ['who', 'live', 'talk', 'swipe', 'pairs', 'never', 'card', 'concepts']
 /** The partner's path: their own interview, deck, pairs and nevers, then S7 where you agree. */
 export const PARTNER_STEPS: TasteStep[] = ['live', 'talk', 'swipe', 'pairs', 'never', 'agree']
 
@@ -58,6 +58,9 @@ interface Saved {
   quick: string[]
   talked: boolean
   notes: Notes
+  /** Three directions written from the brief, and the brief they were written from. */
+  concepts: Concept[]
+  conceptsFor: string
 }
 
 interface TasteState extends Saved {
@@ -88,13 +91,16 @@ interface TasteState extends Saved {
   /** "That's not me" on the brief: the strongest evidence there is. */
   corrected: (token: string, sign: 1 | -1, label: string) => void
   setBrief: (b: Brief) => void
+  setConcepts: (c: Concept[], forKey: string) => void
+  /** Choose a direction: the home is built from it (profile.concept). */
+  chooseConcept: (c: Concept | undefined) => void
   reset: () => void
 }
 
 const empty: Saved = {
   planId: null, step: 'who', household: 'solo', names: { me: '', partner: '' }, lifestyle: [], seeds: [], profile: null,
   rounds: 0, asked: [], invite: null, resolution: 'blend', roomSplit: {}, shared: null,
-  evidence: [], chat: [], quick: [], talked: false, notes: { rooms: {}, anchors: [], keep: [] },
+  evidence: [], chat: [], quick: [], talked: false, notes: { rooms: {}, anchors: [], keep: [] }, concepts: [], conceptsFor: '',
 }
 
 function load(): Saved {
@@ -207,6 +213,8 @@ export const useTaste = create<TasteState>((set, get) => {
       const evidence: Evidence[] = [...get().evidence, { kind: 'said', token, sign, strength: 1, quote: `Not me: ${label} (corrected on the brief)` }]
       save({ evidence, profile: refit(evidence, get().profile, get().lifestyle) })
     },
+    setConcepts: (concepts, conceptsFor) => save({ concepts, conceptsFor }),
+    chooseConcept: (concept) => { const p = get().profile; if (p) save({ profile: { ...p, concept } }) },
     setBrief: (brief) => { const p = get().profile; if (p) save({ profile: { ...p, brief } }) },
     reset: () => save({ ...empty, planId: get().planId }),
   }

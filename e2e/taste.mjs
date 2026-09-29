@@ -125,6 +125,17 @@ for (const size of sizes) {
   const name1 = await page.textContent('[data-testid=style-name]')
   check(name1 !== name0 || (await page.textContent('[data-testid=style-card]')) !== card, `a slider changes the style (${name1})`)
 
+  // Three directions, each built into the apartment: the rooms themselves differ.
+  await page.click('[data-testid=taste-concepts]')
+  await page.waitForSelector('[data-testid=concepts]', { timeout: 150000 })
+  check((await page.$$('[data-testid^=concept-]:not([data-testid^=concept-room]):not([data-testid=concept-stage]):not([data-testid=concept-program])')).length === 3, 'three concepts presented')
+  await page.waitForFunction(() => !!document.querySelector('[data-testid=concept-stage] canvas'), null, { timeout: 60000 })
+  const progA = await page.textContent('[data-testid=concept-program]')
+  await page.click('[data-testid=concept-signature]')
+  const progB = await page.textContent('[data-testid=concept-program]')
+  check(progA !== progB, `concepts change the rooms' programme ("${progB?.slice(0, 60)}")`)
+  await page.waitForTimeout(3000)
+  await shot('4b-concepts')
   await page.click('[data-testid=taste-build]')
   await page.waitForURL(/\/start\/budget\?.*taste=1/)
   await page.waitForSelector('[data-testid=build]')

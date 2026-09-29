@@ -220,7 +220,8 @@ export function compileStyle(
   const home = { metal: finishes.metal, wood: finishes.wood }
   const rooms: StylePicks['rooms'] = {}
   for (const r of plan.rooms) {
-    const slots = slotsFor(r.type)
+    // The type's slots plus any a concept's programme added (a reading chair in the master).
+    const slots = [...new Set([...slotsFor(r.type), ...layouts[r.id]!.placements.map((x) => x.slot)])]
     rooms[r.id] = slots.length ? compileRoom(roomProfiles[r.id] ?? p, r.type, grades[r.id]!, layouts[r.id]!, slots, home) : {}
   }
   return { finishes, rooms }

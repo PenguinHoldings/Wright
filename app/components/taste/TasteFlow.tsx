@@ -20,17 +20,18 @@ import { compiled } from '@/lib/design-store'
 import { encodeJson } from '@/lib/share'
 import { PARTNER_STEPS, STEPS, useTaste, type Invite, type TasteStep } from '@/lib/taste-store'
 import type { CameraView } from '@/viewer/Stage'
+import { Concepts } from './Concepts'
 import { BriefLetter, Swipe, Talk } from './Intake'
 
 const Stage = dynamic(() => import('@/viewer/Stage'), { ssr: false })
 
 /** What each sheet of the folio is called in its title block. */
 const SHEET: Record<TasteStep, string> = {
-  who: 'The client', live: 'The client', talk: 'Conversation', swipe: 'References', pairs: 'In your home', never: 'Never', card: 'The brief', agree: 'Where you agree',
+  who: 'The client', live: 'The client', talk: 'Conversation', swipe: 'References', pairs: 'In your home', never: 'Never', card: 'The brief', concepts: 'Concepts', agree: 'Where you agree',
 }
 
 /** Each sheet lies on its own colour of desk, from the materials of a Cairo home. */
-const TONE: Record<TasteStep, DeskTone> = { who: 'plaster', live: 'plaster', talk: 'nile', swipe: 'sage', pairs: 'ochre', never: 'clay', card: 'plaster', agree: 'nile' }
+const TONE: Record<TasteStep, DeskTone> = { who: 'plaster', live: 'plaster', talk: 'nile', swipe: 'sage', pairs: 'ochre', never: 'clay', card: 'plaster', concepts: 'sage', agree: 'nile' }
 
 /** What lies on the desk around each sheet (wide screens only; under the sheet's edges). */
 function DeskObjects({ step, profile }: { step: TasteStep; profile: Profile | null }) {
@@ -48,7 +49,7 @@ function DeskObjects({ step, profile }: { step: TasteStep; profile: Profile | nu
 
 const TITLES: Record<TasteStep, string> = {
   who: "Who's designing?", live: 'How you live', talk: 'Tell me how you live.', swipe: 'Could you live here?', pairs: 'Which feels more like home?',
-  never: 'Anything you never want?', card: 'Your brief', agree: 'Where you agree',
+  never: 'Anything you never want?', card: 'Your brief', concepts: 'Three directions', agree: 'Where you agree',
 }
 
 export default function TasteFlow({ planId }: { planId: string }) {
@@ -79,6 +80,7 @@ export default function TasteFlow({ planId }: { planId: string }) {
         {step === 'pairs' && <Pairs planId={planId} />}
         {step === 'never' && <Never />}
         {step === 'card' && <Card planId={planId} />}
+        {step === 'concepts' && <Concepts planId={planId} />}
         {step === 'agree' && <Agree planId={planId} />}
       </Desk>
     </main>
@@ -394,7 +396,6 @@ function HomePreview({ planId, profile }: { planId: string; profile: Profile }) 
 }
 
 function Card({ planId }: { planId: string }) {
-  const router = useRouter()
   const profile = useTaste((s) => s.profile)
   const setProfile = useTaste((s) => s.setProfile)
   const household = useTaste((s) => s.household)
@@ -413,7 +414,7 @@ function Card({ planId }: { planId: string }) {
         <StyleCard planId={planId} profile={profile} onChange={setProfile} />
         {household === 'couple' && <PartnerInvite planId={planId} profile={profile} />}
         <div className="mt-6 flex flex-wrap items-center gap-4">
-          <Primary testId="taste-build" onClick={() => { track('taste_done', { rounds: profile.answers?.length ?? 0 }); router.push(`/start/budget?plan=${planId}&taste=1`) }}>Build my home</Primary>
+          <Primary testId="taste-concepts" onClick={() => { track('taste_done', { rounds: profile.answers?.length ?? 0 }); go('concepts') }}>See three directions</Primary>
           <button onClick={reset} className="text-[13px] text-pencil underline decoration-graphite/30 underline-offset-4 hover:text-graphite">Start over</button>
         </div>
       </div>
