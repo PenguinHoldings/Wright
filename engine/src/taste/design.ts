@@ -95,7 +95,8 @@ export function styleSummary(d: Design): StyleSummary {
   const lean = leaning(p) ?? (ranked[1] && ranked[0]!.s - ranked[1].s < 0.08 ? GENRE[ranked[1].l.id] : undefined)
   // Proper names keep their capital ("leaning Japandi"); descriptive ones read as words ("leaning warm minimal").
   const leanWord = lean && (/^(Japandi|Mediterranean|Mid-century)$/.test(lean) ? lean : lean.toLowerCase())
-  const name = lean && lean !== base ? `${base}, leaning ${leanWord}` : base
+  // Once their designer has named the style in the brief, that name is used everywhere.
+  const name = p.brief?.genre || (lean && lean !== base ? `${base}, leaning ${leanWord}` : base)
 
   // Palette: what the compiled home actually shows, weighted by visual size.
   const r = resolveDesign(d)

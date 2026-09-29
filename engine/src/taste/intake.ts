@@ -143,5 +143,7 @@ export function tasteVocab() {
     tokens: Object.fromEntries(DECK_TOKENS.map((t) => [t, tokenLabel(t)])),
     vetoes: Object.fromEntries(Object.entries(VETOES).map(([id, v]) => [id, v.label])),
     lifestyle: LIFESTYLE_LABEL,
+    /** Photos the designer may show mid-conversation ("which of these doors?"). */
+    deck: DECK.map((c) => ({ id: c.id, room: c.room, genre: c.genre, line: c.line })),
   }
 }

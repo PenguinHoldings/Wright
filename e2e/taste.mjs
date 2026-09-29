@@ -48,7 +48,8 @@ for (const size of sizes) {
 
   // The designer interview: two real answers (scripted replies without a model), then pictures.
   await page.waitForSelector('[data-testid=talk-designer]')
-  check((await title()) === 'Meet your designer', 'the interview opens with the designer')
+  check((await title()) === 'Tell me how you live.', 'the interview opens with the designer')
+  check(/place where you felt completely at home/.test((await page.textContent('[data-testid=talk-designer]')) ?? ''), 'the designer opens with a question about life, not style')
   await page.fill('[data-testid=talk-input]', "My grandmother's flat in Zamalek: sun, high ceilings, warm wood")
   await page.click('[data-testid=talk-send]')
   await page.waitForSelector('[data-testid=talk-heard]', { timeout: 90000 })

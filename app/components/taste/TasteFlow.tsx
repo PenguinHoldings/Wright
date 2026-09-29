@@ -1,9 +1,8 @@
 'use client'
 
 /**
- * The taste flow (docs/taste-design.md §5), one screen, one decision:
- *  S1 who's designing · S2 how you live · S3 starting points · S4 "which feels more like home?"
- *  in their own apartment (live 3D, A/B) · S5 never · S6 your style (card + three sliders).
+ * The taste flow as a designer's folio (docs/taste-intake.md): the client · conversation ·
+ * references · in your home (live 3D, A/B) · never · the brief. Each stage is a numbered sheet.
  */
 import {
   LIFESTYLE, LIFESTYLE_LABEL, SLIDERS, SLOT_LABEL, SURFACE_LABEL, VETOES, adjust, blend, compare, confident, nextPair, plan as getPlan, proposeRooms, sliderValue,
@@ -13,8 +12,8 @@ import { ArrowLeft, Loader2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
-import Header from '@/components/flow/Header'
-import { Chip } from '@/components/ui'
+import { Action, FolioHeader, HandChip, SheetTitle } from '@/components/folio/Folio'
+import { Note, Strike } from '@/components/folio/Pen'
 import { track } from '@/lib/analytics'
 import { compiled } from '@/lib/design-store'
 import { encodeJson } from '@/lib/share'
@@ -24,29 +23,35 @@ import { BriefLetter, Swipe, Talk } from './Intake'
 
 const Stage = dynamic(() => import('@/viewer/Stage'), { ssr: false })
 
+/** What each sheet of the folio is called in its title block. */
+const SHEET: Record<TasteStep, string> = {
+  who: 'The client', live: 'The client', talk: 'Conversation', swipe: 'References', pairs: 'In your home', never: 'Never', card: 'The brief', agree: 'Where you agree',
+}
+
 const TITLES: Record<TasteStep, string> = {
-  who: "Who's designing?", live: 'How you live', talk: 'Meet your designer', swipe: 'Could you live here?', pairs: 'Which feels more like home?',
-  never: 'Anything you never want?', card: 'Your style', agree: 'Where you agree',
+  who: "Who's designing?", live: 'How you live', talk: 'Tell me how you live.', swipe: 'Could you live here?', pairs: 'Which feels more like home?',
+  never: 'Anything you never want?', card: 'Your brief', agree: 'Where you agree',
 }
 
 export default function TasteFlow({ planId }: { planId: string }) {
   const step = useTaste((s) => s.step)
   const begin = useTaste((s) => s.begin)
   const go = useTaste((s) => s.go)
+  const client = useTaste((s) => (s.household === 'couple' && s.names.partner ? `${s.names.me} & ${s.names.partner}` : s.names.me))
   useEffect(() => { begin(planId) }, [begin, planId])
   const partner = useTaste((s) => !!s.invite)
-  // The partner walks their own S2–S5 and ends at S7 (where you agree).
+  // The partner walks their own sheets and ends at "where you agree".
   const steps = partner ? PARTNER_STEPS : STEPS
   const index = Math.max(0, steps.indexOf(step))
+  // Who and how-you-live are one sheet: the client.
+  const sheets = [...new Set(steps.map((s) => SHEET[s]))]
+  const sheetNo = sheets.indexOf(SHEET[step]) + 1
 
   return (
-    <main className="min-h-dvh bg-ground">
-      <Header step={`2 of 3 · Your taste`} right={index > 0 && step !== 'pairs' && step !== 'swipe' ? (
-        <button data-testid="taste-back" onClick={() => go(steps[index - 1]!)} className="flex items-center gap-1 text-[13px] text-mute hover:text-ink"><ArrowLeft className="h-4 w-4" />Back</button>
+    <main className="folio-paper min-h-dvh">
+      <FolioHeader client={client} sheet={{ no: sheetNo, of: sheets.length, title: SHEET[step] }} right={index > 0 && step !== 'pairs' && step !== 'swipe' ? (
+        <button data-testid="taste-back" onClick={() => go(steps[index - 1]!)} className="flex items-center gap-1 text-[13px] text-pencil hover:text-graphite"><ArrowLeft className="h-4 w-4" />Back</button>
       ) : undefined} />
-      <div className="mx-auto h-0.5 max-w-6xl bg-hairline" aria-hidden>
-        <div className="h-full bg-ink transition-all" style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
-      </div>
       {step === 'who' && <Who />}
       {step === 'live' && <Live />}
       {step === 'talk' && <Talk />}
@@ -59,20 +64,24 @@ export default function TasteFlow({ planId }: { planId: string }) {
   )
 }
 
-function Title({ step, sub }: { step: TasteStep; sub: string }) {
+function Title({ step, sub, eyebrow }: { step: TasteStep; sub: string; eyebrow?: string }) {
+  return <SheetTitle eyebrow={eyebrow ?? SHEET[step]} sub={sub}>{TITLES[step]}</SheetTitle>
+}
+
+const Primary = Action
+
+/** A name written on a line, like the top of a client sheet. */
+function NameLine({ label, value, onChange, testId }: { label: string; value: string; onChange: (v: string) => void; testId: string }) {
   return (
-    <>
-      <h1 data-testid="taste-title" className="text-[26px] font-semibold tracking-[-0.02em] md:text-[34px]">{TITLES[step]}</h1>
-      <p className="mt-2 text-[15px] text-ink-soft">{sub}</p>
-    </>
+    <label className="block">
+      <span className="eyebrow">{label}</span>
+      <input data-testid={testId} value={value} onChange={(e) => onChange(e.target.value)}
+        className="mt-1 h-12 w-full border-b-[1.5px] border-graphite/40 bg-transparent font-[family-name:var(--font-serif)] text-[22px] text-graphite outline-none focus:border-graphite" />
+    </label>
   )
 }
 
-const Primary = ({ onClick, children, disabled, testId }: { onClick: () => void; children: React.ReactNode; disabled?: boolean; testId?: string }) => (
-  <button data-testid={testId} onClick={onClick} disabled={disabled} className="h-12 w-full rounded-full bg-ink text-[15px] font-medium text-panel disabled:opacity-40 md:w-auto md:px-8">{children}</button>
-)
-
-// ─── S1 ────────────────────────────────────────────────────────────────────
+// ─── The client ────────────────────────────────────────────────────────────
 
 function Who() {
   const household = useTaste((s) => s.household)
@@ -82,29 +91,26 @@ function Who() {
   const go = useTaste((s) => s.go)
   const options = [
     { id: 'solo' as const, title: 'Just me', sub: 'Your taste, your home.' },
-    { id: 'couple' as const, title: 'Me and my partner', sub: 'You go first; they get a link and add their taste after.' },
+    { id: 'couple' as const, title: 'Me and my partner', sub: 'You go first; they get a link and add theirs.' },
   ]
   return (
-    <section className="mx-auto max-w-2xl px-5 py-10">
-      <Title step="who" sub="About four minutes. No right answers — we learn from what you pick." />
-      <ul className="mt-8 space-y-3">
+    <section className="mx-auto max-w-2xl px-5 py-12 md:py-16">
+      <Title step="who" eyebrow="The client · a new folio" sub="Twenty minutes with a designer, in about four. There are no right answers." />
+      <div className="mt-10 max-w-sm"><NameLine label="What should I call you?" value={names.me} onChange={(v) => setName('me', v)} testId="name-me" /></div>
+      <ul className="mt-10 grid gap-3 md:grid-cols-2">
         {options.map((o) => (
           <li key={o.id}>
-            <button data-testid={`who-${o.id}`} onClick={() => { setHousehold(o.id); if (o.id === 'solo') go('live') }} className={`w-full rounded-3xl bg-panel p-5 text-left ${household === o.id ? 'shadow-[inset_0_0_0_1.5px_var(--color-ink)]' : 'shadow-[inset_0_0_0_1px_var(--color-hairline)]'}`}>
-              <p className="text-[16px] font-semibold">{o.title}</p>
-              <p className="mt-0.5 text-[13px] text-mute">{o.sub}</p>
+            <button data-testid={`who-${o.id}`} onClick={() => { setHousehold(o.id); if (o.id === 'solo') go('live') }}
+              className={`hand-box-soft block h-full w-full bg-sheet/60 p-5 text-left transition-colors hover:bg-sheet ${household === o.id ? 'border-graphite bg-sheet' : ''}`}>
+              <p className="font-[family-name:var(--font-serif)] text-[20px] text-graphite">{o.title}</p>
+              <p className="mt-1 text-[13.5px] text-pencil">{o.sub}</p>
             </button>
           </li>
         ))}
       </ul>
       {household === 'couple' && (
-        <div className="mt-6 grid gap-3 md:grid-cols-2">
-          {(['me', 'partner'] as const).map((who) => (
-            <label key={who} className="block">
-              <span className="text-[12.5px] text-mute">{who === 'me' ? 'Your name' : "Your partner's name"}</span>
-              <input data-testid={`name-${who}`} value={names[who]} onChange={(e) => setName(who, e.target.value)} className="mt-1 h-11 w-full rounded-2xl bg-panel px-4 text-[15px] shadow-[inset_0_0_0_1px_var(--color-hairline)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-ink)]" />
-            </label>
-          ))}
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <NameLine label="Your partner's name" value={names.partner} onChange={(v) => setName('partner', v)} testId="name-partner" />
           <div className="md:col-span-2"><Primary testId="who-next" disabled={!names.me.trim() || !names.partner.trim()} onClick={() => go('live')}>Continue</Primary></div>
         </div>
       )}
@@ -112,21 +118,19 @@ function Who() {
   )
 }
 
-// ─── S2 ────────────────────────────────────────────────────────────────────
-
 function Live() {
   const lifestyle = useTaste((s) => s.lifestyle)
   const toggle = useTaste((s) => s.toggleLifestyle)
   const go = useTaste((s) => s.go)
   return (
-    <section className="mx-auto max-w-2xl px-5 py-10">
-      <Title step="live" sub="Tap what's true. It changes practical choices, not the look." />
-      <div className="mt-8 flex flex-wrap gap-2">
-        {LIFESTYLE.map((id) => <Chip key={id} testId={`life-${id}`} active={lifestyle.includes(id)} onClick={() => toggle(id)}>{LIFESTYLE_LABEL[id]}</Chip>)}
+    <section className="mx-auto max-w-2xl px-5 py-12 md:py-16">
+      <Title step="live" eyebrow="The client · household" sub="Tap what's true. It changes practical choices — worktops, fabrics, rooms — not the look." />
+      <div className="mt-10 flex flex-wrap gap-2.5">
+        {LIFESTYLE.map((id) => <HandChip key={id} testId={`life-${id}`} on={lifestyle.includes(id)} onClick={() => toggle(id)}>{LIFESTYLE_LABEL[id]}</HandChip>)}
       </div>
-      <div className="mt-10 flex items-center gap-4">
+      <div className="mt-12 flex items-center gap-5">
         <Primary testId="live-next" onClick={() => go('talk')}>Continue</Primary>
-        <button onClick={() => go('talk')} className="text-[13px] text-mute hover:text-ink">Skip</button>
+        <button onClick={() => go('talk')} className="text-[13px] text-pencil underline decoration-graphite/30 underline-offset-4 hover:text-graphite">Skip</button>
       </div>
     </section>
   )
@@ -242,7 +246,7 @@ function Pairs({ planId }: { planId: string }) {
     return () => clearTimeout(t)
   }, [pair])
 
-  if (!pair) return <p className="px-5 py-16 text-center text-[13px] text-mute"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Learning…</p>
+  if (!pair) return <p className="px-5 py-16 text-center"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-sepia" /><Note>Setting up your rooms…</Note></p>
   const model = inRoom(compiled(shown === 'a' ? pair.a : pair.b).scene, roomId)
   const show = (side: 'a' | 'b') => setFlip({ round: pair.round, side })
   const answer = (c: Choice) => { choose(pair, c); track('taste_pair', { round: rounds + 1, choice: c, axes: pair.label }) }
@@ -251,14 +255,14 @@ function Pairs({ planId }: { planId: string }) {
   return (
     <section className="mx-auto flex max-w-6xl flex-col px-0 md:px-5 md:py-6">
       <div className="px-5 pt-5 md:px-0 md:pt-0">
-        <p data-testid="pair-round" className="text-[12px] text-mute">{shared ? 'Tie-break' : 'Round'} {rounds + 1} of {shared ? '' : 'up to '}{maxRounds} · your {roomName}</p>
-        <h1 data-testid="taste-title" className="mt-1 text-[22px] font-semibold tracking-[-0.02em] md:text-[28px]">{TITLES.pairs}</h1>
+        <p data-testid="pair-round" className="eyebrow">{shared ? 'Tie-break' : 'Round'} {rounds + 1} of {shared ? '' : 'up to '}{maxRounds} · your {roomName}</p>
+        <h1 data-testid="taste-title" className="mt-2 font-[family-name:var(--font-display)] text-[30px] leading-tight text-graphite md:text-[40px]">{TITLES.pairs}</h1>
       </div>
-      <div className="relative mt-4 h-[56dvh] overflow-hidden bg-inset md:h-[62dvh] md:rounded-3xl">
+      <div className="relative mt-5 h-[56dvh] overflow-hidden bg-sheet p-0 shadow-[0_2px_12px_rgba(37,39,42,0.10)] md:h-[62dvh] md:p-2.5">
         <div data-testid="pair-stage" data-shown={shown} className="absolute inset-0" onClick={() => show(shown === 'a' ? 'b' : 'a')}>
           <Stage model={model} view={roomView(roomId)} onReady={setReady} compare />
         </div>
-        {!ready && <div className="absolute inset-0 grid place-items-center bg-ground"><p className="text-[13px] text-mute">Building your {roomName}…</p></div>}
+        {!ready && <div className="absolute inset-0 grid place-items-center bg-sheet"><p className="font-[family-name:var(--font-hand)] text-[17px] text-sepia">Building your {roomName}…</p></div>}
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
           <div className="pointer-events-auto flex rounded-full bg-panel/95 p-1 text-[13px] shadow-sm backdrop-blur">
             {(['a', 'b'] as const).map((k) => (
@@ -269,15 +273,15 @@ function Pairs({ planId }: { planId: string }) {
         <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[12px] text-panel drop-shadow">Tap to flip</p>
       </div>
       {diff.round === pair.round && diff.list.length > 0 && (
-        <p data-testid="pair-hint" className="px-5 pt-3 text-center text-[13px] text-ink-soft md:px-0">Look at {joinThe(diff.list)}</p>
+        <p data-testid="pair-hint" className="px-5 pt-4 text-center md:px-0"><Note>Look at {joinThe(diff.list)}</Note></p>
       )}
       <div className="grid grid-cols-2 gap-2 px-5 py-4 md:grid-cols-4 md:px-0">
-        <button data-testid="pair-a" onClick={() => answer('a')} className="h-12 rounded-full bg-ink text-[14px] font-medium text-panel">A</button>
-        <button data-testid="pair-b" onClick={() => answer('b')} className="h-12 rounded-full bg-ink text-[14px] font-medium text-panel">B</button>
-        <button data-testid="pair-both" onClick={() => answer('both')} className="h-11 rounded-full bg-panel text-[13px] shadow-[inset_0_0_0_1px_var(--color-hairline)]">Both are fine</button>
-        <button data-testid="pair-neither" onClick={() => answer('neither')} className="h-11 rounded-full bg-panel text-[13px] shadow-[inset_0_0_0_1px_var(--color-hairline)]">Neither</button>
+        <button data-testid="pair-a" onClick={() => answer('a')} className="h-12 bg-graphite text-[15px] font-medium text-sheet" style={{ borderRadius: '28px 24px 30px 22px / 24px 30px 22px 28px' }}>A</button>
+        <button data-testid="pair-b" onClick={() => answer('b')} className="h-12 bg-graphite text-[15px] font-medium text-sheet" style={{ borderRadius: '24px 30px 22px 28px / 30px 22px 28px 24px' }}>B</button>
+        <button data-testid="pair-both" onClick={() => answer('both')} className="hand-box-soft h-11 text-[13.5px] text-graphite">Both are fine</button>
+        <button data-testid="pair-neither" onClick={() => answer('neither')} className="hand-box-soft h-11 text-[13.5px] text-graphite">Neither</button>
       </div>
-      {!shared && rounds >= (intake ? 2 : 5) && <button data-testid="pair-stop" onClick={() => go('never')} className="mx-auto mb-6 text-[13px] text-mute hover:text-ink">That&apos;s enough — show my style</button>}
+      {!shared && rounds >= (intake ? 2 : 5) && <button data-testid="pair-stop" onClick={() => go('never')} className="mx-auto mb-8 text-[13px] text-pencil underline decoration-graphite/30 underline-offset-4 hover:text-graphite">That&apos;s enough — show my style</button>}
     </section>
   )
 }
@@ -290,12 +294,16 @@ function Never() {
   const go = useTaste((s) => s.go)
   const partner = useTaste((s) => !!s.invite)
   return (
-    <section className="mx-auto max-w-2xl px-5 py-10">
-      <Title step="never" sub="Anything here is removed completely. Optional." />
-      <div className="mt-8 flex flex-wrap gap-2">
-        {Object.entries(VETOES).map(([id, v]) => <Chip key={id} testId={`veto-${id}`} active={vetoes.includes(id)} onClick={() => toggle(id)}>{v.label}</Chip>)}
+    <section className="mx-auto max-w-2xl px-5 py-12 md:py-16">
+      <Title step="never" sub="Strike anything you never want to live with. It goes completely — no designer will talk you into it." />
+      <div className="mt-10 flex flex-wrap gap-x-5 gap-y-3">
+        {Object.entries(VETOES).map(([id, v]) => (
+          <button key={id} data-testid={`veto-${id}`} aria-pressed={vetoes.includes(id)} onClick={() => toggle(id)} className="py-1 font-[family-name:var(--font-serif)] text-[20px] text-graphite">
+            <Strike seed={id} on={vetoes.includes(id)}>{v.label}</Strike>
+          </button>
+        ))}
       </div>
-      <div className="mt-10"><Primary testId="never-next" onClick={() => go(partner ? 'agree' : 'card')}>{partner ? 'See where you agree' : 'Show my style'}</Primary></div>
+      <div className="mt-12"><Primary testId="never-next" onClick={() => go(partner ? 'agree' : 'card')}>{partner ? 'See where you agree' : 'Read my brief'}</Primary></div>
     </section>
   )
 }
@@ -305,20 +313,22 @@ function Never() {
 export function StyleCard({ planId, profile, onChange }: { planId: string; profile: Profile; onChange?: (p: Profile) => void }) {
   const summary = useMemo(() => styleSummary(tasteDesign(planId, profile)), [planId, profile])
   return (
-    <div data-testid="style-card" className="rounded-3xl bg-panel p-5 shadow-[inset_0_0_0_1px_var(--color-hairline)] md:p-6">
-      <p data-testid="style-name" className="text-[20px] font-semibold tracking-[-0.02em]">{summary.name}</p>
-      <div className="mt-4 flex h-10 overflow-hidden rounded-2xl">
-        {summary.palette.map((c) => <span key={c.hex} title={`${c.name} · ${c.share}%`} style={{ background: c.hex, flexGrow: c.share }} />)}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-mute">
-        {summary.palette.map((c) => <span key={c.hex}>{c.name} {c.share}%</span>)}
+    <div data-testid="style-card" className="bg-chip/60 p-5 shadow-[0_1px_4px_rgba(37,39,42,0.10)] md:p-6">
+      <p className="eyebrow">Sample board</p>
+      <p data-testid="style-name" className="mt-1.5 font-[family-name:var(--font-display)] text-[24px] leading-tight text-graphite">{summary.name}</p>
+      <div className="mt-5 flex gap-2.5">
+        {summary.palette.map((c) => (
+          <div key={c.hex} className="min-w-0 bg-sheet p-1 pb-2 shadow-[0_1px_2px_rgba(37,39,42,0.14)]" style={{ flexGrow: Math.max(c.share, 12), flexBasis: 0 }} title={`${c.name} · ${c.share}%`}>
+            <span className="block h-14" style={{ background: c.hex }} />
+            <span className="mt-1.5 block truncate font-[family-name:var(--font-hand)] text-[13px] leading-4 text-graphite">{c.name}</span>
+            <span className="block font-[family-name:var(--font-mono)] text-[9.5px] text-pencil">{c.share}%</span>
+          </div>
+        ))}
       </div>
       {summary.materials.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {summary.materials.map((m) => <span key={m} className="rounded-full bg-inset px-3 py-1 text-[12.5px]">{m}</span>)}
-        </div>
+        <p className="mt-4 font-[family-name:var(--font-serif)] text-[15px] italic text-graphite">{summary.materials.join(' · ')}</p>
       )}
-      <div className="mt-4 space-y-1 text-[13.5px] leading-5 text-ink-soft">{summary.learned.map((l) => <p key={l}>{l}</p>)}</div>
+      <div className="mt-3 space-y-1 text-[13.5px] leading-5 text-pencil">{summary.learned.map((l) => <p key={l}>{l}</p>)}</div>
       {onChange && <Sliders profile={profile} onChange={onChange} />}
     </div>
   )
@@ -327,12 +337,12 @@ export function StyleCard({ planId, profile, onChange }: { planId: string; profi
 /** The three plain sliders. Each step moves the profile and the whole design with it. */
 export function Sliders({ profile, onChange }: { profile: Profile; onChange: (p: Profile) => void }) {
   return (
-    <div className="mt-5 space-y-4 border-t border-hairline pt-5">
+    <div className="mt-5 space-y-4 border-t border-graphite/15 pt-5">
       {(Object.keys(SLIDERS) as Slider[]).map((k) => {
         const v = sliderValue(profile, k)
         return (
           <div key={k}>
-            <div className="flex justify-between text-[12.5px] text-mute"><span>{SLIDERS[k].label[0]}</span><span>{SLIDERS[k].label[1]}</span></div>
+            <div className="flex justify-between text-[12.5px] text-pencil"><span>{SLIDERS[k].label[0]}</span><span>{SLIDERS[k].label[1]}</span></div>
             <div className="mt-1.5 flex items-center gap-2">
               <button aria-label={SLIDERS[k].label[0]} data-testid={`slider-${k}-down`} onClick={() => onChange(adjust(profile, k, -0.4))} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-inset text-[15px]">−</button>
               <div className="relative h-1.5 flex-1 rounded-full bg-inset">
@@ -355,9 +365,9 @@ function HomePreview({ planId, profile }: { planId: string; profile: Profile }) 
   const view: CameraView = useMemo(() => ({ kind: 'room', roomId: reception }), [reception])
   const [ready, setReady] = useState(false)
   return (
-    <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-3xl bg-inset">
+    <div className="relative aspect-[4/3] overflow-hidden bg-sheet p-2 shadow-[0_2px_12px_rgba(37,39,42,0.10)]">
       <Stage model={model} view={view} onReady={setReady} />
-      {!ready && <div className="absolute inset-0 grid place-items-center bg-inset"><p className="text-[13px] text-mute">Designing your reception…</p></div>}
+      {!ready && <div className="absolute inset-0 grid place-items-center bg-sheet"><p className="font-[family-name:var(--font-hand)] text-[17px] text-sepia">Sketching your reception…</p></div>}
     </div>
   )
 }
@@ -372,18 +382,18 @@ function Card({ planId }: { planId: string }) {
   useEffect(() => { if (!profile) go('talk') }, [profile, go])
   if (!profile) return null
   return (
-    <section className="mx-auto grid max-w-5xl gap-6 px-5 py-10 md:grid-cols-[1fr_1.1fr]">
-      <div>
-        <Title step="card" sub="What your designer learned. Correct it, adjust it, or build your home — you can change anything later." />
-        <HomePreview planId={planId} profile={profile} />
+    <section className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:grid-cols-[1.35fr_1fr] md:py-14">
+      <div className="min-w-0">
+        <Title step="card" sub="What your designer understood. Strike what's wrong, adjust the sample board, or build your home — you can change anything later." />
+        <div className="mt-8">{(profile.evidence?.length ?? 0) > 0 ? <BriefLetter planId={planId} profile={profile} /> : null}</div>
       </div>
-      <div className="space-y-4">
-        {(profile.evidence?.length ?? 0) > 0 && <BriefLetter planId={planId} profile={profile} />}
+      <div className="space-y-6 md:pt-24">
+        <HomePreview planId={planId} profile={profile} />
         <StyleCard planId={planId} profile={profile} onChange={setProfile} />
         {household === 'couple' && <PartnerInvite planId={planId} profile={profile} />}
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <Primary testId="taste-build" onClick={() => { track('taste_done', { rounds: profile.answers?.length ?? 0 }); router.push(`/start/budget?plan=${planId}&taste=1`) }}>Build my home</Primary>
-          <button onClick={reset} className="text-[13px] text-mute hover:text-ink">Start over</button>
+          <button onClick={reset} className="text-[13px] text-pencil underline decoration-graphite/30 underline-offset-4 hover:text-graphite">Start over</button>
         </div>
       </div>
     </section>

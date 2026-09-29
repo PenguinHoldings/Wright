@@ -99,5 +99,277 @@
   "helper": "A helper's room",
   "wfh": "Work from home",
   "pets": "Pets"
- }
+ },
+ "deck": [
+  {
+   "id": "salon-cream-travertine",
+   "room": "reception",
+   "genre": "Warm organic minimal",
+   "line": "Sculptural cream seating and travertine create a quiet, sunlit room with grounded warmth."
+  },
+  {
+   "id": "family-grey-gloss",
+   "room": "living",
+   "genre": "Polished contemporary",
+   "line": "Glossy grey surfaces and tailored seating create a cool, composed urban lounge."
+  },
+  {
+   "id": "master-clay-linen",
+   "room": "master",
+   "genre": "Warm earthy minimal",
+   "line": "Clay walls and rumpled linen bring sunwashed warmth to a quietly grounded bedroom."
+  },
+  {
+   "id": "kitchen-blue-chrome",
+   "room": "kitchen",
+   "genre": "Contemporary Shaker",
+   "line": "Deep blue cabinetry and crisp chrome give this classic kitchen a tailored edge."
+  },
+  {
+   "id": "dining-walnut-brass",
+   "room": "dining",
+   "genre": "Warm modern classic",
+   "line": "Polished marble and walnut anchor a formal dining room with glowing brass details."
+  },
+  {
+   "id": "bath-charcoal-slate",
+   "room": "bath",
+   "genre": "Dark contemporary minimal",
+   "line": "Charcoal stone and matte black fixtures create a stark, enveloping bathroom."
+  },
+  {
+   "id": "salon-white-cane",
+   "room": "reception",
+   "genre": "Warm Mediterranean minimal",
+   "line": "Soft linen, woven cane, and creamy stone create a relaxed, sunlit Mediterranean room."
+  },
+  {
+   "id": "detail-walnut-travertine",
+   "room": "detail",
+   "genre": "Warm minimal",
+   "line": "Rich walnut and porous travertine lend quiet warmth and sculptural weight."
+  },
+  {
+   "id": "bedroom-sage-oak",
+   "room": "bedroom",
+   "genre": "Warm Scandinavian",
+   "line": "Pale oak and sage linen give this simple bedroom a soft, restful character."
+  },
+  {
+   "id": "salon-gilded-classic",
+   "room": "reception",
+   "genre": "Gilded French classic",
+   "line": "Burgundy velvet, gilded carvings, and crystal create an opulent, formally balanced salon."
+  },
+  {
+   "id": "dining-black-white",
+   "room": "dining",
+   "genre": "Monochrome contemporary",
+   "line": "Crisp black silhouettes give this sunlit dining room an upright, architectural character."
+  },
+  {
+   "id": "family-mustard-teak",
+   "room": "living",
+   "genre": "Warm mid-century modern",
+   "line": "Mustard upholstery and teak furniture create a relaxed, collected room with nostalgic warmth."
+  },
+  {
+   "id": "bath-pink-terrazzo",
+   "room": "bath",
+   "genre": "Soft contemporary",
+   "line": "Blush terrazzo and floating fixtures soften a clean, quietly playful bathroom."
+  },
+  {
+   "id": "kitchen-cream-oak",
+   "room": "kitchen",
+   "genre": "Warm minimal",
+   "line": "Cream cabinetry and pale oak bring quiet warmth to a clean, sunlit kitchen."
+  },
+  {
+   "id": "master-navy-velvet",
+   "room": "master",
+   "genre": "Modern classic",
+   "line": "Navy velvet and tailored symmetry give this warm, panelled bedroom a stately character."
+  },
+  {
+   "id": "entrance-screen-bronze",
+   "room": "entrance",
+   "genre": "Contemporary Arabic",
+   "line": "Carved screens and bronze lanterns bring intricate warmth to a grounded, tonal entrance."
+  },
+  {
+   "id": "salon-plum-deco",
+   "room": "reception",
+   "genre": "Art Deco modern classic",
+   "line": "Plum velvet, sculptural curves and polished brass create a sumptuous, moody salon."
+  },
+  {
+   "id": "bedroom-cane-clay",
+   "room": "bedroom",
+   "genre": "earthy Mediterranean bohemian",
+   "line": "A sun-washed, earthy retreat layered with cane, linen and clay."
+  },
+  {
+   "id": "dining-red-lacquer",
+   "room": "dining",
+   "genre": "Parisian modern classic",
+   "line": "Jewel-toned lacquer and velvet on cream panelling, layered with art and brass."
+  },
+  {
+   "id": "bath-travertine-arch",
+   "room": "bath",
+   "genre": "warm minimal",
+   "line": "A serene travertine-clad spa bath glowing with warm concealed light."
+  },
+  {
+   "id": "family-concrete-steel",
+   "room": "living",
+   "genre": "warm industrial loft",
+   "line": "Raw concrete and aged leather softened by plants and reclaimed wood."
+  },
+  {
+   "id": "salon-sage-mouldings",
+   "room": "reception",
+   "genre": "soft modern classic",
+   "line": "A calm, symmetrical sage salon with classic mouldings, cream upholstery and warm brass."
+  },
+  {
+   "id": "kitchen-terrazzo-green",
+   "room": "kitchen",
+   "genre": "contemporary Mediterranean",
+   "line": "Sunlit sage-green kitchen with polished terrazzo, pale wood stools and leafy balcony light."
+  },
+  {
+   "id": "detail-red-brass",
+   "room": "detail",
+   "genre": "modern classic",
+   "line": "Lacquered oxblood joinery and aged brass give a moody, old-world grandeur."
+  },
+  {
+   "id": "master-white-blue",
+   "room": "master",
+   "genre": "coastal Mediterranean",
+   "line": "Airy coastal calm: crisp white linens, pale oak, and a quiet blue accent."
+  },
+  {
+   "id": "dining-dark-stone",
+   "room": "dining",
+   "genre": "moody contemporary luxe",
+   "line": "A moody, polished dining room where dark stone and caramel leather glow warmly."
+  },
+  {
+   "id": "salon-greige-tonal",
+   "room": "reception",
+   "genre": "warm contemporary",
+   "line": "A calm, tonal greige salon balancing tailored symmetry with soft curves and stone."
+  },
+  {
+   "id": "entrance-black-marble",
+   "room": "entrance",
+   "genre": "modern classic",
+   "line": "Polished black-and-white entrance pairing classical panelling with glamorous marble and mirrored shine."
+  },
+  {
+   "id": "bath-white-oak",
+   "room": "bath",
+   "genre": "warm minimal",
+   "line": "A calm, light-filled bath softened by pale oak and natural textures."
+  },
+  {
+   "id": "bedroom-charcoal-brown",
+   "room": "bedroom",
+   "genre": "moody contemporary",
+   "line": "Dark cocoon bedroom warmed by tan leather, walnut and a single brass reading lamp."
+  },
+  {
+   "id": "family-beige-boucle",
+   "room": "living",
+   "genre": "warm minimal",
+   "line": "Sun-washed beige minimalism with soft curves, bouclé textures and pale oak warmth."
+  },
+  {
+   "id": "salon-blue-coffers",
+   "room": "reception",
+   "genre": "modern classic",
+   "line": "A formal, perfectly symmetrical salon where navy sofas ground creamy panelling and brass."
+  },
+  {
+   "id": "kitchen-black-timber",
+   "room": "kitchen",
+   "genre": "warm contemporary",
+   "line": "Dark moody kitchen warmed by timber slats, brass pendants and cognac leather."
+  },
+  {
+   "id": "master-ivory-marble",
+   "room": "master",
+   "genre": "modern classic",
+   "line": "Polished cream-on-cream hotel-suite classic with marble, brass and soft curves."
+  },
+  {
+   "id": "dining-teak-mustard",
+   "room": "dining",
+   "genre": "warm mid-century modern",
+   "line": "Sun-drenched dining room layering mustard velvet, walnut and vintage pattern."
+  },
+  {
+   "id": "detail-boucle-limewash",
+   "room": "detail",
+   "genre": "warm minimal",
+   "line": "Soft sculptural curves and nubby texture in a hushed tonal palette."
+  },
+  {
+   "id": "salon-walnut-screen",
+   "room": "reception",
+   "genre": "contemporary Arabic",
+   "line": "Sun-washed salon layering carved screens, brass and travertine over a vintage rug."
+  },
+  {
+   "id": "family-white-beams",
+   "room": "living",
+   "genre": "modern Mediterranean",
+   "line": "Sun-washed coastal ease: linen, cane, pale beams and one deep blue rug."
+  },
+  {
+   "id": "bath-green-marble",
+   "room": "bath",
+   "genre": "modern classic glam",
+   "line": "Dark green marble and warm brass give this bath a moody, hotel-glam polish."
+  },
+  {
+   "id": "bedroom-lilac-pattern",
+   "room": "bedroom",
+   "genre": "English country classic",
+   "line": "Lilac florals, panelled walls and brass make a romantic, collected country bedroom."
+  },
+  {
+   "id": "entrance-terrazzo-oak",
+   "room": "entrance",
+   "genre": "warm minimal",
+   "line": "Bright, calm entry where pale terrazzo and warm oak meet quiet black accents."
+  },
+  {
+   "id": "salon-grey-chrome",
+   "room": "reception",
+   "genre": "grey monochrome contemporary",
+   "line": "Cool tonal grey salon sharpened by polished chrome, glass and black leather accents."
+  },
+  {
+   "id": "kitchen-terracotta-bronze",
+   "room": "kitchen",
+   "genre": "warm Mediterranean",
+   "line": "Sun-drenched terracotta kitchen softened by cream tile, brass and trailing greenery."
+  },
+  {
+   "id": "master-grey-linear",
+   "room": "master",
+   "genre": "monochrome grey minimal",
+   "line": "A hushed monochrome suite where every surface speaks the same soft grey."
+  },
+  {
+   "id": "family-red-blue",
+   "room": "living",
+   "genre": "eclectic warm maximalism",
+   "line": "Collected, warmly lit salon layering rust velvet, pattern and books against palm views."
+  }
+ ]
 }

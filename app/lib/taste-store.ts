@@ -6,7 +6,7 @@
  * couples, the partner invite and how the two tastes are resolved (S7).
  * Kept in localStorage so a refresh never loses answers; the design only carries the result.
  */
-import { answer, baseProfile, plan as getPlan, Profile, profileFromEvidence, proposeRooms, seedProfile, type Brief, type Choice, type Evidence, type Household, type Member, type Pair } from '@wright/engine'
+import { answer, baseProfile, plan as getPlan, Profile, profileFromEvidence, proposeRooms, seedProfile, tokenLabel, type Brief, type Choice, type Evidence, type Household, type Member, type Pair } from '@wright/engine'
 import { create } from 'zustand'
 
 const KEY = 'wright.taste.v1'
@@ -18,13 +18,16 @@ export const STEPS: TasteStep[] = ['who', 'live', 'talk', 'swipe', 'pairs', 'nev
 /** The partner's path: their own interview, deck, pairs and nevers, then S7 where you agree. */
 export const PARTNER_STEPS: TasteStep[] = ['live', 'talk', 'swipe', 'pairs', 'never', 'agree']
 
-/** One line of the designer interview; `heard` is what Wright read from a person's answer. */
-export interface Turn { role: 'designer' | 'person'; text: string; heard?: string[] }
+/**
+ * One line of the designer interview. A designer line may show photos (`show`); a person's line
+ * carries what the designer read from it (`marks`: their own words, and the reading in plain words).
+ */
+export interface Turn { role: 'designer' | 'person'; text: string; show?: string[]; picked?: string; marks?: { quote: string; label: string }[] }
 /** What the interview gathered beyond taste tokens: room wishes, places, things that stay. */
 export interface Notes { rooms: Record<string, string>; anchors: string[]; keep: string[] }
 /** One interview reply from the API (backend/routes/taste.py). */
 export interface InterviewTurn {
-  reply: string; quick: string[]; done: boolean; model?: string
+  reply: string; quick: string[]; done: boolean; model?: string; show?: string[]
   signals: { token: string; sign: 1 | -1; strength: number; quote: string }[]
   rooms: { room: string; feel: string }[]; anchors: string[]; keep: string[]; vetoes: string[]; life: string[]
 }
@@ -76,6 +79,8 @@ interface TasteState extends Saved {
   /** Designer interview: the first question, their answer, and what the designer heard and asks next. */
   opened: (reply: string, quick: string[]) => void
   said: (text: string) => void
+  /** They chose one of the photos the designer showed. */
+  picked: (card: string, others: string[], text: string) => void
   heard: (turn: InterviewTurn) => void
   skipTalk: () => void
   swiped: (card: string, verdict: 'keep' | 'pass' | 'love', loved: number[], disliked: number[]) => void
@@ -159,6 +164,14 @@ export const useTaste = create<TasteState>((set, get) => {
     setShared: (shared) => save({ shared, rounds: 0, asked: [] }),
     opened: (reply, quick) => { if (!get().chat.length) save({ chat: [{ role: 'designer', text: reply }], quick }) },
     said: (text) => save({ chat: [...get().chat, { role: 'person', text: text.slice(0, 1200) }], quick: [] }),
+    picked: (card, others, text) => {
+      // A photo chosen mid-conversation is a loved room; the others were seen and not chosen.
+      const evidence: Evidence[] = [...get().evidence, { kind: 'swipe', card, verdict: 'love' }, ...others.map((c): Evidence => ({ kind: 'swipe', card: c, verdict: 'pass' }))]
+      const chat = [...get().chat]
+      const d = chat.findLastIndex((m) => m.role === 'designer')
+      if (d >= 0) chat[d] = { ...chat[d]!, picked: card }
+      save({ chat: [...chat, { role: 'person', text }], quick: [], evidence, profile: refit(evidence, get().profile, get().lifestyle) })
+    },
     heard: (t) => {
       const said: Evidence[] = t.signals.map((x) => ({ kind: 'said', token: x.token, sign: x.sign, strength: x.strength, quote: x.quote.slice(0, 200) }))
       const evidence = [...get().evidence, ...said]
@@ -170,12 +183,12 @@ export const useTaste = create<TasteState>((set, get) => {
         rooms: { ...n.rooms, ...Object.fromEntries(t.rooms.map((r) => [r.room, r.feel])) },
         anchors: [...n.anchors, ...t.anchors].slice(0, 5), keep: [...n.keep, ...t.keep].slice(0, 6),
       }
-      // What the designer heard shows under their answer, as tokens the card turns into words.
+      // What the designer read from their answer: their own words (underlined) and the reading.
       const chat = [...get().chat]
       const last = chat.findLastIndex((m) => m.role === 'person')
-      if (last >= 0) chat[last] = { ...chat[last]!, heard: t.signals.map((x) => `${x.sign < 0 ? '!' : ''}${x.token}`) }
+      if (last >= 0) chat[last] = { ...chat[last]!, marks: t.signals.map((x) => ({ quote: x.quote, label: `${x.sign < 0 ? 'not ' : ''}${tokenLabel(x.token)}` })) }
       save({
-        chat: [...chat, { role: 'designer', text: t.reply }], quick: t.quick, talked: t.done, evidence, lifestyle, notes,
+        chat: [...chat, { role: 'designer', text: t.reply, ...(t.show?.length ? { show: t.show } : {}) }], quick: t.quick, talked: t.done, evidence, lifestyle, notes,
         profile: refit(evidence, { ...(cur ?? baseProfile()), vetoes }, lifestyle),
       })
     },

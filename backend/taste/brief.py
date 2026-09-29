@@ -33,6 +33,7 @@ Rules:
 - rooms: for up to 5 rooms, one line each (max 16 words) on how that room should feel for them. Always include reception (Egyptian homes receive guests there) and master.
 - tensions: up to 3 places where their evidence pulls two ways (e.g. kept both minimal and collected rooms; loves dark wood but wants light), each with how you will resolve it in the design (max 30 words). Only real tensions in the evidence; empty if none.
 - anchors / keep: the places and owned pieces they mentioned, cleaned up (empty if none).
+- Always address them directly as "you" — in the story, the rooms and the tensions. Never "they" or "the client".
 - Never invent facts about them that the evidence does not support."""
 
 

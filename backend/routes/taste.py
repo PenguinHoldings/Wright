@@ -28,6 +28,8 @@ class Turn(BaseModel):
 class InterviewRequest(BaseModel):
     messages: list[Turn] = Field(default_factory=list, max_length=20)
     lifestyle: list[str] = Field(default_factory=list, max_length=12)
+    name: str = Field(default="", max_length=40)
+    shown: int = Field(default=0, ge=0, le=10)
 
 
 @router.get("/interview/opening")
@@ -46,12 +48,12 @@ def interview_turn(req: InterviewRequest, user: models.User = Depends(get_actor)
     enforce_quota(session, user.id, "resolver")
     enforce_global(session, "resolver")
     try:
-        out, model, usage = llm.complete_json(interview.SYSTEM, interview.user_prompt(msgs, req.lifestyle), interview.SCHEMA, "interview_turn")
+        out, model, usage = llm.complete_json(interview.SYSTEM, interview.user_prompt(msgs, req.lifestyle, req.name, req.shown), interview.SCHEMA, "interview_turn")
     except ResolverFailure:
         # A model hiccup must not stall the conversation: the script carries on.
         return {**interview.fake_turn(msgs), "model": "wright-script"}
     record_usage(session, user.id, "resolver", meta={"model": model, "usage": usage, "agent": "taste-interview"})
-    return {**interview.clean(out, turns), "model": model}
+    return {**interview.clean(out, turns, req.shown), "model": model}
 
 
 class BriefRequest(BaseModel):
