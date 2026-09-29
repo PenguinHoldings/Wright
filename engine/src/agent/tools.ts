@@ -12,7 +12,7 @@ import { scoreTags, vetoed, type Profile } from '../taste/profile'
 import { SCALES } from '../taste/vocabulary'
 import { CustomPiece, SLOTS, SURFACES, type CatalogEntry, type Design, type Grade, type Slot, type Surface } from '../types'
 import { applyMoves } from '../taste/concept'
-import { compositionFor, type Kit } from './kit'
+import { compositionFor, type Kit, type KitStep } from './kit'
 import { around, check, describePlace, describeRoom, locate, toPlacements, WALLS, worldFor, type Piece, type Problem, type RoomWorld, type Where } from './room'
 
 export interface Session {
@@ -151,7 +151,7 @@ function search(s: Session, a: Action): string {
 }
 
 /** Finishes for a surface, best first, within the palette. */
-function rankFinishes(s: Session, surface: Surface, query: string): CatalogEntry[] {
+export function rankFinishes(s: Session, surface: Surface, query: string): CatalogEntry[] {
   const words = query.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2)
   return CATALOG.filter((e) => e.kind === 'finish' && e.category === surface && e.grade === s.grade)
     .filter((e) => !s.profile || !vetoed(s.profile, shownTags(e, s.profile)))
@@ -331,7 +331,17 @@ export function draftFromKit(s: Session): string[] {
     const top = rankFinishes(s, surface, query)[0]
     if (top) { s.finishes[surface] = top.id; log.push(`finish ${surface}: ${top.name}`) }
   }
-  for (const step of comp.steps) {
+  return [...log, ...laySteps(s, comp.steps)]
+}
+
+/**
+ * Lay a composition's steps into the room, in order: pick (catalogue search in the palette, or a
+ * made-to-measure piece), then place at the designer's spot or the first alternative that fits.
+ * Shared by kits and references — both are compositions written in spatial words.
+ */
+export function laySteps(s: Session, steps: readonly KitStep[]): string[] {
+  const log: string[] = []
+  for (const step of steps) {
     let entry: CatalogEntry | undefined
     if (step.custom) {
       const r = run(s, { tool: 'custom', slot: step.slot, name: step.custom.name, w: step.custom.w, d: step.custom.d, h: step.custom.h, colors: step.custom.colors, curved: step.custom.curved, material: step.custom.material })

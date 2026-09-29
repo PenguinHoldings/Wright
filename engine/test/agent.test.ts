@@ -96,7 +96,8 @@ describe('designer agent tools', () => {
     expect(r.layout.id).toBe('designer')
     expect(r.layout.placements.filter((p) => p.slot === 'lounge_chair')).toHaveLength(2)
     expect(r.furniture.sofa?.retailer).toBe('Workshop (custom)')
-    expect(r.layout.cameras[0]).toEqual(fixedCamera(plan, room))
+    expect(r.layout.cameras.find((c) => c.id === 'fixed')).toEqual(fixedCamera(plan, room))
+    expect(r.layout.cameras[0]!.id).toBe('photo')
     const laidOut: Plan = { ...plan, layouts: { ...plan.layouts, [room.id]: [r.layout] } }
     expect(validatePlan(laidOut, { requireAllSlots: false }).filter((i) => i.where.includes(room.id))).toEqual([])
     expect(planSvg(s.world)).toMatch(/sofa1/)

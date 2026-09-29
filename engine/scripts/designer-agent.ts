@@ -12,7 +12,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { plan as getPlan, resolveDesign, type Design } from '../src'
-import { AGENT_SYSTEM, applyToDesign, compositionFor, describeState, draftFromKit, kit as getKit, kitBrief, newSession, planSvg, run, sessionFromDesign, TURN_SCHEMA, worldFor, type Action, type Session } from '../src/agent'
+import { AGENT_SYSTEM, applyToDesign, compositionFor, describeState, draftFromKit, draftFromReference, kit as getKit, kitBrief, reference as getReference, referenceBrief, newSession, planSvg, run, sessionFromDesign, TURN_SCHEMA, worldFor, type Action, type Session } from '../src/agent'
 import { profileFromEvidence, tasteDesign } from '../src/taste'
 import { CLIENTS } from './agent-personas'
 import { askCodex } from './codex'
@@ -29,6 +29,8 @@ const planId = flag('--plan', 'compound-3br-165')
 const roomType = flag('--room', 'reception')
 const TURNS = Number(flag('--turns', '14'))
 const KIT = flag('--kit', '') ? getKit(flag('--kit', '')) : undefined
+/** Recreate a reference room (data/references/): laid in as the draft, the agent adapts it. */
+const REF = flag('--reference', '') ? getReference(flag('--reference', '')) : undefined
 const APP = flag('--app', 'http://localhost:3000')
 const API = flag('--api', 'http://localhost:8000')
 /** Revise a reviewed version from the senior designer's markup (and submit the next version). */
@@ -101,6 +103,14 @@ if (args.includes('--resume') && existsSync(statePath)) {
   log.push(`## Review v${reviewed.version}\n\n${results}\n`)
   await look(applyToDesign(session, base), 'review-before')
   console.log(`revising review ${reviewed.id} (${reviewed.markups.length} notes)`)
+} else if (REF) {
+  // Recreating a reference: its recipe, translated into this room, is the first draft (no model).
+  const draft = draftFromReference(session, REF)
+  results = `The reference has been laid in as your first draft:\n${draft.join('\n')}`
+  log.push(`## Reference draft\n\n\`\`\`\n${draft.join('\n')}\n\`\`\`\n`)
+  await look(applyToDesign(session, base), 'draft')
+  await drawPlan(session, 'plan-draft')
+  console.log(`reference draft: ${session.world.pieces.length} pieces`)
 } else if (KIT) {
   // Inside a kit, the designer's composition is the first draft (no model involved).
   const draft = draftFromKit(session)
@@ -119,7 +129,7 @@ for (let turn = startTurn; turn <= TURNS && !session.done; turn++) {
 
 THE CLIENT'S BRIEF (${client.name}): ${client.brief}
 Never: ${client.vetoes.join(', ') || 'nothing'}. Grade: Super Lux. Furniture budget for this room: about EGP 450,000.${client.seats ? ` Seats needed at the table: ${client.seats}.` : ''}
-${KIT ? `\n${kitBrief(KIT, composition?.note)}\n` : ''}
+${KIT ? `\n${kitBrief(KIT, composition?.note)}\n` : ''}${REF ? `\n${referenceBrief(REF)}\n` : ''}
 TURN ${turn} of ${TURNS}${turn >= TURNS - 1 ? ' — finish now: fix errors and call done.' : ''}
 
 THE ROOM NOW:

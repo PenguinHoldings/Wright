@@ -33,6 +33,23 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-09-30 — References and the ceiling test
+
+- **Direction (owner):** results come from real curated references, the way a designer works.
+  Pipeline: library → match → translate (no model) → adapt (agent) → review → present in our 3D.
+- **Built:** `data/references/` + `engine/src/agent/reference.ts` (schema, `referencesFor`,
+  `draftFromReference`, `referenceBrief`); `laySteps` shared with kits; `designer-agent.ts
+  --reference <id>`; `engine/scripts/reference-build.ts`; the photographer's cameras
+  (`photoCameras`, `photo` / `photo-dining`) and `photo-shots.ts`; `engine/test/reference.test.ts`
+  (translates into every reception it fits with no errors).
+- **Ceiling test result:** a hand-faithful recreation still looks cheap beside the photo — the
+  ceiling is **assets and materials**, not the agent (details in `docs/designer-agent.md`
+  §References). Next: material/texture library, hero models, real art, colour-filtered search;
+  then decompose more references (needs a vision model: OpenCode quota low, Claude CLI needs the
+  owner's `/login`).
+- **Known bugs:** wall art/mirror at `elevation` not visible in the photo view; decor cushions
+  ignore vetoes (grey despite a grey veto).
+
 ## 2026-09-30 — Signature kits, senior designer review, styling
 
 The plan agreed with the owner: the agent designs INSIDE a real designer's **signature kit**

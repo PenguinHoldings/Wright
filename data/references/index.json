@@ -1,0 +1,42 @@
+[
+  {
+    "id": "salon-cream-travertine",
+    "title": "Cream salon on travertine",
+    "image": "/taste/deck/salon-cream-travertine.jpg",
+    "source": "study — stands in for a licensed designer project",
+    "room": "reception",
+    "palette": [
+      { "name": "cream", "hex": "#ece6da", "share": 0.42 },
+      { "name": "travertine", "hex": "#d6c8ae", "share": 0.28 },
+      { "name": "pale oak", "hex": "#c9ab82", "share": 0.12 },
+      { "name": "linen", "hex": "#e4dccd", "share": 0.12 },
+      { "name": "olive", "hex": "#6f7652", "share": 0.06 }
+    ],
+    "moves": [
+      "one long curved sofa and two round tub chairs close around a heavy stone table — soft shapes against a hard one",
+      "everything tone on tone: cream, travertine and pale oak, with olive green only in plants and a cushion or two",
+      "the focal wall holds one large tonal artwork over a low, long oak sideboard — nothing else on that wall",
+      "a thick rug big enough that every seat's front legs stand on it",
+      "a tall olive tree in the corner by the window gives the only height",
+      "surfaces nearly bare: a bowl, a vase with a branch, a stack of books"
+    ],
+    "surfaces": { "floor": "marble polished stone cream", "walls": "limewash plaster", "ceiling": "cove shadow gap" },
+    "when": { "minLong": 5, "minShort": 3.8 },
+    "steps": [
+      { "id": "sideboard", "slot": "sideboard", "query": "oak sideboard low long", "where": { "wall": "focal", "along": "seating" } },
+      { "id": "art", "slot": "wall_art", "query": "abstract art large beige", "where": { "wall": "focal", "along": "seating", "elevation": 1.2 }, "optional": true },
+      { "id": "rug", "slot": "rug", "custom": { "name": "Thick cream wool rug", "w": 3.6, "d": 2.8, "h": 0.02, "colors": [{ "part": "field", "hex": "#e8e1d3" }, { "part": "border", "hex": "#e2dacb" }], "material": "hand-knotted wool" }, "where": { "in_front_of": "sideboard", "distance": 0.9 } },
+      { "id": "coffee", "slot": "coffee_table", "custom": { "name": "Travertine plinth table", "w": 1.35, "d": 0.95, "h": 0.36, "curved": true, "colors": [{ "part": "top", "hex": "#d9ccb4" }, { "part": "base", "hex": "#cfc0a4" }], "material": "honed travertine" }, "where": { "over": "rug" } },
+      { "id": "sofa", "slot": "sofa", "custom": { "name": "Curved boucle sofa", "w": 3.4, "d": 1.05, "h": 0.72, "curved": true, "colors": [{ "part": "upholstery", "hex": "#ebe5d9" }, { "part": "cushions", "hex": "#e2dbcc" }, { "part": "legs", "hex": "#d8cfbd" }], "material": "cream boucle" }, "where": { "facing": "coffee", "distance": 0.45 }, "alt": [{ "facing": "coffee", "distance": 0.4 }] },
+      { "id": "chair_l", "slot": "armchair", "custom": { "name": "Boucle tub chair", "w": 0.9, "d": 0.85, "h": 0.72, "curved": true, "colors": [{ "part": "upholstery", "hex": "#ebe5d9" }, { "part": "cushions", "hex": "#e2dbcc" }, { "part": "legs", "hex": "#d8cfbd" }], "material": "cream boucle" }, "where": { "facing": "sofa", "distance": 2.1, "offset": -1.1 }, "alt": [{ "facing": "sofa", "distance": 1.9, "offset": -0.9 }] },
+      { "id": "chair_r", "slot": "armchair", "custom": { "name": "Boucle tub chair", "w": 0.9, "d": 0.85, "h": 0.72, "curved": true, "colors": [{ "part": "upholstery", "hex": "#ebe5d9" }, { "part": "cushions", "hex": "#e2dbcc" }, { "part": "legs", "hex": "#d8cfbd" }], "material": "cream boucle" }, "where": { "facing": "sofa", "distance": 2.1, "offset": 1.1 }, "alt": [{ "facing": "sofa", "distance": 1.9, "offset": 0.9 }] },
+      { "id": "drum", "slot": "side_table", "custom": { "name": "Travertine drum", "w": 0.5, "d": 0.5, "h": 0.5, "curved": true, "colors": [{ "part": "top", "hex": "#d9ccb4" }, { "part": "base", "hex": "#cfc0a4" }], "material": "honed travertine" }, "where": { "beside": "sofa", "side": "left", "gap": 0.1 }, "alt": [{ "beside": "sofa", "side": "right", "gap": 0.1 }, { "beside": "chair_l", "side": "right", "gap": 0.1 }, { "beside": "chair_r", "side": "left", "gap": 0.1 }], "optional": true }
+    ],
+    "styling": [
+      { "kind": "floor_plant", "corner": "NW", "h": 1.9 },
+      { "kind": "vase", "over": "sideboard" },
+      { "kind": "bowl", "over": "coffee" },
+      { "kind": "books", "over": "sideboard" }
+    ]
+  }
+]

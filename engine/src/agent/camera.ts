@@ -5,10 +5,37 @@
  */
 import { planGeometry } from '../geometry'
 import type { CameraPreset, Plan, Room } from '../types'
+import { anchors, worldFor } from './room'
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 
 export const FIXED_CAMERA = 'fixed'
+
+export const PHOTO_CAMERA = 'photo'
+export const PHOTO_DINING_CAMERA = 'photo-dining'
+
+/**
+ * How an interiors photographer shoots a room: square-on to the focal wall, one-point perspective,
+ * from the opposite wall at a little below eye height — so the composition (the axis, the pairs,
+ * the empty wall) reads at a glance. One for the seating zone, and one for the dining zone in a
+ * long room. From the room's shape alone, like the fixed camera.
+ */
+export function photoCameras(plan: Plan, room: Room): CameraPreset[] {
+  const world = worldFor(plan, room)
+  const a = anchors(world)
+  const { x, y, w, h } = room
+  const shot = (id: string, label: string, t: number): CameraPreset => {
+    // t is along the focal wall; stand 0.4 m off the opposite wall, look at the focal wall.
+    const on = (wall: string, dist: number): [number, number] =>
+      wall === 'N' ? [x + t, y + h - dist] : wall === 'S' ? [x + t, y + dist] : wall === 'W' ? [x + dist, y + t] : [x + w - dist, y + t]
+    const eye = on(a.opposite, 0.4)
+    const target = on(a.focal, 0.2)
+    return { id, label, eye: [r2(eye[0]), r2(eye[1]), 1.3], target: [r2(target[0]), r2(target[1]), 1.0], fov: 60 }
+  }
+  const cams = [shot(PHOTO_CAMERA, `${room.name} (photograph)`, a.seating)]
+  if (a.long) cams.push(shot(PHOTO_DINING_CAMERA, `${room.name} (dining)`, a.dining))
+  return cams
+}
 
 export function fixedCamera(plan: Plan, room: Room): CameraPreset {
   const { x, y, w, h } = room

@@ -101,6 +101,28 @@ notes (`--review <id>`) and submits the next version (`parent_id`). Reviewers ar
 `style` places plants, vases, bowls and books by the same spatial words (on a piece with `over`);
 a styled room drops the automatic corner plants (`arrangement.styling` → `decor.ts`).
 
+## References (2026-09-30)
+
+A designer works from precedents, not from nothing. A **reference** (`data/references/`,
+`engine/src/agent/reference.ts`) is a curated room decomposed into a recipe: palette by share of
+the view, the moves that make it work (in words), surfaces, and pieces as kit steps (catalogue words
+or made-to-measure specs, placed by spatial words with alternatives), plus styling. Because it is
+spatial words, it **translates** into any room of its type that is big enough (`referencesFor`);
+`draftFromReference` lays it in with no model, and `designer-agent.ts --reference <id>` hands the
+agent the draft plus `referenceBrief` (keep the moves, adapt, don't redesign). Pipeline shape:
+**library → match (profile ↔ references) → translate (no model) → adapt (agent) → review → present.**
+Kits and references share the step machinery (`laySteps`).
+
+**Ceiling test** (`engine/scripts/reference-build.ts`, then `photo-shots.ts`): the reference
+recreated with no model, beside its photograph. The composition carries over; the look does not.
+What's missing is all assets and rendering, not layout: curved pieces come out as boxy generic
+templates, no fabric/stone/wood texture (bouclé, travertine, oak all flat colour), IKEA picks
+ignore colour (a white sideboard for "oak"), no real artwork (the wall-art pick is a mirror and
+doesn't show), the stone-floor query lands on a wood-look tile, no sheer curtains. Next
+investment: a material library (CC0 PBR textures: bouclé, travertine, oak, linen, plaster), a
+handful of hero models (curved sofa, tub chair, plinth table, drum), real art panels, and colour
+as a hard filter in catalogue search.
+
 ## Files
 
 `engine/src/agent/` — `room.ts` (world, verbs, checker), `tools.ts` (the tool surface and state

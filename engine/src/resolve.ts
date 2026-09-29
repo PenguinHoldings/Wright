@@ -8,7 +8,7 @@
 import { CATALOG, entry, look as getLook, maybeEntry, plan as getPlan } from './data'
 import { compileStyle, rankOptions } from './taste/compiler'
 import { roomProfile } from './taste/household'
-import { fixedCamera } from './agent/camera'
+import { fixedCamera, photoCameras } from './agent/camera'
 import { ensureCustom } from './custom'
 import { autoLayout } from './layout/auto'
 import { ensurePlan } from './layout/draft'
@@ -139,7 +139,7 @@ export function pieceFor(x: ResolvedRoom, p: SlotPlacement): CatalogEntry | unde
 
 /** A room arranged by the designer agent: its placements, the room's kitchen runs, the fixed camera. */
 function arranged(plan: Plan, room: Room, base: LayoutVariant, a: NonNullable<Design['rooms'][string]['arrangement']>): LayoutVariant {
-  return { id: 'designer', name: 'Arranged by your designer', placements: a.placements, fixtures: base.fixtures, cameras: [fixedCamera(plan, room), ...base.cameras] }
+  return { id: 'designer', name: 'Arranged by your designer', placements: a.placements, fixtures: base.fixtures, cameras: [...photoCameras(plan, room), fixedCamera(plan, room), ...base.cameras] }
 }
 
 export function resolveDesign(design: Design): ResolvedDesign {
