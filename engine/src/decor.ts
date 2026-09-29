@@ -10,6 +10,8 @@ import { footprint, planGeometry, type Box } from './geometry'
 import { LAMPS, LIBRARY, STYLING, libraryAsset } from './library'
 import type { ResolvedDesign } from './resolve'
 import { profilePalette } from './taste/palette'
+import { vetoed } from './taste/profile'
+import { colourTags } from './taste/tagger'
 import { BEDROOMS, type AssetRef, type ModelSpec, type Vec2 } from './types'
 
 export interface SceneDecor {
@@ -55,9 +57,14 @@ function level(r: ResolvedDesign): Level {
 /** Colours for styling: sheer curtains near the base, accents for cushions and throws. */
 function palette(r: ResolvedDesign) {
   if (r.design.taste) {
-    const p = profilePalette(r.design.taste)
-    const warm = (r.design.taste.scales.temperature?.[0] ?? 0) > 0.3
-    return { curtain: lighten(p.secondary, 0.12), rod: p.metal, accent: p.accent, second: p.secondary, pot: warm ? '#b8653f' : p.stone, stone: p.stone, wood: p.wood }
+    const t = r.design.taste
+    const p = profilePalette(t)
+    const warm = (t.scales.temperature?.[0] ?? 0) > 0.3
+    // Never a colour the client ruled out: a vetoed accent falls back to their secondary, then stone.
+    const ok = (hex: string) => !vetoed(t, colourTags(hex, 'parsed'))
+    const second = ok(p.secondary) ? p.secondary : p.stone
+    const accent = ok(p.accent) ? p.accent : ok(second) ? lighten(second, 0.1) : '#e8e0d2'
+    return { curtain: lighten(second, 0.12), rod: p.metal, accent, second, pot: warm ? '#b8653f' : p.stone, stone: p.stone, wood: p.wood }
   }
   const role = (...names: string[]) => names.map((n) => r.look.palette.find((c) => c.role === n)?.hex).find(Boolean)
   const base = role('walls', 'textile') ?? '#ede6da'
@@ -121,7 +128,7 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
     const at: Vec2 = side === 'S' ? [o.at[0], o.at[1] + inset] : side === 'N' ? [o.at[0], o.at[1] - inset] : side === 'W' ? [o.at[0] + inset, o.at[1]] : [o.at[0] - inset, o.at[1]]
     const wallLen = horizontal ? room.w : room.h
     const width = Math.min(o.width + 0.8, wallLen - 0.1)
-    add(roomId, 'curtain', model('curtain', { width, height: r.plan.wallHeight - 0.08, panel: Math.min(0.55, width / 2 - 0.05), depth: 0.12 }, { fabric: pal.curtain, rod: pal.rod }), at, rot, 0)
+    add(roomId, 'curtain', model('curtain', { width, height: r.plan.wallHeight - 0.08, panel: Math.min(0.55, width / 2 - 0.05), depth: 0.12 }, { fabric: r.design.rooms[roomId]?.arrangement?.soft?.curtain ?? pal.curtain, rod: pal.rod }), at, rot, 0)
   }
 
   const cushions = lv === 'layered' ? 4 : lv === 'normal' ? 3 : 2
@@ -132,10 +139,13 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       // Along the back of the seat, facing into the room.
       // Real sofas have deep backs: sit the cushions well forward of the back edge.
       const back: Vec2 = [a.at[0] - f[0] * (a.dims.d / 2 - 0.4), a.at[1] - f[1] * (a.dims.d / 2 - 0.4)]
-      const span = Math.min(a.dims.w - 0.7, 0.55 * (cushions - 1))
-      for (let i = 0; i < cushions; i++) {
-        const t = -span / 2 + (span * i) / (cushions - 1)
-        const colour = i % 2 === 0 ? pal.accent : pal.second
+      // The designer's own cushions when they chose them, else the palette's accent and secondary.
+      const chosen = r.design.rooms[a.roomId]?.arrangement?.soft?.cushions
+      const n = chosen?.length ?? cushions
+      const span = n > 1 ? Math.min(a.dims.w - 0.7, 0.55 * (n - 1)) : 0
+      for (let i = 0; i < n; i++) {
+        const t = n > 1 ? -span / 2 + (span * i) / (n - 1) : 0
+        const colour = chosen?.[i] ?? (i % 2 === 0 ? pal.accent : pal.second)
         add(a.roomId, 'cushion', model('cushion', { width: 0.45, height: 0.45, depth: 0.14 }, { fabric: colour }), [back[0] + w[0] * t, back[1] + w[1] * t], a.rot, 0.42)
       }
     }
@@ -189,7 +199,9 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       const d = add(x.room.id, plant && s.kind === 'floor_plant' ? 'plant' : 'vase', plant && s.kind === 'floor_plant'
         ? model('plant', { width: 0.6, depth: 0.6, height: Math.min(1.9, h) }, { pot: pal.pot, leaves: '#56663f' })
         : model('vase', { width: 0.2, depth: 0.2, height: Math.min(0.6, h) }, { vase: pal.stone, stems: '#6f7a4f' }), s.at, s.rot, s.elevation)
-      scan(d, s.kind === 'floor_plant' ? styling?.floorPlants : s.kind === 'vase' ? styling?.vases : styling?.tabletop, s.kind === 'floor_plant' ? h : undefined)
+      // A tall floor plant is a tree: the olive a designer stands by the window (scripts/hero.mjs).
+      const tree = s.kind === 'floor_plant' && h >= 1.7 && LIBRARY.wright_olive_tree ? ['wright_olive_tree'] : undefined
+      scan(d, tree ?? (s.kind === 'floor_plant' ? styling?.floorPlants : s.kind === 'vase' ? styling?.vases : styling?.tabletop), s.kind === 'floor_plant' ? h : undefined)
     }
   }
 

@@ -29,6 +29,8 @@ export interface Session {
   require: { seats?: number }
   /** Styling the designer places: plants, vases, bowls, books (the `style` tool). */
   styling: Styling[]
+  /** Soft goods: the sofa's cushions (left to right) and the curtain fabric, as colours. */
+  soft: { cushions?: string[]; curtain?: string }
   done: boolean
   note: string
 }
@@ -36,7 +38,7 @@ export interface Session {
 export function newSession(world: RoomWorld, grade: Grade, profile?: Profile, budget?: number, kit?: Kit, require: Session['require'] = {}): Session {
   // Inside a kit, the client's taste is read through the designer's: the kit's moves apply on top.
   const p = profile && kit ? applyMoves(profile, kit.moves) : profile
-  return { world, grade, profile: p, custom: [], finishes: {}, budget, kit, require, styling: [], done: false, note: '' }
+  return { world, grade, profile: p, custom: [], finishes: {}, budget, kit, require, styling: [], soft: {}, done: false, note: '' }
 }
 
 /** Does a product sit inside the kit's palette? (Owned pieces always do.) */
@@ -299,6 +301,7 @@ export function sessionFromDesign(d: Design, roomId: string, profile?: Profile, 
   const s = newSession(worldFor(plan, room), d.rooms[roomId]?.grade ?? d.grade, profile, undefined, kit, require)
   s.custom = [...(d.custom ?? [])]
   s.finishes = { ...(d.rooms[roomId]?.finishes ?? {}) }
+  s.soft = { ...(d.rooms[roomId]?.arrangement?.soft ?? {}) }
   s.styling = (d.rooms[roomId]?.arrangement?.styling ?? []).map((x, i) => ({ id: `${x.kind.replace('_', '')}${i + 1}`, kind: x.kind, at: [x.at[0], x.at[1]], rot: x.rot, elevation: x.elevation, ...(x.height ? { height: x.height } : {}) }))
   const counts = new Map<string, number>()
   for (const p of d.rooms[roomId]?.arrangement?.placements ?? []) {
@@ -445,7 +448,7 @@ export function applyToDesign(s: Session, d: Design): Design {
   return {
     ...d,
     custom: [...others, ...s.custom],
-    rooms: { ...d.rooms, [roomId]: { ...cur, finishes: { ...cur.finishes, ...s.finishes }, arrangement: { placements: toPlacements(w(s)), ...(s.note ? { note: s.note } : {}), ...(s.styling.length ? { styling: s.styling.map(({ id: _id, ...x }) => x) } : {}) } } },
+    rooms: { ...d.rooms, [roomId]: { ...cur, finishes: { ...cur.finishes, ...s.finishes }, arrangement: { placements: toPlacements(w(s)), ...(s.note ? { note: s.note } : {}), ...(s.styling.length ? { styling: s.styling.map(({ id: _id, ...x }) => x) } : {}), ...(s.soft.cushions || s.soft.curtain ? { soft: s.soft } : {}) } } },
   }
 }
 const w = (s: Session) => s.world

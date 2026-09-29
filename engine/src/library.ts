@@ -9,7 +9,8 @@
 import data from './library-data.json'
 import type { AssetRef, CatalogEntry } from './types'
 
-export interface LibraryModel { name: string; dims: { w: number; d: number; h: number }; author: string; license: string; source: string }
+/** `stretch`: modelled to be built to any size (scripts/hero.mjs), so it scales per axis to the order. */
+export interface LibraryModel { name: string; dims: { w: number; d: number; h: number }; author: string; license: string; source: string; stretch?: boolean }
 
 export const LIBRARY = data as Record<string, LibraryModel>
 

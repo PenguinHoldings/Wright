@@ -7,7 +7,8 @@
 import { CATALOG, maybeEntry, registerEntry } from './data'
 import { registerTags } from './taste/pool'
 import { colourTags, mainColour, mergeTags, wordTags } from './taste/tagger'
-import type { CatalogEntry, CustomPiece, Design, Grade, Slot } from './types'
+import { LIBRARY, libraryAsset } from './library'
+import type { AssetRef, CatalogEntry, CustomPiece, Design, Grade, Slot } from './types'
 
 /** The slot's parametric model to build from: a procedural entry, else any entry's fallback recipe. */
 function template(slot: Slot): CatalogEntry | undefined {
@@ -15,7 +16,25 @@ function template(slot: Slot): CatalogEntry | undefined {
   return all.find((e) => !e.asset) ?? all[0]
 }
 
-const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)]! : 0 }
+/**
+ * Hero models (scripts/hero.mjs) for the shapes curated rooms are built on: a custom piece whose
+ * slot and words match is drawn with the real shape and material instead of the slot's box.
+ */
+const HEROES: { slot: Slot; words: RegExp; id: string }[] = [
+  { slot: 'sofa', words: /curv|boucl/, id: 'wright_curved_sofa' },
+  { slot: 'armchair', words: /tub|barrel|boucl/, id: 'wright_tub_chair' },
+  { slot: 'lounge_chair', words: /tub|barrel|boucl/, id: 'wright_tub_chair' },
+  { slot: 'coffee_table', words: /plinth|travertin/, id: 'wright_plinth_table' },
+  { slot: 'side_table', words: /drum/, id: 'wright_drum_table' },
+  { slot: 'sideboard', words: /floating.*oak|oak.*floating/, id: 'wright_floating_sideboard' },
+]
+export function heroFor(c: Pick<CustomPiece, 'slot' | 'name' | 'material'>): AssetRef | null {
+  const words = `${c.name} ${c.material}`.toLowerCase()
+  const h = HEROES.find((x) => x.slot === c.slot && x.words.test(words) && LIBRARY[x.id])
+  return h ? libraryAsset(h.id) : null
+}
+
+const median =(xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)]! : 0 }
 
 /** A workshop estimate: the slot's median price at the grade, scaled by footprint (area^0.7). */
 export function estimate(slot: Slot, grade: Grade, dims: { w: number; d: number }): number {
@@ -43,7 +62,7 @@ export function customEntry(c: CustomPiece): CatalogEntry {
     id: c.id, kind: 'furniture', category: c.slot, name: c.name, description: `Made to measure${c.material ? ` in ${c.material}` : ''}, ${c.dims.w.toFixed(2)} × ${c.dims.d.toFixed(2)} m.`,
     brand: null, retailer: c.owned ? 'Already yours' : 'Workshop (custom)', url: null, image: null,
     price_egp: c.owned ? 0 : estimate(c.slot, c.grade, c.dims), unit: 'piece', grade: c.grade, unbound: true, source: null,
-    dims: c.dims, model: t?.model ? { recipe: t.model.recipe, params, colors } : null, asset: null, material: null,
+    dims: c.dims, model: t?.model ? { recipe: t.model.recipe, params, colors } : null, asset: heroFor(c), material: null,
   }
 }
 

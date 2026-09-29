@@ -32,7 +32,7 @@ const token = (d: Design) => {
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-gpu', '--use-angle=d3d11', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 1200, height: 800 } })
 for (const [name, d] of designs) {
-  for (const cam of ['photo', 'photo-dining']) {
+  for (const cam of flag('--cams', 'photo,photo-dining').split(',')) {
     await page.goto(`${flag('--app', 'http://localhost:3000')}/bake?d=${token(d)}&room=${roomId}&cam=${cam}`)
     await page.waitForFunction(() => document.querySelector('[data-testid=status]')?.textContent === 'ready', null, { timeout: 120000 }).catch(() => {})
     await page.waitForTimeout(2000)

@@ -242,7 +242,7 @@ export function itemNode(id: string, levelId: string, item: SceneItem, mats: Mat
     const { width = 1.2, height = 0.9, frame = 0.03 } = item.model.params
     // A made-to-measure piece has no look of its own: a tonal print suits any palette.
     const look = item.catalogId.split('.')[0] ?? ''
-    const art = mats.artRef(look === 'custom' ? 'sand-linen' : look, width - 2 * frame, height - 2 * frame)
+    const art = mats.artRef(look === 'custom' ? 'tonal' : look, width - 2 * frame, height - 2 * frame)
     if (art) slots.panel = art
   }
   return ProceduralItemNode.parse({
@@ -283,7 +283,10 @@ export function decorNode(id: string, levelId: string, d: SceneDecor, mats?: Mat
  */
 export function assetScale(asset: NonNullable<SceneItem['asset']>, dims: SceneItem['dims'], real: SceneItem['dims']): [number, number, number] {
   if (asset.kind === 'library') {
-    const m = LIBRARY[asset.id]?.dims ?? dims
+    const lib = LIBRARY[asset.id]
+    const m = lib?.dims ?? dims
+    // Our own made-to-measure models are built to the order; scans keep their proportions.
+    if (lib?.stretch) return [dims.w / m.w, dims.h / m.h, dims.d / m.d]
     const s = Math.min(dims.w / m.w, dims.d / m.d, dims.h / m.h)
     return [s, s, s]
   }

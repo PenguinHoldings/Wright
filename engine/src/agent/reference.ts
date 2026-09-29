@@ -27,6 +27,8 @@ export const Reference = z.object({
   surfaces: z.object({ floor: z.string().optional(), walls: z.string().optional(), ceiling: z.string().optional() }).default({}),
   steps: z.array(KitStep),
   styling: z.array(z.object({ kind: z.enum(STYLE_KINDS), corner: z.enum(['NE', 'NW', 'SE', 'SW']).optional(), over: z.string().optional(), h: z.number().optional() })).default([]),
+  /** Its soft goods: the sofa's cushions left to right, the curtain fabric. */
+  soft: z.object({ cushions: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).max(6).optional(), curtain: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional() }).default({}),
   /** Smallest room it translates into (long and short side, metres). */
   when: z.object({ minLong: z.number().default(0), minShort: z.number().default(0) }).default({ minLong: 0, minShort: 0 }),
 })
@@ -50,6 +52,7 @@ export function draftFromReference(s: Session, ref: Reference): string[] {
     if (top) { s.finishes[surface] = top.id; log.push(`finish ${surface}: ${top.name}`) }
   }
   log.push(...laySteps(s, ref.steps))
+  s.soft = { ...ref.soft }
   for (const st of ref.styling) log.push(run(s, { tool: 'style', kind: st.kind, corner: st.corner, over: st.over, h: st.h } as never).split('\n')[0]!)
   return log
 }

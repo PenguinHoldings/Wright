@@ -28,9 +28,16 @@ export function photoCameras(plan: Plan, room: Room): CameraPreset[] {
     // t is along the focal wall; stand 0.4 m off the opposite wall, look at the focal wall.
     const on = (wall: string, dist: number): [number, number] =>
       wall === 'N' ? [x + t, y + h - dist] : wall === 'S' ? [x + t, y + dist] : wall === 'W' ? [x + dist, y + t] : [x + w - dist, y + t]
-    const eye = on(a.opposite, 0.4)
-    const target = on(a.focal, 0.2)
-    return { id, label, eye: [r2(eye[0]), r2(eye[1]), 1.3], target: [r2(target[0]), r2(target[1]), 1.0], fov: 60 }
+    // A three-quarter view: from the opposite wall but off to one side (the side with more room),
+    // so the seating group isn't a row of sofa backs and the focal wall still reads whole.
+    const L = a.focal === 'N' || a.focal === 'S' ? w : h
+    const side = t < L / 2 ? 1 : -1
+    const eyeT = Math.min(L - 0.5, Math.max(0.5, t + side * Math.min(L * 0.32, 2.2)))
+    const at = (tt: number, wall: string, dist: number): [number, number] =>
+      wall === 'N' ? [x + tt, y + h - dist] : wall === 'S' ? [x + tt, y + dist] : wall === 'W' ? [x + dist, y + tt] : [x + w - dist, y + tt]
+    const eye = at(eyeT, a.opposite, 0.35)
+    const target = on(a.focal, 0.6)
+    return { id, label, eye: [r2(eye[0]), r2(eye[1]), 1.35], target: [r2(target[0]), r2(target[1]), 0.8], fov: 58 }
   }
   const cams = [shot(PHOTO_CAMERA, `${room.name} (photograph)`, a.seating)]
   if (a.long) cams.push(shot(PHOTO_DINING_CAMERA, `${room.name} (dining)`, a.dining))

@@ -53,7 +53,7 @@ export interface MaterialBundle {
   artRef: (look: string, width: number, height: number) => string | null
 }
 
-export const ART_LOOKS = ['sand-linen', 'quiet-luxury', 'neo-classic', 'boho']
+export const ART_LOOKS = ['sand-linen', 'quiet-luxury', 'neo-classic', 'boho', 'tonal']
 
 export const BACKPLATES = ['compound-garden', 'compound-pool']
 

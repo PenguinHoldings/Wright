@@ -196,5 +196,23 @@
   },
   "wright_basin": {
     "baked": true
+  },
+  "wright_curved_sofa": {
+    "baked": true
+  },
+  "wright_tub_chair": {
+    "baked": true
+  },
+  "wright_plinth_table": {
+    "baked": true
+  },
+  "wright_drum_table": {
+    "baked": true
+  },
+  "wright_floating_sideboard": {
+    "baked": true
+  },
+  "wright_olive_tree": {
+    "baked": true
   }
 }
