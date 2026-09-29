@@ -28,6 +28,11 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
+/* Paper grain: fractal noise, very faint, tiled. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 html, body { background: var(--color-ground); color: var(--color-ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 .tabular { font-variant-numeric: tabular-nums; }
@@ -46,10 +51,24 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webk
 .folio-paper {
   background-color: var(--color-paper);
   background-image:
+    var(--grain),
     linear-gradient(color-mix(in srgb, var(--color-blueline) 22%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in srgb, var(--color-blueline) 22%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-size: 180px 180px, 28px 28px, 28px 28px;
   color: var(--color-graphite);
+}
+/* The desk under the sheets: a coloured surface with paper grain (--desk is set per sheet). */
+.desk {
+  background-color: var(--desk, #e7d5cb);
+  background-image: var(--grain);
+  background-size: 180px 180px;
+}
+/* Cork pinboard. */
+.cork {
+  background-color: #c49a6c;
+  background-image: var(--grain), radial-gradient(rgba(90, 55, 25, 0.35) 0.8px, transparent 1.2px), radial-gradient(rgba(255, 230, 190, 0.3) 0.8px, transparent 1.2px);
+  background-size: 180px 180px, 7px 7px, 11px 11px;
+  background-position: 0 0, 0 0, 3px 5px;
 }
 /* A hand-drawn outline: an irregular radius reads as a pen line, not a component. */
 .hand-box { border: 1.5px solid currentColor; border-radius: 255px 14px 225px 16px / 16px 225px 14px 255px; }

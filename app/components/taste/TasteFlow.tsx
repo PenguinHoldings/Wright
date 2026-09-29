@@ -12,6 +12,7 @@ import { ArrowLeft, Loader2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
+import { chipsFor, CoffeeRing, Desk, PaintChips, Stamp, Swatch, Tile, type DeskTone } from '@/components/folio/Desk'
 import { Action, FolioHeader, HandChip, SheetTitle } from '@/components/folio/Folio'
 import { Note, Strike } from '@/components/folio/Pen'
 import { track } from '@/lib/analytics'
@@ -28,6 +29,23 @@ const SHEET: Record<TasteStep, string> = {
   who: 'The client', live: 'The client', talk: 'Conversation', swipe: 'References', pairs: 'In your home', never: 'Never', card: 'The brief', agree: 'Where you agree',
 }
 
+/** Each sheet lies on its own colour of desk, from the materials of a Cairo home. */
+const TONE: Record<TasteStep, DeskTone> = { who: 'plaster', live: 'plaster', talk: 'nile', swipe: 'sage', pairs: 'ochre', never: 'clay', card: 'plaster', agree: 'nile' }
+
+/** What lies on the desk around each sheet (wide screens only; under the sheet's edges). */
+function DeskObjects({ step, profile }: { step: TasteStep; profile: Profile | null }) {
+  const chips = chipsFor(profile)
+  switch (step) {
+    case 'who': case 'live': return <><Swatch style={{ left: -98, top: 96 }} /><Tile style={{ right: -84, top: 300 }} /></>
+    case 'talk': return <><PaintChips chips={chips} style={{ right: -112, top: 120 }} /><CoffeeRing style={{ left: -78, top: 430 }} /></>
+    case 'swipe': return <><Tile style={{ left: -86, top: 150 }} /><Swatch color={chips[2]!.hex} label={`${chips[2]!.name}, woven`} style={{ right: -98, top: 560 }} /></>
+    case 'pairs': return <PaintChips chips={chips} style={{ left: -116, top: 110 }} />
+    case 'never': return <><Stamp top="NEVER" bottom="STRUCK OFF" style={{ left: -92, top: 150 }} /><Swatch color="#9e8f7e" label="not this" style={{ right: -98, top: 330 }} /></>
+    case 'card': return <><PaintChips chips={chips} style={{ right: -112, top: 90 }} /><Swatch color={chips[0]!.hex} label={`${chips[0]!.name}, linen`} style={{ left: -98, top: 360 }} /></>
+    default: return null
+  }
+}
+
 const TITLES: Record<TasteStep, string> = {
   who: "Who's designing?", live: 'How you live', talk: 'Tell me how you live.', swipe: 'Could you live here?', pairs: 'Which feels more like home?',
   never: 'Anything you never want?', card: 'Your brief', agree: 'Where you agree',
@@ -37,6 +55,7 @@ export default function TasteFlow({ planId }: { planId: string }) {
   const step = useTaste((s) => s.step)
   const begin = useTaste((s) => s.begin)
   const go = useTaste((s) => s.go)
+  const profile = useTaste((s) => s.profile)
   const client = useTaste((s) => (s.household === 'couple' && s.names.partner ? `${s.names.me} & ${s.names.partner}` : s.names.me))
   useEffect(() => { begin(planId) }, [begin, planId])
   const partner = useTaste((s) => !!s.invite)
@@ -48,18 +67,20 @@ export default function TasteFlow({ planId }: { planId: string }) {
   const sheetNo = sheets.indexOf(SHEET[step]) + 1
 
   return (
-    <main className="folio-paper min-h-dvh">
+    <main className="min-h-dvh">
       <FolioHeader client={client} sheet={{ no: sheetNo, of: sheets.length, title: SHEET[step] }} right={index > 0 && step !== 'pairs' && step !== 'swipe' ? (
         <button data-testid="taste-back" onClick={() => go(steps[index - 1]!)} className="flex items-center gap-1 text-[13px] text-pencil hover:text-graphite"><ArrowLeft className="h-4 w-4" />Back</button>
       ) : undefined} />
-      {step === 'who' && <Who />}
-      {step === 'live' && <Live />}
-      {step === 'talk' && <Talk />}
-      {step === 'swipe' && <Swipe />}
-      {step === 'pairs' && <Pairs planId={planId} />}
-      {step === 'never' && <Never />}
-      {step === 'card' && <Card planId={planId} />}
-      {step === 'agree' && <Agree planId={planId} />}
+      <Desk tone={TONE[step]} objects={<DeskObjects step={step} profile={profile} />}>
+        {step === 'who' && <Who />}
+        {step === 'live' && <Live />}
+        {step === 'talk' && <Talk />}
+        {step === 'swipe' && <Swipe />}
+        {step === 'pairs' && <Pairs planId={planId} />}
+        {step === 'never' && <Never />}
+        {step === 'card' && <Card planId={planId} />}
+        {step === 'agree' && <Agree planId={planId} />}
+      </Desk>
     </main>
   )
 }

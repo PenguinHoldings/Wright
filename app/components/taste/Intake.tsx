@@ -12,6 +12,7 @@ import {
 import { ArrowUp } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Action, HandChip, SheetTitle } from '@/components/folio/Folio'
+import { Stamp } from '@/components/folio/Desk'
 import { Arrow, Circle, Note, Strike, Tape, tilt, Underline } from '@/components/folio/Pen'
 import { track } from '@/lib/analytics'
 import { apiFetch } from '@/lib/auth'
@@ -172,6 +173,9 @@ export function Talk() {
 
 type Mark = 'love' | 'dislike'
 
+/** Pushpin colours: clay, Nile blue, ochre, sage, oxblood. */
+const PINS = ['#b8674a', '#5b7794', '#c99a3e', '#7d8f6c', '#9e3b32']
+
 /**
  * The designer's margin notes while you pin: a line the first time Wright becomes sure of
  * something ("You keep choosing curved." / "No grey. Noted."), in the order it learned them.
@@ -283,20 +287,24 @@ export function Swipe() {
       <aside className="mt-10 md:mt-0">
         <div className="md:sticky md:top-24">
           <p className="eyebrow">Your board</p>
-          {board.length === 0 ? (
-            <Note className="mt-3 block">Rooms you pin land here. By the end it&apos;s your own mood board.</Note>
-          ) : (
-            <ul className="mt-4 grid grid-cols-4 gap-2.5 md:grid-cols-3">
-              {board.map((e) => {
-                const thumb = (
-                  <span className="relative block bg-sheet p-1 pb-2.5 shadow-[0_1px_2px_rgba(37,39,42,0.14)]" style={{ transform: tilt(e.card, 4) }}>
-                    <img src={deckImage(e.card)} alt="" className="aspect-square w-full object-cover" />
-                  </span>
-                )
-                return <li key={e.card} className="ink-in">{e.verdict === 'love' ? <Circle seed={e.card}>{thumb}</Circle> : thumb}</li>
-              })}
-            </ul>
-          )}
+          {/* A cork pinboard: the rooms you pin, each held by a coloured pin. */}
+          <div className="cork mt-3 min-h-[128px] rounded-[3px] p-3.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.25)]">
+            {board.length === 0 ? (
+              <p className="bg-sheet/90 px-2.5 py-1.5"><Note>Rooms you pin land here. By the end it&apos;s your own mood board.</Note></p>
+            ) : (
+              <ul className="grid grid-cols-4 gap-3 md:grid-cols-3">
+                {board.map((e, k) => {
+                  const thumb = (
+                    <span className="relative block bg-sheet p-1 pb-2.5 shadow-[0_2px_4px_rgba(37,39,42,0.3)]" style={{ transform: tilt(e.card, 5) }}>
+                      <span className="absolute left-1/2 top-0.5 z-10 h-2.5 w-2.5 -translate-x-1/2 rounded-full shadow-[0_2px_2px_rgba(0,0,0,0.35),inset_-1px_-1px_1px_rgba(0,0,0,0.25)]" style={{ background: PINS[k % PINS.length] }} />
+                      <img src={deckImage(e.card)} alt="" className="aspect-square w-full object-cover" />
+                    </span>
+                  )
+                  return <li key={e.card} className="ink-in">{e.verdict === 'love' ? <Circle seed={e.card}>{thumb}</Circle> : thumb}</li>
+                })}
+              </ul>
+            )}
+          </div>
           <div className="mt-6 space-y-2 border-t border-graphite/15 pt-4">
             <p className="eyebrow">Designer&apos;s notes</p>
             {notes.length === 0 && <Note className="block text-pencil">Watching what you pin…</Note>}
@@ -367,7 +375,8 @@ export function BriefLetter({ planId, profile }: { planId: string; profile: Prof
   }
   const heardList = [...t.loves.map((x) => ({ ...x, love: true })), ...t.avoids.map((x) => ({ ...x, love: false }))]
   return (
-    <article data-testid="brief" data-by={b.by} className="ink-in bg-sheet px-6 pb-10 pt-7 shadow-[0_2px_12px_rgba(37,39,42,0.08)] md:px-12 md:pb-14 md:pt-10">
+    <article data-testid="brief" data-by={b.by} className="ink-in relative bg-sheet px-6 pb-10 pt-7 shadow-[0_2px_12px_rgba(37,39,42,0.08)] md:px-12 md:pb-14 md:pt-10">
+      <Stamp top="WRIGHT STUDIO" bottom="CAIRO" style={{ right: 18, top: 58 }} />
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-graphite/15 pb-4">
         <p className="eyebrow">Design brief · Rev A</p>
         <p className="eyebrow">{b.genre || genre}</p>
