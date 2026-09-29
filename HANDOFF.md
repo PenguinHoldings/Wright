@@ -47,8 +47,15 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   §References). Next: material/texture library, hero models, real art, colour-filtered search;
   then decompose more references (needs a vision model: OpenCode quota low, Claude CLI needs the
   owner's `/login`).
-- **Known bugs:** wall art/mirror at `elevation` not visible in the photo view; decor cushions
-  ignore vetoes (grey despite a grey veto).
+- **Materials by name (done):** a piece's parts take the material it's specified in
+  (`materialLook` in `app/viewer/materials.ts`; `SceneItem.material`): bouclé/linen as relief on
+  the colour, pale oak and travertine as toned photos. New sets via
+  `node scripts/textures-polyhaven.mjs` (CC0 oak, linen; procedural travertine). Hung pieces now
+  stand 4 cm off the plan line — agent-placed art was inside the wall plaster.
+- **Still the gap:** shapes. Custom pieces use boxy generic templates (a "tub chair" is a box
+  armchair, a plinth table is a disc on a column). Next: hero models (curved sofa, tub chair,
+  plinth table, drum) and tonal abstract prints.
+- **Known bug:** decor cushions ignore vetoes (grey despite a grey veto).
 
 ## 2026-09-30 — Signature kits, senior designer review, styling
 
