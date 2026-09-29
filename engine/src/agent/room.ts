@@ -183,7 +183,8 @@ export function locate(world: RoomWorld, size: { w: number; d: number; slot: Slo
   if (where.wall) {
     const wall = wallOf(where.wall)
     const t = along(wall, where.along, size.w)
-    const gap = where.gap ?? (hung ? 0 : 0.03)
+    // Hung pieces stand off the plan line as the recipe layouts' art does, or the wall's plaster swallows them.
+    const gap = where.gap ?? (hung ? 0.04 : 0.03)
     return { at: onWall(room, wall, t, gap + size.d / 2), rot: where.rot ?? FACING[wall], elevation }
   }
   if (where.in_zone) {

@@ -24,7 +24,7 @@
    "asset": null,
    "material": {
     "color": "#D9CBB4",
-    "texture": "marble",
+    "texture": "travertine",
     "roughness": 0.7,
     "metalness": 0,
     "tile": 1.2
@@ -79,7 +79,7 @@
    "asset": null,
    "material": {
     "color": "#DCCDB5",
-    "texture": "marble",
+    "texture": "travertine",
     "roughness": 0.65,
     "metalness": 0,
     "tile": 1.2
@@ -131,7 +131,7 @@
    "asset": null,
    "material": {
     "color": "#D8C7AC",
-    "texture": "marble",
+    "texture": "travertine",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 1.2
@@ -215,7 +215,7 @@
    "asset": null,
    "material": {
     "color": "#D9CBB4",
-    "texture": "marble",
+    "texture": "travertine",
     "roughness": 0.7,
     "metalness": 0,
     "tile": 1.2
@@ -738,7 +738,7 @@
    "asset": null,
    "material": {
     "color": "#D8C7AC",
-    "texture": "marble",
+    "texture": "travertine",
     "roughness": 0.55,
     "metalness": 0,
     "tile": 1.2
@@ -789,10 +789,10 @@
    "asset": null,
    "material": {
     "color": "#D6C4A8",
-    "texture": "veined-marble",
+    "texture": "travertine",
     "roughness": 0.5,
     "metalness": 0,
-    "tile": 1.6
+    "tile": 1.4
    }
   },
   {
@@ -899,7 +899,7 @@
    "asset": null,
    "material": {
     "color": "#D6C6AC",
-    "texture": "marble",
+    "texture": "travertine",
     "roughness": 0.72,
     "metalness": 0,
     "tile": 1.2
@@ -950,7 +950,7 @@
    "asset": null,
    "material": {
     "color": "#D2C1A5",
-    "texture": "marble",
+    "texture": "travertine",
     "roughness": 0.6,
     "metalness": 0,
     "tile": 1.2
@@ -1400,6 +1400,7 @@
    "asset": null,
    "material": {
     "color": "#D8C7AC",
+    "texture": "travertine",
     "roughness": 0.4,
     "metalness": 0,
     "tile": 1.4
@@ -7343,7 +7344,7 @@
    "asset": null,
    "material": {
     "color": "#B8A58D",
-    "texture": "marble",
+    "texture": "travertine",
     "roughness": 0.5,
     "metalness": 0,
     "tile": 1.2

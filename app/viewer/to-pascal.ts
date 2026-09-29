@@ -235,12 +235,14 @@ export function itemNode(id: string, levelId: string, item: SceneItem, mats: Mat
   const mirror = item.slot === 'bath_mirror' || /mirror/i.test(item.name)
   for (const [slot, hex] of Object.entries(item.model.colors)) {
     const def = recipe.slots.find((s) => s.id === slot)
-    slots[slot] = def ? mats.slotRef(def, hex, { mirror }) : hex
+    slots[slot] = def ? mats.slotRef(def, hex, { mirror, material: item.material }) : hex
   }
   // Artwork, not a blank canvas: a print chosen by the piece's look.
   if (item.model.recipe === 'wall_panel' && !mirror) {
     const { width = 1.2, height = 0.9, frame = 0.03 } = item.model.params
-    const art = mats.artRef(item.catalogId.split('.')[0] ?? '', width - 2 * frame, height - 2 * frame)
+    // A made-to-measure piece has no look of its own: a tonal print suits any palette.
+    const look = item.catalogId.split('.')[0] ?? ''
+    const art = mats.artRef(look === 'custom' ? 'sand-linen' : look, width - 2 * frame, height - 2 * frame)
     if (art) slots.panel = art
   }
   return ProceduralItemNode.parse({

@@ -20,11 +20,11 @@
       "a tall olive tree in the corner by the window gives the only height",
       "surfaces nearly bare: a bowl, a vase with a branch, a stack of books"
     ],
-    "surfaces": { "floor": "marble polished stone cream", "walls": "limewash plaster", "ceiling": "cove shadow gap" },
+    "surfaces": { "floor": "honed travertine", "walls": "limewash plaster", "ceiling": "cove shadow gap" },
     "when": { "minLong": 5, "minShort": 3.8 },
     "steps": [
-      { "id": "sideboard", "slot": "sideboard", "query": "oak sideboard low long", "where": { "wall": "focal", "along": "seating" } },
-      { "id": "art", "slot": "wall_art", "query": "abstract art large beige", "where": { "wall": "focal", "along": "seating", "elevation": 1.2 }, "optional": true },
+      { "id": "sideboard", "slot": "sideboard", "custom": { "name": "Floating oak sideboard", "w": 2.2, "d": 0.45, "h": 0.55, "colors": [{ "part": "body", "hex": "#c9ab82" }, { "part": "fronts", "hex": "#c4a47a" }, { "part": "top", "hex": "#cdb089" }], "material": "pale oak" }, "where": { "wall": "focal", "along": "seating" }, "alt": [{ "wall": "focal", "along": "seating", "gap": 0.05 }] },
+      { "id": "art", "slot": "wall_art", "custom": { "name": "Large tonal artwork", "w": 1.6, "d": 0.04, "h": 1.15, "colors": [{ "part": "frame", "hex": "#c9ab82" }, { "part": "panel", "hex": "#e0d4bf" }], "material": "canvas, oak frame" }, "where": { "wall": "focal", "along": "seating", "elevation": 1.0 }, "optional": true },
       { "id": "rug", "slot": "rug", "custom": { "name": "Thick cream wool rug", "w": 3.6, "d": 2.8, "h": 0.02, "colors": [{ "part": "field", "hex": "#e8e1d3" }, { "part": "border", "hex": "#e2dacb" }], "material": "hand-knotted wool" }, "where": { "in_front_of": "sideboard", "distance": 0.9 } },
       { "id": "coffee", "slot": "coffee_table", "custom": { "name": "Travertine plinth table", "w": 1.35, "d": 0.95, "h": 0.36, "curved": true, "colors": [{ "part": "top", "hex": "#d9ccb4" }, { "part": "base", "hex": "#cfc0a4" }], "material": "honed travertine" }, "where": { "over": "rug" } },
       { "id": "sofa", "slot": "sofa", "custom": { "name": "Curved boucle sofa", "w": 3.4, "d": 1.05, "h": 0.72, "curved": true, "colors": [{ "part": "upholstery", "hex": "#ebe5d9" }, { "part": "cushions", "hex": "#e2dbcc" }, { "part": "legs", "hex": "#d8cfbd" }], "material": "cream boucle" }, "where": { "facing": "coffee", "distance": 0.45 }, "alt": [{ "facing": "coffee", "distance": 0.4 }] },

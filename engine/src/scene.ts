@@ -42,6 +42,8 @@ export interface SceneItem {
   slot: Slot
   catalogId: string
   name: string
+  /** The words it's named and specified by ("made to measure in cream boucle"): the viewer gives its parts that material. */
+  material: string
   model: ModelSpec
   /** The product's real 3D model, when the catalog has one. */
   asset: AssetRef | null
@@ -178,7 +180,7 @@ export function compileScene(r: ResolvedDesign): SceneModel {
       // (the scan would then show the wrong colours).
       const stand = e.asset ? null : JSON.stringify(model.colors) === JSON.stringify(e.model?.colors) ? standIn(e) : null
       items.push({
-        id: `${x.room.id}.${p.slot}.${n}`, roomId: x.room.id, slot: p.slot, catalogId: e.id, name: e.name,
+        id: `${x.room.id}.${p.slot}.${n}`, roomId: x.room.id, slot: p.slot, catalogId: e.id, name: e.name, material: `${e.name} ${e.description}`,
         model, asset: e.asset ?? stand, ...(stand ? { illustrative: true } : {}), dims, at: p.at, rot: p.rot, elevation,
       })
     }

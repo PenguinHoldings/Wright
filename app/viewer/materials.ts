@@ -46,7 +46,7 @@ export interface MaterialBundle {
   library: MaterialCatalogItem[]
   refFor: (spec: MaterialSpec) => string
   /** A procedural piece's part (recipe slot) as a physically plausible material in its colour. */
-  slotRef: (slot: SlotDef, hex: string, hint?: { mirror?: boolean }) => string
+  slotRef: (slot: SlotDef, hex: string, hint?: SlotHint) => string
   /** A self-lit photographic view for a backplate panel of this size (scripts/backplates.mjs). */
   backplateRef: (plate: number, width: number, height: number) => string
   /** A print for a framed wall panel's canvas (scripts/art.mjs), or null when the look has none. */
@@ -58,14 +58,21 @@ export const ART_LOOKS = ['sand-linen', 'quiet-luxury', 'neo-classic', 'boho']
 export const BACKPLATES = ['compound-garden', 'compound-pool']
 
 export interface SlotDef { id: string; finish?: string }
+/** What the piece is: a mirror, and the words it's named or specified by (`cream boucle`, `honed travertine`). */
+export interface SlotHint { mirror?: boolean; material?: string }
 
-type SlotLook = { roughness: number; metalness?: number; opacity?: number; set?: 'wood-grain' | 'fabric-weave'; tile?: number; normal?: number; glow?: number }
+/** `relief`: borrow only the texture's surface (loops, slubs) and take the colour whole — a
+ *  patterned bouclé photo would print its pattern. `photo`: show the photographed colour, only
+ *  steered toward the piece's — multiplying oak by tan darkens it to walnut. */
+type SlotLook = { roughness: number; metalness?: number; opacity?: number; set?: string; tile?: number; normal?: number; glow?: number; relief?: boolean; photo?: boolean }
 
 const FABRIC = new Set(['upholstery', 'cushions', 'fabric', 'headboard', 'linen', 'pillows', 'field', 'border'])
 const METAL = new Set(['metal', 'cord', 'rod'])
 
 /** What each kind of part is made of: fabric has weave, wood has grain, metal and mirrors reflect. */
-function slotLook(slot: SlotDef, hint: { mirror?: boolean }): SlotLook {
+function slotLook(slot: SlotDef, hint: SlotHint): SlotLook {
+  const named = materialLook(slot, (hint.material ?? '').toLowerCase())
+  if (named) return named
   if (slot.id === 'panel') return hint.mirror ? { roughness: 0.03, metalness: 1 } : { roughness: 0.85, set: 'fabric-weave', tile: 0.6, normal: 0.3 }
   if (slot.finish === 'metal' || METAL.has(slot.id)) return { roughness: 0.3, metalness: 1 }
   if (slot.id === 'shade') return { roughness: 0.9, set: 'fabric-weave', tile: 0.25, normal: 0.3, glow: 0.35 }
@@ -81,6 +88,24 @@ function slotLook(slot: SlotDef, hint: { mirror?: boolean }): SlotLook {
   if (slot.id === 'leaves' || slot.id === 'leaves_light' || slot.id === 'fronds' || slot.id === 'stems') return { roughness: 0.55 }
   if (slot.id === 'soil') return { roughness: 1 }
   return { roughness: 0.8 }
+}
+
+/**
+ * The material a piece is named for, on the parts it applies to: a bouclé sofa's upholstery has
+ * bouclé's loops, a travertine table's top and base are stone, an oak table's body has oak grain.
+ */
+function materialLook(slot: SlotDef, words: string): SlotLook | null {
+  if (!words || slot.finish === 'metal' || METAL.has(slot.id) || slot.id === 'glass' || slot.id === 'glazing') return null
+  if (FABRIC.has(slot.id)) {
+    if (/boucl/.test(words)) return { roughness: 0.95, set: 'boucle', tile: 0.22, normal: 1.2, relief: true }
+    if (/velvet|velour/.test(words)) return { roughness: 0.7, set: 'velvet', tile: 0.4, normal: 0.6 }
+    if (/leather/.test(words)) return { roughness: 0.55, set: 'leather', tile: 0.5, normal: 0.6 }
+    if (/linen/.test(words)) return { roughness: 0.95, set: 'linen', tile: 0.35, normal: 0.8, relief: true }
+    return null
+  }
+  if (/travertin|limestone/.test(words)) return { roughness: 0.6, set: 'travertine', tile: 1.6, normal: 0.8, photo: true }
+  if (/\boak\b/.test(words) && ['top', 'body', 'base', 'fronts', 'legs', 'frame', 'plinth'].includes(slot.id)) return { roughness: 0.55, set: 'oak', tile: 1, normal: 0.4, photo: true }
+  return null
 }
 
 export function materialBundle(): MaterialBundle {
@@ -141,10 +166,10 @@ export function materialBundle(): MaterialBundle {
     return toSceneMaterialRef(id)
   }
 
-  const slotRef = (slot: SlotDef, hex: string, hint: { mirror?: boolean } = {}): string => {
+  const slotRef = (slot: SlotDef, hex: string, hint: SlotHint = {}): string => {
     const look = slotLook(slot, hint)
-    const color = hex.toLowerCase()
-    const id = `wright-slot-${look.set ?? 'plain'}-${color.slice(1)}-${Math.round(look.roughness * 100)}-${Math.round((look.metalness ?? 0) * 100)}-${look.glow ? 'glow' : ''}${look.opacity ? 'clear' : ''}`
+    const color = look.photo ? mix(hex.toLowerCase(), 0.3) : hex.toLowerCase()
+    const id = `wright-slot-${look.set ?? 'plain'}${look.relief ? '-relief' : ''}-${color.slice(1)}-${Math.round(look.roughness * 100)}-${Math.round((look.metalness ?? 0) * 100)}-${Math.round((look.tile ?? 1) * 100)}-${look.glow ? 'glow' : ''}${look.opacity ? 'clear' : ''}`
     if (!library.has(id)) {
       const dir = look.set ? `${base}/textures/${look.set}` : null
       const repeat = 1 / (look.tile ?? 1)
@@ -154,7 +179,7 @@ export function materialBundle(): MaterialBundle {
         surfaces: ['furniture'], description: `Wright ${slot.id}`, previewColor: color,
         previewThumbnailUrl: dir ? `${dir}/diff.jpg` : undefined,
         preset: {
-          maps: dir ? { albedoMap: `${dir}/diff.jpg`, normalMap: `${dir}/nor.jpg` } : {},
+          maps: dir ? (look.relief ? { normalMap: `${dir}/nor.jpg`, roughnessMap: `${dir}/rough.jpg` } : { albedoMap: `${dir}/diff.jpg`, normalMap: `${dir}/nor.jpg` }) : {},
           mapProperties: {
             color, roughness: look.roughness, metalness: look.metalness ?? 0,
             repeatX: repeat, repeatY: repeat, rotation: 0, wrapS: 'Repeat', wrapT: 'Repeat',

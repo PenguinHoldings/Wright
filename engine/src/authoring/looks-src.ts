@@ -176,22 +176,22 @@ const sandLinen: LookSrc = {
   finishes: {
     floor: {
       lux: [
-        f('Travertine-look porcelain 60×120', 'Matte large-format porcelain, travertine look.', 'm2', 520, mat('#D9CBB4', 'marble', 0.7, 1.2), ['beige', 'travertin', 'sand', 'cream']),
+        f('Travertine-look porcelain 60×120', 'Matte large-format porcelain, travertine look.', 'm2', 520, mat('#D9CBB4', 'travertine', 0.7, 1.2), ['beige', 'travertin', 'sand', 'cream']),
         f('Beige stone-look porcelain 60×120', 'Matte porcelain, warm beige limestone look.', 'm2', 480, mat('#D4C4A8', 'marble', 0.72, 1.2), ['beige', 'ivory', 'crema']),
       ],
       super_lux: [
-        f('Imported travertine-look porcelain 120×120', 'Spanish/Italian large-format porcelain, honed travertine look.', 'm2', 2600, mat('#DCCDB5', 'marble', 0.65, 1.2)),
+        f('Imported travertine-look porcelain 120×120', 'Spanish/Italian large-format porcelain, honed travertine look.', 'm2', 2600, mat('#DCCDB5', 'travertine', 0.65, 1.2)),
         f('Imported limestone-look porcelain 120×120', 'Imported porcelain, soft limestone look, rectified.', 'm2', 2400, mat('#E2D6C2', 'marble', 0.62, 1.2)),
       ],
       ultra_super_lux: [
-        f('Honed travertine', 'Natural honed travertine, filled, large format.', 'm2', 6800, mat('#D8C7AC', 'marble', 0.6, 1.2)),
+        f('Honed travertine', 'Natural honed travertine, filled, large format.', 'm2', 6800, mat('#D8C7AC', 'travertine', 0.6, 1.2)),
         f('Wide-plank engineered oak', 'Engineered oak, 22 cm planks, natural oil finish.', 'm2', 5200, mat('#C9A97E', 'laminate', 0.58, 2)),
       ],
     },
     bedroom_floor: {
       lux: [
         f('Oak-look porcelain plank', 'Porcelain plank, pale oak look.', 'm2', 460, mat('#CDB08A', 'laminate', 0.6, 2), ['oak', 'wood', 'natural']),
-        f('Travertine-look porcelain 60×120', 'Same floor as the living areas.', 'm2', 520, mat('#D9CBB4', 'marble', 0.7, 1.2), ['beige', 'sand']),
+        f('Travertine-look porcelain 60×120', 'Same floor as the living areas.', 'm2', 520, mat('#D9CBB4', 'travertine', 0.7, 1.2), ['beige', 'sand']),
       ],
       super_lux: [
         f('Engineered oak, natural', 'Engineered oak, 18 cm planks, matte lacquer.', 'm2', 3200, mat('#C9A97E', 'laminate', 0.58, 2)),
@@ -237,11 +237,11 @@ const sandLinen: LookSrc = {
       ],
       super_lux: [
         f('Imported large-format porcelain', 'Full-height imported stone-look porcelain.', 'm2', 2400, mat('#DCCDB5', 'marble', 0.55, 1.2)),
-        f('Imported travertine-look slabs', 'Imported porcelain slabs, travertine look.', 'm2', 2900, mat('#D8C7AC', 'marble', 0.55, 1.2)),
+        f('Imported travertine-look slabs', 'Imported porcelain slabs, travertine look.', 'm2', 2900, mat('#D8C7AC', 'travertine', 0.55, 1.2)),
       ],
       ultra_super_lux: [
         f('Honed stone, full height', 'Natural honed stone, full height, niche lighting.', 'm2', 7200, mat('#D9C9B0', undefined, 0.5, 1.4)),
-        f('Honed travertine, book-matched', 'Book-matched honed travertine.', 'm2', 8200, mat('#D6C4A8', undefined, 0.5, 1.4)),
+        f('Honed travertine, book-matched', 'Book-matched honed travertine.', 'm2', 8200, mat('#D6C4A8', 'travertine', 0.5, 1.4)),
       ],
     },
     bath_floor: {
@@ -251,11 +251,11 @@ const sandLinen: LookSrc = {
       ],
       super_lux: [
         f('Imported stone-look porcelain', 'Imported anti-slip porcelain, stone look.', 'm2', 2200, mat('#CFC0A6', 'marble', 0.72, 0.6)),
-        f('Imported travertine-look porcelain', 'Imported anti-slip porcelain, travertine look.', 'm2', 2300, mat('#D6C6AC', 'marble', 0.72, 1.2)),
+        f('Imported travertine-look porcelain', 'Imported anti-slip porcelain, travertine look.', 'm2', 2300, mat('#D6C6AC', 'travertine', 0.72, 1.2)),
       ],
       ultra_super_lux: [
         f('Honed stone floor', 'Natural honed stone, anti-slip finish.', 'm2', 6800, mat('#CDBDA2', undefined, 0.6, 1.4)),
-        f('Honed travertine floor', 'Filled honed travertine.', 'm2', 6600, mat('#D2C1A5', 'marble', 0.6, 1.2)),
+        f('Honed travertine floor', 'Filled honed travertine.', 'm2', 6600, mat('#D2C1A5', 'travertine', 0.6, 1.2)),
       ],
     },
     bath_fittings: {
@@ -297,7 +297,7 @@ const sandLinen: LookSrc = {
       ],
       ultra_super_lux: [
         f('Sintered stone, full-height splash', 'Sintered stone worktop and full-height splash.', 'lm', 19000, mat('#E6DDCE', undefined, 0.35, 1.4)),
-        f('Honed travertine counter', 'Natural honed travertine, sealed.', 'lm', 21000, mat('#D8C7AC', undefined, 0.4, 1.4)),
+        f('Honed travertine counter', 'Natural honed travertine, sealed.', 'lm', 21000, mat('#D8C7AC', 'travertine', 0.4, 1.4)),
       ],
     },
     kitchen_backsplash: {
@@ -367,7 +367,7 @@ const quietLuxury: LookSrc = {
       ],
       ultra_super_lux: [
         f('Natural marble, reception', 'Natural veined marble, polished, in reception.', 'm2', 8500, mat('#E8E3DB', undefined, 0.25, 1.4)),
-        f('Natural travertine, dark', 'Natural walnut-tone travertine, honed.', 'm2', 7400, mat('#B8A58D', 'marble', 0.5, 1.2)),
+        f('Natural travertine, dark', 'Natural walnut-tone travertine, honed.', 'm2', 7400, mat('#B8A58D', 'travertine', 0.5, 1.2)),
       ],
     },
     bedroom_floor: {
