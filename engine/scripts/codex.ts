@@ -2,9 +2,10 @@
  * Dev-only model calls through the owner's subscriptions: free vision and structured answers for
  * offline work — annotating the swipe deck, simulating buyers. Never used by the app or the API.
  *
- * DEV_LLM=codex (default): `codex exec` with a JSON schema (GPT-6 Astra).
- * DEV_LLM=opencode: `opencode run` on the OpenCode Go plan (Kimi K3 — reads images); the schema
+ * DEV_LLM=opencode (default): `opencode run` on the OpenCode Go plan (Kimi K3 — reads images); the schema
  * goes in the prompt and the answer is repaired against it (bad enum values dropped).
+ * DEV_LLM=codex: `codex exec` with a JSON schema — the owner's Codex plan was cancelled
+ * (2026-09-29), kept only in case it returns.
  */
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -31,7 +32,8 @@ function run(cmd: string, args: string[], stdin?: string): Promise<string> {
 }
 
 export async function askCodex<T>(call: CodexCall, tries = 2): Promise<T> {
-  const which = process.env.DEV_LLM ?? 'codex'
+  // The owner's Codex plan was cancelled (2026-09-29): OpenCode Go is the default.
+  const which = process.env.DEV_LLM ?? 'opencode'
   try {
     return which === 'opencode' ? await viaOpencode<T>(call) : await viaCodex<T>(call)
   } catch (e) {
@@ -57,7 +59,17 @@ async function viaCodex<T>({ prompt, schema, images = [], model = 'gpt-6-astra',
 async function viaOpencode<T>({ prompt, schema, images = [] }: CodexCall): Promise<T> {
   const model = process.env.OPENCODE_MODEL ?? 'opencode-go/kimi-k3'
   const full = `${prompt}\n\nReply with ONLY one JSON object matching this JSON Schema (no prose, no code fences, no tools):\n${JSON.stringify(schema)}`
-  const out = await run(OPENCODE, ['run', '--pure', '-m', model, ...images.flatMap((i) => ['-f', i]), '--', full])
+  // Long prompts go in an attached file: Windows caps a command line at ~32k characters.
+  const dir = mkdtempSync(join(tmpdir(), 'oc-'))
+  const file = join(dir, 'instructions.md')
+  writeFileSync(file, full)
+  let out: string
+  try {
+    out = await run(OPENCODE, ['run', '--pure', '-m', model, '-f', file, ...images.flatMap((i) => ['-f', i]), '--',
+      'Follow the instructions in the attached instructions.md exactly; the other attachments are the images it refers to, in order. Reply with only the JSON object it asks for.'])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
   // Terminal colour codes (ESC [ … m) around the answer.
   const text = out.replace(new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g'), '')
   const start = text.indexOf('{')

@@ -5,7 +5,7 @@
  * rendering cost), then acts through the tools. Runs on the owner's dev subscriptions.
  *
  *   npx tsx engine/scripts/designer-agent.ts --client laila [--room reception] [--turns 14]
- * Needs the app on :3000 (the bake page). DEV_LLM=codex (default, GPT-6 Astra) or opencode.
+ * Needs the app on :3000 (the bake page). DEV_LLM=opencode (default, Kimi K3; the Codex plan is cancelled).
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'

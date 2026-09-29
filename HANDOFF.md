@@ -58,7 +58,8 @@ Each turn it sees a dimensioned plan (SVG) and a free viewport screenshot from t
 camera (`/bake?…&cam=fixed`). Results are design choices: `rooms[id].arrangement` (placements
 with their own `entry`), `design.custom`, room finishes — so 3D, bill, spec and share links work.
 Harness: `npx tsx engine/scripts/designer-agent.ts --client laila|nour|mostafa` (app on :3000,
-`DEV_LLM=codex` default). Entry point `@wright/engine/agent` (kept out of the main index: its
+`DEV_LLM=opencode` default — **the owner's Codex plan was cancelled on 2026-09-29**; OpenCode Go
+(Kimi K3 for vision) is the only free dev model now, production will use API keys). Entry point `@wright/engine/agent` (kept out of the main index: its
 names clash). `PROGRAM_SLOTS` in types: extra slots a programme or the agent may add.
 
 ## 2026-09-28 — Taste intake: a designer interview, a swipe deck, a brief
@@ -73,7 +74,8 @@ Cairo rooms, chosen adaptively, details tappable) → ≤ 4 pairs in their own h
   `intake.ts`: `profileFromEvidence`, `traits`, `whyToken`, `briefInput`, `templateBrief`.
 - **The brief is the designer's memory:** `profile.brief` → `describeDesign` "Brief:" line → the
   agent prompt.
-- **Deck pipeline (free, offline):** `scripts/taste/deck-images.mjs` (GPT Image via `codex exec`),
+- **Deck pipeline (free, offline):** `scripts/taste/deck-images.mjs` (GPT Image via `codex exec` —
+  no longer available: the Codex plan is cancelled; new deck images need another image source),
   `engine/scripts/deck-annotate.ts` (vision → `data/taste/deck.json`; `DEV_LLM=opencode` uses
   Kimi K3 on OpenCode Go). 3 of 48 cards still missing (Codex cap) — rerun both scripts.
 - **Dev models:** `TASTE_LLM=opencode` (or `codex`) in the local API env runs the real interview
