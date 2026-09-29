@@ -177,9 +177,25 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
     }
   }
 
+  // Styling a designer placed by hand (the designer agent's arrangement) replaces the automatic plants.
+  const styled = new Set<string>()
+  for (const x of r.rooms) {
+    const items = r.design.rooms[x.room.id]?.arrangement?.styling
+    if (!items?.length) continue
+    styled.add(x.room.id)
+    for (const s of items) {
+      const plant = s.kind === 'floor_plant' || s.kind === 'table_plant'
+      const h = s.height ?? (s.kind === 'floor_plant' ? 1.6 : s.kind === 'table_plant' ? 0.4 : 0.3)
+      const d = add(x.room.id, plant && s.kind === 'floor_plant' ? 'plant' : 'vase', plant && s.kind === 'floor_plant'
+        ? model('plant', { width: 0.6, depth: 0.6, height: Math.min(1.9, h) }, { pot: pal.pot, leaves: '#56663f' })
+        : model('vase', { width: 0.2, depth: 0.2, height: Math.min(0.6, h) }, { vase: pal.stone, stems: '#6f7a4f' }), s.at, s.rot, s.elevation)
+      scan(d, s.kind === 'floor_plant' ? styling?.floorPlants : s.kind === 'vase' ? styling?.vases : styling?.tabletop, s.kind === 'floor_plant' ? h : undefined)
+    }
+  }
+
   // Plants in the free corners of the living spaces (none in doorways or on furniture).
   const perRoom = lv === 'layered' ? 2 : 1
-  for (const x of r.rooms.filter((y) => ['reception', 'living'].includes(y.room.type) || (lv === 'layered' && BEDROOMS.includes(y.room.type)))) {
+  for (const x of r.rooms.filter((y) => !styled.has(y.room.id) && (['reception', 'living'].includes(y.room.type) || (lv === 'layered' && BEDROOMS.includes(y.room.type))))) {
     const room = x.room
     const boxes: Box[] = anchors.filter((a) => a.roomId === room.id).map((a) => footprint(a.at, a.rot, a.dims.w + 0.2, a.dims.d + 0.2))
     const doors = openings.filter((o) => o.type === 'door' && walls.find((w) => w.id === o.wallId)?.rooms.includes(room.id))

@@ -61,6 +61,46 @@ an SVG plan). With a cheap vision model a room costs cents. At scale the plan: b
 share unit plans, so rooms are designed **offline** (on the owner's subscriptions today) in many
 variants per plan × concept, then adapted to each buyer with a few live turns.
 
+## Signature kits (2026-09-30)
+
+A free agent filling a room from 900 unrelated products makes busy rooms: every pick fine, nobody
+curating the whole. Real design quality comes from a designer's point of view, so the agent now
+works **inside a signature kit** — a real designer's way of doing a home, as data
+(`data/kits/index.json`, schema `engine/src/agent/kit.ts`):
+
+- **Palette lock** — which wood tones, metals, neutrals and accents may appear. Search only offers
+  what fits; anything outside is a checker ERROR. Client-owned pieces (`custom` + `owned`) cost
+  nothing and are exempt (Teta's walnut sideboard).
+- **Compositions** — proven room arrangements written in spatial words that fit any room: wall
+  roles (`focal`, `window`, `entry`, `opposite`), zones along the focal wall (`seating` toward the
+  light, `dining` toward the entry), pairs by `offset`, chairs `around` a table, fallback places
+  (`alt`). `anchors()` reads the room the way a designer does on arrival.
+- **Finishes, moves and rules** — the kit's finishes, how it shifts any client's taste, its piece
+  cap per room ("rooms breathe"), and the designer's rules in words for the agent.
+
+The kit's composition is laid down as a **first draft with no model** (`draftFromKit`): the right
+table for the brief's seats (a workshop table when the catalogue has none long enough), only as many
+chairs as fit, optional pieces left out when they clash. The agent then adapts the draft to the
+client — their must-haves, their own pieces — and edits down. `Zamalek Light` is the first kit,
+written by Wright as a stand-in for a Cairo designer's.
+
+New checks from the first runs: the coffee table on the sofa's axis; seats within the group;
+the brief's seat count; nothing above a window's sill in front of it; art never across a window.
+
+## Senior designer review (2026-09-30)
+
+Every finished room can go to a **review desk** (`/studio/reviews`, `backend/routes/reviews.py`,
+table `design_reviews`): the reviewer sees the room as the client will (the app's 3D from the fixed
+camera), the plan, the agent's note, the checker and the priced pieces; pins notes to pieces on the
+plan or to points in the view; and approves or sends it back. The agent revises from exactly those
+notes (`--review <id>`) and submits the next version (`parent_id`). Reviewers are `REVIEWER_EMAILS`
+(anyone in development). Every verdict is kept — the record for judging, and later training, the agent.
+
+## Styling
+
+`style` places plants, vases, bowls and books by the same spatial words (on a piece with `over`);
+a styled room drops the automatic corner plants (`arrangement.styling` → `decor.ts`).
+
 ## Files
 
 `engine/src/agent/` — `room.ts` (world, verbs, checker), `tools.ts` (the tool surface and state

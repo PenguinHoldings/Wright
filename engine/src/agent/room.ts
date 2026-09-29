@@ -107,7 +107,12 @@ export type Along = 'centre' | 'start' | 'end' | number
  *  · corner · under_window · over · centre · at.
  */
 export interface Where {
-  wall?: Wall; along?: Along; gap?: number
+  /** A wall, or its role in this room: the focal wall, the main window wall, the entry wall, the one opposite the focal. */
+  wall?: Wall | WallRole; along?: Along | 'seating' | 'dining'; gap?: number
+  /** Free-standing at the centre of a zone (the dining table), parallel to the focal wall. */
+  in_zone?: 'seating' | 'dining'
+  /** Sideways shift (m) along the anchor's width, for pairs: two chairs facing a sofa at ±0.55. */
+  offset?: number
   facing?: string; in_front_of?: string; distance?: number
   beside?: string; side?: 'left' | 'right'
   corner?: 'NE' | 'NW' | 'SE' | 'SW'
@@ -119,23 +124,78 @@ export interface Where {
   elevation?: number
 }
 
+export type WallRole = 'focal' | 'window' | 'entry' | 'opposite'
+
+/**
+ * A room read the way a designer reads it on arrival: which wall is the natural focus (the
+ * longest solid one), where the light and the way in are, and — in a long room — a seating end
+ * (toward the light) and a dining end (toward the entry), measured along the focal wall.
+ */
+export function anchors(world: RoomWorld): { focal: Wall; window: Wall; entry: Wall; opposite: Wall; seating: number; dining: number; long: boolean } {
+  const { room } = world
+  const solid = (w: Wall) => wallLength(room, w) - world.openings.filter((o) => o.wall === w).reduce((t, o) => t + (o.to - o.from), 0)
+  const entry = world.openings.find((o) => o.kind === 'door')?.wall ?? 'S'
+  const glass = (w: Wall) => world.openings.filter((o) => o.wall === w && o.kind === 'window').reduce((t, o) => t + (o.to - o.from), 0)
+  const window = [...WALLS].sort((a, b) => glass(b) - glass(a))[0]!
+  const focal = [...WALLS].filter((w) => w !== entry).sort((a, b) => solid(b) - solid(a) || wallLength(room, b) - wallLength(room, a))[0]!
+  const opposite = ({ N: 'S', S: 'N', E: 'W', W: 'E' } as const)[focal]
+  const L = wallLength(room, focal)
+  // Where along the focal wall the light falls, and where the entry is, in the same coordinate.
+  const alongFocal = (o: Opening): number => {
+    const mid = (o.from + o.to) / 2
+    if (o.wall === focal || o.wall === opposite) return mid
+    // A side wall: its near or far end of the focal axis.
+    const sideAtStart = (focal === 'N' || focal === 'S') ? o.wall === 'W' : o.wall === 'S'
+    return sideAtStart ? 0 : L
+  }
+  const wins = world.openings.filter((o) => o.kind === 'window')
+  const light = wins.length ? wins.reduce((t, o) => t + alongFocal(o) * (o.to - o.from), 0) / wins.reduce((t, o) => t + (o.to - o.from), 0) : L / 2
+  const door = world.openings.find((o) => o.kind === 'door')
+  const doorT = door ? alongFocal(door) : L - light
+  const long = L >= 6.5
+  // Seating toward the light unless the entry sits there too; dining at the other end.
+  const seatStart = Math.abs(light - 0) + Math.abs(doorT - L) <= Math.abs(light - L) + Math.abs(doorT - 0)
+  const seating = long ? (seatStart ? L * 0.28 : L * 0.72) : L / 2
+  const dining = long ? (seatStart ? L * 0.74 : L * 0.26) : L / 2
+  return { focal, window, entry, opposite, seating: r2(seating), dining: r2(dining), long }
+}
+
+const ROLES: readonly string[] = ['focal', 'window', 'entry', 'opposite']
+
 /** Resolve a Where into a position and heading for a piece of size w × d. Throws a plain-words error. */
 export function locate(world: RoomWorld, size: { w: number; d: number; slot: Slot }, where: Where): { at: Vec2; rot: number; elevation: number } {
   const { room } = world
+  const an = anchors(world)
+  const wallOf = (w: Wall | WallRole): Wall => (ROLES.includes(w) ? an[w as WallRole] : w as Wall)
+  // Zone positions are measured along the focal wall; on the wall opposite they mirror nothing (same axis).
+  const zoneT = (z: 'seating' | 'dining') => an[z]
   const find = (id: string) => { const p = world.pieces.find((x) => x.id === id); if (!p) throw new Error(`No piece "${id}". Pieces: ${world.pieces.map((x) => x.id).join(', ') || 'none yet'}`); return p }
   const hung = size.slot === 'wall_art' || size.slot === 'bath_mirror'
   const elevation = where.elevation ?? (hung ? 1.45 : size.slot === 'pendant' ? 2.1 : 0)
-  const along = (wall: Wall, a: Along | undefined, w: number) => {
+  const along = (wall: Wall, a: Where['along'], w: number) => {
     const L = wallLength(room, wall)
+    if (a === 'seating' || a === 'dining') return zoneT(a)
     if (a === undefined || a === 'centre') return L / 2
     if (a === 'start') return w / 2 + 0.05
     if (a === 'end') return L - w / 2 - 0.05
     return a
   }
   if (where.wall) {
-    const t = along(where.wall, where.along, size.w)
+    const wall = wallOf(where.wall)
+    const t = along(wall, where.along, size.w)
     const gap = where.gap ?? (hung ? 0 : 0.03)
-    return { at: onWall(room, where.wall, t, gap + size.d / 2), rot: where.rot ?? FACING[where.wall], elevation }
+    return { at: onWall(room, wall, t, gap + size.d / 2), rot: where.rot ?? FACING[wall], elevation }
+  }
+  if (where.in_zone) {
+    // The zone's centre: its position along the focal wall, halfway across the room.
+    const f = an.focal
+    const depth = f === 'N' || f === 'S' ? room.h : room.w
+    const at = onWall(room, f, zoneT(where.in_zone), depth / 2)
+    // Long pieces run the way the zone has room: along the focal wall if the zone is wider than deep.
+    const zoneAlong = an.long ? wallLength(room, f) * 0.46 : wallLength(room, f)
+    const parallel = zoneAlong >= depth
+    const horizontal = f === 'N' || f === 'S'
+    return { at: [r2(at[0]), r2(at[1])], rot: where.rot ?? (parallel === horizontal ? 0 : 90), elevation }
   }
   if (where.under_window) {
     const win = world.openings.find((o) => o.kind === 'window' && o.wall === where.under_window)
@@ -144,16 +204,16 @@ export function locate(world: RoomWorld, size: { w: number; d: number; slot: Slo
   }
   if (where.facing) {
     const a = find(where.facing)
-    const f = front(a.rot)
+    const f = front(a.rot), r = rightOf(a.rot), o = where.offset ?? 0
     const dist = where.distance ?? 1.2
     const k = a.d / 2 + dist + size.d / 2
-    return { at: [r2(a.at[0] + f[0] * k), r2(a.at[1] + f[1] * k)], rot: where.rot ?? (a.rot + 180) % 360, elevation }
+    return { at: [r2(a.at[0] + f[0] * k + r[0] * o), r2(a.at[1] + f[1] * k + r[1] * o)], rot: where.rot ?? (a.rot + 180) % 360, elevation }
   }
   if (where.in_front_of) {
     const a = find(where.in_front_of)
-    const f = front(a.rot)
+    const f = front(a.rot), r = rightOf(a.rot), o = where.offset ?? 0
     const k = a.d / 2 + (where.distance ?? 0.45) + size.d / 2
-    return { at: [r2(a.at[0] + f[0] * k), r2(a.at[1] + f[1] * k)], rot: where.rot ?? a.rot, elevation }
+    return { at: [r2(a.at[0] + f[0] * k + r[0] * o), r2(a.at[1] + f[1] * k + r[1] * o)], rot: where.rot ?? a.rot, elevation }
   }
   if (where.beside) {
     const a = find(where.beside)
@@ -167,7 +227,9 @@ export function locate(world: RoomWorld, size: { w: number; d: number; slot: Slo
   }
   if (where.over) {
     const a = find(where.over)
-    return { at: [...a.at] as Vec2, rot: where.rot ?? a.rot, elevation }
+    const f = front(a.rot), o = where.offset ?? 0
+    // offset here moves toward the anchor's front (a rug under the foot of a bed: over bed, offset 0.6).
+    return { at: [r2(a.at[0] + f[0] * o), r2(a.at[1] + f[1] * o)], rot: where.rot ?? a.rot, elevation }
   }
   if (where.corner) {
     const [ns, ew] = where.corner.split('') as ['N' | 'S', 'E' | 'W']
@@ -180,7 +242,33 @@ export function locate(world: RoomWorld, size: { w: number; d: number; slot: Slo
   }
   if (where.centre) return { at: [r2(room.x + room.w / 2), r2(room.y + room.h / 2)], rot: where.rot ?? 0, elevation }
   if (where.at) return { at: [r2(where.at[0]), r2(where.at[1])], rot: where.rot ?? 0, elevation }
-  throw new Error('Say where: wall, facing, in_front_of, beside, corner, under_window, over, centre or at.')
+  throw new Error('Say where: wall (N/S/E/W or focal/window/entry/opposite), in_zone, facing, in_front_of, beside, corner, under_window, over, centre or at.')
+}
+
+/** Places for n chairs around a table: along both long sides, then one at each end. */
+export function around(table: Piece, n: number, chair: { w: number; d: number }): { at: Vec2; rot: number }[] {
+  const f = front(table.rot), r = rightOf(table.rot)
+  const long = Math.max(table.w, table.d), short = Math.min(table.w, table.d)
+  // The table's long axis: its width axis (r) if w ≥ d, else its depth axis (f).
+  const [ax, ac] = table.w >= table.d ? [r, f] : [f, r]
+  const ends = n >= 10 ? 2 : n % 2 === 1 ? 1 : 0
+  const perSide = Math.ceil((n - ends) / 2)
+  const pitch = Math.min(0.62, (long - 0.2) / Math.max(1, perSide))
+  const out: { at: Vec2; rot: number }[] = []
+  const heading = (v: Vec2) => (Math.round((Math.atan2(v[0], v[1]) * 180) / Math.PI) + 360) % 360
+  for (const side of [1, -1]) {
+    for (let i = 0; i < perSide && out.length < n - ends; i++) {
+      const t = -((perSide - 1) * pitch) / 2 + i * pitch
+      const k = short / 2 + chair.d / 2 - 0.12
+      const at: Vec2 = [r2(table.at[0] + ax[0] * t + ac[0] * k * side), r2(table.at[1] + ax[1] * t + ac[1] * k * side)]
+      out.push({ at, rot: heading([-ac[0] * side, -ac[1] * side]) })
+    }
+  }
+  for (const side of [1, -1].slice(0, ends)) {
+    const k = long / 2 + chair.d / 2 - 0.1
+    out.push({ at: [r2(table.at[0] + ax[0] * k * side), r2(table.at[1] + ax[1] * k * side)], rot: heading([-ax[0] * side, -ax[1] * side]) })
+  }
+  return out.slice(0, n)
 }
 
 // ─── The checker ───────────────────────────────────────────────────────────
@@ -219,8 +307,8 @@ export function check(world: RoomWorld): Problem[] {
         const ox = Math.min(b.x1, s.x1) - Math.max(b.x0, s.x0), oy = Math.min(b.y1, s.y1) - Math.max(b.y0, s.y0)
         if (ox > 0.03 && oy > 0.03) out.push({ severity: 'error', piece: p.id, message: `${p.id} blocks the door on the ${o.wall} wall (swing overlap ${cm(Math.min(ox, oy))})` })
       }
-      // Tall pieces must not stand in front of windows.
-      if (o.kind === 'window' && p.h > 1.1) {
+      // Nothing stands in front of a window that rises above its sill (a sofa back below it is fine).
+      if (o.kind === 'window' && p.h > o.sill + 0.05) {
         const nw = nearestWall(room, p.at)
         const lo = nw.along - (nw.wall === 'N' || nw.wall === 'S' ? (b.x1 - b.x0) : (b.y1 - b.y0)) / 2
         const hi = lo + (nw.wall === 'N' || nw.wall === 'S' ? (b.x1 - b.x0) : (b.y1 - b.y0))
@@ -229,7 +317,11 @@ export function check(world: RoomWorld): Problem[] {
     }
   }
   for (const p of world.pieces.filter((x) => x.slot === 'wall_art' || x.slot === 'bath_mirror')) {
-    if (nearestWall(room, p.at).gap > 0.15) out.push({ severity: 'error', piece: p.id, message: `${p.id} must hang on a wall (it is ${cm(nearestWall(room, p.at).gap)} from the nearest)` })
+    const nw = nearestWall(room, p.at)
+    if (nw.gap > 0.15) out.push({ severity: 'error', piece: p.id, message: `${p.id} must hang on a wall (it is ${cm(nw.gap)} from the nearest)` })
+    // Art and mirrors hang on solid wall, never across a window or an opening.
+    const over = world.openings.find((o) => o.wall === nw.wall && nw.along + p.w / 2 > o.from + 0.05 && nw.along - p.w / 2 < o.to - 0.05)
+    if (over) out.push({ severity: 'error', piece: p.id, message: `${p.id} hangs across the ${over.kind} on the ${nw.wall} wall — move it to solid wall` })
   }
   out.push(...walkways(world))
   out.push(...habits(world))
@@ -281,7 +373,9 @@ function walkways(world: RoomWorld): Problem[] {
     return (p: Piece) => {
       const f = front(p.rot), b = box(p)
       const cx = p.at[0] + f[0] * ((b.x1 - b.x0) / 2 + clear + 0.06), cy = p.at[1] + f[1] * ((b.y1 - b.y0) / 2 + clear + 0.06)
-      for (let s = -0.3; s <= 0.3; s += 0.05) {
+      // Anywhere along the whole front will do: you can come to a sofa round either end of its table.
+      const half = Math.max(0.3, p.w / 2 - 0.15)
+      for (let s = -half; s <= half + 1e-6; s += 0.05) {
         const r = rightOf(p.rot)
         const i = Math.floor((cx + r[0] * s - room.x) / step), j = Math.floor((cy + r[1] * s - room.y) / step)
         if (i >= 0 && j >= 0 && i < nx && j < ny && seen[j * nx + i]) return true
@@ -312,6 +406,15 @@ function habits(world: RoomWorld): Problem[] {
   for (const t of by('coffee_table')) {
     const seats = world.pieces.filter((p) => p.slot === 'sofa')
     if (!seats.length) continue
+    // A seating group is composed on an axis: the table centred on the sofa.
+    const sofa = [...seats].sort((a, b) => Math.hypot(a.at[0] - t.at[0], a.at[1] - t.at[1]) - Math.hypot(b.at[0] - t.at[0], b.at[1] - t.at[1]))[0]!
+    const rv = rightOf(sofa.rot)
+    const side = Math.abs((t.at[0] - sofa.at[0]) * rv[0] + (t.at[1] - sofa.at[1]) * rv[1])
+    if (side > 0.3) out.push({ severity: 'warning', piece: t.id, message: `${t.id} sits ${cm(side)} off the centre of ${sofa.id} — centre it on the sofa` })
+    for (const c of world.pieces.filter((p) => p.slot === 'lounge_chair' || p.slot === 'armchair')) {
+      const dist = Math.hypot(c.at[0] - t.at[0], c.at[1] - t.at[1])
+      if (dist > 1.9 && dist < 3.5) out.push({ severity: 'warning', piece: c.id, message: `${c.id} is ${dist.toFixed(1)} m from ${t.id} — pull it into the group (about 1.2–1.6 m)` })
+    }
     const g = Math.min(...seats.map((s) => gap(s, t)))
     if (g < 0.3) out.push({ severity: 'warning', piece: t.id, message: `${t.id} is ${cm(g)} from the sofa — leave 35–50 cm for knees` })
     else if (g > 0.65) out.push({ severity: 'warning', piece: t.id, message: `${t.id} is ${cm(g)} from the sofa — too far to reach a cup (35–50 cm)` })
@@ -361,5 +464,5 @@ export function describeRoom(world: RoomWorld): string {
 
 /** The room's pieces as placements for a Design arrangement. */
 export function toPlacements(world: RoomWorld): SlotPlacement[] {
-  return world.pieces.map((p) => ({ slot: p.slot, at: p.at, rot: p.rot, envelope: { w: p.w, d: p.d }, elevation: p.elevation, entry: p.entry }))
+  return world.pieces.map((p) => ({ slot: p.slot, at: p.at, rot: p.rot, envelope: { w: p.w, d: p.d }, elevation: p.elevation, entry: p.entry, id: p.id }))
 }

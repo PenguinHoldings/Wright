@@ -221,6 +221,8 @@ export const SlotPlacement = z.object({
   elevation: z.number().default(0),
   /** This piece's own product (an arrangement by the designer agent); else the room's pick for the slot. */
   entry: z.string().optional(),
+  /** The designer's name for the piece in an arrangement ("chair_l"), so review pins survive a save. */
+  id: z.string().max(40).optional(),
 })
 export type SlotPlacement = z.infer<typeof SlotPlacement>
 
@@ -294,7 +296,12 @@ export const RoomChoice = z.object({
    * The room arranged piece by piece by the designer agent (engine/src/agent): every placement
    * with its own product or custom piece. Replaces the room's layout; kitchens keep their runs.
    */
-  arrangement: z.object({ placements: z.array(SlotPlacement).max(40), note: z.string().max(600).optional() }).optional(),
+  arrangement: z.object({
+    placements: z.array(SlotPlacement).max(40),
+    note: z.string().max(600).optional(),
+    /** Styling the designer placed (a tall olive tree by the window, a bowl on the table); replaces the automatic plants. */
+    styling: z.array(z.object({ kind: z.enum(['floor_plant', 'table_plant', 'vase', 'bowl', 'books']), at: Vec2, rot: z.number().default(0), elevation: z.number().default(0), height: z.number().positive().max(2.4).optional() })).max(20).optional(),
+  }).optional(),
 })
 export type RoomChoice = z.infer<typeof RoomChoice>
 
@@ -313,6 +320,8 @@ export const CustomPiece = z.object({
   /** Softer, rounder corners (a curved sofa, a pebble table). */
   curved: z.boolean().default(false),
   material: z.string().max(80).default(''),
+  /** The client already owns it (Teta's sideboard): drawn to its size, costs nothing, exempt from the palette. */
+  owned: z.boolean().default(false),
 })
 export type CustomPiece = z.infer<typeof CustomPiece>
 

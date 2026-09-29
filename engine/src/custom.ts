@@ -41,8 +41,8 @@ export function customEntry(c: CustomPiece): CatalogEntry {
   registerTags(c.id, mergeTags(main ? colourTags(main, 'parsed') : {}, wordTags(`${c.name} ${c.material}`), c.curved ? { line: { v: 0.8, src: 'parsed' } } : {}))
   return {
     id: c.id, kind: 'furniture', category: c.slot, name: c.name, description: `Made to measure${c.material ? ` in ${c.material}` : ''}, ${c.dims.w.toFixed(2)} × ${c.dims.d.toFixed(2)} m.`,
-    brand: null, retailer: 'Workshop (custom)', url: null, image: null,
-    price_egp: estimate(c.slot, c.grade, c.dims), unit: 'piece', grade: c.grade, unbound: true, source: null,
+    brand: null, retailer: c.owned ? 'Already yours' : 'Workshop (custom)', url: null, image: null,
+    price_egp: c.owned ? 0 : estimate(c.slot, c.grade, c.dims), unit: 'piece', grade: c.grade, unbound: true, source: null,
     dims: c.dims, model: t?.model ? { recipe: t.model.recipe, params, colors } : null, asset: null, material: null,
   }
 }

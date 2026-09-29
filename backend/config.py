@@ -145,3 +145,6 @@ def load_looks() -> list[dict]:
 def get_profile(profile_id: str) -> dict:
     profiles = load_profiles()
     return next((p for p in profiles if p["id"] == profile_id), profiles[0])
+
+# Senior designers who sign off the designer agent's rooms (routes/reviews.py). Anyone in development.
+REVIEWER_EMAILS = _env_list("REVIEWER_EMAILS", "")

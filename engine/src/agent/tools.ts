@@ -4,14 +4,16 @@
  * spatial words, sets finishes, and is told after every step exactly what is wrong. It never
  * invents a product, a price or a coordinate the engine didn't give it.
  */
-import { CATALOG, maybeEntry } from '../data'
-import { customEntry } from '../custom'
+import { CATALOG, maybeEntry, plan as getPlan } from '../data'
+import { customEntry, ensureCustom } from '../custom'
 import { surfacesFor } from '../resolve'
 import { shownTags } from '../taste/palette'
 import { scoreTags, vetoed, type Profile } from '../taste/profile'
 import { SCALES } from '../taste/vocabulary'
 import { CustomPiece, SLOTS, SURFACES, type CatalogEntry, type Design, type Grade, type Slot, type Surface } from '../types'
-import { check, describePlace, describeRoom, locate, toPlacements, WALLS, type Piece, type Problem, type RoomWorld, type Where } from './room'
+import { applyMoves } from '../taste/concept'
+import { compositionFor, type Kit } from './kit'
+import { around, check, describePlace, describeRoom, locate, toPlacements, WALLS, worldFor, type Piece, type Problem, type RoomWorld, type Where } from './room'
 
 export interface Session {
   world: RoomWorld
@@ -21,17 +23,40 @@ export interface Session {
   finishes: Partial<Record<Surface, string>>
   /** Rough budget for the room's furniture, EGP. */
   budget?: number
+  /** The signature kit the room is designed inside (palette lock, compositions, rules). */
+  kit?: Kit
+  /** What the brief requires of this room (e.g. seats at the table). */
+  require: { seats?: number }
+  /** Styling the designer places: plants, vases, bowls, books (the `style` tool). */
+  styling: Styling[]
   done: boolean
   note: string
 }
 
-export function newSession(world: RoomWorld, grade: Grade, profile?: Profile, budget?: number): Session {
-  return { world, grade, profile, custom: [], finishes: {}, budget, done: false, note: '' }
+export function newSession(world: RoomWorld, grade: Grade, profile?: Profile, budget?: number, kit?: Kit, require: Session['require'] = {}): Session {
+  // Inside a kit, the client's taste is read through the designer's: the kit's moves apply on top.
+  const p = profile && kit ? applyMoves(profile, kit.moves) : profile
+  return { world, grade, profile: p, custom: [], finishes: {}, budget, kit, require, styling: [], done: false, note: '' }
+}
+
+/** Does a product sit inside the kit's palette? (Owned pieces always do.) */
+function inKit(s: Session, e: CatalogEntry): string | null {
+  const k = s.kit
+  if (!k || e.retailer === 'Already yours') return null
+  const t = shownTags(e, s.profile ?? { scales: {}, sets: {}, multi: {}, vetoes: [], heroes: [] })
+  for (const dim of ['wood_tone', 'metal', 'neutral', 'accent'] as const) {
+    const v = t[dim]?.v as string | undefined
+    const allowed = k.allow[dim]
+    if (v && allowed && !allowed.includes(v) && !(dim === 'wood_tone' && v === 'none')) return `${dim === 'wood_tone' ? `${v} wood` : v} is outside the ${k.name} palette`
+  }
+  return null
 }
 
 // ─── The action the model sends ────────────────────────────────────────────
 
-export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'done'] as const
+export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'style', 'done'] as const
+export const STYLE_KINDS = ['floor_plant', 'table_plant', 'vase', 'bowl', 'books'] as const
+export interface Styling { id: string; kind: (typeof STYLE_KINDS)[number]; at: [number, number]; rot: number; elevation: number; height?: number }
 export type Tool = (typeof TOOLS)[number]
 
 /** One action; fields a tool doesn't use are null. */
@@ -43,7 +68,8 @@ export interface Action {
   side?: string | null; corner?: string | null; under_window?: string | null; centre?: boolean | null; at?: number[] | null
   rot?: number | null; elevation?: number | null
   max_w?: number | null; max_d?: number | null
-  name?: string | null; w?: number | null; d?: number | null; h?: number | null; curved?: boolean | null; material?: string | null
+  name?: string | null; w?: number | null; d?: number | null; h?: number | null; curved?: boolean | null; material?: string | null; owned?: boolean | null
+  in_zone?: string | null; offset?: number | null; kind?: string | null
   colors?: { part: string; hex: string }[] | null
   note?: string | null
 }
@@ -57,10 +83,11 @@ export const TURN_SCHEMA = (() => {
   const props: Record<string, object> = {
     tool: { type: 'string', enum: TOOLS },
     id: str(), slot: str(SLOTS), entry: str(), query: str(), surface: str(SURFACES),
-    wall: str(WALLS), along: str(), gap: num, facing: str(), in_front_of: str(), beside: str(), over: str(), distance: num,
+    wall: str([...WALLS, 'focal', 'window', 'entry', 'opposite']), along: str(), gap: num, facing: str(), in_front_of: str(), beside: str(), over: str(), distance: num,
     side: str(['left', 'right']), corner: str(['NE', 'NW', 'SE', 'SW']), under_window: str(WALLS), centre: bool,
     at: { anyOf: [{ type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }, { type: 'null' }] },
-    rot: num, elevation: num, max_w: num, max_d: num, name: str(), w: num, d: num, h: num, curved: bool, material: str(),
+    rot: num, elevation: num, max_w: num, max_d: num, name: str(), w: num, d: num, h: num, curved: bool, material: str(), owned: bool,
+    in_zone: str(['seating', 'dining']), offset: num, kind: str(STYLE_KINDS),
     colors: { anyOf: [{ type: 'array', maxItems: 4, items: { type: 'object', additionalProperties: false, required: ['part', 'hex'], properties: { part: { type: 'string' }, hex: { type: 'string' } } } }, { type: 'null' }] },
     note: str(),
   }
@@ -96,37 +123,48 @@ function looks(e: CatalogEntry, p?: Profile): string {
 
 const sizeOf = (e: CatalogEntry) => (e.dims ? `${e.dims.w.toFixed(2)}×${e.dims.d.toFixed(2)}×${e.dims.h.toFixed(2)} m` : 'size varies')
 
-function search(s: Session, a: Action): string {
-  const slot = a.slot as Slot
-  if (!SLOTS.includes(slot)) return `search: slot must be one of ${SLOTS.join(', ')}`
-  const words = (a.query ?? '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2)
+/** Products for a slot, best first: the query's words, the client's (and kit's) taste, the palette. */
+export function rankProducts(s: Session, slot: Slot, query: string, maxW?: number | null, maxD?: number | null): CatalogEntry[] {
+  const words = query.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2)
   const pool = [
     ...CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && e.grade === s.grade),
     ...s.custom.filter((c) => c.slot === slot).map(customEntry),
-  ].filter((e) => (!a.max_w || (e.dims?.w ?? 0) <= a.max_w + 0.01) && (!a.max_d || (e.dims?.d ?? 0) <= a.max_d + 0.01))
-    // The client's vetoes are absolute: a vetoed product is never offered.
+  ].filter((e) => (!maxW || (e.dims?.w ?? 0) <= maxW + 0.01) && (!maxD || (e.dims?.d ?? 0) <= maxD + 0.01))
+    // The client's vetoes are absolute: a vetoed product is never offered. Inside a kit, only its palette.
     .filter((e) => !s.profile || !vetoed(s.profile, shownTags(e, s.profile)))
-  const scored = pool.map((e) => {
+    .filter((e) => !inKit(s, e))
+  return pool.map((e) => {
     const text = `${e.name} ${e.description} ${looks(e, s.profile)}`.toLowerCase()
     const hits = words.filter((w) => text.includes(w)).length
     const taste = s.profile ? scoreTags(s.profile, shownTags(e, s.profile)) : 0
     return { e, score: hits * 2 + taste * 0.6 }
-  }).sort((x, y) => y.score - x.score || x.e.price_egp - y.e.price_egp)
-  if (!scored.length) return `search ${slot}: nothing at ${s.grade}${a.max_w ? ` under ${a.max_w} m wide` : ''}. Try without limits, or specify a custom piece.`
-  return `search ${slot}${a.query ? ` "${a.query}"` : ''} (${scored.length} found, best first):\n` + scored.slice(0, 7).map(({ e }) =>
+  }).sort((x, y) => y.score - x.score || x.e.price_egp - y.e.price_egp).map((x) => x.e)
+}
+
+function search(s: Session, a: Action): string {
+  const slot = a.slot as Slot
+  if (!SLOTS.includes(slot)) return `search: slot must be one of ${SLOTS.join(', ')}`
+  const found = rankProducts(s, slot, a.query ?? '', a.max_w, a.max_d)
+  if (!found.length) return `search ${slot}: nothing at ${s.grade}${a.max_w ? ` under ${a.max_w} m wide` : ''}${s.kit ? ` in the ${s.kit.name} palette` : ''}. Try without limits, or specify a custom piece.`
+  return `search ${slot}${a.query ? ` "${a.query}"` : ''} (${found.length} found, best first):\n` + found.slice(0, 7).map((e) =>
     `  ${e.id} — ${e.name} (${e.retailer ?? 'workshop'}) · ${sizeOf(e)} · ${money(e.price_egp)} · ${looks(e, s.profile) || '—'}`).join('\n')
+}
+
+/** Finishes for a surface, best first, within the palette. */
+function rankFinishes(s: Session, surface: Surface, query: string): CatalogEntry[] {
+  const words = query.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2)
+  return CATALOG.filter((e) => e.kind === 'finish' && e.category === surface && e.grade === s.grade)
+    .filter((e) => !s.profile || !vetoed(s.profile, shownTags(e, s.profile)))
+    .filter((e) => !inKit(s, e))
+    .map((e) => ({ e, score: words.filter((w) => `${e.name} ${e.description}`.toLowerCase().includes(w)).length * 2 + (s.profile ? scoreTags(s.profile, shownTags(e, s.profile)) * 0.6 : 0) }))
+    .sort((x, y) => y.score - x.score).map((x) => x.e)
 }
 
 function searchFinish(s: Session, a: Action): string {
   const surface = a.surface as Surface
   const allowed = surfacesFor(s.world.room.type)
   if (!allowed.includes(surface)) return `search_finish: this room's surfaces are ${allowed.join(', ')}`
-  const words = (a.query ?? '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2)
-  const pool = CATALOG.filter((e) => e.kind === 'finish' && e.category === surface && e.grade === s.grade)
-    .filter((e) => !s.profile || !vetoed(s.profile, shownTags(e, s.profile)))
-    .map((e) => ({ e, score: words.filter((w) => `${e.name} ${e.description}`.toLowerCase().includes(w)).length * 2 + (s.profile ? scoreTags(s.profile, shownTags(e, s.profile)) * 0.6 : 0) }))
-    .sort((x, y) => y.score - x.score)
-  return `finishes for ${surface}:\n` + pool.slice(0, 6).map(({ e }) => `  ${e.id} — ${e.name} · ${money(e.price_egp)}/${e.unit} · ${looks(e, s.profile) || e.description.slice(0, 60)}`).join('\n')
+  return `finishes for ${surface}:\n` + rankFinishes(s, surface, a.query ?? '').slice(0, 6).map((e) => `  ${e.id} — ${e.name} · ${money(e.price_egp)}/${e.unit} · ${looks(e, s.profile) || e.description.slice(0, 60)}`).join('\n')
 }
 
 function custom(s: Session, a: Action): string {
@@ -137,11 +175,11 @@ function custom(s: Session, a: Action): string {
   let id = `custom.${slug}`
   for (let k = 2; s.custom.some((c) => c.id === id); k++) id = `custom.${slug}-${k}`
   const colors = Object.fromEntries((a.colors ?? []).filter((c) => /^#[0-9a-fA-F]{6}$/.test(c.hex)).map((c) => [c.part, c.hex]))
-  const parsed = CustomPiece.safeParse({ id, slot, name: (a.name ?? `Custom ${slot}`).slice(0, 60), grade: s.grade, dims: { w: a.w, d: a.d, h: a.h }, colors: Object.keys(colors).length ? colors : { main: '#c8b89c' }, curved: !!a.curved, material: (a.material ?? '').slice(0, 80) })
+  const parsed = CustomPiece.safeParse({ id, slot, name: (a.name ?? `Custom ${slot}`).slice(0, 60), grade: s.grade, dims: { w: a.w, d: a.d, h: a.h }, colors: Object.keys(colors).length ? colors : { main: '#c8b89c' }, curved: !!a.curved, material: (a.material ?? '').slice(0, 80), owned: !!a.owned })
   if (!parsed.success) return `custom: ${parsed.error.issues[0]?.message}`
   s.custom.push(parsed.data)
   const e = customEntry(parsed.data)
-  return `custom piece ${id} — ${e.name}, ${sizeOf(e)}, workshop estimate ${money(e.price_egp)}. Place it with entry "${id}".`
+  return `custom piece ${id} — ${e.name}, ${sizeOf(e)}, ${parsed.data.owned ? "the client's own piece (no cost)" : `workshop estimate ${money(e.price_egp)}`}. Place it with entry "${id}".`
 }
 
 const whereOf = (a: Action): Where => ({
@@ -150,6 +188,7 @@ const whereOf = (a: Action): Where => ({
   distance: a.distance ?? undefined, side: (a.side ?? undefined) as Where['side'], corner: (a.corner ?? undefined) as Where['corner'],
   under_window: (a.under_window ?? undefined) as Where['under_window'], centre: a.centre ?? undefined, at: a.at ? [a.at[0]!, a.at[1]!] : undefined,
   rot: a.rot ?? undefined, elevation: a.elevation ?? undefined,
+  in_zone: (a.in_zone ?? undefined) as Where['in_zone'], offset: a.offset ?? undefined,
 })
 
 const productFor = (s: Session, id: string) => maybeEntry(id) ?? (s.custom.find((c) => c.id === id) ? customEntry(s.custom.find((c) => c.id === id)!) : undefined)
@@ -201,11 +240,14 @@ function runTool(s: Session, a: Action): string {
     case 'place': return place(s, a)
     case 'move': return move(s, a)
     case 'remove': {
+      const st = s.styling.findIndex((x) => x.id === a.id)
+      if (st >= 0) { s.styling.splice(st, 1); return `removed ${a.id}` }
       const i = s.world.pieces.findIndex((x) => x.id === a.id)
       if (i < 0) return `remove: no piece "${a.id}"`
       s.world.pieces.splice(i, 1)
       return `removed ${a.id}`
     }
+    case 'style': return style(s, a)
     case 'finish': {
       const e = a.entry ? maybeEntry(a.entry) : undefined
       if (!e || e.kind !== 'finish') return `finish: unknown finish "${a.entry}" — use an id from search_finish`
@@ -232,7 +274,119 @@ export function problems(s: Session): Problem[] {
       if (e && vetoed(s.profile, shownTags(e, s.profile))) vetoes.push({ severity: 'error', piece: p.id, message: `${p.id} breaks the client's "never" (${s.profile.vetoes.join(', ')}) — replace it` })
     }
   }
-  return [...vetoes, ...check(s.world)]
+  const kit: Problem[] = []
+  for (const p of s.world.pieces) {
+    const e = productFor(s, p.entry)
+    const why = e ? inKit(s, e) : null
+    if (why) kit.push({ severity: 'error', piece: p.id, message: `${p.id}: ${why} — choose within it` })
+  }
+  const cap = s.kit?.maxPieces[s.world.room.type]
+  if (cap && s.world.pieces.length > cap) kit.push({ severity: 'warning', message: `${s.world.pieces.length} pieces — ${s.kit!.name} allows ${cap} in a ${s.world.room.type}; take something out` })
+  const seats = s.world.pieces.filter((p) => p.slot === 'dining_chair').length
+  if (s.require.seats && s.world.pieces.some((p) => p.slot === 'dining_table') && seats < s.require.seats) kit.push({ severity: 'warning', message: `the brief asks for ${s.require.seats} at the table; there are ${seats} chairs` })
+  return [...vetoes, ...kit, ...check(s.world)]
+}
+
+/**
+ * A session rebuilt from a saved design (a review's version): the room's arrangement back into
+ * pieces, its custom pieces and finishes — so a reviewer sees the plan and the agent can revise.
+ */
+export function sessionFromDesign(d: Design, roomId: string, profile?: Profile, kit?: Kit, require: Session['require'] = {}): Session {
+  const plan = getPlan(d.plan)
+  const room = plan.rooms.find((r) => r.id === roomId)
+  if (!room) throw new Error(`No room ${roomId} in ${d.plan}`)
+  ensureCustom(d)
+  const s = newSession(worldFor(plan, room), d.rooms[roomId]?.grade ?? d.grade, profile, undefined, kit, require)
+  s.custom = [...(d.custom ?? [])]
+  s.finishes = { ...(d.rooms[roomId]?.finishes ?? {}) }
+  s.styling = (d.rooms[roomId]?.arrangement?.styling ?? []).map((x, i) => ({ id: `${x.kind.replace('_', '')}${i + 1}`, kind: x.kind, at: [x.at[0], x.at[1]], rot: x.rot, elevation: x.elevation, ...(x.height ? { height: x.height } : {}) }))
+  const counts = new Map<string, number>()
+  for (const p of d.rooms[roomId]?.arrangement?.placements ?? []) {
+    const e = p.entry ? productFor(s, p.entry) : undefined
+    const n = (counts.get(p.slot) ?? 0) + 1
+    counts.set(p.slot, n)
+    const dims = e?.dims ?? { w: p.envelope.w, d: p.envelope.d, h: 0.8 }
+    s.world.pieces.push({ id: p.id ?? `${p.slot}${n}`, slot: p.slot, entry: p.entry ?? '', name: e?.name ?? p.slot, w: dims.w, d: dims.d, h: dims.h, at: p.at, rot: p.rot, elevation: p.elevation })
+  }
+  return s
+}
+
+// ─── The kit's first draft ─────────────────────────────────────────────────
+
+/**
+ * Lay down the kit's composition for this room as a first draft — no model involved: each step
+ * picks the best product within the kit's palette (or the designer's custom piece) and places it
+ * by the composition's spatial words. The agent then adapts the draft to the client and the room.
+ */
+export function draftFromKit(s: Session): string[] {
+  const k = s.kit
+  if (!k) return []
+  const room = s.world.room
+  const comp = compositionFor(k, room.type, room)
+  if (!comp) return [`${k.name} has no composition for a ${room.type}`]
+  const log: string[] = [`${k.name} · ${comp.name}: ${comp.note}`]
+  // Finishes the kit prescribes, best match within its palette.
+  for (const [surface, query] of Object.entries(k.finishes) as [Surface, string][]) {
+    if (!surfacesFor(room.type).includes(surface)) continue
+    const top = rankFinishes(s, surface, query)[0]
+    if (top) { s.finishes[surface] = top.id; log.push(`finish ${surface}: ${top.name}`) }
+  }
+  for (const step of comp.steps) {
+    let entry: CatalogEntry | undefined
+    if (step.custom) {
+      const r = run(s, { tool: 'custom', slot: step.slot, name: step.custom.name, w: step.custom.w, d: step.custom.d, h: step.custom.h, colors: step.custom.colors, curved: step.custom.curved, material: step.custom.material })
+      const id = r.match(/custom\.[a-z0-9-]+/)?.[0]
+      entry = id ? productFor(s, id) : undefined
+    } else if (step.slot === 'dining_table' && s.require.seats) {
+      // The table the brief needs: long enough to seat everyone (about 60 cm a place, ends for 10+).
+      const seats = s.require.seats
+      const need = Math.min(3.6, 0.6 * Math.ceil((seats - (seats >= 10 ? 2 : 0)) / 2) + 0.2)
+      entry = rankProducts(s, 'dining_table', step.query ?? '', step.max_w).find((e) => (e.dims?.w ?? 0) >= need - 0.05)
+      if (!entry) {
+        // Nothing in the catalogue is long enough: the workshop makes it.
+        const r = run(s, { tool: 'custom', slot: 'dining_table', name: `Oak table for ${seats}`, w: Math.round(need * 10) / 10, d: 1.0, h: 0.75, colors: [{ part: 'top', hex: '#d8bf94' }, { part: 'base', hex: '#c9ab7c' }], material: 'solid pale oak' })
+        const id = r.match(/custom\.[a-z0-9-]+/)?.[0]
+        entry = id ? productFor(s, id) : undefined
+      }
+    } else {
+      entry = rankProducts(s, step.slot, step.query ?? '', step.max_w)[0]
+    }
+    if (!entry) { log.push(`${step.id}: nothing in the palette${step.optional ? ' — left out' : ''}`); continue }
+    const dims = entry.dims ?? { w: 1, d: 1, h: 1 }
+    if (step.around) {
+      const table = s.world.pieces.find((p) => p.id === step.around!.table)
+      if (!table) { log.push(`${step.id}: no ${step.around.table} to seat around`); continue }
+      const want = Math.max(step.around.count, s.require.seats ?? 0)
+      // Only as many as truly fit: a chair's width plus a hand's breadth each, two at the ends for 10+.
+      const long = Math.max(table.w, table.d)
+      const fit = 2 * Math.floor((long - 0.1) / (dims.w + 0.12)) + (long >= 2.4 ? 2 : 0)
+      const n = Math.min(want, fit)
+      around(table, n, dims).forEach((pos, i) => s.world.pieces.push({ id: `${step.id}${i + 1}`, slot: step.slot, entry: entry!.id, name: entry!.name, w: dims.w, d: dims.d, h: dims.h, elevation: 0, ...pos }))
+      log.push(`${step.id} ×${n}: ${entry.name}${n < want ? ` (only ${n} fit this table)` : ''}`)
+      continue
+    }
+    // Try the designer's place, then each alternative; keep the first that causes no error.
+    const places = [step.where, ...step.alt] as Where[]
+    let placed = false
+    for (const [i, where] of places.entries()) {
+      try {
+        const at = locate(s.world, { w: dims.w, d: dims.d, slot: step.slot }, where)
+        const piece: Piece = { id: step.id, slot: step.slot, entry: entry.id, name: entry.name, w: dims.w, d: dims.d, h: dims.h, ...at }
+        s.world.pieces.push(piece)
+        const clash = (p: Problem) => p.severity === 'error' && (p.piece === piece.id || new RegExp(`\\b${piece.id}\\b`).test(p.message))
+        const last = i === places.length - 1
+        // Keep a clashing piece only if it's required and there's nowhere else to try: the agent fixes it.
+        if (check(s.world).some(clash) && (step.optional || !last)) { s.world.pieces.pop(); continue }
+        log.push(`${step.id}: ${entry.name}${i ? ' (alternative place)' : ''}`)
+        placed = true
+        break
+      } catch (err) {
+        if (i === places.length - 1) log.push(`${step.id}: ${(err as Error).message}`)
+      }
+    }
+    if (!placed && step.optional) log.push(`${step.id}: doesn't fit here — left out`)
+  }
+  return log
 }
 
 // ─── The state the model sees each turn ────────────────────────────────────
@@ -246,10 +400,31 @@ export function describeState(s: Session): string {
     '',
     `Pieces (${w.pieces.length})${s.budget ? ` — ${money(total)} of a ${money(s.budget)} furniture budget` : ` — ${money(total)}`}:`,
     ...(w.pieces.length ? w.pieces.map((p) => `  ${p.id} [${p.slot}] ${p.name} ${p.w.toFixed(2)}×${p.d.toFixed(2)} m — ${describePlace(w, p)}`) : ['  (empty room)']),
+    s.styling.length ? `Styling: ${s.styling.map((x) => `${x.id} (${x.kind.replace('_', ' ')} at ${x.at[0].toFixed(1)}, ${x.at[1].toFixed(1)}${x.elevation ? ' on a piece' : ''})`).join('; ')}` : 'Styling: none yet (the room gets automatic plants until you style it).',
     Object.keys(s.finishes).length ? `Finishes: ${Object.entries(s.finishes).map(([k, v]) => `${k}=${maybeEntry(v!)?.name}`).join('; ')}` : '',
     '',
     found.length ? `Problems:\n${found.map((p: Problem) => `  ${p.severity === 'error' ? 'ERROR' : 'warn'} ${p.message}`).join('\n')}` : 'Problems: none.',
   ].filter((l) => l !== undefined).join('\n')
+}
+
+/**
+ * Styling: a floor plant in a bare corner, a bowl on the coffee table, books on a console. Placed by
+ * the same spatial words; on a piece (`over`) it sits on that piece's top.
+ */
+function style(s: Session, a: Action): string {
+  const kind = a.kind as Styling['kind']
+  if (!STYLE_KINDS.includes(kind)) return `style: kind must be one of ${STYLE_KINDS.join(', ')}`
+  try {
+    const where = whereOf(a)
+    const at = locate(s.world, { w: 0.5, d: 0.5, slot: 'side_table' }, where)
+    const on = where.over ? s.world.pieces.find((p) => p.id === where.over) : undefined
+    const n = s.styling.filter((x) => x.kind === kind).length + 1
+    const id = `${kind.replace('_', '')}${n}`
+    s.styling.push({ id, kind, at: at.at, rot: at.rot, elevation: on ? on.h : 0, ...(a.h ? { height: a.h } : {}) })
+    return `styled ${id}: ${kind.replace('_', ' ')}${on ? ` on ${on.id}` : ''} at (${at.at[0].toFixed(2)}, ${at.at[1].toFixed(2)})`
+  } catch (err) {
+    return `style: ${(err as Error).message}`
+  }
 }
 
 /** The session as design choices: the room's arrangement, its finishes and the custom pieces. */
@@ -260,7 +435,7 @@ export function applyToDesign(s: Session, d: Design): Design {
   return {
     ...d,
     custom: [...others, ...s.custom],
-    rooms: { ...d.rooms, [roomId]: { ...cur, finishes: { ...cur.finishes, ...s.finishes }, arrangement: { placements: toPlacements(w(s)), ...(s.note ? { note: s.note } : {}) } } },
+    rooms: { ...d.rooms, [roomId]: { ...cur, finishes: { ...cur.finishes, ...s.finishes }, arrangement: { placements: toPlacements(w(s)), ...(s.note ? { note: s.note } : {}), ...(s.styling.length ? { styling: s.styling.map(({ id: _id, ...x }) => x) } : {}) } } },
   }
 }
 const w = (s: Session) => s.world

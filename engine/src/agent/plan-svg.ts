@@ -5,7 +5,7 @@
  */
 import { box, check, front, WALLS, wallLength, type RoomWorld } from './room'
 
-export function planSvg(world: RoomWorld, px = 90): string {
+export function planSvg(world: RoomWorld, px = 90, styling: { id: string; kind: string; at: [number, number] }[] = []): string {
   const { room } = world
   const pad = 50
   const W = room.w * px + pad * 2, H = room.h * px + pad * 2
@@ -38,7 +38,8 @@ export function planSvg(world: RoomWorld, px = 90): string {
     const hung = p.elevation > 0.3
     const fill = p.slot === 'rug' ? '#efe3cf' : hung ? 'none' : '#d9cdb8'
     const stroke = bad.has(p.id) ? '#d23b2b' : '#5b4a36'
-    out.push(`<rect x="${X(b.x0)}" y="${Y(b.y1)}" width="${(b.x1 - b.x0) * px}" height="${(b.y1 - b.y0) * px}" fill="${fill}" fill-opacity="${p.slot === 'rug' ? 0.8 : 0.9}" stroke="${stroke}" stroke-width="${bad.has(p.id) ? 3 : 1.5}" ${hung ? 'stroke-dasharray="5 4"' : ''}/>`)
+    // data-piece lets the review studio pin a markup to a piece by clicking it.
+    out.push(`<rect data-piece="${p.id}" x="${X(b.x0)}" y="${Y(b.y1)}" width="${(b.x1 - b.x0) * px}" height="${(b.y1 - b.y0) * px}" fill="${fill}" fill-opacity="${p.slot === 'rug' ? 0.8 : 0.9}" stroke="${stroke}" stroke-width="${bad.has(p.id) ? 3 : 1.5}" ${hung ? 'stroke-dasharray="5 4"' : ''}/>`)
     // Front edge: heavy line on the side the piece faces.
     const f = front(p.rot)
     if (!hung && p.slot !== 'rug' && Math.abs(f[0]) + Math.abs(f[1]) > 0.99 && (Math.abs(f[0]) < 0.01 || Math.abs(f[1]) < 0.01)) {
@@ -46,7 +47,12 @@ export function planSvg(world: RoomWorld, px = 90): string {
       const seg = f[1] > 0.5 ? [x0, y0, x1, y0] : f[1] < -0.5 ? [x0, y1, x1, y1] : f[0] > 0.5 ? [x1, y0, x1, y1] : [x0, y0, x0, y1]
       out.push(`<line x1="${seg[0]}" y1="${seg[1]}" x2="${seg[2]}" y2="${seg[3]}" stroke="${stroke}" stroke-width="4"/>`)
     }
-    out.push(`<text x="${X(p.at[0])}" y="${Y(p.at[1]) + 5}" font-size="13" font-weight="bold" fill="${bad.has(p.id) ? '#d23b2b' : '#25272a'}" text-anchor="middle">${p.id}</text>`)
+    out.push(`<text data-piece="${p.id}" x="${X(p.at[0])}" y="${Y(p.at[1]) + 5}" font-size="13" font-weight="bold" fill="${bad.has(p.id) ? '#d23b2b' : '#25272a'}" text-anchor="middle">${p.id}</text>`)
+  }
+  for (const st of styling) {
+    const r = st.kind === 'floor_plant' ? 0.3 * px : 0.12 * px
+    out.push(`<circle data-piece="${st.id}" cx="${X(st.at[0])}" cy="${Y(st.at[1])}" r="${r}" fill="${st.kind.includes('plant') ? '#8fa77a' : '#cdb89a'}" fill-opacity="0.85" stroke="#4f6440" stroke-width="1.2"/>`)
+    out.push(`<text x="${X(st.at[0])}" y="${Y(st.at[1]) + 4}" font-size="10" fill="#25272a" text-anchor="middle">${st.id}</text>`)
   }
   out.push(`<text x="${pad}" y="${H - 12}" font-size="12" fill="#707377">Grid 50 cm · heavy edge = the front of a piece · dashed = hung on a wall/ceiling · red = problem</text>`)
   // Compass.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { plan as getPlan, resolveDesign, validatePlan, type Plan } from '../src'
-import { applyToDesign, check, fixedCamera, newSession, planSvg, run, worldFor, type Action } from '../src/agent'
+import { compile, plan as getPlan, resolveDesign, validatePlan, type Plan } from '../src'
+import { applyToDesign, check, fixedCamera, newSession, planSvg, run, sessionFromDesign, worldFor, type Action } from '../src/agent'
 import { tasteDesign, emptyProfile } from '../src/taste'
 import { CATALOG } from '../src/data'
 
@@ -72,6 +72,17 @@ describe('designer agent tools', () => {
     const vetoing = newSession(worldFor(plan, room), 'super_lux', { ...emptyProfile(), vetoes: ['grey'] }, 450000)
     run(vetoing, act({ tool: 'custom', slot: 'rug', name: 'Undyed wool rug', w: 3, d: 2.4, h: 0.01, colors: [{ part: 'field', hex: '#e9e1d2' }] }))
     expect(run(vetoing, act({ tool: 'search', slot: 'rug', query: 'wool' }))).toMatch(/custom\.undyed-wool-rug/)
+  })
+
+  it('styling the designer places replaces the automatic plants in the 3D', () => {
+    const s = session()
+    run(s, act({ tool: 'place', entry: first('sofa'), id: 'sofa1', wall: 'N', along: '2.0' }))
+    expect(run(s, act({ tool: 'style', kind: 'floor_plant', corner: 'SW', h: 1.8 }))).toMatch(/styled floorplant1/)
+    expect(run(s, act({ tool: 'style', kind: 'bowl', over: 'sofa1' }))).toMatch(/on sofa1/)
+    const d = applyToDesign(s, tasteDesign(plan.id, emptyProfile()))
+    const decor = compile(d).scene.decor.filter((x) => x.roomId === room.id)
+    expect(decor.filter((x) => x.kind === 'plant')).toHaveLength(1)
+    expect(sessionFromDesign(d, room.id).styling.map((x) => x.kind)).toEqual(['floor_plant', 'bowl'])
   })
 
   it('a session becomes a design the whole engine understands (3D, bill), seen from the fixed camera', () => {

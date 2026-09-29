@@ -4,6 +4,7 @@
  *
  * DEV_LLM=opencode (default): `opencode run` on the OpenCode Go plan (Kimi K3 — reads images); the schema
  * goes in the prompt and the answer is repaired against it (bad enum values dropped).
+ * DEV_LLM=claude: the owner's Claude subscription through `claude -p` (Sonnet 5 by default; reads images).
  * DEV_LLM=codex: `codex exec` with a JSON schema — the owner's Codex plan was cancelled
  * (2026-09-29), kept only in case it returns.
  */
@@ -35,7 +36,7 @@ export async function askCodex<T>(call: CodexCall, tries = 2): Promise<T> {
   // The owner's Codex plan was cancelled (2026-09-29): OpenCode Go is the default.
   const which = process.env.DEV_LLM ?? 'opencode'
   try {
-    return which === 'opencode' ? await viaOpencode<T>(call) : await viaCodex<T>(call)
+    return which === 'claude' ? await viaClaude<T>(call) : which === 'opencode' ? await viaOpencode<T>(call) : await viaCodex<T>(call)
   } catch (e) {
     if (tries > 1) return askCodex<T>(call, tries - 1)
     throw e
@@ -76,6 +77,28 @@ async function viaOpencode<T>({ prompt, schema, images = [] }: CodexCall): Promi
   const end = text.lastIndexOf('}')
   if (start < 0 || end < start) throw new Error(`opencode gave no JSON: ${text.slice(-200)}`)
   return repair(JSON.parse(text.slice(start, end + 1)), schema) as T
+}
+
+/**
+ * The owner's Claude subscription via Claude Code's headless mode (`claude -p`): the prompt and
+ * images go in as one stream-json user message (images as base64 blocks), tools are off, and the
+ * final result's text is parsed as JSON against the schema. Model: CLAUDE_MODEL (default Sonnet 5).
+ */
+async function viaClaude<T>({ prompt, schema, images = [] }: CodexCall): Promise<T> {
+  const model = process.env.CLAUDE_MODEL ?? 'claude-sonnet-5'
+  const content = [
+    ...images.map((f) => ({ type: 'image', source: { type: 'base64', media_type: f.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg', data: readFileSync(f).toString('base64') } })),
+    { type: 'text', text: `${prompt}\n\nReply with ONLY one JSON object matching this JSON Schema (no prose, no code fences):\n${JSON.stringify(schema)}` },
+  ]
+  const out = await run('claude', ['-p', '--model', model, '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
+    '--system-prompt', 'You answer with one JSON object and nothing else.', '--disallowedTools', 'Bash,Edit,Write,Read,Glob,Grep,WebFetch,WebSearch,Task,NotebookEdit', '--no-session-persistence'],
+  JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n')
+  const result = out.split('\n').map((l) => { try { return JSON.parse(l) as { type?: string; result?: string; is_error?: boolean } } catch { return null } }).find((l) => l?.type === 'result')
+  if (!result || result.is_error) throw new Error(`claude gave no answer: ${(result?.result ?? out).slice(0, 200)}`)
+  const text = result.result ?? ''
+  const a = text.indexOf('{'), b = text.lastIndexOf('}')
+  if (a < 0 || b < a) throw new Error(`claude gave no JSON: ${text.slice(0, 200)}`)
+  return repair(JSON.parse(text.slice(a, b + 1)), schema as Record<string, unknown>) as T
 }
 
 /** Coerce an answer toward a schema: drop unknown enum values and keys, null missing nullables. */

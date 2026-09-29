@@ -1,0 +1,539 @@
+[
+  {
+    "id": "zamalek-light",
+    "name": "Zamalek Light",
+    "designer": {
+      "name": "Wright Studio",
+      "studio": "Stand-in for a guest designer",
+      "note": "Written by Wright as the first kit; to be replaced or co-signed by a Cairo designer."
+    },
+    "story": "Old Cairo apartments at their best: tall light, limewashed walls, pale oak and linen, one warm terracotta note, aged brass that catches the afternoon. Nothing new-looking, nothing shiny, rooms composed in pairs around a calm centre.",
+    "palette": [
+      {
+        "name": "Limewash cream",
+        "hex": "#efe6d6",
+        "role": "base"
+      },
+      {
+        "name": "Undyed linen",
+        "hex": "#e4dacb",
+        "role": "base"
+      },
+      {
+        "name": "Pale oak",
+        "hex": "#d8bf94",
+        "role": "wood"
+      },
+      {
+        "name": "Travertine",
+        "hex": "#d9ccb4",
+        "role": "stone"
+      },
+      {
+        "name": "Terracotta",
+        "hex": "#b8674a",
+        "role": "accent"
+      },
+      {
+        "name": "Olive",
+        "hex": "#8b9a79",
+        "role": "accent"
+      },
+      {
+        "name": "Aged brass",
+        "hex": "#b08d57",
+        "role": "metal"
+      }
+    ],
+    "allow": {
+      "wood_tone": [
+        "pale",
+        "mid"
+      ],
+      "metal": [
+        "brass",
+        "bronze"
+      ],
+      "neutral": [
+        "white",
+        "cream",
+        "beige"
+      ],
+      "accent": [
+        "none",
+        "terracotta",
+        "green",
+        "brown"
+      ]
+    },
+    "moves": [
+      {
+        "token": "lightness:+",
+        "sign": 1,
+        "strength": 0.7
+      },
+      {
+        "token": "temperature:+",
+        "sign": 1,
+        "strength": 0.7
+      },
+      {
+        "token": "textiles:linen",
+        "sign": 1,
+        "strength": 0.7
+      },
+      {
+        "token": "wood_tone:pale",
+        "sign": 1,
+        "strength": 0.7
+      },
+      {
+        "token": "sheen:-",
+        "sign": 1,
+        "strength": 0.7
+      },
+      {
+        "token": "density:-",
+        "sign": 1,
+        "strength": 0.7
+      },
+      {
+        "token": "pattern:-",
+        "sign": 1,
+        "strength": 0.4
+      }
+    ],
+    "finishes": {
+      "floor": "travertine honed stone warm",
+      "walls": "limewash plaster",
+      "ceiling": "cove",
+      "bedroom_floor": "oak"
+    },
+    "maxPieces": {
+      "reception": 26,
+      "living": 10,
+      "master": 10,
+      "bedroom": 8
+    },
+    "rules": [
+      "One wood family, pale to mid oak. The only dark wood is something the client already owns.",
+      "One metal: aged brass or bronze. Never chrome, never black.",
+      "Compose in pairs about a centre: two chairs, two side tables, two lamps, the coffee table on the sofa's axis.",
+      "Leave at least one wall bare. A room should breathe; when in doubt, take a piece out.",
+      "Terracotta appears in at most two places in a room. Everything else is cream, linen, oak and stone.",
+      "Every seat has somewhere to put a cup within reach.",
+      "Linen and wool only. No velvet, no leather, nothing that shines."
+    ],
+    "rooms": {
+      "reception": [
+        {
+          "id": "salon-and-table",
+          "name": "The salon and the long table",
+          "note": "A calm seating square toward the light — sofa on the focal wall, two chairs facing it, a low table on the axis — and a long table for family lunches at the entry end, under one pendant.",
+          "when": {
+            "minLong": 6.5,
+            "minShort": 4.5
+          },
+          "steps": [
+            {
+              "id": "sofa",
+              "slot": "sofa",
+              "query": "linen sofa cream beige 3-seat",
+              "max_w": 2.6,
+              "where": {
+                "wall": "focal",
+                "along": "seating"
+              }
+            },
+            {
+              "id": "art",
+              "slot": "wall_art",
+              "query": "large mirror oak frame",
+              "where": {
+                "wall": "focal",
+                "along": "seating",
+                "elevation": 1.55
+              },
+              "optional": true
+            },
+            {
+              "id": "coffee",
+              "slot": "coffee_table",
+              "query": "oak coffee table low",
+              "where": {
+                "in_front_of": "sofa",
+                "distance": 0.45
+              }
+            },
+            {
+              "id": "chair_l",
+              "slot": "lounge_chair",
+              "query": "terracotta armchair",
+              "where": {
+                "facing": "sofa",
+                "distance": 1.8,
+                "offset": -0.8
+              }
+            },
+            {
+              "id": "chair_r",
+              "slot": "lounge_chair",
+              "query": "terracotta armchair",
+              "where": {
+                "facing": "sofa",
+                "distance": 1.8,
+                "offset": 0.8
+              }
+            },
+            {
+              "id": "side_l",
+              "slot": "side_table",
+              "query": "oak side table round",
+              "where": {
+                "beside": "sofa",
+                "side": "left",
+                "gap": 0.05
+              },
+              "optional": true
+            },
+            {
+              "id": "side_r",
+              "slot": "side_table",
+              "query": "oak side table round",
+              "where": {
+                "beside": "sofa",
+                "side": "right",
+                "gap": 0.05
+              },
+              "optional": true
+            },
+            {
+              "id": "rug",
+              "slot": "rug",
+              "query": "ivory wool rug large",
+              "where": {
+                "over": "coffee"
+              }
+            },
+            {
+              "id": "table",
+              "slot": "dining_table",
+              "query": "oak dining table long",
+              "max_w": 3.2,
+              "where": {
+                "in_zone": "dining"
+              }
+            },
+            {
+              "id": "dchair",
+              "slot": "dining_chair",
+              "query": "oak dining chair linen",
+              "around": {
+                "table": "table",
+                "count": 10
+              }
+            },
+            {
+              "id": "pendant",
+              "slot": "pendant",
+              "query": "linen pendant large",
+              "where": {
+                "over": "table",
+                "elevation": 2.05
+              }
+            },
+            {
+              "id": "sideboard",
+              "slot": "sideboard",
+              "query": "oak sideboard low",
+              "where": {
+                "wall": "opposite",
+                "along": "dining"
+              },
+              "optional": true,
+              "alt": [
+                {
+                  "wall": "focal",
+                  "along": "dining"
+                },
+                {
+                  "wall": "entry",
+                  "along": "end"
+                },
+                {
+                  "wall": "entry",
+                  "along": "start"
+                }
+              ]
+            },
+            {
+              "id": "mirror",
+              "slot": "wall_art",
+              "query": "mirror brass",
+              "where": {
+                "wall": "opposite",
+                "along": "dining",
+                "elevation": 1.6
+              },
+              "optional": true,
+              "alt": [
+                {
+                  "wall": "focal",
+                  "along": "dining",
+                  "elevation": 1.6
+                },
+                {
+                  "wall": "entry",
+                  "along": "end",
+                  "elevation": 1.6
+                },
+                {
+                  "wall": "entry",
+                  "along": "start",
+                  "elevation": 1.6
+                }
+              ]
+            },
+            {
+              "id": "lamp",
+              "slot": "floor_lamp",
+              "query": "linen floor lamp brass",
+              "where": {
+                "beside": "chair_l",
+                "side": "right",
+                "gap": 0.15
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "salon",
+          "name": "The salon",
+          "note": "One calm seating square: sofa on the focal wall, two chairs facing, the table on the axis, pairs either side.",
+          "steps": [
+            {
+              "id": "sofa",
+              "slot": "sofa",
+              "query": "linen sofa cream beige 3-seat",
+              "max_w": 2.6,
+              "where": {
+                "wall": "focal"
+              }
+            },
+            {
+              "id": "art",
+              "slot": "wall_art",
+              "query": "large mirror oak frame",
+              "where": {
+                "wall": "focal",
+                "elevation": 1.55
+              },
+              "optional": true
+            },
+            {
+              "id": "coffee",
+              "slot": "coffee_table",
+              "query": "oak coffee table low",
+              "where": {
+                "in_front_of": "sofa",
+                "distance": 0.45
+              }
+            },
+            {
+              "id": "chair_l",
+              "slot": "lounge_chair",
+              "query": "terracotta armchair",
+              "where": {
+                "facing": "sofa",
+                "distance": 1.8,
+                "offset": -0.8
+              }
+            },
+            {
+              "id": "chair_r",
+              "slot": "lounge_chair",
+              "query": "terracotta armchair",
+              "where": {
+                "facing": "sofa",
+                "distance": 1.8,
+                "offset": 0.8
+              }
+            },
+            {
+              "id": "side_l",
+              "slot": "side_table",
+              "query": "oak side table round",
+              "where": {
+                "beside": "sofa",
+                "side": "left",
+                "gap": 0.05
+              },
+              "optional": true
+            },
+            {
+              "id": "side_r",
+              "slot": "side_table",
+              "query": "oak side table round",
+              "where": {
+                "beside": "sofa",
+                "side": "right",
+                "gap": 0.05
+              },
+              "optional": true
+            },
+            {
+              "id": "rug",
+              "slot": "rug",
+              "query": "ivory wool rug large",
+              "where": {
+                "over": "coffee"
+              }
+            },
+            {
+              "id": "sideboard",
+              "slot": "sideboard",
+              "query": "oak sideboard low",
+              "where": {
+                "wall": "opposite"
+              },
+              "optional": true,
+              "alt": [
+                {
+                  "wall": "focal",
+                  "along": "dining"
+                },
+                {
+                  "wall": "entry",
+                  "along": "end"
+                },
+                {
+                  "wall": "entry",
+                  "along": "start"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "living": [
+        {
+          "id": "family-room",
+          "name": "The family room",
+          "note": "A deep sofa on the focal wall facing a low oak media wall, one reading chair, a lamp to read by.",
+          "steps": [
+            {
+              "id": "sofa",
+              "slot": "sofa",
+              "query": "linen sofa deep",
+              "where": {
+                "wall": "focal"
+              }
+            },
+            {
+              "id": "media",
+              "slot": "media_unit",
+              "query": "oak media unit low",
+              "where": {
+                "wall": "opposite"
+              }
+            },
+            {
+              "id": "coffee",
+              "slot": "coffee_table",
+              "query": "oak coffee table",
+              "where": {
+                "in_front_of": "sofa",
+                "distance": 0.45
+              }
+            },
+            {
+              "id": "rug",
+              "slot": "rug",
+              "query": "wool rug",
+              "where": {
+                "over": "coffee"
+              }
+            },
+            {
+              "id": "lamp",
+              "slot": "floor_lamp",
+              "query": "linen floor lamp",
+              "where": {
+                "beside": "sofa",
+                "side": "right",
+                "gap": 0.1
+              },
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "master": [
+        {
+          "id": "suite",
+          "name": "The quiet suite",
+          "note": "The bed on the focal wall between a pair of nightstands, a rug under its lower two-thirds, a reading chair in the light.",
+          "steps": [
+            {
+              "id": "bed",
+              "slot": "bed",
+              "query": "linen upholstered bed",
+              "where": {
+                "wall": "focal"
+              }
+            },
+            {
+              "id": "night_l",
+              "slot": "nightstand",
+              "query": "oak nightstand",
+              "where": {
+                "beside": "bed",
+                "side": "left",
+                "gap": 0.05
+              }
+            },
+            {
+              "id": "night_r",
+              "slot": "nightstand",
+              "query": "oak nightstand",
+              "where": {
+                "beside": "bed",
+                "side": "right",
+                "gap": 0.05
+              }
+            },
+            {
+              "id": "rug",
+              "slot": "rug",
+              "query": "wool rug",
+              "where": {
+                "over": "bed",
+                "offset": 0.55
+              }
+            },
+            {
+              "id": "art",
+              "slot": "wall_art",
+              "query": "art linen",
+              "where": {
+                "wall": "focal",
+                "elevation": 1.5
+              },
+              "optional": true
+            },
+            {
+              "id": "dresser",
+              "slot": "dresser",
+              "query": "oak dresser",
+              "where": {
+                "wall": "opposite"
+              },
+              "optional": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -7,12 +7,12 @@
  *   npx tsx engine/scripts/designer-agent.ts --client laila [--room reception] [--turns 14]
  * Needs the app on :3000 (the bake page). DEV_LLM=opencode (default, Kimi K3; the Codex plan is cancelled).
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { plan as getPlan, resolveDesign, type Design } from '../src'
-import { AGENT_SYSTEM, applyToDesign, describeState, newSession, planSvg, run, TURN_SCHEMA, worldFor, type Action, type Session } from '../src/agent'
+import { AGENT_SYSTEM, applyToDesign, compositionFor, describeState, draftFromKit, kit as getKit, kitBrief, newSession, planSvg, run, sessionFromDesign, TURN_SCHEMA, worldFor, type Action, type Session } from '../src/agent'
 import { profileFromEvidence, tasteDesign } from '../src/taste'
 import { CLIENTS } from './agent-personas'
 import { askCodex } from './codex'
@@ -28,14 +28,22 @@ const client = CLIENTS.find((c) => c.id === flag('--client', 'laila'))!
 const planId = flag('--plan', 'compound-3br-165')
 const roomType = flag('--room', 'reception')
 const TURNS = Number(flag('--turns', '14'))
+const KIT = flag('--kit', '') ? getKit(flag('--kit', '')) : undefined
 const APP = flag('--app', 'http://localhost:3000')
+const API = flag('--api', 'http://localhost:8000')
+/** Revise a reviewed version from the senior designer's markup (and submit the next version). */
+const REVIEW = flag('--review', '')
+const SUBMIT = args.includes('--submit') || !!REVIEW
 const OUT = flag('--out', join(tmpdir(), 'wright-agent', `${client.id}-${roomType}`))
 mkdirSync(OUT, { recursive: true })
 
 const plan = getPlan(planId)
 const room = plan.rooms.find((r) => r.type === roomType || r.id === roomType)!
 const profile = { ...profileFromEvidence(client.evidence, { vetoes: client.vetoes }), lifestyle: client.lifestyle as never, evidence: undefined }
-const base: Design = tasteDesign(planId, profile, 'super_lux')
+interface Reviewed { id: string; version: number; design: Design; kit_id: string | null; room_id: string; markups: { note: string; piece?: string | null; view: string; x?: number | null; y?: number | null }[]; verdict_note: string; reviewer: string | null; status: string }
+const reviewed: Reviewed | null = REVIEW ? await (await fetch(`${API}/api/reviews/${REVIEW}`)).json() as Reviewed : null
+if (reviewed && reviewed.status !== 'changes') throw new Error(`Review ${REVIEW} is ${reviewed.status}; only "changes" can be revised`)
+const base: Design = reviewed ? reviewed.design : tasteDesign(planId, profile, 'super_lux')
 
 // ─── Eyes: the viewport from the room's fixed camera, and the plan ─────────
 
@@ -59,7 +67,7 @@ async function look(d: Design, name: string): Promise<string> {
 }
 async function drawPlan(s: Session, name: string): Promise<string> {
   const file = join(OUT, `${name}.png`)
-  await sharp(Buffer.from(planSvg(s.world))).png().toFile(file)
+  await sharp(Buffer.from(planSvg(s.world, 90, s.styling))).png().toFile(file)
   return file
 }
 
@@ -71,19 +79,47 @@ await look(baseline, 'baseline')
 
 // ─── The loop ──────────────────────────────────────────────────────────────
 
-const session = newSession(worldFor(plan, room), 'super_lux', profile, 450000)
-const log: string[] = [`# ${client.name} — ${room.name}\n\n${client.brief}\n`]
+const session = reviewed
+  ? Object.assign(sessionFromDesign(reviewed.design, room.id, profile, KIT, { seats: client.seats }), { budget: 450000 })
+  : newSession(worldFor(plan, room), 'super_lux', profile, 450000, KIT, { seats: client.seats })
+const composition = KIT ? compositionFor(KIT, room.type, room) : undefined
+let log: string[] = [`# ${client.name} — ${room.name}\n\n${client.brief}\n`]
 let results = 'This is the first turn: the room is empty.'
-const thoughts: string[] = []
+let thoughts: string[] = []
+let startTurn = 1
+// State is saved after every turn; --resume carries on from it (a slow model turn loses nothing).
+const statePath = join(OUT, 'state.json')
+if (args.includes('--resume') && existsSync(statePath)) {
+  const st = JSON.parse(readFileSync(statePath, 'utf8'))
+  session.world.pieces = st.pieces; session.custom = st.custom; session.finishes = st.finishes
+  results = st.results; thoughts = st.thoughts; log = st.log; startTurn = st.turn + 1
+  console.log(`resuming at turn ${startTurn} with ${session.world.pieces.length} pieces`)
+} else if (reviewed) {
+  // The senior designer's markup is the brief for this round.
+  const where = (m: Reviewed['markups'][number]) => m.piece ? `[${m.piece}]` : m.view === 'camera' && m.x != null ? `[in the view, ${Math.round(m.x * 100)}% across, ${Math.round((m.y ?? 0) * 100)}% down]` : '[general]'
+  results = `THE SENIOR DESIGNER (${reviewed.reviewer ?? 'reviewer'}) SENT VERSION ${reviewed.version} BACK. Address every note, then call done with a note saying what you changed.\n${reviewed.markups.map((m, i) => `${i + 1}. ${where(m)} ${m.note}`).join('\n')}${reviewed.verdict_note ? `\nTheir word: ${reviewed.verdict_note}` : ''}`
+  log.push(`## Review v${reviewed.version}\n\n${results}\n`)
+  await look(applyToDesign(session, base), 'review-before')
+  console.log(`revising review ${reviewed.id} (${reviewed.markups.length} notes)`)
+} else if (KIT) {
+  // Inside a kit, the designer's composition is the first draft (no model involved).
+  const draft = draftFromKit(session)
+  results = `The kit's first draft has been laid down:\n${draft.join('\n')}`
+  log.push(`## Kit draft\n\n\`\`\`\n${draft.join('\n')}\n\`\`\`\n`)
+  await look(applyToDesign(session, base), 'draft')
+  await drawPlan(session, 'plan-draft')
+  console.log(`kit draft: ${session.world.pieces.length} pieces`)
+}
+const save = (turn: number) => writeFileSync(statePath, JSON.stringify({ turn, pieces: session.world.pieces, custom: session.custom, finishes: session.finishes, results, thoughts, log }))
 const t0 = Date.now()
-for (let turn = 1; turn <= TURNS && !session.done; turn++) {
+for (let turn = startTurn; turn <= TURNS && !session.done; turn++) {
   const view = await look(applyToDesign(session, base), `turn-${String(turn).padStart(2, '0')}`)
   const planImg = await drawPlan(session, `plan-${String(turn).padStart(2, '0')}`)
   const prompt = `${AGENT_SYSTEM}
 
 THE CLIENT'S BRIEF (${client.name}): ${client.brief}
-Never: ${client.vetoes.join(', ') || 'nothing'}. Grade: Super Lux. Furniture budget for this room: about EGP 450,000.
-
+Never: ${client.vetoes.join(', ') || 'nothing'}. Grade: Super Lux. Furniture budget for this room: about EGP 450,000.${client.seats ? ` Seats needed at the table: ${client.seats}.` : ''}
+${KIT ? `\n${kitBrief(KIT, composition?.note)}\n` : ''}
 TURN ${turn} of ${TURNS}${turn >= TURNS - 1 ? ' — finish now: fix errors and call done.' : ''}
 
 THE ROOM NOW:
@@ -98,14 +134,15 @@ ${thoughts.slice(-5).map((t) => `- ${t}`).join('\n') || '- (none yet)'}
 Attached: image 1 = the plan from above; image 2 = the room through the fixed camera.`
   let out: { thought: string; actions: Action[] }
   try {
-    out = await askCodex<{ thought: string; actions: Action[] }>({ prompt, schema: TURN_SCHEMA, images: [planImg, view], effort: 'medium' })
+    out = await askCodex<{ thought: string; actions: Action[] }>({ prompt, schema: TURN_SCHEMA, images: [planImg, view], effort: 'medium' }, 3)
   } catch (e) {
-    console.log(`turn ${turn}: model failed — ${(e as Error).message}`)
+    console.log(`turn ${turn}: model failed — ${(e as Error).message.slice(0, 200)} (resume with --resume)`)
     break
   }
   thoughts.push(out.thought.slice(0, 400))
   results = out.actions.map((a) => `> ${a.tool}${a.entry ? ` ${a.entry}` : ''}${a.id ? ` ${a.id}` : ''}${a.slot ? ` ${a.slot}` : ''}\n${run(session, a)}`).join('\n')
   log.push(`## Turn ${turn}\n\n**Thought:** ${out.thought}\n\n\`\`\`\n${results}\n\`\`\`\n`)
+  save(turn)
   console.log(`turn ${turn} (${Math.round((Date.now() - t0) / 1000)}s): ${out.actions.map((a) => a.tool).join(', ')} — ${out.thought.slice(0, 110)}`)
 }
 const final = applyToDesign(session, base)
@@ -115,4 +152,13 @@ log.push(`## Final\n\n${describeState(session)}\n\nNote to the client: ${session
 writeFileSync(join(OUT, 'log.md'), log.join('\n'))
 writeFileSync(join(OUT, 'design.json'), JSON.stringify(final, null, 1))
 console.log(`${session.done ? 'done' : 'stopped'} in ${Math.round((Date.now() - t0) / 1000)} s → ${OUT}`)
+if (SUBMIT && session.done) {
+  const r = await fetch(`${API}/api/reviews`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+    title: `${client.name} — ${room.name}`, brief: client.brief, room_id: room.id, kit_id: KIT?.id ?? reviewed?.kit_id ?? null,
+    design: final, agent_note: session.note, parent_id: reviewed?.id ?? null,
+  }) })
+  const j = await r.json() as { id?: string; version?: number }
+  writeFileSync(join(OUT, 'review.json'), JSON.stringify(j, null, 1))
+  console.log(r.ok ? `submitted for review: ${j.id} (v${j.version}) → ${APP}/studio/reviews/${j.id}` : `submit failed: ${r.status}`)
+}
 await browser.close()

@@ -33,6 +33,23 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-09-30 — Signature kits, senior designer review, styling
+
+The plan agreed with the owner: the agent designs INSIDE a real designer's **signature kit**
+(palette lock, compositions in spatial words, rules — `data/kits/`, `engine/src/agent/kit.ts`),
+every room goes to a **senior designer's review desk** (`/studio/reviews`, `design_reviews`,
+`REVIEWER_EMAILS`) and the agent revises from the markup; **precedent library** later; the
+presentation stays our own 3D (no AI image generation as the deliverable — owner's call).
+See `docs/designer-agent.md` §Kits/§Review/§Styling.
+
+- Harness: `npx tsx engine/scripts/designer-agent.ts --client laila --kit zamalek-light --submit`;
+  revise: `--review <id>`. `engine/scripts/kit-draft.ts` draws a kit's draft with no model;
+  `submit-draft.ts` queues one. `DEV_LLM=claude` runs on the owner's Claude subscription through
+  `claude -p` (Sonnet 5) — **the CLI's own login had expired; run `claude` then `/login`**.
+  OpenCode Go (Qwen 3.8 Flash, ~5–7 US cents a room) is the fallback; its monthly quota is low.
+- Placements carry `id` (review pins survive a save); `CustomPiece.owned` (client's own, free);
+  `PROGRAM_SLOTS` extra slots; migration `d4b8e1f27a90` (`scripts/migrate.py` CHAIN updated).
+
 ## 2026-09-29 — Folio intake, concepts, and the designer agent
 
 **Intake as a designer's folio** (`app/components/folio/`, `app/components/taste/Intake.tsx`): drafting-paper

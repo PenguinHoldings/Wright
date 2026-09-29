@@ -7,6 +7,8 @@ from pathlib import Path
 import sqlalchemy as sa
 
 BACKEND = Path(__file__).resolve().parent.parent
+# The newest revision (scripts/migrate.py CHAIN).
+HEAD = "d4b8e1f27a90"
 
 
 def _run(url: str, code: str) -> subprocess.CompletedProcess:
@@ -33,7 +35,7 @@ def test_fresh_database(tmp_path):
     url = f"sqlite:///{tmp_path / 'fresh.db'}"
     _migrate(url)
     version, tables, cols = _state(url)
-    assert version == "c7f3a6d1e20b" and "analytics_events" in tables and "expires_at" in cols
+    assert version == HEAD and "analytics_events" in tables and "design_reviews" in tables and "expires_at" in cols
 
 
 def test_untracked_full_schema_is_stamped_not_recreated(tmp_path):
@@ -44,9 +46,9 @@ def test_untracked_full_schema_is_stamped_not_recreated(tmp_path):
                   "with engine.begin() as c: c.execute(text(\"insert into users (id, email, created_at) values ('u1','a@b.c', CURRENT_TIMESTAMP)\"))")
     assert r.returncode == 0, r.stderr[-2000:]
     out = _migrate(url).stdout
-    assert "stamping it" in out and "c7f3a6d1e20b" in out
+    assert "stamping it" in out and HEAD in out
     version, _, _ = _state(url)
-    assert version == "c7f3a6d1e20b"
+    assert version == HEAD
     with sa.create_engine(url).connect() as c:
         assert c.execute(sa.text("select count(*) from users")).scalar() == 1
 
@@ -68,7 +70,7 @@ def test_untracked_partial_schema_upgrades_the_rest(tmp_path):
     out = _migrate(url).stdout
     assert "8e5f361dad91" in out
     version, tables, cols = _state(url)
-    assert version == "c7f3a6d1e20b" and "analytics_events" in tables and "expires_at" in cols
+    assert version == HEAD and "analytics_events" in tables and "design_reviews" in tables and "expires_at" in cols
 
 
 def test_tracked_database_is_left_to_alembic(tmp_path):

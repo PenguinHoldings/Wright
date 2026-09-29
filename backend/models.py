@@ -175,3 +175,33 @@ class ShareLink(Base):
     # from a mutable environment value at read time, so changing the configured TTL cannot
     # unexpectedly revive or shorten already-issued links.
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class DesignReview(Base):
+    """A designed room waiting for (or carrying) a senior designer's sign-off.
+
+    The designer agent submits a version (the Design, its note, the kit it worked in); a senior
+    designer marks it up — notes pinned to pieces or points on the plan/camera — and approves it or
+    asks for changes. The agent revises from the markup and submits the next version (parent_id).
+    Every verdict is kept: it is how the agent's work is judged and, later, trained.
+    """
+
+    __tablename__ = "design_reviews"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    parent_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    title: Mapped[str] = mapped_column(String(200))
+    brief: Mapped[str] = mapped_column(String(4000), default="")
+    room_id: Mapped[str] = mapped_column(String(64))
+    kit_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    design: Mapped[dict] = mapped_column(SceneJSON)
+    agent_note: Mapped[str] = mapped_column(String(2000), default="")
+    # pending → approved | changes; a revised version supersedes a "changes" one.
+    status: Mapped[str] = mapped_column(String(16), default="pending", index=True)
+    markups: Mapped[list] = mapped_column(SceneJSON, default=list)
+    verdict_note: Mapped[str] = mapped_column(String(2000), default="")
+    reviewer: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
