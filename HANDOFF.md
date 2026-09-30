@@ -70,6 +70,14 @@ photographer's cameras.
   most agent turns) and names the pinch; styling never on a pendant; review notes every turn;
   resume keeps styling/soft/paint. Oak herringbone floors added to neo-classic and quiet luxury
   only — adding them to sand-linen (or first in a list) moves the learning gate below 0.7.
+- **Review loop closed:** the Mostafas' v1 → desk notes → the agent's v2 (sage walls, oak
+  herringbone, a longer table) submitted as review `68b86348…`. What made it converge: the `seat`
+  tool (chairs round a table at once), overlap errors with exact target positions, pinch hints that
+  skip a dining set's own gaps and name what stands inside the door, and a fresh revision from v1
+  rather than resuming a tangled run. 12 at dining plus a full salon in the 8×6 reception is still
+  tight (v2 seats fewer than 12; the checker says so).
+- **Presentation:** photographer's camera stands 1.2 m+ off side walls and, in a long room, away
+  from the other zone; automatic vases only on table-height surfaces.
 - **Gotcha:** one `photo-shots.ts` frame rendered every GLB as stripes (capture glitch); re-shoot.
   After engine data changes, restart the dev server and any running agent (they load at start).
 

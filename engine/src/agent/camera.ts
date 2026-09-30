@@ -31,8 +31,10 @@ export function photoCameras(plan: Plan, room: Room): CameraPreset[] {
     // A three-quarter view: from the opposite wall but off to one side (the side with more room),
     // so the seating group isn't a row of sofa backs and the focal wall still reads whole.
     const L = a.focal === 'N' || a.focal === 'S' ? w : h
-    const side = t < L / 2 ? 1 : -1
-    const eyeT = Math.min(L - 0.5, Math.max(0.5, t + side * Math.min(L * 0.32, 2.2)))
+    // Toward the side with more room — and in a long room, away from the other zone, so the
+    // photographer isn't standing behind the dining table to shoot the salon.
+    const side = a.long ? (t >= (id === PHOTO_CAMERA ? a.dining : a.seating) ? 1 : -1) : t < L / 2 ? 1 : -1
+    const eyeT = Math.min(L - 1.2, Math.max(1.2, t + side * Math.min(L * 0.32, 2.2)))
     const at = (tt: number, wall: string, dist: number): [number, number] =>
       wall === 'N' ? [x + tt, y + h - dist] : wall === 'S' ? [x + tt, y + dist] : wall === 'W' ? [x + dist, y + tt] : [x + w - dist, y + tt]
     const eye = at(eyeT, a.opposite, 0.35)

@@ -210,7 +210,8 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
         lampDecor.dims = l.dims
       }
     }
-    if (a.slot === 'dining_table' || a.slot === 'console') {
+    // Only on a surface at table height (a "console" can be a pair of fixed doors 2.4 m tall).
+    if ((a.slot === 'dining_table' || a.slot === 'console') && a.dims.h <= 1.2) {
       scan(add(a.roomId, 'vase', model('vase', { width: 0.2, depth: 0.2, height: a.slot === 'console' ? 0.6 : 0.5 }, { vase: pal.stone, stems: '#6f7a4f' }), a.at, a.rot, a.dims.h), styling?.vases)
     }
     if (a.slot === 'coffee_table' && styling?.tabletop.length) {
@@ -226,6 +227,8 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
     if (!items?.length) continue
     styled.add(x.room.id)
     for (const s of items) {
+      // Styling stands on things you can reach; anything set on a pendant or picture is dropped.
+      if (s.elevation > 1.2) continue
       const plant = s.kind === 'floor_plant' || s.kind === 'table_plant'
       const h = s.height ?? (s.kind === 'floor_plant' ? 1.6 : s.kind === 'table_plant' ? 0.4 : 0.3)
       const d = add(x.room.id, plant && s.kind === 'floor_plant' ? 'plant' : 'vase', plant && s.kind === 'floor_plant'
