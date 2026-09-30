@@ -214,5 +214,11 @@
   },
   "wright_olive_tree": {
     "baked": true
+  },
+  "wright_woven_chair": {
+    "baked": true
+  },
+  "wright_octagon_table": {
+    "baked": true
   }
 }

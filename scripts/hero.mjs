@@ -31,6 +31,8 @@ const boucle = mat('boucle', 0xebe5d9, 0.95)
 const travertine = mat('travertine', 0xffffff, 0.55)
 const oak = mat('oak', 0xffffff, 0.5)
 const shadow = mat('shadow', 0x2e2a25, 0.9)
+const walnut = mat('walnut', 0xffffff, 0.45)
+const cane = mat('cane', 0xffffff, 0.7)
 
 /**
  * Texture per material: set, what it drives, and its real-world size (m). Every model gets
@@ -41,6 +43,8 @@ const MATS = {
   boucle: { set: 'boucle', color: false, tile: 0.22 },
   travertine: { set: 'travertine', color: true, tile: 1.5, offset: 0.5 },
   oak: { set: 'oak', color: true, tile: 1.0 },
+  walnut: { set: 'walnut', color: true, tile: 1.0 },
+  cane: { set: 'cane', color: true, tile: 0.12 },
 }
 
 /** An annular sector in plan (x, z), for curved seats: radius r0..r1 about (0, cz), ±half angle. */
@@ -124,6 +128,40 @@ function floatingSideboard() {
     j.position.set(x, 0.335, 0.2255)
     g.add(j)
   }
+  return g
+}
+
+/** Woven lounge chair, 0.72 × 0.8 × 0.78: a walnut frame, a cane seat and back, low and raked. */
+function wovenChair() {
+  const g = new THREE.Group()
+  const bar = (w, h, d, x, y, z, rx = 0) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.3), walnut); m.position.set(x, y, z); m.rotation.x = rx; g.add(m) }
+  for (const sx of [-0.33, 0.33]) {
+    bar(0.045, 0.045, 0.74, sx, 0.6, 0.02) // arm
+    bar(0.045, 0.6, 0.045, sx, 0.3, 0.33) // front leg
+    bar(0.045, 0.72, 0.045, sx, 0.34, -0.32, -0.28) // back leg, raked
+    bar(0.04, 0.04, 0.66, sx, 0.34, 0) // seat rail
+  }
+  bar(0.66, 0.04, 0.04, 0, 0.34, 0.31) // front rail
+  // Cane seat and back, a little below the rails' top, the back raked.
+  const seat = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.025, 0.6, 2, 0.01), cane)
+  seat.position.set(0, 0.35, 0.0)
+  g.add(seat)
+  const back = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.44, 0.025, 2, 0.01), cane)
+  back.position.set(0, 0.62, -0.3)
+  back.rotation.x = -0.28
+  g.add(back)
+  return g
+}
+
+/** Octagonal plinth table, 1.1 × 1.1 × 0.4: one faceted block of travertine. */
+function octagonTable() {
+  const g = new THREE.Group()
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 8, 1).rotateY(Math.PI / 8), travertine)
+  top.position.y = 0.33
+  g.add(top)
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.26, 8, 1).rotateY(Math.PI / 8), travertine)
+  base.position.y = 0.13
+  g.add(base)
   return g
 }
 
@@ -252,6 +290,8 @@ const MODELS = {
   wright_drum_table: ['Travertine drum', drum()],
   wright_floating_sideboard: ['Floating oak sideboard', floatingSideboard()],
   wright_olive_tree: ['Olive tree in a stone pot', oliveTree()],
+  wright_woven_chair: ['Walnut and cane lounge chair', wovenChair()],
+  wright_octagon_table: ['Octagonal travertine table', octagonTable()],
 }
 const libraryData = resolve(root, 'engine', 'src', 'library-data.json')
 const whitelist = resolve(root, 'backend', 'data', 'library_models.json')

@@ -36,7 +36,7 @@ describe('references', () => {
       const errors = problems(s).filter((p) => p.severity === 'error')
       expect(errors.map((e) => `${plan.id}/${room.id}: ${e.message}`), log.join('\n')).toEqual([])
       // The core of the composition lands: the sofa and the table it sits around.
-      expect(s.world.pieces.map((p) => p.id)).toEqual(expect.arrayContaining(['sofa', 'coffee']))
+      expect(s.world.pieces.map((p) => p.slot)).toEqual(expect.arrayContaining(['sofa', 'coffee_table']))
       const d = applyToDesign(s, tasteDesign(plan.id, emptyProfile(), 'super_lux'))
       expect(() => compile(d)).not.toThrow()
     }

@@ -12,6 +12,7 @@ import { scoreTags, vetoed, type Profile } from '../taste/profile'
 import { SCALES } from '../taste/vocabulary'
 import { CustomPiece, SLOTS, SURFACES, type CatalogEntry, type Design, type Grade, type Slot, type Surface } from '../types'
 import { applyMoves } from '../taste/concept'
+import { fixedCamera } from './camera'
 import { compositionFor, type Kit, type KitStep } from './kit'
 import { around, check, describePlace, describeRoom, locate, toPlacements, WALLS, worldFor, type Piece, type Problem, type RoomWorld, type Where } from './room'
 
@@ -379,7 +380,11 @@ export function laySteps(s: Session, steps: readonly KitStep[]): string[] {
       continue
     }
     // Try the designer's place, then each alternative; keep the first that causes no error.
-    const places = [step.where, ...step.alt] as Where[]
+    // Then the designer's own fallback in a tighter room: the same place, the group pulled in.
+    const tighter = [step.where, ...step.alt].flatMap((w) => w.distance !== undefined || w.offset !== undefined
+      ? [0.85, 0.7].map((k) => ({ ...w, ...(w.distance !== undefined ? { distance: Math.round(w.distance * k * 100) / 100 } : {}), ...(w.offset !== undefined ? { offset: Math.round(w.offset * (k + 0.1) * 100) / 100 } : {}) }))
+      : [])
+    const places = [step.where, ...step.alt, ...tighter] as Where[]
     let placed = false
     for (const [i, where] of places.entries()) {
       try {
@@ -430,6 +435,19 @@ function style(s: Session, a: Action): string {
   try {
     const where = whereOf(a)
     const at = locate(s.world, { w: 0.5, d: 0.5, slot: 'side_table' }, where)
+    // A floor plant never stands in the way in: within 1.2 m of a door is where people walk.
+    if (kind === 'floor_plant') {
+      const { x, y, w, h } = s.world.room
+      const near = s.world.openings.filter((o) => o.kind === 'door').some((o) => {
+        const t = (o.from + o.to) / 2
+        const c: [number, number] = o.wall === 'N' ? [x + t, y + h] : o.wall === 'S' ? [x + t, y] : o.wall === 'W' ? [x, y + t] : [x + w, y + t]
+        return Math.hypot(c[0] - at.at[0], c[1] - at.at[1]) < 1.2 + (o.to - o.from) / 2
+      })
+      if (near) return 'style: that spot is the way in from a door — put the plant in another corner'
+      // Nor in the corner you see the room from on entering (the fixed camera): it would fill the view.
+      const eye = fixedCamera(s.world.plan, s.world.room).eye
+      if (Math.hypot(eye[0] - at.at[0], eye[1] - at.at[1]) < 1.0) return 'style: that corner is where the room is first seen from — put the plant in another corner'
+    }
     const on = where.over ? s.world.pieces.find((p) => p.id === where.over) : undefined
     const n = s.styling.filter((x) => x.kind === kind).length + 1
     const id = `${kind.replace('_', '')}${n}`

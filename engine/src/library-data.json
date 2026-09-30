@@ -312,5 +312,29 @@
     "license": "CC0",
     "source": "scripts/hero.mjs",
     "stretch": true
+  },
+  "wright_woven_chair": {
+    "name": "Walnut and cane lounge chair",
+    "dims": {
+      "w": 0.705,
+      "d": 0.828,
+      "h": 0.832
+    },
+    "author": "Wright",
+    "license": "CC0",
+    "source": "scripts/hero.mjs",
+    "stretch": true
+  },
+  "wright_octagon_table": {
+    "name": "Octagonal travertine table",
+    "dims": {
+      "w": 1.016,
+      "d": 1.016,
+      "h": 0.4
+    },
+    "author": "Wright",
+    "license": "CC0",
+    "source": "scripts/hero.mjs",
+    "stretch": true
   }
 }

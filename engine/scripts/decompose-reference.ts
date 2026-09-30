@@ -72,12 +72,12 @@ for (const photo of photos) {
   const id = basename(photo).replace(/\.[a-z]+$/, '')
   let feedback = ''
   let saved = false
-  for (let attempt = 1; attempt <= 3 && !saved; attempt++) {
+  for (let attempt = 1; attempt <= 4 && !saved; attempt++) {
     const raw = await askCodex<unknown>({ prompt: PROMPT(id, feedback), schema, images: [join(root, photo)] })
     const parsed = Reference.safeParse(raw)
     if (!parsed.success) { feedback = parsed.error.issues.slice(0, 8).map((i) => `${i.path.join('.')}: ${i.message}`).join('\n'); console.log(`${id} #${attempt}: invalid\n${feedback}`); continue }
     const errs = translateErrors(parsed.data)
-    if (errs.length) { feedback = [...new Set(errs)].slice(0, 10).join('\n'); console.log(`${id} #${attempt}: doesn't translate\n${feedback}`); continue }
+    if (errs.length) { feedback = [...new Set(errs)].slice(0, 10).join('\n') + (errs.some((e) => /reached|squeeze/.test(e)) ? '\nA piece that cannot be reached is boxed in: give it an alt closer to the group, or leave a 0.8 m path between the group and the walls (smaller distances, pieces not pushed into corners).' : ''); console.log(`${id} #${attempt}: doesn't translate\n${feedback}`); continue }
     const i = refs.findIndex((r) => (r as { id: string }).id === id)
     if (i >= 0) refs[i] = raw; else refs.push(raw)
     writeFileSync(file, `${JSON.stringify(refs, null, 2)}\n`)

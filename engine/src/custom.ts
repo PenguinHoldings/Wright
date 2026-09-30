@@ -22,8 +22,11 @@ function template(slot: Slot): CatalogEntry | undefined {
  */
 const HEROES: { slot: Slot; words: RegExp; id: string }[] = [
   { slot: 'sofa', words: /curv|boucl/, id: 'wright_curved_sofa' },
+  { slot: 'armchair', words: /rattan|cane|woven|rush/, id: 'wright_woven_chair' },
+  { slot: 'lounge_chair', words: /rattan|cane|woven|rush/, id: 'wright_woven_chair' },
   { slot: 'armchair', words: /tub|barrel|boucl/, id: 'wright_tub_chair' },
   { slot: 'lounge_chair', words: /tub|barrel|boucl/, id: 'wright_tub_chair' },
+  { slot: 'coffee_table', words: /octagon/, id: 'wright_octagon_table' },
   { slot: 'coffee_table', words: /plinth|travertin/, id: 'wright_plinth_table' },
   { slot: 'side_table', words: /drum/, id: 'wright_drum_table' },
   { slot: 'sideboard', words: /floating.*oak|oak.*floating/, id: 'wright_floating_sideboard' },
