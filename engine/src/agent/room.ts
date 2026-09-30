@@ -298,7 +298,14 @@ export function check(world: RoomWorld): Problem[] {
       const bx = box(a), by = box(b)
       const ox = Math.min(bx.x1, by.x1) - Math.max(bx.x0, by.x0)
       const oy = Math.min(bx.y1, by.y1) - Math.max(bx.y0, by.y0)
-      if (ox > 0.02 && oy > 0.02) out.push({ severity: 'error', piece: a.id, message: `${a.id} and ${b.id} overlap by ${cm(Math.min(ox, oy))}` })
+      if (ox > 0.02 && oy > 0.02) {
+        // Which way apart: along the axis they overlap least, b moves away from a (or a from b).
+        const alongX = ox < oy
+        const dir = alongX ? (b.at[0] >= a.at[0] ? 'E' : 'W') : (b.at[1] >= a.at[1] ? 'N' : 'S')
+        const back = { E: 'W', W: 'E', N: 'S', S: 'N' }[dir]
+        const need = cm(Math.min(ox, oy) + 0.05)
+        out.push({ severity: 'error', piece: a.id, message: `${a.id} and ${b.id} overlap by ${cm(Math.min(ox, oy))} — move ${b.id} ${need} ${dir} or ${a.id} ${need} ${back}; if neither has room, the group is too big for the space (a smaller piece, or drop one)` })
+      }
     }
   }
   for (const o of world.openings) {

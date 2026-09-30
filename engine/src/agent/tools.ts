@@ -305,7 +305,7 @@ function runTool(s: Session, a: Action): string {
     }
     case 'done': {
       const errors = problems(s).filter((p) => p.severity === 'error')
-      if (errors.length) return `done refused: ${errors.length} problem(s) left — fix them first`
+      if (errors.length) return `done refused: ${errors.length} problem(s) left — fix them first${s.checkpoint ? ' (or revert to the last error-free state, then done)' : ''}: ${errors.map((e) => e.message.split(' (')[0]).join('; ')}`
       s.done = true
       s.note = (a.note ?? '').slice(0, 600)
       return 'done'
