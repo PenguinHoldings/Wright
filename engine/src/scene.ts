@@ -112,13 +112,17 @@ function modelFor(e: CatalogEntry, dims: { w: number; d: number; h: number }, ta
     if (v !== undefined) params[p.id] = Math.min(p.max, Math.max(p.min, v))
   }
   // Taste designs: procedural pieces take the profile's palette (real products keep theirs).
-  const base = taste ? recolour(e, e.model!, taste) : e.model!
+  // Made-to-measure pieces keep the colours the designer specified.
+  const base = taste && !e.id.startsWith('custom.') ? recolour(e, e.model!, taste) : e.model!
   return { ...base, params }
 }
 
-function wallSurface(room: ResolvedRoom): SurfaceRef | null {
+/** The room's wall finish; a designer's paint colour (an arrangement's paint) goes over its texture. */
+function wallSurface(room: ResolvedRoom, paint?: string): SurfaceRef | null {
   const e = WET_ROOMS.includes(room.room.type) ? room.finishes.bath_walls : room.finishes.walls
-  return e ? ref(e, room.room.id) : null
+  if (!e) return null
+  const s = ref(e, room.room.id)
+  return paint && !WET_ROOMS.includes(room.room.type) ? { ...s, material: { ...s.material, color: paint } } : s
 }
 
 export function compileScene(r: ResolvedDesign): SceneModel {
@@ -140,8 +144,8 @@ export function compileScene(r: ResolvedDesign): SceneModel {
     return {
       ...w,
       height: plan.wallHeight,
-      left: leftRoom ? wallSurface(leftRoom) : null,
-      right: rightRoom ? wallSurface(rightRoom) : null,
+      left: leftRoom ? wallSurface(leftRoom, r.design.rooms[leftRoom.room.id]?.arrangement?.paint) : null,
+      right: rightRoom ? wallSurface(rightRoom, r.design.rooms[rightRoom.room.id]?.arrangement?.paint) : null,
     }
   })
 

@@ -301,6 +301,8 @@ export const RoomChoice = z.object({
     note: z.string().max(600).optional(),
     /** Styling the designer placed (a tall olive tree by the window, a bowl on the table); replaces the automatic plants. */
     styling: z.array(z.object({ kind: z.enum(['floor_plant', 'table_plant', 'vase', 'bowl', 'books']), at: Vec2, rot: z.number().default(0), elevation: z.number().default(0), height: z.number().positive().max(2.4).optional() })).max(20).optional(),
+    /** The walls' paint colour, over the wall finish (sage over a moulding scheme). */
+    paint: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     /** Soft goods the designer chose: the sofa's cushions left to right, the curtains' fabric. */
     soft: z.object({ cushions: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(1).max(6).optional(), curtain: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional() }).optional(),
   }).optional(),

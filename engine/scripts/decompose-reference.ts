@@ -37,7 +37,7 @@ Use custom for anything distinctive. The workshop has real models for: a curved 
 Slots: ${SLOTS.join(', ')}.
 Styling kinds: floor_plant (with h; a tree is h ≥ 1.7), table_plant, vase, bowl, books — each with corner or over.
 Soft goods: the sofa's cushions left to right as hex colours, and the curtain fabric hex.
-Surfaces: search words for floor, walls, ceiling (e.g. "honed travertine", "limewash plaster", "cove shadow gap").
+Surfaces: search words for floor, walls, ceiling (e.g. "honed travertine", "limewash plaster", "moulding scheme", "cove shadow gap"). paint: the walls' colour as hex when they are painted a colour (sage, clay, ivory).
 palette: the 4–6 colours by share of the view (shares sum to ~1). moves: 4–6 sentences a designer would say about why it works.
 when: the smallest room it translates into (minLong, minShort in metres) — a big salon needs ~6×4.5.
 

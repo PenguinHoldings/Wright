@@ -42,6 +42,7 @@ Tools (fields a tool doesn't use are null):
   optional rot (heading of the piece's front: 0 = faces N, 90 = E, 180 = S, 270 = W, or 45° steps) and elevation (m, for art/mirrors/pendants).
 - move: id + a new WHERE (same fields). remove: id. finish: entry (an id from search_finish).
 - style: kind (floor_plant | table_plant | vase | bowl | books) + a WHERE (over a piece to set it on its top; a wall/corner for a floor plant) + optional h (height, m — a tall olive tree is about 1.8). Styling is what makes a room feel lived-in: a big plant in a bare corner, one object on each table. Once you style a room, the automatic plants go.
+- revert: (no fields) back to the last state with no errors. If a change of yours created an error you can't fix this turn, revert rather than chase it — a working room with a warning beats a broken one.
 - done: note.
 
 Rules of thumb the checker enforces or warns about: nothing overlaps or leaves the room; nothing in a door's swing; tall pieces not in front of windows; art hangs on a wall; a clear way (80 cm, never under 55) from the door to every seat and bed; coffee table 35–50 cm from the sofa; dining chairs need ~90 cm behind them; seating within ~3.5 m for conversation; room on at least one side of a bed. Also: rugs big enough that the front legs of the seating sit on them; pendants over tables, not over walkways; leave breathing room — an elegant room is not a full room.

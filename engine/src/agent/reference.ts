@@ -28,6 +28,8 @@ export const Reference = z.object({
   /** What makes it work, in a designer's words — the agent keeps these when it adapts. */
   moves: z.array(z.string()),
   surfaces: z.object({ floor: z.string().optional(), walls: z.string().optional(), ceiling: z.string().optional() }).default({}),
+  /** The walls' paint colour when it isn't the finish's own (sage over mouldings). */
+  paint: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   steps: z.array(KitStep),
   styling: z.array(z.object({ kind: z.enum(STYLE_KINDS), corner: z.enum(['NE', 'NW', 'SE', 'SW']).optional(), over: z.string().optional(), h: z.number().optional() })).default([]),
   /** Its soft goods: the sofa's cushions left to right, the curtain fabric. */
@@ -78,6 +80,7 @@ export function draftFromReference(s: Session, ref: Reference): string[] {
   }
   log.push(...laySteps(s, ref.steps))
   s.soft = { ...ref.soft }
+  s.paint = ref.paint
   for (const st of ref.styling) log.push(run(s, { tool: 'style', kind: st.kind, corner: st.corner, over: st.over, h: st.h } as never).split('\n')[0]!)
   return log
 }

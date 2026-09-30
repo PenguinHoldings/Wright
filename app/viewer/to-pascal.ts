@@ -72,6 +72,9 @@ export interface PascalOptions {
 
 export const OVERVIEW_WALL_HEIGHT = 1.9
 
+/** Two wall finishes that would look different side by side. */
+const differs = (a: { color: string; texture?: string | null }, b: { color: string; texture?: string | null }) => a.color.toLowerCase() !== b.color.toLowerCase() || (a.texture ?? '') !== (b.texture ?? '')
+
 export function modelToPascal(model: SceneModel, options: PascalOptions = {}): PascalScene {
   const cut = !!options.overview
   const mats = materialBundle()
@@ -99,7 +102,9 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
       start: toPascal(w.start), end: toPascal(w.end),
       height: cut ? OVERVIEW_WALL_HEIGHT : w.height, thickness: w.thickness,
       frontSide: front ? 'interior' : 'exterior',
-      backSide: back ? 'interior' : 'exterior',
+      // A wall between two rooms finished differently (sage salon, cream corridor): the back face
+      // takes the second slot, so each room sees its own walls.
+      backSide: back && !(front && differs(front, back)) ? 'interior' : 'exterior',
       slots: {
         interior: mats.refFor(front ?? back ?? { color: '#efeae2', roughness: 0.9, metalness: 0 }),
         exterior: mats.refFor(back ?? { color: '#e6e1d8', roughness: 0.9, metalness: 0 }),

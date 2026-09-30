@@ -1560,7 +1560,8 @@
     "when": {
       "minLong": 6,
       "minShort": 4.5
-    }
+    },
+    "paint": "#b9bfae"
   },
   {
     "id": "salon-gilded-classic",

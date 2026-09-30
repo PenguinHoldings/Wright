@@ -376,10 +376,13 @@ function walkways(world: RoomWorld): Problem[] {
       const cx = p.at[0] + f[0] * ((b.x1 - b.x0) / 2 + clear + 0.06), cy = p.at[1] + f[1] * ((b.y1 - b.y0) / 2 + clear + 0.06)
       // Anywhere along the whole front will do: you can come to a sofa round either end of its table.
       const half = Math.max(0.3, p.w / 2 - 0.15)
-      for (let s = -half; s <= half + 1e-6; s += 0.05) {
-        const r = rightOf(p.rot)
-        const i = Math.floor((cx + r[0] * s - room.x) / step), j = Math.floor((cy + r[1] * s - room.y) / step)
-        if (i >= 0 && j >= 0 && i < nx && j < ny && seen[j * nx + i]) return true
+      const r = rightOf(p.rot)
+      const hit = (x: number, y: number) => { const i = Math.floor((x - room.x) / step), j = Math.floor((y - room.y) / step); return i >= 0 && j >= 0 && i < nx && j < ny && !!seen[j * nx + i] }
+      for (let s = -half; s <= half + 1e-6; s += 0.05) if (hit(cx + r[0] * s, cy + r[1] * s)) return true
+      // Or from beside it, at the front half of its depth: you sit down in an armchair from its side.
+      const side = p.w / 2 + clear + 0.06
+      for (const sgn of [-1, 1]) for (let t = 0; t <= p.d / 2 + 1e-6; t += 0.05) {
+        if (hit(p.at[0] + r[0] * side * sgn + f[0] * t, p.at[1] + r[1] * side * sgn + f[1] * t)) return true
       }
       return false
     }

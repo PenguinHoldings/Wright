@@ -269,8 +269,22 @@ export const groundRecipe: Recipe = {
   constraints: [],
 }
 
+/** A wall moulding frame: four slim rails standing proud of the wall, painted the wall colour. */
+export const mouldingRecipe: Recipe = {
+  version: 1, name: 'Moulding', description: 'A rectangular wall moulding frame.',
+  parameters: [p('width', 'Width', 1, 0.3, 3, { axis: 'x' }), p('depth', 'Depth', 0.02, 0.01, 0.05, { axis: 'z' }), p('height', 'Height', 1.8, 0.3, 3.2, { axis: 'y' }), p('rail', 'Rail', 0.04, 0.02, 0.08)],
+  slots: [{ id: 'moulding', label: 'Moulding', color: '#f1ece3' }],
+  parts: [{ id: 'frame', label: 'Frame', count: 1, shapes: [
+    { id: 'top', primitive: 'roundedBox', slot: 'moulding', radius: 0.006, size: ['width', 'rail', 'depth'], position: [0, sub('height', half('rail')), half('depth')] },
+    { id: 'bottom', primitive: 'roundedBox', slot: 'moulding', radius: 0.006, size: ['width', 'rail', 'depth'], position: [0, half('rail'), half('depth')] },
+    { id: 'left', primitive: 'roundedBox', slot: 'moulding', radius: 0.006, size: ['rail', 'height', 'depth'], position: [sub(half('rail'), half('width')), half('height'), half('depth')] },
+    { id: 'right', primitive: 'roundedBox', slot: 'moulding', radius: 0.006, size: ['rail', 'height', 'depth'], position: [sub(half('width'), half('rail')), half('height'), half('depth')] },
+  ] }],
+  constraints: [],
+}
+
 export const DECOR_RECIPES = {
   block: blockRecipe, palm: palmRecipe, ground: groundRecipe, backplate: backplateRecipe, wc: wcRecipe, shower: showerRecipe, bedding: beddingRecipe,
-  curtain: curtainRecipe, cushion: cushionRecipe, plant: plantRecipe, table_lamp: tableLampRecipe, vase: vaseRecipe, throw: throwRecipe,
+  curtain: curtainRecipe, cushion: cushionRecipe, plant: plantRecipe, table_lamp: tableLampRecipe, vase: vaseRecipe, throw: throwRecipe, moulding: mouldingRecipe,
 } as const
 export type DecorRecipeId = keyof typeof DECOR_RECIPES

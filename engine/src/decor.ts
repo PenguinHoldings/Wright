@@ -131,6 +131,38 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
     add(roomId, 'curtain', model('curtain', { width, height: r.plan.wallHeight - 0.08, panel: Math.min(0.55, width / 2 - 0.05), depth: 0.12 }, { fabric: r.design.rooms[roomId]?.arrangement?.soft?.curtain ?? pal.curtain, rod: pal.rod }), at, rot, 0)
   }
 
+  // Wall mouldings: a moulding or panelling finish is drawn as tall tonal frames in bays along each
+  // wall, between the doors and windows, painted the wall colour (the rule of every classic scheme).
+  for (const x of r.rooms) {
+    const wf = x.finishes.walls
+    if (!wf || !/moulding|panell|boiserie/i.test(`${wf.name} ${wf.description}`)) continue
+    const room = x.room
+    const colour = lighten(r.design.rooms[room.id]?.arrangement?.paint ?? wf.material?.color ?? '#f1ece3', 0.04)
+    const H = r.plan.wallHeight
+    const sides = [
+      { side: 'S', len: room.w, at: (t: number): Vec2 => [room.x + t, room.y + 0.075], rot: 0, on: (o: Vec2) => Math.abs(o[1] - room.y) < 0.02, t: (o: Vec2) => o[0] - room.x },
+      { side: 'N', len: room.w, at: (t: number): Vec2 => [room.x + t, room.y + room.h - 0.075], rot: 180, on: (o: Vec2) => Math.abs(o[1] - room.y - room.h) < 0.02, t: (o: Vec2) => o[0] - room.x },
+      { side: 'W', len: room.h, at: (t: number): Vec2 => [room.x + 0.075, room.y + t], rot: 90, on: (o: Vec2) => Math.abs(o[0] - room.x) < 0.02, t: (o: Vec2) => o[1] - room.y },
+      { side: 'E', len: room.h, at: (t: number): Vec2 => [room.x + room.w - 0.075, room.y + t], rot: 270, on: (o: Vec2) => Math.abs(o[0] - room.x - room.w) < 0.02, t: (o: Vec2) => o[1] - room.y },
+    ]
+    for (const s of sides) {
+      // Free runs of wall between openings (and 25 cm off each corner and opening).
+      const cuts = openings.filter((o) => s.on(o.at) && walls.find((w) => w.id === o.wallId)?.rooms.includes(room.id))
+        .map((o) => [s.t(o.at) - o.width / 2 - 0.25, s.t(o.at) + o.width / 2 + 0.25] as const).sort((a, b) => a[0] - b[0])
+      let from = 0.25
+      const runs: [number, number][] = []
+      for (const [a, b] of cuts) { if (a - from > 0.5) runs.push([from, a]); from = Math.max(from, b) }
+      if (s.len - 0.25 - from > 0.5) runs.push([from, s.len - 0.25])
+      for (const [a, b] of runs) {
+        const L = b - a, n = Math.max(1, Math.round(L / 1.2)), gap = 0.18, w = (L - gap * (n - 1)) / n
+        for (let i = 0; i < n; i++) {
+          const c = a + w / 2 + i * (w + gap)
+          add(room.id, 'moulding', model('moulding', { width: w, height: H - 0.75, depth: 0.02, rail: 0.035 }, { moulding: colour }), s.at(c), s.rot, 0.3)
+        }
+      }
+    }
+  }
+
   const cushions = lv === 'layered' ? 4 : lv === 'normal' ? 3 : 2
   for (const a of anchors) {
     const f = facing(a.rot)

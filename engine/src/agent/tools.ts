@@ -32,6 +32,10 @@ export interface Session {
   styling: Styling[]
   /** Soft goods: the sofa's cushions (left to right) and the curtain fabric, as colours. */
   soft: { cushions?: string[]; curtain?: string }
+  /** The last state with no errors (the evert tool). */
+  checkpoint?: { pieces: Piece[]; styling: Styling[] }
+  /** The walls' paint colour over the finish. */
+  paint?: string
   done: boolean
   note: string
 }
@@ -57,7 +61,7 @@ function inKit(s: Session, e: CatalogEntry): string | null {
 
 // ─── The action the model sends ────────────────────────────────────────────
 
-export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'style', 'done'] as const
+export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'style', 'revert', 'done'] as const
 export const STYLE_KINDS = ['floor_plant', 'table_plant', 'vase', 'bowl', 'books'] as const
 export interface Styling { id: string; kind: (typeof STYLE_KINDS)[number]; at: [number, number]; rot: number; elevation: number; height?: number }
 export type Tool = (typeof TOOLS)[number]
@@ -229,7 +233,10 @@ function move(s: Session, a: Action): string {
 /** Run one action. A tool that throws reports the error to the model instead of ending the session. */
 export function run(s: Session, a: Action): string {
   try {
-    return runTool(s, a)
+    const out = runTool(s, a)
+    // The last state with no errors, for `revert`: a change you can't make work is undone, not chased.
+    if (a.tool !== 'revert' && !problems(s).some((p) => p.severity === 'error')) s.checkpoint = { pieces: s.world.pieces.map((p) => ({ ...p })), styling: s.styling.map((x) => ({ ...x })) }
+    return out
   } catch (err) {
     return `${a.tool} failed: ${(err as Error).message}`
   }
@@ -242,6 +249,12 @@ function runTool(s: Session, a: Action): string {
     case 'custom': return custom(s, a)
     case 'place': return place(s, a)
     case 'move': return move(s, a)
+    case 'revert': {
+      if (!s.checkpoint) return 'revert: there is no error-free state to go back to yet'
+      s.world.pieces = s.checkpoint.pieces.map((p) => ({ ...p }))
+      s.styling = s.checkpoint.styling.map((x) => ({ ...x }))
+      return `reverted to the last state with no errors (${s.world.pieces.length} pieces)`
+    }
     case 'remove': {
       const st = s.styling.findIndex((x) => x.id === a.id)
       if (st >= 0) { s.styling.splice(st, 1); return `removed ${a.id}` }
@@ -303,6 +316,7 @@ export function sessionFromDesign(d: Design, roomId: string, profile?: Profile, 
   s.custom = [...(d.custom ?? [])]
   s.finishes = { ...(d.rooms[roomId]?.finishes ?? {}) }
   s.soft = { ...(d.rooms[roomId]?.arrangement?.soft ?? {}) }
+  s.paint = d.rooms[roomId]?.arrangement?.paint
   s.styling = (d.rooms[roomId]?.arrangement?.styling ?? []).map((x, i) => ({ id: `${x.kind.replace('_', '')}${i + 1}`, kind: x.kind, at: [x.at[0], x.at[1]], rot: x.rot, elevation: x.elevation, ...(x.height ? { height: x.height } : {}) }))
   const counts = new Map<string, number>()
   for (const p of d.rooms[roomId]?.arrangement?.placements ?? []) {
@@ -466,7 +480,7 @@ export function applyToDesign(s: Session, d: Design): Design {
   return {
     ...d,
     custom: [...others, ...s.custom],
-    rooms: { ...d.rooms, [roomId]: { ...cur, finishes: { ...cur.finishes, ...s.finishes }, arrangement: { placements: toPlacements(w(s)), ...(s.note ? { note: s.note } : {}), ...(s.styling.length ? { styling: s.styling.map(({ id: _id, ...x }) => x) } : {}), ...(s.soft.cushions || s.soft.curtain ? { soft: s.soft } : {}) } } },
+    rooms: { ...d.rooms, [roomId]: { ...cur, finishes: { ...cur.finishes, ...s.finishes }, arrangement: { placements: toPlacements(w(s)), ...(s.note ? { note: s.note } : {}), ...(s.styling.length ? { styling: s.styling.map(({ id: _id, ...x }) => x) } : {}), ...(s.soft.cushions || s.soft.curtain ? { soft: s.soft } : {}), ...(s.paint ? { paint: s.paint } : {}) } } },
   }
 }
 const w = (s: Session) => s.world
