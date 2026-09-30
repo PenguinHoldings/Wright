@@ -61,7 +61,7 @@ function inKit(s: Session, e: CatalogEntry): string | null {
 
 // ─── The action the model sends ────────────────────────────────────────────
 
-export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'style', 'revert', 'done'] as const
+export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'style', 'paint', 'revert', 'done'] as const
 export const STYLE_KINDS = ['floor_plant', 'table_plant', 'vase', 'bowl', 'books'] as const
 export interface Styling { id: string; kind: (typeof STYLE_KINDS)[number]; at: [number, number]; rot: number; elevation: number; height?: number }
 export type Tool = (typeof TOOLS)[number]
@@ -95,7 +95,7 @@ export const TURN_SCHEMA = (() => {
     at: { anyOf: [{ type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }, { type: 'null' }] },
     rot: num, elevation: num, max_w: num, max_d: num, name: str(), w: num, d: num, h: num, curved: bool, material: str(), owned: bool,
     in_zone: str(['seating', 'dining']), offset: num, kind: str(STYLE_KINDS),
-    colors: { anyOf: [{ type: 'array', maxItems: 4, items: { type: 'object', additionalProperties: false, required: ['part', 'hex'], properties: { part: { type: 'string' }, hex: { type: 'string' } } } }, { type: 'null' }] },
+    colors: { anyOf: [{ type: 'array', maxItems: 6, items: { type: 'object', additionalProperties: false, required: ['part', 'hex'], properties: { part: { type: 'string' }, hex: { type: 'string' } } } }, { type: 'null' }] },
     note: str(),
   }
   return {
@@ -249,6 +249,18 @@ function runTool(s: Session, a: Action): string {
     case 'custom': return custom(s, a)
     case 'place': return place(s, a)
     case 'move': return move(s, a)
+    case 'paint': {
+      // Colours the designer sets: part "walls" paints the walls over the finish, "cushion" (repeat,
+      // left to right) the sofa's cushions, "curtain" the curtain fabric.
+      const hex = /^#[0-9a-fA-F]{6}$/
+      const cs = (a.colors ?? []).filter((c) => hex.test(c.hex))
+      if (!cs.length) return 'paint: give colors like [{part: "walls", hex: "#b9bfae"}]'
+      const walls = cs.find((c) => c.part === 'walls'), curtain = cs.find((c) => c.part === 'curtain'), cushions = cs.filter((c) => c.part.startsWith('cushion')).map((c) => c.hex)
+      if (walls) s.paint = walls.hex
+      if (curtain) s.soft.curtain = curtain.hex
+      if (cushions.length) s.soft.cushions = cushions
+      return `painted${walls ? ` walls ${walls.hex}` : ''}${cushions.length ? ` cushions ${cushions.join(' ')}` : ''}${curtain ? ` curtain ${curtain.hex}` : ''}`
+    }
     case 'revert': {
       if (!s.checkpoint) return 'revert: there is no error-free state to go back to yet'
       s.world.pieces = s.checkpoint.pieces.map((p) => ({ ...p }))
@@ -434,6 +446,7 @@ export function describeState(s: Session): string {
     ...(w.pieces.length ? w.pieces.map((p) => `  ${p.id} [${p.slot}] ${p.name} ${p.w.toFixed(2)}×${p.d.toFixed(2)} m — ${describePlace(w, p)}`) : ['  (empty room)']),
     s.styling.length ? `Styling: ${s.styling.map((x) => `${x.id} (${x.kind.replace('_', ' ')} at ${x.at[0].toFixed(1)}, ${x.at[1].toFixed(1)}${x.elevation ? ' on a piece' : ''})`).join('; ')}` : 'Styling: none yet (the room gets automatic plants until you style it).',
     Object.keys(s.finishes).length ? `Finishes: ${Object.entries(s.finishes).map(([k, v]) => `${k}=${maybeEntry(v!)?.name}`).join('; ')}` : '',
+    s.paint || s.soft.cushions || s.soft.curtain ? `Colours: ${[s.paint && `walls painted ${s.paint}`, s.soft.cushions && `cushions ${s.soft.cushions.join(' ')}`, s.soft.curtain && `curtain ${s.soft.curtain}`].filter(Boolean).join('; ')}` : '',
     '',
     found.length ? `Problems:\n${found.map((p: Problem) => `  ${p.severity === 'error' ? 'ERROR' : 'warn'} ${p.message}`).join('\n')}` : 'Problems: none.',
   ].filter((l) => l !== undefined).join('\n')
@@ -448,6 +461,9 @@ function style(s: Session, a: Action): string {
   if (!STYLE_KINDS.includes(kind)) return `style: kind must be one of ${STYLE_KINDS.join(', ')}`
   try {
     const where = whereOf(a)
+    // Styling sits on surfaces you can reach — a table, a sideboard — never on a pendant or a picture.
+    const base = where.over ? s.world.pieces.find((p) => p.id === where.over) : undefined
+    if (base && (base.elevation > 0.5 || ['pendant', 'wall_art', 'mirror', 'rug'].includes(base.slot))) return `style: ${base.id} isn't a surface to style — use a table, sideboard or console`
     const at = locate(s.world, { w: 0.5, d: 0.5, slot: 'side_table' }, where)
     // A floor plant never stands in the way in: within 1.2 m of a door is where people walk.
     if (kind === 'floor_plant') {

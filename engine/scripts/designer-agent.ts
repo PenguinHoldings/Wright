@@ -95,6 +95,9 @@ const session = reviewed
   : newSession(worldFor(plan, room), 'super_lux', profile, 450000, KIT, { seats: client.seats })
 const composition = KIT ? compositionFor(KIT, room.type, room) : undefined
 let log: string[] = [`# ${client.name} — ${room.name}\n\n${client.brief}\n`]
+// The senior designer's notes stay in front of the agent every turn of a revision, not just the first.
+const pinAt = (m: Reviewed['markups'][number]) => m.piece ? `[${m.piece}]` : m.view === 'camera' && m.x != null ? `[in the view, ${Math.round(m.x * 100)}% across, ${Math.round((m.y ?? 0) * 100)}% down]` : '[general]'
+const reviewNotes = reviewed ? `${reviewed.markups.map((m, i) => `${i + 1}. ${pinAt(m)} ${m.note}`).join('\n')}${reviewed.verdict_note ? `\nTheir word: ${reviewed.verdict_note}` : ''}` : ''
 let results = 'This is the first turn: the room is empty.'
 let thoughts: string[] = []
 let startTurn = 1
@@ -103,12 +106,12 @@ const statePath = join(OUT, 'state.json')
 if (args.includes('--resume') && existsSync(statePath)) {
   const st = JSON.parse(readFileSync(statePath, 'utf8'))
   session.world.pieces = st.pieces; session.custom = st.custom; session.finishes = st.finishes
+  session.styling = st.styling ?? session.styling; session.soft = st.soft ?? session.soft; session.paint = st.paint ?? session.paint
   results = st.results; thoughts = st.thoughts; log = st.log; startTurn = st.turn + 1
   console.log(`resuming at turn ${startTurn} with ${session.world.pieces.length} pieces`)
 } else if (reviewed) {
   // The senior designer's markup is the brief for this round.
-  const where = (m: Reviewed['markups'][number]) => m.piece ? `[${m.piece}]` : m.view === 'camera' && m.x != null ? `[in the view, ${Math.round(m.x * 100)}% across, ${Math.round((m.y ?? 0) * 100)}% down]` : '[general]'
-  results = `THE SENIOR DESIGNER (${reviewed.reviewer ?? 'reviewer'}) SENT VERSION ${reviewed.version} BACK. Address every note, then call done with a note saying what you changed.\n${reviewed.markups.map((m, i) => `${i + 1}. ${where(m)} ${m.note}`).join('\n')}${reviewed.verdict_note ? `\nTheir word: ${reviewed.verdict_note}` : ''}`
+  results = `THE SENIOR DESIGNER (${reviewed.reviewer ?? 'reviewer'}) SENT VERSION ${reviewed.version} BACK. Address every note, then call done with a note saying what you changed.\n${reviewNotes}`
   log.push(`## Review v${reviewed.version}\n\n${results}\n`)
   await look(applyToDesign(session, base), 'review-before')
   console.log(`revising review ${reviewed.id} (${reviewed.markups.length} notes)`)
@@ -129,7 +132,7 @@ if (args.includes('--resume') && existsSync(statePath)) {
   await drawPlan(session, 'plan-draft')
   console.log(`kit draft: ${session.world.pieces.length} pieces`)
 }
-const save = (turn: number) => writeFileSync(statePath, JSON.stringify({ turn, pieces: session.world.pieces, custom: session.custom, finishes: session.finishes, results, thoughts, log }))
+const save = (turn: number) => writeFileSync(statePath, JSON.stringify({ turn, pieces: session.world.pieces, custom: session.custom, finishes: session.finishes, styling: session.styling, soft: session.soft, paint: session.paint, results, thoughts, log }))
 const t0 = Date.now()
 for (let turn = startTurn; turn <= TURNS && !session.done; turn++) {
   const view = await look(applyToDesign(session, base), `turn-${String(turn).padStart(2, '0')}`)
@@ -138,7 +141,7 @@ for (let turn = startTurn; turn <= TURNS && !session.done; turn++) {
 
 THE CLIENT'S BRIEF (${client.name}): ${client.brief}
 Never: ${client.vetoes.join(', ') || 'nothing'}. Grade: Super Lux. Furniture budget for this room: about EGP 450,000.${client.seats ? ` Seats needed at the table: ${client.seats}.` : ''}
-${KIT ? `\n${kitBrief(KIT, composition?.note)}\n` : ''}${REF ? `\n${referenceBrief(REF, CLASHES)}\n` : ''}
+${KIT ? `\n${kitBrief(KIT, composition?.note)}\n` : ''}${REF ? `\n${referenceBrief(REF, CLASHES)}\n` : ''}${reviewNotes ? `\nTHE SENIOR DESIGNER'S NOTES ON VERSION ${reviewed!.version} — address every one before done:\n${reviewNotes}\n` : ''}
 TURN ${turn} of ${TURNS}${turn >= TURNS - 1 ? ' — finish now: fix errors and call done.' : ''}
 
 THE ROOM NOW:

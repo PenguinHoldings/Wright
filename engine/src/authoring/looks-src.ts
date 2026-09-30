@@ -364,10 +364,12 @@ const quietLuxury: LookSrc = {
       super_lux: [
         f('Imported honed stone-look porcelain', 'Imported honed porcelain, grey-brown stone.', 'm2', 2800, mat('#CFC4B6', 'marble', 0.5, 1.2)),
         f('Book-matched porcelain slabs 120×240', 'Imported porcelain slabs, book-matched veining.', 'm2', 3400, mat('#E9E4DC', undefined, 0.28, 1.4)),
+        f('Engineered oak herringbone', 'Engineered oak herringbone parquet, matt lacquer.', 'm2', 3900, mat('#B99A70', 'herringbone', 0.55, 1.2), ['oak', 'herringbone', 'parquet', 'wood']),
       ],
       ultra_super_lux: [
         f('Natural marble, reception', 'Natural veined marble, polished, in reception.', 'm2', 8500, mat('#E8E3DB', undefined, 0.25, 1.4)),
         f('Natural travertine, dark', 'Natural walnut-tone travertine, honed.', 'm2', 7400, mat('#B8A58D', 'travertine', 0.5, 1.2)),
+        f('Solid oak herringbone', 'Solid oak herringbone parquet, hand-oiled.', 'm2', 7200, mat('#B08F66', 'herringbone', 0.55, 1.2), ['oak', 'herringbone', 'parquet', 'wood']),
       ],
     },
     bedroom_floor: {
@@ -545,10 +547,12 @@ const neoClassic: LookSrc = {
       super_lux: [
         f('Book-matched porcelain with border', 'Imported book-matched slabs with a border in reception.', 'm2', 3600, mat('#EFEDE8', undefined, 0.22, 1.4)),
         f('Imported polished calacatta porcelain', 'Imported polished large-format calacatta.', 'm2', 3100, mat('#F0EDE7', undefined, 0.22, 1.4)),
+        f('Oak herringbone parquet', 'Engineered oak herringbone with a border, satin finish.', 'm2', 4200, mat('#B8976B', 'herringbone', 0.5, 1.2), ['oak', 'herringbone', 'parquet', 'chevron', 'wood']),
       ],
       ultra_super_lux: [
         f('Natural marble with inlay', 'Natural calacatta marble with inlay in reception.', 'm2', 9800, mat('#EEEBE5', undefined, 0.2, 1.4)),
         f('Natural crema marble', 'Natural crema marble, polished.', 'm2', 8200, mat('#E6DCC8', undefined, 0.22, 1.4)),
+        f('Solid oak herringbone with border', 'Solid oak herringbone parquet with a walnut border, hand-finished.', 'm2', 7800, mat('#B08F66', 'herringbone', 0.5, 1.2), ['oak', 'herringbone', 'parquet', 'chevron', 'wood']),
       ],
     },
     bedroom_floor: {

@@ -93,21 +93,25 @@ export function modelToPascal(model: SceneModel, options: PascalOptions = {}): P
   for (const w of model.walls) {
     const id = `wall_${safe(model.planId)}-${w.id}`
     wallIds.set(w.id, id)
-    // Pascal's "front" face is the left side of start→end in plan space (verified in the viewer).
-    const front = w.left?.material
-    const back = w.right?.material
+    // Plan y is flipped into Pascal's z, so Pascal's "front" face looks into the room on the plan's
+    // RIGHT of start→end and its "back" face into the room on the left (checked in the viewer with
+    // a sage room beside a cream corridor).
+    const front = w.right?.material
+    const back = w.left?.material
+    const facade = { color: '#e6e1d8', roughness: 0.9, metalness: 0 }
+    // Two rooms finished differently (sage salon, cream corridor): the back face takes the second
+    // slot, so each room sees its own walls. A face with no room is the facade.
+    const split = !!(front && back && differs(front, back))
     const openingChildren = model.openings.filter((o) => o.wallId === w.id).map((o) => `${o.type}_${safe(model.planId)}-${safe(o.id)}`)
     nodes[id] = WallNode.parse({
       id, name: w.id, parentId: levelId, children: openingChildren,
       start: toPascal(w.start), end: toPascal(w.end),
       height: cut ? OVERVIEW_WALL_HEIGHT : w.height, thickness: w.thickness,
       frontSide: front ? 'interior' : 'exterior',
-      // A wall between two rooms finished differently (sage salon, cream corridor): the back face
-      // takes the second slot, so each room sees its own walls.
-      backSide: back && !(front && differs(front, back)) ? 'interior' : 'exterior',
+      backSide: back && !split ? 'interior' : 'exterior',
       slots: {
         interior: mats.refFor(front ?? back ?? { color: '#efeae2', roughness: 0.9, metalness: 0 }),
-        exterior: mats.refFor(back ?? { color: '#e6e1d8', roughness: 0.9, metalness: 0 }),
+        exterior: mats.refFor(split ? back! : facade),
       },
       ...(w.exterior ? {} : trims),
       metadata: meta({ wallId: w.id, rooms: w.rooms }),

@@ -102,8 +102,9 @@ function materialLook(slot: SlotDef, words: string): SlotLook | null {
     if (/rattan|cane|wicker|woven|rush/.test(words)) return { roughness: 0.7, set: 'cane', tile: 0.12, normal: 1, photo: true }
     if (/jacquard|damask|brocade|patterned|printed|ikat/.test(words)) return { roughness: 0.85, set: 'jacquard', tile: 0.3, normal: 0.6, photo: true }
     if (/boucl/.test(words)) return { roughness: 0.95, set: 'boucle', tile: 0.22, normal: 1.2, relief: true }
-    if (/velvet|velour/.test(words)) return { roughness: 0.7, set: 'velvet', tile: 0.4, normal: 0.6 }
-    if (/leather/.test(words)) return { roughness: 0.55, set: 'leather', tile: 0.5, normal: 0.6 }
+    // The velvet and leather scans are dyed (red velour, tan hide): borrow only their surface.
+    if (/velvet|velour/.test(words)) return { roughness: 0.62, set: 'velvet', tile: 0.4, normal: 0.6, relief: true }
+    if (/leather/.test(words)) return { roughness: 0.5, set: 'leather', tile: 0.5, normal: 0.6, relief: true }
     if (/linen/.test(words)) return { roughness: 0.95, set: 'linen', tile: 0.35, normal: 0.8, relief: true }
     return null
   }

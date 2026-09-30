@@ -7299,6 +7299,32 @@
    }
   },
   {
+   "id": "quiet-luxury.floor.super_lux.3",
+   "kind": "finish",
+   "category": "floor",
+   "name": "Engineered oak herringbone",
+   "description": "Engineered oak herringbone parquet, matt lacquer.",
+   "brand": null,
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "price_egp": 2930,
+   "unit": "m2",
+   "grade": "super_lux",
+   "unbound": true,
+   "source": null,
+   "dims": null,
+   "model": null,
+   "asset": null,
+   "material": {
+    "color": "#B99A70",
+    "texture": "herringbone",
+    "roughness": 0.55,
+    "metalness": 0,
+    "tile": 1.2
+   }
+  },
+  {
    "id": "quiet-luxury.floor.ultra_super_lux.1",
    "kind": "finish",
    "category": "floor",
@@ -7346,6 +7372,32 @@
     "color": "#B8A58D",
     "texture": "travertine",
     "roughness": 0.5,
+    "metalness": 0,
+    "tile": 1.2
+   }
+  },
+  {
+   "id": "quiet-luxury.floor.ultra_super_lux.3",
+   "kind": "finish",
+   "category": "floor",
+   "name": "Solid oak herringbone",
+   "description": "Solid oak herringbone parquet, hand-oiled.",
+   "brand": null,
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "price_egp": 4320,
+   "unit": "m2",
+   "grade": "ultra_super_lux",
+   "unbound": true,
+   "source": null,
+   "dims": null,
+   "model": null,
+   "asset": null,
+   "material": {
+    "color": "#B08F66",
+    "texture": "herringbone",
+    "roughness": 0.55,
     "metalness": 0,
     "tile": 1.2
    }
@@ -14369,6 +14421,32 @@
    }
   },
   {
+   "id": "neo-classic.floor.super_lux.3",
+   "kind": "finish",
+   "category": "floor",
+   "name": "Oak herringbone parquet",
+   "description": "Engineered oak herringbone with a border, satin finish.",
+   "brand": null,
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "price_egp": 3150,
+   "unit": "m2",
+   "grade": "super_lux",
+   "unbound": true,
+   "source": null,
+   "dims": null,
+   "model": null,
+   "asset": null,
+   "material": {
+    "color": "#B8976B",
+    "texture": "herringbone",
+    "roughness": 0.5,
+    "metalness": 0,
+    "tile": 1.2
+   }
+  },
+  {
    "id": "neo-classic.floor.ultra_super_lux.1",
    "kind": "finish",
    "category": "floor",
@@ -14418,6 +14496,32 @@
     "roughness": 0.22,
     "metalness": 0,
     "tile": 1.6
+   }
+  },
+  {
+   "id": "neo-classic.floor.ultra_super_lux.3",
+   "kind": "finish",
+   "category": "floor",
+   "name": "Solid oak herringbone with border",
+   "description": "Solid oak herringbone parquet with a walnut border, hand-finished.",
+   "brand": null,
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "price_egp": 4680,
+   "unit": "m2",
+   "grade": "ultra_super_lux",
+   "unbound": true,
+   "source": null,
+   "dims": null,
+   "model": null,
+   "asset": null,
+   "material": {
+    "color": "#B08F66",
+    "texture": "herringbone",
+    "roughness": 0.5,
+    "metalness": 0,
+    "tile": 1.2
    }
   },
   {

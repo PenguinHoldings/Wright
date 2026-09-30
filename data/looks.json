@@ -553,11 +553,13 @@
     ],
     "super_lux": [
      "quiet-luxury.floor.super_lux.1",
-     "quiet-luxury.floor.super_lux.2"
+     "quiet-luxury.floor.super_lux.2",
+     "quiet-luxury.floor.super_lux.3"
     ],
     "ultra_super_lux": [
      "quiet-luxury.floor.ultra_super_lux.1",
-     "quiet-luxury.floor.ultra_super_lux.2"
+     "quiet-luxury.floor.ultra_super_lux.2",
+     "quiet-luxury.floor.ultra_super_lux.3"
     ]
    },
    "bedroom_floor": {
@@ -1051,11 +1053,13 @@
     ],
     "super_lux": [
      "neo-classic.floor.super_lux.1",
-     "neo-classic.floor.super_lux.2"
+     "neo-classic.floor.super_lux.2",
+     "neo-classic.floor.super_lux.3"
     ],
     "ultra_super_lux": [
      "neo-classic.floor.ultra_super_lux.1",
-     "neo-classic.floor.ultra_super_lux.2"
+     "neo-classic.floor.ultra_super_lux.2",
+     "neo-classic.floor.ultra_super_lux.3"
     ]
    },
    "bedroom_floor": {
