@@ -1,13 +1,30 @@
 import { describe, expect, it } from 'vitest'
 import { compile } from '../src'
 import { PLANS } from '../src/data'
-import { applyToDesign, draftFromReference, newSession, problems, REFERENCES, referencesFor, worldFor } from '../src/agent'
+import { applyToDesign, draftFromReference, matchReferences, newSession, problems, REFERENCES, referencesFor, referenceTags, worldFor } from '../src/agent'
+import { VETOES } from '../src/taste/profile'
 import { emptyProfile, tasteDesign } from '../src/taste'
 
 describe('references', () => {
   it('parse, and every step names a real slot', () => {
     expect(REFERENCES.length).toBeGreaterThan(0)
     for (const r of REFERENCES) expect(r.steps.length).toBeGreaterThan(0)
+  })
+
+  it('match: each fitting reference scored for the client, best first, vetoes excluded', () => {
+    const plan = PLANS.find((p) => p.id === 'compound-3br-165')!
+    const room = plan.rooms.find((r) => r.type === 'reception')!
+    const ranked = matchReferences(emptyProfile(), room.type, room)
+    expect(ranked.length).toBe(referencesFor(room.type, room).length)
+    for (let i = 1; i < ranked.length; i++) expect(ranked[i - 1]!.score).toBeGreaterThanOrEqual(ranked[i]!.score)
+    // A piece that breaks a veto is named for the agent to swap, and costs the reference.
+    const noGold = matchReferences({ ...emptyProfile(), vetoes: ['gold'] }, room.type, room)
+    for (const r of noGold) {
+      const free = ranked.find((x) => x.ref.id === r.ref.id)!
+      expect(r.score).toBeCloseTo(free.score - 0.5 * r.clashes.length, 1)
+      for (const id of r.clashes) expect(r.ref.steps.some((s) => s.id === id)).toBe(true)
+    }
+    expect(VETOES.gold!.test(referenceTags(REFERENCES[0]!))).toBe(false)
   })
 
   it('translate into every room they fit without an error the agent must fix', () => {

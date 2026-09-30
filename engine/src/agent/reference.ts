@@ -9,6 +9,9 @@ import { z } from 'zod'
 import refsJson from '../../../data/references/index.json'
 import { RoomType, type Surface } from '../types'
 import { surfacesFor } from '../resolve'
+import { scoreTags, vetoed, type Profile } from '../taste/profile'
+import { colourTags, mergeTags, wordTags } from '../taste/tagger'
+import type { Tags } from '../taste/vocabulary'
 import { KitStep } from './kit'
 import { laySteps, rankFinishes, run, STYLE_KINDS, type Session } from './tools'
 
@@ -43,6 +46,28 @@ export function referencesFor(type: string, room: { w: number; h: number }): Ref
   return REFERENCES.filter((r) => r.room === type && long >= r.when.minLong && short >= r.when.minShort)
 }
 
+/** What a reference is, as taste tags: its words (moves, materials, pieces) and its main colours. */
+export function referenceTags(ref: Reference): Tags {
+  // What it's made of — pieces and surfaces; the moves' prose names contrasts and negatives.
+  const words = [...Object.values(ref.surfaces), ...ref.steps.map((s) => `${s.query ?? ''} ${s.custom?.name ?? ''} ${s.custom?.material ?? ''}`)].join(' ')
+  const main = [...ref.palette].sort((a, b) => b.share - a.share).slice(0, 3).map((c) => colourTags(c.hex, 'parsed'))
+  return mergeTags(wordTags(words), ...main)
+}
+
+/**
+ * Match: the references that fit this room, best first for this client — scored on the same taste
+ * dimensions as every product. A piece that breaks a veto costs the reference (the agent swaps
+ * it: clashes names them), rather than ruling out a whole room over one rattan stool.
+ */
+export function matchReferences(p: Profile, type: string, room: { w: number; h: number }): { ref: Reference; score: number; clashes: string[] }[] {
+  return referencesFor(type, room)
+    .map((ref) => {
+      const clashes = p.vetoes.length ? ref.steps.filter((s) => vetoed(p, wordTags(`${s.query ?? ''} ${s.custom?.name ?? ''} ${s.custom?.material ?? ''}`))).map((s) => s.id) : []
+      return { ref, clashes, score: Math.round((scoreTags(p, referenceTags(ref)) - 0.5 * clashes.length) * 100) / 100 }
+    })
+    .sort((a, b) => b.score - a.score)
+}
+
 /** Translate: lay the reference into the room — surfaces, pieces, styling — as a first draft. No model. */
 export function draftFromReference(s: Session, ref: Reference): string[] {
   const log = [`${ref.title} (${ref.source})`]
@@ -58,11 +83,12 @@ export function draftFromReference(s: Session, ref: Reference): string[] {
 }
 
 /** The reference for the agent's brief: what to keep while adapting it to this client and room. */
-export function referenceBrief(ref: Reference): string {
+export function referenceBrief(ref: Reference, clashes: string[] = []): string {
   return [
     `You are recreating a reference room: "${ref.title}". It has been laid in as your first draft.`,
     `Keep what makes it work: ${ref.moves.join('; ')}.`,
     `Its palette, by share of the view: ${ref.palette.map((p) => `${p.name} ${p.hex} ${Math.round(p.share * 100)}%`).join(', ')}. Don't add colours it doesn't have.`,
+    ...(clashes.length ? [`These pieces break the client's "never" — replace each with one in the same role and spirit: ${clashes.join(', ')}.`] : []),
     'Adapt it to this room and client — fix anything that doesn\'t fit — but don\'t redesign it. Fewer changes is better.',
   ].join('\n')
 }

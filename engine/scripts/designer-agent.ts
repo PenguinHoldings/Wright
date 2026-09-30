@@ -12,7 +12,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { plan as getPlan, resolveDesign, type Design } from '../src'
-import { AGENT_SYSTEM, applyToDesign, compositionFor, describeState, draftFromKit, draftFromReference, kit as getKit, kitBrief, reference as getReference, referenceBrief, newSession, planSvg, run, sessionFromDesign, TURN_SCHEMA, worldFor, type Action, type Session } from '../src/agent'
+import { AGENT_SYSTEM, applyToDesign, compositionFor, describeState, draftFromKit, draftFromReference, kit as getKit, kitBrief, matchReferences, reference as getReference, referenceBrief, newSession, planSvg, run, sessionFromDesign, TURN_SCHEMA, worldFor, type Action, type Session } from '../src/agent'
 import { profileFromEvidence, tasteDesign } from '../src/taste'
 import { CLIENTS } from './agent-personas'
 import { askCodex } from './codex'
@@ -30,7 +30,10 @@ const roomType = flag('--room', 'reception')
 const TURNS = Number(flag('--turns', '14'))
 const KIT = flag('--kit', '') ? getKit(flag('--kit', '')) : undefined
 /** Recreate a reference room (data/references/): laid in as the draft, the agent adapts it. */
-const REF = flag('--reference', '') ? getReference(flag('--reference', '')) : undefined
+// `--reference auto`: the best-matching reference for this client and room (resolved below).
+const REF_ARG = flag('--reference', '')
+let REF = REF_ARG && REF_ARG !== 'auto' ? getReference(REF_ARG) : undefined
+let CLASHES: string[] = []
 const APP = flag('--app', 'http://localhost:3000')
 const API = flag('--api', 'http://localhost:8000')
 /** Revise a reviewed version from the senior designer's markup (and submit the next version). */
@@ -46,6 +49,12 @@ interface Reviewed { id: string; version: number; design: Design; kit_id: string
 const reviewed: Reviewed | null = REVIEW ? await (await fetch(`${API}/api/reviews/${REVIEW}`)).json() as Reviewed : null
 if (reviewed && reviewed.status !== 'changes') throw new Error(`Review ${REVIEW} is ${reviewed.status}; only "changes" can be revised`)
 const base: Design = reviewed ? reviewed.design : tasteDesign(planId, profile, 'super_lux')
+if (REF_ARG === 'auto') {
+  const ranked = matchReferences(profile, room.type, room)
+  console.log(`references for ${client.name}: ${ranked.map((r) => `${r.ref.id} ${r.score}`).join(', ') || 'none fit'}`)
+  REF = ranked[0]?.ref
+  CLASHES = ranked[0]?.clashes ?? []
+}
 
 // ─── Eyes: the viewport from the room's fixed camera, and the plan ─────────
 
@@ -129,7 +138,7 @@ for (let turn = startTurn; turn <= TURNS && !session.done; turn++) {
 
 THE CLIENT'S BRIEF (${client.name}): ${client.brief}
 Never: ${client.vetoes.join(', ') || 'nothing'}. Grade: Super Lux. Furniture budget for this room: about EGP 450,000.${client.seats ? ` Seats needed at the table: ${client.seats}.` : ''}
-${KIT ? `\n${kitBrief(KIT, composition?.note)}\n` : ''}${REF ? `\n${referenceBrief(REF)}\n` : ''}
+${KIT ? `\n${kitBrief(KIT, composition?.note)}\n` : ''}${REF ? `\n${referenceBrief(REF, CLASHES)}\n` : ''}
 TURN ${turn} of ${TURNS}${turn >= TURNS - 1 ? ' — finish now: fix errors and call done.' : ''}
 
 THE ROOM NOW:

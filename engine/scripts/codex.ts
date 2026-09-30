@@ -85,7 +85,7 @@ async function viaOpencode<T>({ prompt, schema, images = [] }: CodexCall): Promi
  * final result's text is parsed as JSON against the schema. Model: CLAUDE_MODEL (default Sonnet 5).
  */
 async function viaClaude<T>({ prompt, schema, images = [] }: CodexCall): Promise<T> {
-  const model = process.env.CLAUDE_MODEL ?? 'claude-sonnet-5'
+  const model = process.env.CLAUDE_MODEL ?? 'sonnet'
   const content = [
     ...images.map((f) => ({ type: 'image', source: { type: 'base64', media_type: f.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg', data: readFileSync(f).toString('base64') } })),
     { type: 'text', text: `${prompt}\n\nReply with ONLY one JSON object matching this JSON Schema (no prose, no code fences):\n${JSON.stringify(schema)}` },
@@ -116,7 +116,9 @@ function repair(v: unknown, s: Record<string, unknown>): unknown {
   if (s.type === 'object') {
     const props = (s.properties ?? {}) as Record<string, Record<string, unknown>>
     const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
-    return Object.fromEntries(Object.entries(props).map(([k, ps]) => [k, repair(o[k], ps)]).map(([k, x]) => [k, x === undefined ? (JSON.stringify(props[k as string]).includes('"null"') ? null : x) : x]).filter(([, x]) => x !== undefined))
+    // An optional key the answer left out stays out (a schema default, not an empty object, fills it).
+    const required = new Set((s.required as string[] | undefined) ?? Object.keys(props))
+    return Object.fromEntries(Object.entries(props).filter(([k]) => o[k] !== undefined || required.has(k)).map(([k, ps]) => [k, repair(o[k], ps)]).map(([k, x]) => [k, x === undefined ? (JSON.stringify(props[k as string]).includes('"null"') ? null : x) : x]).filter(([, x]) => x !== undefined))
   }
   if (s.type === 'number' && typeof v === 'number') return Math.max((s.minimum as number) ?? -Infinity, Math.min((s.maximum as number) ?? Infinity, v))
   return v

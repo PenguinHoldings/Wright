@@ -6,11 +6,31 @@
     "source": "study — stands in for a licensed designer project",
     "room": "reception",
     "palette": [
-      { "name": "cream", "hex": "#ece6da", "share": 0.42 },
-      { "name": "travertine", "hex": "#d6c8ae", "share": 0.28 },
-      { "name": "pale oak", "hex": "#c9ab82", "share": 0.12 },
-      { "name": "linen", "hex": "#e4dccd", "share": 0.12 },
-      { "name": "olive", "hex": "#6f7652", "share": 0.06 }
+      {
+        "name": "cream",
+        "hex": "#ece6da",
+        "share": 0.42
+      },
+      {
+        "name": "travertine",
+        "hex": "#d6c8ae",
+        "share": 0.28
+      },
+      {
+        "name": "pale oak",
+        "hex": "#c9ab82",
+        "share": 0.12
+      },
+      {
+        "name": "linen",
+        "hex": "#e4dccd",
+        "share": 0.12
+      },
+      {
+        "name": "olive",
+        "hex": "#6f7652",
+        "share": 0.06
+      }
     ],
     "moves": [
       "one long curved sofa and two round tub chairs close around a heavy stone table — soft shapes against a hard one",
@@ -20,24 +40,1027 @@
       "a tall olive tree in the corner by the window gives the only height",
       "surfaces nearly bare: a bowl, a vase with a branch, a stack of books"
     ],
-    "surfaces": { "floor": "honed travertine", "walls": "limewash plaster", "ceiling": "cove shadow gap" },
-    "when": { "minLong": 5, "minShort": 3.8 },
+    "surfaces": {
+      "floor": "honed travertine",
+      "walls": "limewash plaster",
+      "ceiling": "cove shadow gap"
+    },
+    "when": {
+      "minLong": 5,
+      "minShort": 3.8
+    },
     "steps": [
-      { "id": "sideboard", "slot": "sideboard", "custom": { "name": "Floating oak sideboard", "w": 2.2, "d": 0.45, "h": 0.55, "colors": [{ "part": "body", "hex": "#c9ab82" }, { "part": "fronts", "hex": "#c4a47a" }, { "part": "top", "hex": "#cdb089" }], "material": "pale oak" }, "where": { "wall": "focal", "along": "seating" }, "alt": [{ "wall": "focal", "along": "seating", "gap": 0.05 }] },
-      { "id": "art", "slot": "wall_art", "custom": { "name": "Large tonal artwork", "w": 1.6, "d": 0.04, "h": 1.15, "colors": [{ "part": "frame", "hex": "#c9ab82" }, { "part": "panel", "hex": "#e0d4bf" }], "material": "canvas, oak frame" }, "where": { "wall": "focal", "along": "seating", "elevation": 1.0 }, "optional": true },
-      { "id": "rug", "slot": "rug", "custom": { "name": "Thick cream wool rug", "w": 3.6, "d": 2.8, "h": 0.02, "colors": [{ "part": "field", "hex": "#e8e1d3" }, { "part": "border", "hex": "#e2dacb" }], "material": "hand-knotted wool" }, "where": { "in_front_of": "sideboard", "distance": 0.9 } },
-      { "id": "coffee", "slot": "coffee_table", "custom": { "name": "Travertine plinth table", "w": 1.35, "d": 0.95, "h": 0.36, "curved": true, "colors": [{ "part": "top", "hex": "#d9ccb4" }, { "part": "base", "hex": "#cfc0a4" }], "material": "honed travertine" }, "where": { "over": "rug" } },
-      { "id": "sofa", "slot": "sofa", "custom": { "name": "Curved boucle sofa", "w": 3.4, "d": 1.15, "h": 0.72, "curved": true, "colors": [{ "part": "upholstery", "hex": "#ebe5d9" }, { "part": "cushions", "hex": "#e2dbcc" }, { "part": "legs", "hex": "#d8cfbd" }], "material": "cream boucle" }, "where": { "facing": "coffee", "distance": 0.45 }, "alt": [{ "facing": "coffee", "distance": 0.4 }] },
-      { "id": "chair_l", "slot": "armchair", "custom": { "name": "Boucle tub chair", "w": 0.9, "d": 0.85, "h": 0.72, "curved": true, "colors": [{ "part": "upholstery", "hex": "#ebe5d9" }, { "part": "cushions", "hex": "#e2dbcc" }, { "part": "legs", "hex": "#d8cfbd" }], "material": "cream boucle" }, "where": { "facing": "sofa", "distance": 2.1, "offset": -1.1 }, "alt": [{ "facing": "sofa", "distance": 1.9, "offset": -0.9 }] },
-      { "id": "chair_r", "slot": "armchair", "custom": { "name": "Boucle tub chair", "w": 0.9, "d": 0.85, "h": 0.72, "curved": true, "colors": [{ "part": "upholstery", "hex": "#ebe5d9" }, { "part": "cushions", "hex": "#e2dbcc" }, { "part": "legs", "hex": "#d8cfbd" }], "material": "cream boucle" }, "where": { "facing": "sofa", "distance": 2.1, "offset": 1.1 }, "alt": [{ "facing": "sofa", "distance": 1.9, "offset": 0.9 }] },
-      { "id": "drum", "slot": "side_table", "custom": { "name": "Travertine drum", "w": 0.5, "d": 0.5, "h": 0.5, "curved": true, "colors": [{ "part": "top", "hex": "#d9ccb4" }, { "part": "base", "hex": "#cfc0a4" }], "material": "honed travertine" }, "where": { "beside": "sofa", "side": "left", "gap": 0.1 }, "alt": [{ "beside": "sofa", "side": "right", "gap": 0.1 }, { "beside": "chair_l", "side": "right", "gap": 0.1 }, { "beside": "chair_r", "side": "left", "gap": 0.1 }], "optional": true }
+      {
+        "id": "sideboard",
+        "slot": "sideboard",
+        "custom": {
+          "name": "Floating oak sideboard",
+          "w": 2.2,
+          "d": 0.45,
+          "h": 0.55,
+          "colors": [
+            {
+              "part": "body",
+              "hex": "#c9ab82"
+            },
+            {
+              "part": "fronts",
+              "hex": "#c4a47a"
+            },
+            {
+              "part": "top",
+              "hex": "#cdb089"
+            }
+          ],
+          "material": "pale oak"
+        },
+        "where": {
+          "wall": "focal",
+          "along": "seating"
+        },
+        "alt": [
+          {
+            "wall": "focal",
+            "along": "seating",
+            "gap": 0.05
+          }
+        ]
+      },
+      {
+        "id": "art",
+        "slot": "wall_art",
+        "custom": {
+          "name": "Large tonal artwork",
+          "w": 1.6,
+          "d": 0.04,
+          "h": 1.15,
+          "colors": [
+            {
+              "part": "frame",
+              "hex": "#c9ab82"
+            },
+            {
+              "part": "panel",
+              "hex": "#e0d4bf"
+            }
+          ],
+          "material": "canvas, oak frame"
+        },
+        "where": {
+          "wall": "focal",
+          "along": "seating",
+          "elevation": 1
+        },
+        "optional": true
+      },
+      {
+        "id": "rug",
+        "slot": "rug",
+        "custom": {
+          "name": "Thick cream wool rug",
+          "w": 3.6,
+          "d": 2.8,
+          "h": 0.02,
+          "colors": [
+            {
+              "part": "field",
+              "hex": "#e8e1d3"
+            },
+            {
+              "part": "border",
+              "hex": "#e2dacb"
+            }
+          ],
+          "material": "hand-knotted wool"
+        },
+        "where": {
+          "in_front_of": "sideboard",
+          "distance": 0.9
+        }
+      },
+      {
+        "id": "coffee",
+        "slot": "coffee_table",
+        "custom": {
+          "name": "Travertine plinth table",
+          "w": 1.35,
+          "d": 0.95,
+          "h": 0.36,
+          "curved": true,
+          "colors": [
+            {
+              "part": "top",
+              "hex": "#d9ccb4"
+            },
+            {
+              "part": "base",
+              "hex": "#cfc0a4"
+            }
+          ],
+          "material": "honed travertine"
+        },
+        "where": {
+          "over": "rug"
+        }
+      },
+      {
+        "id": "sofa",
+        "slot": "sofa",
+        "custom": {
+          "name": "Curved boucle sofa",
+          "w": 3.4,
+          "d": 1.15,
+          "h": 0.72,
+          "curved": true,
+          "colors": [
+            {
+              "part": "upholstery",
+              "hex": "#ebe5d9"
+            },
+            {
+              "part": "cushions",
+              "hex": "#e2dbcc"
+            },
+            {
+              "part": "legs",
+              "hex": "#d8cfbd"
+            }
+          ],
+          "material": "cream boucle"
+        },
+        "where": {
+          "facing": "coffee",
+          "distance": 0.45
+        },
+        "alt": [
+          {
+            "facing": "coffee",
+            "distance": 0.4
+          }
+        ]
+      },
+      {
+        "id": "chair_l",
+        "slot": "armchair",
+        "custom": {
+          "name": "Boucle tub chair",
+          "w": 0.9,
+          "d": 0.85,
+          "h": 0.72,
+          "curved": true,
+          "colors": [
+            {
+              "part": "upholstery",
+              "hex": "#ebe5d9"
+            },
+            {
+              "part": "cushions",
+              "hex": "#e2dbcc"
+            },
+            {
+              "part": "legs",
+              "hex": "#d8cfbd"
+            }
+          ],
+          "material": "cream boucle"
+        },
+        "where": {
+          "facing": "sofa",
+          "distance": 2.1,
+          "offset": -1.1
+        },
+        "alt": [
+          {
+            "facing": "sofa",
+            "distance": 1.9,
+            "offset": -0.9
+          }
+        ]
+      },
+      {
+        "id": "chair_r",
+        "slot": "armchair",
+        "custom": {
+          "name": "Boucle tub chair",
+          "w": 0.9,
+          "d": 0.85,
+          "h": 0.72,
+          "curved": true,
+          "colors": [
+            {
+              "part": "upholstery",
+              "hex": "#ebe5d9"
+            },
+            {
+              "part": "cushions",
+              "hex": "#e2dbcc"
+            },
+            {
+              "part": "legs",
+              "hex": "#d8cfbd"
+            }
+          ],
+          "material": "cream boucle"
+        },
+        "where": {
+          "facing": "sofa",
+          "distance": 2.1,
+          "offset": 1.1
+        },
+        "alt": [
+          {
+            "facing": "sofa",
+            "distance": 1.9,
+            "offset": 0.9
+          }
+        ]
+      },
+      {
+        "id": "drum",
+        "slot": "side_table",
+        "custom": {
+          "name": "Travertine drum",
+          "w": 0.5,
+          "d": 0.5,
+          "h": 0.5,
+          "curved": true,
+          "colors": [
+            {
+              "part": "top",
+              "hex": "#d9ccb4"
+            },
+            {
+              "part": "base",
+              "hex": "#cfc0a4"
+            }
+          ],
+          "material": "honed travertine"
+        },
+        "where": {
+          "beside": "sofa",
+          "side": "left",
+          "gap": 0.1
+        },
+        "alt": [
+          {
+            "beside": "sofa",
+            "side": "right",
+            "gap": 0.1
+          },
+          {
+            "beside": "chair_l",
+            "side": "right",
+            "gap": 0.1
+          },
+          {
+            "beside": "chair_r",
+            "side": "left",
+            "gap": 0.1
+          }
+        ],
+        "optional": true
+      }
     ],
-    "soft": { "cushions": ["#e6dfd2", "#6f7652", "#dcd2bf", "#6f7652"], "curtain": "#ede6da" },
+    "soft": {
+      "cushions": [
+        "#e6dfd2",
+        "#6f7652",
+        "#dcd2bf",
+        "#6f7652"
+      ],
+      "curtain": "#ede6da"
+    },
     "styling": [
-      { "kind": "floor_plant", "corner": "NW", "h": 1.9 },
-      { "kind": "vase", "over": "sideboard" },
-      { "kind": "bowl", "over": "coffee" },
-      { "kind": "books", "over": "sideboard" }
+      {
+        "kind": "floor_plant",
+        "corner": "NW",
+        "h": 1.9
+      },
+      {
+        "kind": "vase",
+        "over": "sideboard"
+      },
+      {
+        "kind": "bowl",
+        "over": "coffee"
+      },
+      {
+        "kind": "books",
+        "over": "sideboard"
+      }
     ]
+  },
+  {
+    "id": "salon-greige-tonal",
+    "title": "Greige tonal reception with brass accents",
+    "image": "/taste/deck/salon-greige-tonal.jpg",
+    "source": "study — stands in for a licensed designer project",
+    "room": "reception",
+    "palette": [
+      {
+        "name": "greige",
+        "hex": "#a89a89",
+        "share": 0.32
+      },
+      {
+        "name": "warm white",
+        "hex": "#e8e3da",
+        "share": 0.28
+      },
+      {
+        "name": "taupe",
+        "hex": "#8c7d6d",
+        "share": 0.18
+      },
+      {
+        "name": "charcoal frame",
+        "hex": "#3a3733",
+        "share": 0.1
+      },
+      {
+        "name": "brass",
+        "hex": "#8a6a3c",
+        "share": 0.06
+      },
+      {
+        "name": "olive",
+        "hex": "#5f6a4a",
+        "share": 0.06
+      }
+    ],
+    "moves": [
+      "a single long taupe sofa and two cream tub chairs pull tight around a stone coffee table, leaving the rest of the room open",
+      "warm greige and cream repeat across upholstery, rug and walls so the room reads as one tonal field",
+      "a large abstract canvas centres the focal wall with a pair of brass table lamps flanking it",
+      "black-framed floor-to-ceiling glazing is the only hard line in an otherwise soft room",
+      "a thick low-pile rug is sized to sit inside the seating group, not wall to wall, so the room keeps a clear walking perimeter",
+      "a dark wood console with a round mirror anchors the entry wall, styled with a single vase and bowl"
+    ],
+    "surfaces": {
+      "floor": "honed grey-beige porcelain",
+      "walls": "warm plaster, greige",
+      "ceiling": "cove shadow gap"
+    },
+    "steps": [
+      {
+        "id": "art",
+        "slot": "wall_art",
+        "custom": {
+          "name": "Large abstract tonal canvas",
+          "w": 1.5,
+          "d": 0.04,
+          "h": 1.05,
+          "colors": [
+            {
+              "part": "frame",
+              "hex": "#3a3733"
+            },
+            {
+              "part": "panel",
+              "hex": "#dcd4c5"
+            }
+          ],
+          "curved": false,
+          "material": "canvas, thin dark frame"
+        },
+        "where": {
+          "wall": "focal",
+          "along": "seating",
+          "elevation": 1.05
+        },
+        "alt": [],
+        "optional": true
+      },
+      {
+        "id": "rug",
+        "slot": "rug",
+        "custom": {
+          "name": "Low-pile taupe wool rug",
+          "w": 3,
+          "d": 2.2,
+          "h": 0.02,
+          "colors": [
+            {
+              "part": "field",
+              "hex": "#d9d0c1"
+            },
+            {
+              "part": "border",
+              "hex": "#cfc4b2"
+            }
+          ],
+          "curved": false,
+          "material": "hand-woven wool"
+        },
+        "where": {
+          "wall": "focal",
+          "along": "seating",
+          "gap": 0.75
+        },
+        "alt": [
+          {
+            "wall": "focal",
+            "along": "seating",
+            "gap": 0.6
+          }
+        ],
+        "optional": false
+      },
+      {
+        "id": "coffee",
+        "slot": "coffee_table",
+        "custom": {
+          "name": "Grey marble block coffee table",
+          "w": 1.2,
+          "d": 0.7,
+          "h": 0.36,
+          "colors": [
+            {
+              "part": "top",
+              "hex": "#c7bfae"
+            },
+            {
+              "part": "base",
+              "hex": "#bcb29d"
+            }
+          ],
+          "curved": false,
+          "material": "honed marble"
+        },
+        "where": {
+          "over": "rug"
+        },
+        "alt": [],
+        "optional": false
+      },
+      {
+        "id": "sofa",
+        "slot": "sofa",
+        "custom": {
+          "name": "Taupe velvet sofa",
+          "w": 2.9,
+          "d": 0.95,
+          "h": 0.75,
+          "colors": [
+            {
+              "part": "upholstery",
+              "hex": "#8c7d6d"
+            },
+            {
+              "part": "cushions",
+              "hex": "#a89a89"
+            },
+            {
+              "part": "legs",
+              "hex": "#3a3733"
+            }
+          ],
+          "curved": false,
+          "material": "taupe velvet"
+        },
+        "where": {
+          "facing": "coffee",
+          "distance": 0.6
+        },
+        "alt": [
+          {
+            "facing": "coffee",
+            "distance": 0.55
+          },
+          {
+            "facing": "coffee",
+            "distance": 0.5
+          }
+        ],
+        "optional": false
+      },
+      {
+        "id": "chair_l",
+        "slot": "armchair",
+        "custom": {
+          "name": "Cream tub chair",
+          "w": 0.75,
+          "d": 0.8,
+          "h": 0.72,
+          "colors": [
+            {
+              "part": "upholstery",
+              "hex": "#e8e3da"
+            },
+            {
+              "part": "cushions",
+              "hex": "#dcd4c5"
+            },
+            {
+              "part": "legs",
+              "hex": "#5f5344"
+            }
+          ],
+          "curved": true,
+          "material": "cream linen"
+        },
+        "where": {
+          "offset": -1,
+          "facing": "sofa",
+          "distance": 2
+        },
+        "alt": [
+          {
+            "offset": -0.85,
+            "facing": "sofa",
+            "distance": 1.85
+          },
+          {
+            "offset": -0.75,
+            "facing": "sofa",
+            "distance": 1.7
+          }
+        ],
+        "optional": true
+      },
+      {
+        "id": "chair_r",
+        "slot": "armchair",
+        "custom": {
+          "name": "Cream tub chair",
+          "w": 0.75,
+          "d": 0.8,
+          "h": 0.72,
+          "colors": [
+            {
+              "part": "upholstery",
+              "hex": "#e8e3da"
+            },
+            {
+              "part": "cushions",
+              "hex": "#dcd4c5"
+            },
+            {
+              "part": "legs",
+              "hex": "#5f5344"
+            }
+          ],
+          "curved": true,
+          "material": "cream linen"
+        },
+        "where": {
+          "offset": 1,
+          "facing": "sofa",
+          "distance": 2
+        },
+        "alt": [
+          {
+            "offset": 0.85,
+            "facing": "sofa",
+            "distance": 1.85
+          },
+          {
+            "offset": 0.75,
+            "facing": "sofa",
+            "distance": 1.7
+          }
+        ],
+        "optional": true
+      },
+      {
+        "id": "side_l",
+        "slot": "side_table",
+        "custom": {
+          "name": "Brass and stone side table",
+          "w": 0.4,
+          "d": 0.4,
+          "h": 0.5,
+          "colors": [
+            {
+              "part": "top",
+              "hex": "#c7bfae"
+            },
+            {
+              "part": "base",
+              "hex": "#8a6a3c"
+            }
+          ],
+          "curved": false,
+          "material": "stone top, brass base"
+        },
+        "where": {
+          "gap": 0.2,
+          "beside": "sofa",
+          "side": "left"
+        },
+        "alt": [
+          {
+            "gap": 0.2,
+            "beside": "sofa",
+            "side": "right"
+          }
+        ],
+        "optional": true
+      },
+      {
+        "id": "side_r",
+        "slot": "side_table",
+        "custom": {
+          "name": "Brass and stone side table",
+          "w": 0.4,
+          "d": 0.4,
+          "h": 0.5,
+          "colors": [
+            {
+              "part": "top",
+              "hex": "#c7bfae"
+            },
+            {
+              "part": "base",
+              "hex": "#8a6a3c"
+            }
+          ],
+          "curved": false,
+          "material": "stone top, brass base"
+        },
+        "where": {
+          "gap": 0.2,
+          "beside": "sofa",
+          "side": "right"
+        },
+        "alt": [],
+        "optional": true
+      },
+      {
+        "id": "console",
+        "slot": "console",
+        "custom": {
+          "name": "Dark wood entry console",
+          "w": 1.5,
+          "d": 0.4,
+          "h": 0.8,
+          "colors": [
+            {
+              "part": "body",
+              "hex": "#3a3733"
+            },
+            {
+              "part": "top",
+              "hex": "#3a3733"
+            }
+          ],
+          "curved": false,
+          "material": "dark stained wood"
+        },
+        "where": {
+          "wall": "entry",
+          "along": "centre",
+          "gap": 0.6
+        },
+        "alt": [
+          {
+            "wall": "opposite",
+            "along": "centre",
+            "gap": 0.6
+          }
+        ],
+        "optional": true
+      }
+    ],
+    "styling": [
+      {
+        "kind": "vase",
+        "over": "console"
+      },
+      {
+        "kind": "bowl",
+        "over": "console"
+      },
+      {
+        "kind": "floor_plant",
+        "corner": "NW",
+        "h": 1.8
+      }
+    ],
+    "soft": {
+      "cushions": [
+        "#a89a89",
+        "#5f6a4a",
+        "#d9d0c1",
+        "#5f6a4a"
+      ],
+      "curtain": "#e8e3da"
+    },
+    "when": {
+      "minLong": 7,
+      "minShort": 5.5
+    }
+  },
+  {
+    "id": "salon-walnut-screen",
+    "title": "Terracotta salon behind a mashrabiya screen",
+    "image": "/taste/deck/salon-walnut-screen.jpg",
+    "source": "study — stands in for a licensed designer project",
+    "room": "reception",
+    "palette": [
+      {
+        "name": "warm plaster cream",
+        "hex": "#d9c9a8",
+        "share": 0.3
+      },
+      {
+        "name": "dark walnut",
+        "hex": "#4a3222",
+        "share": 0.18
+      },
+      {
+        "name": "terracotta rust",
+        "hex": "#a85c3f",
+        "share": 0.2
+      },
+      {
+        "name": "travertine stone",
+        "hex": "#cbb99a",
+        "share": 0.14
+      },
+      {
+        "name": "brass",
+        "hex": "#a6813f",
+        "share": 0.06
+      },
+      {
+        "name": "olive greenery",
+        "hex": "#5c6b45",
+        "share": 0.12
+      }
+    ],
+    "moves": [
+      "warm plaster walls and honed stone floors set a sunlit, near-monochrome base so every accent reads clearly",
+      "two dark walnut armchairs with woven rope seats face a low cream sofa across an octagonal travertine table — grounded, tactile shapes against soft ones",
+      "a pierced brass lantern pendant is the only bright metal note, hung low and centred over the table",
+      "a faded terracotta-and-rust bordered rug anchors the seating and carries the room's only pattern",
+      "a carved wooden mashrabiya screen frames the arched opening beyond, letting dappled light fall across the floor",
+      "large potted olive trees in terracotta urns flank the seating and the opening, the only greenery in the room"
+    ],
+    "surfaces": {
+      "floor": "honed limestone tile",
+      "walls": "warm lime-washed plaster",
+      "ceiling": "cove ceiling, recessed warm light"
+    },
+    "steps": [
+      {
+        "id": "sofa",
+        "slot": "sofa",
+        "custom": {
+          "name": "Cream linen sofa",
+          "w": 2.6,
+          "d": 0.95,
+          "h": 0.78,
+          "colors": [
+            {
+              "part": "upholstery",
+              "hex": "#cdbb9c"
+            },
+            {
+              "part": "cushions",
+              "hex": "#a85c3f"
+            },
+            {
+              "part": "legs",
+              "hex": "#4a3222"
+            }
+          ],
+          "curved": false,
+          "material": "cream linen weave"
+        },
+        "where": {
+          "wall": "focal",
+          "along": "seating"
+        },
+        "alt": [
+          {
+            "wall": "focal",
+            "along": "seating",
+            "gap": 0.05
+          }
+        ],
+        "optional": false
+      },
+      {
+        "id": "art",
+        "slot": "wall_art",
+        "custom": {
+          "name": "Sepia palm oasis artwork",
+          "w": 1.35,
+          "d": 0.04,
+          "h": 1,
+          "colors": [
+            {
+              "part": "frame",
+              "hex": "#a6813f"
+            },
+            {
+              "part": "panel",
+              "hex": "#cdbfa0"
+            }
+          ],
+          "curved": false,
+          "material": "canvas, brass frame"
+        },
+        "where": {
+          "wall": "focal",
+          "along": "seating",
+          "elevation": 1.1
+        },
+        "alt": [],
+        "optional": true
+      },
+      {
+        "id": "rug",
+        "slot": "rug",
+        "custom": {
+          "name": "Faded terracotta bordered rug",
+          "w": 3.2,
+          "d": 2.4,
+          "h": 0.02,
+          "colors": [
+            {
+              "part": "field",
+              "hex": "#a85c3f"
+            },
+            {
+              "part": "border",
+              "hex": "#3d2b20"
+            }
+          ],
+          "curved": false,
+          "material": "hand-knotted wool"
+        },
+        "where": {
+          "in_front_of": "sofa",
+          "distance": 0.4
+        },
+        "alt": [],
+        "optional": false
+      },
+      {
+        "id": "coffee",
+        "slot": "coffee_table",
+        "custom": {
+          "name": "Octagonal travertine plinth table",
+          "w": 1.1,
+          "d": 1.1,
+          "h": 0.38,
+          "colors": [
+            {
+              "part": "top",
+              "hex": "#cbb99a"
+            },
+            {
+              "part": "base",
+              "hex": "#c2ae8c"
+            }
+          ],
+          "curved": true,
+          "material": "honed travertine"
+        },
+        "where": {
+          "over": "rug"
+        },
+        "alt": [],
+        "optional": false
+      },
+      {
+        "id": "chair_l",
+        "slot": "armchair",
+        "custom": {
+          "name": "Walnut woven-seat armchair",
+          "w": 0.75,
+          "d": 0.8,
+          "h": 0.78,
+          "colors": [
+            {
+              "part": "frame",
+              "hex": "#4a3222"
+            },
+            {
+              "part": "upholstery",
+              "hex": "#b89a6a"
+            },
+            {
+              "part": "cushions",
+              "hex": "#8a5a3c"
+            }
+          ],
+          "curved": false,
+          "material": "dark walnut, woven rope"
+        },
+        "where": {
+          "offset": -1.3,
+          "facing": "sofa",
+          "distance": 1.8
+        },
+        "alt": [
+          {
+            "offset": -1,
+            "facing": "sofa",
+            "distance": 1.6
+          }
+        ],
+        "optional": false
+      },
+      {
+        "id": "chair_r",
+        "slot": "armchair",
+        "custom": {
+          "name": "Walnut woven-seat armchair",
+          "w": 0.75,
+          "d": 0.8,
+          "h": 0.78,
+          "colors": [
+            {
+              "part": "frame",
+              "hex": "#4a3222"
+            },
+            {
+              "part": "upholstery",
+              "hex": "#b89a6a"
+            },
+            {
+              "part": "cushions",
+              "hex": "#8a5a3c"
+            }
+          ],
+          "curved": false,
+          "material": "dark walnut, woven rope"
+        },
+        "where": {
+          "offset": 1.3,
+          "facing": "sofa",
+          "distance": 1.8
+        },
+        "alt": [
+          {
+            "offset": 1,
+            "facing": "sofa",
+            "distance": 1.6
+          }
+        ],
+        "optional": false
+      },
+      {
+        "id": "pendant",
+        "slot": "pendant",
+        "custom": {
+          "name": "Pierced brass lantern pendant",
+          "w": 0.5,
+          "d": 0.5,
+          "h": 0.6,
+          "colors": [
+            {
+              "part": "body",
+              "hex": "#a6813f"
+            }
+          ],
+          "curved": true,
+          "material": "pierced brass"
+        },
+        "where": {
+          "over": "coffee",
+          "centre": true,
+          "elevation": 2.3
+        },
+        "alt": [],
+        "optional": true
+      }
+    ],
+    "styling": [
+      {
+        "kind": "floor_plant",
+        "corner": "NW",
+        "h": 2
+      },
+      {
+        "kind": "floor_plant",
+        "corner": "SE",
+        "h": 1.7
+      },
+      {
+        "kind": "vase",
+        "over": "coffee"
+      },
+      {
+        "kind": "bowl",
+        "over": "coffee"
+      }
+    ],
+    "soft": {
+      "cushions": [
+        "#a85c3f",
+        "#8a5a3c",
+        "#cdbb9c",
+        "#3d2b20"
+      ],
+      "curtain": "#d9c9a8"
+    },
+    "when": {
+      "minLong": 6,
+      "minShort": 4.5
+    }
   }
 ]
