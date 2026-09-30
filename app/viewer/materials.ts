@@ -98,7 +98,7 @@ function materialLook(slot: SlotDef, words: string): SlotLook | null {
   if (!words || slot.finish === 'metal' || METAL.has(slot.id) || slot.id === 'glass' || slot.id === 'glazing') return null
   if (FABRIC.has(slot.id)) {
     // A hand-knotted rug shows its whole design across about 3 m.
-    if ((slot.id === 'field' || slot.id === 'border') && /persian|oriental|kilim|tabriz|kashan|vintage|patterned|heriz/.test(words)) return { roughness: 0.95, set: 'persian-rug', tile: 3, normal: 0.6, photo: true }
+    if ((slot.id === 'field' || slot.id === 'border') && /persian|oriental|kilim|tabriz|kashan|vintage|patterned|heriz|medallion|isfahan|traditional/.test(words)) return { roughness: 0.95, set: 'persian-rug', tile: 3, normal: 0.6, photo: true }
     if (/rattan|cane|wicker|woven|rush/.test(words)) return { roughness: 0.7, set: 'cane', tile: 0.12, normal: 1, photo: true }
     if (/jacquard|damask|brocade|patterned|printed|ikat/.test(words)) return { roughness: 0.85, set: 'jacquard', tile: 0.3, normal: 0.6, photo: true }
     if (/boucl/.test(words)) return { roughness: 0.95, set: 'boucle', tile: 0.22, normal: 1.2, relief: true }

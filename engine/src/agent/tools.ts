@@ -159,7 +159,8 @@ function search(s: Session, a: Action): string {
 
 /** Finishes for a surface, best first, within the palette. */
 export function rankFinishes(s: Session, surface: Surface, query: string): CatalogEntry[] {
-  const words = query.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2)
+  // Stems, so "panelling" finds "wall-panel moulding" and "herringbone" finds "herringbone parquet".
+  const words = query.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2).map((w) => (w.length > 6 ? w.slice(0, 5) : w))
   return CATALOG.filter((e) => e.kind === 'finish' && e.category === surface && e.grade === s.grade)
     .filter((e) => !s.profile || !vetoed(s.profile, shownTags(e, s.profile)))
     .filter((e) => !inKit(s, e))

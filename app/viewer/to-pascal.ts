@@ -249,9 +249,12 @@ export function itemNode(id: string, levelId: string, item: SceneItem, mats: Mat
   // Artwork, not a blank canvas: a print chosen by the piece's look.
   if (item.model.recipe === 'wall_panel' && !mirror) {
     const { width = 1.2, height = 0.9, frame = 0.03 } = item.model.params
-    // A made-to-measure piece has no look of its own: a tonal print suits any palette.
+    // A made-to-measure piece has no look of its own: the print its words ask for — an oil
+    // landscape for a classic salon, a woven piece for boho — else a tonal abstract for any palette.
     const look = item.catalogId.split('.')[0] ?? ''
-    const art = mats.artRef(look === 'custom' ? 'tonal' : look, width - 2 * frame, height - 2 * frame)
+    const words = item.material.toLowerCase()
+    const print = look !== 'custom' ? look : /landscape|oil|painting|seascape|classical|nile|oasis/.test(words) ? 'neo-classic' : /textile|woven|kilim|tribal/.test(words) ? 'boho' : 'tonal'
+    const art = mats.artRef(print, width - 2 * frame, height - 2 * frame)
     if (art) slots.panel = art
   }
   return ProceduralItemNode.parse({

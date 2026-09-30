@@ -24,6 +24,8 @@ const HEROES: { slot: Slot; words: RegExp; id: string }[] = [
   { slot: 'sofa', words: /curv|boucl/, id: 'wright_curved_sofa' },
   { slot: 'armchair', words: /rattan|cane|woven|rush/, id: 'wright_woven_chair' },
   { slot: 'lounge_chair', words: /rattan|cane|woven|rush/, id: 'wright_woven_chair' },
+  { slot: 'armchair', words: /gilt|carved|berg[eè]re|louis|baroque|wingback/, id: 'ArmChair_01' },
+  { slot: 'pendant', words: /chandelier|crystal/, id: 'Chandelier_01' },
   { slot: 'armchair', words: /tub|barrel|boucl/, id: 'wright_tub_chair' },
   { slot: 'lounge_chair', words: /tub|barrel|boucl/, id: 'wright_tub_chair' },
   { slot: 'coffee_table', words: /octagon/, id: 'wright_octagon_table' },

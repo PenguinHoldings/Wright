@@ -58,7 +58,20 @@ photographer's cameras.
   `designer-agent.ts --reference auto` runs the agent from the match. `laySteps` also tries the
   group pulled in (×0.85, ×0.7) before giving up. Styling keeps floor plants out of the way in
   and out of the entrance-view corner.
+- **End-to-end runs (DEV_LLM=claude):** Nour & Karim (→ cream travertine) and the Mostafas
+  (→ sage mouldings) each matched, translated, adapted by Claude and submitted to `/studio/reviews`;
+  the Mostafas' v1 went through a real desk review (sage walls, oak herringbone, seat twelve) and
+  the agent revised from it (`--review`).
+- **Fixed on the way:** walls — Pascal's front face is the plan's RIGHT room (y flipped), so each
+  side of a shared wall now shows its own room and exterior walls no longer show facade colour
+  inside; custom pieces keep their colours (no taste recolour); velvet/leather as relief (the scans
+  are dyed); moulding finishes drawn as frames (`moulding` decor recipe); arrangement `paint`;
+  agent tools `paint` and `revert`; reachability accepts a clear side (was a false alarm that ate
+  most agent turns) and names the pinch; styling never on a pendant; review notes every turn;
+  resume keeps styling/soft/paint. Oak herringbone floors added to neo-classic and quiet luxury
+  only — adding them to sand-linen (or first in a list) moves the learning gate below 0.7.
 - **Gotcha:** one `photo-shots.ts` frame rendered every GLB as stripes (capture glitch); re-shoot.
+  After engine data changes, restart the dev server and any running agent (they load at start).
 
 ## 2026-09-30 — References and the ceiling test
 
