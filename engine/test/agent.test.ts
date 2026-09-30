@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { compile, plan as getPlan, resolveDesign, validatePlan, type Plan } from '../src'
-import { applyToDesign, check, fixedCamera, newSession, planSvg, run, sessionFromDesign, worldFor, type Action } from '../src/agent'
+import { applyToDesign, check, fixedCamera, newSession, planSvg, rankProducts, run, sessionFromDesign, worldFor, type Action } from '../src/agent'
 import { tasteDesign, emptyProfile } from '../src/taste'
 import { CATALOG } from '../src/data'
 
@@ -101,5 +101,21 @@ describe('designer agent tools', () => {
     const laidOut: Plan = { ...plan, layouts: { ...plan.layouts, [room.id]: [r.layout] } }
     expect(validatePlan(laidOut, { requireAllSlots: false }).filter((i) => i.where.includes(room.id))).toEqual([])
     expect(planSvg(s.world)).toMatch(/sofa1/)
+  })
+  it('seat: chairs round a table all at once, only as many as fit, none clashing', () => {
+    const plan = getPlan('compound-3br-165')
+    const room = plan.rooms.find((r) => r.type === 'reception')!
+    const s = newSession(worldFor(plan, room), 'super_lux', emptyProfile(), undefined, undefined, { seats: 12 })
+    const table = rankProducts(s, 'dining_table', '').find((e) => (e.dims?.w ?? 0) >= 1.6)!
+    expect(run(s, { tool: 'place', entry: table.id, id: 'table', in_zone: 'dining' } as Action)).toMatch(/^placed/)
+    const chair = rankProducts(s, 'dining_chair', '')[0]!
+    const out = run(s, { tool: 'seat', id: 'table', entry: chair.id, count: 12 } as Action)
+    const n = s.world.pieces.filter((p) => p.slot === 'dining_chair').length
+    expect(out).toMatch(new RegExp(`seated ${n} of 12`))
+    expect(n).toBeGreaterThanOrEqual(4)
+    expect(check(s.world).filter((p) => p.severity === 'error')).toEqual([])
+    // Seating again replaces the set rather than piling up chairs.
+    run(s, { tool: 'seat', id: 'table', entry: chair.id, count: 4 } as Action)
+    expect(s.world.pieces.filter((p) => p.slot === 'dining_chair')).toHaveLength(4)
   })
 })

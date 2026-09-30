@@ -113,6 +113,15 @@ agent the draft plus `referenceBrief` (keep the moves, adapt, don't redesign). P
 **library → match (profile ↔ references) → translate (no model) → adapt (agent) → review → present.**
 Kits and references share the step machinery (`laySteps`).
 
+The whole pipeline, as built: **decompose** (`engine/scripts/decompose-reference.ts`, a vision model
+reads the photo into a recipe; it is validated and translated into every room it claims to fit,
+and each failure goes back to the model until it fits) → **match** (`matchReferences`: the taste
+score on the same dimensions as products; a piece that breaks a veto costs the reference and is
+named for the agent to swap) → **translate** (`draftFromReference`, no model; `laySteps` tries the
+designer's place, the alternatives, then the group pulled in) → **adapt** (`designer-agent.ts
+--reference auto`, tools include `paint` and `revert`) → **review** (`/studio/reviews`, the notes
+stay in the agent's prompt every turn) → **present** (the photographer's three-quarter camera).
+
 **Ceiling test** (`engine/scripts/reference-build.ts`, then `photo-shots.ts`): the reference
 recreated with no model, beside its photograph. The composition carries over; the look does not.
 What's missing is all assets and rendering, not layout: curved pieces come out as boxy generic

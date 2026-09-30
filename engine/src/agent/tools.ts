@@ -61,7 +61,7 @@ function inKit(s: Session, e: CatalogEntry): string | null {
 
 // ─── The action the model sends ────────────────────────────────────────────
 
-export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'style', 'paint', 'revert', 'done'] as const
+export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'style', 'seat', 'paint', 'revert', 'done'] as const
 export const STYLE_KINDS = ['floor_plant', 'table_plant', 'vase', 'bowl', 'books'] as const
 export interface Styling { id: string; kind: (typeof STYLE_KINDS)[number]; at: [number, number]; rot: number; elevation: number; height?: number }
 export type Tool = (typeof TOOLS)[number]
@@ -76,7 +76,7 @@ export interface Action {
   rot?: number | null; elevation?: number | null
   max_w?: number | null; max_d?: number | null
   name?: string | null; w?: number | null; d?: number | null; h?: number | null; curved?: boolean | null; material?: string | null; owned?: boolean | null
-  in_zone?: string | null; offset?: number | null; kind?: string | null
+  in_zone?: string | null; offset?: number | null; kind?: string | null; count?: number | null
   colors?: { part: string; hex: string }[] | null
   note?: string | null
 }
@@ -94,7 +94,7 @@ export const TURN_SCHEMA = (() => {
     side: str(['left', 'right']), corner: str(['NE', 'NW', 'SE', 'SW']), under_window: str(WALLS), centre: bool,
     at: { anyOf: [{ type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }, { type: 'null' }] },
     rot: num, elevation: num, max_w: num, max_d: num, name: str(), w: num, d: num, h: num, curved: bool, material: str(), owned: bool,
-    in_zone: str(['seating', 'dining']), offset: num, kind: str(STYLE_KINDS),
+    in_zone: str(['seating', 'dining']), offset: num, kind: str(STYLE_KINDS), count: num,
     colors: { anyOf: [{ type: 'array', maxItems: 6, items: { type: 'object', additionalProperties: false, required: ['part', 'hex'], properties: { part: { type: 'string' }, hex: { type: 'string' } } } }, { type: 'null' }] },
     note: str(),
   }
@@ -250,6 +250,25 @@ function runTool(s: Session, a: Action): string {
     case 'custom': return custom(s, a)
     case 'place': return place(s, a)
     case 'move': return move(s, a)
+    case 'seat': {
+      // Chairs around a table, all at once: along both long sides then the ends, as many as truly
+      // fit (a chair's width plus a hand's breadth each); any that would clash are left out.
+      const table = s.world.pieces.find((p) => p.id === a.id)
+      if (!table || !['dining_table', 'desk'].includes(table.slot)) return `seat: "${a.id}" isn't a table in the room`
+      const e = a.entry ? productFor(s, a.entry) : undefined
+      if (!e?.dims) return 'seat: give entry, a chair from search (slot dining_chair)'
+      const want = Math.max(2, Math.min(14, a.count ?? s.require.seats ?? 6))
+      for (const p of s.world.pieces.filter((x) => x.slot === 'dining_chair' && x.id.startsWith(`${table.id}_c`))) s.world.pieces.splice(s.world.pieces.indexOf(p), 1)
+      const long = Math.max(table.w, table.d)
+      const fit = Math.min(want, 2 * Math.floor((long - 0.1) / (e.dims.w + 0.12)) + (long >= 2.4 ? 2 : 0))
+      let placed = 0
+      for (const [i, pos] of around(table, fit, e.dims).entries()) {
+        const piece: Piece = { id: `${table.id}_c${i + 1}`, slot: 'dining_chair', entry: e.id, name: e.name, w: e.dims.w, d: e.dims.d, h: e.dims.h, elevation: 0, ...pos }
+        s.world.pieces.push(piece)
+        if (check(s.world).some((p) => p.severity === 'error' && (p.piece === piece.id || p.message.includes(piece.id)))) s.world.pieces.pop(); else placed++
+      }
+      return `seated ${placed} of ${want} around ${table.id}${placed < want ? ` — the table or the room is too small for ${want}: a longer table, or more space around it` : ''}`
+    }
     case 'paint': {
       // Colours the designer sets: part "walls" paints the walls over the finish, "cushion" (repeat,
       // left to right) the sofa's cushions, "curtain" the curtain fabric.
