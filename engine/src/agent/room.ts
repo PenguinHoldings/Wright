@@ -417,7 +417,7 @@ function walkways(world: RoomWorld): Problem[] {
   }
   for (const p of targets) {
     if (p.slot === 'dining_chair') continue
-    if (!loose(p)) { const pinch = pinches(); out.push({ severity: 'error', piece: p.id, message: `${p.id} can't be reached from the door — every way in is under 55 cm${pinch ? ` (narrowest: ${pinch}; widen one to 60+ cm)` : ''}` }) }
+    if (!loose(p)) { const pinch = pinches(); out.push({ severity: 'error', piece: p.id, message: `${p.id} can't be reached from the door — every way in is under 55 cm${pinch ? ` (${pinch}) — open one clear way 60+ cm wide from the door into the room; move a whole group if that's what it takes, don't nudge by centimetres` : ''}` }) }
     else if (!easy(p)) out.push({ severity: 'warning', piece: p.id, message: `${p.id} is reachable only through a squeeze under 80 cm` })
   }
   return out

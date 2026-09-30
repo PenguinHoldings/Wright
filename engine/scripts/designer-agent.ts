@@ -106,7 +106,7 @@ const statePath = join(OUT, 'state.json')
 if (args.includes('--resume') && existsSync(statePath)) {
   const st = JSON.parse(readFileSync(statePath, 'utf8'))
   session.world.pieces = st.pieces; session.custom = st.custom; session.finishes = st.finishes
-  session.styling = st.styling ?? session.styling; session.soft = st.soft ?? session.soft; session.paint = st.paint ?? session.paint
+  session.styling = st.styling ?? session.styling; session.soft = st.soft ?? session.soft; session.paint = st.paint ?? session.paint; session.checkpoint = st.checkpoint ?? session.checkpoint
   results = st.results; thoughts = st.thoughts; log = st.log; startTurn = st.turn + 1
   console.log(`resuming at turn ${startTurn} with ${session.world.pieces.length} pieces`)
 } else if (reviewed) {
@@ -132,7 +132,7 @@ if (args.includes('--resume') && existsSync(statePath)) {
   await drawPlan(session, 'plan-draft')
   console.log(`kit draft: ${session.world.pieces.length} pieces`)
 }
-const save = (turn: number) => writeFileSync(statePath, JSON.stringify({ turn, pieces: session.world.pieces, custom: session.custom, finishes: session.finishes, styling: session.styling, soft: session.soft, paint: session.paint, results, thoughts, log }))
+const save = (turn: number) => writeFileSync(statePath, JSON.stringify({ turn, pieces: session.world.pieces, custom: session.custom, finishes: session.finishes, styling: session.styling, soft: session.soft, paint: session.paint, checkpoint: session.checkpoint, results, thoughts, log }))
 const t0 = Date.now()
 for (let turn = startTurn; turn <= TURNS && !session.done; turn++) {
   const view = await look(applyToDesign(session, base), `turn-${String(turn).padStart(2, '0')}`)
