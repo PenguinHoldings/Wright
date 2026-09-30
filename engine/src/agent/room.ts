@@ -402,10 +402,18 @@ function walkways(world: RoomWorld): Problem[] {
     }
     for (let i = 0; i < floor.length; i++) {
       const a = box(floor[i]!)
-      for (let k = i + 1; k < floor.length; k++) { const g = edge(a, box(floor[k]!)); if (g > 0.02 && g < 0.55) found.push({ gap: g, what: `${floor[i]!.id}–${floor[k]!.id}` }) }
-      for (const [w, g] of [['W', a.x0 - room.x], ['E', room.x + room.w - a.x1], ['S', a.y0 - room.y], ['N', room.y + room.h - a.y1]] as const) if (g > 0.02 && g < 0.55) found.push({ gap: g, what: `${floor[i]!.id}–${w} wall` })
+      for (let k = i + 1; k < floor.length; k++) {
+        // A dining set's own gaps (chair to chair, chair to its table) aren't paths anyone takes.
+        const set = new Set(['dining_chair', 'dining_table'])
+        if (set.has(floor[i]!.slot) && set.has(floor[k]!.slot)) continue
+        // Under 10 cm is pieces grouped together, not a way through.
+        const g = edge(a, box(floor[k]!)); if (g > 0.1 && g < 0.55) found.push({ gap: g, what: `${floor[i]!.id}–${floor[k]!.id}` })
+      }
+      for (const [w, g] of [['W', a.x0 - room.x], ['E', room.x + room.w - a.x1], ['S', a.y0 - room.y], ['N', room.y + room.h - a.y1]] as const) if (g > 0.1 && g < 0.55) found.push({ gap: g, what: `${floor[i]!.id}–${w} wall` })
     }
-    return found.sort((a, b) => a.gap - b.gap).slice(0, 3).map((f) => `${f.what} ${Math.round(f.gap * 100)} cm`).join(', ')
+    // What stands just inside the door: often the whole problem (a dining set across the way in).
+    const inside = floor.filter((q) => Math.hypot(q.at[0] - start[0], q.at[1] - start[1]) < 1.8).map((q) => q.id)
+    return [found.sort((a, b) => a.gap - b.gap).slice(0, 3).map((f) => `${f.what} ${Math.round(f.gap * 100)} cm`).join(', '), inside.length ? `just inside the door: ${inside.join(', ')}` : ''].filter(Boolean).join('; ')
   }
   for (const p of targets) {
     if (p.slot === 'dining_chair') continue
