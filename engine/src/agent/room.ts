@@ -303,8 +303,11 @@ export function check(world: RoomWorld): Problem[] {
         const alongX = ox < oy
         const dir = alongX ? (b.at[0] >= a.at[0] ? 'E' : 'W') : (b.at[1] >= a.at[1] ? 'N' : 'S')
         const back = { E: 'W', W: 'E', N: 'S', S: 'N' }[dir]
-        const need = cm(Math.min(ox, oy) + 0.05)
-        out.push({ severity: 'error', piece: a.id, message: `${a.id} and ${b.id} overlap by ${cm(Math.min(ox, oy))} — move ${b.id} ${need} ${dir} or ${a.id} ${need} ${back}; if neither has room, the group is too big for the space (a smaller piece, or drop one)` })
+        const shift = Math.min(ox, oy) + 0.05, need = cm(shift)
+        // Exact targets, so a fix is one move and not a re-anchoring that lands somewhere new.
+        const to = (p: Piece, sgn: number) => (alongX ? [p.at[0] + sgn * shift, p.at[1]] : [p.at[0], p.at[1] + sgn * shift]).map((v) => v.toFixed(2)).join(', ')
+        const sb = dir === 'E' || dir === 'N' ? 1 : -1
+        out.push({ severity: 'error', piece: a.id, message: `${a.id} and ${b.id} overlap by ${cm(Math.min(ox, oy))} — move ${b.id} ${need} ${dir} (at [${to(b, sb)}]) or ${a.id} ${need} ${back} (at [${to(a, -sb)}]); if neither has room, the group is too big for the space (a smaller piece, or drop one)` })
       }
     }
   }
