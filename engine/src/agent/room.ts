@@ -388,9 +388,25 @@ function walkways(world: RoomWorld): Problem[] {
   const loose = reach(0.27) // a 55 cm squeeze
   const easy = reach(0.4) // an easy 80 cm walk
   const out: Problem[] = []
+  // Where the way is pinched: the narrowest openings (under 55 cm) between floor pieces and walls.
+  const pinches = () => {
+    const floor = world.pieces.filter((q) => !q.elevation && q.slot !== 'rug')
+    const found: { gap: number; what: string }[] = []
+    const edge = (a: Box, b: Box) => {
+      const dx = Math.max(a.x0 - b.x1, b.x0 - a.x1), dy = Math.max(a.y0 - b.y1, b.y0 - a.y1)
+      // Facing each other across a gap (overlapping in the other axis), not corner to corner.
+      return dx > 0 && dy < 0 ? dx : dy > 0 && dx < 0 ? dy : Infinity
+    }
+    for (let i = 0; i < floor.length; i++) {
+      const a = box(floor[i]!)
+      for (let k = i + 1; k < floor.length; k++) { const g = edge(a, box(floor[k]!)); if (g > 0.02 && g < 0.55) found.push({ gap: g, what: `${floor[i]!.id}–${floor[k]!.id}` }) }
+      for (const [w, g] of [['W', a.x0 - room.x], ['E', room.x + room.w - a.x1], ['S', a.y0 - room.y], ['N', room.y + room.h - a.y1]] as const) if (g > 0.02 && g < 0.55) found.push({ gap: g, what: `${floor[i]!.id}–${w} wall` })
+    }
+    return found.sort((a, b) => a.gap - b.gap).slice(0, 3).map((f) => `${f.what} ${Math.round(f.gap * 100)} cm`).join(', ')
+  }
   for (const p of targets) {
     if (p.slot === 'dining_chair') continue
-    if (!loose(p)) out.push({ severity: 'error', piece: p.id, message: `${p.id} can't be reached from the door — every way in is under 55 cm` })
+    if (!loose(p)) { const pinch = pinches(); out.push({ severity: 'error', piece: p.id, message: `${p.id} can't be reached from the door — every way in is under 55 cm${pinch ? ` (narrowest: ${pinch}; widen one to 60+ cm)` : ''}` }) }
     else if (!easy(p)) out.push({ severity: 'warning', piece: p.id, message: `${p.id} is reachable only through a squeeze under 80 cm` })
   }
   return out

@@ -33,6 +33,33 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-09-30 (later) — Assets to reference quality; the reference pipeline end to end
+
+**Goal states (owner's /goal):** (A) assets — a reference room rebuilt in our 3D reads as the same
+room as its photo: shapes, materials, tonal art, a tree, curtains, cushions on palette, no veto
+breaks. (B) pipeline — references decomposed from photos by a vision model → matched to a client →
+translated with no model → adapted by the Claude agent → submitted to review → presented through the
+photographer's cameras.
+
+- **Assets (A, met for the cream salon):** `scripts/hero.mjs` models our own made-to-measure heroes
+  with textures baked in and `stretch` to any order: curved bouclé sofa, tub chair, travertine plinth
+  table / drum / octagon table, floating oak sideboard, walnut-and-cane lounge chair, olive tree.
+  `custom.ts heroFor` draws a custom piece with one when its slot and words match. Textures
+  (`scripts/textures-polyhaven.mjs`): CC0 oak, linen, walnut, jacquard; procedural travertine
+  (slab joints), Persian rug, cane. `app/viewer/materials.ts materialLook` gives parts the material
+  they're named in. `scripts/art-tonal.mjs`: tonal abstract prints for custom art. Arrangements
+  carry `soft` (cushion colours, curtain); vetoed colours never reach cushions. Photographer's
+  camera is a three-quarter view. Breadth still thin for non-cream styles: no lantern, screen or
+  panelled walls yet (walnut/sage references show it).
+- **Pipeline (B):** `engine/scripts/decompose-reference.ts` (DEV_LLM=claude; validates, translates
+  into every room it claims, feeds failures back, up to 4 tries) → 5 references in
+  `data/references/`. `matchReferences` (taste score, veto clashes named for the agent) —
+  `engine/scripts/match-references.ts`: Laila → cream travertine, the Mostafas → sage mouldings.
+  `designer-agent.ts --reference auto` runs the agent from the match. `laySteps` also tries the
+  group pulled in (×0.85, ×0.7) before giving up. Styling keeps floor plants out of the way in
+  and out of the entrance-view corner.
+- **Gotcha:** one `photo-shots.ts` frame rendered every GLB as stripes (capture glitch); re-shoot.
+
 ## 2026-09-30 — References and the ceiling test
 
 - **Direction (owner):** results come from real curated references, the way a designer works.
