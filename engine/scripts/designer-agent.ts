@@ -7,12 +7,12 @@
  *   npx tsx engine/scripts/designer-agent.ts --client laila [--room reception] [--turns 14]
  * Needs the app on :3000 (the bake page). DEV_LLM=opencode (default, Kimi K3; the Codex plan is cancelled).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { plan as getPlan, resolveDesign, type Design } from '../src'
-import { AGENT_SYSTEM, applyToDesign, compositionFor, describeState, draftFromKit, draftFromReference, kit as getKit, kitBrief, matchReferences, reference as getReference, referenceBrief, newSession, planSvg, run, sessionFromDesign, TURN_SCHEMA, worldFor, type Action, type Session } from '../src/agent'
+import { AGENT_SYSTEM, applyToDesign, compositionFor, describeState, draftFromKit, draftFromReference, kit as getKit, kitBrief, matchReferences, reference as getReference, referenceBrief, newSession, planSvg, problems, run, sessionFromDesign, TURN_SCHEMA, worldFor, type Action, type Session } from '../src/agent'
 import { profileFromEvidence, tasteDesign } from '../src/taste'
 import { CLIENTS } from './agent-personas'
 import { askCodex } from './codex'
@@ -56,6 +56,13 @@ if (REF_ARG === 'auto') {
   CLASHES = ranked[0]?.clashes ?? []
 }
 
+// ─── The trace: everything the agent saw and did, turn by turn (engine/scripts/run-report.ts) ───
+
+const tracePath = join(OUT, 'trace.jsonl')
+if (!args.includes('--resume')) writeFileSync(tracePath, '')
+const trace = (entry: Record<string, unknown>) => appendFileSync(tracePath, `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`)
+trace({ kind: 'run', client: client.name, brief: client.brief, vetoes: client.vetoes, seats: client.seats ?? null, plan: planId, room: room.id, kit: KIT?.id ?? null, reference: REF?.id ?? null, review: REVIEW || null, model: process.env.DEV_LLM === 'claude' ? `claude:${process.env.CLAUDE_MODEL ?? 'sonnet'}` : process.env.DEV_LLM ?? 'opencode', turns: TURNS, system: AGENT_SYSTEM })
+
 // ─── Eyes: the viewport from the room's fixed camera, and the plan ─────────
 
 const toB64 = (s: string) => Buffer.from(s, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -87,6 +94,7 @@ async function drawPlan(s: Session, name: string): Promise<string> {
 const resolved = resolveDesign(base).rooms.find((x) => x.room.id === room.id)!
 const baseline: Design = { ...base, rooms: { ...base.rooms, [room.id]: { finishes: {}, furniture: {}, arrangement: { placements: resolved.layout.placements.map((p) => ({ ...p, entry: resolved.furniture[p.slot]?.id })) } } } }
 await look(baseline, 'baseline')
+trace({ kind: 'baseline', images: { view: 'baseline.jpg' }, note: 'the automatic layout, from the same camera' })
 
 // ─── The loop ──────────────────────────────────────────────────────────────
 
@@ -114,6 +122,7 @@ if (args.includes('--resume') && existsSync(statePath)) {
   results = `THE SENIOR DESIGNER (${reviewed.reviewer ?? 'reviewer'}) SENT VERSION ${reviewed.version} BACK. Address every note, then call done with a note saying what you changed.\n${reviewNotes}`
   log.push(`## Review v${reviewed.version}\n\n${results}\n`)
   await look(applyToDesign(session, base), 'review-before')
+  trace({ kind: 'draft', source: `review ${reviewed.id} v${reviewed.version}`, log: reviewNotes.split('\n'), images: { view: 'review-before.jpg' }, problems: problems(session).map((p) => ({ severity: p.severity, message: p.message })), pieces: session.world.pieces.length })
   console.log(`revising review ${reviewed.id} (${reviewed.markups.length} notes)`)
 } else if (REF) {
   // Recreating a reference: its recipe, translated into this room, is the first draft (no model).
@@ -122,6 +131,7 @@ if (args.includes('--resume') && existsSync(statePath)) {
   log.push(`## Reference draft\n\n\`\`\`\n${draft.join('\n')}\n\`\`\`\n`)
   await look(applyToDesign(session, base), 'draft')
   await drawPlan(session, 'plan-draft')
+  trace({ kind: 'draft', source: `reference ${REF.id}`, log: draft, images: { plan: 'plan-draft.png', view: 'draft.jpg' }, problems: problems(session).map((p) => ({ severity: p.severity, message: p.message })), pieces: session.world.pieces.length })
   console.log(`reference draft: ${session.world.pieces.length} pieces`)
 } else if (KIT) {
   // Inside a kit, the designer's composition is the first draft (no model involved).
@@ -130,6 +140,7 @@ if (args.includes('--resume') && existsSync(statePath)) {
   log.push(`## Kit draft\n\n\`\`\`\n${draft.join('\n')}\n\`\`\`\n`)
   await look(applyToDesign(session, base), 'draft')
   await drawPlan(session, 'plan-draft')
+  trace({ kind: 'draft', source: `kit ${KIT.id}`, log: draft, images: { plan: 'plan-draft.png', view: 'draft.jpg' }, problems: problems(session).map((p) => ({ severity: p.severity, message: p.message })), pieces: session.world.pieces.length })
   console.log(`kit draft: ${session.world.pieces.length} pieces`)
 }
 const save = (turn: number) => writeFileSync(statePath, JSON.stringify({ turn, pieces: session.world.pieces, custom: session.custom, finishes: session.finishes, styling: session.styling, soft: session.soft, paint: session.paint, checkpoint: session.checkpoint, results, thoughts, log }))
@@ -162,7 +173,14 @@ Attached: image 1 = the plan from above; image 2 = the room through the fixed ca
     break
   }
   thoughts.push(out.thought.slice(0, 400))
+  const turnStart = Date.now()
   results = out.actions.map((a) => `> ${a.tool}${a.entry ? ` ${a.entry}` : ''}${a.id ? ` ${a.id}` : ''}${a.slot ? ` ${a.slot}` : ''}\n${run(session, a)}`).join('\n')
+  trace({
+    kind: 'turn', turn, prompt: prompt.slice(AGENT_SYSTEM.length).trim(), images: { plan: basename(planImg), view: basename(view) },
+    thought: out.thought, actions: out.actions.map((a) => Object.fromEntries(Object.entries(a).filter(([, v]) => v !== null && v !== undefined))),
+    results, problems: problems(session).map((p) => ({ severity: p.severity, message: p.message })), pieces: session.world.pieces.length,
+    done: session.done, ms: Date.now() - t0, toolMs: Date.now() - turnStart,
+  })
   log.push(`## Turn ${turn}\n\n**Thought:** ${out.thought}\n\n\`\`\`\n${results}\n\`\`\`\n`)
   save(turn)
   console.log(`turn ${turn} (${Math.round((Date.now() - t0) / 1000)}s): ${out.actions.map((a) => a.tool).join(', ')} — ${out.thought.slice(0, 110)}`)
@@ -170,6 +188,7 @@ Attached: image 1 = the plan from above; image 2 = the room through the fixed ca
 const final = applyToDesign(session, base)
 await look(final, 'final')
 await drawPlan(session, 'plan-final')
+trace({ kind: 'final', done: session.done, note: session.note, images: { plan: 'plan-final.png', view: 'final.jpg' }, problems: problems(session).map((p) => ({ severity: p.severity, message: p.message })), pieces: session.world.pieces.length, ms: Date.now() - t0 })
 log.push(`## Final\n\n${describeState(session)}\n\nNote to the client: ${session.note || '(none)'}\n`)
 writeFileSync(join(OUT, 'log.md'), log.join('\n'))
 writeFileSync(join(OUT, 'design.json'), JSON.stringify(final, null, 1))
