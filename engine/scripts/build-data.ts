@@ -48,16 +48,32 @@ const ariika = rows('ariika.json')
  * (backend/sourcing/ikea_models.py). These are preferred for furniture: the viewer shows the
  * actual product at its true size.
  */
-type IkeaModel = { model_url: string | null; dims: { w: number; d: number; h: number | null } | null }
+type IkeaModel = { model_url: string | null; dims: { w: number; d: number; h: number | null } | null; raw?: Record<string, number> }
 const ikeaModels = (() => {
   try {
     return (JSON.parse(readFileSync(resolve(pricesDir, 'ikea_eg_models.json'), 'utf8')) as { items: Record<string, IkeaModel> }).items
   } catch { return {} as Record<string, IkeaModel> }
 })()
-const ikea = rows('ikea_eg.json').filter((r) => {
-  const m = ikeaModels[r.retailer_sku]
+/**
+ * The looks were tuned on the products that had a size under the first, narrower reading of IKEA's
+ * measurements (plain width / length / depth / diameter and a height). Sizes are now read for more
+ * product types; those extra products go to the open pool only, so the shipped looks don't shift.
+ */
+const LEGACY_HEIGHT = ['height', 'height incl back cshns', 'max height', 'total height', 'height backrest', 'thickness', 'pile thickness']
+const legacyFootprint = (raw: Record<string, number> = {}) => {
+  const has = (k: string) => k in raw
+  return (has('depth') && (has('width') || has('bed width') || has('length'))) || ((has('width') || has('bed width')) && (has('length') || has('bed length'))) || has('diameter')
+}
+const ikeaAll = rows('ikea_eg.json').filter((r) => { const m = ikeaModels[r.retailer_sku]; return !!m?.model_url && !!m.dims && m.dims.w > 0.1 })
+/** Every sized model's full dimensions, for the open pool (the looks see the legacy reading below). */
+const openDims = new Map(ikeaAll.map((r) => [r.retailer_sku, { ...ikeaModels[r.retailer_sku]!.dims! }]))
+const ikea = ikeaAll.filter((r) => {
+  const m = ikeaModels[r.retailer_sku]!
+  if (!legacyFootprint(m.raw)) return false
+  const tall = LEGACY_HEIGHT.some((k) => (m.raw?.[k] ?? 0) > 0) && !!m.dims!.h
+  if (!tall) m.dims!.h = null
   // Bed frames often list no height (the headboard's): their width and length are what matter.
-  return !!m?.model_url && !!m.dims && (!!m.dims.h || /bed frame/i.test(r.title)) && m.dims.w > 0.1
+  return tall || /bed frame/i.test(r.title)
 })
 const cleopatra = rows('cleopatra_store.json')
 const shabana = (() => { try { return rows('shabana.json') } catch { return [] as PriceRow[] } })()
@@ -533,6 +549,54 @@ for (const slot of SLOTS) {
     }
   }
 }
+// ─── The open pool: every sized IKEA model of the right type, for the designer ─
+
+/**
+ * The designer (docs/designer-agent.md) places each piece in one real room and the arranger checks
+ * that it fits there — so it can choose from every IKEA product with a 3D model and a size, not only
+ * those that fit every layout of every plan: two-seat sofas, long tables, lamps, any colour. These
+ * live beside the catalog (data/open.json), out of the looks and the style compiler.
+ */
+const OPEN_TYPE: Partial<Record<Slot, RegExp>> = { ...IKEA_TYPE, sofa: /\bsofa\b/i, lounge_chair: /armchair|wing chair|easy chair|rocking-chair|chaise/i, console: /console table/i }
+const OPEN_CATEGORIES: Partial<Record<Slot, string[]>> = { ...IKEA_CATEGORIES, console: ['side table', 'sideboard', 'desk'] }
+const OPEN_EXCLUDE = /and \d+ chairs?|table and|with \d+ chairs?|\+/i
+const open: CatalogEntry[] = []
+const known = new Set([...catalog, ...extra].map((e) => e.id))
+for (const slot of SLOTS) {
+  const type = OPEN_TYPE[slot]
+  if (!type) continue
+  const pool = ikeaAll.filter((r) => (OPEN_CATEGORIES[slot] ?? []).includes(r.raw_category ?? '') && type.test(r.title) && eligibleFor(slot, r)
+    && !IKEA_EXCLUDE.test(`${r.title} ${r.url}`) && !IKEA_SLOT_EXCLUDE[slot]?.test(r.title) && !OPEN_EXCLUDE.test(r.title)
+    && (openDims.get(r.retailer_sku)!.h ?? 0) <= (MAX_HEIGHT[slot] ?? Infinity))
+  if (!pool.length) continue
+  const byGrade = bands(pool)
+  const archetype = LOOKS_SRC[0]!.furniture[slot][0]!
+  const { params } = dimsFor(archetype)
+  for (const grade of GRADES) {
+    for (const r of byGrade[grade]) {
+      const id = `ikea.${slot}.${r.retailer_sku}`
+      if (known.has(id)) continue
+      known.add(id)
+      const real = openDims.get(r.retailer_sku)!
+      const hex = COLOUR_HEX[colourWords(r.url).find((w) => !['glass', 'bright'].includes(w)) ?? 'natural']!
+      const colors = Object.fromEntries(Object.entries(archetype.colors).map(([k, v]) => [k, ['linen', 'panel'].includes(k) ? v : hex]))
+      // The colourway is in IKEA's URL ("…-sofa-gunnared-dark-green-…"): searchable words for the designer.
+      const colourway = (r.url ?? '').replace(/\/$/, '').split('/').pop()!.replace(/-\d{8}$/, '').replace(/-/g, ' ')
+      open.push(CatalogEntry.parse({
+        id, kind: 'furniture', category: slot, name: titleCase(r.title),
+        description: `${titleCase(r.title)} by IKEA (${colourway}) — shown as the real product, at its real size.`,
+        brand: 'IKEA', retailer: 'IKEA', url: r.url, image: r.image, price_egp: r.price_egp,
+        unit: 'piece', grade, unbound: false, source: { retailer: 'ikea_eg', sku: r.retailer_sku },
+        dims: { w: real.w, d: real.d, h: real.h ?? params.height! }, model: { recipe: archetype.recipe, params, colors },
+        asset: { kind: 'ikea', id: r.retailer_sku }, material: null,
+      }))
+      tags[id] = ikeaTags(r)
+    }
+  }
+}
+writeFileSync(resolve(root, 'data', 'open.json'), `${JSON.stringify({ entries: open })}\n`)
+console.log(`open pool ${open.length}: ${SLOTS.map((s) => [s, open.filter((e) => e.category === s).length] as const).filter(([, n]) => n).map(([s, n]) => `${s} ${n}`).join(' · ')}`)
+
 for (const [id, t] of Object.entries(tags)) {
   const ok = TagsSchema.safeParse(t)
   if (!ok.success) throw new Error(`Bad tags on ${id}: ${ok.error.message}`)

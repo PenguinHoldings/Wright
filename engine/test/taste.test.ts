@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { familyForm, ikeaFamily } from '../src/authoring/ikea-families'
-import { entry } from '../src/data'
+import { entry, OPEN } from '../src/data'
 import { colourFamily, colourWords, finishTags, POOL, POOL_TAGS, SURFACE_DIM, tagsOf, wordTags } from '../src/taste'
 import type { Surface } from '../src/types'
 
@@ -83,12 +83,13 @@ describe('IKEA families', () => {
 
 describe('the pool', () => {
   it('every entry is tagged, with a source on every tag', () => {
-    for (const e of POOL) {
+    // The pool the style compiler picks from, and the open pool the designer also chooses from.
+    for (const e of [...POOL, ...OPEN]) {
       const t = POOL_TAGS[e.id]
       expect(t, e.id).toBeDefined()
       for (const tag of Object.values(t!)) expect(['authored', 'hand', 'parsed', 'vision']).toContain(tag.src)
     }
-    expect(Object.keys(POOL_TAGS)).toHaveLength(POOL.length)
+    expect(Object.keys(POOL_TAGS)).toHaveLength(POOL.length + OPEN.length)
   })
 
   it('every entry has palette tags', () => {

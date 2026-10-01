@@ -39,25 +39,59 @@ CATEGORIES = {
 }
 
 HEIGHT = ("height", "height incl back cshns", "max height", "total height", "height backrest",
-          "thickness", "pile thickness")
+          "table height", "frame height", "max. height", "min. height", "headbrd height",
+          "thickness", "pile thickness", "pile length")
+LAMPS = {"floor lamp", "table lamp", "pendant lamp"}
 
 
 def _dims(v: dict[str, float], category: str | None) -> dict | None:
-    """Footprint (w across the front, d front-to-back) and height, in metres."""
-    width = v.get("width") or v.get("bed width")
-    length = v.get("length") or v.get("bed length")
-    if "depth" in v and (width or length):
-        w, d = width or length, v["depth"]
+    """Footprint (w across the front, d front-to-back) and height, in metres.
+
+    IKEA names measurements per product type ("table length", "shade diameter", "mattress
+    width"), so each kind of piece is read by the names it uses.
+    """
+    def first(*names: str) -> float | None:
+        return next((v[n] for n in names if v.get(n)), None)
+
+    h = first(*HEIGHT)
+    if category in LAMPS:
+        # A bar of several lamps is long one way.
+        if v.get("length") and (v.get("width") or v.get("shade diameter")):
+            return {"w": round(v["length"], 3), "d": round(v.get("width") or v["shade diameter"], 3), "h": round(h, 3) if h else None}
+        # A lamp's footprint is its widest part: the shade, else the base.
+        across = max((v[n] for n in ("shade diameter", "diameter", "shade width", "width", "base diameter", "max. dia.") if v.get(n)), default=None)
+        if not across:
+            return None
+        return {"w": round(across, 3), "d": round(across, 3), "h": round(h, 3) if h else None}
+    if category == "mirror":
+        w, tall = first("width", "diameter"), first("height", "diameter")
+        if not w or not tall:
+            return None
+        return {"w": round(w, 3), "d": round(first("depth") or 0.03, 3), "h": round(tall, 3)}
+    if category == "dining chair" and v.get("chair width"):
+        return {"w": round(v["chair width"], 3), "d": round(v.get("chair depth") or v["chair width"], 3),
+                "h": round(v["chair height"], 3) if v.get("chair height") else None}
+    if category == "bed frame" and not v.get("width") and v.get("mattress width"):
+        # The frame stands a hand wider and longer than its mattress.
+        return {"w": round(v["mattress width"] + 0.08, 3), "d": round((v.get("mattress length") or 2.0) + 0.1, 3),
+                "h": round(v["headbrd height"], 3) if v.get("headbrd height") else None}
+    width = first("width", "table width", "bed width", "frame width", "max. width")
+    # An extending table is placed closed: its shortest length.
+    length = first("length", "table length", "min. length", "table min. length", "max. length", "bed length")
+    depth = first("depth", "max. depth", "frame, depth", "system depth")
+    diameter = first("diameter", "table diameter", "max. dia.")
+    if depth and (width or length):
+        w, d = width or length, depth
     elif width and length:
         # Beds: width is across the headboard. Rugs/tables: the long side faces the room.
         w, d = (width, length) if category == "bed frame" else (max(width, length), min(width, length))
-    elif "diameter" in v:
-        w = d = v["diameter"]
+    elif diameter:
+        w = d = diameter
     else:
         return None
-    h = next((v[n] for n in HEIGHT if n in v), None)
+    if category == "rug" and not h:
+        h = 0.012
     return {"w": round(w, 3), "d": round(d, 3), "h": round(h, 3) if h else None}
-
 
 def parse_model(payload: object, category: str | None = None) -> dict | None:
     """rotera model payload → {model_url, dims: {w, d, h} in metres, raw}. Pure."""
@@ -85,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--refetch", action="store_true")
+    ap.add_argument("--offline", action="store_true", help="only re-derive sizes from the cached measurements")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -98,9 +133,13 @@ def main(argv: list[str] | None = None) -> int:
             entry["dims"] = _dims(entry["raw"], category.get(sku))
     if not args.refetch:
         todo = [sku for sku in todo if sku not in items]
+    if args.offline:
+        todo = []
     if args.limit:
         todo = todo[: args.limit]
     log.info("ikea models: %d to fetch (%d cached)", len(todo), len(items))
+    OUT.write_text(json.dumps(cache, indent=1, sort_keys=True), encoding="utf-8")
+    log.info("  %d models with a size", sum(1 for v in items.values() if v.get("model_url") and v.get("dims")))
 
     with PoliteClient(min_interval=0.8) as http:
         for i, sku in enumerate(todo, 1):

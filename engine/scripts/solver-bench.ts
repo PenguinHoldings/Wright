@@ -10,6 +10,8 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { plan as getPlan } from '../src'
+import { heroFor } from '../src/custom'
+import { maybeEntry } from '../src/data'
 import { DesignSpec, newSession, planSvg, problems, rankFinishes, solveSpec, worldFor } from '../src/agent'
 import { CLIENTS } from './agent-personas'
 import { profileOf } from './eval-common'
@@ -20,7 +22,7 @@ const flag = (n: string, d: string) => { const i = args.indexOf(n); return i >= 
 const dir = join(root, 'data/eval/specs')
 const only = flag('--only', '')
 
-export interface BenchRow { name: string; asked: number; placed: number; errors: number; warnings: number; seats: string; ms: number; dropped: string[]; firstError: string; why: string[]; svg: string; warned: string[] }
+export interface BenchRow { name: string; asked: number; placed: number; errors: number; warnings: number; seats: string; ms: number; dropped: string[]; firstError: string; why: string[]; svg: string; warned: string[]; /** Placed pieces by how they're shown: a real product's own model, a hero model, a made-to-measure or generic shape. */ shown: { real: number; hero: number; shape: number; shapes: string[] } }
 
 export function bench(name: string): BenchRow {
   const c = JSON.parse(readFileSync(join(dir, name), 'utf8')) as { client: string; plan: string; room: string; seats?: number | null; spec: unknown }
@@ -40,10 +42,17 @@ export function bench(name: string): BenchRow {
   let total = 0, got = 0
   const dropped: string[] = []
   for (const [slot, n] of asked) { const h = Math.min(n, have.get(slot) ?? 0); total += n; got += h; if (h < n) dropped.push(`${slot}${n - h > 1 ? ` ×${n - h}` : ''}`) }
+  const shown = { real: 0, hero: 0, shape: 0, shapes: [] as string[] }
+  for (const p of s.world.pieces) {
+    const c = s.custom.find((x) => x.id === p.entry)
+    if (maybeEntry(p.entry)?.asset?.kind === 'ikea') shown.real++
+    else if (c && heroFor(c)) shown.hero++
+    else { shown.shape++; if (p.slot !== 'dining_chair' || !shown.shapes.includes(`dining_chair: ${c?.name ?? p.name}`)) shown.shapes.push(`${p.slot}: ${c?.name ?? p.name}`) }
+  }
   const found = problems(s)
   const errors = found.filter((p) => p.severity === 'error')
   const chairs = have.get('dining_chair') ?? 0
-  return { name: name.replace('.json', ''), asked: total, placed: got, errors: errors.length, warnings: found.length - errors.length, seats: seats ? `${chairs}/${seats}` : '—', ms: Math.round(ms), dropped, firstError: errors[0]?.message.split(' — ')[0] ?? '', why: [...report.groups.flatMap((g) => g.missing.map((m) => `${g.id}: ${m}`)), ...report.repairs], svg: planSvg(s.world, 90, s.styling), warned: found.filter((p) => p.severity === 'warning').map((p) => p.message.split(' — ')[0]!) }
+  return { name: name.replace('.json', ''), asked: total, placed: got, errors: errors.length, warnings: found.length - errors.length, seats: seats ? `${chairs}/${seats}` : '—', ms: Math.round(ms), dropped, firstError: errors[0]?.message.split(' — ')[0] ?? '', why: [...report.groups.flatMap((g) => g.missing.map((m) => `${g.id}: ${m}`)), ...report.repairs], svg: planSvg(s.world, 90, s.styling), warned: found.filter((p) => p.severity === 'warning').map((p) => p.message.split(' — ')[0]!), shown }
 }
 
 if (process.argv[1]?.endsWith('solver-bench.ts')) {
@@ -62,6 +71,9 @@ if (process.argv[1]?.endsWith('solver-bench.ts')) {
   const droppedBy = new Map<string, number>()
   for (const r of rows) for (const d of r.dropped) { const k = d.replace(/ ×\d+$/, ''); droppedBy.set(k, (droppedBy.get(k) ?? 0) + 1) }
   console.log(`\n${rows.length} specs · placed ${sum((r) => r.placed)}/${sum((r) => r.asked)} (${Math.round((100 * sum((r) => r.placed)) / sum((r) => r.asked))}%) · everything placed ${rows.filter((r) => r.placed === r.asked).length}/${rows.length} · valid ${rows.filter((r) => !r.errors).length}/${rows.length} · seats met ${seated.filter((r) => { const [a, b] = r.seats.split('/').map(Number); return a! >= b! }).length}/${seated.length} · complete and valid ${rows.filter((r) => !r.errors && r.placed === r.asked).length}/${rows.length} · warnings ${sum((r) => r.warnings)} · ${Math.round(sum((r) => r.ms) / rows.length)} ms each`)
+  const all = sum((r) => r.shown.real + r.shown.hero + r.shown.shape)
+  console.log(`shown as: a real product's model ${sum((r) => r.shown.real)} (${Math.round((100 * sum((r) => r.shown.real)) / all)}%) · a hero model ${sum((r) => r.shown.hero)} (${Math.round((100 * sum((r) => r.shown.hero)) / all)}%) · a plain shape ${sum((r) => r.shown.shape)} (${Math.round((100 * sum((r) => r.shown.shape)) / all)}%)`)
+  if (args.includes('--shapes')) { const by = new Map<string, number>(); for (const r of rows) for (const x of r.shown.shapes) { const k = x.split(':')[0]!; by.set(k, (by.get(k) ?? 0) + 1) }; console.log(`plain shapes by slot: ${[...by].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ')}`); for (const r of rows.filter((x) => x.name.includes('who'))) console.log(`  ${r.name}: ${r.shown.shapes.join(' | ')}`) }
   console.log(`most often dropped: ${[...droppedBy].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} (${n})`).join(', ') || 'nothing'}`)
   if (flag('--json', '')) writeFileSync(flag('--json', ''), JSON.stringify(rows.map(({ svg: _svg, ...r }) => r), null, 1))
 }

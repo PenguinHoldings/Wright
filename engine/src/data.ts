@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import catalogJson from '../../data/catalog.json'
 import looksJson from '../../data/looks.json'
+import openJson from '../../data/open.json'
 import plansJson from '../../data/plans.json'
 import { CatalogEntry, Look, Plan } from './types'
 
@@ -16,7 +17,13 @@ export const CATALOG: readonly CatalogEntry[] = catalogFile.entries
 export const LOOKS: readonly Look[] = z.array(Look).parse(looksJson)
 export const PLANS: readonly Plan[] = z.array(Plan).parse(plansJson)
 
-const byId = new Map(CATALOG.map((e) => [e.id, e]))
+/**
+ * The open pool: every other IKEA product with a 3D model and a size. The designer chooses from it
+ * (a piece is placed in one real room, and checked there); the looks and the style compiler don't.
+ */
+export const OPEN: readonly CatalogEntry[] = z.object({ entries: z.array(CatalogEntry) }).parse(openJson).entries
+
+const byId = new Map([...CATALOG, ...OPEN].map((e) => [e.id, e]))
 
 export function entry(id: string): CatalogEntry {
   const e = byId.get(id)

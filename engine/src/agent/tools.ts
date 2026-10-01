@@ -4,7 +4,7 @@
  * spatial words, sets finishes, and is told after every step exactly what is wrong. It never
  * invents a product, a price or a coordinate the engine didn't give it.
  */
-import { CATALOG, maybeEntry, plan as getPlan } from '../data'
+import { CATALOG, maybeEntry, OPEN, plan as getPlan } from '../data'
 import { customEntry, ensureCustom } from '../custom'
 import { surfacesFor } from '../resolve'
 import { shownTags } from '../taste/palette'
@@ -136,7 +136,10 @@ const sizeOf = (e: CatalogEntry) => (e.dims ? `${e.dims.w.toFixed(2)}×${e.dims.
 export function rankProducts(s: Session, slot: Slot, query: string, maxW?: number | null, maxD?: number | null): CatalogEntry[] {
   const words = query.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2)
   const pool = [
-    ...CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && e.grade === s.grade),
+    // The look catalogue at the room's grade, plus every real product (IKEA's own model) at any grade:
+    // a real piece is a real choice whatever it costs, and the budget is checked on the whole room.
+    ...CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && (e.grade === s.grade || e.asset?.kind === 'ikea')),
+    ...OPEN.filter((e) => e.category === slot),
     ...s.custom.filter((c) => c.slot === slot).map(customEntry),
   ].filter((e) => (!maxW || (e.dims?.w ?? 0) <= maxW + 0.01) && (!maxD || (e.dims?.d ?? 0) <= maxD + 0.01))
     // The client's vetoes are absolute: a vetoed product is never offered. Inside a kit, only its palette.
