@@ -33,6 +33,30 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-10-02 — Spec-level eval, the solver as a framework, the open pool
+
+- **Why the first looks eval said nothing:** draft and DSC both started from the same reference and
+  the same eight hero pieces. With no reference and no named heroes (`eval-spec.ts`): the designer
+  answers one-line brief edits 8/8 (Sonnet; Haiku 8/8 asked, 6/8 built) and a blind judge matches
+  room to client 6/6. So the model follows the brief; the loss was spec → solver → assets.
+  The tests are easy (they clear the model of ignoring the brief, they don't rank strong models).
+- **Solver framework** (docs/designer-agent.md §The solver as a framework): relations + patterns as
+  data (`data/patterns/index.json`, 11 patterns) + a searching arranger (`agent/arrange.ts`).
+  `npx tsx engine/scripts/solver-bench.ts [--why --warnings --shapes --plans dir]` replays the 34
+  specs in `data/eval/specs/`: placed 85% → 99%, complete 3 → 33 of 34, valid 28 → 34.
+  Look at the plans (`--plans`), not only the numbers: two faults were only visible there.
+- **Open pool** (`data/open.json`, `OPEN` in `engine/src/data.ts`): 372 more IKEA products with their
+  own models, for the designer only (the looks' catalogue is byte-for-byte unchanged). Placed pieces
+  across the corpus: 47% a real model, 8% a hero model, 44% a plain shape — the plain ones are the
+  designer's made-to-measure pieces, rugs and art.
+- **Not yet:** IKEA bookcases (75 with models), mirrors and table lamps have no slot; ~80 models
+  still have no size (empty measurements — read the GLB's bounds); generated meshes (next).
+- **Generated meshes — decision:** Hunyuan3D-2mini, shape only, on the owner's RTX 4060 (8 GB).
+  TRELLIS.2 officially needs 24 GB and Linux; Hunyuan3D-2.1 needs 10 GB for shape and 21 GB for
+  texture. Shape-only meshes take our own materials. Licence: Tencent Hunyuan 3D 2.0 Community
+  (not EU/UK/South Korea; commercial use under 1M MAU; outputs are ours). Waiting on the owner's OK
+  to download (PyTorch + weights, several GB).
+
 ## 2026-10-01 (later) — Run viewer, evaluation, designer → solver → critic
 
 Method in `docs/designer-agent.md` §Designer → solver → critic and §Evaluation.
