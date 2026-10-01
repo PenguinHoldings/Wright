@@ -10,7 +10,7 @@
  * Writes design.json and trace.jsonl (run-report.ts renders it).
  */
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -27,7 +27,12 @@ const require = createRequire(join(root, 'package.json'))
 const sharp = require('sharp')
 const args = process.argv.slice(2)
 const flag = (n: string, d: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1]! : d }
-const client = CLIENTS.find((c) => c.id === flag('--client', 'laila'))!
+const baseClient = CLIENTS.find((c) => c.id === flag('--client', 'laila'))!
+// --edit appends one line to the brief; --seats overrides the dining seats (0 = no dining); --spec-only
+// stops after the first design + solve (no photographs, no critic) — the spec-level evaluation.
+const EDIT = flag('--edit', '')
+const SPEC_ONLY = args.includes('--spec-only')
+const client = { ...baseClient, brief: EDIT ? `${baseClient.brief} ${EDIT}` : baseClient.brief, seats: args.includes('--seats') ? Number(flag('--seats', '0')) || undefined : baseClient.seats }
 const plan = getPlan(flag('--plan', 'compound-3br-165'))
 const room = plan.rooms.find((r) => r.id === flag('--room', 'reception') || r.type === flag('--room', 'reception'))!
 const ROUNDS = Number(flag('--rounds', '3'))
@@ -62,7 +67,7 @@ How the solver lays your groups (so you can rely on it):
 - dining: the table in the dining zone, chairs round it (as many as fit — say seats), a pendant over it, a sideboard on a dining wall.
 - reading_corner: a lounge chair angled out of a free corner, a floor lamp and a side table beside it.
 
-Pieces: give each a role (its slot) and EITHER query (catalogue search words: material, colour, form — "curved boucle cream sofa") OR custom (made to measure by a Cairo workshop: name, w/d/h in metres, colours by part, material). The workshop has real 3D models for: a curved bouclé sofa (name with "curved"/"boucle"), a bouclé tub chair ("tub"), a travertine plinth coffee table ("plinth"), an octagonal travertine table ("octagon"), a stone drum side table ("drum"), a floating oak sideboard ("floating oak"), a walnut-and-cane lounge chair ("cane"), a carved classic armchair ("carved"/"gilt"), a brass chandelier ("chandelier"). Use those words to get them. Rugs and art are made to size at a fixed rate. Prefer pieces that can be bought: real catalogue items, or the workshop's.
+Pieces: give each a role (its slot) and EITHER query (catalogue search words: material, colour, form — "curved boucle cream sofa") OR custom (made to measure by a Cairo workshop: name, w/d/h in metres, colours by part, material). Choose each piece for this client and this room — its form, material and colour are yours to decide; search the catalogue first and go made-to-measure when nothing there is right. Rugs and art are made to size at a fixed rate. Prefer pieces that can be bought: real catalogue items, or the workshop's.
 Surfaces: search words for floor/walls/ceiling ("honed travertine", "limewash plaster", "moulding scheme", "oak herringbone"). paint: the walls' colour as hex when it matters. soft: cushion colours left to right, curtain colour.
 Styling: floor_plant (h ≥ 1.7 is an olive tree), table_plant, vase, bowl, books, flowers, table_lamp (the room's evening light — on a side table or sideboard), throw (on the sofa). Say on: the role it sits on.
 Keep the room breathing: one clear focal point, a group that holds together, a small family of colours, styling on some surfaces and not all.
@@ -132,7 +137,8 @@ for (let round = 1; round <= ROUNDS; round++) {
   console.log(`round ${round}: designing…`)
   // Revise from the last valid version when a revision broke the layout; the broken one is shown as a warning.
   const from = last && !last.card.pass && best ? best : last
-  const spec = await design(round, from?.spec, from?.solve, from?.card, from?.notes, from !== last ? last : undefined)
+  // --spec <file>: replay a saved spec through the solver instead of asking the designer (round 1 only).
+  const spec = round === 1 && flag('--spec', '') ? DesignSpec.parse(JSON.parse(readFileSync(flag('--spec', ''), 'utf8'))) : await design(round, from?.spec, from?.solve, from?.card, from?.notes, from !== last ? last : undefined)
   writeFileSync(join(OUT, `spec-${round}.json`), JSON.stringify(spec, null, 1))
   trace({ kind: 'spec', round, spec, ms: Date.now() - t0 })
 
@@ -142,6 +148,13 @@ for (let round = 1; round <= ROUNDS; round++) {
   const final = applyToDesign(s, tasteDesign(plan.id, profile, 'super_lux'))
   writeFileSync(join(OUT, `design-r${round}.json`), JSON.stringify(final, null, 1))
   const card = scorecard(final, room.id, { seats: client.seats, owned: client.owned, budget: client.budget, palette: REF?.palette.map((p) => p.hex) }, profile)
+  if (SPEC_ONLY) {
+    writeFileSync(join(OUT, 'design.json'), JSON.stringify(final, null, 1))
+    writeFileSync(join(OUT, 'solve.json'), JSON.stringify({ report: solve, card, pieces: s.world.pieces.map((p) => ({ id: p.id, slot: p.slot, name: p.name, entry: (p as { entry?: string }).entry, w: p.w, d: p.d, h: p.h })) }, null, 1))
+    trace({ kind: 'solve', round, report: solve, scorecard: card, images: {}, ms: Date.now() - t0 })
+    console.log(`spec only: ${card.pass ? 'valid' : card.notes.slice(0, 2).join('; ')} → ${OUT}`)
+    process.exit(0)
+  }
   execFileSync(npx, ['tsx', 'engine/scripts/photo-shots.ts', '--room', room.id, '--cams', 'photo,fixed', '--photo', '--out', OUT, `r${round}=${join(OUT, `design-r${round}.json`)}`], { cwd: root, stdio: 'pipe', shell: process.platform === 'win32' })
   const photos = [join(OUT, `r${round}-photo.jpg`), join(OUT, `r${round}-fixed.jpg`)]
   await sharp(Buffer.from(planSvg(s.world, 90, s.styling))).png().toFile(join(OUT, `plan-r${round}.png`))

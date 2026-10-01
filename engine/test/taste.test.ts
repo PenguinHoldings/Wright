@@ -43,6 +43,13 @@ describe('word tagging', () => {
   it('does not read "pale" stone as wood', () => {
     expect(wordTags('Pale limestone-look porcelain').wood_tone).toBeUndefined()
   })
+  it('does not count what a description rules out', () => {
+    const t = wordTags('Plain undyed wool rug, flatwoven, no pattern, no border motif, matte, no gloss')
+    expect(t.pattern).toBeUndefined()
+    expect(t.sheen?.v).toBe(-0.5)
+    expect(wordTags('straight arms, no curves, glass-free').line?.v).toBe(-0.6)
+    expect(wordTags('striped kilim, polished brass').pattern?.v).toBe(0.6)
+  })
 })
 
 describe('finish tagging', () => {

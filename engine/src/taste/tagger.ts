@@ -142,8 +142,12 @@ const GLOSS = /polished|gloss|lacquer|mirror/i
 const MATTE = /matte|honed|brushed|satin|limewash|oil/i
 const WOODY = /\boak\b|walnut|wood|timber|veneer|teak|birch|\bash\b|pine|acacia|mango|bamboo|parquet|plank|herringbone/i
 
+/** The words a text affirms: what it rules out ("no pattern", "without gloss", "glass-free") is dropped, so it can't count as present. */
+export const affirmed = (text: string) => text.replace(/\b(?:no|not|non|without|never|nothing|zero)[\s-]+(?:(?!no\b)[\w']+[\s-]+)?[\w']+/gi, ' ').replace(/\b[\w']+-free\b/gi, ' ')
+
 /** Material and form tags read from a product's or finish's words. */
-export function wordTags(text: string, src: TagSource = 'parsed'): Tags {
+export function wordTags(raw: string, src: TagSource = 'parsed'): Tags {
+  const text = affirmed(raw)
   const t: Tags = {}
   const put = (dim: Dim, v: Tag['v'] | undefined) => { if (v !== undefined) t[dim] = { v, src } }
   put('wood_tone', first(text, WOOD))
