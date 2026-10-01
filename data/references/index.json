@@ -347,6 +347,18 @@
       {
         "kind": "books",
         "over": "sideboard"
+      },
+      {
+        "kind": "table_lamp",
+        "over": "drum"
+      },
+      {
+        "kind": "throw",
+        "over": "sofa"
+      },
+      {
+        "kind": "flowers",
+        "over": "coffee"
       }
     ]
   },
@@ -735,6 +747,22 @@
         "kind": "floor_plant",
         "corner": "NW",
         "h": 1.8
+      },
+      {
+        "kind": "table_lamp",
+        "over": "side_l"
+      },
+      {
+        "kind": "table_lamp",
+        "over": "side_r"
+      },
+      {
+        "kind": "throw",
+        "over": "sofa"
+      },
+      {
+        "kind": "flowers",
+        "over": "coffee"
       }
     ],
     "soft": {
@@ -1047,6 +1075,10 @@
       {
         "kind": "bowl",
         "over": "coffee"
+      },
+      {
+        "kind": "throw",
+        "over": "sofa"
       }
     ],
     "soft": {
@@ -1546,6 +1578,18 @@
       {
         "kind": "books",
         "over": "coffee"
+      },
+      {
+        "kind": "table_lamp",
+        "over": "side_l"
+      },
+      {
+        "kind": "table_lamp",
+        "over": "side_r"
+      },
+      {
+        "kind": "throw",
+        "over": "sofa_a"
       }
     ],
     "soft": {
@@ -1975,6 +2019,18 @@
         "kind": "floor_plant",
         "corner": "NE",
         "h": 1.6
+      },
+      {
+        "kind": "table_lamp",
+        "over": "side_l"
+      },
+      {
+        "kind": "table_lamp",
+        "over": "side_r"
+      },
+      {
+        "kind": "throw",
+        "over": "sofa"
       }
     ],
     "soft": {

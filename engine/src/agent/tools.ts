@@ -63,7 +63,7 @@ function inKit(s: Session, e: CatalogEntry): string | null {
 // ─── The action the model sends ────────────────────────────────────────────
 
 export const TOOLS = ['search', 'search_finish', 'custom', 'place', 'move', 'remove', 'finish', 'style', 'seat', 'paint', 'revert', 'done'] as const
-export const STYLE_KINDS = ['floor_plant', 'table_plant', 'vase', 'bowl', 'books'] as const
+export const STYLE_KINDS = ['floor_plant', 'table_plant', 'vase', 'bowl', 'books', 'table_lamp', 'throw', 'flowers'] as const
 export interface Styling { id: string; kind: (typeof STYLE_KINDS)[number]; at: [number, number]; rot: number; elevation: number; height?: number }
 export type Tool = (typeof TOOLS)[number]
 
@@ -503,10 +503,28 @@ function style(s: Session, a: Action): string {
       if (Math.hypot(eye[0] - at.at[0], eye[1] - at.at[1]) < 1.0) return 'style: that corner is where the room is first seen from — put the plant in another corner'
     }
     const on = where.over ? s.world.pieces.find((p) => p.id === where.over) : undefined
+    // A lamp, a throw and flowers each belong on something: a table or sideboard; a sofa or chair.
+    const seats = ['sofa', 'armchair', 'lounge_chair', 'bed']
+    if (kind === 'throw' && (!on || !seats.includes(on.slot))) return 'style: a throw goes over a sofa, armchair or bed — say over: <its id>'
+    if ((kind === 'table_lamp' || kind === 'flowers') && (!on || seats.includes(on.slot))) return `style: a ${kind.replace('_', ' ')} stands on a table, sideboard or console — say over: <its id>`
     const n = s.styling.filter((x) => x.kind === kind).length + 1
     const id = `${kind.replace('_', '')}${n}`
-    s.styling.push({ id, kind, at: at.at, rot: at.rot, elevation: on ? on.h : 0, ...(a.h ? { height: a.h } : {}) })
-    return `styled ${id}: ${kind.replace('_', ' ')}${on ? ` on ${on.id}` : ''} at (${at.at[0].toFixed(2)}, ${at.at[1].toFixed(2)})`
+    let spot = at.at
+    let elevation = on ? on.h : 0
+    if (kind === 'throw' && on) {
+      // Over one end of the seat, where a throw is left: toward the piece's right end, at seat height.
+      const r: [number, number] = [Math.cos((on.rot * Math.PI) / 180), -Math.sin((on.rot * Math.PI) / 180)]
+      const k = Math.max(0, on.w / 2 - 0.35)
+      spot = [on.at[0] + r[0] * k, on.at[1] + r[1] * k]
+      elevation = on.slot === 'bed' ? on.h : Math.min(0.48, on.h * 0.62)
+    } else if (kind === 'table_lamp' && on) {
+      // Toward one end of a long surface, so the lamp frames the piece rather than splitting it.
+      const r: [number, number] = [Math.cos((on.rot * Math.PI) / 180), -Math.sin((on.rot * Math.PI) / 180)]
+      const k = on.w > 1.2 ? on.w / 2 - 0.3 : 0
+      spot = [on.at[0] - r[0] * k, on.at[1] - r[1] * k]
+    }
+    s.styling.push({ id, kind, at: spot, rot: on ? on.rot : at.rot, elevation, ...(a.h ? { height: a.h } : {}) })
+    return `styled ${id}: ${kind.replace('_', ' ')}${on ? ` on ${on.id}` : ''} at (${spot[0].toFixed(2)}, ${spot[1].toFixed(2)})`
   } catch (err) {
     return `style: ${(err as Error).message}`
   }

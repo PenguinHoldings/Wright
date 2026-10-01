@@ -20,25 +20,53 @@ export const PHOTO_DINING_CAMERA = 'photo-dining'
  * the empty wall) reads at a glance. One for the seating zone, and one for the dining zone in a
  * long room. From the room's shape alone, like the fixed camera.
  */
-export function photoCameras(plan: Plan, room: Room): CameraPreset[] {
+/**
+ * How an interiors photographer shoots a room: toward the focal wall from the opposite wall, a little
+ * below eye height, three-quarter on — and, like a photographer, moving along the wall until nothing
+ * tall stands in front of the lens (pass the room's pieces as obstacles). One for the seating zone,
+ * and one for the dining zone in a long room.
+ */
+export interface Obstacle { at: [number, number]; w: number; d: number; rot: number; h: number }
+
+export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacle[] = []): CameraPreset[] {
   const world = worldFor(plan, room)
   const a = anchors(world)
   const { x, y, w, h } = room
+  const tall = obstacles.filter((o) => o.h > 0.55)
+  // Is a plan point inside a piece's footprint (rotated rectangle, 5 cm margin)?
+  const inside = (p: [number, number], o: Obstacle) => {
+    const c = Math.cos((o.rot * Math.PI) / 180), s = Math.sin((o.rot * Math.PI) / 180)
+    const dx = p[0] - o.at[0], dy = p[1] - o.at[1]
+    const u = dx * c - dy * s, v = dx * s + dy * c
+    return Math.abs(u) <= o.w / 2 + 0.05 && Math.abs(v) <= o.d / 2 + 0.05
+  }
+  /** How much tall furniture fills the first 3 m of a line of sight (nearer weighs more). */
+  const blocked = (eye: [number, number], target: [number, number]) => {
+    const len = Math.hypot(target[0] - eye[0], target[1] - eye[1])
+    let cost = 0
+    for (let d = 0.3; d <= Math.min(3, len); d += 0.1) {
+      const p: [number, number] = [eye[0] + ((target[0] - eye[0]) * d) / len, eye[1] + ((target[1] - eye[1]) * d) / len]
+      if (tall.some((o) => inside(p, o))) cost += (3.2 - d) / 3
+    }
+    return cost
+  }
   const shot = (id: string, label: string, t: number): CameraPreset => {
-    // t is along the focal wall; stand 0.4 m off the opposite wall, look at the focal wall.
-    const on = (wall: string, dist: number): [number, number] =>
-      wall === 'N' ? [x + t, y + h - dist] : wall === 'S' ? [x + t, y + dist] : wall === 'W' ? [x + dist, y + t] : [x + w - dist, y + t]
-    // A three-quarter view: from the opposite wall but off to one side (the side with more room),
-    // so the seating group isn't a row of sofa backs and the focal wall still reads whole.
-    const L = a.focal === 'N' || a.focal === 'S' ? w : h
-    // Toward the side with more room — and in a long room, away from the other zone, so the
-    // photographer isn't standing behind the dining table to shoot the salon.
-    const side = a.long ? (t >= (id === PHOTO_CAMERA ? a.dining : a.seating) ? 1 : -1) : t < L / 2 ? 1 : -1
-    const eyeT = Math.min(L - 1.2, Math.max(1.2, t + side * Math.min(L * 0.32, 2.2)))
+    // t is along the focal wall; stand 0.35 m off the opposite wall, look at the focal wall.
     const at = (tt: number, wall: string, dist: number): [number, number] =>
       wall === 'N' ? [x + tt, y + h - dist] : wall === 'S' ? [x + tt, y + dist] : wall === 'W' ? [x + dist, y + tt] : [x + w - dist, y + tt]
-    const eye = at(eyeT, a.opposite, 0.35)
-    const target = on(a.focal, 0.6)
+    const L = a.focal === 'N' || a.focal === 'S' ? w : h
+    const target = at(t, a.focal, 0.6)
+    // Three-quarter by default: off to one side (away from the other zone in a long room), so the
+    // seating group isn't a row of sofa backs and the focal wall still reads whole…
+    const side = a.long ? (t >= (id === PHOTO_CAMERA ? a.dining : a.seating) ? 1 : -1) : t < L / 2 ? 1 : -1
+    const preferred = Math.min(L - 1.2, Math.max(1.2, t + side * Math.min(L * 0.32, 2.2)))
+    // …but keep the clearest position along the wall, nearest that three-quarter spot.
+    let best = preferred, bestCost = Infinity
+    for (let tt = 1.0; tt <= L - 1.0 + 1e-6; tt += 0.25) {
+      const cost = blocked(at(tt, a.opposite, 0.35), target) * 2 + Math.abs(tt - preferred) * 0.25 + (Math.abs(tt - t) > L * 0.42 ? 1 : 0)
+      if (cost < bestCost) { bestCost = cost; best = tt }
+    }
+    const eye = at(best, a.opposite, 0.35)
     return { id, label, eye: [r2(eye[0]), r2(eye[1]), 1.35], target: [r2(target[0]), r2(target[1]), 0.8], fov: 58 }
   }
   const cams = [shot(PHOTO_CAMERA, `${room.name} (photograph)`, a.seating)]

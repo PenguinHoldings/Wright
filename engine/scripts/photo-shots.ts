@@ -37,7 +37,8 @@ for (const [name, d] of designs) {
   for (const cam of flag('--cams', 'photo,photo-dining').split(',')) {
     // --photo: the still preset (supersampled, soft high-resolution shadows, stronger GI).
     const photo = args.includes('--photo')
-    await page.goto(`${flag('--app', 'http://localhost:3000')}/bake?d=${token(d)}&room=${roomId}&cam=${cam}${photo ? '&photo=1' : ''}`)
+    const evening = args.includes('--evening')
+    await page.goto(`${flag('--app', 'http://localhost:3000')}/bake?d=${token(d)}&room=${roomId}&cam=${cam}${evening ? '&photo=evening' : photo ? '&photo=1' : ''}`)
     await page.waitForFunction(() => document.querySelector('[data-testid=status]')?.textContent === 'ready', null, { timeout: 120000 }).catch(() => console.log(`${name}-${cam}: timed out`))
     await page.waitForTimeout(photo ? 6000 : 2000)
     const file = join(out, `${name}-${cam}.jpg`)

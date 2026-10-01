@@ -200,7 +200,9 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       b.asset = libraryAsset('wright_basin')
       b.dims = LIBRARY.wright_basin.dims
     }
-    if (a.slot === 'nightstand' || a.slot === 'side_table') {
+    // Automatic lamps, unless the designer chose this room's lamps themselves.
+    const ownLamps = r.design.rooms[a.roomId]?.arrangement?.styling?.some((st) => st.kind === 'table_lamp')
+    if ((a.slot === 'nightstand' || a.slot === 'side_table') && !ownLamps) {
       const lampDecor = add(a.roomId, 'table_lamp', model('table_lamp', { width: 0.3, depth: 0.3, height: a.slot === 'nightstand' ? 0.5 : 0.45 }, { base: pal.stone, shade: '#f3eee6' }), a.at, a.rot, a.dims.h)
       // A real IKEA lamp where the look has one; the recipe stays as the fallback.
       const lamps = LAMPS[r.look.id]
@@ -229,6 +231,24 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
     for (const s of items) {
       // Styling stands on things you can reach; anything set on a pendant or picture is dropped.
       if (s.elevation > 1.2) continue
+      if (s.kind === 'table_lamp') {
+        // A designer's lamp is also the room's light (scene.ts turns lamps into warm light points).
+        const lamp = add(x.room.id, 'table_lamp', model('table_lamp', { width: 0.3, depth: 0.3, height: s.height ?? 0.55 }, { base: pal.stone, shade: '#f3eee6' }), s.at, s.rot, s.elevation)
+        const l = LAMPS[r.look.id]?.[1] ?? LAMPS[r.look.id]?.[0]
+        if (l) { lamp.asset = { kind: 'ikea', id: l.id }; lamp.dims = l.dims }
+        continue
+      }
+      if (s.kind === 'throw') {
+        // Folded over one end of the seat, in the room's cushion colour.
+        const colour = r.design.rooms[x.room.id]?.arrangement?.soft?.cushions?.[1] ?? pal.accent
+        add(x.room.id, 'throw', model('throw', { width: 0.55, depth: 0.5, height: 0.03, drape: 0.2 }, { fabric: colour }), s.at, s.rot, s.elevation)
+        continue
+      }
+      if (s.kind === 'flowers') {
+        // Cut stems in a vase: pale blossom over green.
+        scan(add(x.room.id, 'vase', model('vase', { width: 0.22, depth: 0.22, height: s.height ?? 0.5 }, { vase: pal.stone, stems: '#e8dccb' }), s.at, s.rot, s.elevation), styling?.vases)
+        continue
+      }
       const plant = s.kind === 'floor_plant' || s.kind === 'table_plant'
       const h = s.height ?? (s.kind === 'floor_plant' ? 1.6 : s.kind === 'table_plant' ? 0.4 : 0.3)
       const d = add(x.room.id, plant && s.kind === 'floor_plant' ? 'plant' : 'vase', plant && s.kind === 'floor_plant'

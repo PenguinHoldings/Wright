@@ -27,6 +27,18 @@ describe('references', () => {
     expect(VETOES.gold!.test(referenceTags(REFERENCES[0]!))).toBe(false)
   })
 
+  it('carry their styling and light: the lamps become the room\'s light points, a throw on the sofa', () => {
+    const plan = PLANS.find((p) => p.id === 'compound-3br-165')!
+    const room = plan.rooms.find((r) => r.type === 'reception')!
+    const s = newSession(worldFor(plan, room), 'super_lux', emptyProfile(), undefined)
+    draftFromReference(s, REFERENCES.find((r) => r.id === 'salon-greige-tonal')!)
+    const scene = compile(applyToDesign(s, tasteDesign(plan.id, emptyProfile(), 'super_lux'))).scene
+    const lamps = scene.lights.filter((l) => l.roomId === room.id && l.kind === 'lamp')
+    expect(lamps.length).toBe(s.styling.filter((x) => x.kind === 'table_lamp').length)
+    expect(lamps.length).toBeGreaterThan(0)
+    expect(scene.decor.some((d) => d.roomId === room.id && d.kind === 'throw')).toBe(true)
+  })
+
   it('translate into every room they fit without an error the agent must fix', () => {
     let tried = 0
     for (const plan of PLANS) for (const room of plan.rooms) for (const ref of referencesFor(room.type, room)) {

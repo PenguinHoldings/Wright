@@ -139,7 +139,12 @@ export function pieceFor(x: ResolvedRoom, p: SlotPlacement): CatalogEntry | unde
 
 /** A room arranged by the designer agent: its placements, the room's kitchen runs, the fixed camera. */
 function arranged(plan: Plan, room: Room, base: LayoutVariant, a: NonNullable<Design['rooms'][string]['arrangement']>): LayoutVariant {
-  return { id: 'designer', name: 'Arranged by your designer', placements: a.placements, fixtures: base.fixtures, cameras: [...photoCameras(plan, room), fixedCamera(plan, room), ...base.cameras] }
+  // The photographer sees past the furniture: tall pieces on the floor are what it walks around.
+  const obstacles = a.placements.filter((p) => !p.elevation).map((p) => {
+    const e = p.entry ? maybeEntry(p.entry) : undefined
+    return { at: p.at as [number, number], w: p.envelope.w, d: p.envelope.d, rot: p.rot, h: e?.dims?.h ?? 0.8 }
+  })
+  return { id: 'designer', name: 'Arranged by your designer', placements: a.placements, fixtures: base.fixtures, cameras: [...photoCameras(plan, room, obstacles), fixedCamera(plan, room), ...base.cameras] }
 }
 
 export function resolveDesign(design: Design): ResolvedDesign {
