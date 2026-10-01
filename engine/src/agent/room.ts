@@ -121,6 +121,8 @@ export interface Where {
   centre?: boolean
   at?: Vec2
   rot?: number
+  /** Turn to face this piece's centre (in 45° steps): a chair beside the coffee table, turned to it. */
+  toward?: string
   elevation?: number
 }
 
@@ -164,6 +166,15 @@ const ROLES: readonly string[] = ['focal', 'window', 'entry', 'opposite']
 
 /** Resolve a Where into a position and heading for a piece of size w × d. Throws a plain-words error. */
 export function locate(world: RoomWorld, size: { w: number; d: number; slot: Slot }, where: Where): { at: Vec2; rot: number; elevation: number } {
+  const placed = place(world, size, where)
+  if (!where.toward) return placed
+  const t = world.pieces.find((x) => x.id === where.toward)
+  if (!t) throw new Error(`No piece "${where.toward}". Pieces: ${world.pieces.map((x) => x.id).join(', ') || 'none yet'}`)
+  const deg = (Math.atan2(t.at[0] - placed.at[0], t.at[1] - placed.at[1]) * 180) / Math.PI
+  return { ...placed, rot: ((Math.round(deg / 45) * 45) % 360 + 360) % 360 }
+}
+
+function place(world: RoomWorld, size: { w: number; d: number; slot: Slot }, where: Where): { at: Vec2; rot: number; elevation: number } {
   const { room } = world
   const an = anchors(world)
   const wallOf = (w: Wall | WallRole): Wall => (ROLES.includes(w) ? an[w as WallRole] : w as Wall)

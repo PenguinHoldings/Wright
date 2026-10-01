@@ -13,7 +13,7 @@ import { RoomType, Slot } from '../types'
 const WhereShape = z.object({
   wall: z.string().optional(), along: z.union([z.string(), z.number()]).optional(), gap: z.number().optional(),
   in_zone: z.enum(['seating', 'dining']).optional(), offset: z.number().optional(),
-  facing: z.string().optional(), in_front_of: z.string().optional(), distance: z.number().optional(),
+  facing: z.string().optional(), in_front_of: z.string().optional(), distance: z.number().optional(), toward: z.string().optional(),
   beside: z.string().optional(), side: z.enum(['left', 'right']).optional(),
   corner: z.enum(['NE', 'NW', 'SE', 'SW']).optional(), under_window: z.string().optional(), over: z.string().optional(),
   centre: z.boolean().optional(), rot: z.number().optional(), elevation: z.number().optional(),

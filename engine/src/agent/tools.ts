@@ -398,7 +398,7 @@ export function laySteps(s: Session, steps: readonly KitStep[]): string[] {
   for (const step of steps) {
     let entry: CatalogEntry | undefined
     if (step.custom) {
-      const r = run(s, { tool: 'custom', slot: step.slot, name: step.custom.name, w: step.custom.w, d: step.custom.d, h: step.custom.h, colors: step.custom.colors, curved: step.custom.curved, material: step.custom.material })
+      const r = run(s, { tool: 'custom', slot: step.slot, name: step.custom.name, w: step.custom.w, d: step.custom.d, h: step.custom.h, colors: step.custom.colors, curved: step.custom.curved, material: step.custom.material, owned: (step.custom as { owned?: boolean }).owned ?? false })
       const id = r.match(/custom\.[a-z0-9-]+/)?.[0]
       entry = id ? productFor(s, id) : undefined
     } else if (step.slot === 'dining_table' && s.require.seats) {

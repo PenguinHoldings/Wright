@@ -65,6 +65,32 @@ function card(run: Run, e: Entry): string {
       <details><summary>What the tools answered</summary><pre>${esc(e.results)}</pre></details>
       <p class="label">Checker afterwards</p>${problems(e.problems)}</section>`
   }
+  // Designer → solver → critic rounds (engine/scripts/dsc.ts).
+  if (e.kind === 'spec') {
+    const s = e.spec as { concept: string; rationale: string[]; groups: { id: string; kind: string; intent: string; arrangement?: string; seats?: number; pieces: { role: string; query?: string; custom?: { name: string; material?: string; owned?: boolean }; count: number; optional?: boolean }[] }[]; styling: { kind: string; on?: string; corner?: string }[]; surfaces: Record<string, string> }
+    return `<section class="card turn" id="${basename(run.dir)}-r${e.round}"><h3>Round ${esc(e.round)} · the designer's spec <span class="muted">· ${Math.round(Number(e.ms) / 1000)} s in</span></h3>
+      <blockquote>${esc(s.concept)}</blockquote>${s.rationale?.length ? `<ul class="why">${s.rationale.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      ${s.groups.map((g) => `<div class="group"><b>${esc(g.id)}</b> <span class="muted">${esc(g.kind)}${g.arrangement ? ` · ${esc(g.arrangement)}` : ''}${g.seats ? ` · ${g.seats} seats` : ''}</span><p>${esc(g.intent)}</p>
+        <ul>${g.pieces.map((p) => `<li>${esc(p.role)}${p.count > 1 ? ` ×${p.count}` : ''}: ${p.custom ? `made to measure — ${esc(p.custom.name)}${p.custom.owned ? ' (theirs)' : ''}` : `“${esc(p.query)}”`}${p.optional ? ' <span class="muted">(optional)</span>' : ''}</li>`).join('')}</ul></div>`).join('')}
+      <p class="muted">Surfaces: ${esc(Object.entries(s.surfaces ?? {}).map(([k, v]) => `${k} “${v}”`).join(', ') || '—')} · Styling: ${esc((s.styling ?? []).map((x) => `${x.kind}${x.on ? ` on ${x.on}` : x.corner ? ` in ${x.corner}` : ''}`).join(', ') || '—')}</p>
+      <details><summary>The spec as JSON</summary><pre>${esc(JSON.stringify(s, null, 1))}</pre></details></section>`
+  }
+  if (e.kind === 'solve') {
+    const r = e.report as { groups: { id: string; placed: string[]; missing: string[] }[]; repairs: string[]; decisions: string[]; log: string[] }
+    const c = e.scorecard as { pass: boolean; gates: Record<string, boolean>; notes: string[] }
+    return `<section class="card"><h3>Round ${esc(e.round)} · the solver laid it out <span class="muted">(no model)</span></h3>
+      <div class="pics">${img(run.dir, e.images?.plan)}${img(run.dir, e.images?.view)}</div>${img(run.dir, e.images?.fixed)}
+      <ul>${r.groups.map((g) => `<li><b>${esc(g.id)}</b>: ${esc(g.placed.join(', ') || 'nothing')}${g.missing.length ? ` — <span class="err">couldn't place ${esc(g.missing.join(', '))}</span>` : ''}</li>`).join('')}</ul>
+      ${r.repairs.length ? `<p class="label">Repairs it made</p><ul>${r.repairs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${r.decisions.length ? `<p class="label">Decisions for the designer</p><ul>${r.decisions.map((x) => `<li class="err">${esc(x)}</li>`).join('')}</ul>` : ''}
+      <p class="label">Validity</p><p><span class="pill ${c.pass ? 'ok' : 'err'}">${c.pass ? 'valid' : 'not valid'}</span> ${Object.entries(c.gates).map(([k, v]) => `<span class="${v ? '' : 'err'}">${esc(k)}${v ? ' ✓' : ' ✗'}</span>`).join(' · ')}</p>${c.notes.length ? `<ul>${c.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+      <details><summary>Solver log</summary><pre>${esc(r.log.join('\n'))}</pre></details></section>`
+  }
+  if (e.kind === 'critique') {
+    const notes = e.notes as { criterion: string; issue: string; change: string }[]
+    return `<section class="card"><h3>Round ${esc(e.round)} · the critic <span class="pill ${e.verdict === 'ready' ? 'ok' : 'warn'}">${esc(e.verdict)}</span></h3>
+      <blockquote>${esc(e.summary)}</blockquote><ol>${notes.map((n) => `<li><b>${esc(n.criterion)}</b> — ${esc(n.issue)}<br><span class="muted">→ ${esc(n.change)}</span></li>`).join('')}</ol></section>`
+  }
   if (e.kind === 'final') {
     return `<section class="card final"><h3>${e.done ? 'Done' : 'Stopped at the turn limit'} <span class="muted">· ${Math.round(Number(e.ms) / 1000)} s · ${esc(e.pieces)} pieces</span></h3>${pics}${problems(e.problems)}
       ${e.note ? `<p class="label">Its note to the client</p><blockquote>${esc(e.note)}</blockquote>` : ''}</section>`
@@ -75,6 +101,7 @@ function card(run: Run, e: Entry): string {
 /** A one-line strip per run: errors over the turns, so an oscillation or a stuck stretch shows at a glance. */
 function strip(run: Run): string {
   const turns = run.entries.filter((e) => e.kind === 'turn')
+  if (!turns.length) return ''
   const max = Math.max(1, ...turns.map((t) => (t.problems as { severity: string }[]).filter((p) => p.severity === 'error').length))
   return `<div class="strip">${turns.map((t) => {
     const n = (t.problems as { severity: string }[]).filter((p) => p.severity === 'error').length
@@ -108,6 +135,7 @@ details{margin:6px 0}summary{cursor:pointer;color:var(--mute);font-size:13px}
 .pill{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 8px;margin-right:6px;border:1px solid var(--line)}.pill.err{color:var(--err);border-color:var(--err)}.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.warn{color:var(--warn)}
 .strip{display:flex;align-items:flex-end;gap:3px;height:58px;margin:0 0 12px;padding:6px 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .strip a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--mute);font-size:9px;flex:1}.strip span{width:100%;border-radius:3px}.strip span.e{background:var(--err)}.strip span.ok{background:var(--ok)}.strip i{font-style:normal}
+span.err,li.err{color:var(--err)}.group{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.group p{margin:2px 0 4px}.why{color:var(--mute);font-size:13px}
 .missing{color:var(--mute);font-size:12px;padding:20px;border:1px dashed var(--line);border-radius:8px}
 </style></head><body>
 <header><h1>${runs.length > 1 ? 'Agent runs, side by side' : 'Agent run'}</h1><p class="muted" style="margin:4px 0 0">Every turn: what it saw, what it thought, what it did, what the tools answered, and the checker after. The strip shows errors per turn — tall red bars that persist are the agent stuck.</p></header>

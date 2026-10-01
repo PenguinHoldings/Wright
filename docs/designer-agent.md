@@ -132,15 +132,53 @@ investment: a material library (CC0 PBR textures: bouclé, travertine, oak, line
 handful of hero models (curved sofa, tub chair, plinth table, drum), real art panels, and colour
 as a hard filter in catalogue search.
 
+## Designer → solver → critic (2026-10-01)
+
+The first agent did the designer's and the draughtsman's jobs at once: every turn it pushed
+coordinates, read clearance errors, and started cold with five one-line notes. The run viewer showed
+the cost (most turns spent nudging chairs; requirements forgotten between turns). The restructure
+gives each part the job it's good at:
+
+- **Designer (model)** writes a **design spec** (`engine/src/agent/spec.ts`): concept, reasons, groups
+  (`focal_wall`, `conversation` — sofa_and_pair / facing_sofas, `dining` with seats, `reading_corner`),
+  pieces by role as catalogue words or made-to-measure specs, surfaces, paint, soft goods, styling. No
+  coordinates. The spec is the memory: every round reads and edits the whole document.
+- **Solver (code)** `solveSpec` lays each group the way designers arrange it (templates over the
+  step layer, with fallbacks and the group pulled in), seats the table, finishes, styles, then
+  repairs (drops optional pieces that cause errors) and reports what it couldn't do as decisions in
+  design words ("dining for 12 doesn't fit with two sofas").
+- **Critic (model)** sees the photographs (photo preset, photographer's and corner views) beside the
+  reference and the brief, plus the solver's report and the validity scorecard, and returns up to six
+  notes against the rubric — issue as seen, change in spec terms.
+- Loop: design → solve → photograph + score → critique → revise, up to 3 rounds, stop when the critic
+  says ready and every gate passes. `engine/scripts/dsc.ts`; traced like the agent.
+
+## Evaluation (2026-10-01)
+
+Two instruments, because "valid" and "looks good" are different questions.
+
+- **Valid — from code** (`scorecard.ts`): gates buildable (no checker errors), brief met (seats,
+  owned pieces kept), vetoes respected, on budget (≤ +10%); metrics palette (share of pieces within
+  CIE76 ΔE 20 of the reference palette), buyable share, focal feature, rug under the seats' front legs,
+  density. Gates are pass/fail; a regression rejects a change regardless of looks.
+- **Looks — the blind pairwise critic** (`eval-judge.ts`, rubric `data/eval/rubric.json` with written
+  anchors): A vs B vs tie per criterion on the same room and cameras; blind (X/Y); asked in both side
+  orders, a flip counts as a tie (measures and cancels position bias); repeated samples; several
+  judge models with agreement reported; the judge should not be the designing model.
+- **Calibration** (`eval-compare.ts` writes `calibration.html`; `eval-calibrate.ts`): the owner's blind
+  picks on the same pairs; a criterion is trusted at ≥ 75% agreement over ≥ 5 picks, otherwise its
+  anchors are rewritten or it's left out of the ship decision. Re-checked with fresh pairs over time.
+- **Set** `data/eval/set.json`: 3 clients × 2 apartments; the second apartment is held out from tuning.
+- **Ship rule**: no gate regresses, and the new system's win rate (wins + ½ ties) over the old is
+  clearly above 50% (Wilson 95% interval reported). `eval-run.ts --system draft|agent|dsc`, then
+  `eval-compare.ts A B`.
+
 ## Files
 
 `engine/src/agent/` — `room.ts` (world, verbs, checker), `tools.ts` (the tool surface and state
 text), `plan-svg.ts`, `camera.ts`, `prompt.ts`; `engine/src/custom.ts`; `engine/scripts/designer-agent.ts`
 (the harness) and `agent-personas.ts` (three test clients); tests in `engine/test/agent.test.ts`.
 
-## Evaluation
-
-Three clients (Laila: sun-washed Zamalek warmth; Nour and Karim: bare Japandi; the Mostafas: a grand
-classic salon) × the 3-bedroom reception. Compare, from the same fixed camera, today's recipe
-layout against the agent's room; judge fit to brief, spatial quality and buildability. Results
-are recorded in HANDOFF.md.
+Clients (`agent-personas.ts`): Laila (sun-washed Zamalek warmth, Teta's sideboard, lunch for 12),
+Nour and Karim (bare Japandi), the Mostafas (a grand classic salon). Eval scripts:
+`eval-run.ts`, `eval-judge.ts`, `eval-compare.ts`, `eval-calibrate.ts`; run viewer `run-report.ts`.

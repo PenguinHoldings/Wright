@@ -1,0 +1,156 @@
+/**
+ * Designer → solver → critic (docs/designer-agent.md §DSC), end to end.
+ *   DEV_LLM=claude npx tsx engine/scripts/dsc.ts --client laila [--plan compound-3br-165] [--room reception] [--reference auto] [--rounds 3] --out dir
+ * Round 1: the DESIGNER (a model) reads the brief, the room and the matched reference, and writes a
+ * DESIGN SPEC in a designer's words — concept, groups, pieces, surfaces, styling, reasons; never a
+ * coordinate. The SOLVER (code, engine/src/agent/spec.ts) lays it out, repairs what it can and reports
+ * what it couldn't as decisions. The room is photographed (photo preset) and scored for validity
+ * (scorecard). The CRITIC (a model) looks at the photographs beside the reference and the brief and
+ * returns notes against the rubric. The designer revises the spec from the notes. Up to --rounds.
+ * Writes design.json and trace.jsonl (run-report.ts renders it).
+ */
+import { execFileSync } from 'node:child_process'
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { z } from 'zod'
+import { plan as getPlan, type Design } from '../src'
+import { anchors, applyToDesign, describeRoom, DesignSpec, matchReferences, newSession, planSvg, rankFinishes, reference as getReference, scorecard, solveSpec, worldFor, type Reference, type Scorecard, type SolveReport } from '../src/agent'
+import { tasteDesign } from '../src/taste'
+import { CLIENTS } from './agent-personas'
+import { askCodex } from './codex'
+import { RUBRIC } from './eval-judge'
+import { profileOf } from './eval-common'
+
+const root = join(import.meta.dirname, '../..')
+const require = createRequire(join(root, 'package.json'))
+const sharp = require('sharp')
+const args = process.argv.slice(2)
+const flag = (n: string, d: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1]! : d }
+const client = CLIENTS.find((c) => c.id === flag('--client', 'laila'))!
+const plan = getPlan(flag('--plan', 'compound-3br-165'))
+const room = plan.rooms.find((r) => r.id === flag('--room', 'reception') || r.type === flag('--room', 'reception'))!
+const ROUNDS = Number(flag('--rounds', '3'))
+const OUT = flag('--out', join(root, '.eval', 'dsc-scratch', client.id))
+mkdirSync(OUT, { recursive: true })
+const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
+const profile = profileOf(client)
+const refArg = flag('--reference', 'auto')
+const REF: Reference | undefined = refArg === 'none' ? undefined : refArg === 'auto' ? matchReferences(profile, room.type, room)[0]?.ref : getReference(refArg)
+const refImage = REF ? join(root, 'app/public', REF.image) : undefined
+
+const tracePath = join(OUT, 'trace.jsonl')
+writeFileSync(tracePath, '')
+const trace = (e: Record<string, unknown>) => appendFileSync(tracePath, `${JSON.stringify({ at: new Date().toISOString(), ...e })}\n`)
+const t0 = Date.now()
+
+// ─── What the designer and critic are told ────────────────────────────────
+
+const world = worldFor(plan, room)
+const a = anchors(world)
+const requirements = [
+  client.seats ? `Seats at the dining table: ${client.seats} (a dining group is required).` : '',
+  client.owned?.length ? `They keep their own: ${client.owned.join(', ')} — specify it as a custom piece with owned: true (it costs nothing).` : '',
+  `Never: ${client.vetoes.join(', ') || 'nothing'}. Every piece's colours are checked against the never list, made-to-measure pieces included (brass, bronze and gilt read as gold; charcoal and concrete as grey). Furniture budget for this room: about EGP ${(client.budget ?? 450000).toLocaleString('en-US')}.`,
+].filter(Boolean).join('\n')
+
+const DESIGNER = `You are a senior interior designer in Cairo designing ONE room for a client. You write the DESIGN SPEC — the room in a designer's words — and a solver lays it out exactly in a real 3D model of their apartment. You never give coordinates: the solver knows how designers arrange each kind of group, finds the right products, checks every clearance, and tells you anything it couldn't do.
+
+How the solver lays your groups (so you can rely on it):
+- focal_wall: the sideboard/console/media unit against the focal wall, art or a mirror hung above it. This is what the seating faces.
+- conversation: the rug in front of the focal piece, the coffee table on it, the sofa facing the focal wall across the table; "sofa_and_pair" = two chairs flanking the table, turned to it, so the group opens to the focal wall (with no focal wall: chairs facing the sofa); "facing_sofas" = a second sofa opposite; side tables at the sofa's ends; a floor lamp at one end.
+- dining: the table in the dining zone, chairs round it (as many as fit — say seats), a pendant over it, a sideboard on a dining wall.
+- reading_corner: a lounge chair angled out of a free corner, a floor lamp and a side table beside it.
+
+Pieces: give each a role (its slot) and EITHER query (catalogue search words: material, colour, form — "curved boucle cream sofa") OR custom (made to measure by a Cairo workshop: name, w/d/h in metres, colours by part, material). The workshop has real 3D models for: a curved bouclé sofa (name with "curved"/"boucle"), a bouclé tub chair ("tub"), a travertine plinth coffee table ("plinth"), an octagonal travertine table ("octagon"), a stone drum side table ("drum"), a floating oak sideboard ("floating oak"), a walnut-and-cane lounge chair ("cane"), a carved classic armchair ("carved"/"gilt"), a brass chandelier ("chandelier"). Use those words to get them. Rugs and art are made to size at a fixed rate. Prefer pieces that can be bought: real catalogue items, or the workshop's.
+Surfaces: search words for floor/walls/ceiling ("honed travertine", "limewash plaster", "moulding scheme", "oak herringbone"). paint: the walls' colour as hex when it matters. soft: cushion colours left to right, curtain colour.
+Styling: floor_plant (h ≥ 1.7 is an olive tree), table_plant, vase, bowl, books, flowers, table_lamp (the room's evening light — on a side table or sideboard), throw (on the sofa). Say on: the role it sits on.
+Keep the room breathing: one clear focal point, a group that holds together, a small family of colours, styling on some surfaces and not all.
+
+THE ROOM: ${describeRoom(world)}
+Its focal wall is ${a.focal}, the windows are on ${a.window}, the way in is on ${a.entry}.${a.long ? ' It is long enough for a seating zone and a separate dining zone.' : ''}
+
+THE CLIENT'S BRIEF (${client.name}): ${client.brief}
+${requirements}${REF ? `
+
+THE REFERENCE they matched — recreate its look, adapted to this room and this client (image attached):
+"${REF.title}". What makes it work: ${REF.moves.join('; ')}. Palette by share: ${REF.palette.map((p) => `${p.name} ${p.hex} ${Math.round(p.share * 100)}%`).join(', ')}.
+Its pieces, as a starting point: ${REF.steps.map((s) => `${s.slot}${s.custom ? ` "${s.custom.name}" (${s.custom.material || 'custom'})` : s.query ? ` "${s.query}"` : ''}`).join('; ')}.` : ''}`
+
+const specSchema = z.toJSONSchema(DesignSpec, { io: 'input' })
+const CriticOut = z.object({
+  verdict: z.enum(['ready', 'revise']),
+  summary: z.string(),
+  notes: z.array(z.object({ criterion: z.string(), issue: z.string(), change: z.string() })).max(6),
+})
+
+async function design(round: number, prev?: DesignSpec, solve?: SolveReport, card?: Scorecard, critique?: z.infer<typeof CriticOut>): Promise<DesignSpec> {
+  const prompt = round === 1
+    ? `${DESIGNER}\n\nWrite the design spec for this room.`
+    : `${DESIGNER}\n\nYOUR SPEC SO FAR (version ${round - 1}):\n${JSON.stringify(prev)}\n\nWHAT THE SOLVER REPORTED:\n${solveText(solve!)}\n\nVALIDITY CHECK: ${card!.pass ? 'all gates pass' : `failed — ${card!.notes.join('; ')}`}\n\nTHE CRITIC (a senior designer looking at the photographs) says: ${critique!.summary}\n${critique!.notes.map((n, i) => `${i + 1}. [${n.criterion}] ${n.issue} → ${n.change}`).join('\n')}\n\nRevise the spec: address every note and every failed check; keep what works (don't redesign what nobody criticised). Write the whole revised spec.`
+  const raw = await askCodex<unknown>({ prompt, schema: specSchema, images: refImage ? [refImage, emptyPlan] : [emptyPlan], effort: 'medium' }, 3)
+  const parsed = DesignSpec.safeParse(raw)
+  if (parsed.success) return parsed.data
+  // One retry with the schema errors, then fail loudly.
+  const retry = await askCodex<unknown>({ prompt: `${prompt}\n\nYour last answer didn't match the format: ${parsed.error.issues.slice(0, 6).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}. Answer again.`, schema: specSchema, images: refImage ? [refImage, emptyPlan] : [emptyPlan], effort: 'medium' }, 2)
+  return DesignSpec.parse(retry)
+}
+
+const solveText = (r: SolveReport) => [
+  ...r.groups.map((g) => `${g.id} (${g.kind}): ${g.placed.length ? g.placed.join(', ') : 'nothing placed'}${g.missing.length ? ` — couldn't place: ${g.missing.join(', ')}` : ''}`),
+  ...r.repairs.map((x) => `LEFT OUT BY THE SOLVER (change the piece or it stays out): ${x}`),
+  ...r.decisions.map((x) => `NEEDS YOUR DECISION: ${x}`),
+].join('\n')
+
+async function critique(spec: DesignSpec, solve: SolveReport, card: Scorecard, photos: string[]): Promise<z.infer<typeof CriticOut>> {
+  const criteria = RUBRIC.filter((c) => (c.id === 'reference' ? !!REF : c.id !== 'overall'))
+  const prompt = `You are a senior interior designer reviewing a junior's room before it goes to the client. Images: 1 = the room from the photographer's camera, 2 = from the corner by the door${REF ? ', 3 = the reference photograph it should recreate' : ''}. Both views come from the same 3D engine — judge the DESIGN, not the rendering.
+
+THE BRIEF (${client.name}): ${client.brief}
+${requirements}
+THE DESIGNER'S CONCEPT: ${spec.concept}
+THE GROUPS AND THEIR INTENT: ${spec.groups.map((g) => `${g.id} (${g.kind}): ${g.intent}`).join(' | ')}
+WHAT THE SOLVER COULDN'T DO OR LEFT OUT (the designer is told; ask for these back only with a change that fixes the reason): ${[...solve.groups.flatMap((g) => g.missing.map((m) => `${g.id}: ${m}`)), ...solve.repairs, ...solve.decisions].join('; ') || 'nothing'}
+VALIDITY: ${card.pass ? 'all gates pass' : card.notes.join('; ')}
+
+Review against these criteria (what better and worse look like):
+${criteria.map((c) => `- ${c.id}: ${c.question} Better: ${c.better} Worse: ${c.worse}`).join('\n')}
+
+Give at most 6 notes, most important first. Each names the criterion, the issue as you SEE it in the images, and the change to the spec in design words (which group or piece, what instead) — never coordinates. Say "ready" only if you'd show it to the client as it is.`
+  return CriticOut.parse(await askCodex<unknown>({ prompt, schema: z.toJSONSchema(CriticOut), images: [...photos, ...(refImage ? [refImage] : [])], effort: 'medium' }, 3))
+}
+
+/** The empty room as the designer sees it: the plan with walls, doors, windows and dimensions. */
+const emptyPlan = join(OUT, 'plan-empty.png')
+await sharp(Buffer.from(planSvg(world, 90, []))).png().toFile(emptyPlan)
+
+trace({ kind: 'run', system: 'dsc', client: client.name, brief: client.brief, vetoes: client.vetoes, seats: client.seats ?? null, plan: plan.id, room: room.id, reference: REF?.id ?? null, model: `${process.env.DEV_LLM ?? 'opencode'}${process.env.CLAUDE_MODEL ? `:${process.env.CLAUDE_MODEL}` : ''}`, turns: ROUNDS, system: DESIGNER })
+
+let spec: DesignSpec | undefined, solve: SolveReport | undefined, card: Scorecard | undefined, notes: z.infer<typeof CriticOut> | undefined
+let final: Design | undefined
+for (let round = 1; round <= ROUNDS; round++) {
+  console.log(`round ${round}: designing…`)
+  spec = await design(round, spec, solve, card, notes)
+  writeFileSync(join(OUT, `spec-${round}.json`), JSON.stringify(spec, null, 1))
+  trace({ kind: 'spec', round, spec, ms: Date.now() - t0 })
+
+  // Solve from an empty room every round: the spec is the whole truth.
+  const s = newSession(worldFor(plan, room), 'super_lux', profile, client.budget, undefined, { seats: client.seats })
+  solve = solveSpec(s, spec, (surface, q) => rankFinishes(s, surface as never, q)[0]?.id)
+  final = applyToDesign(s, tasteDesign(plan.id, profile, 'super_lux'))
+  writeFileSync(join(OUT, 'design.json'), JSON.stringify(final, null, 1))
+  card = scorecard(final, room.id, { seats: client.seats, owned: client.owned, budget: client.budget, palette: REF?.palette.map((p) => p.hex) }, profile)
+  execFileSync(npx, ['tsx', 'engine/scripts/photo-shots.ts', '--room', room.id, '--cams', 'photo,fixed', '--photo', '--out', OUT, `r${round}=${join(OUT, 'design.json')}`], { cwd: root, stdio: 'pipe', shell: process.platform === 'win32' })
+  const photos = [join(OUT, `r${round}-photo.jpg`), join(OUT, `r${round}-fixed.jpg`)]
+  await sharp(Buffer.from(planSvg(s.world, 90, s.styling))).png().toFile(join(OUT, `plan-r${round}.png`))
+  trace({ kind: 'solve', round, report: solve, scorecard: card, images: { plan: `plan-r${round}.png`, view: `r${round}-photo.jpg`, fixed: `r${round}-fixed.jpg` }, ms: Date.now() - t0 })
+  console.log(`  solved: ${card.pass ? 'valid' : `not valid — ${card.notes.slice(0, 2).join('; ')}`}${solve.decisions.length ? ` · ${solve.decisions.length} decision(s)` : ''}`)
+
+  console.log('  critiquing…')
+  notes = await critique(spec, solve, card, photos)
+  trace({ kind: 'critique', round, ...notes, ms: Date.now() - t0 })
+  console.log(`  critic: ${notes.verdict} — ${notes.summary.slice(0, 140)}`)
+  if (notes.verdict === 'ready' && card.pass) break
+}
+trace({ kind: 'final', done: notes?.verdict === 'ready' && !!card?.pass, note: spec?.concept ?? '', images: { view: `r${readFileSync(tracePath, 'utf8').split('\n').filter((l) => l.includes('"kind":"solve"')).length}-photo.jpg` }, scorecard: card, ms: Date.now() - t0 })
+console.log(`${notes?.verdict === 'ready' && card?.pass ? 'ready' : 'stopped'} in ${Math.round((Date.now() - t0) / 1000)} s → ${OUT}`)

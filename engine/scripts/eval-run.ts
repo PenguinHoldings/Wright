@@ -10,29 +10,20 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { plan as getPlan, type Design } from '../src'
-import { applyToDesign, draftFromReference, matchReferences, newSession, scorecard, worldFor, type Reference } from '../src/agent'
-import { profileFromEvidence, tasteDesign, type Profile } from '../src/taste'
+import { applyToDesign, draftFromReference, newSession, scorecard, worldFor } from '../src/agent'
+import { tasteDesign } from '../src/taste'
 import { CLIENTS, type Client } from './agent-personas'
+import { profileOf, referenceFor, type Case } from './eval-common'
 
 const root = join(import.meta.dirname, '../..')
 const args = process.argv.slice(2)
 const flag = (n: string, d: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1]! : d }
 const system = flag('--system', 'draft')
 const OUT = flag('--out', join(root, '.eval'))
-interface Case { id: string; client: string; plan: string; room: string; reference: string | null; heldOut: boolean }
 const SET = (JSON.parse(readFileSync(join(root, 'data/eval/set.json'), 'utf8')) as { cases: Case[] }).cases
 const only = flag('--cases', '').split(',').filter(Boolean)
 const cases = SET.filter((c) => (only.length ? only.includes(c.id) : !c.heldOut || args.includes('--heldout')))
 const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
-
-export const profileOf = (c: Client): Profile => ({ ...profileFromEvidence(c.evidence, { vetoes: c.vetoes }), lifestyle: c.lifestyle as never, evidence: undefined })
-
-/** The reference a case starts from: its own, or the best match for the client and room. */
-export function referenceFor(k: Case, client: Client): Reference | undefined {
-  if (!k.reference) return undefined
-  const room = getPlan(k.plan).rooms.find((r) => r.id === k.room || r.type === k.room)!
-  return matchReferences(profileOf(client), room.type, room)[0]?.ref
-}
 
 function design(k: Case, client: Client, dir: string): Design {
   const plan = getPlan(k.plan)
