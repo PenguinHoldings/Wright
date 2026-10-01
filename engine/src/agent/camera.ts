@@ -33,20 +33,25 @@ export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacl
   const a = anchors(world)
   const { x, y, w, h } = room
   const tall = obstacles.filter((o) => o.h > 0.55)
-  // Is a plan point inside a piece's footprint (rotated rectangle, 5 cm margin)?
+  // Is a plan point inside a piece's footprint (rotated rectangle; thin pieces — a floor lamp — count
+  // as at least 40 cm across, since they still cut through a photograph)?
   const inside = (p: [number, number], o: Obstacle) => {
     const c = Math.cos((o.rot * Math.PI) / 180), s = Math.sin((o.rot * Math.PI) / 180)
     const dx = p[0] - o.at[0], dy = p[1] - o.at[1]
     const u = dx * c - dy * s, v = dx * s + dy * c
-    return Math.abs(u) <= o.w / 2 + 0.05 && Math.abs(v) <= o.d / 2 + 0.05
+    return Math.abs(u) <= Math.max(o.w / 2 + 0.05, 0.2) && Math.abs(v) <= Math.max(o.d / 2 + 0.05, 0.2)
   }
-  /** How much tall furniture fills the first 3 m of a line of sight (nearer weighs more). */
+  /** How much tall furniture fills the first 3 m of the middle of the frame (a fan of sight lines; nearer weighs more). */
   const blocked = (eye: [number, number], target: [number, number]) => {
     const len = Math.hypot(target[0] - eye[0], target[1] - eye[1])
+    const base = Math.atan2(target[1] - eye[1], target[0] - eye[0])
     let cost = 0
-    for (let d = 0.3; d <= Math.min(3, len); d += 0.1) {
-      const p: [number, number] = [eye[0] + ((target[0] - eye[0]) * d) / len, eye[1] + ((target[1] - eye[1]) * d) / len]
-      if (tall.some((o) => inside(p, o))) cost += (3.2 - d) / 3
+    for (const deg of [-18, -9, 0, 9, 18]) {
+      const ang = base + (deg * Math.PI) / 180
+      for (let d = 0.3; d <= Math.min(3, len); d += 0.1) {
+        const p: [number, number] = [eye[0] + Math.cos(ang) * d, eye[1] + Math.sin(ang) * d]
+        if (tall.some((o) => inside(p, o))) cost += ((3.2 - d) / 3) * (deg ? 0.6 : 1)
+      }
     }
     return cost
   }

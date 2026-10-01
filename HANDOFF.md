@@ -33,6 +33,31 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-10-01 (later) — Run viewer, evaluation, designer → solver → critic
+
+Method in `docs/designer-agent.md` §Designer → solver → critic and §Evaluation.
+
+- **Run viewer:** every agent/DSC run writes `trace.jsonl`; `npx tsx engine/scripts/run-report.ts
+  <runDir> [<runDir2>]` → one self-contained page (each turn's prompt, images, thought, actions,
+  checker; DSC: spec → solve → critique per round). It found most of what's below.
+- **DSC:** `npx tsx engine/scripts/dsc.ts --client laila [--plan --room --reference auto --rounds 3]`
+  (`DEV_LLM=claude`, Sonnet). The spec is in design words; `solveSpec` lays it; the critic reviews photos.
+  Fixed from traces: chairs with their backs to the focal wall (now flank the table, `toward` verb);
+  the critic asking for pieces the solver had dropped for a veto (repairs now reach both); the
+  designer upsizing everything on a "scale" note until groups collided (now: latest valid round kept,
+  broken revisions set aside, clashes explained per group).
+- **Eval:** `eval-run.ts --system draft|agent|dsc` then `eval-compare.ts draft dsc --judges
+  claude:opus,claude:sonnet`. First result (3 tuning cases): **validity draft 0/3 → DSC 3/3**
+  (draft has no dining and drops Laila's sideboard). **Looks: inconclusive** (win rates 50–67%, CIs
+  13–94%): Opus prefers DSC for the Mostafas, the draft for Nour (a floor lamp in the shot), and on
+  Laila had 0% swap-consistency (pure position bias, cancelled by the swap as designed).
+  Owner calibration page: `.eval/compare-draft-vs-dsc/calibration.html` (not done yet).
+- **Playwright:** the `chromium_headless_shell-1243` browser went missing mid-session; headless
+  shell 1234 renders the lighting blotchy (judges misread it as grey walls). Use
+  `CHROMIUM_PATH=<ms-playwright>/chromium-1234/chrome-win64/chrome.exe` or reinstall browsers.
+- **Next:** owner calibration picks; held-out apartment (`--heldout`); more samples once the
+  criteria are trusted; `agent` system in the comparison if usage allows.
+
 ## 2026-10-01 — "Design and buy your home inside Wright"
 
 The six improvements from the "why isn't it great" review, built:
