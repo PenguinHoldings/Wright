@@ -10,7 +10,7 @@
  * Writes design.json and trace.jsonl (run-report.ts renders it).
  */
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -84,10 +84,10 @@ const CriticOut = z.object({
   notes: z.array(z.object({ criterion: z.string(), issue: z.string(), change: z.string() })).max(6),
 })
 
-async function design(round: number, prev?: DesignSpec, solve?: SolveReport, card?: Scorecard, critique?: z.infer<typeof CriticOut>): Promise<DesignSpec> {
-  const prompt = round === 1
+async function design(round: number, prev?: DesignSpec, solve?: SolveReport, card?: Scorecard, critique?: z.infer<typeof CriticOut>, broken?: { round: number; spec: DesignSpec; solve: SolveReport; card: Scorecard }): Promise<DesignSpec> {
+  const prompt = !prev
     ? `${DESIGNER}\n\nWrite the design spec for this room.`
-    : `${DESIGNER}\n\nYOUR SPEC SO FAR (version ${round - 1}):\n${JSON.stringify(prev)}\n\nWHAT THE SOLVER REPORTED:\n${solveText(solve!)}\n\nVALIDITY CHECK: ${card!.pass ? 'all gates pass' : `failed — ${card!.notes.join('; ')}`}\n\nTHE CRITIC (a senior designer looking at the photographs) says: ${critique!.summary}\n${critique!.notes.map((n, i) => `${i + 1}. [${n.criterion}] ${n.issue} → ${n.change}`).join('\n')}\n\nRevise the spec: address every note and every failed check; keep what works (don't redesign what nobody criticised). Write the whole revised spec.`
+    : `${DESIGNER}\n\nYOUR SPEC SO FAR (${broken ? 'the last version that fitted' : 'latest version'}):\n${JSON.stringify(prev)}\n\nWHAT THE SOLVER REPORTED:\n${solveText(solve!)}\n\nVALIDITY CHECK: ${card!.pass ? 'all gates pass' : `failed — ${card!.notes.join('; ')}`}${critique ? `\n\nTHE CRITIC (a senior designer looking at the photographs) says: ${critique.summary}\n${critique.notes.map((n, i) => `${i + 1}. [${n.criterion}] ${n.issue} → ${n.change}`).join('\n')}` : ''}${broken ? `\n\nYOUR LAST REVISION (version ${broken.round}) BROKE THE LAYOUT, so it was set aside: ${broken.card.notes.slice(0, 3).join('; ')}\nThe solver says: ${[...broken.solve.decisions, ...broken.solve.repairs].slice(0, 4).join(' | ')}\nWhat you changed in it: compare ${JSON.stringify(broken.spec.groups.map((g) => ({ id: g.id, arrangement: g.arrangement, pieces: g.pieces.map((p) => `${p.role}×${p.count}${p.custom ? ` ${p.custom.w}×${p.custom.d}` : ''}`) })))}. Address the critic within the room's size — make things better, not bigger.` : ''}\n\nRevise the spec: address every note and every failed check; keep what works (don't redesign what nobody criticised). Write the whole revised spec.`
   const raw = await askCodex<unknown>({ prompt, schema: specSchema, images: refImage ? [refImage, emptyPlan] : [emptyPlan], effort: 'medium' }, 3)
   const parsed = DesignSpec.safeParse(raw)
   if (parsed.success) return parsed.data
@@ -126,31 +126,40 @@ await sharp(Buffer.from(planSvg(world, 90, []))).png().toFile(emptyPlan)
 
 trace({ kind: 'run', system: 'dsc', client: client.name, brief: client.brief, vetoes: client.vetoes, seats: client.seats ?? null, plan: plan.id, room: room.id, reference: REF?.id ?? null, model: `${process.env.DEV_LLM ?? 'opencode'}${process.env.CLAUDE_MODEL ? `:${process.env.CLAUDE_MODEL}` : ''}`, turns: ROUNDS, system: DESIGNER })
 
-let spec: DesignSpec | undefined, solve: SolveReport | undefined, card: Scorecard | undefined, notes: z.infer<typeof CriticOut> | undefined
-let final: Design | undefined
+interface Round { round: number; spec: DesignSpec; solve: SolveReport; card: Scorecard; design: Design; notes?: z.infer<typeof CriticOut> }
+let last: Round | undefined, best: Round | undefined
 for (let round = 1; round <= ROUNDS; round++) {
   console.log(`round ${round}: designing…`)
-  spec = await design(round, spec, solve, card, notes)
+  // Revise from the last valid version when a revision broke the layout; the broken one is shown as a warning.
+  const from = last && !last.card.pass && best ? best : last
+  const spec = await design(round, from?.spec, from?.solve, from?.card, from?.notes, from !== last ? last : undefined)
   writeFileSync(join(OUT, `spec-${round}.json`), JSON.stringify(spec, null, 1))
   trace({ kind: 'spec', round, spec, ms: Date.now() - t0 })
 
   // Solve from an empty room every round: the spec is the whole truth.
   const s = newSession(worldFor(plan, room), 'super_lux', profile, client.budget, undefined, { seats: client.seats })
-  solve = solveSpec(s, spec, (surface, q) => rankFinishes(s, surface as never, q)[0]?.id)
-  final = applyToDesign(s, tasteDesign(plan.id, profile, 'super_lux'))
-  writeFileSync(join(OUT, 'design.json'), JSON.stringify(final, null, 1))
-  card = scorecard(final, room.id, { seats: client.seats, owned: client.owned, budget: client.budget, palette: REF?.palette.map((p) => p.hex) }, profile)
-  execFileSync(npx, ['tsx', 'engine/scripts/photo-shots.ts', '--room', room.id, '--cams', 'photo,fixed', '--photo', '--out', OUT, `r${round}=${join(OUT, 'design.json')}`], { cwd: root, stdio: 'pipe', shell: process.platform === 'win32' })
+  const solve = solveSpec(s, spec, (surface, q) => rankFinishes(s, surface as never, q)[0]?.id)
+  const final = applyToDesign(s, tasteDesign(plan.id, profile, 'super_lux'))
+  writeFileSync(join(OUT, `design-r${round}.json`), JSON.stringify(final, null, 1))
+  const card = scorecard(final, room.id, { seats: client.seats, owned: client.owned, budget: client.budget, palette: REF?.palette.map((p) => p.hex) }, profile)
+  execFileSync(npx, ['tsx', 'engine/scripts/photo-shots.ts', '--room', room.id, '--cams', 'photo,fixed', '--photo', '--out', OUT, `r${round}=${join(OUT, `design-r${round}.json`)}`], { cwd: root, stdio: 'pipe', shell: process.platform === 'win32' })
   const photos = [join(OUT, `r${round}-photo.jpg`), join(OUT, `r${round}-fixed.jpg`)]
   await sharp(Buffer.from(planSvg(s.world, 90, s.styling))).png().toFile(join(OUT, `plan-r${round}.png`))
   trace({ kind: 'solve', round, report: solve, scorecard: card, images: { plan: `plan-r${round}.png`, view: `r${round}-photo.jpg`, fixed: `r${round}-fixed.jpg` }, ms: Date.now() - t0 })
   console.log(`  solved: ${card.pass ? 'valid' : `not valid — ${card.notes.slice(0, 2).join('; ')}`}${solve.decisions.length ? ` · ${solve.decisions.length} decision(s)` : ''}`)
+  last = { round, spec, solve, card, design: final }
+  if (!card.pass) continue // no critique of a room that can't be built: the designer fixes validity first
+  best = last
 
   console.log('  critiquing…')
-  notes = await critique(spec, solve, card, photos)
-  trace({ kind: 'critique', round, ...notes, ms: Date.now() - t0 })
-  console.log(`  critic: ${notes.verdict} — ${notes.summary.slice(0, 140)}`)
-  if (notes.verdict === 'ready' && card.pass) break
+  last.notes = await critique(spec, solve, card, photos)
+  trace({ kind: 'critique', round, ...last.notes, ms: Date.now() - t0 })
+  console.log(`  critic: ${last.notes.verdict} — ${last.notes.summary.slice(0, 140)}`)
+  if (last.notes.verdict === 'ready') break
 }
-trace({ kind: 'final', done: notes?.verdict === 'ready' && !!card?.pass, note: spec?.concept ?? '', images: { view: `r${readFileSync(tracePath, 'utf8').split('\n').filter((l) => l.includes('"kind":"solve"')).length}-photo.jpg` }, scorecard: card, ms: Date.now() - t0 })
-console.log(`${notes?.verdict === 'ready' && card?.pass ? 'ready' : 'stopped'} in ${Math.round((Date.now() - t0) / 1000)} s → ${OUT}`)
+// The result is the latest valid round (else the last one), not simply the last.
+const pick = best ?? last!
+writeFileSync(join(OUT, 'design.json'), JSON.stringify(pick.design, null, 1))
+const ready = pick.notes?.verdict === 'ready' && pick.card.pass
+trace({ kind: 'final', done: ready, round: pick.round, note: pick.spec.concept, images: { view: `r${pick.round}-photo.jpg` }, scorecard: pick.card, ms: Date.now() - t0 })
+console.log(`${ready ? 'ready' : 'stopped'} (round ${pick.round} kept) in ${Math.round((Date.now() - t0) / 1000)} s → ${OUT}`)

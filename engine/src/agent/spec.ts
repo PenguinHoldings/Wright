@@ -114,7 +114,8 @@ function stepsFor(g: SpecGroup, ids: Map<string, string>): KitStep[] {
       const target = sofaId ?? anchor
       if (!target) return
       const across: Where[] = [{ facing: target, distance: 2.0, offset: side * 1.0 }, { facing: target, distance: 1.85, offset: side * 0.9 }, { facing: target, distance: 2.2, offset: side * 1.1 }]
-      if (focal && centre && sofaId) {
+      // Facing sofas take both long sides, so the chairs always close the ends.
+      if ((focal || sofas[1] || g.arrangement === 'facing_sofas') && centre && sofaId) {
         const s = side < 0 ? 'left' as const : 'right' as const, o = side < 0 ? 'right' as const : 'left' as const
         out.push(step(name(p.role, i), p, { beside: centre, side: s, gap: 0.45, toward: centre }, [{ beside: centre, side: s, gap: 0.35, toward: centre }, { beside: centre, side: s, gap: 0.6, toward: centre }, ...(side ? [] : [{ beside: centre, side: o, gap: 0.45, toward: centre }]), ...across]))
       } else out.push(step(name(p.role, i), p, across[0]!, across.slice(1)))
@@ -197,6 +198,35 @@ export function solveSpec(s: Session, spec: DesignSpec, finishFor: (surface: str
     s.world.pieces.splice(s.world.pieces.indexOf(culprit), 1)
     report.repairs.push(`left out the ${culprit.name} (${culprit.id}) — it caused: ${errors.find((e) => e.piece === culprit.id || e.message.includes(culprit.id))!.message.split(' — ')[0]}`)
   }
-  for (const e of problems(s).filter((p) => p.severity === 'error')) report.decisions.push(e.message.split(' (')[0]!)
+  report.decisions = decisionsFor(s, spec)
   return report
+}
+
+/**
+ * What's left for the designer, in design words: clashes summarised by group ("the salon runs into
+ * the dining group"), never the checker's nudges ("move dining_table 105 cm E"), which a spec can't
+ * express. Other errors (a door swing, a veto) keep the checker's sentence with names for ids.
+ */
+function decisionsFor(s: Session, spec: DesignSpec): string[] {
+  const groupOf = (id: string) => spec.groups.find((g) => id.startsWith(`${g.id}_`))?.id
+  const named = (m: string) => [...s.world.pieces].sort((a, b) => b.id.length - a.id.length).reduce((t, p) => t.replaceAll(p.id, `the ${p.name}`), m.split(' — ')[0]!)
+  const clashes = new Map<string, Set<string>>()
+  const other: string[] = []
+  for (const e of problems(s).filter((p) => p.severity === 'error')) {
+    const ids = s.world.pieces.filter((p) => e.message.includes(p.id)).map((p) => p.id)
+    const groups = [...new Set(ids.map(groupOf).filter(Boolean))] as string[]
+    if (/overlap/.test(e.message) && groups.length) {
+      const key = groups.sort().join('+')
+      const names = clashes.get(key) ?? new Set<string>()
+      for (const id of ids) names.add(s.world.pieces.find((p) => p.id === id)!.name)
+      clashes.set(key, names)
+    } else other.push(named(e.message))
+  }
+  const out = [...clashes].map(([key, names]) => {
+    const [a, b] = key.split('+')
+    return b
+      ? `The ${a} group and the ${b} group run into each other (${[...names].slice(0, 4).join(', ')}): together they're too big for this room. Shrink one — fewer or smaller seats, a smaller rug or table, sofa_and_pair instead of facing_sofas, or fewer dining seats.`
+      : `The ${a} group's pieces don't fit together (${[...names].slice(0, 4).join(', ')}): use smaller pieces or fewer of them.`
+  })
+  return [...out, ...new Set(other)]
 }
