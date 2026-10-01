@@ -12,6 +12,7 @@ import { scoreTags, vetoed, type Profile } from '../taste/profile'
 import { SCALES } from '../taste/vocabulary'
 import { CustomPiece, SLOTS, SURFACES, type CatalogEntry, type Design, type Grade, type Slot, type Surface } from '../types'
 import { applyMoves } from '../taste/concept'
+import { buyability, BUY_LABEL } from '../buy'
 import { fixedCamera } from './camera'
 import { compositionFor, type Kit, type KitStep } from './kit'
 import { around, check, describePlace, describeRoom, locate, toPlacements, WALLS, worldFor, type Piece, type Problem, type RoomWorld, type Where } from './room'
@@ -144,7 +145,10 @@ export function rankProducts(s: Session, slot: Slot, query: string, maxW?: numbe
     const text = `${e.name} ${e.description} ${looks(e, s.profile)}`.toLowerCase()
     const hits = words.filter((w) => text.includes(w)).length
     const taste = s.profile ? scoreTags(s.profile, shownTags(e, s.profile)) : 0
-    return { e, score: hits * 2 + taste * 0.6 }
+    // What the client can actually buy comes first among equals: a real product page, then a
+    // workshop piece at a fixed price, then an estimate.
+    const b = buyability(e).status
+    return { e, score: hits * 2 + taste * 0.6 + (b === 'buy' ? 0.8 : b === 'made_to_order' ? 0.6 : 0) }
   }).sort((x, y) => y.score - x.score || x.e.price_egp - y.e.price_egp).map((x) => x.e)
 }
 
@@ -154,7 +158,7 @@ function search(s: Session, a: Action): string {
   const found = rankProducts(s, slot, a.query ?? '', a.max_w, a.max_d)
   if (!found.length) return `search ${slot}: nothing at ${s.grade}${a.max_w ? ` under ${a.max_w} m wide` : ''}${s.kit ? ` in the ${s.kit.name} palette` : ''}. Try without limits, or specify a custom piece.`
   return `search ${slot}${a.query ? ` "${a.query}"` : ''} (${found.length} found, best first):\n` + found.slice(0, 7).map((e) =>
-    `  ${e.id} — ${e.name} (${e.retailer ?? 'workshop'}) · ${sizeOf(e)} · ${money(e.price_egp)} · ${looks(e, s.profile) || '—'}`).join('\n')
+    `  ${e.id} — ${e.name} (${e.retailer ?? 'workshop'}, ${BUY_LABEL[buyability(e).status].toLowerCase()}) · ${sizeOf(e)} · ${money(e.price_egp)} · ${looks(e, s.profile) || '—'}`).join('\n')
 }
 
 /** Finishes for a surface, best first, within the palette. */

@@ -8,7 +8,7 @@ import sqlalchemy as sa
 
 BACKEND = Path(__file__).resolve().parent.parent
 # The newest revision (scripts/migrate.py CHAIN).
-HEAD = "d4b8e1f27a90"
+HEAD = "e6a1c9b3f412"
 
 
 def _run(url: str, code: str) -> subprocess.CompletedProcess:

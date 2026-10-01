@@ -1,7 +1,7 @@
 'use client'
 
 import { GRADE_LABEL, look as getLook, plan as getPlan, styleSummary } from '@wright/engine'
-import { Camera, ChevronLeft, FileText, Images, Loader2, Undo2 } from 'lucide-react'
+import { Camera, ChevronLeft, FileText, Images, Loader2, ShoppingBag, Undo2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -110,6 +110,9 @@ export default function Configurator() {
             <Undo2 className="h-4 w-4" />
           </button>
         )}
+        <Link href="/buy" aria-label="Buy this home" className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-panel/90 shadow-sm backdrop-blur md:hidden">
+          <ShoppingBag className="h-4 w-4" />
+        </Link>
         <Link href="/book" data-testid="total" data-value={Math.round(c.bom.total)} className="pointer-events-auto flex h-10 flex-none items-center gap-2 rounded-full bg-ink px-3.5 text-panel shadow-sm md:hidden">
           <span className="tabular whitespace-nowrap text-[13px] font-medium">{egp(c.bom.total)}</span>
           <FileText className="h-4 w-4 opacity-70" />
@@ -178,8 +181,9 @@ export default function Configurator() {
               <li key={t} className="flex justify-between text-[13px]"><span className="text-ink-soft">{t}</span><span className="tabular">{egp(v)}</span></li>
             ))}
           </ul>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Link href="/book" className="flex h-10 items-center justify-center rounded-full bg-ink text-[13px] font-medium text-panel">Design Book</Link>
+          <Link href="/buy" data-testid="open-buy" className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-ink text-[13.5px] font-medium text-panel"><ShoppingBag className="h-4 w-4" />Buy this home</Link>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <Link href="/book" className="flex h-10 items-center justify-center rounded-full bg-panel text-[13px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">Design Book</Link>
             <Link href="/package" data-testid="open-package" className="flex h-10 items-center justify-center rounded-full bg-panel text-[13px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">Contractor package</Link>
           </div>
         </div>

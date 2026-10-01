@@ -137,7 +137,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     let live = true
     void deviceQuality().then((q) => { if (!live) return; applySsgi(q, photo); setQuality(q); setKnown(true) })
     return () => { live = false }
-  }, [])
+  }, [photo])
   // Software rendering parses every model on the CPU: styling pieces (lamps, plants, sanitaryware)
   // stay their light recipes there; real furniture keeps its real models, except when comparing
   // two versions round after round (taste S4), where every round would load new ones.

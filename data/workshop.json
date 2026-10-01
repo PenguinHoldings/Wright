@@ -1,0 +1,21 @@
+{
+  "workshop": "Wright Workshop",
+  "note": "Draft rate card for the made-to-measure hero pieces, to confirm with the partner workshops (Damietta joinery, Cairo upholstery and stone). Prices at the nominal size; other sizes scale by footprint.",
+  "leadDays": 35,
+  "deposit": 0.5,
+  "slots": {
+    "rug": { "name": "Hand-tufted wool rug, made to size", "perM2": 2400, "min": 6000, "leadDays": 28 },
+    "wall_art": { "name": "Printed canvas, framed to size", "perM2": 4500, "min": 3500, "leadDays": 14 }
+  },
+  "pieces": {
+    "wright_curved_sofa": { "name": "Curved bouclé sofa", "price": 95000, "w": 3.0, "d": 1.17, "leadDays": 42 },
+    "wright_tub_chair": { "name": "Bouclé tub chair", "price": 28000, "w": 0.85, "d": 0.8 },
+    "wright_plinth_table": { "name": "Travertine plinth table", "price": 38000, "w": 1.3, "d": 0.9 },
+    "wright_drum_table": { "name": "Travertine drum", "price": 14000, "w": 0.45, "d": 0.45 },
+    "wright_octagon_table": { "name": "Octagonal travertine table", "price": 34000, "w": 1.1, "d": 1.1 },
+    "wright_floating_sideboard": { "name": "Floating oak sideboard", "price": 42000, "w": 2.2, "d": 0.45 },
+    "wright_woven_chair": { "name": "Walnut and cane lounge chair", "price": 24000, "w": 0.72, "d": 0.8 },
+    "ArmChair_01": { "name": "Carved classic armchair", "price": 32000, "w": 0.8, "d": 0.8, "leadDays": 49 },
+    "Chandelier_01": { "name": "Brass chandelier", "price": 26000, "w": 0.8, "d": 0.8, "leadDays": 28 }
+  }
+}

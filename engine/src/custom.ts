@@ -7,6 +7,7 @@
 import { CATALOG, maybeEntry, registerEntry } from './data'
 import { registerTags } from './taste/pool'
 import { colourTags, mainColour, mergeTags, wordTags } from './taste/tagger'
+import { workshopPrice, WORKSHOP } from './buy'
 import { LIBRARY, libraryAsset } from './library'
 import type { AssetRef, CatalogEntry, CustomPiece, Design, Grade, Slot } from './types'
 
@@ -63,11 +64,14 @@ export function customEntry(c: CustomPiece): CatalogEntry {
   // Taste tags from what it is: its main colour, the words of its name and material, its curves.
   const main = t?.model ? mainColour({ recipe: t.model.recipe, colors }) : undefined
   registerTags(c.id, mergeTags(main ? colourTags(main, 'parsed') : {}, wordTags(`${c.name} ${c.material}`), c.curved ? { line: { v: 0.8, src: 'parsed' } } : {}))
+  // A hero piece has the workshop's fixed rate-card price; anything else is an estimate to quote.
+  const hero = heroFor(c)
+  const fixed = c.owned ? null : workshopPrice(hero, c.dims, c.slot)
   return {
-    id: c.id, kind: 'furniture', category: c.slot, name: c.name, description: `Made to measure${c.material ? ` in ${c.material}` : ''}, ${c.dims.w.toFixed(2)} × ${c.dims.d.toFixed(2)} m.`,
-    brand: null, retailer: c.owned ? 'Already yours' : 'Workshop (custom)', url: null, image: null,
-    price_egp: c.owned ? 0 : estimate(c.slot, c.grade, c.dims), unit: 'piece', grade: c.grade, unbound: true, source: null,
-    dims: c.dims, model: t?.model ? { recipe: t.model.recipe, params, colors } : null, asset: heroFor(c), material: null,
+    id: c.id, kind: 'furniture', category: c.slot, name: c.name, description: `Made to measure${c.material ? ` in ${c.material}` : ''}, ${c.dims.w.toFixed(2)} × ${c.dims.d.toFixed(2)} m.${fixed !== null ? ` Fixed price from ${WORKSHOP.workshop}.` : ''}`,
+    brand: null, retailer: c.owned ? 'Already yours' : fixed !== null ? WORKSHOP.workshop : 'Workshop (custom)', url: null, image: null,
+    price_egp: c.owned ? 0 : fixed ?? estimate(c.slot, c.grade, c.dims), unit: 'piece', grade: c.grade, unbound: fixed === null, source: null,
+    dims: c.dims, model: t?.model ? { recipe: t.model.recipe, params, colors } : null, asset: hero, material: null,
   }
 }
 

@@ -3,6 +3,7 @@
  * plus labour and services estimated per trade and grade. Every line says whether its price is
  * a real SKU or an estimate.
  */
+import { buyability, type BuyStatus } from './buy'
 import { pieceFor } from './resolve'
 import { ARCHWAY_WIDTH, planGeometry, roomArea, roomPerimeter } from './geometry'
 import type { ResolvedDesign, ResolvedRoom } from './resolve'
@@ -29,6 +30,12 @@ export interface BomLine {
   retailer: string | null
   url: string | null
   rooms: string[]
+  /** Furniture: buy now at a retailer, made to order by the workshop, or a quote (see buy.ts). */
+  buy?: BuyStatus
+  /** Days to delivery or completion, when known. */
+  leadDays?: number | null
+  /** Share paid when ordering (workshop deposit; retail pays in full). */
+  deposit?: number
 }
 
 export interface Bom {
@@ -137,7 +144,8 @@ export function computeBom(r: ResolvedDesign): Bom {
       const sized = factor !== 1
       const key = sized ? `${e.id}@${dims.w.toFixed(2)}x${dims.d.toFixed(2)}` : e.id
       const size = sized ? ` (${Math.round(dims.w * 100)}×${Math.round(dims.d * 100)} cm)` : ''
-      add(key, () => ({ ...fromEntry(e, 'Furniture', `${SLOT_LABEL[p.slot]} — ${e.name}${size}`, Math.round(e.price_egp * factor)), id: key }), 1, x.room.id)
+      const b = buyability(e)
+      add(key, () => ({ ...fromEntry(e, 'Furniture', `${SLOT_LABEL[p.slot]} — ${e.name}${size}`, Math.round(e.price_egp * factor)), id: key, buy: b.status, leadDays: b.leadDays, deposit: b.deposit }), 1, x.room.id)
     }
   }
 

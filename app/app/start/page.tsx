@@ -28,6 +28,13 @@ export default function StartUnit() {
             </li>
           ))}
         </ul>
+        <Link href="/start/reference" data-testid="start-reference" className="mt-6 flex items-center justify-between gap-4 rounded-3xl bg-panel px-5 py-4 shadow-[inset_0_0_0_1px_var(--color-hairline)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]">
+          <span>
+            <span className="block text-[16px] font-semibold">Start from a room you love</span>
+            <span className="block text-[13px] text-mute">Pick a curated room — we lay it into your apartment in a second, every piece priced</span>
+          </span>
+          <span aria-hidden className="text-[20px]">→</span>
+        </Link>
         <p className="mt-8 text-[13px] text-mute">Different layout? We&apos;re adding more compounds — for now, pick the closest.</p>
         <p className="mt-2 text-[13px] text-mute">
           Already know the look you want? <Link href={`/start/look?plan=${PLANS[0]!.id}`} data-testid="skip-to-looks" className="text-ink underline underline-offset-2">Pick a ready-made look</Link>

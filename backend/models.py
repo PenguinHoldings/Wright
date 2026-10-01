@@ -205,3 +205,27 @@ class DesignReview(Base):
     reviewer: Mapped[str | None] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class OrderRequest(Base):
+    """A client's request to order the made-to-measure pieces of a design from the workshop.
+
+    Nothing is charged here: the workshop confirms sizes, finishes and the price on the rate card,
+    then takes the deposit. Retail pieces are bought on the retailer's own site (links in the
+    design's checkout). The request keeps the design and the order lines as they were sent.
+    """
+
+    __tablename__ = "order_requests"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    phone: Mapped[str] = mapped_column(String(40))
+    design: Mapped[dict] = mapped_column(SceneJSON)
+    lines: Mapped[list] = mapped_column(SceneJSON, default=list)
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    deposit: Mapped[int] = mapped_column(Integer, default=0)
+    note: Mapped[str] = mapped_column(String(2000), default="")
+    # requested → confirmed | declined
+    status: Mapped[str] = mapped_column(String(16), default="requested", index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)

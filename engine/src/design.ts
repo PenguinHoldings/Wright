@@ -2,7 +2,7 @@
  * Design operations — the ONLY way the UI and the agent change a design. Each returns a new
  * Design (immutable) or throws with a message the agent can read and correct from.
  */
-import { LOOKS, entry, look as getLook, plan as getPlan } from './data'
+import { LOOKS, entry, look as getLook, maybeEntry, plan as getPlan } from './data'
 import { ensurePlan } from './layout/draft'
 import { offeredOptions, resolveDesign, roomSlots, surfacesFor } from './resolve'
 import { SLIDERS, sliderValue, styleSummary, type Slider } from './taste/design'
@@ -84,7 +84,15 @@ export function listOptions(d: Design, roomId: string, target: Slot | Surface): 
     if (!roomSlots(x.room.type, x.layout).includes(slot) || !x.layout.placements.some((p) => p.slot === slot)) {
       throw new Error(`${x.room.name} has no ${slot}. It has: ${Object.keys(x.furniture).join(', ')}`)
     }
-    return offeredOptions(d, r.look, slot, 'furniture', x.grade, x.room.type, x.layout, x.furniture[slot]?.id, 8, x.room.id).map((e) => view(e, x.furniture[slot]?.id))
+    // In an arranged room (a reference, the designer agent) the piece on show is the placement's
+    // own — often made to measure — so it's the current option, listed first even if no catalogue
+    // pool would offer it.
+    const placed = d.rooms[roomId]?.arrangement?.placements.find((p) => p.slot === slot && p.entry)?.entry
+    const currentId = placed ?? x.furniture[slot]?.id
+    const offered = offeredOptions(d, r.look, slot, 'furniture', x.grade, x.room.type, x.layout, currentId, 8, x.room.id)
+    const mine = placed ? maybeEntry(placed) : undefined
+    const list = mine && !offered.some((e) => e.id === mine.id) ? [mine, ...offered].slice(0, 8) : offered
+    return list.map((e) => view(e, currentId))
   }
   throw new Error(`Unknown target ${target}`)
 }
@@ -110,9 +118,13 @@ export function swap(d: Design, roomId: string, target: Slot | Surface, optionId
     return { ...d, finishes: { ...d.finishes, [surface]: optionId }, rooms }
   }
   const current = d.rooms[roomId] ?? { finishes: {}, furniture: {} }
+  // An arranged room shows each placement's own piece: swapping the slot swaps those placements.
+  const arrangement = !isSurface && current.arrangement
+    ? { ...current.arrangement, placements: current.arrangement.placements.map((p) => (p.slot === target ? { ...p, entry: optionId } : p)) }
+    : current.arrangement
   const next = isSurface
     ? { ...current, finishes: { ...current.finishes, [target]: optionId } }
-    : { ...current, furniture: { ...current.furniture, [target]: optionId } }
+    : { ...current, furniture: { ...current.furniture, [target]: optionId }, ...(arrangement ? { arrangement } : {}) }
   return { ...d, rooms: { ...d.rooms, [roomId]: next } }
 }
 

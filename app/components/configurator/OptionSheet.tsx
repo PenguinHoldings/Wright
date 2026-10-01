@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  SLOT_LABEL, SURFACE_LABEL, entry, listOptions, plan as getPlan, swap, tasteFor, totalOf, whyThis,
+  SLOT_LABEL, SURFACE_LABEL, buyability, entry, listOptions, plan as getPlan, swap, tasteFor, totalOf, whyThis,
   type CatalogEntry, type Design, type OptionView,
 } from '@wright/engine'
 import { Check } from 'lucide-react'
@@ -93,9 +93,15 @@ export default function OptionSheet({ design, selection, onClose }: { design: De
                   {o.current && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-panel"><Check className="h-3 w-3" /></span>}
                 </div>
                 <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-4 text-ink">{o.name}</p>
-                <p className="mt-1 text-[11.5px] text-mute">
-                  {o.retailer ?? (o.estimate ? 'To source' : '')}
-                </p>
+                {(() => {
+                  // Can they buy it: a retailer's page, the workshop's fixed price and lead time, or a quote.
+                  const b = isSurface ? null : buyability(e)
+                  return (
+                    <p data-testid="buy-status" data-status={b?.status} className="mt-1 text-[11.5px] text-mute">
+                      {b ? (b.status === 'made_to_order' ? `Made to order · ${Math.round((b.leadDays ?? 35) / 7)} wks` : b.status === 'buy' ? `${b.seller} · in stock` : 'Quote') : o.retailer ?? (o.estimate ? 'To source' : '')}
+                    </p>
+                  )
+                })()}
                 {design.taste && why(o.id).length > 0 && (
                   <p data-testid="why" className="mt-1 line-clamp-2 text-[11px] leading-4 text-ink-soft">{why(o.id).join(' · ')}</p>
                 )}
@@ -108,7 +114,7 @@ export default function OptionSheet({ design, selection, onClose }: { design: De
         })}
       </ul>
       <p className="pb-1 pt-2 text-[11.5px] text-mute">
-        Prices are this {isSurface ? 'finish across the area' : 'piece'}, installed where estimated. “To source” means an estimate until a real product is picked.
+        Prices are this {isSurface ? 'finish across the area' : 'piece'}, installed where estimated. “Quote” means an estimate until a real product or a workshop price is picked.
       </p>
     </Sheet>
   )
