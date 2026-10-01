@@ -38,7 +38,7 @@ function BakeStage() {
   const [ready, setReady] = useState(false)
   return (
     <main className="fixed inset-0 bg-ground">
-      <Stage model={model} view={view} onReady={setReady} maxFps={30} />
+      <Stage model={model} view={view} onReady={setReady} maxFps={30} photo={q.has('photo')} />
       <div data-testid="status" className="sr-only">{ready ? 'ready' : 'loading'}</div>
     </main>
   )

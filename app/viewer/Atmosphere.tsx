@@ -74,6 +74,11 @@ export interface LightRig {
 }
 
 export const ROOM_RIG: LightRig = { env: 0.55, sun: 3.2, sunColor: '#fff4e8', sunElevation: 0.62, sunAzimuth: 2.4, fill: 0.25, hemi: 0.18, ambient: 0.04, exposure: 0.95 }
+/**
+ * Stills: a late-morning sun low enough to lay long patches across the floor, a warmer key, a
+ * little more sky bounce and a touch more exposure — the light interior photographers wait for.
+ */
+export const PHOTO_RIG: LightRig = { env: 0.7, sun: 3.8, sunColor: '#ffe8cf', sunElevation: 0.48, sunAzimuth: 2.4, fill: 0.3, hemi: 0.16, ambient: 0.03, exposure: 1.02 }
 export const OVERVIEW_RIG: LightRig = { env: 0.7, sun: 3.4, sunColor: '#fffaf2', sunElevation: 0.95, sunAzimuth: 2.4, fill: 0.35, hemi: 0.3, ambient: 0.06, exposure: 1 }
 
 const dirFrom = (elevation: number, azimuth: number) =>

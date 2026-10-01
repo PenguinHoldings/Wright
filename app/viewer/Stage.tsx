@@ -12,7 +12,7 @@ import Capture, { type Capturer } from './Capture'
 import E2EProbe from './E2EProbe'
 import { failedAssets, withoutFailed } from './assets'
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
-import Atmosphere, { OVERVIEW_RIG, ROOM_RIG } from './Atmosphere'
+import Atmosphere, { OVERVIEW_RIG, PHOTO_RIG, ROOM_RIG } from './Atmosphere'
 import Mirrors from './Mirrors'
 import { applySsgi, quality as deviceQuality, RenderSettings, type Quality } from './quality'
 
@@ -33,6 +33,8 @@ export interface StageProps {
   postFx?: boolean
   /** Frame rooms for comparing two versions: step into the room on narrow frames (taste S4). */
   compare?: boolean
+  /** Still-photo preset: stronger GI, 8K soft shadows, the photographer's light (bake / Design Book). */
+  photo?: boolean
   /** Receives a function that captures the current frame (or null when unavailable). */
   onCapturer?: (capture: Capturer | null) => void
 }
@@ -103,19 +105,23 @@ function applyGraph(next: PascalScene, prev: PascalScene | null) {
  * Warm interior light where the design puts it (the services layer's ceiling points and pendants,
  * plus table lamps): only the room in view, at most six lights and no shadows, so phones keep up.
  */
-function RoomLights({ model, roomId }: { model: SceneModel; roomId: string }) {
-  const lights = model.lights.filter((l) => l.roomId === roomId).slice(0, 6)
+function RoomLights({ model, roomId, photo = false }: { model: SceneModel; roomId: string; photo?: boolean }) {
+  // A still can afford every light the design has, a little stronger (the lamps are on).
+  const lights = model.lights.filter((l) => l.roomId === roomId).slice(0, photo ? 12 : 6)
+  const k = photo ? 1.5 : 1
   return (
     <>
       {lights.map((l, i) => (
         <pointLight key={`${roomId}-${i}`} position={toWorld([l.at[0], l.at[1], l.height])} color={l.kind === 'lamp' ? '#ffc98a' : '#ffe0b8'}
-          intensity={l.kind === 'lamp' ? 0.9 : l.kind === 'pendant' ? 2.2 : 1.8} distance={7} decay={2} castShadow={false} />
+          intensity={(l.kind === 'lamp' ? 0.9 : l.kind === 'pendant' ? 2.2 : 1.8) * k} distance={7} decay={2} castShadow={false} />
       ))}
     </>
   )
 }
 
-export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx, compare = false, onCapturer }: StageProps) {
+export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx, compare = false, onCapturer, photo = false }: StageProps) {
+  // A still sets its GI before Pascal builds the pipeline (it reads the params once).
+  useState(() => { if (photo) applySsgi('high', true) })
   const overview = view.kind === 'overview'
   const [e2e] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('e2e'))
   // Pieces whose real model fails to load fall back to their recipe (no red placeholders).
@@ -129,7 +135,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
   const [known, setKnown] = useState(false)
   useEffect(() => {
     let live = true
-    void deviceQuality().then((q) => { if (!live) return; applySsgi(q); setQuality(q); setKnown(true) })
+    void deviceQuality().then((q) => { if (!live) return; applySsgi(q, photo); setQuality(q); setKnown(true) })
     return () => { live = false }
   }, [])
   // Software rendering parses every model on the CPU: styling pieces (lamps, plants, sanitaryware)
@@ -287,9 +293,9 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
           onControl={() => { if (!useViewer.getState().cameraDragging) useViewer.getState().setCameraDragging(true) }}
           onEnd={() => setTimeout(() => useViewer.getState().setCameraDragging(false), 0)}
         />
-        <Atmosphere rig={overview ? OVERVIEW_RIG : ROOM_RIG} />
-        <RenderSettings quality={quality} />
-        {view.kind === 'room' && <RoomLights model={model} roomId={view.roomId} />}
+        <Atmosphere rig={overview ? OVERVIEW_RIG : photo ? PHOTO_RIG : ROOM_RIG} />
+        <RenderSettings quality={quality} photo={photo} />
+        {view.kind === 'room' && <RoomLights model={model} roomId={view.roomId} photo={photo} />}
         {view.kind === 'room' && quality !== 'low' && <Mirrors model={model} roomId={view.roomId} scale={quality === 'high' ? 0.6 : 0.35} />}
         {e2e && <E2EProbe model={model} />}
         {onCapturer && <Capture onReady={onCapturer} />}
