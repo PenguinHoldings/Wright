@@ -1,0 +1,231 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet edit-no-rug",
+ "spec": {
+  "concept": "A gallery you live in: pale oak, black steel, and warm plaster, holding two quiet acts — a low seating group open to the north wall, and a six-seat dining table lit by a single steel pendant. Nothing shines, nothing repeats as pattern, and the floor stays bare throughout.",
+  "rationale": [
+   "No rugs anywhere, per the brief — floor left as bare oak herringbone.",
+   "Every fabric and finish kept matte: linen, raw plaster, oiled oak, blackened steel — no gloss, no pattern.",
+   "Seating held low (sofa, chairs, coffee table all under 45cm) for the Japanese-calm register the clients asked for.",
+   "Dining zone kept physically separate from the conversation group, as the room is long enough to hold both without crowding.",
+   "Sideboard placed on the clear run of the W wall, clear of the window, so the dining wall reads uninterrupted.",
+   "Styling kept sparse and placed on only a few surfaces (sideboard, one side table, coffee table) to honour 'every one of them good' rather than filling every surface."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A single long low oak console against the north wall carries one large quiet artwork above it — the one fixed point the room opens onto.",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "custom": {
+       "name": "Low oak console, blackened steel legs",
+       "w": 2.4,
+       "d": 0.4,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#D8C9AE"
+        },
+        {
+         "part": "legs",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "oiled pale oak, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large minimalist monochrome canvas, unframed, matte, neutral tone",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "A low linen sofa faces the console across a stone coffee table, opened by a pair of chairs — close enough to talk, nothing extra, no rug underfoot.",
+    "arrangement": "sofa_and_pair",
+    "seats": 4,
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "low profile linen sofa, pale stone colour, oak frame, no pattern",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low oak frame armchair, undyed linen, black steel legs",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Low honed-stone coffee table, steel base",
+       "w": 1.1,
+       "d": 0.6,
+       "h": 0.32,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C9C4BA"
+        },
+        {
+         "part": "base",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "honed grey-beige stone, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Low round oak side table",
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.4,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D8C9AE"
+        }
+       ],
+       "curved": false,
+       "material": "oiled pale oak",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp, paper or linen shade, minimal",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long oak table for six near the east entry, a steel pendant over it, a matching sideboard on the clear run of the west wall for serving.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Oak dining table, blackened steel base",
+       "w": 2.2,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D8C9AE"
+        },
+        {
+         "part": "base",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "oiled pale oak, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "pale oak dining chair, black steel frame, undyed linen or leather seat, no pattern",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "black steel disc pendant light, minimal, matte",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Low oak sideboard, black steel legs",
+       "w": 1.8,
+       "d": 0.45,
+       "h": 0.7,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#D8C9AE"
+        },
+        {
+         "part": "legs",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "oiled mid oak, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak herringbone, matte oil finish",
+   "walls": "warm white limewash plaster, raw texture",
+   "ceiling": "smooth flat plaster, no cornice, matte white"
+  },
+  "paint": "#F2EDE4",
+  "soft": {
+   "cushions": [
+    "#E8E2D6",
+    "#C9C1B3"
+   ],
+   "curtain": "#D9D3C7"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NE",
+    "h": 1.8
+   },
+   {
+    "kind": "table_lamp",
+    "on": "side_table"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

@@ -1,0 +1,329 @@
+{
+ "client": "dina",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet who-dina",
+ "spec": {
+  "concept": "A collector's den in aubergine and ink — forty years of Egyptian modern painting glows against lime-washed dark plaster, kilims layer underfoot, brass trays catch low lamplight, and a carved mashrabiya-fronted console anchors the north wall. Seating pulls in tight around a low table for talking until late; a long dark-wood table for eight sits in its own pool of lantern light toward the archway.",
+  "rationale": [
+   "N wall is solid end-to-end — the natural gallery wall for the biggest canvas and the anchoring console beneath it.",
+   "Seating zone sits toward the NW, close to the focal wall and the W window, pulled in tight (sofa_and_pair) so people talk face to face, not across a big room.",
+   "Dining zone sits toward the E/archway side, away from the seating, giving the 8-seat table its own identity as the brief asks for a long room with two zones.",
+   "No ceiling fixture anywhere — all light comes from floor and table lamps and the pendant over the table, per 'low lamps, no ceiling light'.",
+   "Kilims layered rather than one rug, a carved screen-fronted console, embroidered cushions and brass bowls/trays deliver the 'pattern on pattern' and 'hate empty walls' brief without resorting to anything new-looking or glossy."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "The north wall as gallery wall: a carved dark-wood console with a mashrabiya lattice front anchors it, a large Egyptian modern painting hung above in an aged gilt-brass frame so the room has one clear point everything else answers to.",
+    "pieces": [
+     {
+      "role": "console",
+      "custom": {
+       "name": "Carved console with mashrabiya-lattice front panel",
+       "w": 1.8,
+       "d": 0.42,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#2b1d16"
+        },
+        {
+         "part": "lattice panel",
+         "hex": "#3a271b"
+        },
+        {
+         "part": "hardware",
+         "hex": "#8a6a3a"
+        }
+       ],
+       "curved": false,
+       "material": "dark-stained walnut, turned mashrabiya lattice, aged brass hardware",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large framed Egyptian modern oil painting, aged gilt brass frame, warm dark palette",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "A close, low-slung seating knot in deep oxblood velvet and carved wood, two chairs turned in to open toward the console wall, kilims layered underfoot, brass and lamplight within arm's reach.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Two hand-knotted kilims, layered off-set",
+       "w": 3.2,
+       "d": 2.4,
+       "h": 0.02,
+       "colors": [
+        {
+         "part": "base kilim",
+         "hex": "#6e2a35"
+        },
+        {
+         "part": "top kilim",
+         "hex": "#1f4d4a"
+        }
+       ],
+       "curved": false,
+       "material": "hand-knotted wool, flat weave, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Low carved dark-wood table with inset brass tray top",
+       "w": 1.1,
+       "d": 0.6,
+       "h": 0.38,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#2b1d16"
+        },
+        {
+         "part": "tray inlay",
+         "hex": "#8a6a3a"
+        }
+       ],
+       "curved": false,
+       "material": "dark-stained wood, hand-hammered matte brass inlay",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Low deep-seat sofa, carved wood frame, oxblood velvet",
+       "w": 2.1,
+       "d": 0.9,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#6e2a35"
+        },
+        {
+         "part": "frame",
+         "hex": "#2b1d16"
+        }
+       ],
+       "curved": false,
+       "material": "matte cotton velvet, carved dark wood legs",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "custom": {
+       "name": "Carved-frame chair, kilim-upholstered seat and back",
+       "w": 0.72,
+       "d": 0.75,
+       "h": 0.82,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#b8863b"
+        },
+        {
+         "part": "frame",
+         "hex": "#2b1d16"
+        }
+       ],
+       "curved": false,
+       "material": "kilim wool upholstery, dark-stained carved wood frame",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Round brass tray side table on folding wood stand",
+       "w": 0.45,
+       "d": 0.45,
+       "h": 0.5,
+       "colors": [
+        {
+         "part": "tray top",
+         "hex": "#8a6a3a"
+        },
+        {
+         "part": "stand",
+         "hex": "#2b1d16"
+        }
+       ],
+       "curved": false,
+       "material": "hand-hammered matte brass tray, dark wood folding stand",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "low brass floor lamp, aged matte finish, warm fabric shade",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long, dark table for eight set for late nights, carved chairs with embroidered seats, a brass lantern pendant low overhead, a sideboard dressed with trays and flowers for serving.",
+    "seats": 8,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Long dark-wood dining table, carved tapered legs",
+       "w": 2.4,
+       "d": 1.05,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#2b1d16"
+        },
+        {
+         "part": "legs",
+         "hex": "#2b1d16"
+        }
+       ],
+       "curved": false,
+       "material": "dark-stained solid wood, hand-carved legs, matte wax finish",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "custom": {
+       "name": "Carved dark-wood dining chair, embroidered seat panel",
+       "w": 0.48,
+       "d": 0.55,
+       "h": 0.9,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#2b1d16"
+        },
+        {
+         "part": "seat",
+         "hex": "#1f4d4a"
+        }
+       ],
+       "curved": false,
+       "material": "dark-stained carved wood, hand-embroidered wool seat, matte",
+       "owned": false
+      },
+      "count": 8,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "brass lantern pendant, pierced metalwork, warm amber glass, aged matte finish",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Dark-wood sideboard with brass hardware",
+       "w": 1.8,
+       "d": 0.48,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#2b1d16"
+        },
+        {
+         "part": "hardware",
+         "hex": "#8a6a3a"
+        }
+       ],
+       "curved": false,
+       "material": "dark-stained wood, aged matte brass pulls",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "dark-stained oak herringbone, waxed matte",
+   "walls": "aubergine lime-wash plaster, matte, deep and uneven",
+   "ceiling": "flat matte plaster, warm off-white, no fixture"
+  },
+  "paint": "#3a2233",
+  "soft": {
+   "cushions": [
+    "#6e2a35",
+    "#b8863b",
+    "#1f4d4a",
+    "#22262f"
+   ],
+   "curtain": "#5a2a2e"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "vase",
+    "on": "console"
+   },
+   {
+    "kind": "table_plant",
+    "on": "console"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "side_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "flowers",
+    "on": "sideboard"
+   }
+  ]
+ }
+}

@@ -1,0 +1,188 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec haiku edit-own-painting",
+ "spec": {
+  "concept": "A gallery of calm: minimalist reception where Nour and Karim's prized 2.0 m painting anchors the room, a low seating group faces its quiet beauty, a separate dining table hosts intimate dinners, and a reading corner by the western window offers a retreat for architecture journals. Pale oak, black steel, plaster, and empty space.",
+  "rationale": [
+   "The painting is the room's singular focal point—no competing furniture on the focal wall, just the art hung at center.",
+   "Seating group faces N, arranged so a low sofa and flanking lounge chairs frame a coffee table that opens the room to the painting's presence.",
+   "Dining zone is spatially distinct, allowing the reception to breathe as both a gallery and a place to dine without mixing scales or gazes.",
+   "Reading corner by the W window (daylight, quiet) gives the architects a refuge for deep work and books, away from main traffic.",
+   "Palette: pale and mid oak, cream/ivory linens, matte black steel legs—no brass, no pattern, no gloss. Limewash walls amplify the gallery mood.",
+   "Low furniture throughout respects the Japanese proportion and emphasizes horizontal space, making the 2.9 m ceiling feel generous.",
+   "Minimal styling: a single tall plant, books on one surface, a vase on the sideboard. Everything is placed, nothing scattered."
+  ],
+  "groups": [
+   {
+    "id": "focal_point",
+    "kind": "focal_wall",
+    "intent": "The painting is the room's emotional anchor; hung centered on the north wall at eye level.",
+    "pieces": [
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Client's owned painting",
+       "w": 2,
+       "d": 0.05,
+       "h": 1.5,
+       "colors": [],
+       "curved": false,
+       "material": "",
+       "owned": true
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating_main",
+    "kind": "conversation",
+    "intent": "A calm, low seating group facing the painting; two people can sit and read, or guests can settle here before moving to dinner.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "low oak frame sofa natural linen cream",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "lounge_chair",
+      "query": "low oak lounge chair natural linen",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "lounge_chair",
+      "query": "low oak lounge chair natural linen",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "oak coffee table minimalist low",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "query": "natural jute rug pale",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "oak side table black steel legs",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "oak side table black steel legs",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "arc floor lamp matte black minimalist",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_main",
+    "kind": "dining",
+    "intent": "Separate dining zone for intimate dinners with 6 close friends; sideboard holds serveware and glassware, away from the seating gallery.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "query": "oak dining table seats 6 minimalist",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "oak dining chair matte",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "matte black pendant light minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "oak sideboard black steel legs",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "reading_nook",
+    "kind": "reading_corner",
+    "intent": "A quiet corner by the W window, where natural light spills over the afternoon; Nour and Karim can read architecture journals here in silence.",
+    "pieces": [
+     {
+      "role": "lounge_chair",
+      "query": "oak lounge chair natural linen cream",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "oak side table black steel legs",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "arc floor lamp matte black adjustable",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "honed light oak wood herringbone, running E-W",
+   "walls": "smooth limewash plaster, matte finish",
+   "ceiling": "smooth plaster, recessed matte black downlights on dimmer"
+  },
+  "paint": "#FAF6F0",
+  "soft": {
+   "cushions": [
+    "#F5F1EB",
+    "#E8E4DE",
+    "#E8E4DE"
+   ],
+   "curtain": "#F5F1EB"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.8
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   }
+  ]
+ }
+}

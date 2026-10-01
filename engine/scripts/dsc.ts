@@ -15,7 +15,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { plan as getPlan, type Design } from '../src'
-import { anchors, applyToDesign, describeRoom, DesignSpec, matchReferences, newSession, planSvg, rankFinishes, reference as getReference, scorecard, solveSpec, worldFor, type Reference, type Scorecard, type SolveReport } from '../src/agent'
+import { anchors, applyToDesign, describeRoom, DesignSpec, matchReferences, newSession, patternGuide, planSvg, rankFinishes, reference as getReference, scorecard, solveSpec, worldFor, type Reference, type Scorecard, type SolveReport } from '../src/agent'
 import { tasteDesign } from '../src/taste'
 import { CLIENTS } from './agent-personas'
 import { askCodex } from './codex'
@@ -61,11 +61,9 @@ const requirements = [
 
 const DESIGNER = `You are a senior interior designer in Cairo designing ONE room for a client. You write the DESIGN SPEC — the room in a designer's words — and a solver lays it out exactly in a real 3D model of their apartment. You never give coordinates: the solver knows how designers arrange each kind of group, finds the right products, checks every clearance, and tells you anything it couldn't do.
 
-How the solver lays your groups (so you can rely on it):
-- focal_wall: the sideboard/console/media unit against the focal wall, art or a mirror hung above it. This is what the seating faces.
-- conversation: the rug in front of the focal piece, the coffee table on it, the sofa facing the focal wall across the table; "sofa_and_pair" = two chairs flanking the table, turned to it, so the group opens to the focal wall (with no focal wall: chairs facing the sofa); "facing_sofas" = a second sofa opposite; side tables at the sofa's ends; a floor lamp at one end.
-- dining: the table in the dining zone, chairs round it (as many as fit — say seats), a pendant over it, a sideboard on a dining wall.
-- reading_corner: a lounge chair angled out of a free corner, a floor lamp and a side table beside it.
+Each group has a kind — an arrangement pattern the solver knows how to lay (so you can rely on it):
+${patternGuide(room.type)}
+A group takes any pieces: what its pattern has no place for stays with the group, by its natural spot. When you want a piece somewhere the pattern wouldn't put it, give it place: relations to try in order — against a wall ({"wall": "window", "along": "any"}), close by another piece of the group by its role ({"by": "sofa"}), beside, facing or flanking one ({"flank": "coffee_table", "side": "left"}), above one on the wall, under a window, in a corner. Give seats on a group with a table.
 
 Pieces: give each a role (its slot) and EITHER query (catalogue search words: material, colour, form — "curved boucle cream sofa") OR custom (made to measure by a Cairo workshop: name, w/d/h in metres, colours by part, material). Choose each piece for this client and this room — its form, material and colour are yours to decide; search the catalogue first and go made-to-measure when nothing there is right. Rugs and art are made to size at a fixed rate. Prefer pieces that can be bought: real catalogue items, or the workshop's.
 Surfaces: search words for floor/walls/ceiling ("honed travertine", "limewash plaster", "moulding scheme", "oak herringbone"). paint: the walls' colour as hex when it matters. soft: cushion colours left to right, curtain colour.
@@ -105,6 +103,7 @@ const solveText = (r: SolveReport) => [
   ...r.groups.map((g) => `${g.id} (${g.kind}): ${g.placed.length ? g.placed.join(', ') : 'nothing placed'}${g.missing.length ? ` — couldn't place: ${g.missing.join(', ')}` : ''}`),
   ...r.repairs.map((x) => `LEFT OUT BY THE SOLVER (change the piece or it stays out): ${x}`),
   ...r.decisions.map((x) => `NEEDS YOUR DECISION: ${x}`),
+  ...r.advice.map((x) => `note: ${x}`),
 ].join('\n')
 
 async function critique(spec: DesignSpec, solve: SolveReport, card: Scorecard, photos: string[]): Promise<z.infer<typeof CriticOut>> {

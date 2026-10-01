@@ -1,0 +1,269 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec haiku edit-no-rug",
+ "spec": {
+  "concept": "A gallery-like reception for architects who value silence and substance. A calm focal wall anchors minimal seating; a separate dining zone accommodates rare close gatherings. Pale oak and black steel against plaster—no pattern, no shine, every piece earned.",
+  "rationale": [
+   "Architects who work from home need quality seating for deep reading, not social conversation.",
+   "No rugs respects Karim's allergy; pale flooring becomes the room's primary surface and canvas.",
+   "Focal wall (N) anchors a serene, minimal seating group; dining table positioned apart in the north zone.",
+   "Black steel and pale oak echo their aesthetic; low furniture and plaster walls achieve Japanese calm.",
+   "Gallery-like emptiness: only good pieces survive, no filler—each item is necessary or beautiful."
+  ],
+  "groups": [
+   {
+    "id": "focal_console",
+    "kind": "focal_wall",
+    "intent": "A calm anchor for the reception: a low console in pale oak with black steel legs, holding books and one fine object; a large abstract artwork hung above.",
+    "pieces": [
+     {
+      "role": "console",
+      "custom": {
+       "name": "Minimal Console, Pale Oak Top with Black Steel Frame",
+       "w": 2,
+       "d": 0.5,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d4af99"
+        },
+        {
+         "part": "frame",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "Pale oak top, welded black steel frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large minimalist abstract or photograph, neutral grey or black tone, 1.5–2.0 m width, matte frame",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating_zone",
+    "kind": "conversation",
+    "intent": "A low, serene reading and minimal-hosting seating zone. Two-seater sofa for reading and small gatherings; one lounge chair positioned to the side; side table holds a lamp and morning coffee.",
+    "arrangement": "sofa_and_one",
+    "seats": 3,
+    "pieces": [
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Low Two-Seater Sofa, Cream Linen",
+       "w": 1.8,
+       "d": 0.9,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#8b7355"
+        },
+        {
+         "part": "upholstery",
+         "hex": "#f5f1ed"
+        }
+       ],
+       "curved": false,
+       "material": "Pale oak frame, natural linen upholstery, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "lounge_chair",
+      "custom": {
+       "name": "Reading Lounge Chair, Pale Oak & Cream Webbing",
+       "w": 0.9,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#d4af99"
+        },
+        {
+         "part": "seat_back",
+         "hex": "#e8e4df"
+        }
+       ],
+       "curved": false,
+       "material": "Pale oak frame, natural webbing seat and back",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Low Coffee Table, Black Steel & Pale Oak",
+       "w": 1.2,
+       "d": 0.6,
+       "h": 0.4,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d4af99"
+        },
+        {
+         "part": "legs",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "Pale oak top, black steel legs, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Minimal Side Table, Pale Oak",
+       "w": 0.45,
+       "d": 0.45,
+       "h": 0.5,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d4af99"
+        }
+       ],
+       "curved": false,
+       "material": "Solid pale oak, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "arc floor lamp, black powder-coated steel, 1.8 m height, warm linen shade, minimal design",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_zone",
+    "kind": "dining",
+    "intent": "A simple, quality dining table that seats six for rare close gatherings. Pale oak top with black steel base; six wooden dining chairs; minimal pendant light above.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Dining Table, Pale Oak Top with Black Steel Base",
+       "w": 1.5,
+       "d": 2.2,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d4af99"
+        },
+        {
+         "part": "base",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "Pale oak top, welded black steel frame, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "custom": {
+       "name": "Wooden Dining Chair, Mid Oak & Cream Webbing",
+       "w": 0.5,
+       "d": 0.55,
+       "h": 0.8,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#8b7355"
+        },
+        {
+         "part": "seat_back",
+         "hex": "#e8e4df"
+        }
+       ],
+       "curved": false,
+       "material": "Mid oak frame, natural webbing, matte",
+       "owned": false
+      },
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "minimalist pendant light, matte black finish, 0.35–0.45 m diameter, frosted glass or paper diffuser, warm 2700K",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "pale oak sideboard, black steel frame, 1.6 m wide, matte finish, minimal hardware",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "Pale oak herringbone, matte finish—or honed travertine",
+   "walls": "Smooth plaster, warm off-white, no moulding",
+   "ceiling": "Smooth plaster, warm off-white"
+  },
+  "paint": "#faf8f5",
+  "soft": {
+   "cushions": [
+    "#f5f1ed"
+   ],
+   "curtain": "#dbd7d1"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.8
+   },
+   {
+    "kind": "table_lamp",
+    "on": "console"
+   },
+   {
+    "kind": "books",
+    "on": "console"
+   },
+   {
+    "kind": "books",
+    "on": "sideboard"
+   },
+   {
+    "kind": "vase",
+    "on": "console"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

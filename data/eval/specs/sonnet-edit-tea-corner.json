@@ -1,0 +1,197 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet edit-tea-corner",
+ "spec": {
+  "concept": "A gallery you live in: pale oak and black steel against lime-plastered walls, almost empty, every piece considered. The N wall holds one quiet composition — console and a single artwork — that the whole room opens toward. Seating gathers low and spare before it; six chairs around an oak table close the long E end near the door; and by the W window, turned for the afternoon light, one armchair waits for Nour's mother and her tea.",
+  "rationale": [
+   "N wall is solid and is named the focal wall, so the console/art pair anchors the room with nothing competing on either side.",
+   "Seating faces N from the W half of the room, clear of both the S windows and the E archway's traffic line.",
+   "Dining sits toward the E end near the archway, closest to the kitchen/door side, keeping the two zones separate in this long room.",
+   "The reading armchair takes the W window — mother gets direct afternoon light and her own corner, out of the main seating group.",
+   "Materials are limited to pale/mid oak, black steel and plaster, matched to the brief and checked against pattern/gloss/brass-bronze-gilt/charcoal-concrete exclusions.",
+   "Piece count is kept deliberately low — one sofa, two chairs, one table each per zone, minimal styling — to hold the 'almost bare' brief and the ~450,000 EGP budget."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A single quiet composition on the solid N wall: a low oak console with black steel legs, one large monochrome artwork above it. Nothing else on this wall.",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "query": "low pale oak console black steel legs minimal no handles",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Monochrome ink study, framed",
+       "w": 1.6,
+       "d": 0.05,
+       "h": 1,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#1C1C1C"
+        },
+        {
+         "part": "field",
+         "hex": "#F2EFE7"
+        }
+       ],
+       "curved": false,
+       "material": "linen canvas, black steel frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "Low, spare seating that opens to the N wall console: a wool rug underfoot, oak coffee table, a low linen sofa facing the wall with two matching armchairs turned in — nothing facing away from the focal point.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "undyed natural wool rug plain no pattern pale",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "low oak coffee table black steel frame minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "query": "low arm linen sofa oatmeal stone no pattern",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low oak frame linen armchair black steel legs",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "small round oak side table black steel",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp linen shade",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "An oak table for six near the archway end of the room, a single black steel pendant low above it, a mid-oak sideboard on the dining wall for serving.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "query": "oak dining table seats six black steel base minimal no pattern",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "pale oak dining chair black steel legs linen seat no pattern",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "black steel pendant light minimal sphere small",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "mid oak sideboard black steel handles minimal",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "mothers_corner",
+    "kind": "reading_corner",
+    "intent": "One armchair angled into the window light for Nour's mother, a small side table for her tea, a floor lamp for the evenings.",
+    "pieces": [
+     {
+      "role": "lounge_chair",
+      "query": "oak frame linen lounge chair black steel accent low",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "small oak side table round black steel",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp linen shade",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak herringbone flooring, matte",
+   "walls": "lime plaster, soft off-white, flat",
+   "ceiling": "painted plaster, flat white"
+  },
+  "paint": "#EDEAE0",
+  "soft": {
+   "cushions": [
+    "#D9D4C7",
+    "#BEB6A5"
+   ],
+   "curtain": "#E7E2D6"
+  },
+  "styling": [
+   {
+    "kind": "vase",
+    "on": "media_unit"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "sideboard"
+   },
+   {
+    "kind": "floor_plant",
+    "corner": "NE",
+    "h": 1.8
+   }
+  ]
+ }
+}

@@ -1,0 +1,326 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec haiku base-a",
+ "spec": {
+  "concept": "Gallery Calm: A minimal, light-filled reception for two architects who live quietly. Japanese restraint—pale oak, black steel, plaster, and negative space—creates an almost-empty gallery where every piece earns its place.",
+  "rationale": [
+   "8m width allows seating and dining to occupy separate, non-overlapping zones; each breathes and has its own focal point.",
+   "Japanese minimalism: quality over quantity, no pattern, no gloss. Pale and mid-oak with matte black steel reflect the architects' precision.",
+   "Low furniture (0.7–0.82m) and high ceilings (2.9m) with sparse styling make the space feel open and calm.",
+   "Focal wall (north, solid) is a gallery backdrop: one sideboard, one canvas. Seating faces it across a simple rug and table.",
+   "Windows on south and west provide natural light; the open view is uncluttered.",
+   "Styling is sparse: an olive tree in one corner, books on the dining sideboard, a single throw on the sofa. No vases, flowers, or decorative clutter.",
+   "Budget ~450k EGP accommodates real oak and steel pieces (Cairo workshops for frames, upholstery, custom finishes)."
+  ],
+  "groups": [
+   {
+    "id": "gallery_focal",
+    "kind": "focal_wall",
+    "intent": "The room's only focal point: a low oak sideboard with a single large canvas above. The sideboard holds a few objects; the canvas is restrained artwork. This is what the seating faces.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Gallery Sideboard",
+       "w": 2.4,
+       "d": 0.5,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top and frame",
+         "hex": "#A68A6E"
+        },
+        {
+         "part": "legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "Mid-oak, natural finish, matte black steel legs",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Large Canvas",
+       "w": 2,
+       "d": 0.04,
+       "h": 1.4,
+       "colors": [
+        {
+         "part": "canvas",
+         "hex": "#F5F3F0"
+        }
+       ],
+       "curved": false,
+       "material": "Matte cotton canvas on timber stretcher",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "reading_seating",
+    "kind": "conversation",
+    "intent": "A quiet seating zone for reading and occasional conversation. Minimal: one low linen sofa, a simple coffee table, side tables for books or tea, and a floor lamp for evening reading.",
+    "arrangement": "sofa_and_one",
+    "pieces": [
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Neutral Wool Rug",
+       "w": 2.4,
+       "d": 3.2,
+       "h": 0.012,
+       "colors": [
+        {
+         "part": "field",
+         "hex": "#E8E4DE"
+        }
+       ],
+       "curved": false,
+       "material": "100% wool, hand-loomed, low pile",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Low Linen Sofa",
+       "w": 2.2,
+       "d": 0.9,
+       "h": 0.72,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#F5F0EB"
+        },
+        {
+         "part": "frame",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "Natural linen upholstery, matte black steel base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Travertine and Steel Table",
+       "w": 1.3,
+       "d": 0.75,
+       "h": 0.42,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D9D4CC"
+        },
+        {
+         "part": "base",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "Honed travertine top, welded black steel base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Oak Side Table",
+       "w": 0.5,
+       "d": 0.5,
+       "h": 0.52,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#A68A6E"
+        },
+        {
+         "part": "legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "Mid-oak, natural finish, matte black steel legs",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "custom": {
+       "name": "Minimal Arc Lamp",
+       "w": 0.35,
+       "d": 0.35,
+       "h": 1.65,
+       "colors": [
+        {
+         "part": "structure",
+         "hex": "#1A1A1A"
+        },
+        {
+         "part": "shade",
+         "hex": "#F5F0EB"
+        }
+       ],
+       "curved": false,
+       "material": "Matte black powder-coated steel, linen shade",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_formal",
+    "kind": "dining",
+    "intent": "Separate dining zone for six, reflecting the architects' precision. A simple oak table with a black steel base, six modest oak chairs with linen seats, a minimal paper pendant overhead, and a low sideboard for service.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Oak Dining Table",
+       "w": 1.8,
+       "d": 1.1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#A68A6E"
+        },
+        {
+         "part": "base",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "Mid-oak top, natural finish, welded black steel base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "custom": {
+       "name": "Oak Dining Chair",
+       "w": 0.48,
+       "d": 0.52,
+       "h": 0.82,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#A68A6E"
+        },
+        {
+         "part": "seat and back",
+         "hex": "#F5F0EB"
+        }
+       ],
+       "curved": false,
+       "material": "Mid-oak frame, linen woven seat and back rest",
+       "owned": false
+      },
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "custom": {
+       "name": "Paper Pendant",
+       "w": 0.55,
+       "d": 0.55,
+       "h": 0.35,
+       "colors": [
+        {
+         "part": "shade",
+         "hex": "#FAFAF8"
+        },
+        {
+         "part": "canopy",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "Washi paper shade, matte black steel canopy",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Dining Sideboard",
+       "w": 1.9,
+       "d": 0.45,
+       "h": 0.82,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#A68A6E"
+        },
+        {
+         "part": "legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "Mid-oak body with two shallow drawers, matte black steel legs",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "Honed travertine, light warm sand, 600×300 mm format, matte finish",
+   "walls": "Limewash plaster, hand-applied, warm off-white tone",
+   "ceiling": "Smooth plaster, matte, warm off-white"
+  },
+  "paint": "#F5F3F0",
+  "soft": {
+   "cushions": [
+    "#F5F0EB"
+   ],
+   "curtain": "#F5F0EB"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.8
+   },
+   {
+    "kind": "books",
+    "on": "sideboard"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

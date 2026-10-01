@@ -153,6 +153,46 @@ gives each part the job it's good at:
 - Loop: design → solve → photograph + score → critique → revise, up to 3 rounds, stop when the critic
   says ready and every gate passes. `engine/scripts/dsc.ts`; traced like the agent.
 
+## The solver as a framework (2026-10-02)
+
+The first solver knew four group kinds in code and placed pieces one at a time with a short list of
+fallbacks; on 34 saved designer specs it placed 85% of what was asked and completed 3 rooms. It is
+now three parts, and only one of them is code:
+
+- **Relations** (`agent/pattern.ts` `Rel`): the vocabulary — against a wall (focal / opposite /
+  window / entry / side / any, along the group's zone or anywhere free), free-standing in the zone,
+  `facing`, `in_front_of`, `beside`, `by` (close, any free side, never in front), `flank` (at its
+  side, turned to it), `above` (hung over it), `over`, `corner`, `under_window`, `around` (seats
+  round a table), `near`, `toward`. Each relation stands for many candidate places. An anchor is a
+  member's role, a slot, `@focal` (what the room looks at) or `@group` (the group's pieces so far).
+- **Patterns** (`data/patterns/index.json`): how designers arrange a kind of group, as data — members
+  (which slots, how many, optional) each with relations in order of preference. A relation whose
+  anchor isn't in the room is skipped, so one pattern covers "with a focal wall" and "without".
+  Eleven so far: focal_wall, conversation, facing_sofas, dining, reading_corner, games_table,
+  storage_wall, entry_console, bed_wall, desk_nook, free. `defaults` gives every slot a natural
+  place, so a piece no member takes stays with its group instead of vanishing. **A new room type or
+  way of arranging is a new pattern — no solver code.** The designer's prompt lists the patterns from
+  this file (`patternGuide`), and a spec piece may carry its own `place` relations.
+- **The arranger** (`agent/arrange.ts`): search. Floor groups get zones along the room in every
+  order (each pattern says which end it prefers: the light, the way in); pieces go in by beam
+  search (anchors keep all their options open, a table shifts to seat everyone); after each group
+  the full checker prunes rooms that block the way; at the end an accessory in an error is moved,
+  then left out, least important first. Hard rules for one piece are `fits` in `room.ts` (the
+  checker's rules plus a clear zone inside every door and arch). Soft: relation preference, zone
+  preference, warnings, groups under 40 cm apart (reported to the designer as advice). Product
+  choice: the designer's made-to-measure piece, the best catalogue match with smaller fallbacks, or
+  — when the catalogue has nothing for the words — the workshop makes it at the usual size.
+- **What couldn't be done is said in design words**: "10 of 14 seats: the table is 2.8 m — a longer
+  table seats more", "left out — in front of a window".
+
+**Iterating on it:** `data/eval/specs/` holds designer specs from past runs; `npx tsx
+engine/scripts/solver-bench.ts [--why] [--warnings] [--plans dir]` replays them with no model
+(¼ s each) and prints placed / complete / valid / seats and why each piece was dropped; plans as
+PNGs to look at. `engine/test/arrange.test.ts` holds the floor (≥ 97% placed, every room valid, a
+bedroom and a games table from patterns alone). Now: **99% placed, 32/34 complete, 34/34 valid**.
+Add a saved spec whenever a run shows a room the solver got wrong; fix the pattern or the relation;
+the bench says whether anything else moved.
+
 ## Evaluation (2026-10-01)
 
 Two instruments, because "valid" and "looks good" are different questions.

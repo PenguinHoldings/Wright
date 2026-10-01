@@ -1,0 +1,215 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec haiku edit-tea-corner",
+ "spec": {
+  "concept": "A gallery for living—minimal, calm, and refining daily ritual",
+  "rationale": [
+   "Quiet home for architects working from home requires a composed, gallery-like setting",
+   "Japanese calm aesthetic: low furniture, natural materials, negative space, one clear focal point",
+   "Separate functional zones (seating, dining, mother's tea corner) without visual clutter or pattern",
+   "Every piece intentional and visible—no sheen, no shortcuts—establishing restraint and taste",
+   "Mid-oak and matte black steel as the only material story, allowing light and plaster surfaces to breathe"
+  ],
+  "groups": [
+   {
+    "id": "focal_wall_north",
+    "kind": "focal_wall",
+    "intent": "Composed focal point anchoring the seating zone: a low, dark-framed sideboard in mid-oak with a single piece of framed black & white photography hung above, setting the gallery-like tone for the whole room",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "custom": {
+       "name": "Minimalist Sideboard",
+       "w": 1.8,
+       "d": 0.45,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "wood",
+         "hex": "#8B7355"
+        },
+        {
+         "part": "steel",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "Mid-oak solid or veneered; black steel U-frame legs, matte finish",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Framed Photograph",
+       "w": 1,
+       "d": 0.05,
+       "h": 1.25,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "Black steel or natural oak frame, matte; fine art paper, no glass glare",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating_main",
+    "kind": "conversation",
+    "intent": "Minimal seating zone: a low sofa and modest coffee table on a jute rug, facing the focal wall. A reading lamp at one end. Side tables at each end, left open for books and air. The arrangement holds but does not fill the space.",
+    "arrangement": "sofa_and_one",
+    "seats": 2,
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "jute rug natural 2.5m minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "query": "low sofa natural linen 2.2m minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "low coffee table oak 0.8m minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "minimal side table oak 0.4m",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "minimal floor lamp black steel linen shade",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "mothers_tea_corner",
+    "kind": "reading_corner",
+    "intent": "Nour's mother's own armchair by the south window—a dedicated seat for daily afternoon tea, complete with its own floor lamp and a small side table. Separate from the main seating, it signals her place in the home.",
+    "pieces": [
+     {
+      "role": "armchair",
+      "query": "low armchair oak natural comfortable",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "minimal floor lamp black steel",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "small side table oak 0.3m",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_zone",
+    "kind": "dining",
+    "intent": "Functional dining for 6: a simple mid-oak table on black steel frame, minimalist wood chairs, a single pendant light above. A small sideboard on one wall holds serving pieces and books. The group is clean and seating-focused.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Minimalist Dining Table",
+       "w": 1.6,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "wood",
+         "hex": "#8B7355"
+        },
+        {
+         "part": "steel",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "Mid-oak solid top on black steel frame, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "minimal wood dining chair oak",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "minimal pendant light black steel geometric",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "low dining sideboard oak natural minimal",
+      "count": 1,
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "light oak parquet or pale honed limestone",
+   "walls": "limewash plaster warm white, matte",
+   "ceiling": "white matte plaster"
+  },
+  "paint": "#f5f5f0",
+  "soft": {
+   "cushions": [
+    "#e8e8e0",
+    "#c4c4c0"
+   ],
+   "curtain": "#faf8f5"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 1.8
+   },
+   {
+    "kind": "table_lamp",
+    "on": "media_unit"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

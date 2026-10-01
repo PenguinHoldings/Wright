@@ -1,0 +1,249 @@
+{
+ "client": "farida",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet who-farida",
+ "spec": {
+  "concept": "A record-collector's mid-century reception: a long rust boucle sofa and one exceptional walnut sling chair gather round a low teak table under a brass arc lamp, facing a teak credenza built to hold the turntable and four hundred records on the N wall. A round teak dining table for four sits toward the door end, lit by a brass pendant. Warm wood, rust, mustard and teal carry the colour — no beige-on-beige, no grey.",
+  "rationale": [
+   "Focal wall N holds the media credenza — the turntable gets pride of place, visible from the archway on entry.",
+   "Sofa faces N across the coffee table, clear of both S windows so natural light washes the seating group instead of sitting behind a blocked sofa.",
+   "One lounge chair instead of a pair (sofa_and_one) — Farida wants one great chair, not a matching set; mid-century sling form echoes the sofa's tapered legs.",
+   "Dining zone placed toward the E/door end, separate from the seating group, small round table so it reads casual — the sofa itself gets used for eating too.",
+   "Colour family: rust + mustard + teak/walnut + a teal accent for depth, cream rug ground — a small, confident palette rather than scattered colour.",
+   "Styling kept light — lamp, one plant, a throw, books, nothing fussy — so the records and the furniture do the talking."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "Teak credenza on the N wall sized to hold the turntable and the record collection, with a large abstract framed piece hung above it.",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "custom": {
+       "name": "Teak record credenza with turntable shelf and record storage",
+       "w": 2,
+       "d": 0.45,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#6B4A33"
+        },
+        {
+         "part": "legs",
+         "hex": "#5B3A29"
+        }
+       ],
+       "curved": false,
+       "material": "solid teak, brass pulls",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Large abstract framed canvas, rust and mustard tones",
+       "w": 1.2,
+       "d": 0.05,
+       "h": 1.6,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#5B3A29"
+        },
+        {
+         "part": "canvas",
+         "hex": "#D9A441"
+        }
+       ],
+       "curved": false,
+       "material": "canvas, walnut frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "lounge",
+    "kind": "conversation",
+    "intent": "Low long rust sofa and one standout walnut sling chair round a low oval teak table on a geometric rug, opening to the N credenza; floor lamp for midnight-on-the-floor light.",
+    "arrangement": "sofa_and_one",
+    "pieces": [
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Low long sofa, rust boucle, slim tapered walnut legs",
+       "w": 2.4,
+       "d": 0.9,
+       "h": 0.72,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#B6502E"
+        },
+        {
+         "part": "legs",
+         "hex": "#5B3A29"
+        }
+       ],
+       "curved": false,
+       "material": "boucle wool, solid walnut legs",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "lounge_chair",
+      "query": "walnut frame leather sling lounge chair tan brown mid-century",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Low oval teak coffee table",
+       "w": 1.1,
+       "d": 0.6,
+       "h": 0.38,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#6B4A33"
+        }
+       ],
+       "curved": false,
+       "material": "solid teak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "small round walnut side table brass accent",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Hand-knotted wool rug, abstract geometric, rust mustard cream",
+       "w": 2.4,
+       "d": 1.7,
+       "h": 0.02,
+       "colors": [
+        {
+         "part": "ground",
+         "hex": "#EFE4D2"
+        },
+        {
+         "part": "pattern",
+         "hex": "#B6502E"
+        }
+       ],
+       "curved": false,
+       "material": "hand-knotted wool",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "brass arc floor lamp warm mid-century",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "Small round teak dining table for four near the door end, brass pendant above, teak chairs with rust woven seats — casual, not formal.",
+    "seats": 4,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Round teak dining table, tapered legs",
+       "w": 1.1,
+       "d": 1.1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#6B4A33"
+        },
+        {
+         "part": "legs",
+         "hex": "#5B3A29"
+        }
+       ],
+       "curved": false,
+       "material": "solid teak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "teak dining chair rust woven cord seat mid-century",
+      "count": 4,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "brass mid-century dome pendant light",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "oak herringbone, warm mid-tone",
+   "walls": "warm white limewash plaster",
+   "ceiling": "smooth plaster white"
+  },
+  "paint": "#F3ECE0",
+  "soft": {
+   "cushions": [
+    "#D9A441",
+    "#B6502E",
+    "#2F6B63"
+   ],
+   "curtain": "#2F6B63"
+  },
+  "styling": [
+   {
+    "kind": "table_lamp",
+    "on": "media_unit"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.8
+   },
+   {
+    "kind": "vase",
+    "on": "media_unit"
+   }
+  ]
+ }
+}

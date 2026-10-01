@@ -1,0 +1,249 @@
+{
+ "client": "mostafa",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "dsc with reference, round 2",
+ "spec": {
+  "concept": "A grand, symmetric family salon built on deep emerald paneled walls with brass picture-rail moulding: a pair of cream linen sofas face each other across a honed-travertine plinth table on a traditional wool rug sized to hold every front leg, anchored at the open ends by carved walnut armchairs upholstered in emerald velvet, with a dark walnut console and flanking gilt-framed landscape paintings on the solid north wall as the room's focal point. A full twelve-seat dining group sits toward the archway end under a low-hung brass and linen chandelier, with emerald velvet dining chairs around a long dark walnut table sized to seat the whole family. Brass, walnut and marble recur throughout; cream and emerald carry the only saturation, kept rich rather than flashy.",
+  "rationale": [
+   "North wall is solid, so it becomes the focal wall for a built console flanked by art, exactly as the reference's double-door wall worked but without an opening to break symmetry",
+   "Facing sofas recreate the reference's two-cream-sofa composition across a marble/travertine table, with carved emerald velvet armchairs standing in for the reference's olive velvet chairs as the room's one saturated colour",
+   "Sofas are now specified as custom 2.0 m two-seat pieces (not the oversized 4-seat catalogue match that overlapped the armchairs) so the facing-sofa group holds its clearances and every front leg lands on an enlarged rug",
+   "The dining table is specified custom at 3.8 m to actually seat twelve instead of the ten the shorter catalogue table fit; the sideboard is dropped from the dining group since it could not be placed there, keeping the group to what fits",
+   "The salon's floor lamp is dropped since the solver could not place it in this room; the group still gets evening light from the console's table lamp",
+   "Dark wood, brass and velvet replace the reference's sage/cream/oak so the room reads emerald-and-walnut grand rather than pale and informal, per the client's dislike of anything flashy or temporary",
+   "No rattan anywhere; all upholstery and frames are velvet, linen, walnut, travertine or brass/gilt"
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "The solid north wall is the room's anchor: a dark walnut console beneath a pair of gilt-framed landscapes, facing the seating group across the rug.",
+    "pieces": [
+     {
+      "role": "console",
+      "query": "dark walnut console table with brass hardware",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "framed classical landscape oil painting gold frame",
+      "count": 2,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "salon",
+    "kind": "conversation",
+    "intent": "Two identical cream linen sofas, sized to leave clear room for the flanking armchairs, face each other across a travertine plinth table on a large wool rug that holds every front leg, opening toward the console on the north wall; carved walnut-and-emerald-velvet armchairs hold the open east and west ends.",
+    "arrangement": "facing_sofas",
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "large hand-knotted wool rug deep emerald and cream traditional pattern, 3.6m x 2.4m",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Travertine plinth coffee table",
+       "w": 1.3,
+       "d": 0.75,
+       "h": 0.35,
+       "colors": [
+        {
+         "part": "stone",
+         "hex": "#d8cdb8"
+        }
+       ],
+       "curved": false,
+       "material": "honed travertine",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Cream linen sofa, classic rolled arm",
+       "w": 2,
+       "d": 0.9,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#e9e2d0"
+        },
+        {
+         "part": "legs",
+         "hex": "#4a3626"
+        }
+       ],
+       "curved": false,
+       "material": "cream linen, walnut legs",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "custom": {
+       "name": "Carved classic armchair",
+       "w": 0.75,
+       "d": 0.75,
+       "h": 0.95,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#4a3626"
+        },
+        {
+         "part": "upholstery",
+         "hex": "#2f4a3e"
+        }
+       ],
+       "curved": false,
+       "material": "carved walnut and velvet",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Stone drum side table",
+       "w": 0.45,
+       "d": 0.45,
+       "h": 0.5,
+       "colors": [
+        {
+         "part": "stone",
+         "hex": "#d8cdb8"
+        }
+       ],
+       "curved": false,
+       "material": "honed marble",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long dark walnut table, sized to seat the full extended family of twelve, in emerald velvet brass-studded chairs, lit by a low brass and linen chandelier.",
+    "seats": 12,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Long dark walnut dining table, seats twelve",
+       "w": 3.8,
+       "d": 1.1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#4a3626"
+        },
+        {
+         "part": "legs",
+         "hex": "#4a3626"
+        }
+       ],
+       "curved": false,
+       "material": "dark walnut",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "emerald velvet dining chair brass nailhead walnut frame",
+      "count": 12,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "custom": {
+       "name": "Brass drum chandelier",
+       "w": 1,
+       "d": 1,
+       "h": 0.6,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#b08d4f"
+        },
+        {
+         "part": "shade",
+         "hex": "#e9e2d0"
+        }
+       ],
+       "curved": false,
+       "material": "brass and linen",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "dark walnut herringbone floor",
+   "walls": "emerald paneled walls, full-height moulding scheme with picture rail",
+   "ceiling": "coffered plaster ceiling with cove lighting"
+  },
+  "paint": "#2f4a3e",
+  "soft": {
+   "cushions": [
+    "#e9e2d0",
+    "#6e6f4e",
+    "#b08d4f",
+    "#e9e2d0"
+   ],
+   "curtain": "#e9e2d0"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 1.9
+   },
+   {
+    "kind": "vase",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "flowers",
+    "on": "dining_table"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "console"
+   },
+   {
+    "kind": "bowl",
+    "on": "side_table"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

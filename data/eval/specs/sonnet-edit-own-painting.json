@@ -1,0 +1,261 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet edit-own-painting",
+ "spec": {
+  "concept": "A gallery you live in: a long run of pale plaster and pale oak, one black-steel spine, and the owned painting as the room's only loud gesture — everything else low, quiet, and sparse.",
+  "rationale": [
+   "N wall is solid and runs the full 8 m — it carries the painting and a single low console, nothing else competes with it.",
+   "Seating sits west, closest to the W window, facing the painting across a bare rug; the group is kept to a sofa and two chairs so it stays light, never crowded.",
+   "Dining sits east, near the archway, with its sideboard on the solid stretch of the E wall south of the door so circulation through the arch stays clear.",
+   "South windows are left unobstructed — no piece backs onto or blocks either one.",
+   "Oak, black steel and plaster-white repeat in every group so the room reads as one family of material, not three furnished zones.",
+   "Styling is placed on exactly three surfaces (console, sideboard, coffee table) and left off the rest, so the bareness the clients asked for actually shows."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A single low console under the owned painting on the N wall — the room's one held breath.",
+    "pieces": [
+     {
+      "role": "console",
+      "custom": {
+       "name": "Low oak console, blackened-steel frame",
+       "w": 2,
+       "d": 0.4,
+       "h": 0.55,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D8C7A6"
+        },
+        {
+         "part": "frame",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak top, blackened steel frame, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Owned painting",
+       "w": 2,
+       "d": 0.05,
+       "h": 1.5,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "oil on canvas, thin black steel frame",
+       "owned": true
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "living",
+    "kind": "conversation",
+    "intent": "A bare, low seating group that opens to the painting across a plain rug — reading light at one end.",
+    "arrangement": "sofa_and_pair",
+    "seats": 5,
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "plain undyed pale wool rug, no pattern, flat weave",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Low oak coffee table",
+       "w": 1.2,
+       "d": 0.6,
+       "h": 0.33,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D8C7A6"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "query": "low profile 3-seat linen sofa, cream, no pattern, slim black steel legs",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low black steel frame lounge chair, undyed linen seat, no pattern",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Small oak side table",
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D8C7A6"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp, linen shade, minimal",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A six-seat oak table near the archway, a sideboard on the solid E wall clear of the door swing, one black pendant overhead.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Oak dining table",
+       "w": 2.2,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D8C7A6"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak, matte, square-edged",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "black steel frame dining chair, woven rush seat, no pattern",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "custom": {
+       "name": "Black steel disc pendant",
+       "w": 0.3,
+       "d": 0.3,
+       "h": 0.25,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "blackened steel, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Oak dining sideboard, black steel legs",
+       "w": 1.8,
+       "d": 0.45,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#D8C7A6"
+        },
+        {
+         "part": "legs",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak, blackened steel legs, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak wide-plank flooring, matte, no pattern",
+   "walls": "limewash plaster, matte, warm off-white",
+   "ceiling": "smooth plaster, matte white"
+  },
+  "paint": "#E8E2D6",
+  "soft": {
+   "cushions": [
+    "#C9BBA0",
+    "#8C8477"
+   ],
+   "curtain": "#E3DCCB"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 2
+   },
+   {
+    "kind": "table_lamp",
+    "on": "console"
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

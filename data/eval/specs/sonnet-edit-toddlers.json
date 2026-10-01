@@ -1,0 +1,301 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet edit-toddlers",
+ "spec": {
+  "concept": "A gallery you live in: one low, quiet seating composition under a single piece of art on the solid north wall, a six-seat oak dining table toward the archway, pale oak and black steel throughout, plaster walls, nothing glazed, nothing sharp at a toddler's height.",
+  "rationale": [
+   "Focal wall is solid N — one long low console holds the room's single art piece; everything else stays empty around it.",
+   "Seating opens toward that wall across a round, edge-eased table so there is no glass and no corner at child height.",
+   "Dining sits toward the E archway, clear of both S windows, with its own sideboard so the two zones each have one anchor and nothing competes.",
+   "Palette held to three tones — pale oak, warm plaster white, black steel/charcoal — so 'few things, each good' reads as a family, not a list.",
+   "No glass, no gloss, no printed pattern anywhere; every made-to-measure edge is specified rounded."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A single low oak console against the solid north wall carrying one textural piece of art — the room's one gesture.",
+    "pieces": [
+     {
+      "role": "console",
+      "custom": {
+       "name": "Low oak console, black steel frame",
+       "w": 2.2,
+       "d": 0.4,
+       "h": 0.42,
+       "colors": [
+        {
+         "part": "top and front",
+         "hex": "#C9B392"
+        },
+        {
+         "part": "frame and legs",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak, blackened steel base, all edges and corners eased round",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large abstract textured plaster or linen canvas artwork, earth tones, matte, no gloss, no frame",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "living",
+    "kind": "conversation",
+    "intent": "A low linen sofa and two lounge chairs open toward the console and art, around an oval oak table on a plain wool rug — the only place to sit and talk.",
+    "arrangement": "sofa_and_pair",
+    "seats": 5,
+    "pieces": [
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Plain undyed wool rug",
+       "w": 3,
+       "d": 2.3,
+       "h": 0.015,
+       "colors": [
+        {
+         "part": "field",
+         "hex": "#E6DFD1"
+        }
+       ],
+       "curved": false,
+       "material": "flatwoven undyed wool, no pattern, no border motif",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Low linen sofa, oak legs",
+       "w": 2.3,
+       "d": 0.92,
+       "h": 0.7,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#D8CFC0"
+        },
+        {
+         "part": "legs",
+         "hex": "#C9B392"
+        }
+       ],
+       "curved": false,
+       "material": "heavy matte linen, solid oak legs, low rounded arms, no piping, no pattern",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "custom": {
+       "name": "Low lounge chair, black steel foot",
+       "w": 0.74,
+       "d": 0.8,
+       "h": 0.68,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#B9B3A8"
+        },
+        {
+         "part": "foot",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "matte linen, blackened steel splayed foot, all edges rounded",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Oval solid-oak low table",
+       "w": 1.1,
+       "d": 0.6,
+       "h": 0.32,
+       "colors": [
+        {
+         "part": "top and legs",
+         "hex": "#C9B392"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak, oiled matte finish, no glass, all corners rounded",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Small round oak side table",
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "top and leg",
+         "hex": "#A98F66"
+        }
+       ],
+       "curved": false,
+       "material": "solid mid oak, single turned leg, rounded top edge",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "minimal black steel floor lamp, linen or paper shade, matte, no gloss",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A six-seat solid-oak table near the archway, a pendant low above it, a long sideboard on the dining wall — the only other place anything happens in this room.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Solid oak dining table, rounded ends, black steel trestle",
+       "w": 2,
+       "d": 1,
+       "h": 0.74,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C9B392"
+        },
+        {
+         "part": "trestle legs",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak top, blackened steel trestle base, all corners and edges eased round",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "minimal solid oak dining chair, black steel frame or oak frame, matte, no pattern, rounded edges",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "custom": {
+       "name": "Low matte black steel pendant",
+       "w": 0.3,
+       "d": 0.3,
+       "h": 0.25,
+       "colors": [
+        {
+         "part": "shade",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "spun blackened steel shade, matte, no glass diffuser",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Long low oak sideboard, black steel legs",
+       "w": 1.8,
+       "d": 0.45,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "carcass and doors",
+         "hex": "#A98F66"
+        },
+        {
+         "part": "legs",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "solid mid oak veneer, blackened steel legs, push-latch doors, no handles, rounded corners",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "wide-plank pale oak flooring, matte oiled, straight lay, no herringbone",
+   "walls": "warm white limewash plaster, matte, trowel finish",
+   "ceiling": "smooth plaster ceiling, matte white, no moulding"
+  },
+  "paint": "#EAE4D9",
+  "soft": {
+   "cushions": [
+    "#D8CFC0",
+    "#B9B3A8",
+    "#4A463F"
+   ],
+   "curtain": "#E4DCCB"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "table_lamp",
+    "on": "console"
+   },
+   {
+    "kind": "bowl",
+    "on": "console"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

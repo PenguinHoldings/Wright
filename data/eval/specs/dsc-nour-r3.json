@@ -1,0 +1,276 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "dsc with reference, round 3",
+ "spec": {
+  "concept": "A gallery the architects live in: one curved cream sofa and two matching tub chairs close around a travertine plinth, facing a single tonal canvas over a long floating oak sideboard on the north wall; a pale-oak dining table for six sits toward the archway under a slim black-steel pendant; walls in raw limewash, floor in pale oak, nothing on display that isn't necessary.",
+  "rationale": [
+   "Seating keeps the reference's 'soft shapes against a hard one' — curved boucle sofa and two tub chairs closed around the travertine plinth table, all cream/travertine/oak, no pattern.",
+   "Black steel pendant and floor lamp replace the reference's warm brass reading — the brief explicitly wants black steel, and brass/gilt reads as gold which is on the never list.",
+   "Dining zone sits toward the E archway, clear of the S windows and off the seating group's rug, so the two zones read as separate rooms within one long reception; table lengthened slightly and chairs set two per long side and one at each end so all six seats place clearly.",
+   "Only one wall carries anything — the N focal wall with art and sideboard — every other wall stays bare, per the gallery brief; sideboard and canvas sized up so the pairing commands the full run of wall rather than reading small against it.",
+   "Floor lamp moved to stand beside the sofa's outer armrest, outside the sofa-to-focal-wall sightline, so the sideboard/art pairing stays the room's first read in both approach views; it is described explicitly as a reading light for the sofa's end, not a free-standing piece in the middle of the room.",
+   "Both tub chairs are specified identically — same dimensions, same upholstery, closed barrel back — and called out as a matching pair with no top opening, to avoid being read as (or substituted for) the stone drum side table; arrangement stays sofa_and_pair so the pair sits opposite one another across the table in a balanced horseshoe.",
+   "A second tall plant/vase near the sofa's open end joins the SW corner olive tree, giving the seating zone the layered height the reference shows beside the sofa.",
+   "Styling kept to a bowl, a vase with a branch, a stack of books and one throw — few things, each one good."
+  ],
+  "groups": [
+   {
+    "id": "focal_wall",
+    "kind": "focal_wall",
+    "intent": "A single long oak sideboard under one large tonal artwork, both sized to command the full run of the north wall — the only wall in the room that holds anything.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Floating oak sideboard",
+       "w": 2.6,
+       "d": 0.42,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "front",
+         "hex": "#c9ab82"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, floating",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Large tonal artwork",
+       "w": 2,
+       "d": 0.05,
+       "h": 1.4,
+       "colors": [
+        {
+         "part": "canvas",
+         "hex": "#d6c8ae"
+        },
+        {
+         "part": "frame",
+         "hex": "#c9ab82"
+        }
+       ],
+       "curved": false,
+       "material": "canvas, oak frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "Curved sofa and two matching tub chairs close around the stone table, opening to the focal wall in a balanced horseshoe; a thick rug underfoot, a drum table at the sofa's end, and the floor lamp standing beside the sofa's outer armrest — off to the side, never between the seating and the focal wall — so the sideboard/art pairing stays the uncontested first read.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Curved boucle sofa",
+       "w": 2.8,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#ece6da"
+        }
+       ],
+       "curved": true,
+       "material": "boucle",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "custom": {
+       "name": "Boucle tub armchair",
+       "w": 0.8,
+       "d": 0.75,
+       "h": 0.7,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#ece6da"
+        }
+       ],
+       "curved": true,
+       "material": "boucle, upholstered barrel back, closed top, no opening",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Travertine plinth table",
+       "w": 1.1,
+       "d": 0.65,
+       "h": 0.32,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d6c8ae"
+        }
+       ],
+       "curved": false,
+       "material": "honed travertine",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Thick cream wool rug",
+       "w": 3.2,
+       "d": 2.4,
+       "h": 0.02,
+       "colors": [
+        {
+         "part": "pile",
+         "hex": "#e4dccd"
+        }
+       ],
+       "curved": false,
+       "material": "hand-knotted wool",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Travertine drum",
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#d6c8ae"
+        }
+       ],
+       "curved": false,
+       "material": "honed travertine, solid drum",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp minimal no shade pattern, standing beside the sofa's outer armrest at its open end, clear of the view toward the focal wall",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A plain pale-oak table for six near the archway, sized so two chairs sit along each long side and one at each end, with a black steel pendant above it; no sideboard here — the one in the seating zone is enough.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Oak dining table",
+       "w": 2.4,
+       "d": 1.1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#c9ab82"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, black steel legs",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "black steel and pale oak dining chair minimal no pattern",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "slim black steel round pendant light minimal matte",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak herringbone flooring, matte",
+   "walls": "raw limewash plaster, warm white",
+   "ceiling": "flat plaster, minimal shadow-gap cornice"
+  },
+  "paint": "#ece6da",
+  "soft": {
+   "cushions": [
+    "#e4dccd",
+    "#6f7652",
+    "#e4dccd"
+   ],
+   "curtain": "#e4dccd"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 2
+   },
+   {
+    "kind": "floor_plant",
+    "on": "seating",
+    "h": 1.8
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "sideboard"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

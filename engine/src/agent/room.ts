@@ -78,7 +78,7 @@ export function box(p: Pick<Piece, 'at' | 'rot' | 'w' | 'd'>): Box {
 }
 
 /** Point on a wall's inner face at distance t along it, pushed `off` into the room. */
-function onWall(room: Room, wall: Wall, t: number, off: number): Vec2 {
+export function onWall(room: Room, wall: Wall, t: number, off: number): Vec2 {
   const { x, y, w, h } = room
   if (wall === 'S') return [x + t, y + off]
   if (wall === 'N') return [x + t, y + h - off]
@@ -133,7 +133,7 @@ export type WallRole = 'focal' | 'window' | 'entry' | 'opposite'
  * longest solid one), where the light and the way in are, and — in a long room — a seating end
  * (toward the light) and a dining end (toward the entry), measured along the focal wall.
  */
-export function anchors(world: RoomWorld): { focal: Wall; window: Wall; entry: Wall; opposite: Wall; seating: number; dining: number; long: boolean } {
+export function anchors(world: RoomWorld): { focal: Wall; window: Wall; entry: Wall; opposite: Wall; seating: number; dining: number; long: boolean; length: number; light: number; door: number } {
   const { room } = world
   const solid = (w: Wall) => wallLength(room, w) - world.openings.filter((o) => o.wall === w).reduce((t, o) => t + (o.to - o.from), 0)
   const entry = world.openings.find((o) => o.kind === 'door')?.wall ?? 'S'
@@ -159,7 +159,7 @@ export function anchors(world: RoomWorld): { focal: Wall; window: Wall; entry: W
   const seatStart = Math.abs(light - 0) + Math.abs(doorT - L) <= Math.abs(light - L) + Math.abs(doorT - 0)
   const seating = long ? (seatStart ? L * 0.28 : L * 0.72) : L / 2
   const dining = long ? (seatStart ? L * 0.74 : L * 0.26) : L / 2
-  return { focal, window, entry, opposite, seating: r2(seating), dining: r2(dining), long }
+  return { focal, window, entry, opposite, seating: r2(seating), dining: r2(dining), long, length: L, light: r2(light), door: r2(doorT) }
 }
 
 const ROLES: readonly string[] = ['focal', 'window', 'entry', 'opposite']
@@ -257,27 +257,42 @@ function place(world: RoomWorld, size: { w: number; d: number; slot: Slot }, whe
   throw new Error('Say where: wall (N/S/E/W or focal/window/entry/opposite), in_zone, facing, in_front_of, beside, corner, under_window, over, centre or at.')
 }
 
+/**
+ * How many sit at a table: about 60 cm a place along each long side (more for a wide chair), and one
+ * at each end when the table is deep enough to sit at.
+ */
+export function seatsAt(table: { w: number; d: number }, chairW: number): { perSide: number; ends: number; total: number } {
+  const long = Math.max(table.w, table.d), short = Math.min(table.w, table.d)
+  const perSide = Math.max(1, Math.floor((long + 0.02) / Math.max(0.6, chairW + 0.08)))
+  const ends = short >= 0.75 ? 2 : 0
+  return { perSide, ends, total: 2 * perSide + ends }
+}
+
 /** Places for n chairs around a table: along both long sides, then one at each end. */
-export function around(table: Piece, n: number, chair: { w: number; d: number }): { at: Vec2; rot: number }[] {
+export function around(table: Piece, n: number, chair: { w: number; d: number }, tuck = true): { at: Vec2; rot: number }[] {
+  // Dining chairs tuck 12 cm under their table; any other seat stands just clear of it.
+  const under = tuck ? 0.12 : -0.08
   const f = front(table.rot), r = rightOf(table.rot)
   const long = Math.max(table.w, table.d), short = Math.min(table.w, table.d)
   // The table's long axis: its width axis (r) if w ≥ d, else its depth axis (f).
   const [ax, ac] = table.w >= table.d ? [r, f] : [f, r]
-  const ends = n >= 10 ? 2 : n % 2 === 1 ? 1 : 0
-  const perSide = Math.ceil((n - ends) / 2)
+  const cap = seatsAt(table, chair.w)
+  // Hosts at the ends of a big table; otherwise the ends take whoever the sides can't (or the odd one).
+  const ends = Math.min(cap.ends, n >= 10 ? 2 : Math.max(n % 2, n - 2 * cap.perSide))
+  const perSide = Math.min(cap.perSide, Math.ceil((n - ends) / 2))
   const pitch = Math.min(0.62, (long - 0.2) / Math.max(1, perSide))
   const out: { at: Vec2; rot: number }[] = []
   const heading = (v: Vec2) => (Math.round((Math.atan2(v[0], v[1]) * 180) / Math.PI) + 360) % 360
   for (const side of [1, -1]) {
     for (let i = 0; i < perSide && out.length < n - ends; i++) {
       const t = -((perSide - 1) * pitch) / 2 + i * pitch
-      const k = short / 2 + chair.d / 2 - 0.12
+      const k = short / 2 + chair.d / 2 - under
       const at: Vec2 = [r2(table.at[0] + ax[0] * t + ac[0] * k * side), r2(table.at[1] + ax[1] * t + ac[1] * k * side)]
       out.push({ at, rot: heading([-ac[0] * side, -ac[1] * side]) })
     }
   }
   for (const side of [1, -1].slice(0, ends)) {
-    const k = long / 2 + chair.d / 2 - 0.1
+    const k = long / 2 + chair.d / 2 - (tuck ? 0.1 : -0.08)
     out.push({ at: [r2(table.at[0] + ax[0] * k * side), r2(table.at[1] + ax[1] * k * side)], rot: heading([-ax[0] * side, -ax[1] * side]) })
   }
   return out.slice(0, n)
@@ -290,6 +305,53 @@ export interface Problem { severity: 'error' | 'warning'; piece?: string; messag
 const TUCK: [Slot, Slot][] = [['dining_chair', 'dining_table'], ['side_table', 'sofa'], ['coffee_table', 'rug']]
 const tucks = (a: Slot, b: Slot) => TUCK.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
 const SEATS: readonly Slot[] = ['sofa', 'armchair', 'lounge_chair', 'bed', 'dining_chair', 'desk']
+
+/**
+ * Would this piece stand here? The hard rules for ONE piece against what's already in the room —
+ * the same rules as `check`, cheap enough to try hundreds of places. Null if it fits, else why not,
+ * in words a designer can use ("overlaps the sofa", "in front of the window").
+ */
+export function fits(world: RoomWorld, p: Piece): string | null {
+  const { room } = world
+  const b = box(p)
+  const over = Math.max(room.x - b.x0, b.x1 - room.x - room.w, room.y - b.y0, b.y1 - room.y - room.h)
+  if (over > 0.02) return 'no room against the walls'
+  if (p.slot === 'wall_art' || p.slot === 'bath_mirror') {
+    const nw = nearestWall(room, p.at)
+    if (nw.gap > 0.15) return 'not on a wall'
+    const o = world.openings.find((x) => x.wall === nw.wall && nw.along + p.w / 2 > x.from + 0.05 && nw.along - p.w / 2 < x.to - 0.05)
+    if (o) return `across the ${o.kind}`
+    // Two things hung on the same stretch of wall.
+    const other = world.pieces.find((q) => (q.slot === 'wall_art' || q.slot === 'bath_mirror') && nearestWall(room, q.at).wall === nw.wall && Math.abs(nearestWall(room, q.at).along - nw.along) < (q.w + p.w) / 2 + 0.1)
+    if (other) return `the wall is taken by the ${other.name}`
+    // And nothing tall standing in front of it.
+    const hidden = world.pieces.find((q) => onFloor(q) && q.h > p.elevation + 0.1 && nearestWall(room, q.at).wall === nw.wall && nearestWall(room, q.at).gap < q.d / 2 + 0.3 && Math.abs(nearestWall(room, q.at).along - nw.along) < (q.w + p.w) / 2 - 0.05)
+    return hidden ? `hidden behind the ${hidden.name}` : null
+  }
+  if (!onFloor(p)) return null
+  for (const q of world.pieces) {
+    if (!onFloor(q) || tucks(p.slot, q.slot)) continue
+    const c = box(q)
+    if (Math.min(b.x1, c.x1) - Math.max(b.x0, c.x0) > 0.02 && Math.min(b.y1, c.y1) - Math.max(b.y0, c.y0) > 0.02) return `overlaps the ${q.name}`
+  }
+  for (const o of world.openings) {
+    for (const s of o.swing) if (Math.min(b.x1, s.x1) - Math.max(b.x0, s.x0) > 0.03 && Math.min(b.y1, s.y1) - Math.max(b.y0, s.y0) > 0.03) return 'in the door swing'
+    // The way in stays clear: nothing within 90 cm inside a door or an arch, across its width.
+    if (o.kind === 'door') {
+      const horiz = o.wall === 'N' || o.wall === 'S'
+      const z: Box = horiz
+        ? { x0: room.x + o.from, x1: room.x + o.to, y0: o.wall === 'S' ? room.y : room.y + room.h - 0.9, y1: o.wall === 'S' ? room.y + 0.9 : room.y + room.h }
+        : { y0: room.y + o.from, y1: room.y + o.to, x0: o.wall === 'W' ? room.x : room.x + room.w - 0.9, x1: o.wall === 'W' ? room.x + 0.9 : room.x + room.w }
+      if (Math.min(b.x1, z.x1) - Math.max(b.x0, z.x0) > 0.05 && Math.min(b.y1, z.y1) - Math.max(b.y0, z.y0) > 0.05) return 'in the way in'
+    }
+    if (o.kind === 'window' && p.h > o.sill + 0.05) {
+      const nw = nearestWall(room, p.at)
+      const span = nw.wall === 'N' || nw.wall === 'S' ? b.x1 - b.x0 : b.y1 - b.y0
+      if (nw.wall === o.wall && nw.gap < 0.9 && nw.along + span / 2 > o.from + 0.05 && nw.along - span / 2 < o.to - 0.05) return 'in front of a window'
+    }
+  }
+  return null
+}
 
 /** Everything wrong with the room, most serious first, each with the number that matters. */
 export function check(world: RoomWorld): Problem[] {
@@ -394,14 +456,18 @@ function walkways(world: RoomWorld): Problem[] {
     // A piece is reachable if any cell along its front edge (just clear of it) was reached.
     return (p: Piece) => {
       const f = front(p.rot), b = box(p)
-      const cx = p.at[0] + f[0] * ((b.x1 - b.x0) / 2 + clear + 0.06), cy = p.at[1] + f[1] * ((b.y1 - b.y0) / 2 + clear + 0.06)
+      // An angled piece's footprint is a square on the room's axes: its corner, not its edge, is what
+      // you step past along its heading (so reach √2 further, or the point lies inside its own clearance).
+      const diag = Math.round(((p.rot % 90) + 90) % 90) !== 0
+      const reachOut = ((b.x1 - b.x0) / 2 + clear + 0.06) * Math.SQRT2
+      const cx = p.at[0] + f[0] * (diag ? reachOut : (b.x1 - b.x0) / 2 + clear + 0.06), cy = p.at[1] + f[1] * (diag ? reachOut : (b.y1 - b.y0) / 2 + clear + 0.06)
       // Anywhere along the whole front will do: you can come to a sofa round either end of its table.
       const half = Math.max(0.3, p.w / 2 - 0.15)
       const r = rightOf(p.rot)
       const hit = (x: number, y: number) => { const i = Math.floor((x - room.x) / step), j = Math.floor((y - room.y) / step); return i >= 0 && j >= 0 && i < nx && j < ny && !!seen[j * nx + i] }
       for (let s = -half; s <= half + 1e-6; s += 0.05) if (hit(cx + r[0] * s, cy + r[1] * s)) return true
       // Or from beside it, at the front half of its depth: you sit down in an armchair from its side.
-      const side = p.w / 2 + clear + 0.06
+      const side = diag ? reachOut : p.w / 2 + clear + 0.06
       for (const sgn of [-1, 1]) for (let t = 0; t <= p.d / 2 + 1e-6; t += 0.05) {
         if (hit(p.at[0] + r[0] * side * sgn + f[0] * t, p.at[1] + r[1] * side * sgn + f[1] * t)) return true
       }

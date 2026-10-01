@@ -137,8 +137,10 @@ const FORMAL = /tufted|wing|classic|rolled-arm|chester|upright|high-back/i
 const RELAXED = /\blow\b|lounge|modular|floor cushion|relaxed|slouch|deep/i
 const LEGGY = /leggy|hairpin|slim|slender|legs?\b/i
 const HEAVY = /\bblock|plinth|solid|chunky|pedestal|drum/i
-const PATTERNED = /kilim|pattern|stripe|check|geometric|print|floral|zellige|herringbone|chevron/i
-const GLOSS = /polished|gloss|lacquer|mirror/i
+// A pattern on a surface: not an art print, and not a lamp of "geometric form".
+const PATTERNED = /kilim|pattern|stripe|\bcheck(ed|s)?\b|checker|geometric (pattern|print|motif|weave|rug|tile)|printed|\b(floral|animal|block)[- ]print|floral|zellige|herringbone|chevron/i
+// A shiny finish: not a mirror on the wall.
+const GLOSS = /polished|gloss|lacquer|mirrored|mirror[- ](finish|polish)/i
 const MATTE = /matte|honed|brushed|satin|limewash|oil/i
 const WOODY = /\boak\b|walnut|wood|timber|veneer|teak|birch|\bash\b|pine|acacia|mango|bamboo|parquet|plank|herringbone/i
 

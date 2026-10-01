@@ -1,0 +1,298 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec haiku edit-toddlers",
+ "spec": {
+  "concept": "A gallery-like reception for two working architects with young children—pale oak, black steel, and matte plaster creating Japanese calm, with distinct conversation and dining zones. Minimal, curated pieces with rounded corners and no glass for safety.",
+  "rationale": [
+   "Japanese minimalism with pale oak and black steel reflects the clients' taste and provides calm for home working",
+   "Gallery aesthetic achieved through minimal, high-quality pieces and clear spatial zones",
+   "Toddler safety integrated: rounded corners on all furniture, no glass, low heights, stable pieces",
+   "Two distinct zones (conversation facing north focal wall, dining in north area) fit the 8×6m room without crowding",
+   "No pattern, no gloss throughout maintains the restrained aesthetic",
+   "Warm neutral palette (pale oak, taupe, cream) with black steel accents creates coherence"
+  ],
+  "groups": [
+   {
+    "id": "focal_wall_north",
+    "kind": "focal_wall",
+    "intent": "Minimal gallery-like focal point on the north wall with a low oak console and a single large artwork above",
+    "pieces": [
+     {
+      "role": "console",
+      "custom": {
+       "name": "Minimal Oak Console with Black Steel Frame",
+       "w": 1.8,
+       "d": 0.5,
+       "h": 0.8,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C9A876"
+        },
+        {
+         "part": "frame",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": true,
+       "material": "Mid-oak top, welded black steel frame, rounded edges",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large abstract or photographic artwork, no pattern, matte finish, 1.5m wide",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "conversation_seating",
+    "kind": "conversation",
+    "intent": "Minimal seating zone facing the focal wall, with low furniture and soft tones for relaxation and reading",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "neutral minimal rug, pale grey or natural wool, 2.8m × 3.5m, matte finish, no pattern",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Low-Profile Oak-Leg Sofa with Rounded Corners",
+       "w": 2.4,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#E8E4DC"
+        },
+        {
+         "part": "legs",
+         "hex": "#C9A876"
+        }
+       ],
+       "curved": true,
+       "material": "Pale cream linen upholstery, mid-oak legs, fully rounded frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Rounded Mid-Oak Coffee Table with Black Steel Frame",
+       "w": 1.2,
+       "d": 0.7,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C9A876"
+        },
+        {
+         "part": "frame",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": true,
+       "material": "Mid-oak top, welded black steel tapered legs, no sharp corners",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "custom": {
+       "name": "Minimal Rounded Armchair with Oak Frame",
+       "w": 0.9,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#D4CACA"
+        },
+        {
+         "part": "frame",
+         "hex": "#C9A876"
+        }
+       ],
+       "curved": true,
+       "material": "Warm taupe linen, mid-oak frame, fully rounded edges",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Minimal Oak Side Table with Black Steel Legs",
+       "w": 0.6,
+       "d": 0.6,
+       "h": 0.55,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C9A876"
+        },
+        {
+         "part": "legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": true,
+       "material": "Mid-oak top, black steel tapered legs, bevelled edges",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "minimal black steel or matte black floor lamp with warm linen shade, 1.6m tall, no pattern",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_area",
+    "kind": "dining",
+    "intent": "Minimal dining zone for six, with oak table and taupe upholstered chairs for family meals and hosting close friends",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Mid-Oak Dining Table for Six with Black Steel Legs",
+       "w": 1.8,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C9A876"
+        },
+        {
+         "part": "legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": true,
+       "material": "Mid-oak, tapered black steel legs, rounded edges throughout for child safety",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "custom": {
+       "name": "Minimal Dining Chair with Oak Frame and Upholstered Seat",
+       "w": 0.5,
+       "d": 0.6,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "seat",
+         "hex": "#D4CACA"
+        },
+        {
+         "part": "back",
+         "hex": "#D4CACA"
+        },
+        {
+         "part": "frame",
+         "hex": "#C9A876"
+        }
+       ],
+       "curved": true,
+       "material": "Mid-oak frame, taupe linen seat, rounded back and edges",
+       "owned": false
+      },
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "minimal metal pendant light, black steel or matte black, warm linen shade, no pattern, 0.5m diameter",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Minimal Oak Sideboard with Black Steel Frame",
+       "w": 1.6,
+       "d": 0.5,
+       "h": 0.9,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C9A876"
+        },
+        {
+         "part": "frame",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "Mid-oak with drawers, black steel frame, minimalist handles",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak herringbone or pale honed limestone, matte finish",
+   "walls": "matte limewash plaster, warm pale off-white",
+   "ceiling": "simple matte plaster, same warm pale white as walls"
+  },
+  "paint": "#FAF8F6",
+  "soft": {
+   "cushions": [
+    "#E8E4DC",
+    "#D4CACA"
+   ],
+   "curtain": "#F0EDE9"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 1.8
+   },
+   {
+    "kind": "books",
+    "on": "console"
+   },
+   {
+    "kind": "vase",
+    "on": "console"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   }
+  ]
+ }
+}

@@ -1,0 +1,165 @@
+{
+  "patterns": [
+    {
+      "id": "focal_wall",
+      "name": "Focal wall",
+      "note": "What the room looks at: a sideboard, console or media unit against the focal wall with art or a mirror above it. The seating faces it.",
+      "claims": "wall",
+      "focal": true,
+      "members": [
+        { "role": "anchor", "slots": ["sideboard", "console", "media_unit", "dresser"], "place": [{ "wall": "focal", "along": "primary" }, { "wall": "focal", "along": "any" }] },
+        { "role": "art", "slots": ["wall_art"], "take": 3, "place": [{ "above": "anchor", "elevation": 1.15 }, { "wall": "focal", "along": "primary" }, { "wall": "focal", "along": "any" }, { "wall": "any", "along": "any", "near": "zone" }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "optional": true, "place": [{ "beside": "anchor", "side": "either", "gap": [0.2, 0.35] }, { "by": "anchor", "gap": [0.2, 0.4] }] }
+      ]
+    },
+    {
+      "id": "conversation",
+      "name": "Conversation group",
+      "note": "A sofa with chairs round a coffee table on a rug: the sofa faces the focal wall across the table, a pair of chairs flanks the table turned to it, side tables at the sofa's ends, a floor lamp by a seat.",
+      "claims": "floor",
+      "weight": 1.15,
+      "prefers": "light",
+      "members": [
+        { "role": "rug", "slots": ["rug"], "place": [{ "in_front_of": "@focal", "distance": [0.9, 0.7, 1.1, 0.5, 1.4], "offset": [0, 0.6, -0.6, 1.2, -1.2] }, { "zone": true, "turn": "parallel" }] },
+        { "role": "table", "slots": ["coffee_table"], "place": [{ "over": "rug" }, { "in_front_of": "@focal", "distance": [1.6, 1.4, 1.9, 1.2] }, { "zone": true, "turn": "parallel" }] },
+        { "role": "sofa", "slots": ["sofa"], "place": [{ "facing": "table", "distance": [0.45, 0.4, 0.55, 0.35] }, { "facing": "@focal", "distance": [2.4, 2.0, 2.8, 1.8, 3.2] }, { "wall": "opposite", "along": "zone" }, { "zone": true, "turn": "parallel" }] },
+        { "role": "sofa2", "slots": ["sofa"], "place": [{ "flank": "table", "side": "either", "gap": [0.45, 0.4, 0.55] }, { "facing": "sofa", "distance": [1.9, 1.7, 2.1, 2.3, 1.5] }, { "wall": "any", "along": "any", "near": "zone" }] },
+        { "role": "chair", "slots": ["armchair", "lounge_chair"], "take": 2, "place": [{ "flank": "table", "side": "each", "gap": [0.45, 0.35, 0.6, 0.8] }, { "flank": "sofa", "side": "each", "gap": [0.3, 0.5] }, { "facing": "sofa", "distance": [2.0, 1.85, 2.2, 1.7], "offset": "pair" }] },
+        { "role": "more", "slots": ["armchair", "lounge_chair"], "take": 2, "place": [{ "facing": "sofa", "distance": [2.0, 1.85, 2.2, 1.7], "offset": "pair" }, { "corner": "any", "near": "zone" }] },
+        { "role": "side", "slots": ["side_table"], "take": 2, "optional": true, "place": [{ "beside": "sofa", "side": "each", "gap": [0.08, 0.15] }, { "beside": ["chair", "sofa2", "more"], "side": "either", "gap": [0.08, 0.15] }, { "by": ["sofa", "chair", "sofa2", "more"], "gap": [0.08, 0.2] }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "take": 2, "optional": true, "place": [{ "beside": ["sofa", "side", "chair", "sofa2"], "side": "either", "gap": [0.12, 0.25] }, { "by": ["sofa", "chair", "sofa2", "side"], "gap": [0.12, 0.3] }, { "corner": "any", "near": "zone" }] }
+      ]
+    },
+    {
+      "id": "facing_sofas",
+      "name": "Facing sofas",
+      "note": "Two sofas facing each other across the coffee table, both side-on to the focal wall, so the group opens to it; chairs close the far end; formal and symmetrical.",
+      "claims": "floor",
+      "weight": 1.3,
+      "prefers": "light",
+      "members": [
+        { "role": "rug", "slots": ["rug"], "place": [{ "in_front_of": "@focal", "distance": [0.9, 0.7, 1.1, 0.5, 1.4], "offset": [0, 0.6, -0.6, 1.2, -1.2] }, { "zone": true, "turn": "parallel" }] },
+        { "role": "table", "slots": ["coffee_table"], "place": [{ "over": "rug" }, { "in_front_of": "@focal", "distance": [1.6, 1.4, 1.9, 1.2] }, { "zone": true, "turn": "parallel" }] },
+        { "role": "sofa", "slots": ["sofa"], "place": [{ "flank": "table", "side": "left", "gap": [0.45, 0.4, 0.55, 0.35] }, { "flank": "rug", "side": "left", "gap": [-0.5, -0.3] }] },
+        { "role": "sofa2", "slots": ["sofa"], "place": [{ "flank": "table", "side": "right", "gap": [0.45, 0.4, 0.55, 0.35] }, { "facing": "sofa", "distance": [1.9, 1.7, 2.1, 2.3] }] },
+        { "role": "chair", "slots": ["armchair", "lounge_chair"], "take": 2, "place": [{ "facing": "table", "distance": [0.5, 0.45, 0.65, 0.8], "offset": "pair" }, { "corner": "any", "near": "zone" }] },
+        { "role": "side", "slots": ["side_table"], "take": 2, "optional": true, "place": [{ "beside": ["sofa", "sofa2"], "side": "either", "gap": [0.08, 0.15] }, { "beside": "chair", "side": "either", "gap": [0.08] }, { "by": ["sofa", "sofa2", "chair"], "gap": [0.08, 0.2] }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "take": 2, "optional": true, "place": [{ "beside": ["sofa", "sofa2", "side", "chair"], "side": "either", "gap": [0.12, 0.25] }, { "by": ["sofa", "sofa2", "chair"], "gap": [0.12, 0.3] }, { "corner": "any", "near": "zone" }] }
+      ]
+    },
+    {
+      "id": "dining",
+      "name": "Dining",
+      "note": "The table free-standing in its own zone with chairs round it (say seats), pendants over it, a sideboard or console on the nearest wall.",
+      "claims": "floor",
+      "weight": 1,
+      "prefers": "entry",
+      "members": [
+        { "role": "table", "slots": ["dining_table"], "place": [{ "zone": true, "turn": "either" }] },
+        { "role": "chairs", "slots": ["dining_chair"], "take": 14, "place": [{ "around": "table" }] },
+        { "role": "pendant", "slots": ["pendant"], "take": 3, "optional": true, "place": [{ "over": "table" }] },
+        { "role": "storage", "slots": ["sideboard", "console"], "optional": true, "place": [{ "wall": "any", "along": "any", "near": "zone" }] },
+        { "role": "rug", "slots": ["rug"], "optional": true, "place": [{ "over": "table" }] },
+        { "role": "art", "slots": ["wall_art"], "take": 2, "optional": true, "place": [{ "above": "storage", "elevation": 1.15 }, { "wall": "any", "along": "any", "near": "zone" }] }
+      ]
+    },
+    {
+      "id": "reading_corner",
+      "name": "Reading corner",
+      "note": "One good chair angled out of a corner by the light, a lamp and a small table beside it: for reading, tea, a quiet seat away from the group.",
+      "claims": "corner",
+      "members": [
+        { "role": "chair", "slots": ["armchair", "lounge_chair"], "place": [{ "corner": "any", "near": "window" }, { "wall": "any", "along": "any", "near": "window" }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "optional": true, "place": [{ "by": "chair", "gap": [0.1, 0.25, 0.4] }] },
+        { "role": "side", "slots": ["side_table"], "optional": true, "place": [{ "by": "chair", "gap": [0.08, 0.2, 0.35] }] }
+      ]
+    },
+    {
+      "id": "games_table",
+      "name": "Games or tea table",
+      "note": "A small table with chairs facing across it, by the window: backgammon, chess, breakfast for two, tea.",
+      "claims": "corner",
+      "members": [
+        { "role": "table", "slots": ["side_table", "coffee_table", "dining_table", "desk", "console"], "place": [{ "wall": "window", "along": "any", "gap": [0.75, 0.6] }, { "wall": "any", "along": "any", "gap": [0.75, 0.6], "near": "window" }] },
+        { "role": "chairs", "slots": ["dining_chair", "armchair", "lounge_chair"], "take": 4, "place": [{ "around": "table" }] },
+        { "role": "pendant", "slots": ["pendant"], "optional": true, "place": [{ "over": "table" }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "optional": true, "place": [{ "beside": "table", "side": "either", "gap": [0.6, 0.8] }, { "corner": "any", "near": "window" }] }
+      ]
+    },
+    {
+      "id": "storage_wall",
+      "name": "Storage wall",
+      "note": "A run of storage side by side along one wall: bookcases, a record wall, display cabinets, wardrobes.",
+      "claims": "wall",
+      "members": [
+        { "role": "storage", "slots": ["wardrobe", "sideboard", "media_unit", "dresser", "console"], "take": 5, "place": [{ "beside": "storage", "side": "either", "gap": [0.02] }, { "wall": "opposite", "along": "any" }, { "wall": "side", "along": "any" }, { "wall": "any", "along": "any" }] },
+        { "role": "art", "slots": ["wall_art"], "take": 2, "optional": true, "place": [{ "above": "storage", "elevation": 1.15 }, { "wall": "any", "along": "any" }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "optional": true, "place": [{ "beside": "storage", "side": "either", "gap": [0.15] }] }
+      ]
+    },
+    {
+      "id": "entry_console",
+      "name": "Entry console",
+      "note": "A console by the way in with a mirror or art above it: where keys land and the room says hello.",
+      "claims": "wall",
+      "members": [
+        { "role": "console", "slots": ["console", "sideboard", "dresser"], "place": [{ "wall": "entry", "along": "any" }, { "wall": "any", "along": "any", "near": "entry" }] },
+        { "role": "art", "slots": ["wall_art", "bath_mirror"], "optional": true, "place": [{ "above": "console", "elevation": 1.15 }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "optional": true, "place": [{ "beside": "console", "side": "either", "gap": [0.15] }] }
+      ]
+    },
+    {
+      "id": "bed_wall",
+      "name": "Bed wall",
+      "note": "The bed centred on the focal wall, a nightstand each side, a rug under its foot, art above the headboard, a bench at the foot.",
+      "claims": "wall",
+      "focal": true,
+      "rooms": ["master", "bedroom"],
+      "members": [
+        { "role": "bed", "slots": ["bed"], "place": [{ "wall": "focal", "along": "centre" }, { "wall": "focal", "along": "any" }, { "wall": "any", "along": "any" }] },
+        { "role": "nightstand", "slots": ["nightstand", "side_table"], "take": 2, "place": [{ "beside": "bed", "side": "each", "gap": [0.05, 0.1] }] },
+        { "role": "rug", "slots": ["rug"], "optional": true, "place": [{ "over": "bed", "ahead": [0.6, 0.4, 0.8] }] },
+        { "role": "bench", "slots": ["console", "sideboard"], "optional": true, "place": [{ "in_front_of": "bed", "distance": [0.1, 0.2] }] },
+        { "role": "art", "slots": ["wall_art"], "take": 2, "optional": true, "place": [{ "above": "bed", "elevation": 1.3 }] },
+        { "role": "pendant", "slots": ["pendant"], "take": 2, "optional": true, "place": [{ "over": "nightstand" }, { "over": "bed" }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "optional": true, "place": [{ "beside": ["nightstand", "bed"], "side": "either", "gap": [0.1] }, { "corner": "any" }] }
+      ]
+    },
+    {
+      "id": "desk_nook",
+      "name": "Desk",
+      "note": "A desk by the window with its chair, a lamp beside it: work, study, a dressing table.",
+      "claims": "corner",
+      "members": [
+        { "role": "desk", "slots": ["desk", "console", "vanity"], "place": [{ "under_window": true }, { "wall": "window", "along": "any" }, { "wall": "any", "along": "any", "near": "window" }] },
+        { "role": "chair", "slots": ["dining_chair", "armchair"], "place": [{ "facing": "desk", "distance": [0.05, 0.15] }] },
+        { "role": "lamp", "slots": ["floor_lamp"], "optional": true, "place": [{ "beside": "desk", "side": "either", "gap": [0.1, 0.25] }] },
+        { "role": "art", "slots": ["wall_art"], "optional": true, "place": [{ "above": "desk", "elevation": 1.2 }] }
+      ]
+    },
+    {
+      "id": "free",
+      "name": "Free",
+      "note": "Anything the other patterns don't cover: each piece goes by its own place (give place relations), or to the natural spot for what it is.",
+      "claims": "none",
+      "members": []
+    }
+  ],
+  "defaults": {
+    "sofa": [{ "wall": "opposite", "along": "zone" }, { "wall": "any", "along": "any", "near": "zone" }],
+    "armchair": [{ "corner": "any", "near": "zone" }, { "wall": "any", "along": "any", "near": "zone" }],
+    "lounge_chair": [{ "corner": "any", "near": "zone" }, { "wall": "any", "along": "any", "near": "zone" }],
+    "coffee_table": [{ "in_front_of": "sofa", "distance": [0.45, 0.4, 0.55] }, { "zone": true }],
+    "side_table": [{ "beside": ["sofa", "armchair", "lounge_chair", "bed"], "side": "either", "gap": [0.08, 0.15] }, { "by": ["sofa", "armchair", "lounge_chair", "bed"], "gap": [0.08, 0.2] }, { "wall": "any", "along": "any", "near": "zone" }],
+    "floor_lamp": [{ "beside": ["sofa", "armchair", "lounge_chair", "side_table", "bed", "desk", "sideboard", "console"], "side": "either", "gap": [0.12, 0.25] }, { "by": ["sofa", "armchair", "lounge_chair", "bed", "desk", "sideboard", "console"], "gap": [0.12, 0.3] }, { "corner": "any", "near": "zone" }, { "wall": "any", "along": "any", "near": "zone" }],
+    "rug": [{ "over": "coffee_table" }, { "over": "dining_table" }, { "zone": true, "turn": "parallel" }],
+    "wall_art": [{ "above": "sideboard", "elevation": 1.15 }, { "above": "console", "elevation": 1.15 }, { "wall": "any", "along": "any", "near": "zone" }],
+    "bath_mirror": [{ "above": "vanity", "elevation": 1.1 }, { "wall": "any", "along": "any" }],
+    "pendant": [{ "over": "dining_table" }, { "over": "coffee_table" }, { "zone": true }],
+    "dining_chair": [{ "around": "dining_table" }, { "facing": "desk", "distance": [0.05] }, { "wall": "any", "along": "any" }],
+    "dining_table": [{ "zone": true, "turn": "either" }],
+    "bed": [{ "wall": "focal", "along": "centre" }, { "wall": "any", "along": "any" }],
+    "nightstand": [{ "beside": "bed", "side": "either", "gap": [0.05] }, { "wall": "any", "along": "any" }],
+    "_": [{ "wall": "any", "along": "any", "near": "zone" }, { "corner": "any" }]
+  }
+}

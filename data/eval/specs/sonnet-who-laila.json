@@ -1,0 +1,214 @@
+{
+ "client": "laila",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet who-laila",
+ "spec": {
+  "concept": "A sun-washed Zamalek reception: linen and pale oak holding the light from both the south windows and the west window, terracotta warming the edges, Teta's walnut sideboard anchoring the north wall as the room's one serious antique note. A gracious seating group for receiving guests sits toward the window light; a long oak table for twelve closes the room at the archway end for Friday lunch.",
+  "rationale": [
+   "Focal wall is solid N, so the sideboard and art go there, read across the whole room from the archway.",
+   "Seating faces north toward the sideboard, placed nearer the S and W windows for daylight on the linen and boucle.",
+   "Dining is the long room's second zone, near the E archway, under a soft pendant, so arrivals move straight into Friday lunch.",
+   "Walnut, pale oak and terracotta are the only strong materials in the room; everything else recedes into linen and warm plaster so the heirloom sideboard and the sun stay the focus.",
+   "No grey, no gold: woods stay walnut-brown and oak-tan, metals are left out, textiles stay linen cream and terracotta clay."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "Teta's walnut sideboard holds the north wall as the room's quiet heirloom, a warm abstract piece above it so the whole room reads toward it from the archway.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Teta's walnut sideboard",
+       "w": 2,
+       "d": 0.45,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#5C3A21"
+        }
+       ],
+       "curved": false,
+       "material": "aged walnut wood",
+       "owned": true
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "warm abstract linen-toned art print pale oak frame",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "A gracious but unstiff seating group for Friday family and formal guests alike, turned to face the sideboard wall, close to the window light.",
+    "arrangement": "sofa_and_pair",
+    "seats": 5,
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "curved linen sofa sand oatmeal rolled arm",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "cane and pale oak armchair cream boucle cushion",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Round oak coffee table",
+       "w": 1,
+       "d": 1,
+       "h": 0.38,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C9A97B"
+        }
+       ],
+       "curved": true,
+       "material": "pale solid oak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Hand-knotted wool rug, cream and terracotta",
+       "w": 3.2,
+       "d": 2.4,
+       "h": 0.02,
+       "colors": [
+        {
+         "part": "ground",
+         "hex": "#EDE2CF"
+        },
+        {
+         "part": "border",
+         "hex": "#C1693F"
+        }
+       ],
+       "curved": false,
+       "material": "hand-knotted wool",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "pale oak round side table",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "natural oak floor lamp linen drum shade",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long pale-oak table for twelve near the archway, lit by a soft woven pendant, for Friday lunch and for husband's guests to be received formally when needed.",
+    "seats": 12,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Extendable pale oak dining table",
+       "w": 3,
+       "d": 1.05,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#CBAE82"
+        }
+       ],
+       "curved": false,
+       "material": "pale solid oak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "woven rush seat pale oak dining chair",
+      "count": 12,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "linen and rattan drum pendant light warm natural",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "wide-plank pale oak flooring, warm wax finish",
+   "walls": "warm limewash plaster, sun-washed cream",
+   "ceiling": "simple painted plaster ceiling, warm white"
+  },
+  "paint": "#E8DCC8",
+  "soft": {
+   "cushions": [
+    "#C1693F",
+    "#EDE2CF",
+    "#B9754C",
+    "#D9CBB4"
+   ],
+   "curtain": "#EDE6D6"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "vase",
+    "on": "dining_table"
+   },
+   {
+    "kind": "flowers",
+    "on": "dining_table"
+   }
+  ]
+ }
+}

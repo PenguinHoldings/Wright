@@ -15,7 +15,7 @@ import { applyMoves } from '../taste/concept'
 import { buyability, BUY_LABEL } from '../buy'
 import { fixedCamera } from './camera'
 import { compositionFor, type Kit, type KitStep } from './kit'
-import { around, check, describePlace, describeRoom, locate, toPlacements, WALLS, worldFor, type Piece, type Problem, type RoomWorld, type Where } from './room'
+import { around, check, describePlace, describeRoom, locate, seatsAt, toPlacements, WALLS, worldFor, type Piece, type Problem, type RoomWorld, type Where } from './room'
 
 export interface Session {
   world: RoomWorld
@@ -33,7 +33,8 @@ export interface Session {
   styling: Styling[]
   /** Soft goods: the sofa's cushions (left to right) and the curtain fabric, as colours. */
   soft: { cushions?: string[]; curtain?: string }
-  /** The last state with no errors (the evert tool). */
+  /** The last state with no errors (the 
+evert tool). */
   checkpoint?: { pieces: Piece[]; styling: Styling[] }
   /** The walls' paint colour over the finish. */
   paint?: string
@@ -263,8 +264,7 @@ function runTool(s: Session, a: Action): string {
       if (!e?.dims) return 'seat: give entry, a chair from search (slot dining_chair)'
       const want = Math.max(2, Math.min(14, a.count ?? s.require.seats ?? 6))
       for (const p of s.world.pieces.filter((x) => x.slot === 'dining_chair' && x.id.startsWith(`${table.id}_c`))) s.world.pieces.splice(s.world.pieces.indexOf(p), 1)
-      const long = Math.max(table.w, table.d)
-      const fit = Math.min(want, 2 * Math.floor((long - 0.1) / (e.dims.w + 0.12)) + (long >= 2.4 ? 2 : 0))
+      const fit = Math.min(want, seatsAt(table, e.dims.w).total)
       let placed = 0
       for (const [i, pos] of around(table, fit, e.dims).entries()) {
         const piece: Piece = { id: `${table.id}_c${i + 1}`, slot: 'dining_chair', entry: e.id, name: e.name, w: e.dims.w, d: e.dims.d, h: e.dims.h, elevation: 0, ...pos }
@@ -393,28 +393,36 @@ export function draftFromKit(s: Session): string[] {
  * made-to-measure piece), then place at the designer's spot or the first alternative that fits.
  * Shared by kits and references — both are compositions written in spatial words.
  */
+/**
+ * The product for a piece the designer described: their made-to-measure piece, or the best catalogue
+ * match — then, for catalogue picks, smaller matches to fall back to when the first doesn't fit the
+ * room. A dining table is as long as the brief's seats need (the workshop makes it if nothing is).
+ */
+export function pickEntries(s: Session, step: Pick<KitStep, 'slot' | 'query' | 'custom' | 'max_w'>, seats = s.require.seats): CatalogEntry[] {
+  const made = (a: Omit<Action, 'tool'>) => { const id = run(s, { tool: 'custom', ...a }).match(/custom\.[a-z0-9-]+/)?.[0]; return id ? productFor(s, id) : undefined }
+  if (step.custom) {
+    const e = made({ slot: step.slot, name: step.custom.name, w: step.custom.w, d: step.custom.d, h: step.custom.h, colors: step.custom.colors, curved: step.custom.curved, material: step.custom.material, owned: (step.custom as { owned?: boolean }).owned ?? false })
+    return e ? [e] : []
+  }
+  const ranked = rankProducts(s, step.slot, step.query ?? '', step.max_w)
+  if (step.slot === 'dining_table' && seats) {
+    // The table the brief needs: long enough to seat everyone (about 60 cm a place, ends for 10+).
+    const need = Math.min(3.6, 0.6 * Math.ceil((seats - (seats >= 10 ? 2 : 0)) / 2) + 0.2)
+    const e = ranked.find((x) => (x.dims?.w ?? 0) >= need - 0.05)
+      // Nothing in the catalogue is long enough: the workshop makes it.
+      ?? made({ slot: 'dining_table', name: `Oak table for ${seats}`, w: Math.round(need * 10) / 10, d: 1.0, h: 0.75, colors: [{ part: 'top', hex: '#d8bf94' }, { part: 'base', hex: '#c9ab7c' }], material: 'solid pale oak' })
+    return e ? [e] : []
+  }
+  const out = ranked.slice(0, 1)
+  const area = (e: CatalogEntry) => (e.dims?.w ?? 1) * (e.dims?.d ?? 1)
+  for (const e of ranked.slice(1, 12)) if (out.length < 3 && area(e) <= area(out[out.length - 1]!) * 0.85) out.push(e)
+  return out
+}
+
 export function laySteps(s: Session, steps: readonly KitStep[]): string[] {
   const log: string[] = []
   for (const step of steps) {
-    let entry: CatalogEntry | undefined
-    if (step.custom) {
-      const r = run(s, { tool: 'custom', slot: step.slot, name: step.custom.name, w: step.custom.w, d: step.custom.d, h: step.custom.h, colors: step.custom.colors, curved: step.custom.curved, material: step.custom.material, owned: (step.custom as { owned?: boolean }).owned ?? false })
-      const id = r.match(/custom\.[a-z0-9-]+/)?.[0]
-      entry = id ? productFor(s, id) : undefined
-    } else if (step.slot === 'dining_table' && s.require.seats) {
-      // The table the brief needs: long enough to seat everyone (about 60 cm a place, ends for 10+).
-      const seats = s.require.seats
-      const need = Math.min(3.6, 0.6 * Math.ceil((seats - (seats >= 10 ? 2 : 0)) / 2) + 0.2)
-      entry = rankProducts(s, 'dining_table', step.query ?? '', step.max_w).find((e) => (e.dims?.w ?? 0) >= need - 0.05)
-      if (!entry) {
-        // Nothing in the catalogue is long enough: the workshop makes it.
-        const r = run(s, { tool: 'custom', slot: 'dining_table', name: `Oak table for ${seats}`, w: Math.round(need * 10) / 10, d: 1.0, h: 0.75, colors: [{ part: 'top', hex: '#d8bf94' }, { part: 'base', hex: '#c9ab7c' }], material: 'solid pale oak' })
-        const id = r.match(/custom\.[a-z0-9-]+/)?.[0]
-        entry = id ? productFor(s, id) : undefined
-      }
-    } else {
-      entry = rankProducts(s, step.slot, step.query ?? '', step.max_w)[0]
-    }
+    const entry = pickEntries(s, step)[0]
     if (!entry) { log.push(`${step.id}: nothing in the palette${step.optional ? ' — left out' : ''}`); continue }
     const dims = entry.dims ?? { w: 1, d: 1, h: 1 }
     if (step.around) {
@@ -422,8 +430,7 @@ export function laySteps(s: Session, steps: readonly KitStep[]): string[] {
       if (!table) { log.push(`${step.id}: no ${step.around.table} to seat around`); continue }
       const want = Math.max(step.around.count, s.require.seats ?? 0)
       // Only as many as truly fit: a chair's width plus a hand's breadth each, two at the ends for 10+.
-      const long = Math.max(table.w, table.d)
-      const fit = 2 * Math.floor((long - 0.1) / (dims.w + 0.12)) + (long >= 2.4 ? 2 : 0)
+      const fit = seatsAt(table, dims.w).total
       const n = Math.min(want, fit)
       around(table, n, dims).forEach((pos, i) => s.world.pieces.push({ id: `${step.id}${i + 1}`, slot: step.slot, entry: entry!.id, name: entry!.name, w: dims.w, d: dims.d, h: dims.h, elevation: 0, ...pos }))
       log.push(`${step.id} ×${n}: ${entry.name}${n < want ? ` (only ${n} fit this table)` : ''}`)

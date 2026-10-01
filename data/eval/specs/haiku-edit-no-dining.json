@@ -1,0 +1,190 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "seats": null,
+ "source": "eval-spec haiku edit-no-dining",
+ "spec": {
+  "concept": "A gallery of calm—two architects' minimal reception where every piece earns its place. Pale and mid oak with black steel anchors a seating zone and a reading corner; plaster walls and low furniture frame the quiet days and rare dinners of people who live by design.",
+  "rationale": [
+   "Japanese restraint: pale oak, black steel, plaster, low furniture—each element chosen, nothing superfluous",
+   "Two zones balanced: facing sofa anchors the N focal wall; a reading chair in the SE corner opens a second sanctuary, no dining table",
+   "Surfaces in calm family: pale plaster walls, pale wood or honed stone floor, matte finishes throughout",
+   "Styling sparse: one tall olive, minimal books, simple vase—objects chosen like in a gallery, not cluttering the air"
+  ],
+  "groups": [
+   {
+    "id": "focal_wall_north",
+    "kind": "focal_wall",
+    "intent": "Anchor the reception with a low, sculptural credenza in light oak and black steel, holding a mirror above—the one thing the room looks at",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "custom": {
+       "name": "Credenza, light oak and blackened steel",
+       "w": 1.8,
+       "d": 0.45,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#D4AF9A"
+        },
+        {
+         "part": "frame",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "light oak (body), blackened steel (frame and legs)",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Plaster-framed mirror, 1.2 m wide",
+       "w": 1.2,
+       "d": 0.05,
+       "h": 0.8,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#E8E6E1"
+        }
+       ],
+       "curved": false,
+       "material": "plaster frame, mirror glass",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "conversation_seating",
+    "kind": "conversation",
+    "intent": "A low, calm seating group: minimal sofa and two reading armchairs turned to the focal wall, with a natural rug and low coffee table between",
+    "arrangement": "sofa_and_pair",
+    "seats": 3,
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "low sofa 2.2 m mid oak frame linen cream minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low armchair mid oak linen cream minimal Japanese",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "low coffee table 1.0 m oak black steel frame minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Wool rug, 2.5 m × 2.0 m, natural jute and cream",
+       "w": 2.5,
+       "d": 2,
+       "h": 0.01,
+       "colors": [
+        {
+         "part": "rug",
+         "hex": "#E0D7CC"
+        }
+       ],
+       "curved": false,
+       "material": "wool blend, flat weave",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "low side table oak 0.5 m minimal",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "floor lamp black steel minimal linen shade cream 1.6 m",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "reading_corner",
+    "kind": "reading_corner",
+    "intent": "A second sanctuary by the SE corner: a low reading lounge facing the window, side table for tea and books, floor lamp for evening light",
+    "pieces": [
+     {
+      "role": "lounge_chair",
+      "query": "low lounge chair mid oak linen cream minimal reading",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "low side table oak 0.45 m minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "floor lamp black steel minimal linen shade cream 1.5 m",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale honed travertine or light ash-toned wood, matte finish—warm and calm underfoot",
+   "walls": "limewash plaster in very pale warm white, matte—gallery calm",
+   "ceiling": "white plaster, simple—breath of air overhead"
+  },
+  "paint": "#F5F2ED",
+  "soft": {
+   "cushions": [
+    "#FFFFF0",
+    "#D4C4B0",
+    "#A89E94"
+   ],
+   "curtain": "#F0E8DD"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 1.8
+   },
+   {
+    "kind": "table_lamp",
+    "on": "media_unit"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "vase",
+    "on": "media_unit"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

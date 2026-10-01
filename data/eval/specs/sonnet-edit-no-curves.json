@@ -1,0 +1,252 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet edit-no-curves",
+ "spec": {
+  "concept": "A gallery you live in: pale rift oak, black steel, raw plaster, everything low and straight-lined. One disciplined seating group facing the north wall, a six-seat oak dining table lit by a single black pendant, nothing else.",
+  "rationale": [
+   "Focal wall is N and runs the full 8m — a long low oak console anchors it with a single black-steel-framed horizontal artwork above, nothing else on that wall.",
+   "Seating sits in the NW two-thirds of the room so the group reads off the focal wall and stays clear of the S windows' light-wash and the W window.",
+   "Dining is pulled to the SE, near the E archway for arrival and clear of both S windows so the table isn't backlit at dinner; the sideboard takes the blank S section of the E wall (0–2.2m), outside the door swing.",
+   "Every piece is low (seat heights ~38–40cm, sideboard ~38cm) to keep sightlines open across the room and the ceiling feeling taller.",
+   "No curcurved forms anywhere: rectilinear sofa and table bodies, straight chair legs, a rectangular rug, a rectangular pendant shade — nothing round in plan or elevation.",
+   "Palette stays to three things — pale oak, black steel, raw plaster white/greige — with one deep charcoal-grey textile accent on cushions and throw, never gold/brass, never gloss, never pattern.",
+   "Styling kept sparse on purpose: one floor plant, one lamp, one bowl, one stack of books — a few good things, not a few of everything."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A long low oak console against the full north wall with one quiet black-framed horizontal artwork above it — the only thing the room looks at.",
+    "pieces": [
+     {
+      "role": "console",
+      "custom": {
+       "name": "Low oak console, black steel frame",
+       "w": 2.4,
+       "d": 0.4,
+       "h": 0.42,
+       "colors": [
+        {
+         "part": "top and front",
+         "hex": "#d9c7a8"
+        },
+        {
+         "part": "frame and legs",
+         "hex": "#1c1c1c"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak veneer on black steel frame, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large horizontal minimalist abstract canvas, raw linen tone, black thin frame, no gloss",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "A quiet low group for two architects: a straight-lined oak-and-boucle-free sofa facing the console across a rectangular rug, a pair of armchairs opening the group to the focal wall, one floor lamp for reading at night.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "low rectilinear sofa, straight arms, pale grey linen upholstery, black steel legs, no curves",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low straight-lined lounge chair, black steel frame, undyed canvas or grey wool seat, no curves",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Low rectangular oak coffee table",
+       "w": 1.1,
+       "d": 0.6,
+       "h": 0.32,
+       "colors": [
+        {
+         "part": "top and legs",
+         "hex": "#c9b48c"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak, square-edged, matte oiled",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Rectangular flatweave rug, plain",
+       "w": 2.6,
+       "d": 1.9,
+       "h": 0.01,
+       "colors": [
+        {
+         "part": "field",
+         "hex": "#e4ddce"
+        }
+       ],
+       "curved": false,
+       "material": "undyed wool flatweave, no pattern",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Black steel side table",
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.42,
+       "colors": [
+        {
+         "part": "frame and top",
+         "hex": "#1c1c1c"
+        }
+       ],
+       "curved": false,
+       "material": "blackened steel, square top",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp, rectangular linen shade or arc-free straight stem, matte black, no gloss",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A six-seat pale oak dining table near the archway, straight black dining chairs, one long black pendant above, a low oak sideboard on the blank stretch of the east wall.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Rectangular pale oak dining table",
+       "w": 2,
+       "d": 1,
+       "h": 0.74,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d9c7a8"
+        },
+        {
+         "part": "legs",
+         "hex": "#1c1c1c"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak top, black steel square legs",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "straight black steel dining chair, slim oak or woven seat, no curves, no gloss",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "long black steel linear pendant light, matte, rectangular profile, no curves",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Low oak dining sideboard, black steel base",
+       "w": 1.8,
+       "d": 0.4,
+       "h": 0.38,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#d9c7a8"
+        },
+        {
+         "part": "base",
+         "hex": "#1c1c1c"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak veneer doors, black steel base, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "wide-plank pale oak flooring, matte, straight-laid",
+   "walls": "raw limewash plaster, fine texture, no sheen",
+   "ceiling": "flat plaster ceiling, matte white, no moulding"
+  },
+  "paint": "#e8e3d8",
+  "soft": {
+   "cushions": [
+    "#e4ddce",
+    "#4a4a4a",
+    "#e4ddce"
+   ],
+   "curtain": "#e4ddce"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "table_lamp",
+    "on": "console"
+   },
+   {
+    "kind": "bowl",
+    "on": "console"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   }
+  ]
+ }
+}

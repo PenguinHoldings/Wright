@@ -1,0 +1,227 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "seats": null,
+ "source": "eval-spec sonnet edit-no-dining",
+ "spec": {
+  "concept": "A gallery you live in: pale rift-oak floor, lime-plastered walls, one long sightline from the archway to a single piece of art on the north wall. Furniture sits low and sparse in black steel and oak, a second quiet corner given over to a lounge chair for reading by the window.",
+  "rationale": [
+   "Focal wall is N and free of openings — the natural place for a low oak console and a single artwork, facing the archway entry on E",
+   "No dining table per brief: the second zone is a reading_corner, tucked into the NE corner, clear of both window walls (S and W) so the sill lines stay uninterrupted",
+   "Conversation group sits on a plain wool rug mid-room, sofa facing N across a low table, two lounge chairs opening the group rather than closing it — keeps circulation from the archway to the reading corner open",
+   "Everything low (seat heights ~38-42cm) to keep sightlines long and the room feeling emptier than it is",
+   "Palette held to oak, black steel, plaster white/greige and one deep charcoal-green textile accent — no pattern, no gloss, nothing brass or shiny per the never-list"
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A long, low oak console against the blank north wall with a single framed piece above it — the one thing the room asks you to look at.",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "custom": {
+       "name": "Low oak console, black steel base",
+       "w": 2.2,
+       "d": 0.4,
+       "h": 0.42,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#d9c7a8"
+        },
+        {
+         "part": "base",
+         "hex": "#1c1c1c"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak veneer, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "single large minimalist ink wash framed art black white",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "Low sofa and a pair of lounge chairs around a plain rug, opening toward the console and art — unhurried, nothing matching too hard.",
+    "arrangement": "sofa_and_pair",
+    "seats": 4,
+    "pieces": [
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Flatweave wool rug, undyed",
+       "w": 3,
+       "d": 2.2,
+       "h": 0.01,
+       "colors": [
+        {
+         "part": "field",
+         "hex": "#e4dcc9"
+        }
+       ],
+       "curved": false,
+       "material": "undyed flatweave wool",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Low oak coffee table, round",
+       "w": 0.9,
+       "d": 0.9,
+       "h": 0.33,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d9c7a8"
+        }
+       ],
+       "curved": true,
+       "material": "solid pale oak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "query": "low linen sofa pale oak legs minimal no pattern",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "lounge_chair",
+      "query": "low black steel frame boucle lounge chair cream",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Black steel side table",
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.38,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#1c1c1c"
+        },
+        {
+         "part": "top",
+         "hex": "#d9c7a8"
+        }
+       ],
+       "curved": false,
+       "material": "blackened steel, oak top",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp paper shade minimal",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "reading",
+    "kind": "reading_corner",
+    "intent": "A second place to sit and read, angled into the free NE corner away from both window walls.",
+    "pieces": [
+     {
+      "role": "lounge_chair",
+      "query": "black steel frame oak lounge chair wool upholstery low",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel reading floor lamp",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Small round oak side table",
+       "w": 0.35,
+       "d": 0.35,
+       "h": 0.4,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d9c7a8"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale rift-sawn oak, wide plank, matte",
+   "walls": "limewash plaster, warm white, matte",
+   "ceiling": "smooth gypsum, matte white, no cornice"
+  },
+  "paint": "#efe9dd",
+  "soft": {
+   "cushions": [
+    "#e4dcc9",
+    "#3f4a3e"
+   ],
+   "curtain": "#e8e2d4"
+  },
+  "styling": [
+   {
+    "kind": "table_lamp",
+    "on": "focal console"
+   },
+   {
+    "kind": "vase",
+    "on": "focal console"
+   },
+   {
+    "kind": "books",
+    "on": "reading side_table"
+   },
+   {
+    "kind": "throw",
+    "on": "seating sofa"
+   },
+   {
+    "kind": "floor_plant",
+    "on": "reading corner",
+    "corner": "NE",
+    "h": 1.9
+   },
+   {
+    "kind": "bowl",
+    "on": "seating coffee_table"
+   }
+  ]
+ }
+}

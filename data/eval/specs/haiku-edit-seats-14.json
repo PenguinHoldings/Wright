@@ -1,0 +1,182 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "seats": 14,
+ "source": "eval-spec haiku edit-seats-14",
+ "spec": {
+  "concept": "A gallery of calm. Two distinct zones—a meditation seating area facing a serene focal wall, and a long communal table for gathered dinners—separated by breathing space, all in pale oak, plaster and matte black steel.",
+  "rationale": [
+   "Japanese minimalism guides every choice: pale oak, black steel, plaster, very few objects, every one considered. Pattern and gloss are excluded entirely.",
+   "Low furniture throughout (seating at 65 cm, tables under 40 cm) creates the floating, breathable gallery feeling Nour and Karim seek.",
+   "The focal wall anchors the north face; southern windows light the dining zone. Seating and dining are visually separated by open floor.",
+   "Matte finishes everywhere (limewash, oak, linen, steel) enforce calm; black steel details provide restraint, never ornament.",
+   "Serving sideboard near dining allows office-scale gatherings without clutter in the living space."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A serene north wall: low pale oak sideboard with black steel base, one large abstract artwork above, nothing else—the room's focal point and the gallery's anchor.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Gallery Sideboard",
+       "w": 1.6,
+       "d": 0.45,
+       "h": 0.42,
+       "colors": [
+        {
+         "part": "frame and doors",
+         "hex": "#C7B299"
+        },
+        {
+         "part": "base legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak with matte black steel base, interior shelving",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "abstract canvas painting cream grey tones minimalist 1.2m",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "Pale oak and cream linen seating facing the focal wall: a low sofa with two matching armchairs angled open, defining a quiet meditation zone.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "low-profile sofa pale oak frame cream linen upholstery",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low lounge armchair pale oak frame cream linen upholstery",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "pale oak coffee table rectangular low profile minimalist",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "query": "pale neutral wool area rug 2.4m",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "low oak side table natural finish minimalist",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "arc floor lamp matte black steel cream linen shade",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long communal oak table for fourteen, positioned to capture southern light, with black steel pendant overhead and a serving sideboard for the office dinners Nour and Karim now host.",
+    "seats": 14,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Communal Dining Table",
+       "w": 2.8,
+       "d": 0.95,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#C7B299"
+        },
+        {
+         "part": "base",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak top with matte black steel trestle base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "oak dining chair natural finish stacked",
+      "count": 14,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "pendant lamp matte black steel minimalist dome 40cm",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "oak sideboard natural finish matte black legs",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "light oak herringbone",
+   "walls": "limewash plaster matte finish",
+   "ceiling": "plaster matte white"
+  },
+  "paint": "#F9F8F6",
+  "soft": {
+   "cushions": [
+    "#FFFBF7",
+    "#F5F1E8"
+   ],
+   "curtain": "#F5F1E8"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.8
+   },
+   {
+    "kind": "table_plant",
+    "on": "sideboard"
+   },
+   {
+    "kind": "books",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   }
+  ]
+ }
+}

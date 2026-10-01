@@ -1,0 +1,198 @@
+{
+ "client": "mostafa",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet who-mostafa",
+ "spec": {
+  "concept": "A grand classic Cairo salon for a large extended family: dark walnut and brass, deep emerald and midnight blue velvet, honed marble underfoot, a symmetrical seating group facing the north wall and a twelve-seat dining table for the Friday gathering.",
+  "rationale": [
+   "North wall is solid and becomes the formal focal wall: a long dark-wood console with a gilt-framed painting above anchors the room the moment guests arrive through the E archway.",
+   "Seating is pulled toward the W half of the room, clear of the S windows and the E door swing, so the sofa and pair open symmetrically toward the console.",
+   "The dining group for twelve sits toward the E/S portion near the archway, close to how a salon would serve a large family without crossing the seating zone.",
+   "Velvet, dark wood, brass and marble carry the brief; nothing rattan or raw concrete/charcoal appears anywhere, including custom pieces."
+  ],
+  "groups": [
+   {
+    "id": "focal_wall",
+    "kind": "focal_wall",
+    "intent": "A dark walnut console with brass inlay against the north wall, a large gilt-framed classical painting centred above it — the room's anchor.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "query": "dark walnut console table with brass inlay and marble top",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large gilt-framed classical oil painting",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "conversation",
+    "kind": "conversation",
+    "intent": "An emerald velvet sofa faced by two deep-blue velvet wingback chairs around a marble-and-brass coffee table on a hand-knotted rug, opening toward the console — generous, symmetrical, built to receive guests.",
+    "arrangement": "sofa_and_pair",
+    "seats": 3,
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "emerald green tufted velvet sofa dark wood legs",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "deep blue velvet wingback armchair brass studs dark wood legs",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "dark wood and brass coffee table with marble top",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Hand-knotted emerald medallion rug",
+       "w": 3,
+       "d": 2.2,
+       "h": 0.02,
+       "colors": [
+        {
+         "part": "field",
+         "hex": "#0B3D2E"
+        },
+        {
+         "part": "medallion",
+         "hex": "#0B2545"
+        },
+        {
+         "part": "border",
+         "hex": "#B8862B"
+        }
+       ],
+       "curved": false,
+       "material": "hand-knotted wool",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "dark walnut side table with brass trim",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "brass floor lamp cream pleated shade",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long dark walnut table seating twelve beneath a brass chandelier, emerald velvet dining chairs, a marble-topped sideboard on the dining wall — the room's true purpose, hosting the extended family.",
+    "seats": 12,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Dark walnut dining table with brass trim",
+       "w": 3.2,
+       "d": 1.3,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#2B1B12"
+        },
+        {
+         "part": "legs",
+         "hex": "#B8862B"
+        }
+       ],
+       "curved": false,
+       "material": "solid walnut with brass trim",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "dark wood dining chair emerald velvet seat brass nailhead trim",
+      "count": 12,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "brass crystal chandelier classical",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "dark walnut dining sideboard brass handles marble top",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "honed dark emperador marble with brass inlay border",
+   "walls": "classic raised plaster panel moulding scheme",
+   "ceiling": "ornate plaster cornice with ceiling medallion"
+  },
+  "paint": "#0B3D2E",
+  "soft": {
+   "cushions": [
+    "#0B2545",
+    "#0B3D2E",
+    "#B8862B"
+   ],
+   "curtain": "#0B2545"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "table_lamp",
+    "on": "focal_wall_sideboard"
+   },
+   {
+    "kind": "vase",
+    "on": "dining_sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "flowers",
+    "on": "dining_table"
+   }
+  ]
+ }
+}

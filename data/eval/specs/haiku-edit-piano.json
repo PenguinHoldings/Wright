@@ -1,0 +1,451 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec haiku edit-piano",
+ "spec": {
+  "concept": "A gallery-like reception where Karim's upright piano in pale oak is the sole focal point—a sculptural object facing which all seating is arranged. Two distinct zones, seating and dining, occupy the space in quiet tones of cream and pale oak, with matte black steel accents as the only visual language. Minimal styling—one floor plant, a few books, a single vase—reinforces calm. The room breathes; every piece is essential, nothing decorative.",
+  "rationale": [
+   "Japanese minimalism demands extreme restraint: the piano as singular focal point, no competing focal art or decorative objects",
+   "Pale oak and matte black steel are the only materials and finishes—a limited, cohesive language that never feels sparse",
+   "Two functional zones (seating + reading, dining) serve the owners' work-from-home lifestyle and rare entertaining",
+   "Gallery aesthetic requires high ceilings (2.9 m), generous spacing, each piece visible and uncluttered",
+   "Low furniture (seating below 0.8 m, tables below 0.5 m) reinforces calm and the Japanese horizontal emphasis",
+   "Matte surfaces throughout (limewash, honed wood, matte steel) reject anything shiny—a key requirement",
+   "Styling on only some surfaces (sideboard, reading table, sofa) prevents visual clutter and maintains breathing room"
+  ],
+  "groups": [
+   {
+    "id": "focal_piano",
+    "kind": "focal_wall",
+    "intent": "Karim's upright piano in pale oak is the reception's singular focal point—a sculptural object positioned on the N wall that all seating faces. A large framed mirror hung above it reflects light and emphasizes its vertical form. The wall behind is bare limewashed plaster in off-white, creating a gallery backdrop. No other art or decorative objects compete.",
+    "pieces": [
+     {
+      "role": "console",
+      "custom": {
+       "name": "Karim's Upright Piano",
+       "w": 1.5,
+       "d": 0.25,
+       "h": 1.25,
+       "colors": [
+        {
+         "part": "case",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "accents",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "solid pale oak case with matte black steel accents and hardware",
+       "owned": true
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Framed Mirror",
+       "w": 1.2,
+       "d": 0.05,
+       "h": 1.8,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#D4A574"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak frame with mirror glass",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating_group",
+    "kind": "conversation",
+    "intent": "A low, minimal seating group in cream and pale oak arranged to face the piano. The rug anchors the arrangement; the sofa and two flanking armchairs form an intimate conversation zone without blocking the view to the focal wall. Minimal styling: a cream throw folded on the sofa, a single floor lamp for evening light.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Minimal Platform Sofa",
+       "w": 2.1,
+       "d": 0.95,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "seat",
+         "hex": "#F5F1E8"
+        },
+        {
+         "part": "frame",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "cream linen seat and back, solid pale oak frame with black steel legs",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "custom": {
+       "name": "Minimal Armchair",
+       "w": 0.8,
+       "d": 0.85,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "seat",
+         "hex": "#FFFAF0"
+        },
+        {
+         "part": "frame",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "off-white linen seat and back, solid pale oak frame with black steel legs",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Low Coffee Table",
+       "w": 1.2,
+       "d": 0.6,
+       "h": 0.4,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "base",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "honed pale oak top, matte black steel base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Minimal Rug",
+       "w": 2.6,
+       "d": 3.5,
+       "h": 0.015,
+       "colors": [
+        {
+         "part": "field",
+         "hex": "#F5F1E8"
+        }
+       ],
+       "curved": false,
+       "material": "cream natural wool, low-pile, matte finish",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Small Side Table",
+       "w": 0.5,
+       "d": 0.5,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "frame",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "honed pale oak top, matte black steel frame",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "custom": {
+       "name": "Arc Floor Lamp",
+       "w": 0.25,
+       "d": 0.25,
+       "h": 1.7,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "matte black steel, minimal form, dimmable warm LED",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_group",
+    "kind": "dining",
+    "intent": "A simple dining arrangement seating 6, positioned toward the room's east to create a distinct dining zone apart from seating. Pale oak table and cream chairs under a black steel pendant. A narrow sideboard on the north wall holds serving pieces, a few books, a single small plant, and a warm table lamp for evening light.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Minimal Dining Table",
+       "w": 1.8,
+       "d": 0.9,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "base",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "honed pale oak top, matte black steel base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "custom": {
+       "name": "Minimal Dining Chair",
+       "w": 0.5,
+       "d": 0.55,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "seat",
+         "hex": "#F5F1E8"
+        },
+        {
+         "part": "frame",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "accents",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "cream linen seat, solid pale oak frame with black steel accents",
+       "owned": false
+      },
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "custom": {
+       "name": "Minimal Pendant Lamp",
+       "w": 0.35,
+       "d": 0.35,
+       "h": 0.25,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "matte black steel, geometric form, dimmable warm LED",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Minimal Sideboard",
+       "w": 1.5,
+       "d": 0.45,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "frame",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "honed pale oak, matte black steel frame and details",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "reading_corner",
+    "kind": "reading_corner",
+    "intent": "A solitary lounge chair angled into the SW corner, oriented toward the window above. A floor lamp and a small table beside it provide light and a surface for tea and a book. This corner is a quiet retreat within the reception, visually separated from both seating and dining zones.",
+    "pieces": [
+     {
+      "role": "lounge_chair",
+      "custom": {
+       "name": "Minimal Lounge Chair",
+       "w": 0.9,
+       "d": 1.1,
+       "h": 0.8,
+       "colors": [
+        {
+         "part": "seat",
+         "hex": "#F5F1E8"
+        },
+        {
+         "part": "frame",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "legs",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "cream linen seat and back, solid pale oak frame with black steel legs",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "custom": {
+       "name": "Reading Arc Lamp",
+       "w": 0.25,
+       "d": 0.25,
+       "h": 1.5,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "matte black steel, adjustable, dimmable warm LED",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Reading Side Table",
+       "w": 0.5,
+       "d": 0.5,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D4A574"
+        },
+        {
+         "part": "frame",
+         "hex": "#1A1A1A"
+        }
+       ],
+       "curved": false,
+       "material": "honed pale oak top, matte black steel frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "Honed mid-tone oak, matte finish, grain visible but not glossy, laid in a simple linear pattern",
+   "walls": "Limewashed plaster, off-white, with subtle surface variation and no sheen; the wall surface breathes and softens light",
+   "ceiling": "Plaster, matte white, unadorned; no crown moulding or trim"
+  },
+  "paint": "#F5F1E8",
+  "soft": {
+   "cushions": [
+    "#F5F1E8",
+    "#FFFAF0",
+    "#EFE6D3"
+   ],
+   "curtain": "#EFE6D3"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 1.8
+   },
+   {
+    "kind": "table_plant",
+    "on": "sideboard"
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   },
+   {
+    "kind": "books",
+    "on": "sideboard"
+   },
+   {
+    "kind": "books",
+    "on": "reading_side_table"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

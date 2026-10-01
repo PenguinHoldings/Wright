@@ -1,0 +1,272 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet base-b",
+ "spec": {
+  "concept": "A gallery you live in: pale oak and black steel float in plaster-white quiet, one long axis from the archway to the N wall gathering a bare seating group, with the dining table set apart near the garden light of the south windows.",
+  "rationale": [
+   "Focal wall (N) holds a single quiet gesture — a low oak console and one framed piece — so the seating has one thing to face, not a wall of objects",
+   "Seating is pulled off the N wall onto its own rug, opening toward the console per sofa_and_pair, keeping the long west run of floor clear and gallery-like",
+   "Dining seats 6 and sits toward the archway/south side so arriving guests reach it without crossing the seating rug, and the table catches the two south windows' daylight",
+   "Everything is low (sofa, table, console) to keep sightlines open across the 8m width — a core Japanese-calm move for a room this size",
+   "Black steel appears only as hardware/frames/lamp bodies — the one material accent against oak and plaster, never a whole surface",
+   "Few pieces, each made-to-measure or sourced for exact proportion, keeps the room from feeling furnished-to-a-budget rather than curated"
+  ],
+  "groups": [
+   {
+    "id": "gallery_wall",
+    "kind": "focal_wall",
+    "intent": "A single long low oak console against the N wall carrying one lamp and one bowl, one framed piece above it — the room's quiet anchor.",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "custom": {
+       "name": "low oak console, black steel legs",
+       "w": 2.2,
+       "d": 0.4,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#D9CBB0"
+        },
+        {
+         "part": "legs",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak veneer, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "framed graphite study, oak frame",
+       "w": 0.9,
+       "d": 0.04,
+       "h": 1.1,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#C9B898"
+        },
+        {
+         "part": "mount",
+         "hex": "#F2EEE6"
+        }
+       ],
+       "curved": false,
+       "material": "paper, oak frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "living_zone",
+    "kind": "conversation",
+    "intent": "Low linen sofa and two chairs open toward the console, a wool rug underfoot, nothing raised above knee height but the floor lamp.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "rug",
+      "custom": {
+       "name": "undyed wool flatweave rug",
+       "w": 3,
+       "d": 2.2,
+       "h": 0.01,
+       "colors": [
+        {
+         "part": "field",
+         "hex": "#E4DCCB"
+        }
+       ],
+       "curved": false,
+       "material": "undyed wool flatweave",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "query": "low linen sofa natural oatmeal no pattern",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low oak frame linen armchair pale",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "low oak coffee table, black steel stretcher",
+       "w": 1.1,
+       "d": 0.6,
+       "h": 0.32,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D9CBB0"
+        },
+        {
+         "part": "stretcher",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "small round oak side table",
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#D9CBB0"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp paper or linen shade no pattern",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_zone",
+    "kind": "dining",
+    "intent": "An oak table for six near the south windows, black steel pendant low above it, a long oak sideboard holding the everyday service.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "oak dining table, black steel apron",
+       "w": 2,
+       "d": 1,
+       "h": 0.74,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#CBB88F"
+        },
+        {
+         "part": "apron",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "mid oak, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "low back oak dining chair natural woven seat no pattern",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "black steel disc pendant matte no gloss",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "long oak sideboard, black steel base",
+       "w": 1.8,
+       "d": 0.42,
+       "h": 0.72,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#CBB88F"
+        },
+        {
+         "part": "base",
+         "hex": "#1C1C1C"
+        }
+       ],
+       "curved": false,
+       "material": "mid oak veneer, blackened steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak herringbone, matte sealed",
+   "walls": "limewash plaster, warm off-white",
+   "ceiling": "smooth plaster, flat white"
+  },
+  "paint": "#EDEAE3",
+  "soft": {
+   "cushions": [
+    "#E4DCCB",
+    "#D9CBB0"
+   ],
+   "curtain": "#EFEAE0"
+  },
+  "styling": [
+   {
+    "kind": "vase",
+    "on": "media_unit"
+   },
+   {
+    "kind": "bowl",
+    "on": "media_unit"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.8
+   }
+  ]
+ }
+}

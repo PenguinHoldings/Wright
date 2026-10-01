@@ -1,0 +1,226 @@
+{
+ "client": "hassan",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec sonnet who-hassan",
+ "spec": {
+  "concept": "A whitewashed Alexandria veranda brought inland: bleached oak and wicker furniture, hand-washable cotton slipcovers, and a blue-and-white stripe running through rugs and cushions, built around a deep fall-asleep sofa facing the console wall, an eight-seat family table, and a quiet backgammon corner tucked by the windows for Hassan's evening game.",
+  "rationale": [
+   "Five grandchildren every Friday means washable cotton slipcovers and durable wicker, never anything precious or fragile.",
+   "Hassan's backgammon ritual gets its own reading_corner by the window pair on S/W, away from the dining table so the game isn't disturbed at dinner.",
+   "The N wall is solid and becomes the single focal point: a low bleached-oak and wicker console under a seascape, so the deep sofa has something to face.",
+   "Eight dining seats need the room's long run; the dining group sits toward the E/door side, clear of the sofa group's rug and the window seating.",
+   "Palette stays to white, chalky blue and natural wicker/oak tones only — no brass, gold, grey or gloss anywhere, including the made-to-measure backgammon table."
+  ],
+  "groups": [
+   {
+    "id": "focal_wall",
+    "kind": "focal_wall",
+    "intent": "A long, low bleached-oak and wicker console against the solid N wall, with a single large framed seascape above it — the one thing the seating faces.",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "query": "bleached oak and wicker low console sideboard, washed finish, woven cane doors",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large framed seascape print, white washed timber frame",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "living_room",
+    "kind": "conversation",
+    "intent": "A deep, slouchy sofa you can fall asleep in, facing the console across a striped rug, with two wicker armchairs turning the group open toward the focal wall.",
+    "arrangement": "sofa_and_pair",
+    "seats": 4,
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "flatweave cotton and jute rug, blue and white stripe",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "round bleached oak coffee table, turned legs",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "query": "deep slipcovered sofa, white washable cotton canvas, loose seat cushions, generous depth",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "wicker and bleached oak armchair, white cotton cushion",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "bleached oak side table, turned leg",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "natural rattan floor lamp, white linen shade",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_room",
+    "kind": "dining",
+    "intent": "The Friday family table: a long bleached-oak table seating eight under a woven pendant, with a cane-fronted sideboard on the dining wall for serving.",
+    "seats": 8,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Family dining table",
+       "w": 2.4,
+       "d": 1.05,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#E8DCC8"
+        },
+        {
+         "part": "legs",
+         "hex": "#E8DCC8"
+        }
+       ],
+       "curved": false,
+       "material": "bleached oak, washed finish",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "wicker dining chair, bleached oak frame, woven rush seat",
+      "count": 8,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "white linen drum pendant, natural rattan trim",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "bleached oak sideboard, cane and rattan door fronts",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "backgammon_corner",
+    "kind": "reading_corner",
+    "intent": "A pair of wicker chairs angled into the free corner by the S and W windows, Hassan's backgammon table set between them for his evening game, a floor lamp for light after dark.",
+    "pieces": [
+     {
+      "role": "lounge_chair",
+      "query": "wicker lounge chair, bleached oak frame, white cotton cushion",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "rattan floor lamp, natural linen shade",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Backgammon games table",
+       "w": 0.65,
+       "d": 0.65,
+       "h": 0.5,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#E8DCC8"
+        },
+        {
+         "part": "inlay",
+         "hex": "#1B3A5C"
+        }
+       ],
+       "curved": false,
+       "material": "bleached oak with inlaid backgammon board",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "bleached oak wide-plank flooring, white-washed finish",
+   "walls": "white plaster with a painted blue and white stripe on the S wall between the windows",
+   "ceiling": "white plaster ceiling with whitewashed exposed wood beams"
+  },
+  "paint": "#F7F4EC",
+  "soft": {
+   "cushions": [
+    "#1B3A5C",
+    "#FFFFFF",
+    "#1B3A5C",
+    "#FFFFFF"
+   ],
+   "curtain": "#F5F2EA"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "on": "floor",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "table_plant",
+    "on": "media_unit"
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "flowers",
+    "on": "dining_table"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "media_unit"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

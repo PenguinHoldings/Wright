@@ -1,0 +1,301 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec haiku base-b",
+ "spec": {
+  "concept": "Uncluttered gallery-living: two zones (seating and dining) unified by pale oak, black steel, and plaster calm. Every piece essential; nothing decorative.",
+  "rationale": [
+   "Long room accommodates separate social and dining moments without collision",
+   "N wall (solid, full length) holds the focal artwork and storage—seating faces north into visual quiet",
+   "S and W windows provide daylight while minimizing glare; dining occupies the southern zone near light",
+   "Pale oak + plaster + black steel frame create an architectural, gallery-like envelope—pure material honesty",
+   "Low furniture (sofa ≤70cm, tables ≤45cm) maintains visual simplicity and opens the ceiling space",
+   "Minimal styling: no pattern, no colour variation—rhythm comes from negative space and material texture alone"
+  ],
+  "groups": [
+   {
+    "id": "focal_piece",
+    "kind": "focal_wall",
+    "intent": "North wall anchors visual attention: pale oak sideboard with black steel base for quiet storage, a framed minimalist print hung above—a single gallery-like focal point.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Pale Oak Sideboard with Black Steel Base",
+       "w": 2,
+       "d": 0.45,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "panels",
+         "hex": "#d3c4b4"
+        },
+        {
+         "part": "base",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak veneer on plywood, welded black steel frame base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "Framed Minimalist Landscape Print",
+       "w": 0.9,
+       "d": 0.04,
+       "h": 1.1,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#2a2a2a"
+        },
+        {
+         "part": "mat_border",
+         "hex": "#f5f3f0"
+        }
+       ],
+       "curved": false,
+       "material": "oak frame, archival print on cotton paper",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "seating_zone",
+    "kind": "conversation",
+    "intent": "Open seating for quiet moments and rare guests: a low cream sofa and pair of lounge chairs frame a minimal oak coffee table across a neutral rug, all facing the focal wall.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "natural cream beige jute linen rug 3m x 2m minimal textured",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "query": "low 2-seater sofa cream ivory linen minimal oak base 65cm height",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low lounge armchair pale linen oak wood frame modern minimal",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Pale Oak Minimal Coffee Table",
+       "w": 1.2,
+       "d": 0.6,
+       "h": 0.4,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d3c4b4"
+        },
+        {
+         "part": "base",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak top, black steel welded frame base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Oak Side Table",
+       "w": 0.5,
+       "d": 0.5,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d3c4b4"
+        },
+        {
+         "part": "base",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, black steel frame",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "black steel tripod floor lamp linen shade warm 2700K minimal matte",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining_zone",
+    "kind": "dining",
+    "intent": "Separate dining group for six close friends: pale oak table with black steel base, six minimal chairs, a single pendant above, modest sideboard for serving and storage.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "natural jute cream beige rug 2.5m x 2.5m minimal",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Pale Oak Dining Table",
+       "w": 1.6,
+       "d": 0.9,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d3c4b4"
+        },
+        {
+         "part": "base",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak top, black steel welded frame base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "minimal oak frame dining chair linen upholstered seat pale wood",
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "minimal pendant light black steel warm white linen shade matte",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Compact Pale Oak Dining Sideboard",
+       "w": 1.5,
+       "d": 0.4,
+       "h": 0.8,
+       "colors": [
+        {
+         "part": "panels",
+         "hex": "#d3c4b4"
+        },
+        {
+         "part": "base",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak veneer, black steel base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "reading_nook",
+    "kind": "reading_corner",
+    "intent": "Quiet alcove by the west window: a single low lounge chair angled to face inward and catch afternoon light, accompanied by a minimal side table and warm floor lamp for evening reading.",
+    "pieces": [
+     {
+      "role": "lounge_chair",
+      "query": "minimal low oak lounge chair pale linen seat modern 65cm height",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Small Oak Side Table",
+       "w": 0.45,
+       "d": 0.45,
+       "h": 0.4,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#d3c4b4"
+        },
+        {
+         "part": "base",
+         "hex": "#1a1a1a"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, black steel base",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "minimal arc floor lamp black steel warm white linen shade matte",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "honed limestone pale cream matte finish",
+   "walls": "natural lime plaster warm off-white matte finish",
+   "ceiling": "lime plaster warm off-white matte finish"
+  },
+  "paint": "#f9f8f5",
+  "soft": {
+   "cushions": [
+    "#e8e8e0",
+    "#e8e8e0",
+    "#e8e8e0",
+    "#e8e8e0"
+   ],
+   "curtain": "#f5f3f0"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 2
+   },
+   {
+    "kind": "books",
+    "on": "sideboard"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "side_table"
+   }
+  ]
+ }
+}

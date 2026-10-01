@@ -1,0 +1,191 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "seats": 14,
+ "source": "eval-spec sonnet edit-seats-14",
+ "spec": {
+  "concept": "A gallery you live in: pale oak, black steel, and plaster, with a long communal table at its heart — bare enough for two architects, generous enough for the whole office.",
+  "rationale": [
+   "Focal wall (N) holds a single low oak console under one quiet piece of art — the one thing the room points at.",
+   "Conversation group sits low and close to the focal wall, kept small and tight so the room reads as mostly empty floor.",
+   "Dining zone runs the long way across the room, away from the door swing, with a sideboard slotted into the one gap between the south windows.",
+   "Material family stays to two: pale/mid oak and matte black steel, on plaster and undyed wool — nothing shiny, nothing patterned.",
+   "Styling is sparse on purpose: one plant, one lamp, one bowl, one throw — never covering every surface."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A single long low console against the north wall with one restrained piece of art above it — what the seating faces.",
+    "pieces": [
+     {
+      "role": "media_unit",
+      "query": "long low pale oak console black steel legs minimal no handles",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "framed oak-strip abstract panel, tonal",
+       "w": 1.6,
+       "d": 0.05,
+       "h": 1,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#2A2A28"
+        },
+        {
+         "part": "panel",
+         "hex": "#C9BFA8"
+        }
+       ],
+       "curved": false,
+       "material": "oak and linen, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "lounge",
+    "kind": "conversation",
+    "intent": "A small, low seating group facing the console across a bare wool rug — just enough for the two of them and a few friends, nothing more.",
+    "arrangement": "sofa_and_pair",
+    "seats": 4,
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "low linen sofa pale oak legs minimal no pattern",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "low lounge chair black steel frame oak seat",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "low round oak coffee table black steel base",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "small round black steel side table",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "slim black steel floor lamp paper or linen shade",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "query": "undyed flatweave wool rug natural plain",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long oak table for fourteen under a single black steel pendant line, with a low sideboard on the south wall for service.",
+    "seats": 14,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "long mid-oak dining table, black steel trestle base",
+       "w": 4.2,
+       "d": 1.1,
+       "h": 0.74,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#B99A6B"
+        },
+        {
+         "part": "base",
+         "hex": "#2A2A28"
+        }
+       ],
+       "curved": false,
+       "material": "solid mid oak, matte black steel",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "black steel frame pale oak seat minimal dining chair no pattern",
+      "count": 14,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "long linear black steel pendant light minimal matte",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "low pale oak sideboard black steel legs no handles",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak herringbone wood flooring, matte finish",
+   "walls": "smooth lime plaster, warm white",
+   "ceiling": "flat painted plaster, matte white"
+  },
+  "paint": "#EDE7DA",
+  "soft": {
+   "cushions": [
+    "#D8D2C4",
+    "#BFB8A8"
+   ],
+   "curtain": "#E4DED0"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "table_lamp",
+    "on": "media_unit"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   }
+  ]
+ }
+}

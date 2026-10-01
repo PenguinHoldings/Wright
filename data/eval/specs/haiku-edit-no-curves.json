@@ -1,0 +1,371 @@
+{
+ "client": "nour",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec haiku edit-no-curves",
+ "spec": {
+  "concept": "A minimal gallery-home: two zones of disciplined calm — seating and reading in the south facing the focal wall, dining in the north — framed by warm plaster and pale oak, with black steel geometry as the only detail.",
+  "rationale": [
+   "The north focal wall holds a single minimal sideboard with art: the room's only focal point, freed of clutter.",
+   "Seating faces north, anchored by a pale rug and low oak-steel conversation group; sofa and pair arrangement opens to the focal wall.",
+   "A quiet reading corner in the west (oak lounge chair, steel floor lamp, single side table) supports their reading habit without fragmentation.",
+   "Dining for six in the north, table positioned to open the room; pendant light is minimal; sideboard on west wall avoids competing with the focal wall.",
+   "Every piece: oak frame with black steel or pale linen upholstery, no curves, no pattern. Styling is sparing (vase on sideboard, books on shelves, one olive tree in corner).",
+   "Plaster walls in warm white, pale oak flooring, minimal color palette (oak + black + cream + white) creates a gallery calm.",
+   "Height is low (0.75 m sofas, 0.75 m dining table, 0.8 m sideboards) so the room breathes and feels tranquil despite its 8 m length."
+  ],
+  "groups": [
+   {
+    "id": "focal_wall",
+    "kind": "focal_wall",
+    "intent": "A single minimalist focal point: low oak sideboard with black steel frame, crowned by a simple geometric abstract piece. This is what seating faces.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Oak sideboard with black steel frame",
+       "w": 2,
+       "d": 0.45,
+       "h": 0.8,
+       "colors": [
+        {
+         "part": "top and body",
+         "hex": "#B8956A"
+        },
+        {
+         "part": "frame and legs",
+         "hex": "#0D0D0D"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, black steel frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "geometric black white abstract art square minimalist framed steel",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "conversation",
+    "kind": "conversation",
+    "intent": "Seating zone facing the focal wall: low oak-and-steel sofa with pair of flanking armchairs, centered on a pale rug. Coffee table and side lamps complete the group.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Oak frame sofa, linen upholstery",
+       "w": 2,
+       "d": 0.85,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#B8956A"
+        },
+        {
+         "part": "upholstery",
+         "hex": "#E8E4DD"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak frame, natural linen upholstery",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "custom": {
+       "name": "Oak frame armchair, linen upholstery",
+       "w": 0.75,
+       "d": 0.85,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#B8956A"
+        },
+        {
+         "part": "upholstery",
+         "hex": "#E8E4DD"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak frame, natural linen upholstery",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Oak-top coffee table with black steel frame",
+       "w": 1.2,
+       "d": 0.65,
+       "h": 0.35,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#B8956A"
+        },
+        {
+         "part": "frame",
+         "hex": "#0D0D0D"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak top, black steel frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Pale linen area rug",
+       "w": 2.5,
+       "d": 2,
+       "h": 0.01,
+       "colors": [
+        {
+         "part": "rug",
+         "hex": "#E8E4DD"
+        }
+       ],
+       "curved": false,
+       "material": "100% linen, natural weave, matte",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Oak side table",
+       "w": 0.5,
+       "d": 0.45,
+       "h": 0.5,
+       "colors": [
+        {
+         "part": "table",
+         "hex": "#B8956A"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, matte finish",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "black steel floor lamp linen shade cylindrical minimalist",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "reading_corner",
+    "kind": "reading_corner",
+    "intent": "A quiet alcove in the west with a low lounge chair, floor lamp, and minimal side table. An olive tree anchors the corner without filling it.",
+    "pieces": [
+     {
+      "role": "lounge_chair",
+      "custom": {
+       "name": "Oak frame lounge chair, linen upholstery",
+       "w": 1,
+       "d": 0.95,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#B8956A"
+        },
+        {
+         "part": "upholstery",
+         "hex": "#E8E4DD"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak frame, natural linen upholstery",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Oak side table",
+       "w": 0.45,
+       "d": 0.45,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "table",
+         "hex": "#B8956A"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, matte finish",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "black steel floor lamp linen shade minimalist",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "Dining for six: linear oak table with black steel frame, surrounded by six matching chairs, under a minimal pendant. Sideboard on west wall provides bar and visual balance.",
+    "seats": 6,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Oak dining table with black steel frame, seats 6",
+       "w": 2,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#B8956A"
+        },
+        {
+         "part": "frame",
+         "hex": "#0D0D0D"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak top, black steel frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "custom": {
+       "name": "Oak frame dining chair, linen seat",
+       "w": 0.45,
+       "d": 0.5,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "frame",
+         "hex": "#B8956A"
+        },
+        {
+         "part": "seat",
+         "hex": "#E8E4DD"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak frame, linen seat, black steel legs",
+       "owned": false
+      },
+      "count": 6,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "minimalist pendant lamp black steel matte cylindrical geometric",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Oak sideboard with black steel frame",
+       "w": 1.6,
+       "d": 0.45,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "top and body",
+         "hex": "#B8956A"
+        },
+        {
+         "part": "frame and legs",
+         "hex": "#0D0D0D"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak, black steel frame",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak herringbone or wide plank, matte natural finish",
+   "walls": "warm white plaster, smooth matte lime finish",
+   "ceiling": "pale matte plaster, warm white"
+  },
+  "paint": "#F5F3F0",
+  "soft": {
+   "cushions": [
+    "#E8E4DD"
+   ],
+   "curtain": "#E8E4DD"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.8
+   },
+   {
+    "kind": "table_plant",
+    "on": "dining sideboard"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "dining sideboard",
+    "h": 0.5
+   },
+   {
+    "kind": "vase",
+    "on": "focal wall sideboard",
+    "h": 0.3
+   },
+   {
+    "kind": "books",
+    "on": "dining sideboard"
+   },
+   {
+    "kind": "flowers",
+    "on": "focal wall sideboard"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   }
+  ]
+ }
+}

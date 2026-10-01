@@ -1,0 +1,273 @@
+{
+ "client": "laila",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "dsc with reference, round 2",
+ "spec": {
+  "concept": "Teta's Zamalek warmth translated into sun-washed cream and travertine: one curved bouclé sofa and two tub chairs close around a heavy stone table on the west side, facing a bare north wall where her walnut sideboard sits under one large tonal canvas; a long pale-oak table for twelve opens east toward the archway, lit by a soft linen pendant, with a tall olive tree anchoring the window corner.",
+  "rationale": [
+   "Kept the reference's tone-on-tone cream/travertine/oak palette but swapped its oak sideboard for the client's own inherited walnut piece, marked owned so it costs nothing and reads as the room's one heirloom note",
+   "Conversation group sits toward the W window wall so the sofa's back takes the window light and the group still opens fully to the N focal wall across the room",
+   "Dining for twelve runs along the open E/S side near the archway so Friday lunch doesn't cut through the seating group, with its own pendant rather than a second sideboard since the walnut piece is the room's only sideboard",
+   "No brass, gilt or mirror anywhere — focal wall holds a flat tonal canvas (matte wood frame, no glass/reflective surface), and the pendant/floor lamp are specified in oak/linen, respecting the never-gold rule and keeping the N wall a single calm composition rather than a second reflected scene",
+   "Accent textiles moved from olive to a muted terracotta per the brief's 'touch of terracotta,' with olive now reserved only for the planting as in the reference's palette-by-share",
+   "Tall olive tree kept in the SW corner, the true window corner where the S and W windows meet, so it anchors the seating group with height exactly as in the reference",
+   "Added a second layered object (books on the coffee table, a small bowl on the side table) so the room reads lived-in like the reference's layered-but-calm styling, without crowding the bare focal wall"
+  ],
+  "groups": [
+   {
+    "id": "focal_wall",
+    "kind": "focal_wall",
+    "intent": "The N wall is the room's one gesture: Teta's low walnut sideboard, bare but for a vase and bowl, with a single large tonal canvas above it — flat, matte, no glass or mirror — nothing else on this wall.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Teta's walnut sideboard",
+       "w": 2.4,
+       "d": 0.45,
+       "h": 0.85,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#6b4a33"
+        },
+        {
+         "part": "top",
+         "hex": "#5c3f29"
+        }
+       ],
+       "curved": false,
+       "material": "aged walnut wood",
+       "owned": true
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "wall_art",
+      "query": "large tonal abstract canvas painting, matte wood frame, flat textile canvas, cream beige tones, not a mirror, no glass, no gold frame",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   },
+   {
+    "id": "conversation",
+    "kind": "conversation",
+    "intent": "A curved cream bouclé sofa and two bouclé tub chairs close around a heavy travertine plinth table on a thick wool rug, backs to the W window, opening toward the N focal wall; soft shapes against the one hard stone piece.",
+    "arrangement": "sofa_and_pair",
+    "pieces": [
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Thick cream wool rug",
+       "w": 3.2,
+       "d": 2.4,
+       "h": 0.02,
+       "colors": [
+        {
+         "part": "pile",
+         "hex": "#e4dccd"
+        }
+       ],
+       "curved": false,
+       "material": "hand-knotted wool",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "Travertine plinth coffee table",
+       "w": 1.3,
+       "d": 0.8,
+       "h": 0.35,
+       "colors": [
+        {
+         "part": "stone",
+         "hex": "#d6c8ae"
+        }
+       ],
+       "curved": false,
+       "material": "honed travertine",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "sofa",
+      "custom": {
+       "name": "Curved boucle sofa",
+       "w": 2.8,
+       "d": 1,
+       "h": 0.8,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#ece6da"
+        }
+       ],
+       "curved": true,
+       "material": "cream bouclé",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "custom": {
+       "name": "Boucle tub chair",
+       "w": 0.85,
+       "d": 0.8,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "upholstery",
+         "hex": "#ece6da"
+        }
+       ],
+       "curved": false,
+       "material": "cream bouclé",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "custom": {
+       "name": "Travertine drum side table",
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.45,
+       "colors": [
+        {
+         "part": "stone",
+         "hex": "#d6c8ae"
+        }
+       ],
+       "curved": false,
+       "material": "honed travertine",
+       "owned": false
+      },
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "floor_lamp",
+      "query": "pale oak floor lamp linen drum shade",
+      "count": 1,
+      "optional": true
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long pale-oak table seats the whole Friday-lunch family of twelve on woven cane chairs near the archway, a soft linen pendant low over the table, gracious enough for her husband's guests without feeling formal.",
+    "seats": 12,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Long pale oak dining table",
+       "w": 3.2,
+       "d": 1.1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#c9ab82"
+        }
+       ],
+       "curved": false,
+       "material": "pale oak",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "woven cane dining chair pale oak frame linen seat",
+      "count": 12,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "linen drum pendant light oak detail",
+      "count": 1,
+      "optional": false
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "honed travertine tile, large format",
+   "walls": "warm lime plaster, cream",
+   "ceiling": "painted plaster, subtle perimeter cove moulding"
+  },
+  "paint": "#ece6da",
+  "soft": {
+   "cushions": [
+    "#e4dccd",
+    "#b5693f",
+    "#ece6da",
+    "#e4dccd"
+   ],
+   "curtain": "#e4dccd"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 2
+   },
+   {
+    "kind": "vase",
+    "on": "sideboard"
+   },
+   {
+    "kind": "table_plant",
+    "on": "sideboard"
+   },
+   {
+    "kind": "books",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "vase",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "bowl",
+    "on": "side_table"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "side_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "flowers",
+    "on": "dining_table"
+   }
+  ]
+ }
+}
