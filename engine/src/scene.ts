@@ -6,7 +6,7 @@ import { pieceFor } from './resolve'
 import { planGeometry, type PlacedOpening, type WallSegment } from './geometry'
 import { RECIPES } from './recipes'
 import { styleRooms, type SceneDecor } from './decor'
-import { standIn } from './library'
+import { generatedAsset, standIn } from './library'
 import { servicePoints } from './package/services'
 import { recolour } from './taste/palette'
 import type { Profile } from './taste/profile'
@@ -178,14 +178,16 @@ export function compileScene(r: ResolvedDesign): SceneModel {
       const model = modelFor(e, dims, r.design.taste)
       // A real model has no cord: hang its shade ~0.75 m below the ceiling.
       const elevation = p.slot !== 'pendant' ? p.elevation
-        : e.asset || standIn(e) ? Math.max(2.0, plan.wallHeight - 0.75 - dims.h)
+        : e.asset || generatedAsset(e) || standIn(e) ? Math.max(2.0, plan.wallHeight - 0.75 - dims.h)
         : plan.wallHeight - (model.params.height ?? 0.9)
       // No real model: a look-matched library scan stands in, unless taste recoloured the piece
       // (the scan would then show the wrong colours).
-      const stand = e.asset ? null : JSON.stringify(model.colors) === JSON.stringify(e.model?.colors) ? standIn(e) : null
+      // The product's own shape, generated from its photograph, in whatever colours it is shown in.
+      const gen = e.asset ? null : generatedAsset(e, model.colors)
+      const stand = e.asset || gen ? null : JSON.stringify(model.colors) === JSON.stringify(e.model?.colors) ? standIn(e) : null
       items.push({
         id: `${x.room.id}.${p.slot}.${n}`, roomId: x.room.id, slot: p.slot, catalogId: e.id, name: e.name, material: `${e.name} ${e.description}`,
-        model, asset: e.asset ?? stand, ...(stand ? { illustrative: true } : {}), dims, at: p.at, rot: p.rot, elevation,
+        model, asset: e.asset ?? gen ?? stand, ...(stand ? { illustrative: true } : {}), dims, at: p.at, rot: p.rot, elevation,
       })
     }
     x.layout.fixtures.forEach((f, i) => {

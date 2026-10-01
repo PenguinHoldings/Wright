@@ -21,3 +21,6 @@ backend/.cache/
 
 # evaluation runs (engine/scripts/eval-run.ts)
 .eval/
+
+# Generated models (scripts/mesh/generate.py): meshes stay local until they have a host; data/generated.json lists them
+backend/data/generated/

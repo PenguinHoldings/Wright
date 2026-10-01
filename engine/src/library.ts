@@ -6,7 +6,9 @@
  *   The bill, spec and price stay the catalog entry's; only the picture changes, and only where
  *   the scan suits the look (a leather lounge chair is not a Sand & Linen chair).
  */
+import generated from '../../data/generated.json'
 import data from './library-data.json'
+import { affirmed, mainColour } from './taste/tagger'
 import type { AssetRef, CatalogEntry } from './types'
 
 /** `stretch`: modelled to be built to any size (scripts/hero.mjs), so it scales per axis to the order. */
@@ -15,6 +17,45 @@ export interface LibraryModel { name: string; dims: { w: number; d: number; h: n
 export const LIBRARY = data as Record<string, LibraryModel>
 
 export const libraryAsset = (id: string): AssetRef => ({ kind: 'library', id })
+
+/**
+ * Generated models (scripts/mesh/generate.py): a real product's shape, made from its photograph on
+ * our own GPU, where the retailer has no 3D model. One untextured mesh per product, at its real size;
+ * the piece's colour and kind of material ride in the asset id, and the server tints it
+ * (backend/routes/models.py). data/generated.json lists the products that have one.
+ */
+export interface GeneratedModel { dims: { w: number; d: number; h: number }; slot: string; source: string }
+export const GENERATED = generated as Record<string, GeneratedModel>
+
+/** A product's key among the generated models: its retailer and SKU. */
+export const generatedKey = (e: Pick<CatalogEntry, 'source'>): string | null =>
+  e.source ? `gen_${e.source.retailer.toLowerCase().replace(/[^a-z0-9]/g, '')}_${e.source.sku.toLowerCase().replace(/[^a-z0-9]/g, '')}`.slice(0, 52) : null
+
+/** f fabric · w wood · m metal · s stone, ceramic, glass · l leather — how the tinted mesh takes light. */
+const SEATS = ['sofa', 'armchair', 'lounge_chair', 'bed', 'dining_chair']
+function surfaceOf(e: Pick<CatalogEntry, 'name' | 'description' | 'category'>): 'f' | 'w' | 'm' | 's' | 'l' {
+  const words = affirmed(`${e.name} ${e.description}`.toLowerCase())
+  if (/leather/.test(words)) return 'l'
+  if (/velvet|linen|fabric|boucl|upholster|wool|cotton|chenille/.test(words) || SEATS.includes(e.category)) return 'f'
+  if (/marble|stone|travertine|concrete|ceramic|glass|terrazzo/.test(words)) return 's'
+  if (/metal|steel|brass|iron|chrome|alumin|bronze/.test(words) || e.category === 'floor_lamp' || e.category === 'pendant') return 'm'
+  return 'w'
+}
+
+/** The generated model for a catalog entry in the colours it is shown in, if its product has one. */
+export function generatedAsset(e: CatalogEntry, colors?: Record<string, string>): AssetRef | null {
+  const key = generatedKey(e)
+  if (!key || !GENERATED[key] || e.kind !== 'furniture' || !e.model) return null
+  const hex = mainColour({ recipe: e.model.recipe, colors: colors ?? e.model.colors })
+  return hex && /^#[0-9a-f]{6}$/i.test(hex) ? libraryAsset(`${key}_${hex.slice(1).toLowerCase()}${surfaceOf(e)}`) : null
+}
+
+/** A library asset's size and whether it's built to order: a scan, a hero model, or a generated one. */
+export function libraryModel(id: string): Pick<LibraryModel, 'dims' | 'stretch'> | undefined {
+  if (LIBRARY[id]) return LIBRARY[id]
+  const g = GENERATED[id.replace(/_[0-9a-f]{6}[fwmsl]$/, '')]
+  return g ? { dims: g.dims, stretch: true } : undefined
+}
 
 /** look → slot → library model: illustrative stand-ins where the scan suits the look. */
 const STAND_INS: Record<string, Partial<Record<string, string>>> = {

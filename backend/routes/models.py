@@ -121,8 +121,61 @@ def pack_glb(gltf: dict, files: dict[str, bytes]) -> bytes:
     return bytes(out)
 
 
+# ─── Generated models: a product's shape from its photograph (scripts/mesh/generate.py) ──────────
+#
+# GET /api/models/library/gen_<product>_<rrggbb><m>.glb — one untextured mesh per product, at its
+# real size; the colour and the kind of material (f fabric, w wood, m metal, s stone, l leather)
+# are in the id, because the same product is shown in each look's colours. Tinted on first use.
+
+GENERATED = BACKEND / "data" / "generated"
+GENERATED_CACHE = BACKEND / ".cache" / "models" / "generated"
+GENERATED_ID = re.compile(r"^(gen_[a-z0-9_]{2,48}?)_([0-9a-f]{6})([fwmsl])$")
+SURFACE = {"f": (0.95, 0.0), "w": (0.55, 0.0), "m": (0.35, 1.0), "s": (0.5, 0.0), "l": (0.6, 0.0)}
+
+
+def tint_glb(data: bytes, colour: str, roughness: float, metallic: float) -> bytes:
+    """A GLB with every primitive given one plain material in this colour (sRGB hex)."""
+    if data[:4] != b"glTF":
+        raise ValueError("not a GLB")
+    size = int.from_bytes(data[12:16], "little")
+    gltf = json.loads(data[20:20 + size])
+    rest = data[20 + size:]
+    linear = [((int(colour[i:i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 if int(colour[i:i + 2], 16) / 255 > 0.04045
+              else int(colour[i:i + 2], 16) / 255 / 12.92 for i in (0, 2, 4)]
+    gltf["materials"] = [{"name": "wright", "pbrMetallicRoughness": {
+        "baseColorFactor": [round(c, 4) for c in linear] + [1], "roughnessFactor": roughness, "metallicFactor": metallic}}]
+    gltf.pop("textures", None)
+    gltf.pop("images", None)
+    gltf.pop("samplers", None)
+    for mesh in gltf.get("meshes", []):
+        for prim in mesh.get("primitives", []):
+            prim["material"] = 0
+            prim.get("attributes", {}).pop("COLOR_0", None)
+    body = _pad(json.dumps(gltf, separators=(",", ":")).encode(), b" ")
+    total = 12 + 8 + len(body) + len(rest)
+    return b"glTF" + (2).to_bytes(4, "little") + total.to_bytes(4, "little") + len(body).to_bytes(4, "little") + b"JSON" + body + rest
+
+
+def generated_model(model: str) -> FileResponse:
+    m = GENERATED_ID.match(model)
+    base = GENERATED / f"{m.group(1) if m else model}.glb"
+    if not base.exists():
+        raise HTTPException(status_code=404, detail="model not found")
+    if not m:
+        return FileResponse(base, media_type="model/gltf-binary", headers=HEADERS)
+    path = GENERATED_CACHE / f"{model}.glb"
+    if not path.exists() or path.stat().st_mtime < base.stat().st_mtime:
+        GENERATED_CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".part")
+        tmp.write_bytes(tint_glb(base.read_bytes(), m.group(2), *SURFACE[m.group(3)]))
+        tmp.replace(path)
+    return FileResponse(path, media_type="model/gltf-binary", headers=HEADERS)
+
+
 @router.get("/library/{model}.glb")
 def library_model(model: str) -> FileResponse:
+    if model.startswith("gen_") and LIBRARY_ID.match(model):
+        return generated_model(model)
     spec = _library().get(model) if LIBRARY_ID.match(model) else None
     if not spec:
         raise HTTPException(status_code=404, detail="model not found")

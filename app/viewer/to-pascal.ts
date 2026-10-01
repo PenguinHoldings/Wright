@@ -20,7 +20,7 @@ import {
   type SceneGraph,
 } from '@pascal-app/core'
 import { ProceduralItemNode } from '@pascal-app/core/procedural-items'
-import { LIBRARY, RECIPES, entry, type SceneDecor, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
+import { libraryModel, RECIPES, entry, type SceneDecor, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
 import { itemNodeId, safeId as safe } from './ids'
 import { dropCeilingNodes } from './ceiling'
 import { kitchenNodes } from './kitchen'
@@ -295,7 +295,7 @@ export function decorNode(id: string, levelId: string, d: SceneDecor, mats?: Mat
  */
 export function assetScale(asset: NonNullable<SceneItem['asset']>, dims: SceneItem['dims'], real: SceneItem['dims']): [number, number, number] {
   if (asset.kind === 'library') {
-    const lib = LIBRARY[asset.id]
+    const lib = libraryModel(asset.id)
     const m = lib?.dims ?? dims
     // Our own made-to-measure models are built to the order; scans keep their proportions.
     if (lib?.stretch) return [dims.w / m.w, dims.h / m.h, dims.d / m.d]
