@@ -14,7 +14,7 @@
     "test": "npm run test -w engine && npm run test -w app",
     "check": "npm run typecheck && npm run lint && npm run test",
     "data": "npm run data -w engine",
-    "e2e": "node e2e/configurator.mjs && node e2e/flow.mjs && node e2e/agent.mjs && node e2e/render.mjs && node e2e/save.mjs && node e2e/taste.mjs && node e2e/household.mjs && node e2e/draw.mjs && node e2e/package.mjs && node e2e/designer.mjs",
+    "e2e": "node e2e/configurator.mjs && node e2e/flow.mjs && node e2e/agent.mjs && node e2e/render.mjs && node e2e/save.mjs && node e2e/taste.mjs && node e2e/household.mjs && node e2e/draw.mjs && node e2e/package.mjs && node e2e/designer.mjs && node e2e/buy.mjs",
     "posters": "node scripts/posters.mjs",
     "textures": "node scripts/textures.mjs && node scripts/marble.mjs"
   },

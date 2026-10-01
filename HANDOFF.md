@@ -33,6 +33,31 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-10-01 — "Design and buy your home inside Wright"
+
+The six improvements from the "why isn't it great" review, built:
+1. **Photo test.** A path tracer (three-gpu-pathtracer, WebGL) was tried and dropped: it can't trace
+   Pascal's scene with three r186 (its lights do nothing and interior frames trace black even with
+   every learned workaround). Instead a **photo preset** for stills: `Stage photo` / `/bake?photo=1`
+   (stronger SSGI, 8K soft shadows, a photographer's sun) and `photo=evening` (the lamps carry the
+   room); `photo-shots.ts --photo [--evening]` supersamples 2400→1800 px. Verdict: clean archviz,
+   not a photograph — an AI "photograph" layer locked to our geometry remains the owner's call.
+2. **Buyable catalogue.** `engine/src/buy.ts`: every piece is buy-now (IKEA / Ariika page),
+   made to order (`data/workshop.json` rate card: hero pieces, made-to-size rugs and canvases; lead
+   time, 50% deposit) or a quote. Bill lines carry `buy/leadDays/deposit`; search prefers buyable.
+   The rate card is a draft to confirm with partner workshops.
+3. **Instant result.** `/start/reference` (linked from `/start`): pick a reference, it's laid into
+   the apartment client-side (`app/lib/reference.ts`), the 3D opens on that room.
+4. **Tap to swap.** Swapping works in arranged rooms (the designer's piece is the current option; a
+   swap changes every placement of the slot); the option sheet shows each option's buy status.
+5. **Buy this home.** `/buy` (from the configurator and the Design Book): orders per seller with
+   retailer links, due today, ready date, the workshop order requested via `POST /api/orders`
+   (`OrderRequest`, migration `e6a1c9b3f412`; no charge — the workshop confirms first), quotes left.
+6. **Styling and light in the recipe.** Styling kinds `table_lamp` (becomes a light point), `throw`,
+   `flowers`; in references, the agent and decomposition; designer lamps replace automatic ones. The
+   photographer's camera now walks along the wall until no tall piece blocks the lens.
+- **Verified:** `node e2e/buy.mjs` (desktop + phone): reference → 3D → buy → workshop request.
+
 ## 2026-09-30 (later) — Assets to reference quality; the reference pipeline end to end
 
 **Goal states (owner's /goal):** (A) assets — a reference room rebuilt in our 3D reads as the same
