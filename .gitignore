@@ -18,3 +18,6 @@ backend/.uploads/
 
 # Cached third-party 3D models (routes/models.py)
 backend/.cache/
+
+# evaluation runs (engine/scripts/eval-run.ts)
+.eval/

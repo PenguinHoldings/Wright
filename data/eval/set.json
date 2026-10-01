@@ -1,0 +1,11 @@
+{
+  "note": "The evaluation set: every system designs every case; validity is scored by engine/src/agent/scorecard.ts, looks by the blind pairwise critic. Held-out cases are never looked at while tuning prompts or tools — they're the honest test.",
+  "cases": [
+    { "id": "laila-3br", "client": "laila", "plan": "compound-3br-165", "room": "reception", "reference": "auto", "heldOut": false },
+    { "id": "nour-3br", "client": "nour", "plan": "compound-3br-165", "room": "reception", "reference": "auto", "heldOut": false },
+    { "id": "mostafa-3br", "client": "mostafa", "plan": "compound-3br-165", "room": "reception", "reference": "auto", "heldOut": false },
+    { "id": "laila-2br", "client": "laila", "plan": "compound-2br-126", "room": "reception", "reference": "auto", "heldOut": true },
+    { "id": "nour-2br", "client": "nour", "plan": "compound-2br-126", "room": "reception", "reference": "auto", "heldOut": true },
+    { "id": "mostafa-2br", "client": "mostafa", "plan": "compound-2br-126", "room": "reception", "reference": "auto", "heldOut": true }
+  ]
+}

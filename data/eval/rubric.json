@@ -1,0 +1,62 @@
+{
+  "note": "The pairwise critic's rubric (docs/designer-agent.md §Evaluation). Each criterion is judged A vs B vs tie on the same room from the same cameras, never scored on a scale. The anchors are the fixed definitions the judge is held to; calibration against the owner's own picks decides which criteria are trusted.",
+  "criteria": [
+    {
+      "id": "focal",
+      "name": "Focal point",
+      "question": "Which room has one clear composition the eye goes to first?",
+      "better": "One wall or group reads first — a sideboard under a large artwork, the seating facing it — and everything else supports it.",
+      "worse": "The eye wanders: art, TV, window and furniture compete, or the room has no point of focus at all."
+    },
+    {
+      "id": "scale",
+      "name": "Scale and proportion",
+      "question": "In which room are the pieces the right size for the room and for each other?",
+      "better": "The seating group fills its zone generously, the rug holds the group, tables match the sofas, art is big enough for its wall.",
+      "worse": "Pieces look lost or crammed: a small rug floating, a tiny table at a big sofa, art like a postage stamp, a room half empty or overfull."
+    },
+    {
+      "id": "balance",
+      "name": "Balance",
+      "question": "Which room's visual weight is better distributed?",
+      "better": "Heavy and light pieces are spread so neither side tips; symmetry where the style wants it, deliberate asymmetry where it doesn't.",
+      "worse": "Everything piled on one side, a heavy corner against an empty one, or pairs that should match and don't."
+    },
+    {
+      "id": "palette",
+      "name": "Palette and materials",
+      "question": "Which room's colours and materials sit together as one scheme?",
+      "better": "A small family of colours repeated through the room; woods and metals that agree; one accent used with intent.",
+      "worse": "Colours that fight, too many woods or metals, an accent that looks accidental, or a room so flat nothing reads."
+    },
+    {
+      "id": "layering",
+      "name": "Layering and styling",
+      "question": "Which room feels finished and lived-in without clutter?",
+      "better": "Textiles, a plant, a lamp, a few objects and art in the right places — every surface considered, some left bare.",
+      "worse": "Bare and showroom-empty, or cluttered with too many things competing."
+    },
+    {
+      "id": "brief",
+      "name": "Fits the client",
+      "question": "Which room is closer to what this client asked for?",
+      "better": "Reads as their room: the mood, colours, materials and uses in the brief are visible; nothing they ruled out.",
+      "worse": "A generic room, or one that contradicts the brief."
+    },
+    {
+      "id": "reference",
+      "name": "Faithful to the reference",
+      "question": "Which room is closer to the reference photograph's look — its pieces, palette and composition?",
+      "better": "Recognisably the reference room translated into this apartment.",
+      "worse": "Only loosely related to the reference, or its key moves are lost.",
+      "onlyWithReference": true
+    },
+    {
+      "id": "overall",
+      "name": "Overall",
+      "question": "Which room would a senior interior designer present to this client?",
+      "better": "The one you'd be proud to show.",
+      "worse": "The one you'd send back."
+    }
+  ]
+}
