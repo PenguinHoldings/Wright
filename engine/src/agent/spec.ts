@@ -25,6 +25,8 @@ export const SpecPiece = z.object({
   custom: Custom.optional(),
   /** A real product chosen from what the search found (its catalogue id): placed as itself. */
   product: z.string().optional(),
+  /** The designer saw what the shops have for this piece and none was right: the workshop makes it from the words, never a shop product in its place. */
+  workshop: z.boolean().optional(),
   count: z.number().int().min(1).max(14).default(1),
   /** Leave it out quietly if the room can't take it. */
   optional: z.boolean().default(false),
@@ -105,12 +107,14 @@ function asksFor(s: Session, g: SpecGroup, report: SolveReport): GroupAsk {
   const add = (p: SpecPiece, role: string, place: Rel[], index: number, of: number, optional: boolean, focal: boolean, seats?: number, anchor = false) => {
     // A product the designer chose by id stands as itself; otherwise the best match for its words, or its made-to-measure piece.
     const chosen = p.product && maybeEntry(p.product) ? sized(maybeEntry(p.product)!) : undefined
+    const declined = !!p.workshop && !p.custom && !!p.query && p.role !== 'dining_table'
     let entries = chosen && chosen.kind === 'furniture' && chosen.category === p.role ? [chosen]
+      : declined ? []
       : pickEntries(s, { slot: p.role, query: p.query, custom: p.custom ? { ...p.custom } : undefined }, p.role === 'dining_table' ? s.require.seats ?? g.seats : undefined)
     // Nothing in the catalogue answers the designer's words: the workshop makes it, at the usual size for what it is.
     if (!entries.length && p.query) {
       entries = pickEntries(s, { slot: p.role, custom: { name: p.query.split(/[,;(]/)[0]!.trim().slice(0, 60), ...typical(p.role), colors: coloursIn(p.query), curved: /curv|round|oval/i.test(affirmed(p.query)), material: p.query.slice(0, 80) } })
-      if (entries.length) report.log.push(`${g.id}: no ${p.role.replace('_', ' ')} in the catalogue for "${p.query.slice(0, 50)}" — made to measure`)
+      if (entries.length) report.log.push(`${g.id}: ${declined ? `the designer passed on the shops' ${p.role.replace('_', ' ')}s` : `no ${p.role.replace('_', ' ')} in the catalogue`} for "${p.query.slice(0, 50)}" — made to measure`)
     }
     if (!entries.length) { missing(p); return }
     const k = named.get(p.role) ?? 0

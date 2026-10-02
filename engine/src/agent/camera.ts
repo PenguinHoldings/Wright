@@ -32,7 +32,9 @@ export interface Obstacle { at: [number, number]; w: number; d: number; rot: num
  * `focus`: where the seating and the dining actually stand (the arranger puts groups where they fit,
  * not at fixed fractions of the room) — the photographer aims at them, not at the room's nominal zones.
  */
-export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacle[] = [], focus: { seating?: [number, number]; dining?: [number, number] } = {}): CameraPreset[] {
+export interface Group { at: [number, number]; pieces?: [number, number][]; facing?: [number, number] }
+
+export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacle[] = [], focus: { seating?: Group; dining?: Group } = {}): CameraPreset[] {
   const world = worldFor(plan, room)
   const a = anchors(world)
   const { x, y, w, h } = room
@@ -70,7 +72,7 @@ export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacl
     const target = at(t, a.focal, 0.6)
     // Three-quarter by default: off to one side (away from the other zone in a long room), so the
     // seating group isn't a row of sofa backs and the focal wall still reads whole…
-    const other = id === PHOTO_CAMERA ? (focus.dining ? alongOf(focus.dining) : a.dining) : (focus.seating ? alongOf(focus.seating) : a.seating)
+    const other = id === PHOTO_CAMERA ? (focus.dining ? alongOf(focus.dining.at) : a.dining) : (focus.seating ? alongOf(focus.seating.at) : a.seating)
     const side = a.long || focus.seating || focus.dining ? (t >= other ? 1 : -1) : t < L / 2 ? 1 : -1
     const preferred = Math.min(L - 1.2, Math.max(1.2, t + side * Math.min(L * 0.32, 2.2)))
     // …but keep the clearest position along the wall, nearest that three-quarter spot.
@@ -82,8 +84,34 @@ export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacl
     const eye = at(best, a.opposite, 0.35)
     return { id, label, eye: [r2(eye[0]), r2(eye[1]), 1.35], target: [r2(target[0]), r2(target[1]), 0.8], fov: 58 }
   }
-  const cams = [shot(PHOTO_CAMERA, `${room.name} (photograph)`, focus.seating ? alongOf(focus.seating) : a.seating)]
-  if (a.long || focus.dining) cams.push(shot(PHOTO_DINING_CAMERA, `${room.name} (dining)`, focus.dining ? alongOf(focus.dining) : a.dining))
+  /**
+   * A group that stands somewhere known is shot like a photographer would: walk the room's edge and
+   * take the spot that sees the whole group from three or four metres, nothing tall in front of the
+   * lens, and the seats from their front quarter rather than from behind.
+   */
+  const view = (id: string, label: string, g: Group): CameraPreset => {
+    const edge: [number, number][] = []
+    for (let t = 0.6; t <= w - 0.6 + 1e-6; t += 0.25) edge.push([x + t, y + 0.35], [x + t, y + h - 0.35])
+    for (let t = 0.6; t <= h - 0.6 + 1e-6; t += 0.25) edge.push([x + 0.35, y + t], [x + w - 0.35, y + t])
+    let eye = edge[0]!, bestCost = Infinity
+    for (const e of edge) {
+      const dx = e[0] - g.at[0], dy = e[1] - g.at[1], dist = Math.hypot(dx, dy)
+      if (dist < 1.2) continue
+      const aim = Math.atan2(-dy, -dx)
+      const off = (p: [number, number]) => Math.abs(Math.atan2(Math.sin(Math.atan2(p[1] - e[1], p[0] - e[0]) - aim), Math.cos(Math.atan2(p[1] - e[1], p[0] - e[0]) - aim)))
+      const cut = (g.pieces ?? []).filter((p) => off(p) > (30 * Math.PI) / 180).length
+      // 1 = straight at the seats' fronts, -1 = at their backs; the front quarter is the photograph.
+      const quarter = g.facing ? (g.facing[0] * dx + g.facing[1] * dy) / dist : 0.45
+      const cost = blocked(e, g.at) * 2 + cut * 1.2
+        + (dist < 2.2 ? (2.2 - dist) * 3 : dist > 5.5 ? (dist - 5.5) * 0.4 : 0)
+        + Math.abs(quarter - 0.45) * 0.8 + (quarter < -0.1 ? 3 : 0)
+      if (cost < bestCost) { bestCost = cost; eye = e }
+    }
+    return { id, label, eye: [r2(eye[0]), r2(eye[1]), 1.35], target: [r2(g.at[0]), r2(g.at[1]), 0.6], fov: 58 }
+  }
+  const cams = [focus.seating ? view(PHOTO_CAMERA, `${room.name} (photograph)`, focus.seating) : shot(PHOTO_CAMERA, `${room.name} (photograph)`, a.seating)]
+  if (focus.dining) cams.push(view(PHOTO_DINING_CAMERA, `${room.name} (dining)`, focus.dining))
+  else if (a.long) cams.push(shot(PHOTO_DINING_CAMERA, `${room.name} (dining)`, a.dining))
   return cams
 }
 

@@ -239,9 +239,10 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
         continue
       }
       if (s.kind === 'throw') {
-        // Folded over one end of the seat, in the room's cushion colour.
+        // Folded flat on one end of the seat, in the room's cushion colour (the bed's draped throw
+        // would stand on a seat like a little table).
         const colour = r.design.rooms[x.room.id]?.arrangement?.soft?.cushions?.[1] ?? pal.accent
-        add(x.room.id, 'throw', model('throw', { width: 0.55, depth: 0.5, height: 0.03, drape: 0.2 }, { fabric: colour }), s.at, s.rot, s.elevation)
+        add(x.room.id, 'throw', model('throw', { width: 0.6, depth: 0.4, height: 0.06, drape: 0.02 }, { fabric: colour }), s.at, s.rot, s.elevation)
         continue
       }
       if (s.kind === 'flowers') {

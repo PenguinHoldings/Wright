@@ -145,9 +145,16 @@ function arranged(plan: Plan, room: Room, base: LayoutVariant, a: NonNullable<De
     return { at: p.at as [number, number], w: p.envelope.w, d: p.envelope.d, rot: p.rot, h: e?.dims?.h ?? 0.8 }
   })
   // …and aims at where the groups stand: the middle of the seats, the dining table.
-  const middle = (slots: readonly string[]): [number, number] | undefined => {
+  const middle = (slots: readonly string[]) => {
     const ps = a.placements.filter((p) => slots.includes(p.slot))
-    return ps.length ? [ps.reduce((t, p) => t + p.at[0], 0) / ps.length, ps.reduce((t, p) => t + p.at[1], 0) / ps.length] : undefined
+    if (!ps.length) return undefined
+    const lead = ps.find((p) => p.slot === 'sofa' || p.slot === 'bed')
+    const rad = ((lead?.rot ?? 0) * Math.PI) / 180
+    return {
+      at: [ps.reduce((t, p) => t + p.at[0], 0) / ps.length, ps.reduce((t, p) => t + p.at[1], 0) / ps.length] as [number, number],
+      pieces: ps.map((p) => p.at as [number, number]),
+      facing: lead ? [Math.sin(rad), Math.cos(rad)] as [number, number] : undefined,
+    }
   }
   const focus = { seating: middle(['sofa', 'armchair', 'lounge_chair', 'coffee_table']) ?? middle(['bed']), dining: middle(['dining_table']) }
   return { id: 'designer', name: 'Arranged by your designer', placements: a.placements, fixtures: base.fixtures, cameras: [...photoCameras(plan, room, obstacles, focus), fixedCamera(plan, room), ...base.cameras] }

@@ -6,6 +6,7 @@ import catalogJson from '../../data/catalog.json'
 import looksJson from '../../data/looks.json'
 import sizesJson from '../../data/ikea-sizes.json'
 import openJson from '../../data/open.json'
+import photoColoursJson from '../../data/photo-colours.json'
 import plansJson from '../../data/plans.json'
 import { CatalogEntry, Look, Plan, SIZED_SLOTS } from './types'
 
@@ -23,6 +24,12 @@ export const PLANS: readonly Plan[] = z.array(Plan).parse(plansJson)
  * (a piece is placed in one real room, and checked there); the looks and the style compiler don't.
  */
 export const OPEN: readonly CatalogEntry[] = z.object({ entries: z.array(CatalogEntry) }).parse(openJson).entries
+
+/**
+ * A real product's main colour, measured from its own photograph (scripts/photo-colours.ts): its name
+ * rarely says it. Only for ranking what the designer's search offers — never for taste tags.
+ */
+export const PHOTO_COLOUR = photoColoursJson as unknown as Record<string, string>
 
 const byId = new Map([...CATALOG, ...OPEN].map((e) => [e.id, e]))
 

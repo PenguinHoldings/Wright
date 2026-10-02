@@ -4,11 +4,11 @@
  * spatial words, sets finishes, and is told after every step exactly what is wrong. It never
  * invents a product, a price or a coordinate the engine didn't give it.
  */
-import { CATALOG, maybeEntry, OPEN, plan as getPlan, sized } from '../data'
+import { CATALOG, maybeEntry, OPEN, PHOTO_COLOUR, plan as getPlan, sized } from '../data'
 import { customEntry, ensureCustom } from '../custom'
 import { surfacesFor } from '../resolve'
 import { shownTags } from '../taste/palette'
-import { affirmed } from '../taste/tagger'
+import { affirmed, COLOUR_HEX, lab } from '../taste/tagger'
 import { scoreTags, vetoed, type Profile } from '../taste/profile'
 import { SCALES } from '../taste/vocabulary'
 import { CustomPiece, SLOTS, SURFACES, type CatalogEntry, type Design, type Grade, type Slot, type Surface } from '../types'
@@ -157,20 +157,52 @@ export function rankProducts(s: Session, slot: Slot, query: string, maxW?: numbe
   }).sort((x, y) => y.score - x.score || x.e.price_egp - y.e.price_egp).map((x) => x.e)
 }
 
-const FILLER = new Set(['with', 'and', 'the', 'for', 'from', 'that', 'this', 'large', 'small', 'big', 'long', 'low', 'tall', 'made', 'style', 'piece', 'seat', 'seater', 'table', 'chair', 'lamp', 'unit'])
+const FILLER = new Set(['with', 'and', 'the', 'for', 'from', 'that', 'this', 'large', 'small', 'big', 'long', 'low', 'tall', 'made', 'style', 'piece', 'seat', 'seater', 'table', 'chair', 'lamp', 'unit',
+  'two', 'three', 'four', 'pair', 'solid', 'feet', 'legs', 'frame', 'base', 'top', 'detail', 'accent', 'colour', 'color', 'finish', 'slim', 'simple', 'plain', 'matte', 'minimal', 'pattern', 'gloss'])
+
+const NOT_A_COLOUR = new Set(['glass', 'bright', 'multicolour'])
+/** Colour words a designer uses, beyond the shops' own (tagger COLOUR_HEX), with the colour each means. */
+const WANTED_HEX: Record<string, string> = {
+  ...COLOUR_HEX,
+  ivory: '#efe8d8', sand: '#d8c8a8', stone: '#cfc8ba', undyed: '#e2d9c6', linen: '#ddd3c0', boucle: '#ece3cf', oatmeal: '#d9cdb8',
+  taupe: '#a3968a', greige: '#b9b0a2', charcoal: '#3a3a3c', cognac: '#a5612f', tan: '#b98a5a', camel: '#c19a6b', caramel: '#b0703c', rust: '#a8502e',
+  navy: '#232f4b', sage: '#a3ad94', teal: '#2f6f73', mustard: '#c99a2e', ochre: '#c28a2c', burgundy: '#6b2433', plum: '#5e3a52', blush: '#e3c3bb',
+  travertine: '#d9cbb5', marble: '#e9e6e0', jute: '#b89a6e', sisal: '#c2a877', wicker: '#c49a63', cane: '#cfae7a', ebony: '#2b2622', mahogany: '#5a2d22', teak: '#9a6a3c',
+}
 
 /**
  * What the shops have for a piece the designer described: real products shown as themselves (their own
  * 3D model), best match to the designer's words first, with which of those words each one answers — so
  * the designer chooses knowing what exists, after having had the idea (plan → search → choose).
  */
-export function realMatches(s: Session, slot: Slot, text: string, n = 5): { entry: CatalogEntry; hits: string[]; line: string }[] {
+export function realMatches(s: Session, slot: Slot, text: string, n = 8): { entry: CatalogEntry; hits: string[]; line: string }[] {
   const words = [...new Set(affirmed(text.toLowerCase()).split(/[^a-z]+/).filter((w) => w.length > 2 && !FILLER.has(w) && !slot.includes(w)))]
-  const real = rankProducts(s, slot, text).filter((e) => e.asset && !e.unbound)
-  return real.map((e, rank) => {
+  // One product is listed once, however many looks carry it.
+  const seen = new Set<string>()
+  const real = rankProducts(s, slot, text).filter((e) => e.asset && !e.unbound).filter((e) => {
+    const key = `${e.asset!.kind}:${e.asset!.id}`
+    return seen.has(key) ? false : (seen.add(key), true)
+  })
+  // The colours the designer named, as colours: a product is as near as its photograph is to any of them.
+  const t = affirmed(text.toLowerCase()).normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const wanted = Object.entries(WANTED_HEX).filter(([w]) => !NOT_A_COLOUR.has(w) && new RegExp(`\\b${w.replace('-', '[- ]')}\\b`).test(t)).map(([, hex]) => lab(hex))
+  const colour = (e: CatalogEntry) => {
+    const hex = PHOTO_COLOUR[e.id]
+    if (!hex || !wanted.length) return 0
+    const c = lab(hex)
+    const dE = Math.min(...wanted.map((q) => Math.hypot(q.L - c.L, q.a - c.a, q.b - c.b)))
+    return Math.max(0, 1 - dE / 35) * 3 - (dE > 45 ? 2 : 0)
+  }
+  const scored = real.map((e, rank) => {
     const about = `${e.name} ${e.description} ${looks(e, s.profile)}`.toLowerCase()
-    return { e, rank, hits: words.filter((w) => about.includes(w)) }
-  }).sort((a, b) => b.hits.length - a.hits.length || a.rank - b.rank).slice(0, n).map(({ e, hits }) => ({
+    const hits = words.filter((w) => about.includes(w))
+    return { e, rank, hits, score: hits.length + colour(e) }
+  })
+  // Mostly the best answers to the words and colours; the rest, the best for this client's taste
+  // whatever the words — a shortlist of near-misses gives the designer nothing to choose from.
+  const best = [...scored].sort((a, b) => b.score - a.score || a.rank - b.rank).slice(0, Math.ceil(n * 0.75))
+  const rest = scored.filter((x) => !best.includes(x) && colour(x.e) >= 0).slice(0, n - best.length)
+  return [...best, ...rest].map(({ e, hits }) => ({
     entry: e, hits,
     line: `${e.id} — ${e.name} (${e.retailer}) · ${e.description.match(/\(([^)]+)\)/)?.[1] ?? (looks(e, s.profile) || '—')} · ${sizeOf(e)}${slot === 'dining_table' && e.dims ? ` (seats ${seatsAt(e.dims, 0.5).total})` : ''} · ${money(e.price_egp)} · answers: ${hits.join(', ') || 'none of your words'}`,
   }))
@@ -544,8 +576,10 @@ function style(s: Session, a: Action): string {
     if (kind === 'throw' && on) {
       // Over one end of the seat, where a throw is left: toward the piece's right end, at seat height.
       const r: [number, number] = [Math.cos((on.rot * Math.PI) / 180), -Math.sin((on.rot * Math.PI) / 180)]
-      const k = Math.max(0, on.w / 2 - 0.35)
-      spot = [on.at[0] + r[0] * k, on.at[1] + r[1] * k]
+      // …inside the arm, on the seat cushion (forward of the back), not out over the end.
+      const k = Math.max(0, on.w / 2 - 0.6)
+      const f: [number, number] = on.slot === 'bed' ? [0, 0] : [Math.sin((on.rot * Math.PI) / 180) * 0.12, Math.cos((on.rot * Math.PI) / 180) * 0.12]
+      spot = [on.at[0] + r[0] * k + f[0], on.at[1] + r[1] * k + f[1]]
       elevation = on.slot === 'bed' ? on.h : Math.min(0.48, on.h * 0.62)
     } else if (kind === 'table_lamp' && on) {
       // Toward one end of a long surface, so the lamp frames the piece rather than splitting it.

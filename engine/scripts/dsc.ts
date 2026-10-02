@@ -21,6 +21,7 @@ import { CLIENTS } from './agent-personas'
 import { askCodex } from './codex'
 import { RUBRIC } from './eval-judge'
 import { profileOf } from './eval-common'
+import { thumb } from './thumbs'
 
 const root = join(import.meta.dirname, '../..')
 const require = createRequire(join(root, 'package.json'))
@@ -95,8 +96,8 @@ async function design(round: number, prev?: DesignSpec, solve?: SolveReport, car
 }
 
 /** One designer call that must come back as a spec: one retry with the format errors, then fail loudly. */
-async function askSpec(prompt: string): Promise<DesignSpec> {
-  const images = refImage ? [refImage, emptyPlan] : [emptyPlan]
+async function askSpec(prompt: string, more: string[] = []): Promise<DesignSpec> {
+  const images = [...(refImage ? [refImage, emptyPlan] : [emptyPlan]), ...more]
   const raw = await askCodex<unknown>({ prompt, schema: specSchema, images, effort: 'medium' }, 3)
   const parsed = DesignSpec.safeParse(raw)
   if (parsed.success) return parsed.data
@@ -110,6 +111,32 @@ async function askSpec(prompt: string): Promise<DesignSpec> {
  * chooses with the matches beside its own description: a real product where one is right, made to
  * measure where none is. One more call, whatever the size of the catalogue.
  */
+/** The candidates as the designer would see them in a shop: a row per piece, each photograph under its code. */
+async function contactSheets(rows: { label: string; cells: { code: string; id: string; url?: string }[] }[]): Promise<string[]> {
+  const LABEL = 170, CELL = 170, ROW = 190, PER = 8, SHOWN = 8
+  const xml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const files: string[] = []
+  for (let i = 0; i < rows.length; i += PER) {
+    const part = rows.slice(i, i + PER)
+    const width = LABEL + CELL * SHOWN, height = ROW * part.length
+    const layers: { input: Buffer; left: number; top: number }[] = []
+    let text = ''
+    for (const [r, row] of part.entries()) {
+      text += `<text x="10" y="${r * ROW + 100}" font-size="18" font-family="sans-serif" fill="#222">${xml(row.label)}</text><line x1="0" y1="${(r + 1) * ROW - 1}" x2="${width}" y2="${(r + 1) * ROW - 1}" stroke="#ccc"/>`
+      for (const [c, cell] of row.cells.slice(0, SHOWN).entries()) {
+        const b = await thumb(cell.id, cell.url)
+        if (b) layers.push({ input: await sharp(b).resize(CELL - 10, CELL - 10).toBuffer(), left: LABEL + c * CELL + 5, top: r * ROW + 25 })
+        text += `<text x="${LABEL + c * CELL + 8}" y="${r * ROW + 20}" font-size="20" font-weight="bold" font-family="sans-serif" fill="#000">${cell.code}${b ? '' : ' (no photo)'}</text>`
+      }
+    }
+    const file = join(OUT, `candidates-${files.length + 1}.jpg`)
+    await sharp({ create: { width, height, channels: 3, background: '#ffffff' } })
+      .composite([...layers, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${text}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 85 }).toFile(file)
+    files.push(file)
+  }
+  return files
+}
+
 async function choose(spec: DesignSpec): Promise<DesignSpec> {
   writeFileSync(join(OUT, 'spec-plan.json'), JSON.stringify(spec, null, 1))
   const s = newSession(worldFor(plan, room), 'super_lux', profile, client.budget, undefined, { seats: client.seats })
@@ -118,12 +145,18 @@ async function choose(spec: DesignSpec): Promise<DesignSpec> {
     return { group: g.id, role: p.role, words, wanted: p.custom ? `${p.custom.w} × ${p.custom.d} × ${p.custom.h} m` : '', matches: realMatches(s, p.role, words) }
   }))
   trace({ kind: 'search', pieces: found.map((f) => ({ group: f.group, role: f.role, words: f.words, matches: f.matches.map((m) => ({ id: m.entry.id, name: m.entry.name, hits: m.hits })) })), ms: Date.now() - t0 })
-  const list = found.map((f) => `${f.group} · ${f.role.replace('_', ' ')} — you wrote: "${f.words}"${f.wanted ? ` (${f.wanted})` : ''}\n${f.matches.length ? f.matches.map((m) => `   ${m.line}`).join('\n') : '   nothing real in the shops for this kind of piece'}`).join('\n')
-  const prompt = `${DESIGNER}\n\nYOUR SPEC (written before seeing what the shops have):\n${JSON.stringify(spec)}\n\nWHAT THE SHOPS HAVE — real products, each shown in the room as itself (its own shape, colour and size), best match to your words first:\n${list}\n\nNow choose, piece by piece:\n- Where a real product is right for this client and your concept — its colour, material, form and size — set "product" to its id (the text before the dash). The room is then built from things they can actually buy.\n- Where none is right, change nothing: keep your made-to-measure piece or your search words. A wrong colour or the wrong character is not right; don't bend the concept to fit a product.\n- A product must do the job the brief gives it: a dining table has to seat everyone the brief asks for (each table says how many it seats) — a shorter one is not right, however good it looks.
+  // Each candidate's photograph, under a code the list repeats (--no-photos: words only).
+  const offered = found.filter((f) => f.matches.length)
+  const code = (f: (typeof found)[number], i: number) => `${String.fromCharCode(65 + offered.indexOf(f))}${i + 1}`
+  const sheets = args.includes('--no-photos') ? [] : await contactSheets(offered.map((f) => ({ label: f.role.replace('_', ' '), cells: f.matches.map((m, i) => ({ code: code(f, i), id: m.entry.id, url: m.entry.image ?? undefined })) })))
+  const list = found.map((f) => `${f.group} · ${f.role.replace('_', ' ')} — you wrote: "${f.words}"${f.wanted ? ` (${f.wanted})` : ''}\n${f.matches.length ? f.matches.map((m, i) => `   [${code(f, i)}] ${m.line}`).join('\n') : '   nothing real in the shops for this kind of piece'}`).join('\n')
+  const prompt = `${DESIGNER}\n\nYOUR SPEC (written before seeing what the shops have):\n${JSON.stringify(spec)}\n\nWHAT THE SHOPS HAVE — real products, each shown in the room as itself (its own shape, colour and size), best match to your words first:\n${list}\n${sheets.length ? `\nTheir photographs are attached (the last ${sheets.length} image${sheets.length > 1 ? 's' : ''}): a row per piece, each photograph under its code in [brackets]. Look before you choose — the photograph is what will stand in the room; a product's name says little about its material or character.\n` : ''}\nNow choose, piece by piece:\n- Where a real product is right for this client and your concept — its colour, material, form and size — set "product" to its id (the text before the dash). The room is then built from things they can actually buy.\n- Where none is right, change nothing: keep your made-to-measure piece or your search words — the workshop makes it as you described, and no shop product is put in its place. A wrong colour, the wrong material or the wrong character is not right; don't bend the concept to fit a product.\n- A product must do the job the brief gives it: a dining table has to seat everyone the brief asks for (each table says how many it seats) — a shorter one is not right, however good it looks.
 - Real products come in real sizes, often larger than you pictured. If what you choose makes the room fuller, take something out or choose smaller: the room must still breathe.
 - You may adjust a group to suit a product you choose (a smaller rug under a smaller table).\nKeep everything else as it is. Write the whole spec.`
-  const out = await askSpec(prompt)
+  const out = await askSpec(prompt, sheets)
   const pieces = out.groups.flatMap((g) => g.pieces)
+  // Passed over is passed over: the solver must not put the best-ranked shop product there after all.
+  for (const p of pieces) if (!p.product && !p.custom && offered.some((f) => f.role === p.role)) p.workshop = true
   console.log(`  chose a real product for ${pieces.filter((p) => p.product).length} of ${pieces.length} pieces`)
   return out
 }
@@ -166,7 +199,10 @@ for (let round = 1; round <= ROUNDS; round++) {
   // Revise from the last valid version when a revision broke the layout; the broken one is shown as a warning.
   const from = last && !last.card.pass && best ? best : last
   // --spec <file>: replay a saved spec through the solver instead of asking the designer (round 1 only).
-  const spec = round === 1 && flag('--spec', '') ? DesignSpec.parse(JSON.parse(readFileSync(flag('--spec', ''), 'utf8'))) : await design(round, from?.spec, from?.solve, from?.card, from?.notes, from !== last ? last : undefined).then((sp) => (round === 1 && !args.includes('--no-search') ? choose(sp) : sp))
+  // --spec: a finished spec, solved as it is. --plan-spec: a saved plan (spec-plan.json), searched and chosen afresh.
+  const spec = round === 1 && flag('--spec', '') ? DesignSpec.parse(JSON.parse(readFileSync(flag('--spec', ''), 'utf8')))
+    : round === 1 && flag('--plan-spec', '') ? await choose(DesignSpec.parse(JSON.parse(readFileSync(flag('--plan-spec', ''), 'utf8'))))
+    : await design(round, from?.spec, from?.solve, from?.card, from?.notes, from !== last ? last : undefined).then((sp) => (round === 1 && !args.includes('--no-search') ? choose(sp) : sp))
   writeFileSync(join(OUT, `spec-${round}.json`), JSON.stringify(spec, null, 1))
   trace({ kind: 'spec', round, spec, ms: Date.now() - t0 })
 
