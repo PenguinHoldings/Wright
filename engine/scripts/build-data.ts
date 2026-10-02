@@ -542,16 +542,8 @@ for (const src of LOOKS_SRC) {
             unit: 'piece', grade, unbound: true, source: null, dims, model, asset: null, material: null,
           }
         }
-        // A product with a generated model (scripts/mesh) is shown as itself: its colours are the
-        // model's, measured from its texture — not the look's — and so are its taste tags.
-        const gen = pick && !fromIkea ? generated[`gen_ariika_${pick.retailer_sku.toLowerCase().replace(/[^a-z0-9]/g, '')}`] : undefined
-        const real = gen?.colours?.length ? gen : undefined
-        if (real && entry.model) {
-          entry = { ...entry, description: `${pick!.title} by Ariika — shown as the real product, modelled from its photograph.`, model: { ...entry.model, colors: realColours(entry.model.colors, real, src.palette) } }
-        }
         catalog.push(CatalogEntry.parse(entry))
-        tags[id] = real ? generatedTags(real, slot, pick!.title)
-          : pick && fromIkea ? ikeaTags(pick, recipeTags(model, src.palette)) : mergeTags(recipeTags(model, src.palette), wordTags(pick ? `${style.name} ${pick.title}` : style.name))
+        tags[id] = pick && fromIkea ? ikeaTags(pick, recipeTags(model, src.palette)) : mergeTags(recipeTags(model, src.palette), wordTags(pick ? `${style.name} ${pick.title}` : style.name))
         lookFurniture[slot][grade].push(id)
       })
     }
@@ -642,6 +634,44 @@ for (const slot of SLOTS) {
         asset: { kind: 'ikea', id: r.retailer_sku }, material: null,
       }))
       tags[id] = ikeaTags(r)
+    }
+  }
+}
+// Products with a model generated from their retailer photograph (scripts/mesh): real products the
+// designer can choose, shown as themselves — their own shape, colours and size. They join the open pool
+// only: the looks' catalogue entries for the same products stay procedural and recolourable, which is
+// what the taste compiler was tuned on (HANDOFF 2026-10-03 has the numbers behind that split).
+const ariikaBySku = new Map(ariika.map((r) => [r.retailer_sku.toLowerCase().replace(/[^a-z0-9]/g, ''), r]))
+const TWIN: Partial<Record<Slot, Slot>> = { armchair: 'lounge_chair', lounge_chair: 'armchair' }
+const colourName = (hex: string) => Object.entries(COLOUR_HEX).map(([w, h]) => { const a = lab(hex), b = lab(h); return [w, Math.hypot(a.L - b.L, a.a - b.a, a.b - b.b)] as const }).sort((x, y) => x[1] - y[1])[0]![0].replace('-', ' ')
+const generatedPool: { slot: Slot; r: PriceRow; key: string; g: Generated & { dims: { w: number; d: number; h: number } } }[] = []
+for (const [key, g] of Object.entries(generated) as [string, Generated & { dims: { w: number; d: number; h: number }; slot: string }][]) {
+  const r = ariikaBySku.get(key.replace(/^gen_ariika_/, ''))
+  if (!r || !g.colours?.length || !SLOTS.includes(g.slot as Slot)) continue
+  for (const slot of [g.slot as Slot, ...(TWIN[g.slot as Slot] ? [TWIN[g.slot as Slot]!] : [])]) generatedPool.push({ slot, r, key, g })
+}
+for (const slot of SLOTS) {
+  const pool = generatedPool.filter((x) => x.slot === slot)
+  if (!pool.length) continue
+  const byGrade = bands(pool.map((x) => x.r))
+  const archetype = LOOKS_SRC[0]!.furniture[slot][0]!
+  const { params } = dimsFor(archetype)
+  for (const grade of GRADES) {
+    for (const r of byGrade[grade]) {
+      const { key, g } = pool.find((x) => x.r === r)!
+      const id = `ariika.${slot}.${key.replace(/^gen_ariika_/, '')}`
+      if (known.has(id)) continue
+      known.add(id)
+      const also = second(g)
+      open.push(CatalogEntry.parse({
+        id, kind: 'furniture', category: slot, name: r.title,
+        description: `${r.title} by Ariika (${colourName(g.colours![0]!)}${also ? `, ${colourName(also)} detail` : ''}) — shown as the real product, modelled from its photograph.`,
+        brand: 'Ariika', retailer: 'Ariika', url: r.url, image: r.image, price_egp: r.price_egp,
+        unit: 'piece', grade, unbound: false, source: { retailer: 'ariika', sku: r.retailer_sku },
+        dims: g.dims, model: { recipe: archetype.recipe, params, colors: realColours(archetype.colors, g, LOOKS_SRC[0]!.palette) },
+        asset: { kind: 'library', id: key }, material: null,
+      }))
+      tags[id] = generatedTags(g, slot, r.title)
     }
   }
 }

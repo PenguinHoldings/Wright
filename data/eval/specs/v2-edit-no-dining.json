@@ -1,0 +1,185 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "seats":  null,
+    "source":  "eval-spec sonnet edit-no-dining, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: one long low sofa and a pair of chairs hold the centre of the room, facing a single oak console on the north wall; a second, quieter chair sits alone by the west window for reading. Pale oak, black steel, plaster and linen â€” nothing else.",
+                 "rationale":  [
+                                   "Brief forbids a dining table, so the second group is a reading_corner by the W window instead of a dining zone.",
+                                   "Focal wall (N) carries one low console and one large quiet artwork â€” the room\u0027s only \u0027object\u0027.",
+                                   "Conversation group sits between the two S windows, sofa against the S wall facing N, so daylight falls on the group rather than into eyes.",
+                                   "Reading chair placed near the W window, away from the sofa group, per the client\u0027s request for a separate quiet seat.",
+                                   "Materials limited to pale/mid oak, black steel, plaster and linen; no brass, bronze, gilt, charcoal-as-black-gloss, pattern or shine anywhere."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal",
+                                    "kind":  "focal_wall",
+                                    "intent":  "A single low oak console against the north wall with one large, quiet artwork above â€” the room\u0027s one held note.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "query":  "low pale oak console minimal plain no handles",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large minimal abstract art print muted neutral tones unframed canvas",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "console"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "living",
+                                    "kind":  "conversation",
+                                    "intent":  "A low linen sofa and a pair of black-steel-and-boucle chairs round a low oak table on a plain pale rug, facing the console across the room.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  5,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low profile three seater sofa pale oatmeal linen slim oak legs",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "lounge_chair",
+                                                       "query":  "black steel frame boucle cream low lounge chair",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low oak coffee table rectangular minimal",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "custom":  {
+                                                                      "name":  "Plain wool rug, undyed pale oatmeal",
+                                                                      "w":  3,
+                                                                      "d":  2.2,
+                                                                      "h":  0.02,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "field",
+                                                                                         "hex":  "#E3DDCF"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "wool",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small round oak side table low",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp minimal no shade pattern",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "reading",
+                                    "kind":  "reading_corner",
+                                    "intent":  "One good chair by the west window, its own lamp and a small table beside it â€” a quiet seat apart from the group.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "lounge_chair",
+                                                       "query":  "oak frame black steel low lounge chair plain linen",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel arc floor lamp minimal",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small oak side table round low",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak wide plank floor, matte, no pattern",
+                                  "walls":  "limewash plaster, warm off-white",
+                                  "ceiling":  "smooth plaster, flat matte white"
+                              },
+                 "paint":  "#eae4d8",
+                 "soft":  {
+                              "cushions":  [
+                                               "#e3ddcf",
+                                               "#8c8577",
+                                               "#3a3a38"
+                                           ],
+                              "curtain":  "#e8e2d5"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "side_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "console"
+                                 }
+                             ]
+             }
+}

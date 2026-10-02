@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PLANS } from '../src/data'
 import { DesignSpec, newSession, PATTERNS, problems, rankFinishes, solveSpec, worldFor } from '../src/agent'
 import { emptyProfile } from '../src/taste'
-import { bench } from '../scripts/solver-bench'
+import { bench, HELD_OUT, summary } from '../scripts/solver-bench'
 
 const plan = PLANS.find((p) => p.id === 'compound-3br-165')!
 const solve = (roomType: string, spec: unknown, seats?: number) => {
@@ -16,14 +16,37 @@ const solve = (roomType: string, spec: unknown, seats?: number) => {
 const made = (name: string, w: number, d: number, h: number) => ({ name, w, d, h, colors: [{ part: 'main', hex: '#c9ab7c' }] })
 
 describe('the arranger', () => {
-  it('replays every saved designer spec: nearly everything asked for is placed, and every room is valid', () => {
-    const rows = readdirSync(join(import.meta.dirname, '../../data/eval/specs')).filter((f) => f.endsWith('.json')).map(bench)
-    const asked = rows.reduce((t, r) => t + r.asked, 0), placed = rows.reduce((t, r) => t + r.placed, 0)
-    expect(rows.filter((r) => r.errors).map((r) => `${r.name}: ${r.firstError}`)).toEqual([])
-    expect(placed / asked).toBeGreaterThanOrEqual(0.97)
-    expect(rows.filter((r) => r.placed === r.asked).length / rows.length).toBeGreaterThanOrEqual(0.85)
+  const all = readdirSync(join(import.meta.dirname, '../../data/eval/specs')).filter((f) => f.endsWith('.json'))
+  // v2-*: specs written after the solver was built, never used to tune it. The floors below are
+  // regression guards set just under today's numbers, not targets — the tuned set flatters the solver.
+  const tuned = all.filter((f) => !f.startsWith('v2-')), fresh = all.filter((f) => f.startsWith('v2-'))
+
+  it('the specs it was tuned on, in their own room: nearly all placed, every room valid, pieces where the pattern wants them', () => {
+    const s = summary(tuned.map((f) => bench(f)))
+    expect(s.valid).toBe(s.specs)
+    expect(s.placed).toBeGreaterThanOrEqual(0.97)
+    expect(s.complete / s.specs).toBeGreaterThanOrEqual(0.85)
+    expect(s.firstChoice).toBeGreaterThanOrEqual(0.92)
   }, 120_000)
 
+  it('the same specs in a room it was never tuned on: still valid, still well placed — less fits, and it says so', () => {
+    const rows = tuned.map((f) => bench(f, HELD_OUT))
+    const s = summary(rows)
+    expect(s.valid).toBe(s.specs)
+    expect(s.placed).toBeGreaterThanOrEqual(0.92)
+    expect(s.firstChoice).toBeGreaterThanOrEqual(0.9)
+    // Whatever isn't placed is reported with a reason.
+    for (const r of rows.filter((x) => x.placed < x.asked)) expect(r.why.length, r.name).toBeGreaterThan(0)
+  }, 120_000)
+
+  it('specs it has never seen: every room valid in both rooms; placement does not regress', () => {
+    const own = summary(fresh.map((f) => bench(f))), other = summary(fresh.map((f) => bench(f, HELD_OUT)))
+    expect(own.valid).toBe(own.specs)
+    expect(other.valid).toBe(other.specs)
+    expect(own.placed).toBeGreaterThanOrEqual(0.94)
+    expect(other.placed).toBeGreaterThanOrEqual(0.84)
+    expect(own.firstChoice).toBeGreaterThanOrEqual(0.9)
+  }, 120_000)
   it('lays a bedroom from patterns alone: bed wall, storage wall, a desk by the window', () => {
     const { report, errors, piece } = solve('master', {
       concept: 'A calm bedroom.',

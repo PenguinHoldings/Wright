@@ -1,0 +1,286 @@
+{
+    "client":  "hassan",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet who-hassan, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A house by the water, set down in a Cairo compound: bleached oak, white lime-washed walls, blue and white stripe, wicker and cotton slipcovers that wash. The seating gathers deep and soft at the west end of the north wall; Hassan\u0027s backgammon table catches the evening light at the west window; the whole eastern bay opens into a long table for Friday lunch with the five grandchildren.",
+                 "rationale":  [
+                                   "Retired after thirty years on the Alexandria coast â€” the room should read as a beach house, not a souvenir of one: real linen stripe, real wicker, nothing precious or glossy.",
+                                   "Sofa and chairs are slipcovered in washable cotton over deep down-filled cushions â€” built to be slept on and wiped clean after five grandchildren.",
+                                   "Backgammon gets its own proper table at the west window, not a shared coffee table, because Hassan plays every evening and the light matters.",
+                                   "The room is long enough to separate the quiet seating zone from the noisy Friday dining zone, so neither competes with the other.",
+                                   "Every finish â€” bleached oak, white plaster, wicker, sea blue and white â€” stays inside one small coastal family; no gloss, no brass or gilt, no charcoal or grey."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal_display",
+                                    "kind":  "focal_wall",
+                                    "intent":  "What the seating looks at: a long bleached-oak and wicker sideboard on the north wall with a framed seascape above it, the first calm note in the room.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "bleached oak and wicker front sideboard",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "start"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "framed watercolour seascape blue and white",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "seating",
+                                    "kind":  "conversation",
+                                    "intent":  "Deep, down-filled sofa in a washable white cotton slipcover you could fall asleep in, a pair of wicker-backed armchairs turned to the coffee table, on a blue and white striped flatweave rug â€” facing the sideboard on the north wall.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  5,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "blue and white striped flatweave cotton rug",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "bleached oak round coffee table",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "custom":  {
+                                                                      "name":  "Alexandria slipcover sofa",
+                                                                      "w":  2.4,
+                                                                      "d":  1,
+                                                                      "h":  0.85,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#E8DCC4"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "slipcover",
+                                                                                         "hex":  "#FFFFFF"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "washable cotton slipcover over down-filled cushions",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "start",
+                                                                         "zone":  true
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "wicker back armchair white cushion",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "bleached oak and rattan side table",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "rattan floor lamp white linen shade",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "backgammon",
+                                    "kind":  "games_table",
+                                    "intent":  "Hassan\u0027s proper backgammon table, set at the west window for the evening light, two wicker chairs facing each other across it.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "Backgammon table",
+                                                                      "w":  0.9,
+                                                                      "d":  0.9,
+                                                                      "h":  0.74,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#E8DCC4"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#E8DCC4"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "bleached oak with an inset leather backgammon board",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "window",
+                                                                         "along":  "any",
+                                                                         "under_window":  true
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "lounge_chair",
+                                                       "query":  "wicker lounge chair white cushion",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A long bleached-oak table that seats eight for Friday lunch, whitewashed wicker dining chairs with washable cushions, two woven rattan pendants above, a sideboard on the near wall for serving â€” its own zone away from the seating.",
+                                    "seats":  8,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "Friday lunch table",
+                                                                      "w":  2.4,
+                                                                      "d":  1,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#E8DCC4"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#E8DCC4"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "bleached oak, seats eight",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "end",
+                                                                         "zone":  true
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "whitewashed wicker dining chair washable cushion",
+                                                       "count":  8,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "woven rattan pendant light",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "bleached oak sideboard",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "end"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "nautical rope wrapped wall art",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "bleached oak herringbone",
+                                  "walls":  "white lime-washed plaster",
+                                  "ceiling":  "white painted plaster, simple cornice"
+                              },
+                 "paint":  "#F6F3EC",
+                 "soft":  {
+                              "cushions":  [
+                                               "#2C5F7C",
+                                               "#FFFFFF",
+                                               "#2C5F7C",
+                                               "#FFFFFF"
+                                           ],
+                              "curtain":  "#F5F2EA"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "table_plant",
+                                     "on":  "side_table"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "flowers",
+                                     "on":  "dining_table"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "dining_table"
+                                 }
+                             ]
+             }
+}

@@ -1,0 +1,219 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet base-b, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: pale oak floor, warm plaster walls, black steel joinery, and two spare gestures â€” a low seating group that faces a single artwork on the north wall, and a six-seat oak table free-standing in the south light. Nothing else.",
+                 "rationale":  [
+                                   "Architects who host rarely need one good conversation group, not a living-room full of options â€” a sofa, a pair of low chairs, one table, one lamp.",
+                                   "The focal wall carries a single artwork rather than a console or media unit â€” the room\u0027s one clear statement, in keeping with \u0027almost bare\u0027.",
+                                   "Dining sits apart in its own zone toward the windows and entry, free-standing as the brief asks, with a slim sideboard tucked on the entry wall clear of the archway swing.",
+                                   "Oak, black steel and plaster repeat across both zones so the room reads as one family of material, not two furnished sets.",
+                                   "No pattern anywhere â€” rug, cushions and upholstery stay solid and undyed; no gloss â€” all finishes matte or honed."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "living",
+                                    "kind":  "conversation",
+                                    "intent":  "A low, quiet seating group that faces the artwork on the north wall â€” for the two of them reading, or a few close friends.",
+                                    "seats":  5,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "pale oatmeal wool flatweave rug, undyed, no pattern",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "custom":  {
+                                                                      "name":  "Low oak and blackened-steel coffee table",
+                                                                      "w":  1.2,
+                                                                      "d":  0.6,
+                                                                      "h":  0.33,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#c8a672"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#1c1c1c"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak top, blackened steel frame",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low-slung three-seat sofa, oak frame, natural undyed linen, no pattern",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "lounge_chair",
+                                                       "query":  "low black steel frame lounge chair, oak armrests, neutral linen cushion",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "custom":  {
+                                                                      "name":  "Small round oak side table, black steel leg",
+                                                                      "w":  0.4,
+                                                                      "d":  0.4,
+                                                                      "h":  0.45,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#c8a672"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "leg",
+                                                                                         "hex":  "#1c1c1c"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak, blackened steel",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp, linen drum shade, matte",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "gallery_art",
+                                    "kind":  "free",
+                                    "intent":  "The room\u0027s one clear focal point: a single quiet artwork the seating faces across the room.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large minimal abstract ink-wash artwork, black timber frame, neutral tones, matte",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre",
+                                                                         "elevation":  1.45
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A free-standing table for six, near the south light, for family dinners and the few friends they host.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "Solid oak dining table, blackened steel legs",
+                                                                      "w":  2.2,
+                                                                      "d":  1,
+                                                                      "h":  0.74,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#c8a672"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1c1c1c"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak, blackened steel",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "black steel frame dining chair, oak seat, minimal, no pattern",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "slim black steel linear pendant light, matte, no gloss",
+                                                       "count":  3,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "low oak sideboard, black steel legs, minimal, no pattern",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "end"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak wide-plank flooring, matte sealed, no gloss",
+                                  "walls":  "limewash plaster, warm off-white, matte",
+                                  "ceiling":  "smooth plaster ceiling, matte white, minimal shadow-gap cornice"
+                              },
+                 "paint":  "#e8e3d9",
+                 "soft":  {
+                              "cushions":  [
+                                               "#d8d2c4",
+                                               "#b8b2a4"
+                                           ],
+                              "curtain":  "#dcd5c8"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "side_table"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "sideboard"
+                                 }
+                             ]
+             }
+}

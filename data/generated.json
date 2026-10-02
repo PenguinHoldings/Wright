@@ -1,1 +1,2046 @@
-{}
+{
+ "gen_ariika_7567547760871": {
+  "dims": {
+   "w": 0.322,
+   "d": 0.321,
+   "h": 0.52
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-5_fad284b9-e783-4717-aa34-3553155546d9.jpg?v=1755803425",
+  "colours": [
+   "#9d7447",
+   "#d5b483"
+  ],
+  "shares": [
+   0.882,
+   0.118
+  ]
+ },
+ "gen_ariika_7568871194855": {
+  "dims": {
+   "w": 1.9,
+   "d": 2.2,
+   "h": 1.2
+  },
+  "slot": "bed",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-3_2aa108e8-0f93-4184-8d3d-fa31db1df80c.jpg?v=1755803421",
+  "colours": [
+   "#172337",
+   "#b4b3b4"
+  ],
+  "shares": [
+   0.688,
+   0.312
+  ]
+ },
+ "gen_ariika_7568871784679": {
+  "dims": {
+   "w": 1.9,
+   "d": 2.2,
+   "h": 1
+  },
+  "slot": "bed",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-6_9f0d0d52-6a9a-45cf-b10a-02a200bcbc1d.jpg?v=1755803417",
+  "colours": [
+   "#848484"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_7568981917927": {
+  "dims": {
+   "w": 0.796,
+   "d": 0.742,
+   "h": 0.68
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-4_26fc5b1d-3792-437f-b9c3-2d600a1e5800.jpg?v=1760820563",
+  "colours": [
+   "#808182",
+   "#c7c7c7",
+   "#444444"
+  ],
+  "shares": [
+   0.456,
+   0.366,
+   0.178
+  ]
+ },
+ "gen_ariika_7568982442215": {
+  "dims": {
+   "w": 0.877,
+   "d": 0.778,
+   "h": 0.68
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/4copy_02a02d74-02fb-444f-b310-b8a793991a59.jpg?v=1760820551",
+  "colours": [
+   "#9b9c9f",
+   "#d7d8dd",
+   "#4e4e50"
+  ],
+  "shares": [
+   0.506,
+   0.267,
+   0.227
+  ]
+ },
+ "gen_ariika_7596240339175": {
+  "dims": {
+   "w": 0.562,
+   "d": 0.313,
+   "h": 0.356
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Untitled-4_5912a37c-73c9-4764-b733-bb388506e2f2.jpg?v=1755803352",
+  "colours": [
+   "#956c3f",
+   "#cca670"
+  ],
+  "shares": [
+   0.739,
+   0.261
+  ]
+ },
+ "gen_ariika_8225470611687": {
+  "dims": {
+   "w": 1.258,
+   "d": 0.753,
+   "h": 0.4
+  },
+  "slot": "coffee_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/1copy_2850c60a-fcc8-4cb4-b445-fcd900fd4903.jpg?v=1755803093",
+  "colours": [
+   "#a76e40",
+   "#613614"
+  ],
+  "shares": [
+   0.827,
+   0.173
+  ]
+ },
+ "gen_ariika_8225471037671": {
+  "dims": {
+   "w": 0.449,
+   "d": 0.332,
+   "h": 0.52
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Boxy.jpg?v=1755803090",
+  "colours": [
+   "#533324",
+   "#936040"
+  ],
+  "shares": [
+   0.827,
+   0.173
+  ]
+ },
+ "gen_ariika_8225471070439": {
+  "dims": {
+   "w": 0.625,
+   "d": 0.346,
+   "h": 0.495
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/2copy.jpg?v=1755803088",
+  "colours": [
+   "#d09569",
+   "#814328",
+   "#532e16"
+  ],
+  "shares": [
+   0.791,
+   0.12,
+   0.088
+  ]
+ },
+ "gen_ariika_8225471135975": {
+  "dims": {
+   "w": 0.618,
+   "d": 0.42,
+   "h": 0.55
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/1copy_be37e74e-90cb-4464-a9a1-e7af7f58898b.jpg?v=1755803087",
+  "colours": [
+   "#bf865f"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_8226506768615": {
+  "dims": {
+   "w": 0.85,
+   "d": 0.808,
+   "h": 0.74
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/12.jpg?v=1755803079",
+  "colours": [
+   "#d8cdbe",
+   "#8f7350"
+  ],
+  "shares": [
+   0.756,
+   0.244
+  ]
+ },
+ "gen_ariika_8455368540391": {
+  "dims": {
+   "w": 2.75,
+   "d": 0.42,
+   "h": 0.454
+  },
+  "slot": "media_unit",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Barrosa_oka_large_c0b98357-6795-472d-923f-15049e10e21f.png?v=1783329671",
+  "colours": [
+   "#e3c39b",
+   "#0a0a09"
+  ],
+  "shares": [
+   0.649,
+   0.351
+  ]
+ },
+ "gen_ariika_8466681495783": {
+  "dims": {
+   "w": 0.85,
+   "d": 0.913,
+   "h": 0.95
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Armchair_Beige.jpg?v=1760820411",
+  "colours": [
+   "#ac9e89",
+   "#f0eadc"
+  ],
+  "shares": [
+   0.788,
+   0.212
+  ]
+ },
+ "gen_ariika_8466683166951": {
+  "dims": {
+   "w": 0.651,
+   "d": 0.718,
+   "h": 0.74
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Milton_flatweave_beige.png?v=1782908827",
+  "colours": [
+   "#cdbeaf",
+   "#1e1c1c"
+  ],
+  "shares": [
+   0.832,
+   0.168
+  ]
+ },
+ "gen_ariika_8466686410983": {
+  "dims": {
+   "w": 0.877,
+   "d": 0.743,
+   "h": 0.8
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/mcann_textured_grey.png?v=1782908723",
+  "colours": [
+   "#39383c"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_8466686476519": {
+  "dims": {
+   "w": 0.376,
+   "d": 0.265,
+   "h": 0.52
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Surrey_3.png?v=1783936370",
+  "colours": [
+   "#512e19",
+   "#220d05"
+  ],
+  "shares": [
+   0.867,
+   0.133
+  ]
+ },
+ "gen_ariika_8466702893287": {
+  "dims": {
+   "w": 0.573,
+   "d": 0.672,
+   "h": 0.74
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/keller_textured_silver.png?v=1782908602",
+  "colours": [
+   "#acaaaa",
+   "#5c341e"
+  ],
+  "shares": [
+   0.716,
+   0.284
+  ]
+ },
+ "gen_ariika_8698460963047": {
+  "dims": {
+   "w": 0.729,
+   "d": 0.804,
+   "h": 0.8
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Lugo_offwhite.png?v=1782908245",
+  "colours": [
+   "#d6cec8",
+   "#a77553"
+  ],
+  "shares": [
+   0.724,
+   0.276
+  ]
+ },
+ "gen_ariika_8951858757863": {
+  "dims": {
+   "w": 0.562,
+   "d": 0.45,
+   "h": 0.261
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/23-07_0040.jpg?v=1755802500",
+  "colours": [
+   "#cfc9be"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_8951867441383": {
+  "dims": {
+   "w": 0.395,
+   "d": 0.392,
+   "h": 0.5
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/23-07_0027_6c18230b-e4ba-4b52-a42a-589d5cb3896b.jpg?v=1763295197",
+  "colours": [
+   "#bc8665",
+   "#a86323"
+  ],
+  "shares": [
+   0.847,
+   0.153
+  ]
+ },
+ "gen_ariika_8951886119143": {
+  "dims": {
+   "w": 0.462,
+   "d": 0.455,
+   "h": 0.5
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/23-07_0021_1ee0befa-9bfb-4ae3-adf5-07f117dd3f32.jpg?v=1763295202",
+  "colours": [
+   "#b5662b",
+   "#dcc2ac"
+  ],
+  "shares": [
+   0.864,
+   0.136
+  ]
+ },
+ "gen_ariika_9004214911207": {
+  "dims": {
+   "w": 1.9,
+   "d": 2.2,
+   "h": 1
+  },
+  "slot": "bed",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1_copy_78_ca702579-f1cb-46ad-8a10-4c2ec85346ad.jpg?v=1765397310",
+  "colours": [
+   "#d5d1ca",
+   "#030303"
+  ],
+  "shares": [
+   0.727,
+   0.273
+  ]
+ },
+ "gen_ariika_9004219334887": {
+  "dims": {
+   "w": 1.9,
+   "d": 2.2,
+   "h": 1.2
+  },
+  "slot": "bed",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/4_copy_26.jpg?v=1755802438",
+  "colours": [
+   "#9fa0a4",
+   "#e2e4e3"
+  ],
+  "shares": [
+   0.698,
+   0.302
+  ]
+ },
+ "gen_ariika_9004222480615": {
+  "dims": {
+   "w": 1.9,
+   "d": 2.2,
+   "h": 1.2
+  },
+  "slot": "bed",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1copy_75.jpg?v=1755802433",
+  "colours": [
+   "#d4cbc1"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9011644924135": {
+  "dims": {
+   "w": 0.336,
+   "d": 0.336,
+   "h": 0.5
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Rift.png?v=1783936969",
+  "colours": [
+   "#d3bea0"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9011661013223": {
+  "dims": {
+   "w": 0.423,
+   "d": 0.29,
+   "h": 0.5
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1_copy_93.jpg?v=1755802404",
+  "colours": [
+   "#d5bea0"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9011661570279": {
+  "dims": {
+   "w": 0.4,
+   "d": 0.367,
+   "h": 0.5
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1_copy_95.jpg?v=1755802401",
+  "colours": [
+   "#c2a886"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9011661701351": {
+  "dims": {
+   "w": 0.625,
+   "d": 0.286,
+   "h": 0.443
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1_copy_96.jpg?v=1755802400",
+  "colours": [
+   "#6b3a17",
+   "#4a2610",
+   "#220e07"
+  ],
+  "shares": [
+   0.57,
+   0.271,
+   0.159
+  ]
+ },
+ "gen_ariika_9011661832423": {
+  "dims": {
+   "w": 0.362,
+   "d": 0.35,
+   "h": 0.52
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2copy_63.jpg?v=1755802399",
+  "colours": [
+   "#664428",
+   "#090808"
+  ],
+  "shares": [
+   0.789,
+   0.211
+  ]
+ },
+ "gen_ariika_9011663864039": {
+  "dims": {
+   "w": 1.399,
+   "d": 0.62,
+   "h": 2.4
+  },
+  "slot": "wardrobe",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/4copy_17.jpg?v=1755802388",
+  "colours": [
+   "#ddbf9f",
+   "#020100"
+  ],
+  "shares": [
+   0.884,
+   0.116
+  ]
+ },
+ "gen_ariika_9024047710439": {
+  "dims": {
+   "w": 0.57,
+   "d": 0.573,
+   "h": 0.68
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Cielo_beige_9f80fb1b-d5c7-4c28-95ad-2aa5fb4bce0c.png?v=1782908139",
+  "colours": [
+   "#c5bdb7",
+   "#ae7839"
+  ],
+  "shares": [
+   0.69,
+   0.31
+  ]
+ },
+ "gen_ariika_9053929996519": {
+  "dims": {
+   "w": 0.872,
+   "d": 0.707,
+   "h": 0.95
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_7882.jpg?v=1756020200",
+  "colours": [
+   "#bbaea5"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9053934649575": {
+  "dims": {
+   "w": 0.649,
+   "d": 0.481,
+   "h": 0.74
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_7888.jpg?v=1756020198",
+  "colours": [
+   "#c0b2a8",
+   "#7d431d"
+  ],
+  "shares": [
+   0.844,
+   0.156
+  ]
+ },
+ "gen_ariika_9061112316135": {
+  "dims": {
+   "w": 0.86,
+   "d": 0.859,
+   "h": 0.38
+  },
+  "slot": "coffee_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/ojaioak.png?v=1783433203",
+  "colours": [
+   "#c98444",
+   "#8a5021"
+  ],
+  "shares": [
+   0.643,
+   0.357
+  ]
+ },
+ "gen_ariika_9062477299943": {
+  "dims": {
+   "w": 0.411,
+   "d": 0.41,
+   "h": 0.52
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Flutedoak_2_3924e140-4c14-439b-9335-258effe4e9e4.png?v=1783936859",
+  "colours": [
+   "#bb7a41"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9062481330407": {
+  "dims": {
+   "w": 1.244,
+   "d": 0.625,
+   "h": 0.4
+  },
+  "slot": "coffee_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Fluteddoormahogany_2.png?v=1783431916",
+  "colours": [
+   "#7e4b2e",
+   "#423832",
+   "#dde3e6"
+  ],
+  "shares": [
+   0.544,
+   0.305,
+   0.151
+  ]
+ },
+ "gen_ariika_9062481854695": {
+  "dims": {
+   "w": 0.658,
+   "d": 0.657,
+   "h": 0.38
+  },
+  "slot": "coffee_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Flutedroundoak_2.png?v=1783431779",
+  "colours": [
+   "#c98348"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9062482313447": {
+  "dims": {
+   "w": 0.433,
+   "d": 0.429,
+   "h": 0.52
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/beech_2_b0e9a833-1c81-4bb6-9695-35163782b681.png?v=1783937172",
+  "colours": [
+   "#b77c47"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9067214110951": {
+  "dims": {
+   "w": 1.817,
+   "d": 0.485,
+   "h": 0.78
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColor_copy_249c7c58-cadb-4bc6-904e-feeeee52bdb1.jpg?v=1761729666",
+  "colours": [
+   "#c58449",
+   "#1a0604"
+  ],
+  "shares": [
+   0.893,
+   0.107
+  ]
+ },
+ "gen_ariika_9067217158375": {
+  "dims": {
+   "w": 1.574,
+   "d": 0.45,
+   "h": 0.78
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColor_copy_2_38656413-4583-47a0-af50-f91884cc7cfc.jpg?v=1756020195",
+  "colours": [
+   "#d1884e"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9067245764839": {
+  "dims": {
+   "w": 1.672,
+   "d": 0.425,
+   "h": 0.5
+  },
+  "slot": "media_unit",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Fluted_mahogany.png?v=1783330182",
+  "colours": [
+   "#763d26",
+   "#90a09f",
+   "#4e3f39"
+  ],
+  "shares": [
+   0.71,
+   0.208,
+   0.082
+  ]
+ },
+ "gen_ariika_9067246158055": {
+  "dims": {
+   "w": 0.945,
+   "d": 0.236,
+   "h": 0.45
+  },
+  "slot": "media_unit",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/modestoak.png?v=1783344847",
+  "colours": [
+   "#c07d50",
+   "#783f25",
+   "#d2aa90"
+  ],
+  "shares": [
+   0.599,
+   0.29,
+   0.111
+  ]
+ },
+ "gen_ariika_9083578974439": {
+  "dims": {
+   "w": 1.289,
+   "d": 0.391,
+   "h": 0.82
+  },
+  "slot": "console",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_7239_bf3ddd99-8d78-44f7-a361-f3a068860884.jpg?v=1756020191",
+  "colours": [
+   "#b48461",
+   "#a36938"
+  ],
+  "shares": [
+   0.922,
+   0.078
+  ]
+ },
+ "gen_ariika_9083583135975": {
+  "dims": {
+   "w": 1.081,
+   "d": 0.9,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/br2.jpg?v=1755802119",
+  "colours": [
+   "#c56e35",
+   "#ddd6d2",
+   "#d89668"
+  ],
+  "shares": [
+   0.4,
+   0.304,
+   0.297
+  ]
+ },
+ "gen_ariika_9083597160679": {
+  "dims": {
+   "w": 0.81,
+   "d": 0.617,
+   "h": 0.8
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Amber_2.png?v=1782908004",
+  "colours": [
+   "#81452a",
+   "#d3c6bd"
+  ],
+  "shares": [
+   0.673,
+   0.327
+  ]
+ },
+ "gen_ariika_9091130032359": {
+  "dims": {
+   "w": 0.584,
+   "d": 0.5,
+   "h": 1.75
+  },
+  "slot": "floor_lamp",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/ARIIKA_69_copy.webp?v=1755802074",
+  "colours": [
+   "#3c363d"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9091137274087": {
+  "dims": {
+   "w": 1.228,
+   "d": 0.38,
+   "h": 0.82
+  },
+  "slot": "console",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/imgi_7_113579169alt5.png?v=1767015686",
+  "colours": [
+   "#d19d75",
+   "#f9e2c2"
+  ],
+  "shares": [
+   0.814,
+   0.186
+  ]
+ },
+ "gen_ariika_9091137634535": {
+  "dims": {
+   "w": 1.339,
+   "d": 0.36,
+   "h": 0.8
+  },
+  "slot": "console",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Allen_oak.png?v=1783344364",
+  "colours": [
+   "#c0814b",
+   "#7f5839",
+   "#bda77c"
+  ],
+  "shares": [
+   0.646,
+   0.183,
+   0.171
+  ]
+ },
+ "gen_ariika_9091549266151": {
+  "dims": {
+   "w": 0.418,
+   "d": 0.416,
+   "h": 1.6
+  },
+  "slot": "floor_lamp",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/ARIIKA_72_copy.webp?v=1755802070",
+  "colours": [
+   "#3e393a"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9091550970087": {
+  "dims": {
+   "w": 0.467,
+   "d": 0.456,
+   "h": 1.75
+  },
+  "slot": "floor_lamp",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/ARIIKA_84_copy.webp?v=1755802069",
+  "colours": [
+   "#cebfa8"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9119118131431": {
+  "dims": {
+   "w": 0.584,
+   "d": 0.36,
+   "h": 0.52
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/ARIIKA_92.jpg?v=1755801851",
+  "colours": [
+   "#3f4044",
+   "#d1c5b9"
+  ],
+  "shares": [
+   0.689,
+   0.311
+  ]
+ },
+ "gen_ariika_9145594347751": {
+  "dims": {
+   "w": 0.626,
+   "d": 0.615,
+   "h": 0.9
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/b300_89300fdb-a7a4-4f5f-ae4e-814d2755ec04.jpg?v=1762939185",
+  "colours": [
+   "#a46943",
+   "#dfbda1",
+   "#361c15"
+  ],
+  "shares": [
+   0.45,
+   0.293,
+   0.256
+  ]
+ },
+ "gen_ariika_9158198231271": {
+  "dims": {
+   "w": 0.782,
+   "d": 0.777,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/resize-237_99c10a83-3001-41e9-9779-fca3b0f447ed.webp?v=1762939189",
+  "colours": [
+   "#fbf9ec",
+   "#434445"
+  ],
+  "shares": [
+   0.642,
+   0.358
+  ]
+ },
+ "gen_ariika_9158211764455": {
+  "dims": {
+   "w": 0.348,
+   "d": 0.347,
+   "h": 0.5
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/04_cdbdc7bc-f722-46c1-8b6c-00c0e294af25.webp?v=1755801803",
+  "colours": [
+   "#91a17b"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9158258655463": {
+  "dims": {
+   "w": 0.473,
+   "d": 0.473,
+   "h": 0.4
+  },
+  "slot": "coffee_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/02_69b66158-c06b-4f36-baf8-77d82c1c7990.webp?v=1755801800",
+  "colours": [
+   "#959698",
+   "#d5dce1"
+  ],
+  "shares": [
+   0.736,
+   0.264
+  ]
+ },
+ "gen_ariika_9193018556647": {
+  "dims": {
+   "w": 0.701,
+   "d": 0.758,
+   "h": 0.8
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Fiora_offwhite.png?v=1782907661",
+  "colours": [
+   "#e0d4c7",
+   "#221d1a"
+  ],
+  "shares": [
+   0.883,
+   0.117
+  ]
+ },
+ "gen_ariika_9220264689895": {
+  "dims": {
+   "w": 0.626,
+   "d": 0.623,
+   "h": 0.9
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/zia-pendant-407488_ad18a490-0d18-4721-a18b-03560465904c.webp?v=1762939229",
+  "colours": [
+   "#d5a876",
+   "#d2b38e"
+  ],
+  "shares": [
+   0.512,
+   0.488
+  ]
+ },
+ "gen_ariika_9220265541863": {
+  "dims": {
+   "w": 0.505,
+   "d": 0.501,
+   "h": 0.9
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/jewels-chandelier-515282_e3bdb74f-e13a-486f-aaa3-ab8ca646c000.webp?v=1771141631",
+  "colours": [
+   "#debf96",
+   "#d2c9be",
+   "#e3b574"
+  ],
+  "shares": [
+   0.469,
+   0.306,
+   0.225
+  ]
+ },
+ "gen_ariika_9220266721511": {
+  "dims": {
+   "w": 0.589,
+   "d": 0.586,
+   "h": 0.9
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/lam-pendant-776063_bb20b6f6-992f-44aa-aa04-58089ae5cc97.webp?v=1762939234",
+  "colours": [
+   "#e1d3c5",
+   "#e1be97",
+   "#c59266"
+  ],
+  "shares": [
+   0.463,
+   0.303,
+   0.234
+  ]
+ },
+ "gen_ariika_9270440624359": {
+  "dims": {
+   "w": 1.121,
+   "d": 0.9,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_7731copy.jpg?v=1755801569",
+  "colours": [
+   "#aa9890",
+   "#a77f6c",
+   "#d4a26c"
+  ],
+  "shares": [
+   0.455,
+   0.34,
+   0.205
+  ]
+ },
+ "gen_ariika_9270483091687": {
+  "dims": {
+   "w": 0.625,
+   "d": 0.5,
+   "h": 1.558
+  },
+  "slot": "floor_lamp",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_7870copy_bf8b56a1-8348-4765-94e4-3d14fe40fbc1.jpg?v=1762939264",
+  "colours": [
+   "#dac7b7",
+   "#af8564"
+  ],
+  "shares": [
+   0.684,
+   0.316
+  ]
+ },
+ "gen_ariika_9287256309991": {
+  "dims": {
+   "w": 0.516,
+   "d": 0.45,
+   "h": 1.6
+  },
+  "slot": "floor_lamp",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/PipeFloorLamp_4d555daa-6122-4554-a620-64364612a7ed.jpg?v=1762939271",
+  "colours": [
+   "#d8d2c2"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9291589255399": {
+  "dims": {
+   "w": 0.405,
+   "d": 0.405,
+   "h": 1.6
+  },
+  "slot": "floor_lamp",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_0048_28544dfb-3607-4e73-b11c-6b8883f8fca0.jpg?v=1762939274",
+  "colours": [
+   "#1e1c1c",
+   "#585656"
+  ],
+  "shares": [
+   0.612,
+   0.388
+  ]
+ },
+ "gen_ariika_9299296846055": {
+  "dims": {
+   "w": 0.619,
+   "d": 0.31,
+   "h": 0.52
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/front.png?v=1772025995",
+  "colours": [
+   "#d8a775"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9299297698023": {
+  "dims": {
+   "w": 0.551,
+   "d": 0.302,
+   "h": 0.55
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/3.VRayWireColorcopy_2_b2f99420-7d37-4d9e-aa98-df281bfca732.jpg?v=1755801471",
+  "colours": [
+   "#cba375"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9339892957415": {
+  "dims": {
+   "w": 0.721,
+   "d": 0.772,
+   "h": 0.8
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Elara_beige.png?v=1782905504",
+  "colours": [
+   "#d5cabf",
+   "#c8895d"
+  ],
+  "shares": [
+   0.632,
+   0.368
+  ]
+ },
+ "gen_ariika_9357550715111": {
+  "dims": {
+   "w": 1.9,
+   "d": 2.2,
+   "h": 1
+  },
+  "slot": "bed",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Copy_of_200.02.jpg?v=1758792626",
+  "colours": [
+   "#f6f0e8",
+   "#9b6b43",
+   "#170a03"
+  ],
+  "shares": [
+   0.772,
+   0.131,
+   0.097
+  ]
+ },
+ "gen_ariika_9364354367719": {
+  "dims": {
+   "w": 2.157,
+   "d": 0.4,
+   "h": 0.45
+  },
+  "slot": "media_unit",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Brune_3.png?v=1783344318",
+  "colours": [
+   "#885833",
+   "#2a160f"
+  ],
+  "shares": [
+   0.919,
+   0.081
+  ]
+ },
+ "gen_ariika_9364357841127": {
+  "dims": {
+   "w": 1.695,
+   "d": 0.429,
+   "h": 0.45
+  },
+  "slot": "media_unit",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy2_2.jpg?v=1767184688",
+  "colours": [
+   "#a6724b",
+   "#533c2d"
+  ],
+  "shares": [
+   0.811,
+   0.189
+  ]
+ },
+ "gen_ariika_9371945402599": {
+  "dims": {
+   "w": 0.75,
+   "d": 0.6,
+   "h": 0.793
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/umbrella_90_cm.png?v=1760356884",
+  "colours": [
+   "#9e7a5e",
+   "#a36c2a",
+   "#fff1b6"
+  ],
+  "shares": [
+   0.4,
+   0.351,
+   0.249
+  ]
+ },
+ "gen_ariika_9371945500903": {
+  "dims": {
+   "w": 1.09,
+   "d": 0.9,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/aurora_longano_pendant.png?v=1760356879",
+  "colours": [
+   "#b26936",
+   "#6e3c28"
+  ],
+  "shares": [
+   0.627,
+   0.373
+  ]
+ },
+ "gen_ariika_9371945533671": {
+  "dims": {
+   "w": 0.559,
+   "d": 0.533,
+   "h": 0.9
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/lucca_bamboo.png?v=1760356882",
+  "colours": [
+   "#874a22",
+   "#fef6db",
+   "#d8a465"
+  ],
+  "shares": [
+   0.734,
+   0.175,
+   0.091
+  ]
+ },
+ "gen_ariika_9371945566439": {
+  "dims": {
+   "w": 1.125,
+   "d": 0.9,
+   "h": 0.77
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/elena_pendant.png?v=1760356876",
+  "colours": [
+   "#c09b74",
+   "#c6b3a0"
+  ],
+  "shares": [
+   0.741,
+   0.259
+  ]
+ },
+ "gen_ariika_9371945599207": {
+  "dims": {
+   "w": 0.347,
+   "d": 0.282,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/bamboo_beams.png?v=1760356884",
+  "colours": [
+   "#985727",
+   "#be895f"
+  ],
+  "shares": [
+   0.732,
+   0.268
+  ]
+ },
+ "gen_ariika_9371945763047": {
+  "dims": {
+   "w": 0.467,
+   "d": 0.463,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/mini_maria_pendants.png?v=1760356859",
+  "colours": [
+   "#d3c0b2",
+   "#382e2c",
+   "#5c4635"
+  ],
+  "shares": [
+   0.551,
+   0.37,
+   0.079
+  ]
+ },
+ "gen_ariika_9371945894119": {
+  "dims": {
+   "w": 0.634,
+   "d": 0.631,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/lydia.png?v=1760356857",
+  "colours": [
+   "#ada5a0",
+   "#b79784"
+  ],
+  "shares": [
+   0.927,
+   0.073
+  ]
+ },
+ "gen_ariika_9371945926887": {
+  "dims": {
+   "w": 0.606,
+   "d": 0.606,
+   "h": 0.9
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/rosso_quatro.png?v=1760356870",
+  "colours": [
+   "#cfcecb",
+   "#95908b"
+  ],
+  "shares": [
+   0.825,
+   0.175
+  ]
+ },
+ "gen_ariika_9375938150631": {
+  "dims": {
+   "w": 0.506,
+   "d": 0.45,
+   "h": 1.6
+  },
+  "slot": "floor_lamp",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_2991.jpg?v=1762433243",
+  "colours": [
+   "#d2c3b0",
+   "#12110e"
+  ],
+  "shares": [
+   0.724,
+   0.276
+  ]
+ },
+ "gen_ariika_9376873677031": {
+  "dims": {
+   "w": 0.625,
+   "d": 0.352,
+   "h": 0.419
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2.VRayWireColorcopy_215cb28b-67c0-497b-9e57-7e3d20590fc0.jpg?v=1761143517",
+  "colours": [
+   "#151516",
+   "#313233"
+  ],
+  "shares": [
+   0.664,
+   0.336
+  ]
+ },
+ "gen_ariika_9379114352871": {
+  "dims": {
+   "w": 0.499,
+   "d": 0.448,
+   "h": 0.55
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_2_bfe56971-8321-4866-8569-8359b755498b.jpg?v=1767171586",
+  "colours": [
+   "#a67956"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9379114877159": {
+  "dims": {
+   "w": 0.494,
+   "d": 0.388,
+   "h": 0.52
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_2_84774993-c2bf-4a6e-a3a2-6f73f48e5097.jpg?v=1761467946",
+  "colours": [
+   "#e6e4e2",
+   "#9c7b59"
+  ],
+  "shares": [
+   0.936,
+   0.064
+  ]
+ },
+ "gen_ariika_9379119497447": {
+  "dims": {
+   "w": 0.983,
+   "d": 0.539,
+   "h": 0.75
+  },
+  "slot": "desk",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_c7b4f20b-9922-4225-ab56-49e9b475b9d0.jpg?v=1777898256",
+  "colours": [
+   "#ac774d",
+   "#ad886c"
+  ],
+  "shares": [
+   0.932,
+   0.068
+  ]
+ },
+ "gen_ariika_9379122512103": {
+  "dims": {
+   "w": 1.285,
+   "d": 0.62,
+   "h": 2.5
+  },
+  "slot": "wardrobe",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_5.jpg?v=1761469255",
+  "colours": [
+   "#e5e4e4"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9379123658983": {
+  "dims": {
+   "w": 1.328,
+   "d": 0.62,
+   "h": 2.5
+  },
+  "slot": "wardrobe",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2.VRayWireColor_copy_6_75df7bbf-866a-4ce6-bfe3-b5570c19403a.jpg?v=1761469636",
+  "colours": [
+   "#eeeeee",
+   "#8b5e4b",
+   "#a95c37"
+  ],
+  "shares": [
+   0.784,
+   0.114,
+   0.102
+  ]
+ },
+ "gen_ariika_9381949309159": {
+  "dims": {
+   "w": 0.593,
+   "d": 0.42,
+   "h": 0.55
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/6.VRayWireColorcopy_1.jpg?v=1761657929",
+  "colours": [
+   "#f3f4f0"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9395579617511": {
+  "dims": {
+   "w": 0.448,
+   "d": 0.445,
+   "h": 0.9
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/ivy-pendant-158619_243d2fc2-3407-4a20-bff2-b8b58474f23b.webp?v=1762939228",
+  "colours": [
+   "#c3956c"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9395580469479": {
+  "dims": {
+   "w": 0.977,
+   "d": 0.975,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_7733copy_262b156c-879f-47d2-9d26-be32ed8bdbb7.jpg?v=1762939270",
+  "colours": [
+   "#d49d67",
+   "#b98c68",
+   "#a38774"
+  ],
+  "shares": [
+   0.509,
+   0.398,
+   0.093
+  ]
+ },
+ "gen_ariika_9399075438823": {
+  "dims": {
+   "w": 0.413,
+   "d": 0.413,
+   "h": 0.5
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/23-07_0026_d9d15939-0523-4297-a57f-04da332b4ac7.jpg?v=1763295200",
+  "colours": [
+   "#a2b89e"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9401289015527": {
+  "dims": {
+   "w": 1.05,
+   "d": 0.9,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/27_e965138d-8b1f-47eb-995a-cb402e0e258b.jpg?v=1765894553",
+  "colours": [
+   "#c0aa98",
+   "#816654",
+   "#b17847"
+  ],
+  "shares": [
+   0.635,
+   0.206,
+   0.159
+  ]
+ },
+ "gen_ariika_9401679773927": {
+  "dims": {
+   "w": 1.701,
+   "d": 0.45,
+   "h": 0.78
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_3_30ffdbf3-2723-47b1-b42d-00c9ed74b2c0.jpg?v=1763638245",
+  "colours": [
+   "#cea372",
+   "#956843"
+  ],
+  "shares": [
+   0.821,
+   0.179
+  ]
+ },
+ "gen_ariika_9423900016871": {
+  "dims": {
+   "w": 0.985,
+   "d": 0.415,
+   "h": 0.75
+  },
+  "slot": "dresser",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_0f9c6748-5354-4add-a0a7-3608e91c6fb6.jpg?v=1765983017",
+  "colours": [
+   "#d4b188"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9423903850727": {
+  "dims": {
+   "w": 1.23,
+   "d": 0.487,
+   "h": 0.82
+  },
+  "slot": "dresser",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/7.VRayWireColorcopy_2212508a-a850-47f7-a96a-c3ffe4636020.jpg?v=1765983419",
+  "colours": [
+   "#c39969"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9426747457767": {
+  "dims": {
+   "w": 0.91,
+   "d": 0.643,
+   "h": 0.75
+  },
+  "slot": "desk",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/kidsdeskpink.jpg?v=1766587161",
+  "colours": [
+   "#c8793d",
+   "#e9b482",
+   "#dbc8c5"
+  ],
+  "shares": [
+   0.528,
+   0.408,
+   0.064
+  ]
+ },
+ "gen_ariika_9426747490535": {
+  "dims": {
+   "w": 0.63,
+   "d": 0.42,
+   "h": 0.55
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/NightStands2white.jpg?v=1766586679",
+  "colours": [
+   "#ca8d5d",
+   "#fffffe"
+  ],
+  "shares": [
+   0.919,
+   0.081
+  ]
+ },
+ "gen_ariika_9426747523303": {
+  "dims": {
+   "w": 0.611,
+   "d": 0.319,
+   "h": 0.52
+  },
+  "slot": "nightstand",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Nightstand1grey.jpg?v=1766586807",
+  "colours": [
+   "#cac3c1",
+   "#9f754c"
+  ],
+  "shares": [
+   0.812,
+   0.188
+  ]
+ },
+ "gen_ariika_9433049170151": {
+  "dims": {
+   "w": 0.988,
+   "d": 0.266,
+   "h": 0.82
+  },
+  "slot": "dresser",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2.VRayWireColorcopy_5.jpg?v=1767707839",
+  "colours": [
+   "#c49a6b",
+   "#1c191a"
+  ],
+  "shares": [
+   0.925,
+   0.075
+  ]
+ },
+ "gen_ariika_9449392373991": {
+  "dims": {
+   "w": 1.445,
+   "d": 0.38,
+   "h": 0.82
+  },
+  "slot": "console",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Arcmahogany_3.png?v=1783344505",
+  "colours": [
+   "#79462a",
+   "#543425"
+  ],
+  "shares": [
+   0.822,
+   0.178
+  ]
+ },
+ "gen_ariika_9456967123175": {
+  "dims": {
+   "w": 1.194,
+   "d": 0.62,
+   "h": 2.4
+  },
+  "slot": "wardrobe",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_c485d9eb-a443-4e54-9ba6-734c3192acc4.jpg?v=1766326227",
+  "colours": [
+   "#bfcfb1"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9459750830311": {
+  "dims": {
+   "w": 0.881,
+   "d": 0.85,
+   "h": 0.95
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/bubbly_brown.png?v=1782905416",
+  "colours": [
+   "#8a4f2a",
+   "#1f0904"
+  ],
+  "shares": [
+   0.903,
+   0.097
+  ]
+ },
+ "gen_ariika_9463842144487": {
+  "dims": {
+   "w": 0.596,
+   "d": 0.648,
+   "h": 0.68
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Ashen_mahogany_grey_2.png?v=1782739829",
+  "colours": [
+   "#bfbbb6",
+   "#441e13"
+  ],
+  "shares": [
+   0.718,
+   0.282
+  ]
+ },
+ "gen_ariika_9463850205415": {
+  "dims": {
+   "w": 0.673,
+   "d": 0.69,
+   "h": 0.68
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Roveoakivory.png?v=1780832093",
+  "colours": [
+   "#eaded2",
+   "#b16f38",
+   "#9f7353"
+  ],
+  "shares": [
+   0.485,
+   0.415,
+   0.099
+  ]
+ },
+ "gen_ariika_9463852073191": {
+  "dims": {
+   "w": 1.442,
+   "d": 0.445,
+   "h": 0.7
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Oak1_fadf8362-dc41-4135-8610-11cdaf5295ea.png?v=1771433794",
+  "colours": [
+   "#d6a672",
+   "#916e54"
+  ],
+  "shares": [
+   0.914,
+   0.086
+  ]
+ },
+ "gen_ariika_9465962496231": {
+  "dims": {
+   "w": 1.033,
+   "d": 1.024,
+   "h": 0.38
+  },
+  "slot": "coffee_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Alinetable_2.png?v=1783430070",
+  "colours": [
+   "#d9ac89",
+   "#8e441b",
+   "#381d14"
+  ],
+  "shares": [
+   0.697,
+   0.223,
+   0.08
+  ]
+ },
+ "gen_ariika_9465965936871": {
+  "dims": {
+   "w": 1.625,
+   "d": 0.38,
+   "h": 0.807
+  },
+  "slot": "console",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Arcmahogany_4b642bb7-c667-468a-8605-3a792f6b389d.png?v=1783344590",
+  "colours": [
+   "#753a23",
+   "#89401b",
+   "#f1d7bf"
+  ],
+  "shares": [
+   0.456,
+   0.387,
+   0.157
+  ]
+ },
+ "gen_ariika_9472397148391": {
+  "dims": {
+   "w": 0.751,
+   "d": 0.75,
+   "h": 0.74
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Peru_Greige_chair.png?v=1780833023",
+  "colours": [
+   "#daccbf"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9472398754023": {
+  "dims": {
+   "w": 0.762,
+   "d": 0.763,
+   "h": 0.68
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Bouc_chair_beige_2.png?v=1780833228",
+  "colours": [
+   "#cab49e",
+   "#180e0b"
+  ],
+  "shares": [
+   0.872,
+   0.128
+  ]
+ },
+ "gen_ariika_9504505364711": {
+  "dims": {
+   "w": 1.025,
+   "d": 0.85,
+   "h": 0.71
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/cloudmotionchairivoryopen.png?v=1780833641",
+  "colours": [
+   "#d3c9c0",
+   "#010000"
+  ],
+  "shares": [
+   0.817,
+   0.183
+  ]
+ },
+ "gen_ariika_9525622243559": {
+  "dims": {
+   "w": 1,
+   "d": 0.85,
+   "h": 0.912
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Brick_chair_grey.webp?v=1780401036",
+  "colours": [
+   "#b3b6ba"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9530850803943": {
+  "dims": {
+   "w": 0.552,
+   "d": 0.647,
+   "h": 0.68
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KaelArmchair.webp?v=1777898353",
+  "colours": [
+   "#d2c3b6",
+   "#cd8b52",
+   "#9a6d50"
+  ],
+  "shares": [
+   0.54,
+   0.396,
+   0.064
+  ]
+ },
+ "gen_ariika_9531489321191": {
+  "dims": {
+   "w": 1.424,
+   "d": 0.354,
+   "h": 0.7
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/OrbisBuffet.jpg?v=1777963160",
+  "colours": [
+   "#c98b63",
+   "#877477"
+  ],
+  "shares": [
+   0.926,
+   0.074
+  ]
+ },
+ "gen_ariika_9531492761831": {
+  "dims": {
+   "w": 1.392,
+   "d": 0.48,
+   "h": 0.82
+  },
+  "slot": "dresser",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Marlie_Drawer_Dresser_Mahogany_d22515dd-3dd9-4134-9a9a-0f44f3ec56cf.jpg?v=1783504375",
+  "colours": [
+   "#633222",
+   "#ab4132",
+   "#b57d5b"
+  ],
+  "shares": [
+   0.632,
+   0.192,
+   0.175
+  ]
+ },
+ "gen_ariika_9538224292071": {
+  "dims": {
+   "w": 0.522,
+   "d": 0.45,
+   "h": 1.6
+  },
+  "slot": "floor_lamp",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/ZERNA.webp?v=1778751974",
+  "colours": [
+   "#ad9065",
+   "#e2d1c2"
+  ],
+  "shares": [
+   0.55,
+   0.45
+  ]
+ },
+ "gen_ariika_9541924651239": {
+  "dims": {
+   "w": 1,
+   "d": 0.85,
+   "h": 0.865
+  },
+  "slot": "lounge_chair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Offwhite_9abc6596-fcb4-4017-b169-1a50bd94c06f.jpg?v=1782035069",
+  "colours": [
+   "#e3dcd0",
+   "#2d2c2c",
+   "#827f78"
+  ],
+  "shares": [
+   0.687,
+   0.235,
+   0.077
+  ]
+ },
+ "gen_ariika_9543249002727": {
+  "dims": {
+   "w": 1.062,
+   "d": 0.88,
+   "h": 0.785
+  },
+  "slot": "armchair",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Offwhite_d39a2a55-8c21-4050-9ebd-baa660e775ed.jpg?v=1782040579",
+  "colours": [
+   "#e5dbd1",
+   "#1e1d1c",
+   "#a29a91"
+  ],
+  "shares": [
+   0.679,
+   0.162,
+   0.159
+  ]
+ },
+ "gen_ariika_9551298298087": {
+  "dims": {
+   "w": 0.67,
+   "d": 0.663,
+   "h": 0.8
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/RoccaBamboopendant.webp?v=1779695584",
+  "colours": [
+   "#89512a",
+   "#8f684e",
+   "#f5d6b1"
+  ],
+  "shares": [
+   0.51,
+   0.257,
+   0.233
+  ]
+ },
+ "gen_ariika_9551323463911": {
+  "dims": {
+   "w": 0.75,
+   "d": 0.6,
+   "h": 0.674
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/AlessandroPendant.jpg?v=1779696312",
+  "colours": [
+   "#af7f50",
+   "#fdf0d3",
+   "#fad799"
+  ],
+  "shares": [
+   0.42,
+   0.368,
+   0.212
+  ]
+ },
+ "gen_ariika_9551334375655": {
+  "dims": {
+   "w": 0.75,
+   "d": 0.6,
+   "h": 0.724
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/AuroraDuettoBamboo.webp?v=1779696734",
+  "colours": [
+   "#89512e",
+   "#c27d40",
+   "#9e7c65"
+  ],
+  "shares": [
+   0.528,
+   0.336,
+   0.136
+  ]
+ },
+ "gen_ariika_9551346303207": {
+  "dims": {
+   "w": 0.433,
+   "d": 0.432,
+   "h": 0.9
+  },
+  "slot": "pendant",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TripoBambooPendant.webp?v=1779699436",
+  "colours": [
+   "#c48d69",
+   "#c9b2aa",
+   "#966056"
+  ],
+  "shares": [
+   0.42,
+   0.321,
+   0.258
+  ]
+ },
+ "gen_ariika_9583350677735": {
+  "dims": {
+   "w": 1.603,
+   "d": 0.473,
+   "h": 0.7
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1_a2e892b2-7a6b-419f-bdbe-253bc8c3432a.jpg?v=1781167794",
+  "colours": [
+   "#d58a48",
+   "#804727"
+  ],
+  "shares": [
+   0.885,
+   0.115
+  ]
+ },
+ "gen_ariika_9622021177575": {
+  "dims": {
+   "w": 1.5,
+   "d": 0.36,
+   "h": 0.65
+  },
+  "slot": "console",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/marloconsole_2.png?v=1783331703",
+  "colours": [
+   "#b58a5b",
+   "#e2dcd6"
+  ],
+  "shares": [
+   0.664,
+   0.336
+  ]
+ }
+}

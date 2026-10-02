@@ -90,18 +90,21 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
     `hy3dgen/texgen/hunyuanpaint/pipeline.py` (`learned_text_clip_gen…​.to(self._execution_device)`:
     upstream leaves it on the CPU under offload). Pins: `diffusers==0.32.2`, `transformers==4.46.3`.
     A photo showing two products is cropped to the one kept (`paint.only_this`) before painting.
-  - **State (2026-10-03): 139 textured, 120 accepted, switched OFF.** `scripts/mesh/review.json`
-    lists the 19 held back and why. `data/generated.json` is committed empty; the list of 120 is
-    saved at `.eval/generated-120.json` (or rebuild it: `mesh-jobs.ts manifest`). To switch on:
-    copy it to `data/generated.json`, `npm run data`. **Why it's off — an open decision for the
-    owner:** a generated product is shown in its real colours and is no longer recoloured to the
-    buyer's palette (`recolourable` in taste/palette.ts), and its tags come from its measured colours
-    (`scripts/mesh/colours.py` → `generatedTags` in build-data.ts). That is truthful, and it drops
-    three taste gates: looks compile back 0.68 (gate 0.72), synthetic buyers improved 2 (gate 3),
-    held-out prediction 61% (gate 70%) — 120 pieces that used to match any palette by construction
-    now have one colour each. Ways through: more real products in more colours (the open pool, more
-    retailers), so truth costs less; or keep recolouring for the taste path and use real models only
-    in the designer path; or re-set the gates for a catalogue of real products.  - **Known limits:** one photo → the back and the depth are guesses; glass, cane and thin wire come
+  - **State (2026-10-03): 139 textured, 120 accepted, ON for the designer only.** `review.json`
+    lists the 19 held back and why. The 120 are entries in the designer's open pool
+    (`ariika.<slot>.<sku>` in `data/open.json`, built from `data/generated.json`): the model as the
+    entry's asset, colours and taste tags measured from its texture (`scripts/mesh/colours.py`), its
+    measured size. The looks' catalogue entries for the same products are untouched — still procedural
+    and recoloured to the buyer's palette — because making THEM real drops three taste gates (looks
+    compile back 0.68 vs 0.72; synthetic buyers 2 vs 3; held-out prediction 61% vs 70%): pieces that
+    matched any palette by construction would each have one colour. Revisit when the pool of real
+    products is a few hundred in varied colours. Open pool now 516 (372 IKEA + 144 Ariika entries).
+  - **Evals reviewed (docs/designer-agent.md §The evals as they stand).** The solver's 99% was
+    in-sample: on 15 specs written afterwards it places 96% (10/15 rooms complete), in an unseen
+    smaller room 87% (3/15) — all valid. The bench now reports those blocks separately, a quality
+    signal (first-choice position, groups too close) and "shown as" per distinct product. On the fresh
+    specs: 45% IKEA models, 14% generated, 41% plain shapes. The designer writes search words without
+    seeing the catalogue — showing it what exists is the next lever.  - **Known limits:** one photo → the back and the depth are guesses; glass, cane and thin wire come
     out solid or ragged; props in a styled photo become part of the model (use a cleaner photo).
   - **Next:** refit the whole batch with painting and review the sheet; Ariika's other ~160
     furniture products as an open pool; rugs and paintings as images; a text-to-image step so the

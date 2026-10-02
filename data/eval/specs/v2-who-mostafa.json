@@ -1,0 +1,243 @@
+{
+    "client":  "mostafa",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet who-mostafa, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A grand classic Cairo salon built around a brass-trimmed walnut console on the north wall: two facing emerald velvet sofas hold the family\u0027s weekly gatherings, and a mahogany table for twelve anchors a formal dining zone beside it â€” dark wood, brass, marble and deep colour throughout, nothing temporary.",
+                 "rationale":  [
+                                   "North wall is solid and 8 m long â€” the natural focal wall for a grand console the whole room can face.",
+                                   "facing_sofas gives the formal, symmetrical reading-room gravity the brief asks for, rather than a casual single-sofa arrangement.",
+                                   "Dining for twelve needs its own free-standing zone away from the seating group\u0027s traffic; placed toward the entry/window side so guests move through naturally from the archway.",
+                                   "Deep emerald and blue velvet with dark walnut/mahogany and brass satisfies \u0027established and generous\u0027 without reading flashy; no rattan, no charcoal/concrete greys anywhere.",
+                                   "Marble and brass on every surface piece (console, coffee table, side tables, sideboard) ties the room together as one family of materials."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal_console",
+                                    "kind":  "focal_wall",
+                                    "intent":  "A grand brass-trimmed console on the north wall the whole salon faces, with a gilt mirror above and a pair of floor lamps for symmetry.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "dark walnut console buffet brass inlay classic",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large gilt framed classical mirror brass",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "brass floor lamp fluted column silk shade",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "grand_seating",
+                                    "kind":  "facing_sofas",
+                                    "intent":  "Two facing emerald velvet sofas open to the console, formal and symmetrical, for a large family receiving guests every week.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "large hand-knotted emerald and gold medallion rug classic",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "dark wood marble top coffee table brass trim rectangular",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "deep emerald velvet tuxedo sofa dark wood frame brass feet",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "deep blue velvet wingback armchair dark wood brass nailhead trim",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "coffee_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "brass and marble round side table",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "brass floor lamp fluted silk shade classic",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "family_dining",
+                                    "kind":  "dining",
+                                    "intent":  "A formal mahogany table seating twelve for the Mostafa family\u0027s weekly gatherings, lit by a brass chandelier, with a matching sideboard on the nearest wall.",
+                                    "seats":  12,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "Extending mahogany dining table with brass banding",
+                                                                      "w":  3.2,
+                                                                      "d":  1.15,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#3B2412"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "banding",
+                                                                                         "hex":  "#B08D57"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "dark mahogany veneer with brass banding",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "dark wood dining chair emerald velvet seat brass studs classic",
+                                                       "count":  12,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "brass and crystal chandelier classic",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "marble top mahogany sideboard brass hardware classic",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "side",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "deep blue and gold bordered rug large classic",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "gilt framed classical oil painting",
+                                                       "count":  1,
+                                                       "optional":  true,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "dark walnut herringbone parquet with brass inlay border",
+                                  "walls":  "emerald green plaster with brass picture-rail moulding and panelling",
+                                  "ceiling":  "classic moulded cornice, ivory plaster with central ceiling medallion"
+                              },
+                 "paint":  "#1B4D3E",
+                 "soft":  {
+                              "cushions":  [
+                                               "#0B3D5C",
+                                               "#C9A227",
+                                               "#0B3D5C",
+                                               "#C9A227"
+                                           ],
+                              "curtain":  "#0E3B2E"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "side_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "flowers",
+                                     "on":  "dining_table"
+                                 }
+                             ]
+             }
+}

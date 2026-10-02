@@ -6,7 +6,6 @@
  * Real products (IKEA models) keep their real colours.
  */
 import { LOOKS } from '../data'
-import { generatedAsset } from '../library'
 import type { CatalogEntry, ModelSpec } from '../types'
 import { tagsOf } from './pool'
 import type { Profile } from './profile'
@@ -63,11 +62,8 @@ function roleOf(paletteRole: string): Role {
 
 const dist = (a: string, b: string) => { const x = lab(a); const y = lab(b); return Math.hypot(x.L - y.L, x.a - y.a, x.b - y.b) }
 
-/**
- * Only procedural pieces are recoloured; real products keep their real colours — IKEA's own models,
- * and products with a model generated from their photograph (the catalogue describes those as they are).
- */
-export const recolourable = (e: CatalogEntry) => !e.asset && !!e.model && !generatedAsset(e)
+/** Only procedural pieces are recoloured; real products (an entry with its own model: IKEA's, or one generated from the product's photograph) keep their real colours. */
+export const recolourable = (e: CatalogEntry) => !e.asset && !!e.model
 
 /** A procedural piece's model in the profile's palette (fixed literal colours like linen stay). */
 export function recolour(e: CatalogEntry, model: ModelSpec, p: Profile): ModelSpec {

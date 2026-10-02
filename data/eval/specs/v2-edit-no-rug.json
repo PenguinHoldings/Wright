@@ -1,0 +1,247 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet edit-no-rug, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: pale oak, black steel, limewashed plaster. Low, few, exact â€” one console against the north wall, two sofas held in quiet conversation, a long oak table for six catching the south light.",
+                 "rationale":  [
+                                   "Two architects who host rarely: one seating group, one dining group, nothing else competing for attention.",
+                                   "Focal wall carries a single console and a single artwork â€” the room\u0027s one deliberate gesture.",
+                                   "No rugs (allergy) â€” floor stays bare oak, which the Japanese-calm brief wants anyway.",
+                                   "Low, plain forms (sofa seat height kept low, flat-front oak casegoods) with black steel legs/frames for the one recurring material accent.",
+                                   "No pattern, no gloss anywhere; cushions and curtain stay within one quiet off-white/stone family."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal",
+                                    "kind":  "focal_wall",
+                                    "intent":  "A long low pale-oak console on the blank north wall with a single black steel-framed artwork above it â€” the room\u0027s one quiet statement, facing the seating group.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "query":  "long low pale oak console black steel legs minimal",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large abstract minimal canvas black steel frame",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "console"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp paper or linen shade",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "right",
+                                                                         "by":  "console"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "seating",
+                                    "kind":  "facing_sofas",
+                                    "intent":  "Two low linen sofas face each other across a stone-topped coffee table, open to the console wall â€” a still, formal seat for the two of them and close friends.",
+                                    "arrangement":  "facing_sofas",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low profile linen sofa off-white oak legs no pattern",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "custom":  {
+                                                                      "name":  "low oak and stone coffee table",
+                                                                      "w":  1.2,
+                                                                      "d":  0.6,
+                                                                      "h":  0.32,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#C9A878"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D8D2C4"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "pale oak frame, honed limestone top",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "custom":  {
+                                                                      "name":  "low black steel side table",
+                                                                      "w":  0.4,
+                                                                      "d":  0.4,
+                                                                      "h":  0.38,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#2B2B2B"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "blackened steel, thin top",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp linen shade",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A long pale oak table seats six beneath two black steel pendants, set to catch the south windows; a slim oak sideboard holds the wall beside the archway.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "long pale oak dining table",
+                                                                      "w":  2.4,
+                                                                      "d":  1,
+                                                                      "h":  0.74,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#DCC9A3"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid pale oak, waxed flat edge",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "black steel frame dining chair stone linen seat no pattern",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "custom":  {
+                                                                      "name":  "black steel disc pendant",
+                                                                      "w":  0.35,
+                                                                      "d":  0.35,
+                                                                      "h":  0.1,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "shade",
+                                                                                         "hex":  "#2B2B2B"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "spun blackened steel",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "slim pale oak sideboard black steel legs flat front",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "start"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "small quiet minimal framed artwork black steel frame",
+                                                       "count":  1,
+                                                       "optional":  true,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak herringbone, matte wax finish",
+                                  "walls":  "limewash plaster, warm off-white, no sheen",
+                                  "ceiling":  "flat matte plaster, white"
+                              },
+                 "paint":  "#EDE7DA",
+                 "soft":  {
+                              "cushions":  [
+                                               "#E6E0D2",
+                                               "#CFC6B3"
+                                           ],
+                              "curtain":  "#E8E2D4"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "side_table"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "dining_table"
+                                 }
+                             ]
+             }
+}

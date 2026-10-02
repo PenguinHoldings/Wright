@@ -1,0 +1,227 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet edit-piano, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: pale and mid oak against trowelled plaster, black steel the only dark note, nothing shiny, nothing patterned â€” a bare room with three held moments, a seating group facing the blank north wall, a six-seat dining table lit by the south windows, and Karim\u0027s piano standing like a sculpture between them.",
+                 "rationale":  [
+                                   "N wall is solid and long (8m) â€” the one wall with no openings becomes the sole focal point, holding a low sideboard and a single artwork instead of a TV.",
+                                   "Seating is pulled toward the west half of the room so it reads as one composed group against the focal wall, leaving the east half, nearer the archway, for the dining zone.",
+                                   "Dining sits close to the S windows for daylight at the table and near the E archway for a clean arrival sequence; six chairs need the room the plan gives on that side.",
+                                   "The piano goes in the 1.6 m gap on the S wall between the two windows â€” the only run of solid wall long enough for a 1.5 m case that isn\u0027t the focal wall.",
+                                   "Materials are held to oak, black steel and plaster throughout so the room stays a small family of colours as the brief asks.",
+                                   "Pieces are kept few and considered â€” one sofa, one pair of chairs, one case good piece per zone â€” to respect \u0027almost bare\u0027 and the EGP 450,000 budget."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "north_wall",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The one composed moment on the blank north wall: a low oak sideboard in black steel, a single artwork above it, lit by a floor lamp at evening.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "low pale oak sideboard black steel legs no handles",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large minimal abstract canvas muted earth tones unframed",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp paper or linen shade",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "left",
+                                                                         "by":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "living_group",
+                                    "kind":  "conversation",
+                                    "intent":  "A quiet low seating group facing the north wall across a plain rug â€” a sofa and a pair of chairs, nothing more, for two architects and a few close friends.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  5,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "plain undyed pale wool rug flatweave no pattern",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low black steel and oak coffee table minimal",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low oak-framed linen sofa pale oatmeal",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low lounge chair black steel frame pale wool upholstery",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small black steel side table round",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "right",
+                                                                         "by":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining_group",
+                                    "kind":  "dining",
+                                    "intent":  "A six-seat table free-standing toward the east of the room, near the archway and lit by the south windows, with a plain console for serving.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "query":  "long pale oak dining table black steel legs seats six",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "near":  "window"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "low oak dining chair black steel frame no upholstery pattern",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "black steel disc pendant minimal no shine",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "over":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "console",
+                                                       "query":  "narrow pale oak console black steel legs",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "piano_wall",
+                                    "kind":  "free",
+                                    "intent":  "Karim\u0027s upright piano stood alone on the south wall, between the two windows, its own quiet object in the room.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "custom":  {
+                                                                      "name":  "Karim\u0027s upright piano",
+                                                                      "w":  1.5,
+                                                                      "d":  0.6,
+                                                                      "h":  1.2,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "case",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "satin black lacquer-free wood, matte",
+                                                                      "owned":  true
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "window",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "wide-plank pale oak flooring, matte finish",
+                                  "walls":  "trowelled lime plaster, warm off-white, no texture pattern",
+                                  "ceiling":  "flat plaster, painted off-white, no mouldings"
+                              },
+                 "paint":  "#E9E4D8",
+                 "soft":  {
+                              "cushions":  [
+                                               "#D8D2C4",
+                                               "#1C1C1C"
+                                           ],
+                              "curtain":  "#EEE8DB"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "side_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "dining_table"
+                                 }
+                             ]
+             }
+}

@@ -1,0 +1,224 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "seats":  14,
+    "source":  "eval-spec sonnet edit-seats-14, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: one long pale-oak table that seats the whole office, a low quiet sofa corner facing a bare console wall, black steel line-work throughout, plaster and oak left alone.",
+                 "rationale":  [
+                                   "N wall stays the single focal point â€” a low console and one large artwork, nothing else on it, so the eye has one place to land.",
+                                   "Seating is kept low and spare (linen, pale oak, black steel) so the room reads empty even with a sofa and two chairs in it â€” architects\u0027 calm, not a showroom.",
+                                   "The 14-seat table is treated as its own zone, free-standing, away from the windows, with a plain sideboard on the one clear stretch of the S wall to serve it.",
+                                   "No rug under the dining table and no pattern anywhere â€” bare oak floor is allowed to show, which is the point of the brief.",
+                                   "Black steel (legs, pendant, lamp) is the one repeated material accent that ties both zones together without adding colour."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "gallery_wall",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The room\u0027s one held point: a long low console on the N wall with a single large artwork above it, nothing either side.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "custom":  {
+                                                                      "name":  "low oak console",
+                                                                      "w":  2,
+                                                                      "d":  0.38,
+                                                                      "h":  0.68,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#D8CBB0"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid pale oak, blackened steel legs",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large abstract monochrome artwork black and white minimal",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim blackened steel floor lamp linen shade",
+                                                       "count":  1,
+                                                       "optional":  true
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "quiet_corner",
+                                    "kind":  "conversation",
+                                    "intent":  "A low, spare seating group that faces the console wall â€” for reading and the rare evening with close friends.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  5,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "plain undyed wool rug low pile natural",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "custom":  {
+                                                                      "name":  "low oak coffee table",
+                                                                      "w":  1.1,
+                                                                      "d":  0.6,
+                                                                      "h":  0.32,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D8CBB0"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid pale oak top, blackened steel frame",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low linen sofa pale oak frame three seat minimal",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low linen armchair blackened steel legs",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small round blackened steel side table oak top",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim blackened steel floor lamp linen shade",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "long_table",
+                                    "kind":  "dining",
+                                    "intent":  "The table that seats the whole office: plain, long, free-standing, with a low sideboard to serve it.",
+                                    "seats":  14,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "long oak dining table",
+                                                                      "w":  3.9,
+                                                                      "d":  1.05,
+                                                                      "h":  0.74,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D8CBB0"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid pale oak top, blackened steel trestle legs",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "blackened steel frame pale oak seat dining chair minimal",
+                                                       "count":  14,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "slim blackened steel linear pendant light",
+                                                       "count":  3,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "over":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "long low pale oak sideboard blackened steel legs",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "opposite",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak herringbone flooring, matte",
+                                  "walls":  "limewash plaster, warm off-white",
+                                  "ceiling":  "flat plaster ceiling, no moulding"
+                              },
+                 "paint":  "#EDEAE2",
+                 "soft":  {
+                              "cushions":  [
+                                               "#D8D2C4",
+                                               "#2B2B28"
+                                           ],
+                              "curtain":  "#E4DED0"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 }
+                             ]
+             }
+}

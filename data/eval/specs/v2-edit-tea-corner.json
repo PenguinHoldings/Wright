@@ -1,0 +1,284 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet edit-tea-corner, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: pale and mid oak against black steel and warm plaster, everything low, nothing shiny, nothing patterned â€” one disciplined seating group looking north, a six-seat dining table toward the door, and a quiet chair by the west window for afternoon tea.",
+                 "rationale":  [
+                                   "Focal wall (N) holds a single long low console under one wide tonal piece of art â€” the one thing the room looks at.",
+                                   "Seating zone sits west along the focal wall, low sofa and two chairs on a plain wool rug, so the room reads calm and uncluttered from the archway.",
+                                   "Dining for six is pulled east toward the entry archway, its own zone, sideboard on the gap of S wall between the two windows, three small black-steel pendants overhead instead of one heavy fixture.",
+                                   "Nour\u0027s mother gets a low wool armchair tucked under the W window with its own lamp and table, away from both zones, for tea alone or company without joining the group.",
+                                   "Materials held to a tight family â€” pale oak, black steel, plaster, undyed wool/linen â€” no pattern, no gloss, so the few objects chosen read as considered rather than sparse."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The one wall the room looks at: a long low oak console under a single wide tonal canvas.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "media_unit",
+                                                       "query":  "low pale oak media console black steel legs matte minimal",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "custom":  {
+                                                                      "name":  "Tonal plaster-grey canvas, unframed",
+                                                                      "w":  1.6,
+                                                                      "d":  0.04,
+                                                                      "h":  1,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "field",
+                                                                                         "hex":  "#CFC7B8"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "linen canvas, raw oak stretcher",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "media_unit"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "living",
+                                    "kind":  "conversation",
+                                    "intent":  "A low, quiet seating group on a plain wool rug, facing the console and art across the room.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "custom":  {
+                                                                      "name":  "Undyed flatweave wool rug",
+                                                                      "w":  3.2,
+                                                                      "d":  2.4,
+                                                                      "h":  0.01,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "field",
+                                                                                         "hex":  "#DDD5C6"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "undyed wool flatweave, no pattern",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "start",
+                                                                         "zone":  true
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low profile pale oak frame sofa cream linen upholstery matte no pattern",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low round pale oak coffee table matte",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low lounge chair oak frame undyed wool upholstery matte",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small black steel side table matte round",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp linen shade matte",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "Table for six, free-standing toward the entry, a low sideboard on the wall between the two south windows.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "query":  "oak dining table seats six matte black steel base no gloss",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "zone":  true,
+                                                                         "near":  "entry"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "black steel frame dining chair pale oak seat matte no pattern",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "small black steel disc pendant light matte minimal",
+                                                       "count":  3,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "over":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "low pale oak sideboard black steel legs matte",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "window",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "custom":  {
+                                                                      "name":  "Small tonal plaster-toned study, unframed",
+                                                                      "w":  0.9,
+                                                                      "d":  0.03,
+                                                                      "h":  0.7,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "field",
+                                                                                         "hex":  "#C9C1B2"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "linen canvas, raw oak stretcher",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  true,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "reading",
+                                    "kind":  "reading_corner",
+                                    "intent":  "Nour\u0027s mother\u0027s chair, under the west window, with a lamp and a small table for tea.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low lounge armchair undyed wool upholstery oak frame matte no pattern",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "side",
+                                                                         "corner":  "any",
+                                                                         "under_window":  true
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small pale oak side table matte",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp linen shade matte",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak wide-plank flooring, matte, raw finish",
+                                  "walls":  "warm white limewash plaster",
+                                  "ceiling":  "smooth plaster, matte white"
+                              },
+                 "paint":  "#E8E2D6",
+                 "soft":  {
+                              "cushions":  [
+                                               "#D8D2C4",
+                                               "#B9B2A1"
+                                           ],
+                              "curtain":  "#EFE9DD"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NE",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "media_unit"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "dining_table"
+                                 }
+                             ]
+             }
+}

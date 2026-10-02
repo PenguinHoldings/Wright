@@ -68,6 +68,8 @@ export interface SolveReport {
   decisions: string[]
   /** Not wrong, but worth the designer's eye: groups with no air between them. */
   advice: string[]
+  /** How the arranger did: pieces at their first-choice relation, pieces that fell back to a later one, pairs of groups standing too close. */
+  quality: { first: number; fallback: number; tight: number }
   log: string[]
 }
 
@@ -133,11 +135,12 @@ function asksFor(s: Session, g: SpecGroup, report: SolveReport): GroupAsk {
  * decision for the designer, in design terms.
  */
 export function solveSpec(s: Session, spec: DesignSpec, finishFor: (surface: string, query: string) => string | undefined): SolveReport {
-  const report: SolveReport = { groups: spec.groups.map((g) => ({ id: g.id, kind: g.kind, placed: [], missing: [] })), repairs: [], decisions: [], advice: [], log: [] }
+  const report: SolveReport = { groups: spec.groups.map((g) => ({ id: g.id, kind: g.kind, placed: [], missing: [] })), repairs: [], decisions: [], advice: [], quality: { first: 0, fallback: 0, tight: 0 }, log: [] }
   const groups = spec.groups.map((g) => asksFor(s, g, report))
   const evaluate = (pieces: Piece[]) => { const keep = s.world.pieces; s.world.pieces = pieces; const found = problems(s); s.world.pieces = keep; return found }
   const result = arrange(s.world, groups, evaluate)
   s.world.pieces = result.pieces
+  report.quality = { first: result.first, fallback: result.fallback, tight: result.tight.length }
   for (const g of report.groups) {
     g.placed = result.pieces.filter((p) => p.id.startsWith(`${g.id}_`)).map((p) => p.name)
     for (const m of result.missing.filter((x) => x.ask.group === g.id)) {

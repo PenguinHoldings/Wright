@@ -193,7 +193,49 @@ bedroom and a games table from patterns alone). Now: **99% placed, 32/34 complet
 Add a saved spec whenever a run shows a room the solver got wrong; fix the pattern or the relation;
 the bench says whether anything else moved.
 
-## Evaluation (2026-10-01)
+## The evals as they stand (2026-10-03)
+
+Four instruments. Each answers one question; each has a known blind spot. Numbers are from 2026-10-03.
+
+| # | Question | Instrument | Model calls | Trust |
+|---|---|---|---|---|
+| 1 | Can the solver build what the designer wrote? | `solver-bench.ts` — replay saved specs | none | high, on the untuned blocks |
+| 2 | Does the designer follow the client? | `eval-spec.ts` — change one line, whose room is this | ~30 | a floor, not a ranking |
+| 3 | Is the room a client could accept? | `scorecard.ts` — gates from code | none | high for what it checks |
+| 4 | Does it look better than the alternative? | `eval-compare.ts` — blind pairwise judge | ~4 a pair | **not yet usable** |
+
+**1. Solver bench.** 49 specs in `data/eval/specs/`, in four blocks: the 34 the solver was tuned on,
+and 15 written afterwards (`v2-*`, never tuned on); each in the room it was written for and in a
+smaller room no spec was written for. Per block: *placed* (asked pieces present), *complete* rooms,
+*valid* (no checker error), *seats met*, *first choice* (pieces where their first relation puts them —
+the only number about WHERE, not whether), *tight* (groups under 40 cm apart), and *shown as* (each
+distinct product once: IKEA's model / generated from a photo / hero / plain shape; rugs and art aside).
+Tuned block: 99% placed, 33/34 complete. Fresh specs: 96%, 10/15. Fresh specs, unseen room: 87%, 3/15.
+Every room in every block is valid. **Read the fresh blocks; the tuned one flatters.** Blind spots: it
+cannot say an arrangement is good, only that it is what the pattern prefers — look at `--plans`. And
+once a fresh block is used to fix the solver it is no longer fresh: add new specs after each round.
+
+**2. Designer evals.** *Change one line*: one brief, eight single edits (a piano, fourteen seats,
+nothing curved, a tea corner, toddlers, no dining, no rug, an owned painting); code checks the spec
+answered it, the solved room has it, and that the unedited design did not already (the control), against
+the noise of two unedited runs. Sonnet: 8/8 answered, 8/8 built, 7/8 valid. *Whose room is this*: six
+clients designed from the brief alone; a blind judge picks the client from the room's contents among
+three briefs: 6/6 for both judges. Blind spots: both are easy — Haiku also answers 8/8, and a judge can
+match the room's words to the brief's. They show the designer is not ignoring the client; they do not
+separate a good designer from an adequate one.
+
+**3. Scorecard.** Gates: buildable, brief met (seats, owned pieces), vetoes, budget. Metrics: palette
+match, buyable share, focal feature, rug under seats, density. Deterministic. Blind spot: taste.
+
+**4. Pairwise looks.** Built (blind X/Y, both side orders, several judges, Wilson intervals, an owner
+calibration page) and run once — and that run measured nothing, because both systems started from the
+same reference and the same eight hero meshes. It did show why the side swap exists (one judge chose
+whichever room came first, every time). It needs: systems that genuinely differ, renders worth judging
+(real models), and the owner's calibration picks, which have not been made.
+
+**What no instrument measures yet:** whether a finished, rendered room looks good to a buyer.
+
+## Evaluation — the method (2026-10-01)
 
 Two instruments, because "valid" and "looks good" are different questions.
 

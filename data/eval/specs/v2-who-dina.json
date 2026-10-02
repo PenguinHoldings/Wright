@@ -1,0 +1,295 @@
+{
+    "client":  "dina",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet who-dina, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A collector\u0027s salon: a dark, book-lined reception where forty years of Egyptian modern painting hangs floor to cornice, kilims are layered two deep, brass trays catch low lamplight, and people sit close together under a carved mashrabiya screen instead of a ceiling light.",
+                 "rationale":  [
+                                   "Aubergine lime-washed walls everywhere so the oil paintings glow rather than compete with a neutral ground.",
+                                   "No ceiling fixture anywhere in the brief â€” all light comes from brass floor lamps and table lamps, kept low and warm.",
+                                   "North focal wall carries the room\u0027s single largest statement: a carved mashrabiya-fronted sideboard under a salon hang of paintings, so the seating group has one clear thing to look at.",
+                                   "Conversation group pulled close together (sofa + flanking armchairs round a low brass table) rather than spread out, per \u0027people should sit close and talk until late\u0027.",
+                                   "A dedicated 8-seat dining zone sits toward the archway end, free of the seating group, with its own sideboard and a pair of lantern pendants instead of a chandelier.",
+                                   "A storage wall of dark cabinetry and open shelving by the entry holds books in three languages and brass trays, keeping that wall \u0027working\u0027 rather than empty.",
+                                   "Pattern on pattern throughout â€” layered kilim rug, embroidered dining chairs, khayamiya-weight cushions â€” instead of one dominant print.",
+                                   "Every finish is aged, carved, hand-loomed or hand-hammered; nothing lacquered, chromed or glossy, nothing that reads showroom-new."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal_display",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The wall the room looks at: a carved mashrabiya-fronted sideboard under a dense salon hang of Egyptian modern paintings, lit low.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "custom":  {
+                                                                      "name":  "mashrabiya-fronted sideboard, carved walnut with brass fretwork doors",
+                                                                      "w":  2,
+                                                                      "d":  0.45,
+                                                                      "h":  0.85,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#3E2A1E"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "fretwork screen",
+                                                                                         "hex":  "#A9842F"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "carved walnut with brass inlay fretwork",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large framed Egyptian modern oil painting, dense salon-style hang, aged gilt frames",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "aged brass floor lamp, fabric shade, low warm light",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "salon_seating",
+                                    "kind":  "conversation",
+                                    "intent":  "A close, low-slung seating group facing the focal wall â€” a deep sofa and a pair of carved chairs round a hammered brass table, for sitting close and talking until late.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  5,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "custom":  {
+                                                                      "name":  "layered kilim rug, overdyed oxblood field with ink border, second smaller kilim offset beneath",
+                                                                      "w":  3,
+                                                                      "d":  2.2,
+                                                                      "h":  0.02,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "field",
+                                                                                         "hex":  "#6B1F2A"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "border",
+                                                                                         "hex":  "#241821"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "hand-loomed wool kilim, double-layered",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low round hammered brass tray table, dark wood base",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "deep rolled-arm sofa, aubergine mohair velvet, aged brass feet",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "carved wood armchair, embroidered khayamiya-weight upholstery, jewel tones",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small brass filigree side table, dark wood top",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "aged brass floor lamp, fabric shade, low warm light",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "collectors_dining",
+                                    "kind":  "dining",
+                                    "intent":  "A table for eight, free-standing toward the archway, lit by a pair of brass lantern pendants, with a dark sideboard for serving between the two south windows.",
+                                    "seats":  8,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "long refectory dining table, solid dark walnut, waxed",
+                                                                      "w":  2.4,
+                                                                      "d":  1.05,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#2E2016"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid waxed walnut",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "carved wood dining chair, embroidered khayamiya-weight seat, dark frame",
+                                                       "count":  8,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "aged brass lantern pendant, Cairo khan-style, amber glass",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "over":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "dark wood sideboard, aged brass hardware, carved apron",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "window",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "book_wall",
+                                    "kind":  "storage_wall",
+                                    "intent":  "A run of dark storage by the entry â€” open shelving dense with books in three languages, a cabinet for brass trays and khayamiya folded flat, art above.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "query":  "dark wood open shelving unit, deep bays for books, waxed carved frame",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "start"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "dresser",
+                                                       "query":  "dark wood cabinet, aged brass hardware, carved doors",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "end"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "framed khayamiya textile panel, appliquÃ© tentmaker work",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "console"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "aged brass floor lamp, fabric shade, low warm light",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "dresser"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "dark stained oak herringbone, waxed",
+                                  "walls":  "aubergine lime-washed plaster",
+                                  "ceiling":  "flat deep plaster, no fixture, cornice moulding"
+                              },
+                 "paint":  "#3C1F2E",
+                 "soft":  {
+                              "cushions":  [
+                                               "#6B1F2A",
+                                               "#A9842F",
+                                               "#1F3B3A",
+                                               "#241821"
+                                           ],
+                              "curtain":  "#241821"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.8
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "dining_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "side_table"
+                                 }
+                             ]
+             }
+}

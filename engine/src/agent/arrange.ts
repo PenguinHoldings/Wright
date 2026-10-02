@@ -45,11 +45,14 @@ export interface Arrangement {
   problems: Problem[]
   /** Groups standing closer than a way through (under 40 cm): [group, group, gap in m]. */
   tight: [string, string, number][]
+  /** How many pieces stand where their first-choice relation puts them, and how many fell back to a later one. */
+  first: number
+  fallback: number
   /** How many rooms were tried. */
   tried: number
 }
 
-interface State { pieces: Piece[]; roles: Map<string, string[]>; focal?: string; cost: number; missing: Map<string, string>; notes: string[]; /** Errors the full checker found at the last group boundary, as cost: steers the search, settled at the end. */ pending: number }
+interface State { /** Pieces placed by a later relation than their first choice. */ fell: Set<string>; pieces: Piece[]; roles: Map<string, string[]>; focal?: string; cost: number; missing: Map<string, string>; notes: string[]; /** Errors the full checker found at the last group boundary, as cost: steers the search, settled at the end. */ pending: number }
 interface Pose { at: Vec2; rot: number; elevation: number; rank: number }
 
 const BEAM = 6, KEEP = 3
@@ -232,7 +235,7 @@ export function arrange(world: RoomWorld, groups: GroupAsk[], evaluate: (pieces:
 
     /** The few best ways to add this ask to a partial room (or the room without it, and why). */
     const extend = (st: State, ask: Ask): State[] => {
-      const clone = (): State => ({ pieces: [...st.pieces], roles: new Map([...st.roles].map(([k, v]) => [k, [...v]])), focal: st.focal, cost: st.cost, missing: new Map(st.missing), notes: [...st.notes], pending: st.pending })
+      const clone = (): State => ({ fell: new Set(st.fell), pieces: [...st.pieces], roles: new Map([...st.roles].map(([k, v]) => [k, [...v]])), focal: st.focal, cost: st.cost, missing: new Map(st.missing), notes: [...st.notes], pending: st.pending })
       const key = `${ask.group}.${ask.role}`
       const drop = (why: string): State[] => { const n = clone(); n.missing.set(ask.id, why); n.cost += ask.optional ? 6 : 40; return [n] }
 
@@ -279,7 +282,7 @@ export function arrange(world: RoomWorld, groups: GroupAsk[], evaluate: (pieces:
         return [n]
       }
 
-      const found: { piece: Piece; cost: number }[] = []
+      const found: { piece: Piece; cost: number; ri: number }[] = []
       const why = new Map<string, number>()
       let any = false
       for (const [ei, e] of ask.entries.entries()) {
@@ -292,7 +295,7 @@ export function arrange(world: RoomWorld, groups: GroupAsk[], evaluate: (pieces:
             const piece: Piece = { id: ask.id, slot: ask.slot, entry: e.id, name: e.name, w: dims.w, d: dims.d, h: dims.h, ...pose }
             const no = fits({ ...world, pieces: st.pieces }, piece)
             if (no) why.set(no, (why.get(no) ?? 0) + 1)
-            else found.push({ piece, cost: ri * 1.5 + rank * 0.03 + ei * 3 })
+            else found.push({ piece, cost: ri * 1.5 + rank * 0.03 + ei * 3, ri })
             rank++
           }
         }
@@ -306,13 +309,14 @@ export function arrange(world: RoomWorld, groups: GroupAsk[], evaluate: (pieces:
       return kept.map((f) => {
         const n = clone()
         n.pieces.push(f.piece); n.roles.set(key, [...(n.roles.get(key) ?? []), f.piece.id]); n.cost += f.cost
+        if (f.ri > 0) n.fell.add(f.piece.id)
         if (ask.focal && !n.focal) n.focal = f.piece.id
         if (f.piece.entry !== ask.entries[0]!.id) n.notes.push(`${ask.id}: a smaller ${f.piece.name} — the first choice didn't fit`)
         return n
       })
     }
 
-    let beam: State[] = [{ pieces: [...world.pieces], roles: new Map(), cost: layoutCost, missing: new Map(), notes: [], pending: 0 }]
+    let beam: State[] = [{ fell: new Set(), pieces: [...world.pieces], roles: new Map(), cost: layoutCost, missing: new Map(), notes: [], pending: 0 }]
     const rank = (a: State, b: State) => a.cost + a.pending - b.cost - b.pending
     for (const g of order) {
       // An anchor's options all go forward from the few best rooms (what's placed by it decides between
@@ -353,7 +357,7 @@ export function arrange(world: RoomWorld, groups: GroupAsk[], evaluate: (pieces:
             if (fits({ ...world, pieces: rest }, q)) continue
             if (++tries > 16) break
             const after = evaluate([...rest, q])
-            if (after.filter((x) => x.severity === 'error').length < errors.length) { st.pieces = [...rest, q]; st.cost += 2; st.notes.push(`${p.id}: moved to keep the way through clear`); found = after; moved = true; break }
+            if (after.filter((x) => x.severity === 'error').length < errors.length) { st.fell.add(q.id); st.pieces = [...rest, q]; st.cost += 2; st.notes.push(`${p.id}: moved to keep the way through clear`); found = after; moved = true; break }
           }
           if (moved) break
         }
@@ -382,7 +386,8 @@ export function arrange(world: RoomWorld, groups: GroupAsk[], evaluate: (pieces:
   }
 
   const st = best!.st
-  return { pieces: st.pieces, tight: crowding(st.pieces, order), missing: [...st.missing].map(([id, why]) => ({ ask: asks.find((a) => a.id === id)!, why })), notes: st.notes, problems: best!.problems, tried }
+  const single = st.pieces.filter((p) => asks.some((a) => a.id === p.id))
+  return { first: single.filter((p) => !st.fell.has(p.id)).length, fallback: single.filter((p) => st.fell.has(p.id)).length, pieces: st.pieces, tight: crowding(st.pieces, order), missing: [...st.missing].map(([id, why]) => ({ ask: asks.find((a) => a.id === id)!, why })), notes: st.notes, problems: best!.problems, tried }
 }
 
 const dist = (a: Vec2, b: Vec2) => Math.hypot(a[0] - b[0], a[1] - b[1])

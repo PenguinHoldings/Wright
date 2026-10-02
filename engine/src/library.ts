@@ -8,7 +8,6 @@
  */
 import generated from '../../data/generated.json'
 import data from './library-data.json'
-import { affirmed, mainColour } from './taste/tagger'
 import type { AssetRef, CatalogEntry } from './types'
 
 /** `stretch`: modelled to be built to any size (scripts/hero.mjs), so it scales per axis to the order. */
@@ -19,10 +18,10 @@ export const LIBRARY = data as Record<string, LibraryModel>
 export const libraryAsset = (id: string): AssetRef => ({ kind: 'library', id })
 
 /**
- * Generated models (scripts/mesh/generate.py): a real product's shape, made from its photograph on
- * our own GPU, where the retailer has no 3D model. One untextured mesh per product, at its real size;
- * the piece's colour and kind of material ride in the asset id, and the server tints it
- * (backend/routes/models.py). data/generated.json lists the products that have one.
+ * Generated models (scripts/mesh): a real product's shape and surface, made from its retailer
+ * photograph on our own GPU, where the retailer has no 3D model. data/generated.json lists the products
+ * that have one; each is an entry in the designer's open pool (data/open.json) with the model as its
+ * asset, shown in the product's own colours like IKEA's.
  */
 export interface GeneratedModel { dims: { w: number; d: number; h: number }; slot: string; source: string; /** Its colours, measured from its texture, largest share first. */ colours?: string[]; shares?: number[] }
 export const GENERATED = generated as Record<string, GeneratedModel>
@@ -30,32 +29,6 @@ export const GENERATED = generated as Record<string, GeneratedModel>
 /** A product's key among the generated models: its retailer and SKU. */
 export const generatedKey = (e: Pick<CatalogEntry, 'source'>): string | null =>
   e.source ? `gen_${e.source.retailer.toLowerCase().replace(/[^a-z0-9]/g, '')}_${e.source.sku.toLowerCase().replace(/[^a-z0-9]/g, '')}`.slice(0, 52) : null
-
-/** f fabric · w wood · m metal · s stone, ceramic, glass · l leather — how the tinted mesh takes light. */
-const SEATS = ['sofa', 'armchair', 'lounge_chair', 'bed', 'dining_chair']
-function surfaceOf(e: Pick<CatalogEntry, 'name' | 'description' | 'category'>): 'f' | 'w' | 'm' | 's' | 'l' {
-  const words = affirmed(`${e.name} ${e.description}`.toLowerCase())
-  if (/leather/.test(words)) return 'l'
-  if (/velvet|linen|fabric|boucl|upholster|wool|cotton|chenille/.test(words) || SEATS.includes(e.category)) return 'f'
-  if (/marble|stone|travertine|concrete|ceramic|glass|terrazzo/.test(words)) return 's'
-  if (/metal|steel|brass|iron|chrome|alumin|bronze/.test(words)) return 'm'
-  if (e.category === 'floor_lamp' || e.category === 'pendant') return 'f'
-  return 'w'
-}
-
-/**
- * The generated model for a catalog entry, if its product has one: in the product's own colours (from
- * its photograph) — it is the real thing, and what the buyer gets. Only a piece that isn't a real
- * product (made to measure, an estimate) takes the design's colour: its main part does, the rest stays.
- */
-export function generatedAsset(e: CatalogEntry, colors?: Record<string, string>): AssetRef | null {
-  const key = generatedKey(e)
-  if (!key || !GENERATED[key] || e.kind !== 'furniture' || !e.model) return null
-  // A real product is shown as it is sold, like IKEA's own models: taste never recolours it.
-  if (!colors || !e.unbound || JSON.stringify(colors) === JSON.stringify(e.model.colors)) return libraryAsset(key)
-  const hex = mainColour({ recipe: e.model.recipe, colors })
-  return libraryAsset(hex && /^#[0-9a-f]{6}$/i.test(hex) ? `${key}_${hex.slice(1).toLowerCase()}${surfaceOf(e)}` : key)
-}
 
 /** A library asset's size and whether it's built to order: a scan, a hero model, or a generated one. */
 export function libraryModel(id: string): Pick<LibraryModel, 'dims' | 'stretch'> | undefined {

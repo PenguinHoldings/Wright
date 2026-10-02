@@ -1,0 +1,228 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet base-a, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: pale and mid oak, matte black steel, plaster walls, and almost nothing else. Two quiet zones read off the long N wall â€” a low lounge facing a single oak console, and a six-seat dining table bathed in the south light â€” with enough air between them that the room never feels furnished, only arranged.",
+                 "rationale":  [
+                                   "N wall is the one continuous solid run, so it carries the single focal gesture: a low console with one piece of art above it â€” everything else in the room answers to that.",
+                                   "The lounge sits toward the W window so Nour and Karim read in daylight without facing it directly; the dining table sits toward the S windows for the same reason, and doubles as the only place the room seats a crowd.",
+                                   "Low-slung oak and black steel throughout keeps sightlines open across the 8 m length â€” nothing taller than the sill lines except the console\u0027s art and the floor lamp.",
+                                   "Every surface is matte: plaster, oak, wool, linen â€” no lacquer, no pattern, no brass/bronze/charcoal reads anywhere.",
+                                   "Few pieces, each one load-bearing for the room\u0027s character: one rug, one sideboard, one console, one art piece â€” the dining chairs and the lounge pair are the only repeats."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The one thing the room looks at: a long low oak console on the N wall, a single quiet artwork above it â€” nothing else on this wall.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "media_unit",
+                                                       "query":  "low pale oak console black steel frame minimal no handles",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "start"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large minimal ink wash abstract framed thin black oak frame",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "media_unit"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "lounge",
+                                    "kind":  "conversation",
+                                    "intent":  "A low, quiet seating group facing the console, held near the W window for reading light; built for two to sit and talk, not to entertain a crowd.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low linen sofa stone grey oak frame legs minimal no piping",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "along":  "start",
+                                                                         "zone":  true
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "lounge_chair",
+                                                       "query":  "low oak frame lounge chair boucle-free linen upholstery black steel",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low solid oak coffee table block form no hardware",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small round black steel side table minimal",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "pale undyed wool rug flatweave no pattern",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp paper or linen shade",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "lounge_chair"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A table for six, free-standing near the S windows, lit from above by a single slim pendant; a sideboard on the way in holds everything the table needs.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "Oak dining table, black steel legs",
+                                                                      "w":  2.2,
+                                                                      "d":  1,
+                                                                      "h":  0.74,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#C9A876"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak, matte black steel",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "along":  "end",
+                                                                         "zone":  true
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "low oak dining chair black steel frame woven seat no pattern",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "slim black steel linear pendant minimal no glass shade",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "over":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "long low pale oak sideboard black steel legs no handles",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "pale undyed wool flatweave rug no pattern",
+                                                       "count":  1,
+                                                       "optional":  true,
+                                                       "place":  [
+                                                                     {
+                                                                         "zone":  true
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak herringbone, matte sealed",
+                                  "walls":  "warm white lime plaster, hand-floated, no sheen",
+                                  "ceiling":  "smooth plaster, flush, white"
+                              },
+                 "paint":  "#EDE7DC",
+                 "soft":  {
+                              "cushions":  [
+                                               "#D8D0C0",
+                                               "#B9B2A4"
+                                           ],
+                              "curtain":  "#EFEAE0"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  2
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "dining_table"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "media_unit"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 }
+                             ]
+             }
+}

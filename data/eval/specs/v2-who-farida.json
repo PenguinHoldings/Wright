@@ -1,0 +1,231 @@
+{
+    "client":  "farida",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet who-farida, pattern prompt (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A mid-century record den: a low rust sofa and one standout walnut-and-boucle chair gather round a teak coffee table facing a long teak credenza built for the turntable and four hundred records, with a small round walnut table for four tucked near the south window for everyday meals.",
+                 "rationale":  [
+                                   "Focal wall (N) holds a teak record credenza with a sideboard extension for overflow vinyl and a warm abstract print above â€” the thing the room looks at, and the turntable\u0027s proper place.",
+                                   "Conversation group uses sofa_and_one, not a matching pair: a low long rust sofa with one sculptural walnut-and-teal armchair, per Farida wanting one great chair over a set.",
+                                   "Rug and floor seating around the coffee table leave open floor for friends sitting down at midnight.",
+                                   "Dining is a small round walnut table for four near the S window light, separate from the lounge zone, since the room is long enough for both and she mostly eats there or on the sofa.",
+                                   "Palette stays teak/walnut with rust, mustard and deep teal accents â€” never grey, never flat beige-on-beige.",
+                                   "Brass hardware and pendant read as gold, which is permitted, and tie the metals together across both zones."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal_media",
+                                    "kind":  "focal_wall",
+                                    "intent":  "A long teak credenza for the turntable and record collection on the solid N wall, warm art above it â€” the point the sofa faces.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "media_unit",
+                                                       "custom":  {
+                                                                      "name":  "Record credenza",
+                                                                      "w":  2.2,
+                                                                      "d":  0.45,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "body",
+                                                                                         "hex":  "#6B4226"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "hardware",
+                                                                                         "hex":  "#C9A646"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "teak veneer, brass",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "start"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "walnut sideboard tambour doors brass legs mid-century",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "right",
+                                                                         "by":  "media_unit"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large abstract warm toned framed art print rust ochre",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "media_unit"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "lounge",
+                                    "kind":  "conversation",
+                                    "intent":  "Low long rust sofa and one standout walnut chair round a teak coffee table on a patterned rug, facing the record wall â€” room to sit on the floor too.",
+                                    "arrangement":  "sofa_and_one",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low long rust orange three-seat sofa tapered teak legs mid-century",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "sculptural walnut frame boucle deep teal accent chair mid-century",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low rectangular teak coffee table tapered legs mid-century",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "vintage style wool rug rust mustard geometric pattern",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "round walnut side table brass inlay mid-century",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "by":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "arc floor lamp walnut stem brass foot mid-century",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A small round walnut table for four near the south window, brass pendant low above â€” breakfast for two, dinner for four, otherwise plates on the sofa.",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "Round walnut dining table",
+                                                                      "w":  1.1,
+                                                                      "d":  1.1,
+                                                                      "h":  0.74,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#6B4226"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#6B4226"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  true,
+                                                                      "material":  "solid walnut",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "zone":  true,
+                                                                         "near":  "window"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "mid-century walnut dining chair rust boucle seat",
+                                                       "count":  4,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "small brass dome pendant light mid-century",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "oak herringbone parquet, warm walnut stain",
+                                  "walls":  "warm lime plaster",
+                                  "ceiling":  "plain plaster, warm white, slim picture rail"
+                              },
+                 "paint":  "#D7C4A3",
+                 "soft":  {
+                              "cushions":  [
+                                               "#C97C3D",
+                                               "#D9A227",
+                                               "#45665A"
+                                           ],
+                              "curtain":  "#CBB68C"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "SW",
+                                     "h":  1.8
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "media_unit"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "dining_table"
+                                 }
+                             ]
+             }
+}
