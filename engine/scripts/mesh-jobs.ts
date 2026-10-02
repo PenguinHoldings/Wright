@@ -32,12 +32,12 @@ if (args[0] === 'jobs') {
   for (const j of jobs.values()) by.set(j.slot, (by.get(j.slot) ?? 0) + 1)
   console.log(`${jobs.size} products to generate → ${out}\n${[...by].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${s} ${n}`).join(' · ')}`)
 } else if (args[0] === 'manifest') {
-  const manifest: Record<string, { dims: { w: number; d: number; h: number }; slot: string; source: string }> = {}
+  const manifest: Record<string, { dims: { w: number; d: number; h: number }; slot: string; source: string; colours?: string[] }> = {}
   const slotOf = new Map(CATALOG.filter((e) => generatedKey(e)).map((e) => [generatedKey(e)!, e.category]))
   for (const f of existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith('.json')).sort() : []) {
-    const m = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { id: string; dims: { w: number; d: number; h: number }; source: string; rejected?: boolean }
+    const m = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { id: string; dims: { w: number; d: number; h: number }; source: string; rejected?: boolean; colours?: string[] }
     if (m.rejected || !existsSync(join(dir, `${m.id}.glb`))) continue
-    manifest[m.id] = { dims: m.dims, slot: slotOf.get(m.id) ?? '', source: m.source }
+    manifest[m.id] = { dims: m.dims, slot: slotOf.get(m.id) ?? '', source: m.source, ...(m.colours ? { colours: m.colours } : {}) }
   }
   writeFileSync(join(root, 'data/generated.json'), `${JSON.stringify(manifest, null, 1)}\n`)
   console.log(`${Object.keys(manifest).length} generated models in data/generated.json`)

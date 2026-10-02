@@ -37,6 +37,15 @@ def test_tint_gives_every_primitive_one_material_in_linear_colour():
     assert parse(models.tint_glb(glb(SRC), "808080", 0.5, 0))["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"][0] == pytest.approx(0.2159, abs=1e-3)
 
 
+def test_a_painted_model_keeps_its_other_parts():
+    src = {**SRC, "materials": [{"name": "part0", "pbrMetallicRoughness": {"baseColorFactor": [0.7, 0.7, 0.6, 1]}},
+                               {"name": "part1", "pbrMetallicRoughness": {"baseColorFactor": [0.02, 0.02, 0.02, 1]}}],
+           "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "material": 0}]}, {"primitives": [{"attributes": {"POSITION": 0}, "material": 1}]}]}
+    out = parse(models.tint_glb(glb(src), "ffffff", 0.95, 0.0))
+    assert out["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"] == [1.0, 1.0, 1.0, 1]
+    assert out["materials"][1]["pbrMetallicRoughness"]["baseColorFactor"] == [0.02, 0.02, 0.02, 1]
+    assert [m["primitives"][0]["material"] for m in out["meshes"]] == [0, 1]
+
 def test_serves_the_base_mesh_and_a_tinted_variant(client):
     assert client.get("/api/models/library/gen_ariika_123.glb").status_code == 200
     r = client.get("/api/models/library/gen_ariika_123_c8b89cw.glb")

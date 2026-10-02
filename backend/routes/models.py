@@ -134,7 +134,7 @@ SURFACE = {"f": (0.95, 0.0), "w": (0.55, 0.0), "m": (0.35, 1.0), "s": (0.5, 0.0)
 
 
 def tint_glb(data: bytes, colour: str, roughness: float, metallic: float) -> bytes:
-    """A GLB with every primitive given one plain material in this colour (sRGB hex)."""
+    """A GLB in this colour (sRGB hex): its main part if it has parts, else all of it."""
     if data[:4] != b"glTF":
         raise ValueError("not a GLB")
     size = int.from_bytes(data[12:16], "little")
@@ -142,15 +142,21 @@ def tint_glb(data: bytes, colour: str, roughness: float, metallic: float) -> byt
     rest = data[20 + size:]
     linear = [((int(colour[i:i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 if int(colour[i:i + 2], 16) / 255 > 0.04045
               else int(colour[i:i + 2], 16) / 255 / 12.92 for i in (0, 2, 4)]
-    gltf["materials"] = [{"name": "wright", "pbrMetallicRoughness": {
-        "baseColorFactor": [round(c, 4) for c in linear] + [1], "roughnessFactor": roughness, "metallicFactor": metallic}}]
-    gltf.pop("textures", None)
-    gltf.pop("images", None)
-    gltf.pop("samplers", None)
-    for mesh in gltf.get("meshes", []):
-        for prim in mesh.get("primitives", []):
-            prim["material"] = 0
-            prim.get("attributes", {}).pop("COLOR_0", None)
+    factor = {"baseColorFactor": [round(c, 4) for c in linear] + [1], "roughnessFactor": roughness, "metallicFactor": metallic}
+    main = next((m for m in gltf.get("materials", []) if m.get("name") == "part0"), None)
+    if main is not None:
+        # A model painted from its photograph (scripts/mesh/paint.py): its main part takes the colour
+        # asked for; the other parts — legs, a frame, a top — keep the product's own.
+        main["pbrMetallicRoughness"] = factor
+    else:
+        gltf["materials"] = [{"name": "wright", "pbrMetallicRoughness": factor}]
+        gltf.pop("textures", None)
+        gltf.pop("images", None)
+        gltf.pop("samplers", None)
+        for mesh in gltf.get("meshes", []):
+            for prim in mesh.get("primitives", []):
+                prim["material"] = 0
+                prim.get("attributes", {}).pop("COLOR_0", None)
     body = _pad(json.dumps(gltf, separators=(",", ":")).encode(), b" ")
     total = 12 + 8 + len(body) + len(rest)
     return b"glTF" + (2).to_bytes(4, "little") + total.to_bytes(4, "little") + len(body).to_bytes(4, "little") + b"JSON" + body + rest
