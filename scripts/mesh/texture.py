@@ -137,7 +137,7 @@ def main() -> int:
             _ = painted.vertex_normals
             glb = with_jpeg(painted.export(file_type="glb"))
             (out / f"{j['id']}.glb").write_bytes(glb)
-            meta = {"id": j["id"], "asked": {"w": j["w"], "d": j["d"], "h": j["h"]}, "faces": int(len(painted.faces)), "source": j["image"],
+            meta = {"id": j["id"], "slot": j.get("slot"), "name": j.get("name"), "asked": {"w": j["w"], "d": j["d"], "h": j["h"]}, "faces": int(len(painted.faces)), "source": j["image"],
                     "model": "tencent/Hunyuan3D-2mini shape + Hunyuan3D-Paint 2.0", **how, "twins_removed": twins, "textured": True,
                     "kb": round(len(glb) / 1024), "seconds": round(time.time() - t, 1), "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2)}
             (out / f"{j['id']}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")

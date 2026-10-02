@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { Slot } from '../types'
-import { CATALOG, maybeEntry } from '../data'
+import { CATALOG, maybeEntry, sized } from '../data'
 import { affirmed, COLOUR_HEX, COLOUR_WORDS } from '../taste/tagger'
 import { arrange, type Ask, type GroupAsk } from './arrange'
 import { defaultPlace, pattern, PATTERNS, Rel, type Pattern } from './pattern'
@@ -104,7 +104,7 @@ function asksFor(s: Session, g: SpecGroup, report: SolveReport): GroupAsk {
   const missing = (p: SpecPiece) => report.groups.find((x) => x.id === g.id)!.missing.push(`${p.role.replace('_', ' ')} (nothing in the catalogue matches — specify it made to measure)`)
   const add = (p: SpecPiece, role: string, place: Rel[], index: number, of: number, optional: boolean, focal: boolean, seats?: number, anchor = false) => {
     // A product the designer chose by id stands as itself; otherwise the best match for its words, or its made-to-measure piece.
-    const chosen = p.product ? maybeEntry(p.product) : undefined
+    const chosen = p.product && maybeEntry(p.product) ? sized(maybeEntry(p.product)!) : undefined
     let entries = chosen && chosen.kind === 'furniture' && chosen.category === p.role ? [chosen]
       : pickEntries(s, { slot: p.role, query: p.query, custom: p.custom ? { ...p.custom } : undefined }, p.role === 'dining_table' ? s.require.seats ?? g.seats : undefined)
     // Nothing in the catalogue answers the designer's words: the workshop makes it, at the usual size for what it is.

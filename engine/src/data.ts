@@ -4,9 +4,10 @@
 import { z } from 'zod'
 import catalogJson from '../../data/catalog.json'
 import looksJson from '../../data/looks.json'
+import sizesJson from '../../data/ikea-sizes.json'
 import openJson from '../../data/open.json'
 import plansJson from '../../data/plans.json'
-import { CatalogEntry, Look, Plan } from './types'
+import { CatalogEntry, Look, Plan, SIZED_SLOTS } from './types'
 
 const CatalogFile = z.object({ snapshot: z.string(), entries: z.array(CatalogEntry) })
 
@@ -32,6 +33,19 @@ export function entry(id: string): CatalogEntry {
 }
 
 export const maybeEntry = (id: string): CatalogEntry | undefined => byId.get(id)
+
+/**
+ * A product at the size its 3D model really is. IKEA's published measurements differ from the model
+ * for about one product in four (width and depth swapped, an arched lamp's reach), and what stands in
+ * the room is the model — so anything that PLACES a piece uses this. The entry itself is unchanged
+ * (the looks and the style compiler were tuned on the published sizes); products sold by size (beds,
+ * rugs, wardrobes) keep theirs, since they are scaled to the place they're given.
+ */
+const SIZES = sizesJson as unknown as Record<string, [number, number, number]>
+export function sized(e: CatalogEntry): CatalogEntry {
+  const s = e.asset?.kind === 'ikea' && !(SIZED_SLOTS as readonly string[]).includes(e.category) ? SIZES[e.asset.id] : undefined
+  return s && e.dims && (Math.abs(s[0] - e.dims.w) > 0.02 || Math.abs(s[1] - e.dims.d) > 0.02) ? { ...e, dims: { w: s[0], d: s[1], h: s[2] } } : e
+}
 
 /** Made-to-measure pieces (a design's `custom`), registered at runtime like drawn plans. */
 export function registerEntry(e: CatalogEntry): CatalogEntry {

@@ -31,6 +31,33 @@ if (args[0] === 'jobs') {
   const by = new Map<string, number>()
   for (const j of jobs.values()) by.set(j.slot, (by.get(j.slot) ?? 0) + 1)
   console.log(`${jobs.size} products to generate → ${out}\n${[...by].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${s} ${n}`).join(' · ')}`)
+} else if (args[0] === 'pool') {
+  // Every other piece of furniture the retailer sells, for the designer's open pool: not in the
+  // looks' catalogue, so no measured or chosen size — it stands at the usual size for its kind.
+  const SLOT: Record<string, [slot: string, w: number, d: number, h: number]> = {
+    'Indoor Armchair': ['armchair', 0.85, 0.88, 0.8], 'Coffee Tables': ['coffee_table', 1.1, 0.65, 0.4], 'Tv Unit': ['media_unit', 1.8, 0.42, 0.5],
+    'Indoor 3 Seater Sofa': ['sofa', 2.3, 0.95, 0.8], 'Indoor 2 Seater Sofa': ['sofa', 1.75, 0.95, 0.8], 'Side Tables': ['side_table', 0.5, 0.5, 0.52],
+    Nightstands: ['nightstand', 0.5, 0.42, 0.55], Buffets: ['sideboard', 1.7, 0.46, 0.8], 'Beds & Bed Frames': ['bed', 1.9, 2.2, 1.1],
+    'Dining Chairs': ['dining_chair', 0.5, 0.55, 0.85], Consoles: ['console', 1.3, 0.38, 0.82], 'Dining Tables': ['dining_table', 2.0, 1.0, 0.76],
+    'Floor Lamps': ['floor_lamp', 0.45, 0.45, 1.6], Pendants: ['pendant', 0.6, 0.6, 0.8],
+  }
+  const review = join(root, 'scripts/mesh/review.json')
+  const rejected = new Set(existsSync(review) ? Object.keys((JSON.parse(readFileSync(review, 'utf8')) as { rejected: Record<string, unknown> }).rejected) : [])
+  const rows = (JSON.parse(readFileSync(join(root, 'backend/data/prices/ariika.json'), 'utf8')) as { rows: { retailer_sku: string; title: string; image: string | null; raw_category: string | null }[] }).rows
+  const jobs = rows.flatMap((r) => {
+    const s = SLOT[r.raw_category ?? '']
+    const id = generatedKey({ source: { retailer: 'ariika', sku: r.retailer_sku } })!
+    if (!s || !r.image || rejected.has(id) || existsSync(join(dir, `${id}.glb`)) || /set of|\bset\b|cover|cushion/i.test(r.title)) return []
+    // The gaps first: what designed rooms still show as plain shapes.
+    return [{ id, image: r.image, w: s[1], d: s[2], h: s[3], slot: s[0], name: r.title, retailer: 'ariika', sku: r.retailer_sku }]
+  })
+  const first = ['dining_table', 'sideboard', 'console', 'coffee_table', 'sofa', 'media_unit', 'dining_chair']
+  jobs.sort((a, b) => (first.indexOf(a.slot) + 99) % 99 - (first.indexOf(b.slot) + 99) % 99)
+  const out = flag('--out', join(root, '.eval', 'mesh-jobs-pool.json'))
+  writeFileSync(out, JSON.stringify(jobs, null, 1))
+  const by = new Map<string, number>()
+  for (const j of jobs) by.set(j.slot, (by.get(j.slot) ?? 0) + 1)
+  console.log(`${jobs.length} more products to generate → ${out}\n${[...by].map(([s, n]) => `${s} ${n}`).join(' · ')}`)
 } else if (args[0] === 'manifest') {
   const manifest: Record<string, { dims: { w: number; d: number; h: number }; slot: string; source: string; colours?: string[]; shares?: number[] }> = {}
   // Models looked at and turned down (scripts/mesh/review.json) stay out, whatever is on disk.
@@ -38,9 +65,9 @@ if (args[0] === 'jobs') {
   const rejected = new Set(existsSync(review) ? Object.keys((JSON.parse(readFileSync(review, 'utf8')) as { rejected: Record<string, unknown> }).rejected) : [])
   const slotOf = new Map(CATALOG.filter((e) => generatedKey(e)).map((e) => [generatedKey(e)!, e.category]))
   for (const f of existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith('.json')).sort() : []) {
-    const m = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { id: string; dims: { w: number; d: number; h: number }; source: string; rejected?: boolean; colours?: string[]; shares?: number[] }
+    const m = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { id: string; dims: { w: number; d: number; h: number }; source: string; rejected?: boolean; colours?: string[]; shares?: number[]; slot?: string }
     if (m.rejected || rejected.has(m.id) || !existsSync(join(dir, `${m.id}.glb`))) continue
-    manifest[m.id] = { dims: m.dims, slot: slotOf.get(m.id) ?? '', source: m.source, ...(m.colours ? { colours: m.colours, shares: m.shares } : {}) }
+    manifest[m.id] = { dims: m.dims, slot: m.slot ?? slotOf.get(m.id) ?? '', source: m.source, ...(m.colours ? { colours: m.colours, shares: m.shares } : {}) }
   }
   writeFileSync(join(root, 'data/generated.json'), `${JSON.stringify(manifest, null, 1)}\n`)
   console.log(`${Object.keys(manifest).length} generated models in data/generated.json`)

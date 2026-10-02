@@ -93,6 +93,12 @@ export function nearestWall(room: Room, at: Vec2): { wall: Wall; along: number; 
   return { wall, along: r2(wall === 'N' || wall === 'S' ? at[0] - room.x : at[1] - room.y), gap: r2(d[wall]) }
 }
 
+/**
+ * What may stand at a window: anything up to this height — a chair, a sofa, a low sideboard, a table
+ * (designers put seats by windows); taller pieces block it. Above a high sill, the sill decides.
+ */
+const WINDOW_CLEAR = 1.1
+
 /** Wall- and ceiling-hung slots: no floor footprint, placed at a height. */
 export const HUNG: readonly Slot[] = ['wall_art', 'bath_mirror', 'pendant']
 const onFloor = (p: Piece) => !HUNG.includes(p.slot) && p.slot !== 'rug' && p.elevation < 0.3
@@ -344,7 +350,7 @@ export function fits(world: RoomWorld, p: Piece): string | null {
         : { y0: room.y + o.from, y1: room.y + o.to, x0: o.wall === 'W' ? room.x : room.x + room.w - 0.9, x1: o.wall === 'W' ? room.x + 0.9 : room.x + room.w }
       if (Math.min(b.x1, z.x1) - Math.max(b.x0, z.x0) > 0.05 && Math.min(b.y1, z.y1) - Math.max(b.y0, z.y0) > 0.05) return 'in the way in'
     }
-    if (o.kind === 'window' && p.h > o.sill + 0.05) {
+    if (o.kind === 'window' && p.h > Math.max(o.sill + 0.05, WINDOW_CLEAR)) {
       const nw = nearestWall(room, p.at)
       const span = nw.wall === 'N' || nw.wall === 'S' ? b.x1 - b.x0 : b.y1 - b.y0
       if (nw.wall === o.wall && nw.gap < 0.9 && nw.along + span / 2 > o.from + 0.05 && nw.along - span / 2 < o.to - 0.05) return 'in front of a window'
@@ -392,7 +398,7 @@ export function check(world: RoomWorld): Problem[] {
         if (ox > 0.03 && oy > 0.03) out.push({ severity: 'error', piece: p.id, message: `${p.id} blocks the door on the ${o.wall} wall (swing overlap ${cm(Math.min(ox, oy))})` })
       }
       // Nothing stands in front of a window that rises above its sill (a sofa back below it is fine).
-      if (o.kind === 'window' && p.h > o.sill + 0.05) {
+      if (o.kind === 'window' && p.h > Math.max(o.sill + 0.05, WINDOW_CLEAR)) {
         const nw = nearestWall(room, p.at)
         const lo = nw.along - (nw.wall === 'N' || nw.wall === 'S' ? (b.x1 - b.x0) : (b.y1 - b.y0)) / 2
         const hi = lo + (nw.wall === 'N' || nw.wall === 'S' ? (b.x1 - b.x0) : (b.y1 - b.y0))
@@ -453,8 +459,17 @@ function walkways(world: RoomWorld): Problem[] {
         q.push(k)
       }
     }
+    /** Can you walk (at this clearance) to within a step or two of the piece? */
+    const near = (p: Piece) => {
+      const b = box(p), R = 1.2
+      for (let x = b.x0 - R; x <= b.x1 + R; x += 0.1) for (let y = b.y0 - R; y <= b.y1 + R; y += 0.1) {
+        const i = Math.floor((x - room.x) / step), j = Math.floor((y - room.y) / step)
+        if (i >= 0 && j >= 0 && i < nx && j < ny && seen[j * nx + i]) return true
+      }
+      return false
+    }
     // A piece is reachable if any cell along its front edge (just clear of it) was reached.
-    return (p: Piece) => {
+    return Object.assign((p: Piece) => {
       const f = front(p.rot), b = box(p)
       // An angled piece's footprint is a square on the room's axes: its corner, not its edge, is what
       // you step past along its heading (so reach √2 further, or the point lies inside its own clearance).
@@ -472,10 +487,14 @@ function walkways(world: RoomWorld): Problem[] {
         if (hit(p.at[0] + r[0] * side * sgn + f[0] * t, p.at[1] + r[1] * side * sgn + f[1] * t)) return true
       }
       return false
-    }
+    }, { near })
   }
   const targets = world.pieces.filter((p) => SEATS.includes(p.slot) || p.slot === 'wardrobe')
-  const loose = reach(0.27) // a 55 cm squeeze
+  const walk = reach(0.27) // a 55 cm way through
+  const sidle = reach(0.2) // 40 cm: the gap between a sofa and its table
+  // You walk to a seat, then sidle in: a 55 cm way to within a step of it, and 40 cm for the last of it
+  // (the same checker asks for 35–50 cm between a sofa and its coffee table; it can't also ask for 55).
+  const loose = (p: Piece) => walk(p) || (sidle(p) && walk.near(p))
   const easy = reach(0.4) // an easy 80 cm walk
   const out: Problem[] = []
   // Where the way is pinched: the narrowest openings (under 55 cm) between floor pieces and walls.

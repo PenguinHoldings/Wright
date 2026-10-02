@@ -4,7 +4,7 @@
  * spatial words, sets finishes, and is told after every step exactly what is wrong. It never
  * invents a product, a price or a coordinate the engine didn't give it.
  */
-import { CATALOG, maybeEntry, OPEN, plan as getPlan } from '../data'
+import { CATALOG, maybeEntry, OPEN, plan as getPlan, sized } from '../data'
 import { customEntry, ensureCustom } from '../custom'
 import { surfacesFor } from '../resolve'
 import { shownTags } from '../taste/palette'
@@ -139,7 +139,7 @@ export function rankProducts(s: Session, slot: Slot, query: string, maxW?: numbe
   const pool = [
     // The look catalogue at the room's grade, plus every real product (IKEA's own model) at any grade:
     // a real piece is a real choice whatever it costs, and the budget is checked on the whole room.
-    ...CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && (e.grade === s.grade || e.asset?.kind === 'ikea')),
+    ...CATALOG.filter((e) => e.kind === 'furniture' && e.category === slot && (e.grade === s.grade || e.asset?.kind === 'ikea')).map(sized),
     ...OPEN.filter((e) => e.category === slot),
     ...s.custom.filter((c) => c.slot === slot).map(customEntry),
   ].filter((e) => (!maxW || (e.dims?.w ?? 0) <= maxW + 0.01) && (!maxD || (e.dims?.d ?? 0) <= maxD + 0.01))
@@ -172,7 +172,7 @@ export function realMatches(s: Session, slot: Slot, text: string, n = 5): { entr
     return { e, rank, hits: words.filter((w) => about.includes(w)) }
   }).sort((a, b) => b.hits.length - a.hits.length || a.rank - b.rank).slice(0, n).map(({ e, hits }) => ({
     entry: e, hits,
-    line: `${e.id} — ${e.name} (${e.retailer}) · ${e.description.match(/\(([^)]+)\)/)?.[1] ?? (looks(e, s.profile) || '—')} · ${sizeOf(e)} · ${money(e.price_egp)} · answers: ${hits.join(', ') || 'none of your words'}`,
+    line: `${e.id} — ${e.name} (${e.retailer}) · ${e.description.match(/\(([^)]+)\)/)?.[1] ?? (looks(e, s.profile) || '—')} · ${sizeOf(e)}${slot === 'dining_table' && e.dims ? ` (seats ${seatsAt(e.dims, 0.5).total})` : ''} · ${money(e.price_egp)} · answers: ${hits.join(', ') || 'none of your words'}`,
   }))
 }
 
@@ -227,7 +227,7 @@ const whereOf = (a: Action): Where => ({
   in_zone: (a.in_zone ?? undefined) as Where['in_zone'], offset: a.offset ?? undefined,
 })
 
-const productFor = (s: Session, id: string) => maybeEntry(id) ?? (s.custom.find((c) => c.id === id) ? customEntry(s.custom.find((c) => c.id === id)!) : undefined)
+const productFor = (s: Session, id: string) => (maybeEntry(id) ? sized(maybeEntry(id)!) : undefined) ??(s.custom.find((c) => c.id === id) ? customEntry(s.custom.find((c) => c.id === id)!) : undefined)
 
 function place(s: Session, a: Action): string {
   const e = a.entry ? productFor(s, a.entry) : undefined

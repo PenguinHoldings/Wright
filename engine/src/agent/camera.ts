@@ -28,11 +28,18 @@ export const PHOTO_DINING_CAMERA = 'photo-dining'
  */
 export interface Obstacle { at: [number, number]; w: number; d: number; rot: number; h: number }
 
-export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacle[] = []): CameraPreset[] {
+/**
+ * `focus`: where the seating and the dining actually stand (the arranger puts groups where they fit,
+ * not at fixed fractions of the room) — the photographer aims at them, not at the room's nominal zones.
+ */
+export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacle[] = [], focus: { seating?: [number, number]; dining?: [number, number] } = {}): CameraPreset[] {
   const world = worldFor(plan, room)
   const a = anchors(world)
   const { x, y, w, h } = room
   const tall = obstacles.filter((o) => o.h > 0.55)
+  // A point in the room as a distance along the focal wall.
+  const wallLen = a.focal === 'N' || a.focal === 'S' ? w : h
+  const alongOf = (p: [number, number]) => Math.min(wallLen - 0.6, Math.max(0.6, a.focal === 'N' || a.focal === 'S' ? p[0] - x : p[1] - y))
   // Is a plan point inside a piece's footprint (rotated rectangle; thin pieces — a floor lamp — count
   // as at least 40 cm across, since they still cut through a photograph)?
   const inside = (p: [number, number], o: Obstacle) => {
@@ -63,7 +70,8 @@ export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacl
     const target = at(t, a.focal, 0.6)
     // Three-quarter by default: off to one side (away from the other zone in a long room), so the
     // seating group isn't a row of sofa backs and the focal wall still reads whole…
-    const side = a.long ? (t >= (id === PHOTO_CAMERA ? a.dining : a.seating) ? 1 : -1) : t < L / 2 ? 1 : -1
+    const other = id === PHOTO_CAMERA ? (focus.dining ? alongOf(focus.dining) : a.dining) : (focus.seating ? alongOf(focus.seating) : a.seating)
+    const side = a.long || focus.seating || focus.dining ? (t >= other ? 1 : -1) : t < L / 2 ? 1 : -1
     const preferred = Math.min(L - 1.2, Math.max(1.2, t + side * Math.min(L * 0.32, 2.2)))
     // …but keep the clearest position along the wall, nearest that three-quarter spot.
     let best = preferred, bestCost = Infinity
@@ -74,8 +82,8 @@ export function photoCameras(plan: Plan, room: Room, obstacles: readonly Obstacl
     const eye = at(best, a.opposite, 0.35)
     return { id, label, eye: [r2(eye[0]), r2(eye[1]), 1.35], target: [r2(target[0]), r2(target[1]), 0.8], fov: 58 }
   }
-  const cams = [shot(PHOTO_CAMERA, `${room.name} (photograph)`, a.seating)]
-  if (a.long) cams.push(shot(PHOTO_DINING_CAMERA, `${room.name} (dining)`, a.dining))
+  const cams = [shot(PHOTO_CAMERA, `${room.name} (photograph)`, focus.seating ? alongOf(focus.seating) : a.seating)]
+  if (a.long || focus.dining) cams.push(shot(PHOTO_DINING_CAMERA, `${room.name} (dining)`, focus.dining ? alongOf(focus.dining) : a.dining))
   return cams
 }
 

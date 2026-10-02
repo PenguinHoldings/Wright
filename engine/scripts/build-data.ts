@@ -48,7 +48,7 @@ const ariika = rows('ariika.json')
  * (backend/sourcing/ikea_models.py). These are preferred for furniture: the viewer shows the
  * actual product at its true size.
  */
-type IkeaModel = { model_url: string | null; dims: { w: number; d: number; h: number | null } | null; raw?: Record<string, number> }
+type IkeaModel = { model_url: string | null; dims: { w: number; d: number; h: number | null } | null; raw?: Record<string, number>; /** The model's own bounding box (sourcing/ikea_bounds.py): what the room actually shows. */ bounds?: { w: number; d: number; h: number; centre: [number, number]; floor: number } | null }
 const ikeaModels = (() => {
   try {
     return (JSON.parse(readFileSync(resolve(pricesDir, 'ikea_eg_models.json'), 'utf8')) as { items: Record<string, IkeaModel> }).items
@@ -65,8 +65,19 @@ const legacyFootprint = (raw: Record<string, number> = {}) => {
   return (has('depth') && (has('width') || has('bed width') || has('length'))) || ((has('width') || has('bed width')) && (has('length') || has('bed length'))) || has('diameter')
 }
 const ikeaAll = rows('ikea_eg.json').filter((r) => { const m = ikeaModels[r.retailer_sku]; return !!m?.model_url && !!m.dims && m.dims.w > 0.1 })
-/** Every sized model's full dimensions, for the open pool (the looks see the legacy reading below). */
-const openDims = new Map(ikeaAll.map((r) => [r.retailer_sku, { ...ikeaModels[r.retailer_sku]!.dims! }]))
+/**
+ * Every model's size for the open pool: the MODEL's own bounds where measured — IKEA's published
+ * measurements describe the product, and differ from what is drawn for one model in four (width and
+ * depth swapped, an arched lamp's reach, a day-bed's length) — else the published size. A model that
+ * sits off its origin, or isn't the product as it stands in a room (a rug shown rolled up), is left out.
+ */
+const ikeaOpenRows = rows('ikea_eg.json').filter((r) => {
+  const m = ikeaModels[r.retailer_sku]
+  if (!m?.model_url || !(m.bounds || m.dims)) return false
+  if (m.bounds && (Math.abs(m.bounds.centre[0]) > 0.06 || Math.abs(m.bounds.centre[1]) > 0.06)) return false
+  return !(m.bounds && /\brug\b/i.test(r.title) && m.bounds.h > 0.12)
+})
+const openDims = new Map(ikeaOpenRows.map((r) => { const m = ikeaModels[r.retailer_sku]!; return [r.retailer_sku, m.bounds ? { w: m.bounds.w, d: m.bounds.d, h: m.bounds.h as number | null } : { ...m.dims! }] }))
 const ikea = ikeaAll.filter((r) => {
   const m = ikeaModels[r.retailer_sku]!
   if (!legacyFootprint(m.raw)) return false
@@ -608,7 +619,7 @@ const known = new Set([...catalog, ...extra].map((e) => e.id))
 for (const slot of SLOTS) {
   const type = OPEN_TYPE[slot]
   if (!type) continue
-  const pool = ikeaAll.filter((r) => (OPEN_CATEGORIES[slot] ?? []).includes(r.raw_category ?? '') && type.test(r.title) && eligibleFor(slot, r)
+  const pool = ikeaOpenRows.filter((r) => (OPEN_CATEGORIES[slot] ?? []).includes(r.raw_category ?? '') && type.test(r.title) && eligibleFor(slot, r)
     && !IKEA_EXCLUDE.test(`${r.title} ${r.url}`) && !IKEA_SLOT_EXCLUDE[slot]?.test(r.title) && !OPEN_EXCLUDE.test(r.title)
     && (openDims.get(r.retailer_sku)!.h ?? 0) <= (MAX_HEIGHT[slot] ?? Infinity))
   if (!pool.length) continue
@@ -675,6 +686,8 @@ for (const slot of SLOTS) {
     }
   }
 }
+// Every measured model's real size, for placing a piece whichever entry names it (data.ts `sized`).
+writeFileSync(resolve(root, 'data', 'ikea-sizes.json'), `${JSON.stringify(Object.fromEntries(Object.entries(ikeaModels).filter(([, m]) => m.bounds).map(([sku, m]) => [sku, [m.bounds!.w, m.bounds!.d, m.bounds!.h]])))}\n`)
 writeFileSync(resolve(root, 'data', 'open.json'), `${JSON.stringify({ entries: open })}\n`)
 console.log(`open pool ${open.length}: ${SLOTS.map((s) => [s, open.filter((e) => e.category === s).length] as const).filter(([, n]) => n).map(([s, n]) => `${s} ${n}`).join(' · ')}`)
 

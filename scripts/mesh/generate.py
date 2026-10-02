@@ -215,7 +215,7 @@ def main() -> int:
                 _ = sub.vertex_normals  # exported only once computed; the viewer shades with them
                 scene.add_geometry(sub, geom_name=f"part{k}", node_name=f"part{k}")
             scene.export(out / f"{j['id']}.glb")
-            meta = {"id": j["id"], "asked": {"w": j["w"], "d": j["d"], "h": j["h"]}, "faces": int(len(fitted.faces)), "source": j["image"],
+            meta = {"id": j["id"], "slot": j.get("slot"), "name": j.get("name"), "asked": {"w": j["w"], "d": j["d"], "h": j["h"]}, "faces": int(len(fitted.faces)), "source": j["image"],
                     "model": f"{MODEL}/{SUBFOLDER}", "steps": args.steps, "octree": args.octree, **how, "colours": colours, "painted": painted,
                     "seconds": round(time.time() - t, 1), "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if torch else None}
             (out / f"{j['id']}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")

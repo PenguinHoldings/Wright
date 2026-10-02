@@ -321,11 +321,20 @@ export function arrange(world: RoomWorld, groups: GroupAsk[], evaluate: (pieces:
     for (const g of order) {
       // An anchor's options all go forward from the few best rooms (what's placed by it decides between
       // them); other pieces prune by cost as they go.
-      for (const ask of g.asks) beam = ask.anchor ? beam.slice(0, 3).flatMap((st) => extend(st, ask)) : beam.flatMap((st) => extend(st, ask)).sort(rank).slice(0, BEAM * 3)
+      // Pruning keeps the best room for each distinct standing of the group's anchors first, then the
+      // best of the rest: "the seating a little to the left" must outlive the lamps and side tables, or
+      // the next group never gets the room it would have left.
+      const where = (st: State) => g.asks.filter((a) => a.anchor).map((a) => { const p = st.pieces.find((x) => x.id === a.id); return p ? `${Math.round(p.at[0] / 0.3)},${Math.round(p.at[1] / 0.3)},${p.rot}` : '-' }).join('|')
+      const prune = (states: State[], n: number) => {
+        const sorted = [...states].sort(rank), seen = new Set<string>(), first: State[] = [], rest: State[] = []
+        for (const st of sorted) { const k = where(st); if (seen.has(k)) rest.push(st); else { seen.add(k); first.push(st) } }
+        return [...first, ...rest].slice(0, n)
+      }
+      for (const ask of g.asks) beam = ask.anchor ? beam.slice(0, 3).flatMap((st) => extend(st, ask)) : prune(beam.flatMap((st) => extend(st, ask)), BEAM * 3)
       // A group is in: the full checker (walkways included) on each candidate room, so a group that
       // blocks the way loses to one that doesn't before the next group builds on it.
       for (const st of beam) st.pending = evaluate(st.pieces).filter((p) => p.severity === 'error').length * 30
-      beam = beam.sort(rank).slice(0, BEAM)
+      beam = prune(beam, BEAM)
     }
 
     // The full checker on the few best, with repairs: an accessory in an error is left out.

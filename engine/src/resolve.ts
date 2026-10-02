@@ -144,7 +144,13 @@ function arranged(plan: Plan, room: Room, base: LayoutVariant, a: NonNullable<De
     const e = p.entry ? maybeEntry(p.entry) : undefined
     return { at: p.at as [number, number], w: p.envelope.w, d: p.envelope.d, rot: p.rot, h: e?.dims?.h ?? 0.8 }
   })
-  return { id: 'designer', name: 'Arranged by your designer', placements: a.placements, fixtures: base.fixtures, cameras: [...photoCameras(plan, room, obstacles), fixedCamera(plan, room), ...base.cameras] }
+  // …and aims at where the groups stand: the middle of the seats, the dining table.
+  const middle = (slots: readonly string[]): [number, number] | undefined => {
+    const ps = a.placements.filter((p) => slots.includes(p.slot))
+    return ps.length ? [ps.reduce((t, p) => t + p.at[0], 0) / ps.length, ps.reduce((t, p) => t + p.at[1], 0) / ps.length] : undefined
+  }
+  const focus = { seating: middle(['sofa', 'armchair', 'lounge_chair', 'coffee_table']) ?? middle(['bed']), dining: middle(['dining_table']) }
+  return { id: 'designer', name: 'Arranged by your designer', placements: a.placements, fixtures: base.fixtures, cameras: [...photoCameras(plan, room, obstacles, focus), fixedCamera(plan, room), ...base.cameras] }
 }
 
 export function resolveDesign(design: Design): ResolvedDesign {
