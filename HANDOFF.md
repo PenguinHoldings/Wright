@@ -52,8 +52,11 @@ Detail in docs/designer-agent.md §Real sizes, and choosing from photographs.
   `preview.py` contact sheets, extend `scripts/mesh/review.json`, `mesh-jobs.ts manifest`,
   `npm run data`, `photo-colours.ts`, bench. **Disk:** Hunyuan's mesh clean-up leaked 13 GB of
   `tmp*.ply` into `%TEMP%` in one batch; `generate.py` now clears its own after each product.
-- **Bench after this:** unchanged from the previous entry's last numbers (all rooms valid; fresh specs
-  94–99% placed). v3 has been tuned on; `.eval/spec-v4` is the next fresh set.
+- **Bench after this:** older blocks unchanged (all rooms valid; fresh specs 94–99% placed). New fresh
+  block `v4-*` (6 specs, photo shortlist): 99–100% placed, 6/6 valid, 6/6 seats, whose-room 6/6.
+  Real models are 54% of distinct products — lower than v3's 75% because a passed-on piece is no longer
+  swapped for a shop product. The designer never chose a real sideboard (0/8) and rarely a sofa (2/6)
+  or rug (2/8): those are the pool's gaps; batch 2 targets them.
 - **Open:** rooms too full; a dining table in front of the entry door passes the checker; the 19
   rejected generated models; hosting the meshes (R2) before any deploy.
 

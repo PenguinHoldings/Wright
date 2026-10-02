@@ -1,0 +1,269 @@
+{
+ "client": "dina",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec v4 (photo shortlist), sonnet, 2026-10-02",
+ "spec": {
+  "concept": "A dense, lamp-lit collector's salon in oxblood and aubergine: a carved console under a salon-hung gallery anchors the north wall, a close-knit sofa-and-pair faces it across a stack of kilims, a bookcase wall of khayamiya and three-language libraries fills the south-west, and an eight-seat carved dining table sits in its own zone by the archway — every wall carrying weight, every surface patterned, no ceiling light.",
+  "rationale": [
+   "Forty years of painting need a wall that reads as a hang, not a single canvas, so the focal wall carries a console loaded with brass plus a salon-style gallery grouping above it.",
+   "Deep oxblood plaster and an ink-aubergine curtain let the paintings glow as the client asked; nothing in the palette is gloss, grey-concrete or gilt-free.",
+   "Seating is pulled close (sofa-and-pair, not facing-sofas) so people talk late over a low table, per the brief.",
+   "Rugs are specified as layered kilims and cushions as an embroidered, pattern-on-pattern family rather than a single solid.",
+   "No pendant is specified over the dining table and no ceiling fixture anywhere — light comes from brass floor lamps and a table lamp only, as asked.",
+   "A storage wall on the west side (away from its window bay) holds the carved mashrabiya-style bookcase for books in three languages and khayamiya panels, keeping the south-west wall from sitting empty.",
+   "The eight-seat dining table is kept as its own free-standing zone near the archway with a carved sideboard on the entry wall, satisfying the required dining group without crowding the seating zone.",
+   "Materials are called out as matte, waxed, carved and hand-knotted throughout so nothing reads as new or glossy.",
+   "Where the catalogue had the right brass tone, dark wood or scale — the Arc console, the brass Årstid lamps, a dark-wood eight-seat Skogsta table, carved Näsinge chairs, a small brass-inlay side table — those real pieces replace the made-to-measure guess; nothing with the wrong colour, gloss or character was forced in just to be real."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "The north wall as the room's gallery: a low carved console loaded with brass trays under a salon-hung grouping of paintings.",
+    "pieces": [
+     {
+      "role": "console",
+      "query": "low carved dark wood console table brass inlay Egyptian",
+      "product": "ariika.console.9449392373991",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "focal",
+        "along": "centre"
+       }
+      ]
+     },
+     {
+      "role": "wall_art",
+      "query": "large salon-style gallery hang framed Egyptian modern paintings set of six",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "above": "console"
+       }
+      ]
+     },
+     {
+      "role": "floor_lamp",
+      "query": "antique brass floor lamp aged linen shade warm low light",
+      "product": "ikea.floor_lamp.40321320",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "by": "console"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "living",
+    "kind": "conversation",
+    "intent": "A close, lamp-lit seating group facing the gallery wall, built for talking late: sofa and a pair of chairs round a low brass table on layered kilims.",
+    "arrangement": "sofa_and_pair",
+    "seats": 5,
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "layered hand-knotted kilim rugs deep oxblood aubergine pattern",
+      "count": 1,
+      "optional": false,
+      "workshop": true
+     },
+     {
+      "role": "coffee_table",
+      "query": "low octagonal brass and dark wood coffee table",
+      "count": 1,
+      "optional": false,
+      "workshop": true
+     },
+     {
+      "role": "sofa",
+      "query": "oxblood velvet deep-seat sofa carved wood frame kilim trim",
+      "count": 1,
+      "optional": false,
+      "workshop": true
+     },
+     {
+      "role": "armchair",
+      "query": "aubergine velvet curved armchair carved dark wood frame",
+      "count": 2,
+      "optional": false,
+      "workshop": true
+     },
+     {
+      "role": "side_table",
+      "query": "small brass-inlay dark wood side table",
+      "product": "ariika.side_table.9062482313447",
+      "count": 2,
+      "optional": false,
+      "place": [
+       {
+        "side": "each",
+        "flank": "sofa"
+       }
+      ]
+     },
+     {
+      "role": "floor_lamp",
+      "query": "aged brass floor lamp amber fabric shade",
+      "product": "ikea.floor_lamp.70405969",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "by": "sofa"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A carved eight-seat table standing free in its own zone by the archway, a sideboard for serving on the nearest wall, a textile panel above it — no ceiling light.",
+    "seats": 8,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "query": "reclaimed dark wood dining table waxed matte carved apron seats eight",
+      "product": "ikea.dining_table.70419264",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "dining_chair",
+      "query": "carved dark wood dining chair rush seat low back",
+      "product": "quiet-luxury.dining_chair.super_lux.1",
+      "count": 8,
+      "optional": false
+     },
+     {
+      "role": "sideboard",
+      "query": "dark wood sideboard aged brass hardware carved doors",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "entry",
+        "along": "start"
+       }
+      ],
+      "workshop": true
+     },
+     {
+      "role": "wall_art",
+      "query": "framed khayamiya textile panel appliqué wall hanging",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "above": "sideboard"
+       }
+      ]
+     },
+     {
+      "role": "rug",
+      "query": "antique kilim rug deep ink red pattern",
+      "count": 1,
+      "optional": false,
+      "workshop": true
+     }
+    ]
+   },
+   {
+    "id": "library",
+    "kind": "storage_wall",
+    "intent": "A run of carved cabinetry on the quiet west wall for books in three languages and brass trays, with a grouping of khayamiya panels above so no wall sits empty.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "query": "tall dark wood bookcase cabinet carved doors open shelves brass handles",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "side",
+        "along": "start"
+       }
+      ],
+      "workshop": true
+     },
+     {
+      "role": "wall_art",
+      "query": "grouped framed khayamiya panels Egyptian textile wall hanging",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "above": "sideboard"
+       }
+      ]
+     },
+     {
+      "role": "floor_lamp",
+      "query": "brass reading floor lamp dark fabric shade",
+      "product": "ikea.floor_lamp.40321320",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "by": "sideboard"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "dark stained oak herringbone parquet, hand-waxed matte finish",
+   "walls": "deep matte lime-washed plaster, no sheen, aged texture",
+   "ceiling": "flat matte plaster ceiling, no cornice, no ceiling fixture"
+  },
+  "paint": "#5B1F28",
+  "soft": {
+   "cushions": [
+    "#8C6A2B",
+    "#3B1F3B",
+    "#5B1F28",
+    "#1E2235"
+   ],
+   "curtain": "#2B1B2E"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "table_lamp",
+    "on": "side_table"
+   },
+   {
+    "kind": "books",
+    "on": "sideboard"
+   },
+   {
+    "kind": "bowl",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "vase",
+    "on": "console"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "books",
+    "on": "console"
+   }
+  ]
+ }
+}

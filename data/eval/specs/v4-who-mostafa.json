@@ -1,0 +1,329 @@
+{
+ "client": "mostafa",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec v4 (photo shortlist), sonnet, 2026-10-02",
+ "spec": {
+  "concept": "A grand symmetric reception for a large Cairo family: a dark-mahogany-and-brass salon in emerald and ink-blue velvet, anchored by a mirrored console on the N wall for the seating group and a twelve-seat dining table toward the entry, both read against honed dark marble and gilt-trimmed emerald walls.",
+  "rationale": [
+   "Focal N wall carries a single grand sideboard-and-mirror so the seating group has one clear thing to look at, per the brief's call for an established, generous room.",
+   "Seating zone sits at the W end of the focal wall near the W window; dining sits at the E end near the archway entry, so the 8 m length splits cleanly into two zones without crowding either window wall.",
+   "Dark wood, brass, emerald and deep blue velvet repeat across both zones (sofa, chairs, dining chairs, sideboards) so the room holds together as one family of colour rather than two unrelated sets.",
+   "Dining sideboard placed on the E wall north of the archway (clear of the door swing) keeps the entry open while still giving the dining zone its own storage wall.",
+   "No rattan, no raw grey/concrete anywhere; brass and gilt read as gold throughout, matching the client's palette.",
+   "No catalogue sideboard, coffee table, sofa or dining chair carries the mahogany-brass-marble-velvet character the brief asks for, so those stay made-to-measure by the workshop; only pieces that genuinely match in colour and form (wingback armchairs, brass floor lamps, a brass side table, brass-and-glass pendants) are taken from the shops, and the dining table stays custom since no catalogue table seats twelve.",
+   "A real 10-seat table or a smaller sideboard would be the wrong size or the wrong character for this client, so those stayed custom rather than bending the concept to fit a product."
+  ],
+  "groups": [
+   {
+    "id": "focal_display",
+    "kind": "focal_wall",
+    "intent": "The grand sideboard and mirror the seating group looks at — the room's one clear focal point.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Large dark mahogany sideboard, brass hardware, marble top",
+       "w": 2.1,
+       "d": 0.5,
+       "h": 0.95,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#3B2415"
+        },
+        {
+         "part": "hardware",
+         "hex": "#C9A227"
+        },
+        {
+         "part": "top",
+         "hex": "#2B2B2E"
+        }
+       ],
+       "curved": false,
+       "material": "solid mahogany, brass, marble",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "focal",
+        "along": "start"
+       }
+      ]
+     },
+     {
+      "role": "wall_art",
+      "query": "large gilt brass framed arched mirror",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "above": "sideboard"
+       }
+      ]
+     },
+     {
+      "role": "floor_lamp",
+      "query": "brass floor lamp fluted cream shade",
+      "product": "ikea.floor_lamp.60488291",
+      "count": 1,
+      "optional": true,
+      "place": [
+       {
+        "by": "sideboard"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "Formal seating for receiving guests, facing the focal sideboard across a marble-and-brass coffee table.",
+    "arrangement": "sofa_and_pair",
+    "seats": 5,
+    "pieces": [
+     {
+      "role": "rug",
+      "custom": {
+       "name": "Hand-knotted wool and silk rug, jewel palette",
+       "w": 3.6,
+       "d": 2.6,
+       "h": 0.02,
+       "colors": [
+        {
+         "part": "field",
+         "hex": "#0E3B2E"
+        },
+        {
+         "part": "border",
+         "hex": "#7A1F2B"
+        },
+        {
+         "part": "motif",
+         "hex": "#C9A227"
+        }
+       ],
+       "curved": false,
+       "material": "hand-knotted wool and silk",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "focal",
+        "along": "start",
+        "zone": true
+       }
+      ]
+     },
+     {
+      "role": "sofa",
+      "query": "chesterfield tufted emerald green velvet sofa dark wood legs",
+      "count": 1,
+      "optional": false,
+      "workshop": true
+     },
+     {
+      "role": "armchair",
+      "query": "bergere wingback armchair deep blue velvet brass nailhead trim",
+      "product": "ikea.armchair.00613170",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "dark wood and brass coffee table marble top rectangular",
+      "count": 1,
+      "optional": false,
+      "workshop": true
+     },
+     {
+      "role": "side_table",
+      "query": "round brass and marble side table",
+      "product": "ariika.side_table.9062482313447",
+      "count": 2,
+      "optional": false,
+      "place": [
+       {
+        "side": "each",
+        "flank": "sofa"
+       }
+      ]
+     },
+     {
+      "role": "floor_lamp",
+      "query": "brass floor lamp fluted cream shade",
+      "product": "ikea.floor_lamp.60488291",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "by": "armchair"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A dining table for twelve, free-standing toward the entry, lit by a pair of brass-and-crystal pendants, with its own sideboard on the nearest wall.",
+    "seats": 12,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Mahogany extending dining table with brass inlay",
+       "w": 3,
+       "d": 1.2,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#3B2415"
+        },
+        {
+         "part": "inlay",
+         "hex": "#C9A227"
+        }
+       ],
+       "curved": false,
+       "material": "solid mahogany with brass inlay",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "focal",
+        "along": "end",
+        "zone": true
+       }
+      ]
+     },
+     {
+      "role": "dining_chair",
+      "query": "dark mahogany dining chair emerald velvet seat brass studs",
+      "count": 12,
+      "optional": false,
+      "workshop": true
+     },
+     {
+      "role": "pendant",
+      "query": "brass and crystal chandelier pendant",
+      "product": "ikea.pendant.90585950",
+      "count": 2,
+      "optional": false,
+      "place": [
+       {
+        "offset": "pair",
+        "over": "dining_table"
+       }
+      ]
+     },
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Dark mahogany sideboard, brass hardware, marble top",
+       "w": 1.8,
+       "d": 0.48,
+       "h": 0.88,
+       "colors": [
+        {
+         "part": "carcass",
+         "hex": "#3B2415"
+        },
+        {
+         "part": "hardware",
+         "hex": "#C9A227"
+        },
+        {
+         "part": "top",
+         "hex": "#2B2B2E"
+        }
+       ],
+       "curved": false,
+       "material": "solid mahogany, brass, marble",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "entry",
+        "along": "end"
+       }
+      ]
+     },
+     {
+      "role": "wall_art",
+      "query": "framed classical oil painting gold frame",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "above": "sideboard"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "honed dark Emperador marble with brass inlay border",
+   "walls": "emerald paneled wainscot with gold-leaf trim, smooth plaster above",
+   "ceiling": "ornate ivory plaster moulding with centre ceiling rose"
+  },
+  "paint": "#0E3B2E",
+  "soft": {
+   "cushions": [
+    "#0E3B2E",
+    "#1B355E",
+    "#C9A227",
+    "#7A1F2B"
+   ],
+   "curtain": "#5C1A2B"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "SW",
+    "h": 1.8
+   },
+   {
+    "kind": "floor_plant",
+    "corner": "SE",
+    "h": 1.8
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "vase",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "bowl",
+    "on": "dining_table"
+   }
+  ]
+ }
+}

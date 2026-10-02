@@ -1,0 +1,277 @@
+{
+ "client": "laila",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec v4 (photo shortlist), sonnet, 2026-10-02",
+ "spec": {
+  "concept": "A sun-washed Zamalek reception: pale oak and linen against warm plaster, Teta's walnut sideboard anchoring the north wall, a long walnut table that gathers twelve for Friday lunch, and a soft linen seating group that looks out toward it all.",
+  "rationale": [
+   "Never grey, never gold: palette stays in linen cream, pale oak, walnut brown and terracotta throughout, including every custom piece.",
+   "Teta's sideboard is the literal focal point on the solid N wall, so the room's heart is the inherited piece, not a new purchase.",
+   "Seating zone sits toward the W window so afternoon sun falls across the sofa; dining sits toward the E entry so guests arrive straight into the table that matters on Fridays.",
+   "Rattan and cane armchairs plus a flatwoven rug keep the formality of hosting from feeling stiff - worn-in, not precious.",
+   "Entry console by the archway gives the husband's formal guests a clear, gracious arrival moment without crowding the dining zone.",
+   "Where a real IKEA/Ariika piece matched the words and the palette, it replaces the generic query so the room is built from things the family can actually order; the Friday table and the two pieces of wall art stay made-to-measure/unfilled because nothing in the shops seats twelve or reads as quiet linen-toned art."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "Teta's walnut sideboard holds the north wall as the room's one fixed, inherited anchor, with quiet art above it and warm evening light on top.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "custom": {
+       "name": "Teta's walnut sideboard",
+       "w": 2,
+       "d": 0.5,
+       "h": 0.9,
+       "colors": [
+        {
+         "part": "body",
+         "hex": "#5c4030"
+        },
+        {
+         "part": "hardware",
+         "hex": "#3c2a1e"
+        }
+       ],
+       "curved": false,
+       "material": "solid walnut, hand-worn patina",
+       "owned": true
+      },
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "focal",
+        "along": "start"
+       }
+      ]
+     },
+     {
+      "role": "wall_art",
+      "query": "abstract linen-toned framed art print, oak frame, warm neutral palette",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "above": "sideboard"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "seating",
+    "kind": "conversation",
+    "intent": "A linen sofa and a pair of cane armchairs face the sideboard wall across a round oak coffee table, catching the W window's light - the everyday, unhurried corner of the room.",
+    "arrangement": "sofa_and_pair",
+    "seats": 5,
+    "pieces": [
+     {
+      "role": "rug",
+      "query": "flatwoven wool rug, cream ground, terracotta geometric border",
+      "product": "ikea.rug.80594648",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "along": "start",
+        "zone": true
+       }
+      ]
+     },
+     {
+      "role": "sofa",
+      "query": "linen slipcover sofa, cream, rolled arms, relaxed cushions",
+      "product": "ikea.sofa.80245051",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "rattan and cane armchair, cream linen seat cushion",
+      "product": "boho.armchair.lux.1",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "round pale oak coffee table, turned legs",
+      "product": "ikea.coffee_table.20586552",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "side_table",
+      "query": "pale oak side table, simple turned leg",
+      "product": "ikea.side_table.80587718",
+      "count": 2,
+      "optional": false,
+      "place": [
+       {
+        "side": "each",
+        "flank": "sofa"
+       }
+      ]
+     },
+     {
+      "role": "floor_lamp",
+      "query": "linen drum shade floor lamp, pale oak stem",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "by": "armchair"
+       }
+      ],
+      "workshop": true
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "The table where Friday lunch happens - twelve seats, solid walnut to match Teta's sideboard, rattan pendants low overhead, set toward the entry so the room announces itself the moment you arrive.",
+    "seats": 12,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "Friday table",
+       "w": 3.4,
+       "d": 1.1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#6b4a35"
+        },
+        {
+         "part": "legs",
+         "hex": "#5c4030"
+        }
+       ],
+       "curved": false,
+       "material": "solid walnut, oiled finish",
+       "owned": false
+      },
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "along": "end",
+        "zone": true
+       }
+      ]
+     },
+     {
+      "role": "dining_chair",
+      "query": "pale oak dining chair, woven rush seat, cream linen pad",
+      "product": "ikea.dining_chair.00594020",
+      "count": 12,
+      "optional": false
+     },
+     {
+      "role": "pendant",
+      "query": "woven rattan drum pendant light, natural fibre",
+      "product": "ikea.pendant.00594341",
+      "count": 3,
+      "optional": false,
+      "place": [
+       {
+        "over": "dining_table"
+       }
+      ]
+     },
+     {
+      "role": "rug",
+      "query": "flatwoven jute-wool rug, warm cream, simple terracotta stripe",
+      "product": "ikea.rug.90575300",
+      "count": 1,
+      "optional": true
+     }
+    ]
+   },
+   {
+    "id": "entry",
+    "kind": "entry_console",
+    "intent": "A slim oak console under an arched mirror just inside the door, where formal guests and small muddy hands both land first.",
+    "pieces": [
+     {
+      "role": "console",
+      "query": "slim pale oak console table, tapered legs",
+      "product": "ariika.console.9083578974439",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "entry",
+        "along": "centre"
+       }
+      ]
+     },
+     {
+      "role": "wall_art",
+      "query": "arched vintage mirror, aged wood frame, no gilt",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "above": "console"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "pale oak herringbone wood flooring, soft matte finish",
+   "walls": "warm limewash plaster, sun-bleached cream",
+   "ceiling": "painted plaster ceiling, simple cornice moulding"
+  },
+  "paint": "#f3ecdd",
+  "soft": {
+   "cushions": [
+    "#c9693f",
+    "#e8ddc7",
+    "#a85c3f",
+    "#e8ddc7",
+    "#c9693f"
+   ],
+   "curtain": "#ead9bd"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "corner": "NW",
+    "h": 1.9
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "vase",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "books",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "flowers",
+    "on": "dining_table"
+   },
+   {
+    "kind": "bowl",
+    "on": "console"
+   }
+  ]
+ }
+}

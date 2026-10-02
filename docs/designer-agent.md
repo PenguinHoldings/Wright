@@ -264,6 +264,15 @@ Looking at rendered rooms (not the numbers) showed four faults; each has a fix i
 - **Checker.** A seat is reached by walking to within a step and sidling the last of it; pieces up to
   1.1 m may stand at a window; pruning keeps each distinct standing of a group's anchors.
 
+**Measured on a fresh set** (`v4-*`, six clients designed with the photo shortlist, never tuned on):
+whose-room 6/6 for both judges; solver 99% placed, 6/6 valid, 6/6 seats in the room written for and
+100% / 6/6 / 6/6 in the unseen room. Distinct products shown as a real model: 54% (v3 said 75%, but a
+third of those were products the designer had passed on and the solver put there anyway — that number
+was flattering, this one is what the designer actually chose). What the designer chose a real product
+for, by role: side table 6/6, pendant 5/5, armchair 5/6, floor lamp 7/10, coffee table 4/7, dining
+table 3/6, dining chair 3/6, sofa 2/6, rug 2/8, **sideboard 0/8**. That is the asset to-do list, and
+batch 2 (42 sofas, 6 sideboards, 17 media units, 10 dining tables, 11 dining chairs) is aimed at it.
+
 Still open, seen in the same renders: rooms fuller than the brief wants (a shelf behind a sofa, a lamp
 mid-room), a dining table placed in front of the entry door, and the designer preferring its own
 made-to-measure piece over a close real one (a judgment call the prompt leaves to it).

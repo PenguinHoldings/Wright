@@ -1,0 +1,326 @@
+{
+ "client": "hassan",
+ "plan": "compound-3br-165",
+ "room": "reception",
+ "source": "eval-spec v4 (photo shortlist), sonnet, 2026-10-02",
+ "spec": {
+  "concept": "A bleached-oak and wicker reception that reads like a house by the sea — white walls, navy-and-white stripe, cotton slipcovers you can hose down after five grandchildren, built around a proper backgammon table in the window light.",
+  "rationale": [
+   "N wall is solid and runs the full 8 m — the natural focal wall for a low oak-and-cane sideboard with a coastal canvas above, and the seating group faces it.",
+   "The room is long enough to split into a seating zone near the focal wall and a dining zone for 8 toward the door end, as the brief requires.",
+   "The W window is isolated and gets its own light — the right spot for Hassan's backgammon table, out of the main traffic.",
+   "Everything upholstered is cotton or washable linen on oak/rattan frames — nothing precious, nothing gloss, true to thirty years of sand and salt air.",
+   "Where the shops had the right material and colour (rattan-cushion armchairs, a rattan pendant, a washable-cover sofa, oak tables) I bought real pieces; where nothing matched the coastal, non-gloss brief (sideboard doors, rug, dining chairs, backgammon table, two of the floor lamps) the workshop still makes it as drawn."
+  ],
+  "groups": [
+   {
+    "id": "focal",
+    "kind": "focal_wall",
+    "intent": "A long bleached-oak sideboard with cane doors on the N wall, a coastal canvas above it, so the seating has somewhere to look.",
+    "pieces": [
+     {
+      "role": "sideboard",
+      "query": "bleached oak sideboard cane wicker doors low",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "focal",
+        "along": "centre"
+       }
+      ],
+      "workshop": true
+     },
+     {
+      "role": "wall_art",
+      "custom": {
+       "name": "coastal horizon canvas",
+       "w": 1.3,
+       "d": 0.03,
+       "h": 0.9,
+       "colors": [
+        {
+         "part": "canvas",
+         "hex": "#E9E4D8"
+        },
+        {
+         "part": "paint",
+         "hex": "#1F4E79"
+        }
+       ],
+       "curved": false,
+       "material": "stretched linen canvas",
+       "owned": false
+      },
+      "workshop": true,
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "above": "sideboard"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "living",
+    "kind": "conversation",
+    "intent": "A deep, sink-into sofa in washable white cotton facing the sideboard across a rattan coffee table, with a pair of wicker armchairs and a navy-stripe rug underfoot — somewhere to fall asleep after Friday lunch.",
+    "arrangement": "sofa_and_pair",
+    "seats": 5,
+    "pieces": [
+     {
+      "role": "sofa",
+      "query": "deep three seat sofa white cotton washable slipcover loose cover",
+      "product": "ikea.sofa.sand-linen.sofa.super_lux.2",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "armchair",
+      "query": "wicker rattan armchair cotton cushion natural frame",
+      "product": "ikea.armchair.19390773",
+      "count": 2,
+      "optional": false
+     },
+     {
+      "role": "coffee_table",
+      "query": "bleached oak rattan coffee table low",
+      "product": "ikea.coffee_table.10587712",
+      "count": 1,
+      "optional": false
+     },
+     {
+      "role": "rug",
+      "custom": {
+       "name": "navy and white stripe flatweave rug",
+       "w": 3.2,
+       "d": 2.3,
+       "h": 0.01,
+       "colors": [
+        {
+         "part": "stripe",
+         "hex": "#1F4E79"
+        },
+        {
+         "part": "ground",
+         "hex": "#FAF8F2"
+        }
+       ],
+       "curved": false,
+       "material": "cotton flatweave",
+       "owned": false
+      },
+      "workshop": true,
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "zone": true
+       }
+      ]
+     },
+     {
+      "role": "side_table",
+      "query": "bleached oak rattan side table round",
+      "product": "ikea.side_table.80587718",
+      "count": 2,
+      "optional": false,
+      "place": [
+       {
+        "side": "each",
+        "flank": "sofa"
+       }
+      ]
+     },
+     {
+      "role": "floor_lamp",
+      "query": "woven rattan floor lamp natural linen shade",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "by": "sofa"
+       }
+      ],
+      "workshop": true
+     }
+    ]
+   },
+   {
+    "id": "dining",
+    "kind": "dining",
+    "intent": "A long bleached-oak farmhouse table for eight with woven rattan chairs and two rattan pendants above — big enough for all five grandchildren and their parents on a Friday.",
+    "seats": 8,
+    "pieces": [
+     {
+      "role": "dining_table",
+      "custom": {
+       "name": "bleached oak farmhouse dining table",
+       "w": 2.4,
+       "d": 1,
+       "h": 0.75,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#E4D9C3"
+        }
+       ],
+       "curved": false,
+       "material": "bleached solid oak",
+       "owned": false
+      },
+      "product": "ikea.dining_table.79579984",
+      "workshop": true,
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "zone": true
+       }
+      ]
+     },
+     {
+      "role": "dining_chair",
+      "query": "woven rattan dining chair cotton seat cushion natural",
+      "count": 8,
+      "optional": false,
+      "place": [
+       {
+        "around": "dining_table"
+       }
+      ],
+      "workshop": true
+     },
+     {
+      "role": "pendant",
+      "query": "woven rattan pendant light natural dome",
+      "product": "ariika.pendant.9220264689895",
+      "count": 2,
+      "optional": false,
+      "place": [
+       {
+        "above": "dining_table"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "backgammon",
+    "kind": "games_table",
+    "intent": "Hassan's backgammon table by the W window, two low wicker chairs facing across it, a lamp for the evening game.",
+    "pieces": [
+     {
+      "role": "coffee_table",
+      "custom": {
+       "name": "bleached oak backgammon games table",
+       "w": 0.9,
+       "d": 0.9,
+       "h": 0.55,
+       "colors": [
+        {
+         "part": "top",
+         "hex": "#E4D9C3"
+        },
+        {
+         "part": "inlay",
+         "hex": "#1F4E79"
+        }
+       ],
+       "curved": false,
+       "material": "bleached oak with cane inlay",
+       "owned": false
+      },
+      "workshop": true,
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "wall": "window",
+        "along": "any",
+        "zone": true
+       }
+      ]
+     },
+     {
+      "role": "armchair",
+      "query": "low wicker rattan chair cotton cushion natural",
+      "product": "ikea.armchair.19390773",
+      "count": 2,
+      "optional": false,
+      "place": [
+       {
+        "facing": "coffee_table"
+       },
+       {
+        "side": "each",
+        "flank": "coffee_table"
+       }
+      ]
+     },
+     {
+      "role": "floor_lamp",
+      "query": "rattan floor lamp natural linen shade",
+      "count": 1,
+      "optional": false,
+      "place": [
+       {
+        "by": "coffee_table"
+       }
+      ],
+      "workshop": true
+     }
+    ]
+   }
+  ],
+  "surfaces": {
+   "floor": "bleached oak wide plank flooring",
+   "walls": "white lime plaster",
+   "ceiling": "simple flat white painted plaster"
+  },
+  "paint": "#F8F6F0",
+  "soft": {
+   "cushions": [
+    "#1F4E79",
+    "#FFFFFF",
+    "#1F4E79",
+    "#FFFFFF"
+   ],
+   "curtain": "#FBFAF4"
+  },
+  "styling": [
+   {
+    "kind": "floor_plant",
+    "on": "focal",
+    "corner": "NW",
+    "h": 1.8
+   },
+   {
+    "kind": "table_lamp",
+    "on": "sideboard"
+   },
+   {
+    "kind": "vase",
+    "on": "coffee_table"
+   },
+   {
+    "kind": "bowl",
+    "on": "sideboard"
+   },
+   {
+    "kind": "books",
+    "on": "side_table"
+   },
+   {
+    "kind": "throw",
+    "on": "sofa"
+   },
+   {
+    "kind": "flowers",
+    "on": "dining_table"
+   }
+  ]
+ }
+}
