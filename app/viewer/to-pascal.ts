@@ -337,11 +337,22 @@ export function assetUrl(asset: NonNullable<SceneItem['asset']>): string {
  */
 export function assetItemNode(id: string, levelId: string, item: SceneItem) {
   const asset = item.asset!
-  const scale = assetScale(asset, item.dims, entry(item.catalogId).dims ?? item.dims)
+  let scale = assetScale(asset, item.dims, entry(item.catalogId).dims ?? item.dims)
+  let turn = 0
+  // A rug made from its photograph is woven to the size ordered: it fills its place, laid the long
+  // way along the place's long side (its model is long along x).
+  const made = item.slot === 'rug' && asset.kind === 'library' ? libraryModel(asset.id)?.dims : undefined
+  if (made) {
+    turn = (item.dims.w >= item.dims.d) === (made.w >= made.d) ? 0 : 90
+    scale = turn ? [item.dims.d / made.w, 1, item.dims.w / made.d] : [item.dims.w / made.w, 1, item.dims.d / made.d]
+  }
+  // A rug is a few millimetres thick and the floor finish stands 2 cm proud: lay it on the finish,
+  // or it lies under it and is never seen.
+  const lift = item.slot === 'rug' ? 0.021 : 0
   const node = ItemNode.parse({
     id, name: item.name, parentId: levelId,
-    position: [item.at[0], item.elevation, -item.at[1]],
-    rotation: [0, headingToRotationY(item.rot), 0],
+    position: [item.at[0], item.elevation + lift, -item.at[1]],
+    rotation: [0, headingToRotationY(item.rot + turn), 0],
     asset: {
       id: `${asset.kind}-${asset.id}`, category: item.slot, name: item.name, thumbnail: '',
       // Validated as https; the real (same-origin, possibly http in dev) URL is set below.

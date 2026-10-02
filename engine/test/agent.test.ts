@@ -71,7 +71,7 @@ describe('designer agent tools', () => {
     // Custom pieces have taste tags, so search and vetoes treat them like any product.
     const vetoing = newSession(worldFor(plan, room), 'super_lux', { ...emptyProfile(), vetoes: ['grey'] }, 450000)
     run(vetoing, act({ tool: 'custom', slot: 'rug', name: 'Undyed wool rug', w: 3, d: 2.4, h: 0.01, colors: [{ part: 'field', hex: '#e9e1d2' }] }))
-    expect(run(vetoing, act({ tool: 'search', slot: 'rug', query: 'wool' }))).toMatch(/custom\.undyed-wool-rug/)
+    expect(run(vetoing, act({ tool: 'search', slot: 'rug', query: 'undyed wool' }))).toMatch(/custom\.undyed-wool-rug/)
   })
 
   it('styling the designer places replaces the automatic plants in the 3D', () => {

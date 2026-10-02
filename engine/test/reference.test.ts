@@ -36,7 +36,9 @@ describe('references', () => {
     const lamps = scene.lights.filter((l) => l.roomId === room.id && l.kind === 'lamp')
     expect(lamps.length).toBe(s.styling.filter((x) => x.kind === 'table_lamp').length)
     expect(lamps.length).toBeGreaterThan(0)
-    expect(scene.decor.some((d) => d.roomId === room.id && d.kind === 'throw')).toBe(true)
+    // The designer's throw is kept in the styling, but not drawn on a seat until there is a cloth model for it.
+    expect(s.styling.some((x) => x.kind === 'throw')).toBe(true)
+    expect(scene.decor.some((d) => d.roomId === room.id && d.kind === 'throw')).toBe(false)
   })
 
   it('translate into every room they fit without an error the agent must fix', () => {

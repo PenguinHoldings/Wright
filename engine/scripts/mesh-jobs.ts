@@ -4,7 +4,8 @@
  *       products the catalogue sells but draws as a plain shape (a retailer photo, no 3D model);
  *   npx tsx engine/scripts/mesh-jobs.ts manifest                               data/generated.json from
  *       what stands in backend/data/generated (one <id>.glb + <id>.json per product).
- * Flat pieces (rugs, art, mirrors) are images, not meshes, and are left out.
+ * Flat pieces (rugs, art, mirrors) are images, not meshes, and are left out here: rugs are made from
+ * their photographs by engine/scripts/rug-models.ts (same folder, same records, same manifest).
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -65,8 +66,9 @@ if (args[0] === 'jobs') {
   const rejected = new Set(existsSync(review) ? Object.keys((JSON.parse(readFileSync(review, 'utf8')) as { rejected: Record<string, unknown> }).rejected) : [])
   const slotOf = new Map(CATALOG.filter((e) => generatedKey(e)).map((e) => [generatedKey(e)!, e.category]))
   for (const f of existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith('.json')).sort() : []) {
-    const m = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { id: string; dims: { w: number; d: number; h: number }; source: string; rejected?: boolean; colours?: string[]; shares?: number[]; slot?: string }
-    if (m.rejected || rejected.has(m.id) || !existsSync(join(dir, `${m.id}.glb`))) continue
+    const m = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { id: string; dims: { w: number; d: number; h: number }; source: string; rejected?: boolean; textured?: boolean; colours?: string[]; shares?: number[]; slot?: string }
+    // A shape still waiting for its texture (a batch in progress) is not a product yet.
+    if (m.rejected || rejected.has(m.id) || !m.textured || !existsSync(join(dir, `${m.id}.glb`))) continue
     manifest[m.id] = { dims: m.dims, slot: m.slot ?? slotOf.get(m.id) ?? '', source: m.source, ...(m.colours ? { colours: m.colours, shares: m.shares } : {}) }
   }
   writeFileSync(join(root, 'data/generated.json'), `${JSON.stringify(manifest, null, 1)}\n`)

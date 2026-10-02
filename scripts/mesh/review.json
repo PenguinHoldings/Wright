@@ -1,81 +1,97 @@
 {
-    "note":  "Generated models looked at on the contact sheets (scripts/mesh/preview.py) and left out of data/generated.json, with the reason. Most need a cleaner photo of the product.",
-    "rejected":  {
-                     "gen_ariika_9083596538087":  {
-                                                      "name":  "Ruby Chair",
-                                                      "reason":  "the photo is damaged (the seat is blurred out)"
-                                                  },
-                     "gen_ariika_9530841628903":  {
-                                                      "name":  "Lira Console",
-                                                      "reason":  "props on the shelves became part of the model"
-                                                  },
-                     "gen_ariika_9530856603879":  {
-                                                      "name":  "Avila Back Sofa Console",
-                                                      "reason":  "ornaments on the shelves became part of the model"
-                                                  },
-                     "gen_ariika_9531703951591":  {
-                                                      "name":  "Solo Desk",
-                                                      "reason":  "a chair, a plant and desk items became part of the model"
-                                                  },
-                     "gen_ariika_9531701068007":  {
-                                                      "name":  "Costa Rattan Desk",
-                                                      "reason":  "a laptop and desk items became part of the model"
-                                                  },
-                     "gen_ariika_9379141812455":  {
-                                                      "name":  "Smarty Desk",
-                                                      "reason":  "shape and surface wrong"
-                                                  },
-                     "gen_ariika_9067218993383":  {
-                                                      "name":  "Fluted Console",
-                                                      "reason":  "the top is painted wrong"
-                                                  },
-                     "gen_ariika_9011661144295":  {
-                                                      "name":  "Plume Side Table",
-                                                      "reason":  "shape does not match the product"
-                                                  },
-                     "gen_ariika_9531500265703":  {
-                                                      "name":  "Palma Drawer Dresser",
-                                                      "reason":  "a lamp and ornaments on top became part of the model"
-                                                  },
-                     "gen_ariika_9433049202919":  {
-                                                      "name":  "Lane Dresser",
-                                                      "reason":  "surface is blotchy"
-                                                  },
-                     "gen_ariika_9004230934759":  {
-                                                      "name":  "Fresco TV Unit",
-                                                      "reason":  "surface is wrong (a black patch)"
-                                                  },
-                     "gen_ariika_8869218877671":  {
-                                                      "name":  "Hippie Nightstand",
-                                                      "reason":  "surface is wrong"
-                                                  },
-                     "gen_ariika_9011664158951":  {
-                                                      "name":  "Bluff Wardrobe",
-                                                      "reason":  "photographed with the door open"
-                                                  },
-                     "gen_ariika_9158174834919":  {
-                                                      "name":  "Slight Horizontal Pendant",
-                                                      "reason":  "the photo is a room scene, not the product"
-                                                  },
-                     "gen_ariika_9158202786023":  {
-                                                      "name":  "Lunar Trio Pendant",
-                                                      "reason":  "the model doubled the lamp"
-                                                  },
-                     "gen_ariika_9530830979303":  {
-                                                      "name":  "Dual Console",
-                                                      "reason":  "a lamp and books on top became part of the model"
-                                                  },
-                     "gen_ariika_9433049235687":  {
-                                                      "name":  "Drowz Dresser",
-                                                      "reason":  "a mirror was invented that the product does not have"
-                                                  },
-                     "gen_ariika_9531505508583":  {
-                                                      "name":  "Norma Nightstand",
-                                                      "reason":  "a lamp, a plant and a curtain became part of the model"
-                                                  },
-                     "gen_ariika_9379131523303":  {
-                                                      "name":  "Auro Wardrobe",
-                                                      "reason":  "shape and surface wrong"
-                                                  }
-                 }
+ "note": "Generated models looked at on the contact sheets (scripts/mesh/preview.py) and left out of data/generated.json, with the reason. Most need a cleaner photo of the product.",
+ "rejected": {
+  "gen_ariika_9083596538087": {
+   "name": "Ruby Chair",
+   "reason": "the photo is damaged (the seat is blurred out)"
+  },
+  "gen_ariika_9530841628903": {
+   "name": "Lira Console",
+   "reason": "props on the shelves became part of the model"
+  },
+  "gen_ariika_9530856603879": {
+   "name": "Avila Back Sofa Console",
+   "reason": "ornaments on the shelves became part of the model"
+  },
+  "gen_ariika_9531703951591": {
+   "name": "Solo Desk",
+   "reason": "a chair, a plant and desk items became part of the model"
+  },
+  "gen_ariika_9531701068007": {
+   "name": "Costa Rattan Desk",
+   "reason": "a laptop and desk items became part of the model"
+  },
+  "gen_ariika_9379141812455": {
+   "name": "Smarty Desk",
+   "reason": "shape and surface wrong"
+  },
+  "gen_ariika_9067218993383": {
+   "name": "Fluted Console",
+   "reason": "the top is painted wrong"
+  },
+  "gen_ariika_9011661144295": {
+   "name": "Plume Side Table",
+   "reason": "shape does not match the product"
+  },
+  "gen_ariika_9531500265703": {
+   "name": "Palma Drawer Dresser",
+   "reason": "a lamp and ornaments on top became part of the model"
+  },
+  "gen_ariika_9433049202919": {
+   "name": "Lane Dresser",
+   "reason": "surface is blotchy"
+  },
+  "gen_ariika_9004230934759": {
+   "name": "Fresco TV Unit",
+   "reason": "surface is wrong (a black patch)"
+  },
+  "gen_ariika_8869218877671": {
+   "name": "Hippie Nightstand",
+   "reason": "surface is wrong"
+  },
+  "gen_ariika_9011664158951": {
+   "name": "Bluff Wardrobe",
+   "reason": "photographed with the door open"
+  },
+  "gen_ariika_9158174834919": {
+   "name": "Slight Horizontal Pendant",
+   "reason": "the photo is a room scene, not the product"
+  },
+  "gen_ariika_9158202786023": {
+   "name": "Lunar Trio Pendant",
+   "reason": "the model doubled the lamp"
+  },
+  "gen_ariika_9530830979303": {
+   "name": "Dual Console",
+   "reason": "a lamp and books on top became part of the model"
+  },
+  "gen_ariika_9433049235687": {
+   "name": "Drowz Dresser",
+   "reason": "a mirror was invented that the product does not have"
+  },
+  "gen_ariika_9531505508583": {
+   "name": "Norma Nightstand",
+   "reason": "a lamp, a plant and a curtain became part of the model"
+  },
+  "gen_ariika_9379131523303": {
+   "name": "Auro Wardrobe",
+   "reason": "shape and surface wrong"
+  },
+  "gen_ariika_9462750675175": {
+   "name": "Sunny Pop Rug",
+   "reason": "a shaped children's rug, not a rectangle (rug-models.ts cuts a rectangle)"
+  },
+  "gen_ariika_9462750609639": {
+   "name": "Cubby Hand Tufted Rug",
+   "reason": "a shaped children's rug, not a rectangle (rug-models.ts cuts a rectangle)"
+  },
+  "gen_ariika_9462750576871": {
+   "name": "Chess Rug",
+   "reason": "a shaped children's rug, not a rectangle (rug-models.ts cuts a rectangle)"
+  },
+  "gen_ariika_9398796157159": {
+   "name": "Giggles Rug",
+   "reason": "a shaped children's rug, not a rectangle (rug-models.ts cuts a rectangle)"
+  }
+ }
 }

@@ -611,9 +611,17 @@ for (const slot of SLOTS) {
  * those that fit every layout of every plan: two-seat sofas, long tables, lamps, any colour. These
  * live beside the catalog (data/open.json), out of the looks and the style compiler.
  */
-const OPEN_TYPE: Partial<Record<Slot, RegExp>> = { ...IKEA_TYPE, sofa: /\bsofa\b/i, lounge_chair: /armchair|wing chair|easy chair|rocking-chair|chaise/i, console: /console table/i }
-const OPEN_CATEGORIES: Partial<Record<Slot, string[]>> = { ...IKEA_CATEGORIES, console: ['side table', 'sideboard', 'desk'] }
+// Bookcases, shelving units and tall cabinets are the designer's "sideboard" too (storage against a
+// wall — a record wall, a library, a display cabinet): there is no slot of their own, and the
+// designer already asks for them under this one.
+const SHELVING = ['bookcase', 'shelving unit']
+const OPEN_TYPE: Partial<Record<Slot, RegExp>> = { ...IKEA_TYPE, sofa: /\bsofa\b/i, lounge_chair: /armchair|wing chair|easy chair|rocking-chair|chaise/i, console: /console table/i,
+  sideboard: new RegExp(`${IKEA_TYPE.sideboard!.source}|bookcase|shelving unit|shelf unit|cabinet`, 'i') }
+const OPEN_CATEGORIES: Partial<Record<Slot, string[]>> = { ...IKEA_CATEGORIES, console: ['side table', 'sideboard', 'desk'], sideboard: ['sideboard', ...SHELVING] }
 const OPEN_EXCLUDE = /and \d+ chairs?|table and|with \d+ chairs?|\+/i
+// Not furniture on its own: doors, extensions and inserts sold in the same categories; wall shelves.
+const SHELVING_EXCLUDE = /\bdoors?\b|extension|insert|plinth|\bwall\b|kids|children|trolley|\bbox\b|drawer front|clothes|shoe/i
+const OPEN_MAX_HEIGHT: Partial<Record<Slot, number>> = { ...MAX_HEIGHT, sideboard: 2.45 }
 const open: CatalogEntry[] = []
 const known = new Set([...catalog, ...extra].map((e) => e.id))
 for (const slot of SLOTS) {
@@ -621,7 +629,8 @@ for (const slot of SLOTS) {
   if (!type) continue
   const pool = ikeaOpenRows.filter((r) => (OPEN_CATEGORIES[slot] ?? []).includes(r.raw_category ?? '') && type.test(r.title) && eligibleFor(slot, r)
     && !IKEA_EXCLUDE.test(`${r.title} ${r.url}`) && !IKEA_SLOT_EXCLUDE[slot]?.test(r.title) && !OPEN_EXCLUDE.test(r.title)
-    && (openDims.get(r.retailer_sku)!.h ?? 0) <= (MAX_HEIGHT[slot] ?? Infinity))
+    && (openDims.get(r.retailer_sku)!.h ?? 0) <= ((SHELVING.includes(r.raw_category ?? '') ? OPEN_MAX_HEIGHT : MAX_HEIGHT)[slot] ?? Infinity)
+    && (!SHELVING.includes(r.raw_category ?? '') || (!SHELVING_EXCLUDE.test(r.title) && (openDims.get(r.retailer_sku)!.h ?? 0) >= 0.6 && openDims.get(r.retailer_sku)!.w >= 0.4 && openDims.get(r.retailer_sku)!.d >= 0.2 && openDims.get(r.retailer_sku)!.d <= 0.7)))
   if (!pool.length) continue
   const byGrade = bands(pool)
   const archetype = LOOKS_SRC[0]!.furniture[slot][0]!

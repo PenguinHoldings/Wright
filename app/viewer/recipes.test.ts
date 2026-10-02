@@ -39,7 +39,8 @@ describe('decor', () => {
           if (!result.shapes.length) failures.push(`${x.id}: no shapes`)
         } catch (err) { failures.push(`${x.id}: ${(err as Error).message}`) }
       }
-      for (const kind of ['curtain', 'cushion', 'table_lamp', 'plant']) expect(scene.decor.some((x) => x.kind === kind), `${d.look} has ${kind}`).toBe(true)
+      // No 'cushion': a sofa shown as a real model has its own, and ours are only drawn on drawn sofas.
+      for (const kind of ['curtain', 'table_lamp', 'plant']) expect(scene.decor.some((x) => x.kind === kind), `${d.look} has ${kind}`).toBe(true)
     }
     expect(failures).toEqual([])
     expect(count).toBeGreaterThan(30)

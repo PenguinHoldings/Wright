@@ -1,4 +1,138 @@
 {
+ "gen_ariika_5617655513237": {
+  "dims": {
+   "w": 3,
+   "d": 2.09,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Oriana_rug_ba2cd454-b76f-40ea-bd4d-8f62d9d8f970.jpg?v=1755803653",
+  "colours": [
+   "#752c02"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_5617752080533": {
+  "dims": {
+   "w": 3,
+   "d": 1.99,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Aiden.jpg?v=1755803652",
+  "colours": [
+   "#ed9c04"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_5617758109845": {
+  "dims": {
+   "w": 3,
+   "d": 2.05,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/612a1d3e359f027c0cbea7514396205c_c9915f65-d15a-4bdf-a1a3-a2aa0c221fcb.jpg?v=1755803651",
+  "colours": [
+   "#cd926d",
+   "#ad5f3a",
+   "#b76c47"
+  ],
+  "shares": [
+   0.401,
+   0.314,
+   0.285
+  ]
+ },
+ "gen_ariika_5617775050901": {
+  "dims": {
+   "w": 3,
+   "d": 2.18,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Kilim4_88212a44-9807-42de-90d0-9c8a3c4cc908.jpg?v=1755803650",
+  "colours": [
+   "#c7baac",
+   "#cfc4b7"
+  ],
+  "shares": [
+   0.526,
+   0.474
+  ]
+ },
+ "gen_ariika_5617800970389": {
+  "dims": {
+   "w": 3,
+   "d": 1.78,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/GreenKilim_320c6926-e6a7-4380-9768-427d223b94cd.jpg?v=1755803648",
+  "colours": [
+   "#637b61",
+   "#6e8569"
+  ],
+  "shares": [
+   0.555,
+   0.445
+  ]
+ },
+ "gen_ariika_5617813422229": {
+  "dims": {
+   "w": 3,
+   "d": 1.91,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Dawn.jpg?v=1755803647",
+  "colours": [
+   "#d5c9b7",
+   "#ded5c5"
+  ],
+  "shares": [
+   0.621,
+   0.379
+  ]
+ },
+ "gen_ariika_6120658206869": {
+  "dims": {
+   "w": 3,
+   "d": 2.13,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Kilim9.jpg?v=1755803623",
+  "colours": [
+   "#121f2c",
+   "#5c6065",
+   "#929391"
+  ],
+  "shares": [
+   0.455,
+   0.419,
+   0.126
+  ]
+ },
+ "gen_ariika_6120658403477": {
+  "dims": {
+   "w": 3,
+   "d": 2.15,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Kilim2_1.jpg?v=1755803621",
+  "colours": [
+   "#a1a297"
+  ],
+  "shares": [
+   1
+  ]
+ },
  "gen_ariika_7567547760871": {
   "dims": {
    "w": 0.322,
@@ -101,6 +235,101 @@
   "shares": [
    0.739,
    0.261
+  ]
+ },
+ "gen_ariika_8210561827047": {
+  "dims": {
+   "w": 3,
+   "d": 2.3,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Kerman.jpg?v=1755803123",
+  "colours": [
+   "#685757",
+   "#8f6a5b",
+   "#653831"
+  ],
+  "shares": [
+   0.499,
+   0.279,
+   0.222
+  ]
+ },
+ "gen_ariika_8210561859815": {
+  "dims": {
+   "w": 3,
+   "d": 1.96,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/Mashad.jpg?v=1755803121",
+  "colours": [
+   "#b3a38f",
+   "#c7b7a0",
+   "#d7c7b1"
+  ],
+  "shares": [
+   0.438,
+   0.288,
+   0.273
+  ]
+ },
+ "gen_ariika_8219170865383": {
+  "dims": {
+   "w": 3,
+   "d": 2.09,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/TabrizBlue_7d7560b4-c319-4c78-abd4-341982c99083.jpg?v=1755803111",
+  "colours": [
+   "#667589",
+   "#515e74",
+   "#768596"
+  ],
+  "shares": [
+   0.437,
+   0.375,
+   0.188
+  ]
+ },
+ "gen_ariika_8219170898151": {
+  "dims": {
+   "w": 3,
+   "d": 2.09,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/TabrizBrick_74437c4d-f068-4618-95ac-10fa31316e55.jpg?v=1755803109",
+  "colours": [
+   "#956351",
+   "#934e38",
+   "#704836"
+  ],
+  "shares": [
+   0.592,
+   0.217,
+   0.191
+  ]
+ },
+ "gen_ariika_8219170963687": {
+  "dims": {
+   "w": 3,
+   "d": 2.09,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/TabrizGreen_54d2df19-7314-48a6-bf50-719c798dbd86.jpg?v=1755803107",
+  "colours": [
+   "#748a8b",
+   "#567072",
+   "#8c9ea0"
+  ],
+  "shares": [
+   0.406,
+   0.298,
+   0.296
   ]
  },
  "gen_ariika_8225470611687": {
@@ -288,6 +517,44 @@
    0.284
   ]
  },
+ "gen_ariika_8506217070823": {
+  "dims": {
+   "w": 3,
+   "d": 1.98,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/HA_3488.jpg?v=1755802872",
+  "colours": [
+   "#2f2a29",
+   "#cbba9d",
+   "#56504c"
+  ],
+  "shares": [
+   0.659,
+   0.193,
+   0.148
+  ]
+ },
+ "gen_ariika_8506217103591": {
+  "dims": {
+   "w": 3,
+   "d": 1.97,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/HA_3481.jpg?v=1755802871",
+  "colours": [
+   "#c9b79a",
+   "#b4a48a",
+   "#252322"
+  ],
+  "shares": [
+   0.401,
+   0.352,
+   0.246
+  ]
+ },
  "gen_ariika_8698460963047": {
   "dims": {
    "w": 0.729,
@@ -303,6 +570,172 @@
   "shares": [
    0.724,
    0.276
+  ]
+ },
+ "gen_ariika_8698461061351": {
+  "dims": {
+   "w": 1.043,
+   "d": 1.042,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/massimo-mediumcopy.jpg?v=1756020254"
+ },
+ "gen_ariika_8698461094119": {
+  "dims": {
+   "w": 1.618,
+   "d": 1.029,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/nordem-mediumcopy.jpg?v=1756020252"
+ },
+ "gen_ariika_8769425539303": {
+  "dims": {
+   "w": 3,
+   "d": 2.04,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3541.jpg?v=1755802658",
+  "colours": [
+   "#dbd2c9",
+   "#c4bbb1",
+   "#cdc4bb"
+  ],
+  "shares": [
+   0.529,
+   0.243,
+   0.228
+  ]
+ },
+ "gen_ariika_8769425637607": {
+  "dims": {
+   "w": 3,
+   "d": 2.05,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3533.jpg?v=1755802657",
+  "colours": [
+   "#d8cec6",
+   "#c8baab",
+   "#d0c5b9"
+  ],
+  "shares": [
+   0.34,
+   0.33,
+   0.33
+  ]
+ },
+ "gen_ariika_8769434517735": {
+  "dims": {
+   "w": 3,
+   "d": 2.06,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3551_bb3f43fa-b773-4fc9-96ad-261c8ddd5799.jpg?v=1762939090",
+  "colours": [
+   "#d9c8ae",
+   "#ceb99a"
+  ],
+  "shares": [
+   0.64,
+   0.36
+  ]
+ },
+ "gen_ariika_8769440088295": {
+  "dims": {
+   "w": 3,
+   "d": 2.07,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3547_97287fd3-b26b-4942-b2b4-7351d110e899.jpg?v=1762939092",
+  "colours": [
+   "#d6cab8",
+   "#aea597",
+   "#e0d5c4"
+  ],
+  "shares": [
+   0.45,
+   0.276,
+   0.274
+  ]
+ },
+ "gen_ariika_8769440186599": {
+  "dims": {
+   "w": 3,
+   "d": 2.04,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3553_e193464c-f310-43c1-9f48-aed45474f232.jpg?v=1762939094",
+  "colours": [
+   "#cbb79a",
+   "#55504b",
+   "#d8c5a9"
+  ],
+  "shares": [
+   0.571,
+   0.237,
+   0.192
+  ]
+ },
+ "gen_ariika_8769448280295": {
+  "dims": {
+   "w": 3,
+   "d": 2.04,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3543_d464fd4b-63ce-4ba1-aeba-baf81133cd97.jpg?v=1767011149",
+  "colours": [
+   "#c7b9a3",
+   "#d1c5b5",
+   "#d8d1c7"
+  ],
+  "shares": [
+   0.496,
+   0.349,
+   0.155
+  ]
+ },
+ "gen_ariika_8769448345831": {
+  "dims": {
+   "w": 3,
+   "d": 2.05,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3549_62a0de2c-e5ca-4ba1-a467-56f617be0f97.jpg?v=1762939097",
+  "colours": [
+   "#d8c7b1",
+   "#cbb9a1"
+  ],
+  "shares": [
+   0.642,
+   0.358
+  ]
+ },
+ "gen_ariika_8769455751399": {
+  "dims": {
+   "w": 3,
+   "d": 2.02,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3546_ab138c0b-9084-4caf-b833-29ce924690a2.jpg?v=1762939099",
+  "colours": [
+   "#d4c6b5",
+   "#cbbba8",
+   "#ded7cf"
+  ],
+  "shares": [
+   0.389,
+   0.378,
+   0.233
   ]
  },
  "gen_ariika_8951858757863": {
@@ -499,6 +932,163 @@
   "shares": [
    0.884,
    0.116
+  ]
+ },
+ "gen_ariika_9014732718311": {
+  "dims": {
+   "w": 3,
+   "d": 1.84,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_6255.jpg?v=1755802348",
+  "colours": [
+   "#ccb49b",
+   "#d8c5ac"
+  ],
+  "shares": [
+   0.75,
+   0.25
+  ]
+ },
+ "gen_ariika_9020370780391": {
+  "dims": {
+   "w": 3,
+   "d": 1.97,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_9106.jpg?v=1755802336",
+  "colours": [
+   "#c6ab8f",
+   "#bba085",
+   "#b19374"
+  ],
+  "shares": [
+   0.564,
+   0.267,
+   0.169
+  ]
+ },
+ "gen_ariika_9020371402983": {
+  "dims": {
+   "w": 3,
+   "d": 1.77,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_6258_f8c31f24-b124-4f8f-a8ae-20767abc5f9f.jpg?v=1755802334",
+  "colours": [
+   "#cab194",
+   "#b49575",
+   "#bca284"
+  ],
+  "shares": [
+   0.684,
+   0.214,
+   0.101
+  ]
+ },
+ "gen_ariika_9020373795047": {
+  "dims": {
+   "w": 3,
+   "d": 1.78,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_6264.jpg?v=1755802332",
+  "colours": [
+   "#ceb498",
+   "#dcc7ad"
+  ],
+  "shares": [
+   0.548,
+   0.452
+  ]
+ },
+ "gen_ariika_9020374745319": {
+  "dims": {
+   "w": 3,
+   "d": 1.75,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_6253.jpg?v=1755802330",
+  "colours": [
+   "#cab295",
+   "#b39675",
+   "#d8c4aa"
+  ],
+  "shares": [
+   0.713,
+   0.163,
+   0.123
+  ]
+ },
+ "gen_ariika_9020377661671": {
+  "dims": {
+   "w": 3,
+   "d": 1.8,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_6244.jpg?v=1755802325",
+  "colours": [
+   "#b69d87",
+   "#ae947c"
+  ],
+  "shares": [
+   0.672,
+   0.328
+  ]
+ },
+ "gen_ariika_9020378611943": {
+  "dims": {
+   "w": 3,
+   "d": 1.94,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_6270.jpg?v=1755802324",
+  "colours": [
+   "#b2a799",
+   "#c4b8ab"
+  ],
+  "shares": [
+   0.816,
+   0.184
+  ]
+ },
+ "gen_ariika_9020379300071": {
+  "dims": {
+   "w": 3,
+   "d": 2.02,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_6248.jpg?v=1755802322",
+  "colours": [
+   "#98918c"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9020379398375": {
+  "dims": {
+   "w": 3,
+   "d": 1.97,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/TNS_6240.jpg?v=1755802320",
+  "colours": [
+   "#6a6563",
+   "#9b9591"
+  ],
+  "shares": [
+   0.727,
+   0.273
   ]
  },
  "gen_ariika_9024047710439": {
@@ -835,6 +1425,60 @@
    1
   ]
  },
+ "gen_ariika_9111258005735": {
+  "dims": {
+   "w": 1.611,
+   "d": 0.46,
+   "h": 0.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Flores_rattan_buffet.png?v=1776615424"
+ },
+ "gen_ariika_9111263346919": {
+  "dims": {
+   "w": 1.467,
+   "d": 0.368,
+   "h": 0.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/NewProject.webp?v=1767014411"
+ },
+ "gen_ariika_9113430622439": {
+  "dims": {
+   "w": 1.881,
+   "d": 1.024,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2_8.jpg?v=1756020170"
+ },
+ "gen_ariika_9113432817895": {
+  "dims": {
+   "w": 1.92,
+   "d": 1.04,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/4_4_088e41ec-5cc6-4576-8f65-b627ab745cbe.jpg?v=1760608203"
+ },
+ "gen_ariika_9114758021351": {
+  "dims": {
+   "w": 1.462,
+   "d": 1,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1_7.jpg?v=1756020165"
+ },
+ "gen_ariika_9114758381799": {
+  "dims": {
+   "w": 1.441,
+   "d": 0.46,
+   "h": 0.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2.VRayWireColor_copy_20308b2e-ef38-49e8-81bb-98afcbd30eba.jpg?v=1760608609"
+ },
  "gen_ariika_9119118131431": {
   "dims": {
    "w": 0.584,
@@ -935,6 +1579,186 @@
   "shares": [
    0.883,
    0.117
+  ]
+ },
+ "gen_ariika_9209918128359": {
+  "dims": {
+   "w": 3,
+   "d": 1.99,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/May2815548.jpg?v=1755801664",
+  "colours": [
+   "#c3bcb8",
+   "#bbb5b0",
+   "#c6c1bd"
+  ],
+  "shares": [
+   0.446,
+   0.339,
+   0.215
+  ]
+ },
+ "gen_ariika_9209928253671": {
+  "dims": {
+   "w": 3,
+   "d": 2.13,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/May2815542.jpg?v=1755801662",
+  "colours": [
+   "#b9b3ad",
+   "#c3bcb6"
+  ],
+  "shares": [
+   0.638,
+   0.362
+  ]
+ },
+ "gen_ariika_9209933856999": {
+  "dims": {
+   "w": 3,
+   "d": 2.06,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/May2815557.jpg?v=1755801659",
+  "colours": [
+   "#ab9a90",
+   "#94857b"
+  ],
+  "shares": [
+   0.809,
+   0.191
+  ]
+ },
+ "gen_ariika_9209941164263": {
+  "dims": {
+   "w": 3,
+   "d": 2.08,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/May2815555.jpg?v=1755801654",
+  "colours": [
+   "#ad9b8f",
+   "#9b887a"
+  ],
+  "shares": [
+   0.859,
+   0.141
+  ]
+ },
+ "gen_ariika_9209943752935": {
+  "dims": {
+   "w": 3,
+   "d": 2.04,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/May2815552_9466bc42-9288-4034-97a0-2ca3318388f1.jpg?v=1755801653",
+  "colours": [
+   "#a29489",
+   "#96867a",
+   "#8c7a6d"
+  ],
+  "shares": [
+   0.594,
+   0.31,
+   0.096
+  ]
+ },
+ "gen_ariika_9209944244455": {
+  "dims": {
+   "w": 3,
+   "d": 1.96,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/May2815550.jpg?v=1755801652",
+  "colours": [
+   "#887669",
+   "#7a6858",
+   "#948478"
+  ],
+  "shares": [
+   0.624,
+   0.214,
+   0.162
+  ]
+ },
+ "gen_ariika_9209948143847": {
+  "dims": {
+   "w": 3,
+   "d": 2.4,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3076.jpg?v=1763291049",
+  "colours": [
+   "#b5a999",
+   "#c3baad"
+  ],
+  "shares": [
+   0.76,
+   0.24
+  ]
+ },
+ "gen_ariika_9220261675239": {
+  "dims": {
+   "w": 3,
+   "d": 2.1,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3110_3c989240-3a3a-435e-a688-b3511ee94766.jpg?v=1775396151",
+  "colours": [
+   "#cbb289",
+   "#c3a77c",
+   "#bba074"
+  ],
+  "shares": [
+   0.804,
+   0.111,
+   0.085
+  ]
+ },
+ "gen_ariika_9220263084263": {
+  "dims": {
+   "w": 3,
+   "d": 2.24,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/WhatsAppImage2025-06-22at3.33.38PM.jpg?v=1755801648",
+  "colours": [
+   "#e3d8ce",
+   "#d6c8bb"
+  ],
+  "shares": [
+   0.894,
+   0.106
+  ]
+ },
+ "gen_ariika_9220263280871": {
+  "dims": {
+   "w": 3,
+   "d": 1.84,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/dovey-braided-rug-497461_6148bc17-6118-4268-8d0e-9f60a402c8f9.webp?v=1762939224",
+  "colours": [
+   "#c6b29f",
+   "#baa592",
+   "#a78d73"
+  ],
+  "shares": [
+   0.589,
+   0.32,
+   0.091
   ]
  },
  "gen_ariika_9220264689895": {
@@ -1419,6 +2243,23 @@
    0.102
   ]
  },
+ "gen_ariika_9379164127463": {
+  "dims": {
+   "w": 3,
+   "d": 2.04,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_0404_906a548f-81ce-4f06-9737-f1f8991e860f.jpg?v=1761482173",
+  "colours": [
+   "#b7aa9d",
+   "#c4b8ac"
+  ],
+  "shares": [
+   0.742,
+   0.258
+  ]
+ },
  "gen_ariika_9381949309159": {
   "dims": {
    "w": 0.593,
@@ -1432,6 +2273,23 @@
   ],
   "shares": [
    1
+  ]
+ },
+ "gen_ariika_9392921772263": {
+  "dims": {
+   "w": 3,
+   "d": 2,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/May2815539.jpg?v=1755801660",
+  "colours": [
+   "#bcb6b1",
+   "#c1bbb7"
+  ],
+  "shares": [
+   0.66,
+   0.34
   ]
  },
  "gen_ariika_9395579617511": {
@@ -1502,6 +2360,24 @@
    0.159
   ]
  },
+ "gen_ariika_9401679675623": {
+  "dims": {
+   "w": 1.338,
+   "d": 1,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2.VRayWireColorcopy_1_16f9d204-aa8c-4d1f-8778-d109179c381c.jpg?v=1763637779"
+ },
+ "gen_ariika_9401679708391": {
+  "dims": {
+   "w": 2.089,
+   "d": 1,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/4.VRayWireColorcopy_1_c0c028e0-4d8f-4aad-894f-e4c5347c26d6.jpg?v=1763638040"
+ },
  "gen_ariika_9401679773927": {
   "dims": {
    "w": 1.701,
@@ -1517,6 +2393,32 @@
   "shares": [
    0.821,
    0.179
+  ]
+ },
+ "gen_ariika_9401769230567": {
+  "dims": {
+   "w": 2.061,
+   "d": 1.014,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_5_eb1b4613-9ef4-4684-9e7d-e0097b317833.jpg?v=1763652495"
+ },
+ "gen_ariika_9410871558375": {
+  "dims": {
+   "w": 3,
+   "d": 1.98,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_0402_f6d92bd6-e247-47e3-be59-e3d2d4c78f3c_1.jpg?v=1764516962",
+  "colours": [
+   "#b8ab9e",
+   "#c3b8ad"
+  ],
+  "shares": [
+   0.731,
+   0.269
   ]
  },
  "gen_ariika_9423900016871": {
@@ -1602,6 +2504,23 @@
    0.188
   ]
  },
+ "gen_ariika_9432569118951": {
+  "dims": {
+   "w": 3,
+   "d": 1.95,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/KHA_3077_1cf78ff4-c37f-4a29-9788-fb8af699f682.jpg?v=1771413211",
+  "colours": [
+   "#cba9a7",
+   "#bc9d9b"
+  ],
+  "shares": [
+   0.911,
+   0.089
+  ]
+ },
  "gen_ariika_9433049170151": {
   "dims": {
    "w": 0.988,
@@ -1618,6 +2537,15 @@
    0.925,
    0.075
   ]
+ },
+ "gen_ariika_9449391325415": {
+  "dims": {
+   "w": 1.933,
+   "d": 0.46,
+   "h": 0.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2.VRayWireColorcopy_9ca56460-b0e8-471b-b659-c4bf80c01e72.jpg?v=1769598524"
  },
  "gen_ariika_9449392373991": {
   "dims": {
@@ -1668,6 +2596,25 @@
    0.097
   ]
  },
+ "gen_ariika_9462750511335": {
+  "dims": {
+   "w": 3,
+   "d": 1.89,
+   "h": 0.012
+  },
+  "slot": "rug",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Gemini_Generated_Image_yudug4yudug4yudu_1_1.png?v=1771318977",
+  "colours": [
+   "#ded8c9",
+   "#d7cdb9",
+   "#c7b49c"
+  ],
+  "shares": [
+   0.634,
+   0.236,
+   0.13
+  ]
+ },
  "gen_ariika_9463842144487": {
   "dims": {
    "w": 0.596,
@@ -1704,6 +2651,15 @@
    0.099
   ]
  },
+ "gen_ariika_9463851843815": {
+  "dims": {
+   "w": 1.319,
+   "d": 1,
+   "h": 0.76
+  },
+  "slot": "dining_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/oak_c6537c24-48f6-40a5-8101-c38ce237b19c.png?v=1771434048"
+ },
  "gen_ariika_9463852073191": {
   "dims": {
    "w": 1.442,
@@ -1720,6 +2676,15 @@
    0.914,
    0.086
   ]
+ },
+ "gen_ariika_9463852171495": {
+  "dims": {
+   "w": 2.125,
+   "d": 0.46,
+   "h": 0.775
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Picsart_26-02-18_17-23-43-197.jpg?v=1771428281"
  },
  "gen_ariika_9465962496231": {
   "dims": {
@@ -1877,6 +2842,15 @@
    0.192,
    0.175
   ]
+ },
+ "gen_ariika_9531670855911": {
+  "dims": {
+   "w": 0.59,
+   "d": 0.299,
+   "h": 0.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/SleekCoffeeBar.jpg?v=1777977065"
  },
  "gen_ariika_9538224292071": {
   "dims": {

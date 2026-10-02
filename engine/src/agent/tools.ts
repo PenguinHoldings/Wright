@@ -168,6 +168,9 @@ const WANTED_HEX: Record<string, string> = {
   taupe: '#a3968a', greige: '#b9b0a2', charcoal: '#3a3a3c', cognac: '#a5612f', tan: '#b98a5a', camel: '#c19a6b', caramel: '#b0703c', rust: '#a8502e',
   navy: '#232f4b', sage: '#a3ad94', teal: '#2f6f73', mustard: '#c99a2e', ochre: '#c28a2c', burgundy: '#6b2433', plum: '#5e3a52', blush: '#e3c3bb',
   travertine: '#d9cbb5', marble: '#e9e6e0', jute: '#b89a6e', sisal: '#c2a877', wicker: '#c49a63', cane: '#cfae7a', ebony: '#2b2622', mahogany: '#5a2d22', teak: '#9a6a3c',
+  emerald: '#1f5b45', oxblood: '#5c1f1f', aubergine: '#3f2238', ink: '#1f2433', indigo: '#2c3a66', bleached: '#dccfb6', whitewashed: '#e6dfd0',
+  'dark-wood': '#3e2a1f', 'dark-oak': '#5a4330', 'pale-oak': '#dcc7a0', 'light-oak': '#d8c09a', 'mid-oak': '#b08a5c', 'blackened-steel': '#232323', 'black-steel': '#1e1e1e',
+  wool: '#ddd5c4', cotton: '#eeeae0', plaster: '#e6ded0', espresso: '#33241c', chocolate: '#4a2f22', sandstone: '#cdb894', limestone: '#d8d0bf',
 }
 
 /**
@@ -185,23 +188,38 @@ export function realMatches(s: Session, slot: Slot, text: string, n = 8): { entr
   })
   // The colours the designer named, as colours: a product is as near as its photograph is to any of them.
   const t = affirmed(text.toLowerCase()).normalize('NFD').replace(/[̀-ͯ]/g, '')
-  const wanted = Object.entries(WANTED_HEX).filter(([w]) => !NOT_A_COLOUR.has(w) && new RegExp(`\\b${w.replace('-', '[- ]')}\\b`).test(t)).map(([, hex]) => lab(hex))
+  // The first colour named is the piece's own ("oatmeal linen sofa, black steel legs" is an oatmeal
+  // sofa): a product is as near as its photograph is to that one; the others are details.
+  const named = Object.entries(WANTED_HEX).filter(([w]) => !NOT_A_COLOUR.has(w))
+    .map(([w, hex]) => ({ w, at: t.search(new RegExp(`\\b${w.replace('-', '[- ]')}\\b`)), q: lab(hex) })).filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at || b.w.length - a.w.length)
+  // "dark wood" is one colour, not "dark wood" and then whatever "wood" would mean.
+  const wanted = named.filter((x, i) => !named.slice(0, i).some((y) => x.at >= y.at && x.at < y.at + y.w.length))
   const colour = (e: CatalogEntry) => {
     const hex = PHOTO_COLOUR[e.id]
     if (!hex || !wanted.length) return 0
     const c = lab(hex)
-    const dE = Math.min(...wanted.map((q) => Math.hypot(q.L - c.L, q.a - c.a, q.b - c.b)))
-    return Math.max(0, 1 - dE / 35) * 3 - (dE > 45 ? 2 : 0)
+    const dE = (q: { L: number; a: number; b: number }) => Math.hypot(q.L - c.L, q.a - c.a, q.b - c.b)
+    const main = dE(wanted[0]!.q)
+    const detail = wanted.length > 1 ? Math.max(0, 1 - Math.min(...wanted.slice(1).map((x) => dE(x.q))) / 35) : 0
+    return Math.max(0, 1 - main / 35) * 3 - (main > 45 ? 2 : 0) + detail * 0.4
   }
+  // Colour is judged from the photograph, so a colour word in a product's name earns nothing more.
+  const colourWords = new Set([...Object.keys(WANTED_HEX).flatMap((w) => w.split('-')), 'dark', 'light', 'pale', 'deep', 'wood', 'wooden', 'hand'])
+  const shelving = /book|shel|librar|display|vitrine|record|\btall\b/.test(t)
   const scored = real.map((e, rank) => {
     const about = `${e.name} ${e.description} ${looks(e, s.profile)}`.toLowerCase()
-    const hits = words.filter((w) => about.includes(w))
-    return { e, rank, hits, score: hits.length + colour(e) }
+    const hits = words.filter((w) => !(colourWords.has(w) && PHOTO_COLOUR[e.id]) && about.includes(w))
+    // A dining table that can't seat the brief is no answer, whatever its colour.
+    const seats = slot === 'dining_table' && s.require.seats && e.dims ? (seatsAt(e.dims, 0.5).total >= s.require.seats ? 2 : -3) : 0
+    // Bookcases and shelving stand in the sideboard slot: offered when the words ask for one, not otherwise.
+    const tall = slot !== 'sideboard' ? 0 : (e.dims?.h ?? 0) > 1.25 ? (shelving ? 2 : -4) : shelving ? -1 : 0
+    return { e, rank, hits, score: hits.length + colour(e) + seats + tall }
   })
   // Mostly the best answers to the words and colours; the rest, the best for this client's taste
   // whatever the words — a shortlist of near-misses gives the designer nothing to choose from.
   const best = [...scored].sort((a, b) => b.score - a.score || a.rank - b.rank).slice(0, Math.ceil(n * 0.75))
-  const rest = scored.filter((x) => !best.includes(x) && colour(x.e) >= 0).slice(0, n - best.length)
+  const rest = scored.filter((x) => !best.includes(x) && colour(x.e) >= 0 && x.score >= 0).slice(0, n - best.length)
   return [...best, ...rest].map(({ e, hits }) => ({
     entry: e, hits,
     line: `${e.id} — ${e.name} (${e.retailer}) · ${e.description.match(/\(([^)]+)\)/)?.[1] ?? (looks(e, s.profile) || '—')} · ${sizeOf(e)}${slot === 'dining_table' && e.dims ? ` (seats ${seatsAt(e.dims, 0.5).total})` : ''} · ${money(e.price_egp)} · answers: ${hits.join(', ') || 'none of your words'}`,
