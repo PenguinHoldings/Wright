@@ -23,6 +23,7 @@ import argparse
 import io
 import json
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -224,6 +225,14 @@ def main() -> int:
             print(f"{j['id']} ({j.get('slot', '')}): {d['w']} x {d['d']} x {d['h']} m · {' '.join(colours)} · view match {painted.get('match', '-')} · {meta['seconds']} s{' · one of ' + str(twins + 1) + ' kept' if twins else ''}", flush=True)
         except Exception as e:  # one bad photo must not stop the batch
             print(f"{j['id']}: FAILED — {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+        # Hunyuan's mesh clean-up leaves every intermediate mesh in the temp folder (about 5 MB to
+        # 50 MB each, several a product — 13 GB over one batch): clear this run's as it goes.
+        for f in Path(tempfile.gettempdir()).glob("tmp*.ply"):
+            try:
+                if f.stat().st_mtime >= t0:
+                    f.unlink()
+            except OSError:
+                pass
     print(f"{done}/{len(jobs)} generated in {time.time() - t0:.0f} s")
     return 0
 

@@ -33,6 +33,30 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-10-02 (later) — Rendered rooms looked at; real sizes; the designer chooses from photographs
+
+Detail in docs/designer-agent.md §Real sizes, and choosing from photographs.
+
+- **Looked at rendered rooms** (`dsc.ts --spec-only --spec …` then `photo-shots.ts --photo`): the
+  numbers had hidden an L-sofa standing in its neighbour (wrong sizes), a camera pointed at an empty
+  wall, a recliner where the designer had asked for a low oak chair, and a throw drawn as a small table.
+- **Sizes:** `backend/sourcing/ikea_bounds.py` (run with the wright-3d venv and `PYTHONPATH=backend`)
+  → `data/ikea-sizes.json`; `sized()` wherever the designer places a piece.
+- **Search:** product colours measured from their photos (`npx tsx engine/scripts/photo-colours.ts` →
+  `data/photo-colours.json`; rerun when the pool grows), shortlist of eight ranked by the colours the
+  designer named, one line per product. The designer is shown the candidates' photographs (contact
+  sheets, `.eval/thumbs` cache). A piece it passes on is made by the workshop (`SpecPiece.workshop`).
+- **Camera:** aims at where the groups stand, from the seats' front quarter (`agent/camera.ts`).
+- **Mesh batch 2** (154 more Ariika products, `.eval/mesh-jobs-pool.json`): shapes then textures, logs
+  in `C:\Users\omarl\wright-3d\batch-2.log` / `texture-2.log`. When done: `scripts/mesh/colours.py`,
+  `preview.py` contact sheets, extend `scripts/mesh/review.json`, `mesh-jobs.ts manifest`,
+  `npm run data`, `photo-colours.ts`, bench. **Disk:** Hunyuan's mesh clean-up leaked 13 GB of
+  `tmp*.ply` into `%TEMP%` in one batch; `generate.py` now clears its own after each product.
+- **Bench after this:** unchanged from the previous entry's last numbers (all rooms valid; fresh specs
+  94–99% placed). v3 has been tuned on; `.eval/spec-v4` is the next fresh set.
+- **Open:** rooms too full; a dining table in front of the entry door passes the checker; the 19
+  rejected generated models; hosting the meshes (R2) before any deploy.
+
 ## 2026-10-02 — Spec-level eval, the solver as a framework, the open pool
 
 - **Why the first looks eval said nothing:** draft and DSC both started from the same reference and

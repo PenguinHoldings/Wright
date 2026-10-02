@@ -235,6 +235,39 @@ whichever room came first, every time). It needs: systems that genuinely differ,
 
 **What no instrument measures yet:** whether a finished, rendered room looks good to a buyer.
 
+## Real sizes, and choosing from photographs (2026-10-02, later)
+
+Looking at rendered rooms (not the numbers) showed four faults; each has a fix in code.
+
+- **Sizes.** IKEA's published measurements are not its models': `backend/sourcing/ikea_bounds.py` reads
+  every model's own bounds (48 had width and depth swapped, 203 were off by over 10%, 83 had none) into
+  `data/ikea-sizes.json`; `sized(e)` in `data.ts` is what anything that *places* a piece uses. The looks'
+  catalogue keeps the published sizes (the taste gates were tuned on them).
+- **The shortlist.** Plan → search → choose only works if the search offers something worth choosing.
+  It didn't: word hits counted equally ("three" as much as "linen"), a product's name hides its material
+  ("Seglora natural" is cognac leather), and one product was listed once per look that carries it. Now
+  (`realMatches` in `agent/tools.ts`): every real product's main colour is measured from its own
+  photograph (`engine/scripts/photo-colours.ts` → `data/photo-colours.json`, 889 products; used for
+  ranking only, never for taste tags); the colours the designer named (the shops' words plus a
+  designer's: ivory, stone, cognac, sage…) rank products by distance in Lab; part and filler words don't
+  count; a product is listed once; eight candidates, the last two by the client's taste alone.
+- **Photographs.** The choose call gets a contact sheet (`contactSheets` in `dsc.ts`, thumbnails cached
+  in `.eval/thumbs`): a row per piece, each candidate's photo under the code its line carries. `--no-photos`
+  is the control; `--plan-spec <spec-plan.json>` re-runs search and choose on a saved plan (one call).
+- **Passed on means passed on.** A piece the designer left without a product used to get the top-ranked
+  shop product anyway — the very one it had just declined (a recliner for "low oak lounge chair"). The
+  choose step now marks it `workshop: true`, and the solver makes it from the designer's words.
+- **The photographer.** `photoCameras` took a place along the wall opposite the focal wall, so a group
+  that stood elsewhere was shot from behind or cut off. Given where the groups stand (`Group`: centre,
+  pieces, which way the sofa faces), it walks the room's edge and takes the spot that sees the whole group
+  from 2–5 m, nothing tall in front of the lens, from the seats' front quarter.
+- **Checker.** A seat is reached by walking to within a step and sidling the last of it; pieces up to
+  1.1 m may stand at a window; pruning keeps each distinct standing of a group's anchors.
+
+Still open, seen in the same renders: rooms fuller than the brief wants (a shelf behind a sofa, a lamp
+mid-room), a dining table placed in front of the entry door, and the designer preferring its own
+made-to-measure piece over a close real one (a judgment call the prompt leaves to it).
+
 ## Evaluation — the method (2026-10-01)
 
 Two instruments, because "valid" and "looks good" are different questions.
