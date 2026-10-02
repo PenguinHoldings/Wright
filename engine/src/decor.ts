@@ -167,7 +167,9 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
   for (const a of anchors) {
     const f = facing(a.rot)
     const w = across(a.rot)
-    if (a.slot === 'sofa') {
+    // A real sofa (its own 3D model) comes with its own cushions; ours are flat slabs that sit badly
+    // on a shape they weren't made for. Only the drawn sofas get them.
+    if (a.slot === 'sofa' && !a.asset) {
       // Along the back of the seat, facing into the room.
       // Real sofas have deep backs: sit the cushions well forward of the back edge.
       const back: Vec2 = [a.at[0] - f[0] * (a.dims.d / 2 - 0.4), a.at[1] - f[1] * (a.dims.d / 2 - 0.4)]
@@ -238,6 +240,9 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
         if (l) { lamp.asset = { kind: 'ikea', id: l.id }; lamp.dims = l.dims }
         continue
       }
+      // A throw over a seat is left out until there is a cloth model for it: drawn as a slab it reads
+      // as a tray on the sofa (the bed's throw, across a flat duvet, is drawn above).
+      if (s.kind === 'throw' && s.elevation < 0.6) continue
       if (s.kind === 'throw') {
         // Folded flat on one end of the seat, in the room's cushion colour (the bed's draped throw
         // would stand on a seat like a little table).
