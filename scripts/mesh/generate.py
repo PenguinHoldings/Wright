@@ -48,24 +48,25 @@ def load_image(src: str):
 def one_product(mesh):
     """Product photos often show two of a thing (two colours side by side). Keep one: any separate
     part that is comparable in size to the largest and stands beside it, not on or under it, goes.
-    Small separate parts (a lamp's shade, a loose cushion) stay."""
+    Small separate parts (a lamp's shade, a loose cushion) stay. → (the product, how many went, their vertices)."""
     import trimesh
     parts = mesh.split(only_watertight=False)
     if len(parts) < 2:
-        return mesh, 0
+        return mesh, 0, None
     vol = lambda m: float(np.prod(np.maximum(m.extents, 1e-4)))
     parts = sorted(parts, key=vol, reverse=True)
     main = parts[0]
     lo, hi = main.bounds[:, [0, 2]]
-    keep, dropped = [main], 0
+    keep, dropped, gone = [main], 0, []
     for p in parts[1:]:
         plo, phi = p.bounds[:, [0, 2]]
         overlap = np.all(np.minimum(hi, phi) - np.maximum(lo, plo) > 0.15 * np.minimum(hi - lo, phi - plo))
         if vol(p) >= 0.3 * vol(main) and not overlap:
             dropped += 1
+            gone.append(np.asarray(p.vertices))
         elif len(p.faces) >= 30:
             keep.append(p)
-    return (trimesh.util.concatenate(keep) if len(keep) > 1 else main), dropped
+    return (trimesh.util.concatenate(keep) if len(keep) > 1 else main), dropped, (np.concatenate(gone) if gone else None)
 
 
 def squared(mesh, w: float, d: float, h: float, slot: str, exact: bool = False):
@@ -184,7 +185,7 @@ def main() -> int:
                 if keep:
                     FaceReducer()(mesh.copy(), max_facenum=FACES * 2).export(keep / f"{j['id']}-raw.glb")
             everything = np.asarray(mesh.vertices)
-            mesh, twins = one_product(mesh)
+            mesh, twins, _others = one_product(mesh)
             mesh = FaceReducer()(mesh, max_facenum=FACES)
             # Its colours, and its parts, from the photograph (paint.py) — on the mesh as generated.
             photo = image if not args.refit else (load_image(str(keep / f"{j['id']}.png")) if (keep / f"{j['id']}.png").exists() else None)

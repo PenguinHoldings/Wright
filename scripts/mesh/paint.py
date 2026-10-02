@@ -193,3 +193,42 @@ def paint(vertices: np.ndarray, faces: np.ndarray, image, max_parts: int = 3, co
     hexes = ["#%02x%02x%02x" % tuple(c) for c in rgb]
     return face_part, hexes, {"view": [round(az, 1), round(el, 1)], "match": round(iou, 3), "seen": round(float(seen.mean()), 3),
                               "parts": [{"colour": h, "share": round(float(area[k]), 3)} for h, k in zip(hexes, order)], "snapped": snapped}
+
+
+def only_this(vertices: np.ndarray, context: np.ndarray, image):
+    """The photo cut down to one product, when it shows several and the model is one of them:
+    everything outside this product's own outline (as the photo's camera sees it) is made
+    transparent, and the picture is cropped to it — so the paint stage sees one thing, in one colour."""
+    from PIL import Image
+    from scipy.ndimage import binary_closing, binary_dilation, binary_fill_holes
+
+    rgba = np.asarray(image.convert("RGBA")).copy()
+    alpha = rgba[..., 3] > 128
+    whole = np.concatenate([vertices, context])
+    centre = (whole.max(0) + whole.min(0)) / 2
+    az, el, _ = find_view(whole - centre, alpha)
+    rot = _rot(az, el).T
+    p, pw = (vertices - centre) @ rot, (whole - centre) @ rot
+    ys, xs = np.where(alpha)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    lo, hi = pw[:, :2].min(0), pw[:, :2].max(0)
+    px = (x0 + (p[:, 0] - lo[0]) / max(hi[0] - lo[0], 1e-9) * (x1 - x0)).round().astype(int).clip(0, alpha.shape[1] - 1)
+    py = (y1 - (p[:, 1] - lo[1]) / max(hi[1] - lo[1], 1e-9) * (y1 - y0)).round().astype(int).clip(0, alpha.shape[0] - 1)
+    mine = np.zeros_like(alpha)
+    mine[py, px] = True
+    r = max(2, int(0.012 * max(alpha.shape)))
+    mine = binary_dilation(binary_fill_holes(binary_closing(mine, iterations=r)), iterations=r)
+    # Where the other product stands in front of this one, the photo shows the other: leave that out too.
+    other = context @ rot.T - centre @ rot.T
+    ox = (x0 + (other[:, 0] - lo[0]) / max(hi[0] - lo[0], 1e-9) * (x1 - x0)).round().astype(int).clip(0, alpha.shape[1] - 1)
+    oy = (y1 - (other[:, 1] - lo[1]) / max(hi[1] - lo[1], 1e-9) * (y1 - y0)).round().astype(int).clip(0, alpha.shape[0] - 1)
+    theirs = np.zeros_like(alpha)
+    theirs[oy, ox] = True
+    theirs = binary_fill_holes(binary_closing(theirs, iterations=r))
+    keep = alpha & mine & ~(theirs & ~mine)
+    rgba[..., 3] = np.where(keep, rgba[..., 3], 0)
+    ys, xs = np.where(keep)
+    if len(ys) < 100:
+        return image
+    m = int(0.04 * max(alpha.shape))
+    return Image.fromarray(rgba).crop((max(0, xs.min() - m), max(0, ys.min() - m), min(alpha.shape[1], xs.max() + m), min(alpha.shape[0], ys.max() + m)))

@@ -78,8 +78,20 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
     for pieces that aren't products). Meshes live in `backend/data/generated/` (git-ignored: ~0.5 MB
     each, they need a host before deploy — R2). `data/generated.json` is committed empty; a missing
     mesh falls back to the plain shape.
-  - **Known limits:** one photo → the back and the depth are guesses; part boundaries are a
-    triangle rough; glass and thin wire come out solid; no texture (grain, weave), only colour.
+  - **Texture (2026-10-03):** `scripts/mesh/texture.py` runs the model's own paint stage
+    (Hunyuan3D-Paint 2.0: light removal, six generated views, baked to one texture) on the kept raw
+    meshes — ~85 s a product, 4.5 GB peak with `enable_model_cpu_offload`. Real grain and weave, parts
+    where they really are; it supersedes `paint.py`'s flat colours (still used by `generate.py` as
+    the untextured fallback). Weights: `~/.cache/hy3dgen/tencent/Hunyuan3D-2/hunyuan3d-{delight,paint}-v2-0`
+    (8.9 GB; the paint unet loads the `.bin`). Three local changes made it run here, none in the repo:
+    (1) `C:\Users\omarl\wright-3d\raster_cpu` — a CPU-only build of `custom_rasterizer` (the stock
+    build refuses: CUDA toolkit 13 vs torch cu124), built with `vcvars64` + `python setup.py install`;
+    (2) `differentiable_renderer`: `python setup.py build_ext --inplace`; (3) one patched line in
+    `hy3dgen/texgen/hunyuanpaint/pipeline.py` (`learned_text_clip_gen…​.to(self._execution_device)`:
+    upstream leaves it on the CPU under offload). Pins: `diffusers==0.32.2`, `transformers==4.46.3`.
+    A photo showing two products is cropped to the one kept (`paint.only_this`) before painting.
+  - **Known limits:** one photo → the back and the depth are guesses; glass, cane and thin wire come
+    out solid or ragged; props in a styled photo become part of the model (use a cleaner photo).
   - **Next:** refit the whole batch with painting and review the sheet; Ariika's other ~160
     furniture products as an open pool; rugs and paintings as images; a text-to-image step so the
     designer's made-to-measure pieces can be generated too.

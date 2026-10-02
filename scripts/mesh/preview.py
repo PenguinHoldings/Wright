@@ -24,6 +24,16 @@ def load(path) -> tuple[trimesh.Trimesh, np.ndarray]:
     geoms = list(scene.geometry.values()) if isinstance(scene, trimesh.Scene) else [scene]
     cols = []
     for g in geoms:
+        tex = getattr(getattr(g.visual, "material", None), "baseColorTexture", None)
+        uv = getattr(g.visual, "uv", None)
+        if tex is not None and uv is not None:
+            # A textured model: each face takes the texture's colour at its centre.
+            im = np.asarray(tex.convert("RGB"), dtype=float)
+            c = uv[g.faces].mean(axis=1)
+            px = (c[:, 0] % 1 * (im.shape[1] - 1)).astype(int)
+            py = ((1 - c[:, 1] % 1) * (im.shape[0] - 1)).astype(int)
+            cols.append(im[py, px])
+            continue
         f = getattr(getattr(g.visual, "material", None), "baseColorFactor", None)
         lin = (np.array(f[:3], dtype=float) / 255) if f is not None else np.array([0.6, 0.57, 0.5])
         srgb = np.where(lin > 0.0031308, 1.055 * lin ** (1 / 2.4) - 0.055, lin * 12.92)
@@ -82,9 +92,35 @@ def main() -> int:
     ap.add_argument("--photos")
     ap.add_argument("--out", required=True)
     ap.add_argument("--ids", default="")
+    ap.add_argument("--compact", action="store_true", help="a catalogue page: photo beside model, three products a row")
+    ap.add_argument("--names", help="the jobs file, for product names")
     args = ap.parse_args()
     d = Path(args.dir)
     ids = [x for x in args.ids.split(",") if x] or sorted(p.stem for p in d.glob("*.glb"))
+    if args.compact:
+        # A catalogue page: three products a row, each its photo beside the model from the front three-quarter.
+        names = {j["id"]: j.get("name", "") for j in json.loads(Path(args.names).read_text(encoding="utf-8"))} if args.names else {}
+        c, per = 300, 3
+        rows = -(-len(ids) // per)
+        page = Image.new("RGB", (c * 2 * per, (c + 24) * rows), (255, 255, 255))
+        pen = ImageDraw.Draw(page)
+        for n, i in enumerate(ids):
+            x, y = (n % per) * c * 2, (n // per) * (c + 24)
+            meta = json.loads((d / f"{i}.json").read_text(encoding="utf-8")) if (d / f"{i}.json").exists() else {}
+            dims = meta.get("dims", {})
+            pen.text((x + 6, y + 5), f"{names.get(i, i)[:34]}   {dims.get('w', '?')} x {dims.get('d', '?')} x {dims.get('h', '?')} m", fill=(40, 40, 40))
+            photo = Path(args.photos) / f"{i}.png" if args.photos else None
+            cell = Image.new("RGBA", (c, c), (246, 246, 246, 255))
+            if photo and photo.exists():
+                im = Image.open(photo).convert("RGBA")
+                im.thumbnail((c - 20, c - 20))
+                cell.alpha_composite(im, ((c - im.width) // 2, (c - im.height) // 2))
+            page.paste(cell.convert("RGB"), (x, y + 24))
+            mesh, colours = load(d / f"{i}.glb")
+            page.paste(render(mesh, colours, -35, 18).resize((c, c)), (x + c, y + 24))
+        page.save(args.out)
+        print(args.out)
+        return 0
     sheet = Image.new("RGB", (S * 4, (S + 26) * len(ids)), (255, 255, 255))
     draw = ImageDraw.Draw(sheet)
     for row, i in enumerate(ids):
