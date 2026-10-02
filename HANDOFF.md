@@ -90,7 +90,18 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
     `hy3dgen/texgen/hunyuanpaint/pipeline.py` (`learned_text_clip_gen…​.to(self._execution_device)`:
     upstream leaves it on the CPU under offload). Pins: `diffusers==0.32.2`, `transformers==4.46.3`.
     A photo showing two products is cropped to the one kept (`paint.only_this`) before painting.
-  - **Known limits:** one photo → the back and the depth are guesses; glass, cane and thin wire come
+  - **State (2026-10-03): 139 textured, 120 accepted, switched OFF.** `scripts/mesh/review.json`
+    lists the 19 held back and why. `data/generated.json` is committed empty; the list of 120 is
+    saved at `.eval/generated-120.json` (or rebuild it: `mesh-jobs.ts manifest`). To switch on:
+    copy it to `data/generated.json`, `npm run data`. **Why it's off — an open decision for the
+    owner:** a generated product is shown in its real colours and is no longer recoloured to the
+    buyer's palette (`recolourable` in taste/palette.ts), and its tags come from its measured colours
+    (`scripts/mesh/colours.py` → `generatedTags` in build-data.ts). That is truthful, and it drops
+    three taste gates: looks compile back 0.68 (gate 0.72), synthetic buyers improved 2 (gate 3),
+    held-out prediction 61% (gate 70%) — 120 pieces that used to match any palette by construction
+    now have one colour each. Ways through: more real products in more colours (the open pool, more
+    retailers), so truth costs less; or keep recolouring for the taste path and use real models only
+    in the designer path; or re-set the gates for a catalogue of real products.  - **Known limits:** one photo → the back and the depth are guesses; glass, cane and thin wire come
     out solid or ragged; props in a styled photo become part of the model (use a cleaner photo).
   - **Next:** refit the whole batch with painting and review the sheet; Ariika's other ~160
     furniture products as an open pool; rugs and paintings as images; a text-to-image step so the

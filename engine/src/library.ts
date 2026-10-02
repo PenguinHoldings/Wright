@@ -24,7 +24,7 @@ export const libraryAsset = (id: string): AssetRef => ({ kind: 'library', id })
  * the piece's colour and kind of material ride in the asset id, and the server tints it
  * (backend/routes/models.py). data/generated.json lists the products that have one.
  */
-export interface GeneratedModel { dims: { w: number; d: number; h: number }; slot: string; source: string; /** Its parts' colours from the photograph, largest part first. */ colours?: string[] }
+export interface GeneratedModel { dims: { w: number; d: number; h: number }; slot: string; source: string; /** Its colours, measured from its texture, largest share first. */ colours?: string[]; shares?: number[] }
 export const GENERATED = generated as Record<string, GeneratedModel>
 
 /** A product's key among the generated models: its retailer and SKU. */

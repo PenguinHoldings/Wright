@@ -17,7 +17,7 @@ import { LOOKS_SRC, type FinishSpec, type FurnitureStyle, type LookSrc } from '.
 import { PLANS_SRC } from '../src/authoring/plans-src'
 import { RECIPES } from '../src/recipes'
 import { familyForm } from '../src/authoring/ikea-families'
-import { COLOUR_HEX, colourTags, colourWords, finishTags, mainColour, mergeTags, metalOf, woodToneOf, wordTags } from '../src/taste/tagger'
+import { COLOUR_HEX, colourTags, colourWords, finishTags, lab, mainColour, mergeTags, metalOf, woodToneOf, wordTags } from '../src/taste/tagger'
 import { clamp1, Tags as TagsSchema, type Tags } from '../src/taste/vocabulary'
 import { CatalogEntry, GRADES, Look, Plan, SIZED_SLOTS, SLOTS, SURFACES, type Grade, type Slot } from '../src/types'
 
@@ -339,6 +339,49 @@ function recipeTags(model: { recipe: string; params: Record<string, number>; col
   return t
 }
 
+// ─── Generated models: a product as it really is ───────────────────────────
+
+interface Generated { colours?: string[]; shares?: number[] }
+/** The products that have a generated model, with the colours measured from it (scripts/mesh/colours.py). */
+const generated = (() => {
+  try { return JSON.parse(readFileSync(resolve(root, 'data', 'generated.json'), 'utf8')) as Record<string, Generated> } catch { return {} as Record<string, Generated> }
+})()
+
+/** A wood colour: warm, brown to honey, neither grey nor vivid. */
+const woody = (hex: string) => { const c = lab(hex); const chroma = Math.hypot(c.a, c.b); return c.L > 16 && c.L < 84 && c.a > 1 && c.b > 9 && chroma > 13 && chroma < 52 }
+const UPHOLSTERED: readonly Slot[] = ['sofa', 'armchair', 'lounge_chair', 'bed', 'dining_chair', 'floor_lamp', 'pendant']
+
+/** The second colour of a model, when it is enough of the piece to matter (legs, a frame, a top). */
+const second = (g: Generated) => ((g.shares?.[1] ?? 0) >= 0.1 ? g.colours?.[1] : undefined)
+
+/** The wood of a generated model: its main colour for case goods and tables; a frame or legs for upholstery. */
+function woodOf(g: Generated, slot: Slot): { hex: string; share: number } | null {
+  const main = g.colours![0]!, other = second(g)
+  if (!UPHOLSTERED.includes(slot) && woody(main)) return { hex: main, share: g.shares?.[0] ?? 1 }
+  if (other && woody(other)) return { hex: other, share: g.shares![1]! }
+  return null
+}
+
+/** Taste tags of a product with a generated model: colour and wood from the model, form and material from its name. */
+function generatedTags(g: Generated, slot: Slot, title: string): Tags {
+  const t: Tags = { ...wordTags(title), ...colourTags(g.colours![0]!, 'vision') }
+  const wood = woodOf(g, slot)
+  t.wood_tone = { v: wood ? woodToneOf(wood.hex) : 'none', src: 'vision' }
+  t.wood_presence = { v: wood ? Math.round((0.2 + 0.8 * wood.share) * 100) / 100 : -0.4, src: 'vision' }
+  return t
+}
+
+/**
+ * The entry's recipe colours (what shows while the model loads, and what the bill and scorecard read)
+ * in the product's own colours: the look's wood and metal parts take the model's second colour when
+ * it has one, everything else its main colour.
+ */
+function realColours(colors: Record<string, string>, g: Generated, palette: LookSrc['palette']): Record<string, string> {
+  const main = g.colours![0]!, other = second(g) ?? main
+  const frame = new Set(palette.filter((p) => p.role === 'wood' || p.role === 'metal').map((p) => p.hex.toLowerCase()))
+  return Object.fromEntries(Object.entries(colors).map(([k, v]) => [k, k === 'linen' || k === 'panel' ? v : frame.has(v.toLowerCase()) ? other : main]))
+}
+
 /** An IKEA product: colour from its colourway, materials from its words, form from its family. */
 function ikeaTags(r: PriceRow, shown?: Tags): Tags {
   const slug = (r.url ?? '').toLowerCase().replace(/\/$/, '').split('/').pop() ?? ''
@@ -499,8 +542,16 @@ for (const src of LOOKS_SRC) {
             unit: 'piece', grade, unbound: true, source: null, dims, model, asset: null, material: null,
           }
         }
+        // A product with a generated model (scripts/mesh) is shown as itself: its colours are the
+        // model's, measured from its texture — not the look's — and so are its taste tags.
+        const gen = pick && !fromIkea ? generated[`gen_ariika_${pick.retailer_sku.toLowerCase().replace(/[^a-z0-9]/g, '')}`] : undefined
+        const real = gen?.colours?.length ? gen : undefined
+        if (real && entry.model) {
+          entry = { ...entry, description: `${pick!.title} by Ariika — shown as the real product, modelled from its photograph.`, model: { ...entry.model, colors: realColours(entry.model.colors, real, src.palette) } }
+        }
         catalog.push(CatalogEntry.parse(entry))
-        tags[id] = pick && fromIkea ? ikeaTags(pick, recipeTags(model, src.palette)) : mergeTags(recipeTags(model, src.palette), wordTags(pick ? `${style.name} ${pick.title}` : style.name))
+        tags[id] = real ? generatedTags(real, slot, pick!.title)
+          : pick && fromIkea ? ikeaTags(pick, recipeTags(model, src.palette)) : mergeTags(recipeTags(model, src.palette), wordTags(pick ? `${style.name} ${pick.title}` : style.name))
         lookFurniture[slot][grade].push(id)
       })
     }
