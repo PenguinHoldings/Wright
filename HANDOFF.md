@@ -57,6 +57,30 @@ Detail in docs/designer-agent.md §Real sizes, and choosing from photographs.
   Real models are 54% of distinct products — lower than v3's 75% because a passed-on piece is no longer
   swapped for a shop product. The designer never chose a real sideboard (0/8) and rarely a sofa (2/6)
   or rug (2/8): those are the pool's gaps; batch 2 targets them.
+- **Assets pushed further (same day, evening):**
+  - *Rugs from photographs:* `npx tsx engine/scripts/rug-models.ts [--force] [--sheet out.jpg]` cuts each
+    Ariika rug from its top-down photo onto a thin slab (`backend/data/generated/gen_ariika_<sku>.glb` +
+    record) — 47 real rugs (Tabriz, Kerman, kilims, stripes, plain wools), no GPU. **Their prices are the
+    feed's first variant (the smallest size), so they are too low for a 3 m rug — fix before a client
+    sees a bill with one.**
+  - *Real rugs were never visible:* the floor finish stands 2 cm proud and a rug model is 5–18 mm, so
+    every real rug (IKEA's too) lay under it. `assetItemNode` now lays rugs on the finish.
+  - *Bookcases and shelving* (IKEA's, 33) are in the pool under `sideboard`, offered when the words say
+    bookcase / shelving / records / tall (`realMatches`).
+  - *Search:* the first colour named is the piece's own; `npx tsx engine/scripts/search-probe.ts
+    --client nour "sofa: oatmeal linen sofa, black steel legs"` shows a shortlist with photos, no model call.
+  - *Sofa cushions and throws* are no longer drawn on real-model sofas (slabs on a real sofa looked wrong).
+  - *Batch 3* queued behind batch 2: 37 corner / L-shaped sofas and 12 shelving units
+    (`.eval/mesh-jobs-pool3.json`, logs `batch-3.log` / `texture-3.log`).
+  - `mesh-jobs.ts manifest` now waits for a texture, so a batch in progress doesn't leak half-made models.
+- **Measured (the six v4 plans, choose step re-run twice: `.eval/spec-v4b`, `.eval/spec-v4c`):** real
+  sideboards chosen 0/8 → 4/8 and 3/8 (one of them a bookcase); real pieces overall 39 → 40 → 34 of 83.
+  The designer's take-rate moves by five or six pieces between identical runs, so six rooms cannot show
+  a gain smaller than that — only the per-role changes that repeat (sideboards) are real.
+- **What the pool still cannot do:** classic and collector rooms. Re-running the six fresh plans with a
+  shortlist that answers the words: Nour 5 → 10 of 12 real, Hassan 7 → 10 of 14, Mostafa 5 → 0 of 14
+  (mahogany, brass, an emerald chesterfield: nothing at IKEA or Ariika is that). Needs a classic source —
+  an owner decision (IKEA is the one agreed added retailer).
 - **Open:** rooms too full; a dining table in front of the entry door passes the checker; the 19
   rejected generated models; hosting the meshes (R2) before any deploy.
 

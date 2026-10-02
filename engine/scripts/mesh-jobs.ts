@@ -41,6 +41,9 @@ if (args[0] === 'jobs') {
     Nightstands: ['nightstand', 0.5, 0.42, 0.55], Buffets: ['sideboard', 1.7, 0.46, 0.8], 'Beds & Bed Frames': ['bed', 1.9, 2.2, 1.1],
     'Dining Chairs': ['dining_chair', 0.5, 0.55, 0.85], Consoles: ['console', 1.3, 0.38, 0.82], 'Dining Tables': ['dining_table', 2.0, 1.0, 0.76],
     'Floor Lamps': ['floor_lamp', 0.45, 0.45, 1.6], Pendants: ['pendant', 0.6, 0.6, 0.8],
+    // A corner sofa stands in its bounding box, like IKEA's chaise sofas; shelving is the designer's tall "sideboard".
+    'Indoor L-Shape Sofas': ['sofa', 2.9, 1.8, 0.8], 'Indoor Corner Sofa': ['sofa', 2.9, 1.8, 0.8], 'Indoor Sofas': ['sofa', 2.3, 0.95, 0.8],
+    'Shelving Unit': ['sideboard', 1.0, 0.38, 1.8], Desks: ['desk', 1.4, 0.65, 0.76], Dressers: ['dresser', 1.2, 0.5, 0.85],
   }
   const review = join(root, 'scripts/mesh/review.json')
   const rejected = new Set(existsSync(review) ? Object.keys((JSON.parse(readFileSync(review, 'utf8')) as { rejected: Record<string, unknown> }).rejected) : [])
