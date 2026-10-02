@@ -94,14 +94,25 @@ def squared(mesh, w: float, d: float, h: float, slot: str, exact: bool = False):
     rot = np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]])
     v = v @ rot.T
     ext = np.ptp(v, axis=0)
-    # The product's longer plan side lies along x when it is wider than deep.
-    if (ext[0] >= ext[2]) != (w >= d):
-        v = v[:, [2, 1, 0]] * np.array([1, 1, -1])
+    quarter = lambda p: p[:, [2, 1, 0]] * np.array([1, 1, -1])
+    if slot in {"sofa", "armchair", "lounge_chair", "dining_chair", "bed"}:
+        # A seat or a bed has a back: the tall part (a backrest, a headboard). Of the four ways it can
+        # stand squared, the right one has that part furthest to the back (-z). This, not the footprint,
+        # decides — a bed photographed head-on comes out too short, and its width must not pass for depth.
+        def back_of(p):
+            top = p[:, 1] > np.percentile(p[:, 1], 85)
+            return -p[top, 2].mean() / max(np.ptp(p[:, 2]), 1e-6) if top.sum() > 30 else 0.0
+        turns = [v]
+        for _ in range(3):
+            turns.append(quarter(turns[-1]))
+        v = max(turns, key=back_of)
         ext = np.ptp(v, axis=0)
-    # Back to the back (-z): seats and case goods are taller, and heavier up high, at the back.
-    top = v[:, 1] > np.percentile(v[:, 1], 80)
-    if slot in {"sofa", "armchair", "lounge_chair", "dining_chair", "bed"} and top.sum() > 50 and v[top, 2].mean() > 0:
-        v = v * np.array([-1, 1, -1])
+        # A bed's size is its mattress's: known, and not the photo's to decide.
+        exact = exact or slot == "bed"
+    elif (ext[0] >= ext[2]) != (w >= d):
+        # Anything else: the longer plan side lies along x when the product is wider than deep.
+        v = quarter(v)
+        ext = np.ptp(v, axis=0)
     if exact:
         v = v / ext * np.array([w, h, d])
     else:

@@ -67,6 +67,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--trace", action="store_true", help="print the traceback of a failure")
+    ap.add_argument("--refit", action="store_true", help="stand the textured models again after a change to the fitting (no GPU)")
     ap.add_argument("--subfolder", default="hunyuan3d-paint-v2-0")
     args = ap.parse_args()
 
@@ -76,6 +77,29 @@ def main() -> int:
     jobs = [j for j in json.loads(Path(args.jobs).read_text(encoding="utf-8"))
             if (keep / f"{j['id']}-raw.glb").exists() and (keep / f"{j['id']}.png").exists() and (not only or j["id"] in only)]
     done = lambda j: (out / f"{j['id']}.json").exists() and json.loads((out / f"{j['id']}.json").read_text(encoding="utf-8")).get("textured")
+    if args.refit:
+        # The fitting changed, the painting didn't: stand each textured model again, no GPU.
+        import trimesh
+        n = 0
+        for j in jobs:
+            path, meta_path = out / f"{j['id']}.glb", out / f"{j['id']}.json"
+            if not done(j) or not path.exists():
+                continue
+            mesh = trimesh.load(path, force="mesh")
+            fitted, how = squared(trimesh.Trimesh(np.asarray(mesh.vertices), np.asarray(mesh.faces), process=False),
+                                  j["w"], j["d"], j["h"], j.get("slot", ""), bool(j.get("exact")))
+            mesh.vertices = fitted.vertices
+            _ = mesh.vertex_normals
+            path.write_bytes(with_jpeg(mesh.export(file_type="glb")))
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            was = meta.get("dims")
+            meta.update({"dims": how["dims"], "yaw": how["yaw"]})
+            meta_path.write_text(json.dumps(meta, indent=1), encoding="utf-8")
+            n += 1
+            if was != how["dims"]:
+                print(f"{j['id']} ({j.get('slot', '')}): {was} -> {how['dims']}", flush=True)
+        print(f"{n} refitted")
+        return 0
     jobs = [j for j in jobs if args.force or not done(j)]
     if args.limit:
         jobs = jobs[: args.limit]
