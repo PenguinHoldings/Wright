@@ -51,11 +51,38 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   designer's made-to-measure pieces, rugs and art.
 - **Not yet:** IKEA bookcases (75 with models), mirrors and table lamps have no slot; ~80 models
   still have no size (empty measurements — read the GLB's bounds); generated meshes (next).
-- **Generated meshes — decision:** Hunyuan3D-2mini, shape only, on the owner's RTX 4060 (8 GB).
-  TRELLIS.2 officially needs 24 GB and Linux; Hunyuan3D-2.1 needs 10 GB for shape and 21 GB for
-  texture. Shape-only meshes take our own materials. Licence: Tencent Hunyuan 3D 2.0 Community
-  (not EU/UK/South Korea; commercial use under 1M MAU; outputs are ours). Waiting on the owner's OK
-  to download (PyTorch + weights, several GB).
+- **Generated meshes** (a real product's shape and colours from its retailer photo, on the owner's
+  RTX 4060): Hunyuan3D-2mini, shape only — 40–60 s a product, 4.3 GB of GPU memory. TRELLIS.2
+  officially needs 24 GB and Linux; Hunyuan3D-2.1 needs 10 GB for shape and 21 GB for texture.
+  Licence: Tencent Hunyuan 3D 2.0 Community (not EU/UK/South Korea; commercial use under 1M MAU;
+  outputs are ours).
+  - **Environment (not in the repo, not in OneDrive):** `C:\Users\omarl\wright-3d` — `.venv`
+    (Python 3.10, torch 2.5.1+cu124, **transformers pinned to 4.46.3**: 5.x renames the image
+    encoder's layers and the weights won't load), `Hunyuan3D-2/` (the code), `keep/` (every cut-out
+    photo and raw mesh, to refit without the GPU). Weights: `~/.cache/hy3dgen/tencent/Hunyuan3D-2mini/
+    hunyuan3d-dit-v2-mini/model.fp16.safetensors` (3.6 GB; the VAE is inside it).
+  - **Run:** `npx tsx engine/scripts/mesh-jobs.ts jobs` (139 catalogue products drawn as plain
+    shapes), then with `PYTHONPATH=C:\Users\omarl\wright-3d\Hunyuan3D-2;<repo>\scripts\mesh`:
+    `<venv>\python scripts/mesh/generate.py .eval/mesh-jobs.json --out backend/data/generated --keep
+    C:\Users\omarl\wright-3d\keep` (`--refit` re-fits and re-paints kept meshes in ~1 s each);
+    `scripts/mesh/preview.py` makes a contact sheet (photo beside mesh) — look at it before
+    `mesh-jobs.ts manifest` writes `data/generated.json`.
+  - **What the script does after the model:** keeps one product when the photo shows two; squares
+    it to the axes, upright, on the floor; stands it at the slot's typical height in its own
+    proportions with depth pressed in (one photo can't show depth); paints it from the photo
+    (`paint.py`: camera by silhouette match, projection, parts by colour, boundaries snapped to a
+    level) — one primitive per part, each in its own colour.
+  - **In the app:** `generatedAsset` (engine/src/library.ts) gives a catalogue entry its product's
+    mesh; real products always show their own colours; `backend/routes/models.py` serves
+    `library/gen_<retailer>_<sku>[_<rrggbb><f|w|m|s|l>].glb` (the suffix recolours the main part,
+    for pieces that aren't products). Meshes live in `backend/data/generated/` (git-ignored: ~0.5 MB
+    each, they need a host before deploy — R2). `data/generated.json` is committed empty; a missing
+    mesh falls back to the plain shape.
+  - **Known limits:** one photo → the back and the depth are guesses; part boundaries are a
+    triangle rough; glass and thin wire come out solid; no texture (grain, weave), only colour.
+  - **Next:** refit the whole batch with painting and review the sheet; Ariika's other ~160
+    furniture products as an open pool; rugs and paintings as images; a text-to-image step so the
+    designer's made-to-measure pieces can be generated too.
 
 ## 2026-10-01 (later) — Run viewer, evaluation, designer → solver → critic
 
