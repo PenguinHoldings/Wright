@@ -92,6 +92,102 @@
   "gen_ariika_9398796157159": {
    "name": "Giggles Rug",
    "reason": "a shaped children's rug, not a rectangle (rug-models.ts cuts a rectangle)"
+  },
+  "gen_ariika_9530819215591": {
+   "name": "Sula Coffe Table",
+   "reason": "the photo is a room scene (a sofa and a table), not the product alone"
+  },
+  "gen_ariika_9622742139111": {
+   "name": "Nido Motion 3 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9544584495335": {
+   "name": "Harmony Motion 2 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9544585183463": {
+   "name": "Harmony Motion 3 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9543275348199": {
+   "name": "Flow Motion 3 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9543270203623": {
+   "name": "Flow Motion 2 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9542151405799": {
+   "name": "Sink Motion 2 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9543061799143": {
+   "name": "Sink Motion 3 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9505552924903": {
+   "name": "Cloud Motion 2 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9505511211239": {
+   "name": "Cloud Motion 3 Seater Sofa",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9544614772967": {
+   "name": "Harmony Motion Armchair",
+   "reason": "a recliner photographed with its footrest out: it would stand in the room that way"
+  },
+  "gen_ariika_9004228575463": {
+   "name": "Alto TV Unit",
+   "reason": "the shape is wrong (two slabs with brackets)"
+  },
+  "gen_ariika_9005107380455": {
+   "name": "Moca TV Unit",
+   "reason": "one end is crumpled"
+  },
+  "gen_ariika_8455368573159": {
+   "name": "Almada TV Unit",
+   "reason": "one end is crumpled"
+  },
+  "gen_ariika_8698461290727": {
+   "name": "Valerie Dining Chair",
+   "reason": "photographed from behind; the model is a different chair"
+  },
+  "gen_ariika_9551341977831": {
+   "name": "Despina Table Lamp",
+   "reason": "a table lamp, filed with the pendants"
+  },
+  "gen_ariika_9401289048295": {
+   "name": "Nola Pendant",
+   "reason": "the shade came out as a solid drum with a broken underside, which is the side seen from the room"
+  },
+  "gen_ariika_9401288917223": {
+   "name": "Evora Pendant",
+   "reason": "the shade came out as a solid drum with a broken underside, which is the side seen from the room"
+  },
+  "gen_ariika_9371945828583": {
+   "name": "Solara Pendant",
+   "reason": "the shade came out as a solid drum with a broken underside, which is the side seen from the room"
+  },
+  "gen_ariika_9371945697511": {
+   "name": "Aurora Duetto Bamboo Ceiling Lamp",
+   "reason": "the shade came out as a solid drum with a broken underside, which is the side seen from the room"
+  },
+  "gen_ariika_9371945861351": {
+   "name": "Linda Ceiling Lamp",
+   "reason": "the model is fragments (the photo shows four small globes)"
+  },
+  "gen_ariika_8951875993831": {
+   "name": "Orb Side Table",
+   "reason": "the texture has garbled lettering on the base"
+  },
+  "gen_ariika_9065217458407": {
+   "name": "Cloud Haven Footstool",
+   "reason": "a footstool, filed with the armchairs"
+  },
+  "gen_ariika_8226646622439": {
+   "name": "Faye Armchair",
+   "reason": "the cushions came out as a jumble"
   }
  }
 }

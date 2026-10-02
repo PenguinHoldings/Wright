@@ -72,6 +72,10 @@ Detail in docs/designer-agent.md §Real sizes, and choosing from photographs.
   - *Sofa cushions and throws* are no longer drawn on real-model sofas (slabs on a real sofa looked wrong).
   - *Batch 3* queued behind batch 2: 37 corner / L-shaped sofas and 12 shelving units
     (`.eval/mesh-jobs-pool3.json`, logs `batch-3.log` / `texture-3.log`).
+  - *Batch 2 is in:* 151 of 154 generated and textured, 24 turned down on the contact sheets (ten
+    recliners photographed with the footrest out, pendants whose shades came out solid, three crumpled
+    TV units; reasons in `scripts/mesh/review.json`). **Open pool 773** (was 551 this morning): sofas 78,
+    coffee tables 55, sideboards 58, media units 41, dining tables 43, dining chairs 40, rugs 76.
   - `mesh-jobs.ts manifest` now waits for a texture, so a batch in progress doesn't leak half-made models.
 - **Measured (the six v4 plans, choose step re-run twice: `.eval/spec-v4b`, `.eval/spec-v4c`):** real
   sideboards chosen 0/8 → 4/8 and 3/8 (one of them a bookcase); real pieces overall 39 → 40 → 34 of 83.
