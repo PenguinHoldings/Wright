@@ -1,0 +1,311 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet edit-piano, plan-search-choose (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: oak, black steel and plaster, almost empty, every piece considered â€” a floating seating group that looks north to a single framed drawing, a six-seat table for the rare dinner, and the piano standing alone like a sculpture.",
+                 "rationale":  [
+                                   "N wall is the only wall free of openings, so it carries the one gesture in the room: a long oak console and a single large artwork â€” everything else stays quiet.",
+                                   "Sofa floats mid-room with its back to the south light rather than crowding the windows, keeping both S-wall windows and the W window clear and unblocked.",
+                                   "Dining zone sits toward the entry (E) side so the sequence from the archway reads table-first, living-second, in keeping with \u0027hosting rarely but well\u0027.",
+                                   "Piano goes on the W wall, away from the window reveal and both seating zones, so it stands as its own object rather than part of a group â€” exactly what Karim asked for.",
+                                   "Rugs, art and the console stay made-to-measure in plain oak and black steel where the shops had nothing right; the sofa stays made-to-measure too, since every catalogue sofa was either the wrong size, the wrong colour family, or glossy â€” nothing brass, bronze or gilt anywhere.",
+                                   "Real catalogue pieces were used wherever they matched the concept on form, colour and matte finish: armchairs, both tables, side tables, the rug, floor lamp, dining chairs, pendants and sideboard â€” leaving the custom budget for sofa, console and art within the EGP 450k total, with the piano flagged owned."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "living",
+                                    "kind":  "conversation",
+                                    "intent":  "A low, quiet seating group floating in the room, backs to the south windows, facing the gallery wall across a bare oak table â€” for reading and the rare evening with friends.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sofa",
+                                                       "custom":  {
+                                                                      "name":  "Low oak-framed linen sofa",
+                                                                      "w":  2.3,
+                                                                      "d":  0.95,
+                                                                      "h":  0.68,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#c9b48f"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "upholstery",
+                                                                                         "hex":  "#e8e2d6"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "pale oak frame, undyed linen upholstery",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low black steel frame linen armchair minimal Japanese",
+                                                       "product":  "ariika.armchair.9472398754023",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low round oak coffee table black steel base matte",
+                                                       "product":  "ikea.coffee_table.90540706",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small round black steel side table matte",
+                                                       "product":  "ariika.side_table.9011661832423",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "flatwoven undyed wool rug no pattern",
+                                                       "custom":  {
+                                                                      "name":  "Plain wool rug",
+                                                                      "w":  3,
+                                                                      "d":  2.2,
+                                                                      "h":  0.01,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "field",
+                                                                                         "hex":  "#ddd4c2"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "flatwoven undyed wool, no pattern",
+                                                                      "owned":  false
+                                                                  },
+                                                       "product":  "ikea.rug.70527051",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "black steel floor lamp paper shade minimal",
+                                                       "product":  "ikea.floor_lamp.00556495",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "gallery_wall",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The one decorated surface in the room: a long low console against the north wall with a single large drawing above it, facing the seating group.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "custom":  {
+                                                                      "name":  "Long oak console",
+                                                                      "w":  2,
+                                                                      "d":  0.35,
+                                                                      "h":  0.42,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#c9b48f"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "base",
+                                                                                         "hex":  "#1c1c1c"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "pale oak with black steel base, matte",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "custom":  {
+                                                                      "name":  "Large framed ink-wash drawing",
+                                                                      "w":  1.3,
+                                                                      "d":  0.05,
+                                                                      "h":  1.6,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#1c1c1c"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "ground",
+                                                                                         "hex":  "#f2ede3"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "paper in black steel frame, matte glass",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A six-seat oak table standing free in its own zone toward the entry, for the dinners they do host; a plain sideboard on the near wall, no pendant pattern clutter.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "query":  "six-seat oak dining table black steel legs matte",
+                                                       "custom":  {
+                                                                      "name":  "Six-seat oak dining table",
+                                                                      "w":  2,
+                                                                      "d":  1,
+                                                                      "h":  0.74,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#c9b48f"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1c1c1c"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid mid oak top, black steel legs, matte",
+                                                                      "owned":  false
+                                                                  },
+                                                       "product":  "ikea.dining_table.20293766",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "black steel frame oak seat dining chair minimal matte",
+                                                       "product":  "ikea.dining_chair.99387738",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "black steel linear pendant light matte minimal",
+                                                       "product":  "ikea.pendant.00539972",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "mid oak sideboard black steel legs matte minimal",
+                                                       "product":  "ikea.sideboard.10586604",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "flatwoven undyed wool rug no pattern",
+                                                       "custom":  {
+                                                                      "name":  "Plain wool dining rug",
+                                                                      "w":  2.8,
+                                                                      "d":  2.2,
+                                                                      "h":  0.01,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "field",
+                                                                                         "hex":  "#ddd4c2"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "flatwoven undyed wool, no pattern",
+                                                                      "owned":  false
+                                                                  },
+                                                       "product":  "boho.rug.lux.1",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "piano",
+                                    "kind":  "free",
+                                    "intent":  "Karim\u0027s upright piano stands alone against the west wall, clear of the window reveal, left bare around it so it reads as a single object, not furniture.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "media_unit",
+                                                       "custom":  {
+                                                                      "name":  "Karim\u0027s upright piano",
+                                                                      "w":  1.5,
+                                                                      "d":  0.6,
+                                                                      "h":  1.2,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "case",
+                                                                                         "hex":  "#1c1c1c"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "keys",
+                                                                                         "hex":  "#f2ede3"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "satin-finished wood, matte, not lacquered",
+                                                                      "owned":  true
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "side",
+                                                                         "along":  "end",
+                                                                         "gap":  0.3
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "wide-plank pale oak flooring, matte sealed",
+                                  "walls":  "limewash plaster, warm white, matte",
+                                  "ceiling":  "smooth plaster, warm white, matte"
+                              },
+                 "paint":  "#f2ede3",
+                 "soft":  {
+                              "cushions":  [
+                                               "#e8e2d6",
+                                               "#2b2b29"
+                                           ],
+                              "curtain":  "#ece6da"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NE",
+                                     "h":  1.8
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "sideboard"
+                                 }
+                             ]
+             }
+}

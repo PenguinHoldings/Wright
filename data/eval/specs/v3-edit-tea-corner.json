@@ -1,0 +1,241 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet edit-tea-corner, plan-search-choose (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery the architects live in: pale and mid oak, black steel, plaster walls, almost nothing in the room but every piece considered â€” a low seating group that looks at the north wall, a six-seat oak table of its own near the door, and a single chair by the west window kept for Nour\u0027s mother and her afternoon tea.",
+                 "rationale":  [
+                                   "Seating group sits toward the west half of the room so it reads against the full north wall without crowding the dining zone to the east, near the entry archway.",
+                                   "Dining table placed near the east entry so arriving guests meet it first, sideboard on the north wall\u0027s east end keeps the serving surface close without competing with the console at the focal point.",
+                                   "Reading armchair held apart from the conversation group, tucked by the west window corner, so the mother has her own quiet seat with its own light rather than sharing the pair.",
+                                   "Low-slung, pale-oak, black-steel, linen and boucle pieces throughout â€” nothing glossy, nothing patterned, everything with breathing room between it."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The one thing the room looks at: a long low oak console under a single quiet piece of art, facing the seating across the rug.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "query":  "low pale oak console, black steel legs, minimal, no pattern",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "start"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "single large minimal ink wash artwork, framed pale oak, muted tones",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "console"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "living",
+                                    "kind":  "conversation",
+                                    "intent":  "A low sofa and a single chair round a stone coffee table on a plain wool rug, facing the console across the room â€” just enough seats for a few close friends.",
+                                    "arrangement":  "sofa_and_one",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low linen sofa, 3-seat, pale oak frame, no pattern",
+                                                       "product":  "ikea.sofa.19418606",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low boucle armchair, oatmeal, black steel frame, no pattern",
+                                                       "product":  "ariika.armchair.9472398754023",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low round honed travertine coffee table, no gloss",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small round oak side table, black steel leg",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "flatweave wool rug, undyed oatmeal, no pattern",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slender black steel floor lamp, natural linen shade",
+                                                       "product":  "ikea.floor_lamp.00556495",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A long oak table for six near the entry, two simple pendants over it, a low sideboard on the wall behind for serving.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "query":  "long pale oak dining table, black steel trestle base, seats six, no gloss",
+                                                       "product":  "ikea.dining_table.79579984",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "near":  "entry"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "black steel dining chair, woven rush seat, no pattern",
+                                                       "product":  "ikea.dining_chair.30605423",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "matte black steel dome pendant, minimal, no gloss",
+                                                       "product":  "ikea.pendant.40296108",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "pale oak sideboard, black steel legs, minimal, no pattern",
+                                                       "product":  "ikea.sideboard.10586604",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "end"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "reading",
+                                    "kind":  "reading_corner",
+                                    "intent":  "Nour\u0027s mother\u0027s own chair by the west window, angled out of the corner, a lamp and a small table for her tea.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "small swivel linen armchair, pale oak frame, no pattern",
+                                                       "product":  "ikea.armchair.10407136",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "window",
+                                                                         "corner":  "any"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slender black steel reading floor lamp, linen shade",
+                                                       "product":  "ikea.floor_lamp.00556495",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small round oak side table, black steel leg",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak wide-plank flooring, matte",
+                                  "walls":  "warm lime plaster, no sheen",
+                                  "ceiling":  "plaster, white, flat, no gloss"
+                              },
+                 "paint":  "#E9E3D6",
+                 "soft":  {
+                              "cushions":  [
+                                               "#D8CFBE",
+                                               "#8C8275"
+                                           ],
+                              "curtain":  "#EFEAE0"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NE",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "dining_table"
+                                 }
+                             ]
+             }
+}

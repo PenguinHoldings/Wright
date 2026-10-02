@@ -17,9 +17,9 @@ const made = (name: string, w: number, d: number, h: number) => ({ name, w, d, h
 
 describe('the arranger', () => {
   const all = readdirSync(join(import.meta.dirname, '../../data/eval/specs')).filter((f) => f.endsWith('.json'))
-  // v2-*: specs written after the solver was built, never used to tune it. The floors below are
+  // v<N>-*: specs written after the solver was built, never used to tune it. The floors below are
   // regression guards set just under today's numbers, not targets — the tuned set flatters the solver.
-  const tuned = all.filter((f) => !f.startsWith('v2-')), fresh = all.filter((f) => f.startsWith('v2-'))
+  const tuned = all.filter((f) => !/^v\d+-/.test(f)), fresh = all.filter((f) => /^v\d+-/.test(f))
 
   it('the specs it was tuned on, in their own room: nearly all placed, every room valid, pieces where the pattern wants them', () => {
     const s = summary(tuned.map((f) => bench(f)))

@@ -1,0 +1,306 @@
+{
+    "client":  "hassan",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet who-hassan, plan-search-choose (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A whitewashed, barefoot-at-the-beach reception for a couple back from thirty years in Alexandria: bleached oak, wicker and washable cotton stripes, built to take five grandchildren every Friday and a nightly backgammon game by the window.",
+                 "rationale":  [
+                                   "N wall is solid and becomes the one focal point: a long bleached console with a big seascape above it, nothing precious.",
+                                   "Conversation group sits toward the west half of the room facing north, deep slipcovered sofa you can fall asleep in, rattan armchairs either side.",
+                                   "Dining zone fills the east half near the archway entry, long enough for 8, two woven pendants overhead, sideboard against the entry wall out of the door swing.",
+                                   "Hassan\u0027s backgammon table goes by the W window, two armchairs across a low oak table, morning light, out of the main traffic.",
+                                   "Cotton slipcovers, bleached and washed oak, natural wicker, blue and white stripe textiles throughout; nothing gloss, nothing that can\u0027t be hosed down after a Friday with the grandkids."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The one thing the room looks at: a long bleached-oak console under a big seascape, washed not precious.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "query":  "bleached oak rattan console table coastal low",
+                                                       "product":  "ariika.console.9091137274087",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large abstract seascape painting blue and white",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "console"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "living",
+                                    "kind":  "conversation",
+                                    "intent":  "Deep, washable, fall-asleep-in seating facing the console wall, rattan and cotton, blue and white stripe.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  5,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sofa",
+                                                       "custom":  {
+                                                                      "name":  "deep slipcovered three-seat sofa, bleached oak frame",
+                                                                      "w":  2.4,
+                                                                      "d":  1.05,
+                                                                      "h":  0.85,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "slipcover",
+                                                                                         "hex":  "#FBFAF6"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#D9CBB0"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "washable cotton slipcover over bleached oak",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "natural wicker rattan armchair white cushion",
+                                                       "product":  "ikea.armchair.19390773",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "custom":  {
+                                                                      "name":  "bleached oak and rattan coffee table",
+                                                                      "w":  1.2,
+                                                                      "d":  0.6,
+                                                                      "h":  0.4,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D9CBB0"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "bleached oak, woven rattan shelf",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "blue and white stripe flatweave cotton rug coastal",
+                                                       "product":  "ikea.rug.40593815",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "round bleached rattan side table",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "natural rattan floor lamp white linen shade",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A proper table for eight, grandchildren-proof, woven pendants overhead, sideboard for linens and board games by the door.",
+                                    "seats":  8,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "bleached oak farmhouse dining table",
+                                                                      "w":  2.4,
+                                                                      "d":  1,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D9CBB0"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "bleached solid oak",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "wicker bistro dining chair natural cotton cushion washable",
+                                                       "count":  8,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "woven rattan pendant light natural fibre",
+                                                       "product":  "ariika.pendant.9220264689895",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "over":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "bleached oak sideboard coastal cane doors",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "small framed botanical coastal print set",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "games",
+                                    "kind":  "games_table",
+                                    "intent":  "Hassan\u0027s backgammon table, morning light from the W window, two chairs facing across.",
+                                    "seats":  2,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "backgammon table, bleached oak with inlay",
+                                                                      "w":  0.9,
+                                                                      "d":  0.9,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D9CBB0"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "bleached oak, inlaid games board",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "near":  "window"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low wicker armchair natural cotton cushion",
+                                                       "product":  "ikea.armchair.19390773",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "facing":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim rattan floor lamp natural shade",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "bleached oak wide-plank herringbone floor, matte",
+                                  "walls":  "white limewash plaster, matte",
+                                  "ceiling":  "plain painted plaster ceiling, restrained perimeter moulding"
+                              },
+                 "paint":  "#F7F4EC",
+                 "soft":  {
+                              "cushions":  [
+                                               "#1E4A72",
+                                               "#FBFAF6",
+                                               "#1E4A72",
+                                               "#FBFAF6"
+                                           ],
+                              "curtain":  "#FBFAF6"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "SE",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "dining_table"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "sideboard"
+                                 }
+                             ]
+             }
+}

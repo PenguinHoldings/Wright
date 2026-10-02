@@ -1,0 +1,233 @@
+{
+    "client":  "mostafa",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet who-mostafa, plan-search-choose (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A grand, formal Cairo salon in the classic register: dark mahogany and walnut, aged brass, deep emerald walls with a cooler navy accent, veined marble, and heavy velvet â€” two facing sofas hold a symmetrical seating court before the solid north wall, anchored by a marble-and-brass console and a tall gilt mirror, while a twelve-seat dining table commands its own zone under brass pendants, lit by the south and west windows.",
+                 "rationale":  [
+                                   "N wall is solid and becomes the one focal point: a marble console with a gilt mirror above, flanked symmetrically by the facing-sofa court, giving the room its formality without needing a TV-style anchor.",
+                                   "facing_sofas (not a single sofa-and-pair) reads as the grandest, most symmetrical conversation layout for an extended family that receives guests â€” nobody sits \u0027lower\u0027 in the hierarchy.",
+                                   "Dining for 12 is kept in its own zone, lit by both the S and W windows, with a sideboard on the nearest solid wall for service â€” classic dining-room choreography, physically separated from the seating court so the two functions don\u0027t compete.",
+                                   "Palette: deep emerald walls as the dominant field, with navy introduced through armchairs, curtain and a stripe of cushions, brass throughout (console legs, pendant, hardware, floor lamp, studs) and dark mahogany/walnut wood â€” a small, disciplined family of colours rather than a scattershot of \u0027rich\u0027 tones.",
+                                   "No rattan anywhere; all metals read as brass/gold, never grey â€” checked against the never list on every piece including the made-to-measure console and dining table.",
+                                   "Checked the catalogue piece by piece: nothing combines marble-top-and-brass-legs, emerald velvet, or a true 12-seat table, so those stay made-to-measure or searched; brass floor lamps, a brass-and-glass pendant and a blue high-pile rug for the dining zone were close enough to the concept to buy real.",
+                                   "Styling kept selective â€” lamp, throw, plant, a bowl, flowers â€” so the room reads considered, not staged."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal_console",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The one thing the room looks at: a long marble-and-brass console against the solid north wall, a tall gilt mirror above it doubling the light from the windows opposite.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "console",
+                                                       "custom":  {
+                                                                      "name":  "marble-top console with brass legs",
+                                                                      "w":  2.4,
+                                                                      "d":  0.45,
+                                                                      "h":  0.85,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#E8E2D5"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#C9A227"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "honed marble top, solid brass legs",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large gilt framed classic mirror",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "console"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "salon_seating",
+                                    "kind":  "facing_sofas",
+                                    "intent":  "Two sofas face each other across a marble coffee table, both side-on to the focal wall so the court opens toward the console and mirror; a pair of armchairs closes the far end, formal and perfectly symmetrical â€” the room\u0027s main gathering court for a large family.",
+                                    "arrangement":  "facing_sofas",
+                                    "seats":  8,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "deep emerald wool rug classic border large",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "dark wood coffee table marble top brass trim",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "deep emerald green velvet sofa dark mahogany frame brass feet",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "deep navy blue velvet armchair dark wood frame brass nailhead trim",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "dark wood side table brass inlay round",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "product":  "ikea.floor_lamp.40585924",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "grand_dining",
+                                    "kind":  "dining",
+                                    "intent":  "A long mahogany dining table seating twelve, free-standing under a run of brass-and-glass pendants and lit by the south and west windows; a dark wood sideboard with marble top on the nearest solid wall for service, a mirror or print above it.",
+                                    "seats":  12,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "mahogany dining table with brass inlay, seats 12",
+                                                                      "w":  3.2,
+                                                                      "d":  1.2,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#3B2A1A"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "inlay",
+                                                                                         "hex":  "#C9A227"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid mahogany, brass line inlay",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "dark wood dining chair emerald velvet seat brass studs",
+                                                       "count":  12,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "product":  "ikea.pendant.90585950",
+                                                       "count":  3,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "dark wood sideboard marble top brass hardware",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "side",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "classic framed oil print gilt frame",
+                                                       "count":  1,
+                                                       "optional":  true,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "rug",
+                                                       "product":  "ikea.rug.90577648",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "dark walnut herringbone parquet",
+                                  "walls":  "emerald plaster panelling with brass beading",
+                                  "ceiling":  "classic cornice moulding, central ceiling rose, soft ivory"
+                              },
+                 "paint":  "#1F4D3A",
+                 "soft":  {
+                              "cushions":  [
+                                               "#1F4D3A",
+                                               "#1B2A4A",
+                                               "#C9A227",
+                                               "#1B2A4A",
+                                               "#1F4D3A"
+                                           ],
+                              "curtain":  "#1B2A4A"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "side_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "flowers",
+                                     "on":  "dining_table"
+                                 },
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "SE",
+                                     "h":  2
+                                 }
+                             ]
+             }
+}

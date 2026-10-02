@@ -1,0 +1,250 @@
+{
+    "client":  "farida",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet who-farida, plan-search-choose (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A mid-century record den: a low rust sofa and one great mustard boucle chair face a teak credenza built for the turntable on the solid north wall, a cane-and-walnut record cabinet holds the collection on the west wall, and a small round walnut dining table for four sits in its own sunlit zone between the south windows â€” warm teak, rust and mustard against plain plaster, nothing beige, nothing hotel.",
+                 "rationale":  [
+                                   "N wall is solid and the natural focal wall, so the turntable/record credenza and the seating both anchor there instead of competing with the window wall.",
+                                   "Dining gets its own free-standing zone toward the S windows, reading as a separate little room-within-a-room the way Farida eats â€” at a small round table or on the sofa.",
+                                   "One lounge chair instead of a matching pair keeps the \u0027one great chair\u0027 brief instead of a showroom pair.",
+                                   "Record storage is split from the credenza: the credenza holds the turntable and day-to-day records near the seat, the W-wall cabinet holds the rest of the four hundred.",
+                                   "Warm plaster walls and a herringbone floor keep the backdrop quiet so the rust/mustard/teak palette carries the room, avoiding beige-on-beige.",
+                                   "Kept made-to-measure for the credenza, record cabinet, rug, sofa and dining table since the catalogue only offered the wrong material or wrong colour (rattan TV benches, grey/beige rugs, beige/olive sofas, rectangular tables) â€” bending the concept to a near-miss product would have cost the \u0027nothing beige, nothing hotel\u0027 brief.",
+                                   "Picked the FryksÃ¥s mustard rattan armchair for the lounge chair and the walnut Coda side table â€” both genuinely answer the mid-century mustard/walnut words rather than just being close in size.",
+                                   "Picked the Pinntorp dining chair (light stained wood, natural woven seat) and the Zia rattan pendant for the dining zone â€” both match the cane-and-walnut, woven brief on sight, not just on price."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal_wall_1",
+                                    "kind":  "focal_wall",
+                                    "intent":  "Turntable credenza on the solid N wall with a bold print above it â€” the room\u0027s first thing you see.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "media_unit",
+                                                       "custom":  {
+                                                                      "name":  "low teak turntable credenza",
+                                                                      "w":  2,
+                                                                      "d":  0.45,
+                                                                      "h":  0.65,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#8A5A34"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "hardware",
+                                                                                         "hex":  "#C9A24B"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid teak, brass pulls",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large abstract colourful print rust mustard ochre, framed",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "media_unit"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "seating",
+                                    "kind":  "conversation",
+                                    "intent":  "Low rust sofa and one great mustard boucle chair round a round walnut coffee table, facing the credenza for records and friends on the floor at midnight.",
+                                    "arrangement":  "sofa_and_one",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "handwoven wool rug warm rust terracotta abstract pattern cream ground",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low long mid-century sofa rust boucle tapered walnut legs",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "lounge_chair",
+                                                       "query":  "mid-century lounge chair mustard boucle tapered walnut legs sculptural",
+                                                       "product":  "ikea.lounge_chair.80540033",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "round walnut coffee table tapered legs mid-century",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small round walnut side table tapered legs",
+                                                       "product":  "ariika.side_table.9011661832423",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "mid-century brass and teak floor lamp rattan shade",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "record_wall",
+                                    "kind":  "storage_wall",
+                                    "intent":  "A proper home for four hundred records on the W wall, clear of the window.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dresser",
+                                                       "custom":  {
+                                                                      "name":  "walnut and cane record cabinet with LP storage",
+                                                                      "w":  1.8,
+                                                                      "d":  0.42,
+                                                                      "h":  1,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#6E4A2E"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "door panels",
+                                                                                         "hex":  "#C7A978"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid walnut, woven cane door panels",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "side",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim brass arc reading lamp",
+                                                       "count":  1,
+                                                       "optional":  true,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "dresser"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "Small round walnut table for four in its own zone toward the S windows, cane chairs, a woven pendant overhead.",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "query":  "small round walnut dining table tapered legs mid-century, seats four",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "cane and walnut dining chair mid-century, natural woven seat",
+                                                       "product":  "ikea.dining_chair.20529482",
+                                                       "count":  4,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "woven rattan drum pendant light brass fitting",
+                                                       "product":  "ariika.pendant.9220264689895",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "slim walnut console tapered legs brass pulls",
+                                                       "count":  1,
+                                                       "optional":  true,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "side",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "oak herringbone, warm mid walnut tone, matte finish",
+                                  "walls":  "warm white limewash plaster, fine texture",
+                                  "ceiling":  "plain plaster, flat white"
+                              },
+                 "paint":  "#F4EEE3",
+                 "soft":  {
+                              "cushions":  [
+                                               "#B5542C",
+                                               "#D9A441",
+                                               "#EDE3D3"
+                                           ],
+                              "curtain":  "#C97A3E"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.8
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "media_unit"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "record_wall"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "dining_table"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "media_unit"
+                                 }
+                             ]
+             }
+}

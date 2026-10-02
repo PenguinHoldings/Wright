@@ -99,13 +99,18 @@ if (process.argv[1]?.endsWith('solver-bench.ts')) {
   const files = readdirSync(dir).filter((f) => f.endsWith('.json') && f.includes(only)).sort()
   const pct = (x: number) => `${Math.round(x * 100)}%`
   const pad = (s: string | number, n: number) => String(s).padEnd(n)
-  // v2-*: specs written after the solver was built (the pattern prompt) — it was never tuned on them.
-  const tuned = files.filter((f) => !f.startsWith('v2-')), fresh = files.filter((f) => f.startsWith('v2-'))
+  // v<N>-*: specs written after the solver was built — it was never tuned on them. v2: the pattern
+  // prompt; v3: plan → search → choose (the designer picks real products after seeing what exists).
+  const fresh = (f: string) => /^v\d+-/.test(f)
+  const tuned = files.filter((f) => !fresh(f))
+  const sets = [...new Set(files.filter(fresh).map((f) => f.split('-')[0]!))].sort()
   const blocks = ([
     ['TUNED ON — earlier specs, the room they were written for', tuned.map((f) => bench(f))],
     [`earlier specs, a room never seen (${HELD_OUT} reception, smaller)`, tuned.map((f) => bench(f, HELD_OUT))],
-    ['specs never seen (pattern prompt), the room they were written for', fresh.map((f) => bench(f))],
-    [`specs never seen, room never seen (${HELD_OUT})`, fresh.map((f) => bench(f, HELD_OUT))],
+    ...sets.flatMap((v) => [
+      [`${v} specs never seen, the room they were written for`, files.filter((f) => f.startsWith(`${v}-`)).map((f) => bench(f))],
+      [`${v} specs never seen, room never seen (${HELD_OUT})`, files.filter((f) => f.startsWith(`${v}-`)).map((f) => bench(f, HELD_OUT))],
+    ]),
   ] as [string, BenchRow[]][]).filter(([, rows]) => rows.length)
   for (const [title, rows] of blocks) {
     if (args.includes('--warnings')) for (const r of rows) for (const w of r.warned) console.log(`${pad(r.name, 28)} ${w}`)
@@ -124,7 +129,7 @@ if (process.argv[1]?.endsWith('solver-bench.ts')) {
   if (flag('--plans', '')) {
     const sharp = (await import('node:module')).createRequire(join(root, 'package.json'))('sharp')
     for (const [i, [, rows]] of blocks.entries()) {
-      const out = join(flag('--plans', ''), ['tuned', 'tuned-heldout-room', 'fresh', 'fresh-heldout-room'][i] ?? String(i))
+      const out = join(flag('--plans', ''), String(i))
       mkdirSync(out, { recursive: true })
       for (const r of rows) await sharp(Buffer.from(r.svg)).png().toFile(join(out, `${r.name}.png`))
     }

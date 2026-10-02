@@ -1,0 +1,299 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet edit-toddlers, plan-search-choose (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: one long plastered room read as two quiet zones â€” a low seating group under the north wall\u0027s single sideboard and artwork, and a six-seat oak table toward the entry, lit by the south windows. Pale and mid oak, matte black steel, plaster, linen and boucle; nothing glossy, nothing patterned, nothing sharp at a toddler\u0027s height.",
+                 "rationale":  [
+                                   "Nour and Karim are architects who host rarely: one disciplined focal point (sideboard + art on the solid N wall) instead of a feature wall of objects.",
+                                   "Seating kept low (sofa, armchairs, coffee table all under 45cm) for the Japanese-calm brief and because low furniture reads as safer scale around toddlers.",
+                                   "All table edges specified radiused/rounded â€” no glass anywhere, including the coffee table top, per the toddler safety note; the only catalogue coffee table on offer has a glass top so it was rejected and the made-to-measure piece kept.",
+                                   "Dining zone pulled toward the entry (E) and the south windows so the two zones don\u0027t compete for the same light or sightline to the N focal wall.",
+                                   "Materials held to a tight family â€” pale/mid oak, matte black steel, plaster, undyed wool and linen â€” so \u0027a few things, every one of them good\u0027 stays true even on a modest budget.",
+                                   "Catalogue pieces used where their colour, material and form genuinely match (sofa, armchair, rug, side table, floor lamp, dining table, dining chair); made-to-measure kept for sideboard, coffee table, console and pendant where nothing on offer was right, including rejecting a brass console (reads as gold, on the never list).",
+                                   "One floor lamp, one table lamp, one rug per zone: enough evening warmth without clutter."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "gallery_wall",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The room\u0027s one deliberate statement: a long low sideboard under a single plaster-textured art panel on the solid north wall.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "custom":  {
+                                                                      "name":  "low oak sideboard, rounded edges",
+                                                                      "w":  2,
+                                                                      "d":  0.4,
+                                                                      "h":  0.6,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#C9AD82"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1C1B19"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak veneer, waxed matte, black steel base, no handles proud enough to catch",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "start"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large abstract plaster-textured art panel, neutral tones, matte, unframed or raw oak frame",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "lounge",
+                                    "kind":  "conversation",
+                                    "intent":  "A quiet low seating group facing the gallery wall, for two people most evenings and a few close friends sometimes.",
+                                    "seats":  3,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "custom":  {
+                                                                      "name":  "undyed wool rug, plain weave",
+                                                                      "w":  2.2,
+                                                                      "d":  1.55,
+                                                                      "h":  0.01,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "field",
+                                                                                         "hex":  "#E7DFCF"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "undyed wool, flat plain weave, no pattern",
+                                                                      "owned":  false
+                                                                  },
+                                                       "product":  "ikea.rug.70527051",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "opposite",
+                                                                         "along":  "start",
+                                                                         "zone":  true
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low oak-framed linen sofa, cream, rounded arms, no glass, matte",
+                                                       "product":  "ikea.sofa.39399027",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low lounge chair, black steel frame, cream boucle, rounded, matte",
+                                                       "product":  "ariika.armchair.9472398754023",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "custom":  {
+                                                                      "name":  "round oak coffee table, soft edge",
+                                                                      "w":  1,
+                                                                      "d":  1,
+                                                                      "h":  0.35,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D8C6A0"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak, waxed matte, fully rounded edge, no glass",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "custom":  {
+                                                                      "name":  "oak drum side table",
+                                                                      "w":  0.32,
+                                                                      "d":  0.32,
+                                                                      "h":  0.52,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "body",
+                                                                                         "hex":  "#C9AD82"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak, waxed matte, rounded top",
+                                                                      "owned":  false
+                                                                  },
+                                                       "product":  "ariika.side_table.7567547760871",
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim matte black steel arc floor lamp, linen shade, no gloss",
+                                                       "product":  "ikea.floor_lamp.70405525",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "armchair"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "table_for_six",
+                                    "kind":  "dining",
+                                    "intent":  "The table they actually use: free-standing toward the entry in the south window light, a sideboard underneath for linen and plates.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "oak dining table, radiused corners",
+                                                                      "w":  2.2,
+                                                                      "d":  1,
+                                                                      "h":  0.74,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#C9AD82"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "base",
+                                                                                         "hex":  "#1C1B19"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak top, fully radiused corners, matte black steel trestle base, no glass",
+                                                                      "owned":  false
+                                                                  },
+                                                       "product":  "ikea.dining_table.79579984",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "window",
+                                                                         "along":  "end"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "dining chair, matte black steel frame, pale oak seat, rounded edges, no gloss",
+                                                       "product":  "ikea.dining_chair.20569190",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "natural linen drum pendant light, matte, no pattern",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "console",
+                                                       "custom":  {
+                                                                      "name":  "low oak console, rounded edges",
+                                                                      "w":  1.2,
+                                                                      "d":  0.35,
+                                                                      "h":  0.55,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#B89468"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1C1B19"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak veneer, waxed matte, black steel legs, rounded corners",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "start"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak herringbone, wide plank, matte waxed finish",
+                                  "walls":  "warm white limewash plaster, matte, unpatterned",
+                                  "ceiling":  "smooth plaster, matte white, no mouldings"
+                              },
+                 "paint":  "#EFEAE0",
+                 "soft":  {
+                              "cushions":  [
+                                               "#E4DED2",
+                                               "#A9A08C"
+                                           ],
+                              "curtain":  "#EDE8DE"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "console"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "sideboard"
+                                 }
+                             ]
+             }
+}

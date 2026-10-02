@@ -15,7 +15,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { plan as getPlan, type Design } from '../src'
-import { anchors, applyToDesign, describeRoom, DesignSpec, matchReferences, newSession, patternGuide, planSvg, rankFinishes, reference as getReference, scorecard, solveSpec, worldFor, type Reference, type Scorecard, type SolveReport } from '../src/agent'
+import { anchors, applyToDesign, describeRoom, DesignSpec, matchReferences, newSession, patternGuide, planSvg, realMatches, rankFinishes, reference as getReference, scorecard, solveSpec, worldFor, type Reference, type Scorecard, type SolveReport } from '../src/agent'
 import { tasteDesign } from '../src/taste'
 import { CLIENTS } from './agent-personas'
 import { askCodex } from './codex'
@@ -91,12 +91,39 @@ async function design(round: number, prev?: DesignSpec, solve?: SolveReport, car
   const prompt = !prev
     ? `${DESIGNER}\n\nWrite the design spec for this room.`
     : `${DESIGNER}\n\nYOUR SPEC SO FAR (${broken ? 'the last version that fitted' : 'latest version'}):\n${JSON.stringify(prev)}\n\nWHAT THE SOLVER REPORTED:\n${solveText(solve!)}\n\nVALIDITY CHECK: ${card!.pass ? 'all gates pass' : `failed — ${card!.notes.join('; ')}`}${critique ? `\n\nTHE CRITIC (a senior designer looking at the photographs) says: ${critique.summary}\n${critique.notes.map((n, i) => `${i + 1}. [${n.criterion}] ${n.issue} → ${n.change}`).join('\n')}` : ''}${broken ? `\n\nYOUR LAST REVISION (version ${broken.round}) BROKE THE LAYOUT, so it was set aside: ${broken.card.notes.slice(0, 3).join('; ')}\nThe solver says: ${[...broken.solve.decisions, ...broken.solve.repairs].slice(0, 4).join(' | ')}\nWhat you changed in it: compare ${JSON.stringify(broken.spec.groups.map((g) => ({ id: g.id, arrangement: g.arrangement, pieces: g.pieces.map((p) => `${p.role}×${p.count}${p.custom ? ` ${p.custom.w}×${p.custom.d}` : ''}`) })))}. Address the critic within the room's size — make things better, not bigger.` : ''}\n\nRevise the spec: address every note and every failed check; keep what works (don't redesign what nobody criticised). Write the whole revised spec.`
-  const raw = await askCodex<unknown>({ prompt, schema: specSchema, images: refImage ? [refImage, emptyPlan] : [emptyPlan], effort: 'medium' }, 3)
+  return askSpec(prompt)
+}
+
+/** One designer call that must come back as a spec: one retry with the format errors, then fail loudly. */
+async function askSpec(prompt: string): Promise<DesignSpec> {
+  const images = refImage ? [refImage, emptyPlan] : [emptyPlan]
+  const raw = await askCodex<unknown>({ prompt, schema: specSchema, images, effort: 'medium' }, 3)
   const parsed = DesignSpec.safeParse(raw)
   if (parsed.success) return parsed.data
-  // One retry with the schema errors, then fail loudly.
-  const retry = await askCodex<unknown>({ prompt: `${prompt}\n\nYour last answer didn't match the format: ${parsed.error.issues.slice(0, 6).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}. Answer again.`, schema: specSchema, images: refImage ? [refImage, emptyPlan] : [emptyPlan], effort: 'medium' }, 2)
+  const retry = await askCodex<unknown>({ prompt: `${prompt}\n\nYour last answer didn't match the format: ${parsed.error.issues.slice(0, 6).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}. Answer again.`, schema: specSchema, images, effort: 'medium' }, 2)
   return DesignSpec.parse(retry)
+}
+
+/**
+ * Plan → search → choose. The designer planned the room in its own words, with no catalogue in sight
+ * (nothing anchors the idea). Here code searches the real products for each piece, and the designer
+ * chooses with the matches beside its own description: a real product where one is right, made to
+ * measure where none is. One more call, whatever the size of the catalogue.
+ */
+async function choose(spec: DesignSpec): Promise<DesignSpec> {
+  writeFileSync(join(OUT, 'spec-plan.json'), JSON.stringify(spec, null, 1))
+  const s = newSession(worldFor(plan, room), 'super_lux', profile, client.budget, undefined, { seats: client.seats })
+  const found = spec.groups.flatMap((g) => g.pieces.filter((p) => !p.custom?.owned).map((p) => {
+    const words = `${p.query ?? ''} ${p.custom ? `${p.custom.name} ${p.custom.material}` : ''}`.trim()
+    return { group: g.id, role: p.role, words, wanted: p.custom ? `${p.custom.w} × ${p.custom.d} × ${p.custom.h} m` : '', matches: realMatches(s, p.role, words) }
+  }))
+  trace({ kind: 'search', pieces: found.map((f) => ({ group: f.group, role: f.role, words: f.words, matches: f.matches.map((m) => ({ id: m.entry.id, name: m.entry.name, hits: m.hits })) })), ms: Date.now() - t0 })
+  const list = found.map((f) => `${f.group} · ${f.role.replace('_', ' ')} — you wrote: "${f.words}"${f.wanted ? ` (${f.wanted})` : ''}\n${f.matches.length ? f.matches.map((m) => `   ${m.line}`).join('\n') : '   nothing real in the shops for this kind of piece'}`).join('\n')
+  const prompt = `${DESIGNER}\n\nYOUR SPEC (written before seeing what the shops have):\n${JSON.stringify(spec)}\n\nWHAT THE SHOPS HAVE — real products, each shown in the room as itself (its own shape, colour and size), best match to your words first:\n${list}\n\nNow choose, piece by piece:\n- Where a real product is right for this client and your concept — its colour, material, form and size — set "product" to its id (the text before the dash). The room is then built from things they can actually buy.\n- Where none is right, change nothing: keep your made-to-measure piece or your search words. A wrong colour or the wrong character is not right; don't bend the concept to fit a product.\n- You may adjust a group to suit a product you choose (a smaller rug under a smaller table).\nKeep everything else as it is. Write the whole spec.`
+  const out = await askSpec(prompt)
+  const pieces = out.groups.flatMap((g) => g.pieces)
+  console.log(`  chose a real product for ${pieces.filter((p) => p.product).length} of ${pieces.length} pieces`)
+  return out
 }
 
 const solveText = (r: SolveReport) => [
@@ -137,7 +164,7 @@ for (let round = 1; round <= ROUNDS; round++) {
   // Revise from the last valid version when a revision broke the layout; the broken one is shown as a warning.
   const from = last && !last.card.pass && best ? best : last
   // --spec <file>: replay a saved spec through the solver instead of asking the designer (round 1 only).
-  const spec = round === 1 && flag('--spec', '') ? DesignSpec.parse(JSON.parse(readFileSync(flag('--spec', ''), 'utf8'))) : await design(round, from?.spec, from?.solve, from?.card, from?.notes, from !== last ? last : undefined)
+  const spec = round === 1 && flag('--spec', '') ? DesignSpec.parse(JSON.parse(readFileSync(flag('--spec', ''), 'utf8'))) : await design(round, from?.spec, from?.solve, from?.card, from?.notes, from !== last ? last : undefined).then((sp) => (round === 1 && !args.includes('--no-search') ? choose(sp) : sp))
   writeFileSync(join(OUT, `spec-${round}.json`), JSON.stringify(spec, null, 1))
   trace({ kind: 'spec', round, spec, ms: Date.now() - t0 })
 

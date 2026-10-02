@@ -1,0 +1,295 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "source":  "eval-spec sonnet edit-no-curves, plan-search-choose (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: low pale-oak furniture, black steel details, plaster walls, and empty space treated as a material. One sofa group faces a single long oak console on the north wall; a six-seat oak table sits in its own quiet zone near the entry, lit by a single black steel pendant line. Nothing curved, nothing shiny, nothing spare.",
+                 "rationale":  [
+                                   "Clients are architects who want restraint, not display â€” few pieces, each load-bearing in the composition.",
+                                   "Focal wall (N) gets one gesture: a long low console with a single large artwork, not a gallery wall.",
+                                   "Seating kept low (sofa/chair/table all under 45cm) per the brief\u0027s \u0027low furniture\u0027 and to keep sightlines open across the room.",
+                                   "Dining zone placed toward the entry (E) so the seating zone stays undisturbed by the door swing path and keeps its own window light from the W.",
+                                   "All frames specified as straight-lined oak with black steel legs/accents â€” no curved or round profiles anywhere, per the brief\u0027s one hard rule.",
+                                   "Rug and cushions kept to plain, undyed, matte textiles â€” no pattern, no gloss, narrow tonal family of oak/stone/off-white.",
+                                   "Catalogue used where it clears the bar without bending the concept: the rug, dining table, oak dining chair and oak sideboard are all genuine on-brief matches; the media console, coffee table, sofa, armchair and side table stay made-to-measure because every option on offer was either the wrong colour family, the wrong leg material, or the wrong proportion for a low, straight-lined gallery piece."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal",
+                                    "kind":  "focal_wall",
+                                    "intent":  "A single long low console against the focal wall carries the room\u0027s one artwork â€” the gallery gesture.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "media_unit",
+                                                       "custom":  {
+                                                                      "name":  "Low oak console, black steel legs",
+                                                                      "w":  2.4,
+                                                                      "d":  0.4,
+                                                                      "h":  0.45,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#D8C7AC"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "pale oak veneer, matt black steel",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "focal",
+                                                                         "along":  "centre"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large minimalist black and white line drawing, framed thin black steel frame, matte, no gloss",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "media_unit"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "matte black steel floor lamp, straight stem, no curves, simple linen shade",
+                                                       "product":  "ikea.floor_lamp.00556495",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "by":  "media_unit"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "seating",
+                                    "kind":  "conversation",
+                                    "intent":  "A quiet low seating group facing the console, for reading and a few close friends over coffee.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "flatweave wool rug, plain undyed oatmeal, no pattern, low pile",
+                                                       "product":  "ikea.rug.70482137",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "custom":  {
+                                                                      "name":  "Low rectangular oak coffee table, black steel frame",
+                                                                      "w":  1.3,
+                                                                      "d":  0.65,
+                                                                      "h":  0.32,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D8C7AC"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "frame",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak top, matt black steel frame",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low profile linen sofa, straight arms, oak base, no curves, oatmeal upholstery",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low oak frame linen armchair, straight back and arms, no curves, stone colour",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "custom":  {
+                                                                      "name":  "Small square oak side table, black steel leg",
+                                                                      "w":  0.4,
+                                                                      "d":  0.4,
+                                                                      "h":  0.4,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#D8C7AC"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "leg",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak, matt black steel",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  2,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "side":  "each",
+                                                                         "flank":  "sofa"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "A free-standing table for six near the entry, its own zone, lit by one black steel pendant line.",
+                                    "seats":  6,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "Rectangular oak dining table, black steel legs, seats six",
+                                                                      "w":  2.2,
+                                                                      "d":  1,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#C9B693"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid pale oak top, matt black steel legs",
+                                                                      "owned":  false
+                                                                  },
+                                                       "product":  "ikea.dining_table.79579984",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "straight-backed oak dining chair, black steel legs, no pattern, undyed linen seat",
+                                                       "product":  "ikea.dining_chair.00594020",
+                                                       "count":  6,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "matte black steel linear pendant light, straight bar form, no curves",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "over":  "dining_table"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "custom":  {
+                                                                      "name":  "Low oak sideboard, black steel base",
+                                                                      "w":  1.8,
+                                                                      "d":  0.42,
+                                                                      "h":  0.72,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#D8C7AC"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "base",
+                                                                                         "hex":  "#1C1C1C"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "pale oak veneer, matt black steel",
+                                                                      "owned":  false
+                                                                  },
+                                                       "product":  "ikea.sideboard.10586604",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "entry",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "small minimalist framed black and white architectural study, thin black steel frame",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak wide-plank flooring, matt sealed, straight boards",
+                                  "walls":  "lime plaster, warm off-white, matt, no texture pattern",
+                                  "ceiling":  "plaster ceiling, matt white, flush, no moulding"
+                              },
+                 "paint":  "#EDE6D8",
+                 "soft":  {
+                              "cushions":  [
+                                               "#E7DFD1",
+                                               "#CFC3AE"
+                                           ],
+                              "curtain":  "#E7DFD1"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "on":  "focal",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "dining_sideboard"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "dining_sideboard"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "vase",
+                                     "on":  "media_unit"
+                                 }
+                             ]
+             }
+}

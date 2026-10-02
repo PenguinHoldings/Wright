@@ -8,6 +8,7 @@ import { CATALOG, maybeEntry, OPEN, plan as getPlan } from '../data'
 import { customEntry, ensureCustom } from '../custom'
 import { surfacesFor } from '../resolve'
 import { shownTags } from '../taste/palette'
+import { affirmed } from '../taste/tagger'
 import { scoreTags, vetoed, type Profile } from '../taste/profile'
 import { SCALES } from '../taste/vocabulary'
 import { CustomPiece, SLOTS, SURFACES, type CatalogEntry, type Design, type Grade, type Slot, type Surface } from '../types'
@@ -154,6 +155,25 @@ export function rankProducts(s: Session, slot: Slot, query: string, maxW?: numbe
     const b = buyability(e).status
     return { e, score: hits * 2 + taste * 0.6 + (b === 'buy' ? 0.8 : b === 'made_to_order' ? 0.6 : 0) }
   }).sort((x, y) => y.score - x.score || x.e.price_egp - y.e.price_egp).map((x) => x.e)
+}
+
+const FILLER = new Set(['with', 'and', 'the', 'for', 'from', 'that', 'this', 'large', 'small', 'big', 'long', 'low', 'tall', 'made', 'style', 'piece', 'seat', 'seater', 'table', 'chair', 'lamp', 'unit'])
+
+/**
+ * What the shops have for a piece the designer described: real products shown as themselves (their own
+ * 3D model), best match to the designer's words first, with which of those words each one answers — so
+ * the designer chooses knowing what exists, after having had the idea (plan → search → choose).
+ */
+export function realMatches(s: Session, slot: Slot, text: string, n = 5): { entry: CatalogEntry; hits: string[]; line: string }[] {
+  const words = [...new Set(affirmed(text.toLowerCase()).split(/[^a-z]+/).filter((w) => w.length > 2 && !FILLER.has(w) && !slot.includes(w)))]
+  const real = rankProducts(s, slot, text).filter((e) => e.asset && !e.unbound)
+  return real.map((e, rank) => {
+    const about = `${e.name} ${e.description} ${looks(e, s.profile)}`.toLowerCase()
+    return { e, rank, hits: words.filter((w) => about.includes(w)) }
+  }).sort((a, b) => b.hits.length - a.hits.length || a.rank - b.rank).slice(0, n).map(({ e, hits }) => ({
+    entry: e, hits,
+    line: `${e.id} — ${e.name} (${e.retailer}) · ${e.description.match(/\(([^)]+)\)/)?.[1] ?? (looks(e, s.profile) || '—')} · ${sizeOf(e)} · ${money(e.price_egp)} · answers: ${hits.join(', ') || 'none of your words'}`,
+  }))
 }
 
 function search(s: Session, a: Action): string {

@@ -1,0 +1,205 @@
+{
+    "client":  "nour",
+    "plan":  "compound-3br-165",
+    "room":  "reception",
+    "seats":  14,
+    "source":  "eval-spec sonnet edit-seats-14, plan-search-choose (2026-10-03); never used to tune the solver",
+    "spec":  {
+                 "concept":  "A gallery you live in: one long plaster room, bare but for a few good things in pale oak and blackened steel â€” a quiet seat that looks at a single piece of art, and the long table that now has to hold the whole office.",
+                 "rationale":  [
+                                   "Two architects who host rarely but must seat fourteen: the room splits into a small, low conversation group near the focal wall and a separate dining zone that can swell for the office without ever feeling like the everyday room.",
+                                   "Japanese calm read through oak + black steel + plaster: every surface matte, every colour pulled from timber, stone and raw plaster â€” no pattern, no gloss, nothing shiny.",
+                                   "Only one piece of art and one floor plant in the whole room â€” \u0027every one of them good\u0027 taken literally; styling kept to a few surfaces so most stay bare.",
+                                   "The dining table is custom-made by a Cairo workshop at 3.6 m to take fourteen on pale oak with a blackened-steel trestle base, matching the sideboard\u0027s language rather than importing a banquet table that would fight the room\u0027s quiet.",
+                                   "Where the shops had a true match â€” a natural flatweave rug, a natural-upholstery sofa, a pale-oak veneer sideboard for service, simple black pendants, pale-oak dining chairs â€” real catalogue pieces replace bespoke ones; where nothing honest in oak-and-steel or honed stone existed (the coffee table, the lounge chairs, the wall art), the made-to-measure or search brief stands rather than bending the room to a glossy or patterned stand-in."
+                               ],
+                 "groups":  [
+                                {
+                                    "id":  "focal_point",
+                                    "kind":  "focal_wall",
+                                    "intent":  "The one wall the room looks at: a long low oak sideboard in black steel, a single framed piece above it â€” the room\u0027s only art.",
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "custom":  {
+                                                                      "name":  "Low oak sideboard, blackened steel base",
+                                                                      "w":  2.4,
+                                                                      "d":  0.45,
+                                                                      "h":  0.6,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "carcass",
+                                                                                         "hex":  "#D8C6A4"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "base",
+                                                                                         "hex":  "#1A1A1A"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak veneer, blackened steel base",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "wall_art",
+                                                       "query":  "large abstract ink wash framed art black and white minimal",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "above":  "sideboard"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "living",
+                                    "kind":  "conversation",
+                                    "intent":  "A low, quiet seat for the two of them and a few close friends, facing the gallery wall across a stone-topped table.",
+                                    "arrangement":  "sofa_and_pair",
+                                    "seats":  4,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "rug",
+                                                       "query":  "natural undyed wool rug plain flatweave large pale",
+                                                       "product":  "ikea.rug.70527051",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sofa",
+                                                       "query":  "low profile linen sofa natural oak frame minimal",
+                                                       "product":  "ikea.sofa.80245051",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "armchair",
+                                                       "query":  "low black steel frame lounge chair natural wool upholstery",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "coffee_table",
+                                                       "query":  "low honed stone and black steel coffee table",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "side_table",
+                                                       "query":  "small round oak side table black steel",
+                                                       "product":  "ikea.side_table.70586559",
+                                                       "count":  2,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "floor_lamp",
+                                                       "query":  "slim black steel floor lamp paper shade",
+                                                       "product":  "ikea.floor_lamp.00556495",
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   }
+                                               ]
+                                },
+                                {
+                                    "id":  "dining",
+                                    "kind":  "dining",
+                                    "intent":  "The table that now has to hold the whole office: long pale oak on a black steel trestle base, strung with three simple pendants, a sideboard close by for service.",
+                                    "seats":  14,
+                                    "pieces":  [
+                                                   {
+                                                       "role":  "dining_table",
+                                                       "custom":  {
+                                                                      "name":  "Long pale oak dining table, blackened steel trestle base",
+                                                                      "w":  3.6,
+                                                                      "d":  1.05,
+                                                                      "h":  0.75,
+                                                                      "colors":  [
+                                                                                     {
+                                                                                         "part":  "top",
+                                                                                         "hex":  "#DBCBA9"
+                                                                                     },
+                                                                                     {
+                                                                                         "part":  "legs",
+                                                                                         "hex":  "#1A1A1A"
+                                                                                     }
+                                                                                 ],
+                                                                      "curved":  false,
+                                                                      "material":  "solid oak top, blackened steel trestle base",
+                                                                      "owned":  false
+                                                                  },
+                                                       "count":  1,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "dining_chair",
+                                                       "query":  "black steel frame dining chair pale oak seat minimal",
+                                                       "product":  "ikea.dining_chair.00594020",
+                                                       "count":  14,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "pendant",
+                                                       "query":  "black steel linear pendant light minimal",
+                                                       "product":  "ikea.pendant.00539972",
+                                                       "count":  3,
+                                                       "optional":  false
+                                                   },
+                                                   {
+                                                       "role":  "sideboard",
+                                                       "query":  "low oak sideboard black steel legs minimal",
+                                                       "product":  "ikea.sideboard.10586604",
+                                                       "count":  1,
+                                                       "optional":  false,
+                                                       "place":  [
+                                                                     {
+                                                                         "wall":  "side",
+                                                                         "along":  "any"
+                                                                     }
+                                                                 ]
+                                                   }
+                                               ]
+                                }
+                            ],
+                 "surfaces":  {
+                                  "floor":  "pale oak herringbone, matte finish",
+                                  "walls":  "white limewash plaster, matte",
+                                  "ceiling":  "plain smooth plaster, flush, no cornice"
+                              },
+                 "paint":  "#F3F0EA",
+                 "soft":  {
+                              "cushions":  [
+                                               "#EAE3D5",
+                                               "#CFC6B4"
+                                           ],
+                              "curtain":  "#EDE6D8"
+                          },
+                 "styling":  [
+                                 {
+                                     "kind":  "floor_plant",
+                                     "corner":  "NW",
+                                     "h":  1.9
+                                 },
+                                 {
+                                     "kind":  "table_lamp",
+                                     "on":  "sideboard"
+                                 },
+                                 {
+                                     "kind":  "bowl",
+                                     "on":  "coffee_table"
+                                 },
+                                 {
+                                     "kind":  "throw",
+                                     "on":  "sofa"
+                                 },
+                                 {
+                                     "kind":  "books",
+                                     "on":  "side_table"
+                                 }
+                             ]
+             }
+}

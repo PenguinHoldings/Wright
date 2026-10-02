@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { Slot } from '../types'
-import { CATALOG } from '../data'
+import { CATALOG, maybeEntry } from '../data'
 import { affirmed, COLOUR_HEX, COLOUR_WORDS } from '../taste/tagger'
 import { arrange, type Ask, type GroupAsk } from './arrange'
 import { defaultPlace, pattern, PATTERNS, Rel, type Pattern } from './pattern'
@@ -23,6 +23,8 @@ export const SpecPiece = z.object({
   /** Catalogue search words ("curved boucle cream"), or a made-to-measure piece, or one they own. */
   query: z.string().optional(),
   custom: Custom.optional(),
+  /** A real product chosen from what the search found (its catalogue id): placed as itself. */
+  product: z.string().optional(),
   count: z.number().int().min(1).max(14).default(1),
   /** Leave it out quietly if the room can't take it. */
   optional: z.boolean().default(false),
@@ -101,7 +103,10 @@ function asksFor(s: Session, g: SpecGroup, report: SolveReport): GroupAsk {
   const named = new Map<string, number>()
   const missing = (p: SpecPiece) => report.groups.find((x) => x.id === g.id)!.missing.push(`${p.role.replace('_', ' ')} (nothing in the catalogue matches — specify it made to measure)`)
   const add = (p: SpecPiece, role: string, place: Rel[], index: number, of: number, optional: boolean, focal: boolean, seats?: number, anchor = false) => {
-    let entries = pickEntries(s, { slot: p.role, query: p.query, custom: p.custom ? { ...p.custom } : undefined }, p.role === 'dining_table' ? s.require.seats ?? g.seats : undefined)
+    // A product the designer chose by id stands as itself; otherwise the best match for its words, or its made-to-measure piece.
+    const chosen = p.product ? maybeEntry(p.product) : undefined
+    let entries = chosen && chosen.kind === 'furniture' && chosen.category === p.role ? [chosen]
+      : pickEntries(s, { slot: p.role, query: p.query, custom: p.custom ? { ...p.custom } : undefined }, p.role === 'dining_table' ? s.require.seats ?? g.seats : undefined)
     // Nothing in the catalogue answers the designer's words: the workshop makes it, at the usual size for what it is.
     if (!entries.length && p.query) {
       entries = pickEntries(s, { slot: p.role, custom: { name: p.query.split(/[,;(]/)[0]!.trim().slice(0, 60), ...typical(p.role), colors: coloursIn(p.query), curved: /curv|round|oval/i.test(affirmed(p.query)), material: p.query.slice(0, 80) } })

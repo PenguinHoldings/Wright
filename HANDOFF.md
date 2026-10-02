@@ -104,7 +104,17 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
     smaller room 87% (3/15) — all valid. The bench now reports those blocks separately, a quality
     signal (first-choice position, groups too close) and "shown as" per distinct product. On the fresh
     specs: 45% IKEA models, 14% generated, 41% plain shapes. The designer writes search words without
-    seeing the catalogue — showing it what exists is the next lever.  - **Known limits:** one photo → the back and the depth are guesses; glass, cane and thin wire come
+    seeing the catalogue — showing it what exists is the next lever.  - **Plan → search → choose (2026-10-03).** The designer still plans blind (no catalogue in the
+    prompt: a shortlist anchors, as the shared reference did). Then `choose` in `dsc.ts`: code searches
+    real products per piece (`realMatches` in tools.ts: best match to the designer's own words, with
+    which words each answers), and one more designer call sets `product` (a catalogue id) where one is
+    right, or keeps made-to-measure. Two calls a room, any catalogue size; `--no-search` skips it.
+    On 15 fresh specs each: real models 59% → 75% (IKEA 60%, generated 15%), plain shapes 41% → 25%;
+    change-one-line 8/8 answered, 8/8 built, 8/8 valid; whose-room 6/6; rooms of different clients
+    share 26% of their words (22% before) — little anchoring. For Dina (oxblood velvet, carved wood)
+    it chose a real product for 1 of 15 pieces: it declines what isn't right. What's left as plain
+    shapes: dining tables, sideboards, consoles, coffee tables. Search is word overlap + taste score —
+    crude; candidates' photos to the designer is the next thing to try.  - **Known limits:** one photo → the back and the depth are guesses; glass, cane and thin wire come
     out solid or ragged; props in a styled photo become part of the model (use a cleaner photo).
   - **Next:** refit the whole batch with painting and review the sheet; Ariika's other ~160
     furniture products as an open pool; rugs and paintings as images; a text-to-image step so the
