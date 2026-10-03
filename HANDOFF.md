@@ -33,6 +33,28 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-10-03 — The designer in the app, room by room (journey decided with the owner)
+
+- **The journey (owner's decisions):** plan → taste → budget → the designer designs each room on
+  request → change it by swapping from a photo shortlist or in words → next room → package (shop and
+  made-to-measure lists apart). **No style compiler in the design step**; living rooms and bedrooms the
+  designer hasn't done stand empty, as bought, with "Design this room". Kitchens and bathrooms stay as
+  built for now (my default — the owner wasn't sure; revisit).
+- **Built (slice 1):** `engine/src/agent/designer.ts` — `clientFor` (the brief from the taste profile),
+  `designerPrompt` / `choosePrompt` (also used by `dsc.ts` now, so evals and app can't drift),
+  `designRoom` (plan → search → choose → solve → into the design), `fakeSpec` (a plain room when there
+  is no model). `Design.designer` makes undesigned rooms empty (`resolve.ts`, `DESIGNED_ROOMS` in
+  `types.ts`). Backend `POST /api/designer/spec` (`backend/designer/spec.py`): OpenRouter with a key
+  (`DESIGNER_SPEC_MODEL`, default Sonnet 4.5), the owner's `claude -p` with `DEV_LLM=claude`, else 503 →
+  the browser lays out the stand-in. App: `lib/room-designer.ts`, store `designRoom`/`designing`,
+  `components/configurator/RoomDesigner.tsx`; a taste-built design opens on the empty reception.
+- **Run it with the real designer locally:** start the API with `DEV_LLM=claude` (the local launch
+  config `wright-api-designer`; `.claude/launch.json` is not in git). A room takes 2–3 minutes. The
+  candidates' photos are sent as URLs (OpenRouter sees them; the `claude -p` dev path is text only).
+- **Next:** swap a piece from the photo shortlist (`realMatches`) in the option sheet; the header and
+  bottom bar still name a look ("Sand & Linen · Change") — replace with the designer's language; change
+  by words through the designer; bedrooms checked; the budget step still prices with the compiler.
+
 ## 2026-10-02 (later) — Rendered rooms looked at; real sizes; the designer chooses from photographs
 
 Detail in docs/designer-agent.md §Real sizes, and choosing from photographs.
