@@ -618,7 +618,7 @@ const SHELVING = ['bookcase', 'shelving unit']
 const OPEN_TYPE: Partial<Record<Slot, RegExp>> = { ...IKEA_TYPE, sofa: /\bsofa\b/i, lounge_chair: /armchair|wing chair|easy chair|rocking-chair|chaise/i, console: /console table/i,
   sideboard: new RegExp(`${IKEA_TYPE.sideboard!.source}|bookcase|shelving unit|shelf unit|cabinet`, 'i') }
 const OPEN_CATEGORIES: Partial<Record<Slot, string[]>> = { ...IKEA_CATEGORIES, console: ['side table', 'sideboard', 'desk'], sideboard: ['sideboard', ...SHELVING] }
-const OPEN_EXCLUDE = /and \d+ chairs?|table and|with \d+ chairs?|\+/i
+const OPEN_EXCLUDE = /and \d+ chairs?|table and|with \d+ chairs?|\+|\bcover\b|\bslipcover\b/i
 // Not furniture on its own: doors, extensions and inserts sold in the same categories; wall shelves.
 const SHELVING_EXCLUDE = /\bdoors?\b|extension|insert|plinth|\bwall\b|kids|children|trolley|\bbox\b|drawer front|clothes|shoe/i
 const OPEN_MAX_HEIGHT: Partial<Record<Slot, number>> = { ...MAX_HEIGHT, sideboard: 2.45 }

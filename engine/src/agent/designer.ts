@@ -7,7 +7,7 @@
  * no model at all, `fakeSpec` gives a plain, valid room so nothing ever breaks.
  */
 import { z } from 'zod'
-import { plan as getPlan } from '../data'
+import { maybeEntry, plan as getPlan } from '../data'
 import { tasteFor } from '../resolve'
 import { LIFESTYLE_LABEL } from '../taste/profile'
 import { DESIGNED_ROOMS, type Design } from '../types'
@@ -176,6 +176,61 @@ export interface DesignedRoom {
   fake: boolean
 }
 
+/** Solve a spec into a room of the design, keeping the spec with it (a swap or an edit re-solves from it). */
+export function layOut(design: Design, roomId: string, spec: DesignSpec, client = clientFor(design, roomId)): { design: Design; report: SolveReport } {
+  const plan = getPlan(design.plan)
+  const room = plan.rooms.find((r) => r.id === roomId)!
+  const s = newSession(worldFor(plan, room), design.grade, tasteFor(design, roomId), client.budget, undefined, { seats: client.seats })
+  // Made-to-measure pieces of an earlier solve of this room are made again from the spec, not kept.
+  const old = new Set((design.rooms[roomId]?.arrangement?.placements ?? []).map((p) => p.entry).filter((e): e is string => !!e?.startsWith('custom.')))
+  const base = { ...design, custom: (design.custom ?? []).filter((c) => !old.has(c.id)) }
+  const report = solveSpec(s, spec, (surface, q) => rankFinishes(s, surface as never, q)[0]?.id)
+  const out = applyToDesign(s, base)
+  out.rooms[roomId] = { ...out.rooms[roomId]!, arrangement: { ...out.rooms[roomId]!.arrangement!, note: spec.concept.slice(0, 600), spec: spec as unknown as Record<string, unknown> } }
+  return { design: out, report }
+}
+
+/** The designer's spec a room was solved from, if it has one. */
+export function roomSpec(design: Design, roomId: string): DesignSpec | undefined {
+  const raw = design.rooms[roomId]?.arrangement?.spec
+  const p = raw ? DesignSpec.safeParse(raw) : undefined
+  return p?.success ? p.data : undefined
+}
+
+/**
+ * What else the shops have for a piece of a designed room: the shortlist for the designer's own words
+ * for it (the product it stands as first), real products only.
+ */
+export function shortlistFor(design: Design, roomId: string, slot: string) {
+  const spec = roomSpec(design, roomId)
+  const piece = spec?.groups.flatMap((g) => g.pieces).find((p) => p.role === slot)
+  if (!spec || !piece) return []
+  const plan = getPlan(design.plan)
+  const room = plan.rooms.find((r) => r.id === roomId)!
+  const client = clientFor(design, roomId)
+  const s = newSession(worldFor(plan, room), design.grade, tasteFor(design, roomId), client.budget, undefined, { seats: client.seats })
+  const words = `${piece.query ?? ''} ${piece.custom ? `${piece.custom.name} ${piece.custom.material}` : ''}`.trim() || slot.replace('_', ' ')
+  const found = realMatches(s, slot as never, words, 12)
+  // What stands in the room now: the designer's pick, else what the solver found for its words.
+  const current = piece.product ?? design.rooms[roomId]?.arrangement?.placements.find((p) => p.slot === slot)?.entry
+  const standing = current ? maybeEntry(current) : undefined
+  if (standing?.asset && !found.some((m) => m.entry.id === standing.id)) found.unshift({ entry: standing, hits: [], line: '' })
+  return [...found.filter((m) => m.entry.id === current), ...found.filter((m) => m.entry.id !== current)].map((m) => ({ entry: m.entry, current: m.entry.id === current }))
+}
+
+/**
+ * Swap a piece of a designed room for a real product (or back to made to measure, `productId` null),
+ * and lay the room out again around it: every piece of that role in the spec takes the product.
+ */
+export function swapPiece(design: Design, roomId: string, slot: string, productId: string | null): { design: Design; report: SolveReport } {
+  const spec = roomSpec(design, roomId)
+  if (!spec) throw new Error('This room has no designer’s spec to swap in.')
+  const next: DesignSpec = { ...spec, groups: spec.groups.map((g) => ({ ...g, pieces: g.pieces.map((p) => (p.role !== slot ? p
+    : productId ? { ...p, product: productId, workshop: undefined }
+    : { ...p, product: undefined, workshop: true })) })) }
+  return layOut(design, roomId, next)
+}
+
 async function askSpec(ask: AskModel, prompt: string, images: string[]): Promise<DesignSpec | undefined> {
   const raw = await ask(prompt, images)
   if (raw === undefined) return undefined
@@ -218,10 +273,7 @@ export async function designRoom(design: Design, roomId: string, ask: AskModel, 
     spec = markPassedOver(chosen ?? planned, found)
   }
   opts.onStep?.('laying out')
-  const s = session()
-  const report = solveSpec(s, spec, (surface, q) => rankFinishes(s, surface as never, q)[0]?.id)
-  const out = applyToDesign(s, design)
-  out.rooms[roomId] = { ...out.rooms[roomId]!, arrangement: { ...out.rooms[roomId]!.arrangement!, note: spec.concept.slice(0, 600) } }
+  const { design: out, report } = layOut(design, roomId, spec, client)
   opts.onStep?.('done')
   const pieces = spec.groups.flatMap((g) => g.pieces)
   return { design: out, plan: planned ?? spec, spec, report, real: { chosen: pieces.filter((p) => p.product).length, of: pieces.length }, fake }

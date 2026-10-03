@@ -2,8 +2,9 @@
 
 import {
   SLOT_LABEL, SURFACE_LABEL, buyability, entry, listOptions, plan as getPlan, swap, tasteFor, totalOf, whyThis,
-  type CatalogEntry, type Design, type OptionView,
+  type CatalogEntry, type Design, type OptionView, type Slot,
 } from '@wright/engine'
+import { roomSpec, shortlistFor, swapPiece } from '@wright/engine/agent'
 import { Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Sheet } from '@/components/ui'
@@ -31,7 +32,59 @@ export function Thumb({ e, size = 'h-20 w-full' }: { e: CatalogEntry; size?: str
   )
 }
 
+/**
+ * A piece of a room the designer designed: the real products the shops have for the designer's own
+ * words for it, by photograph — or made to measure. A choice re-solves the room around it.
+ */
+function DesignedOptions({ design, roomId, slot, onClose }: { design: Design; roomId: string; slot: Slot; onClose: () => void }) {
+  const applyDesign = useDesign((s) => s.apply)
+  const setError = (m: string) => useDesign.setState({ error: m })
+  const list = useMemo(() => shortlistFor(design, roomId, slot), [design, roomId, slot])
+  const piece = roomSpec(design, roomId)?.groups.flatMap((g) => g.pieces).find((p) => p.role === slot)
+  const room = getPlan(design.plan).rooms.find((r) => r.id === roomId)
+  const choose = (id: string | null) => {
+    try {
+      applyDesign(swapPiece(design, roomId, slot, id).design)
+      track('option_swapped', { target: slot, room: roomId, scope: 'designer', real: !!id })
+    } catch (err) { setError((err as Error).message) }
+    onClose()
+  }
+  return (
+    <Sheet open onClose={onClose} testId="option-sheet" title={SLOT_LABEL[slot]} subtitle={`${room?.name ?? ''}${piece?.query ? ` · “${piece.query.slice(0, 60)}”` : ''}`}>
+      <ul className="grid grid-cols-2 gap-3 pb-2">
+        {list.map(({ entry: e, current }) => {
+          const b = buyability(e)
+          return (
+            <li key={e.id}>
+              <button data-testid="option" data-option-id={e.id} onClick={() => (current ? onClose() : choose(e.id))}
+                className={`w-full rounded-2xl p-2 text-left ${current ? 'shadow-[inset_0_0_0_1.5px_var(--color-ink)]' : 'shadow-[inset_0_0_0_1px_var(--color-hairline)] hover:shadow-[inset_0_0_0_1px_var(--color-mute)]'}`}>
+                <div className="relative">
+                  <Thumb e={e} size="h-24 w-full" />
+                  {current && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-panel"><Check className="h-3 w-3" /></span>}
+                </div>
+                <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-4 text-ink">{e.name}</p>
+                <p className="mt-1 text-[11.5px] text-mute">{b.status === 'buy' ? `${b.seller} · in stock` : b.status === 'made_to_order' ? 'Made to order' : 'Quote'}</p>
+                <p className="tabular mt-1 text-[12px] text-ink-soft">{current ? 'Selected' : egpFull(e.price_egp)}</p>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <button data-testid="option-made" onClick={() => choose(null)} className={`mt-1 w-full rounded-2xl px-3 py-3 text-left text-[13px] ${!piece?.product ? 'shadow-[inset_0_0_0_1.5px_var(--color-ink)]' : 'shadow-[inset_0_0_0_1px_var(--color-hairline)]'}`}>
+        <span className="font-medium">Have it made to measure</span>
+        <span className="block text-[11.5px] text-mute">A Cairo workshop makes the designer’s piece to its size and colours.</span>
+      </button>
+      <p className="pb-1 pt-3 text-[11.5px] text-mute">Real products, best match to your designer’s idea first. The room is laid out again around what you choose.</p>
+    </Sheet>
+  )
+}
+
 export default function OptionSheet({ design, selection, onClose }: { design: Design; selection: Selection; onClose: () => void }) {
+  if (selection?.kind === 'slot' && roomSpec(design, selection.roomId)) return <DesignedOptions design={design} roomId={selection.roomId} slot={selection.slot} onClose={onClose} />
+  return <LookOptions design={design} selection={selection} onClose={onClose} />
+}
+
+function LookOptions({ design, selection, onClose }: { design: Design; selection: Selection; onClose: () => void }) {
   const apply = useDesign((s) => s.swap)
   const [scope, setScope] = useState<'room' | 'home'>('room')
   const target = selection ? (selection.kind === 'slot' ? selection.slot : selection.surface) : null

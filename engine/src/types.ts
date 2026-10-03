@@ -305,6 +305,11 @@ export const RoomChoice = z.object({
     paint: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     /** Soft goods the designer chose: the sofa's cushions left to right, the curtains' fabric. */
     soft: z.object({ cushions: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(1).max(6).optional(), curtain: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional() }).optional(),
+    /**
+     * The designer's spec for the room (engine/src/agent/spec.ts DesignSpec): the choices the
+     * placements were solved from — so a swap re-solves the room with the new piece, never jams it in.
+     */
+    spec: z.record(z.string(), z.unknown()).optional(),
   }).optional(),
 })
 export type RoomChoice = z.infer<typeof RoomChoice>

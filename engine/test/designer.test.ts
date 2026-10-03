@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { compileScene, resolveDesign } from '../src'
-import { clientFor, designable, designRoom, fakeSpec, worldFor } from '../src/agent'
+import { clientFor, designable, designRoom, fakeSpec, roomSpec, shortlistFor, swapPiece, worldFor } from '../src/agent'
 import { plan as getPlan } from '../src/data'
 import { profileFromEvidence, tasteDesign } from '../src/taste'
 
@@ -44,6 +44,17 @@ describe('designer, room by room', () => {
     expect(r.real.chosen).toBeGreaterThan(0)
     expect(r.design.rooms[reception.id]?.arrangement?.note).toBe(r.spec.concept.slice(0, 600))
     expect(r.report.decisions).toEqual([])
+
+    // A swap from the shortlist re-solves the room around the new piece, and can go back to made to measure.
+    const list = shortlistFor(r.design, reception.id, 'coffee_table')
+    expect(list.length).toBeGreaterThan(2)
+    const pick = list.find((x) => !x.current)!.entry.id
+    const swapped = swapPiece(r.design, reception.id, 'coffee_table', pick)
+    expect(swapped.design.rooms[reception.id]?.arrangement?.placements.some((p) => p.entry === pick)).toBe(true)
+    expect(roomSpec(swapped.design, reception.id)?.groups.flatMap((g) => g.pieces).find((p) => p.role === 'coffee_table')?.product).toBe(pick)
+    const back = swapPiece(swapped.design, reception.id, 'coffee_table', null)
+    expect(back.design.rooms[reception.id]?.arrangement?.placements.some((p) => p.entry === pick)).toBe(false)
+    expect(compileScene(resolveDesign(back.design)).items.some((i) => i.roomId === reception.id && i.slot === 'coffee_table')).toBe(true)
   }, 60000)
 
   it('a fake spec is valid for every designed room type', () => {
