@@ -15,7 +15,7 @@ import { ensurePlan } from './layout/draft'
 import { applyMoves, roomMove } from './taste/concept'
 import type { Profile } from './taste/profile'
 import { fitsEnvelope } from './validate'
-import {
+import { DESIGNED_ROOMS,
   BEDROOMS, CIRCULATION, ROOM_SLOTS, SIZED_SLOTS, WET_ROOMS,
   type CatalogEntry, type Design, type Grade, type LayoutVariant, type Look, type Plan, type Room,
   type RoomType, type Slot, type SlotPlacement, type Surface,
@@ -171,7 +171,9 @@ export function resolveDesign(design: Design): ResolvedDesign {
   const layouts = Object.fromEntries(plan.rooms.map((r) => {
     const base = (taste && !design.rooms[r.id]?.layout && conceptLayout(plan, r, taste)) || layoutFor(plan, r.id, design.rooms[r.id]?.layout)
     const a = design.rooms[r.id]?.arrangement
-    return [r.id, a ? arranged(plan, r, base, a) : base]
+    // A room the designer hasn't done yet stands empty (its kitchen runs and cameras stay).
+    const waiting = !a && design.designer && DESIGNED_ROOMS.includes(r.type)
+    return [r.id, a ? arranged(plan, r, base, a) : waiting ? { ...base, placements: [] } : base]
   }))
   const style = taste
     ? compileStyle(conceptTaste(taste, taste), plan, Object.fromEntries(plan.rooms.map((r) => [r.id, effectiveGrade(design, r.id)])), design.grade, layouts, surfacesFor, slotsFor,

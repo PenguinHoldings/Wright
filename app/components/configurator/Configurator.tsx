@@ -14,6 +14,7 @@ import LookSheet from './LookSheet'
 import OptionSheet from './OptionSheet'
 import PreviewBar from './PreviewBar'
 import RendersSheet from './RendersSheet'
+import RoomDesigner from './RoomDesigner'
 import SaveButton from './SaveButton'
 import TasteSheet from './TasteSheet'
 import { useRenders } from '@/lib/renders'
@@ -118,6 +119,12 @@ export default function Configurator() {
           <FileText className="h-4 w-4 opacity-70" />
         </Link>
       </header>
+
+      {view.kind === 'room' && (
+        <div className="pointer-events-none absolute inset-x-3 top-16 z-20 md:right-[432px]">
+          <RoomDesigner design={shown} roomId={view.roomId} />
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="absolute inset-x-3 top-16 z-30 mx-auto max-w-md rounded-2xl bg-panel px-4 py-3 text-[12.5px] shadow-md" onClick={() => useDesign.getState().clearError()}>{error}</p>

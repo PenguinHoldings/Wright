@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 import models
 from auth import get_actor
 from db import get_session
-from designer import fake, llm
+from designer import fake, llm, spec
 from designer.prompt import build_prompt
 from resolver.errors import ResolverFailure
 from services.quota import enforce_global, enforce_quota
@@ -25,6 +25,37 @@ class DesignerRequest(BaseModel):
     design_summary: str = Field(default="", max_length=8000)
     total_egp: int | None = None
     focus: str | None = Field(default=None, max_length=200)
+
+
+class SpecRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=120_000)
+    schema_: dict = Field(alias="schema")
+    images: list[str] = Field(default_factory=list, max_length=80)
+
+
+@router.post("/designer/spec")
+def designer_spec(
+    req: SpecRequest,
+    user: models.User = Depends(get_actor),
+    session: Session = Depends(get_session),
+):
+    """One call of the room designer (engine/src/agent/designer.ts): its prompt in, a JSON spec out.
+    503 when no model is configured — the browser then designs a plain stand-in room itself."""
+    if spec.provider() is None:
+        raise HTTPException(status_code=503, detail="no designer model configured")
+    if spec.provider() == "openrouter":
+        enforce_quota(session, user.id, "resolver")
+        enforce_global(session, "resolver")
+    try:
+        out = spec.ask(req.prompt, req.schema_, [u for u in req.images if u.startswith("https://")])
+    except ResolverFailure as failure:
+        raise HTTPException(status_code=failure.status_code or 502, detail=failure.detail) from failure
+    except (ValueError, RuntimeError) as err:
+        raise HTTPException(status_code=502, detail=str(err)[:300]) from err
+    if out is None:
+        raise HTTPException(status_code=503, detail="no designer model configured")
+    record_usage(session, user.id, "resolver", meta={"model": out.get("model"), "usage": out.get("usage"), "agent": "room-designer"})
+    return {"json": out["json"], "model": out["model"]}
 
 
 @router.post("/designer")

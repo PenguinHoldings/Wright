@@ -52,8 +52,12 @@ export default function BudgetPicker({ planId, lookId, taste, household }: { pla
     const s = useDesign.getState()
     let d: Design = build0(grade)
     if (mode === 'budget' && fit) d = withDraft(fit.design)
+    // From a taste intake, the designer designs the home room by room: it opens on the empty reception.
+    if (taste || household) d = { ...d, designer: true }
     forgetCurrentProject()
     s.open(d)
+    const first = d.designer ? getPlan(d.plan).rooms.find((r) => r.type === 'reception') : undefined
+    if (first) s.setView({ kind: 'room', roomId: first.id })
     track('design_built', { plan: planId, look: d.look, taste: !!taste, household: household?.mode ?? null, grade: d.grade, mode, total: Math.round(compile(d).bom.total) })
     router.push('/design')
   }

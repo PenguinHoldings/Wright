@@ -154,3 +154,37 @@ def test_fake_answers_bill_questions_from_read_bill():
     assert fake.run_round(msgs)["message"] == "Kitchen: EGP 180,168 in materials over 4 lines."
     # Budget commands still go to fit_budget, not the bill.
     assert fake.run_round(_user("fit it into 3 million"))["tool_calls"][0]["name"] == "fit_budget"
+
+
+# ─── The room designer's model call (/api/designer/spec) ─────────────────────
+
+def test_spec_route_says_when_there_is_no_model(client, monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("DEV_LLM", raising=False)
+    r = client.post("/api/designer/spec", json={"prompt": "design it", "schema": {"type": "object"}}, headers=DEV)
+    assert r.status_code == 503
+
+
+def test_spec_route_returns_the_models_json(client, monkeypatch):
+    from designer import spec
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    seen = {}
+
+    def fake_ask(prompt, schema, images):
+        seen.update(prompt=prompt, images=images)
+        return {"json": {"concept": "calm"}, "model": "m", "usage": None}
+
+    monkeypatch.setattr(spec, "ask", fake_ask)
+    r = client.post("/api/designer/spec", json={"prompt": "design it", "schema": {"type": "object"}, "images": ["https://x/a.jpg", "file:///etc/passwd"]}, headers=DEV)
+    assert r.status_code == 200 and r.json() == {"json": {"concept": "calm"}, "model": "m"}
+    # Only https photographs are passed on.
+    assert seen["images"] == ["https://x/a.jpg"]
+
+
+def test_spec_parse_takes_the_object_out_of_a_reply():
+    from designer.spec import _parse
+
+    assert _parse('Here it is:\n```json\n{"a": 1}\n```') == {"a": 1}
+    assert _parse('{"a": {"b": 2}} trailing') == {"a": {"b": 2}}
+    assert _parse('{"a": [1, 2,], "b": {"c": 1,},}') == {"a": [1, 2], "b": {"c": 1}}

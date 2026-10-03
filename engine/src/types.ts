@@ -350,5 +350,13 @@ export const Design = z.object({
   customPlan: PlanDraft.optional(),
   /** Made-to-measure pieces the designer agent specified (referenced by placements' `entry`). */
   custom: z.array(CustomPiece).max(40).optional(),
+  /**
+   * Designed room by room by the designer (engine/src/agent/designer.ts): a living room or bedroom
+   * the designer hasn't done yet stands empty, as the unit was bought — never furnished by the look.
+   */
+  designer: z.boolean().optional(),
 })
 export type Design = z.infer<typeof Design>
+
+/** The room types the designer furnishes; kitchens, bathrooms and the rest stay as built for now. */
+export const DESIGNED_ROOMS: readonly RoomType[] = ['reception', 'living', 'master', 'bedroom']

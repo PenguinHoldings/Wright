@@ -15,7 +15,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { plan as getPlan, type Design } from '../src'
-import { anchors, applyToDesign, describeRoom, DesignSpec, matchReferences, newSession, patternGuide, planSvg, realMatches, rankFinishes, reference as getReference, scorecard, solveSpec, worldFor, type Reference, type Scorecard, type SolveReport } from '../src/agent'
+import { applyToDesign, candidateCode, choosePrompt, designerPrompt, DesignSpec, markPassedOver, matchesFor, matchReferences, newSession, planSvg, rankFinishes, type Found, reference as getReference, scorecard, solveSpec, worldFor, type Reference, type Scorecard, type SolveReport } from '../src/agent'
 import { tasteDesign } from '../src/taste'
 import { CLIENTS } from './agent-personas'
 import { askCodex } from './codex'
@@ -53,33 +53,18 @@ const t0 = Date.now()
 // ─── What the designer and critic are told ────────────────────────────────
 
 const world = worldFor(plan, room)
-const a = anchors(world)
 const requirements = [
   client.seats ? `Seats at the dining table: ${client.seats} (a dining group is required).` : '',
   client.owned?.length ? `They keep their own: ${client.owned.join(', ')} — specify it as a custom piece with owned: true (it costs nothing).` : '',
   `Never: ${client.vetoes.join(', ') || 'nothing'}. Every piece's colours are checked against the never list, made-to-measure pieces included (brass, bronze and gilt read as gold; charcoal and concrete as grey). Furniture budget for this room: about EGP ${(client.budget ?? 450000).toLocaleString('en-US')}.`,
 ].filter(Boolean).join('\n')
 
-const DESIGNER = `You are a senior interior designer in Cairo designing ONE room for a client. You write the DESIGN SPEC — the room in a designer's words — and a solver lays it out exactly in a real 3D model of their apartment. You never give coordinates: the solver knows how designers arrange each kind of group, finds the right products, checks every clearance, and tells you anything it couldn't do.
-
-Each group has a kind — an arrangement pattern the solver knows how to lay (so you can rely on it):
-${patternGuide(room.type)}
-A group takes any pieces: what its pattern has no place for stays with the group, by its natural spot. When you want a piece somewhere the pattern wouldn't put it, give it place: relations to try in order — against a wall ({"wall": "window", "along": "any"}), close by another piece of the group by its role ({"by": "sofa"}), beside, facing or flanking one ({"flank": "coffee_table", "side": "left"}), above one on the wall, under a window, in a corner. Give seats on a group with a table.
-
-Pieces: give each a role (its slot) and EITHER query (catalogue search words: material, colour, form — "curved boucle cream sofa") OR custom (made to measure by a Cairo workshop: name, w/d/h in metres, colours by part, material). Choose each piece for this client and this room — its form, material and colour are yours to decide; search the catalogue first and go made-to-measure when nothing there is right. A bookcase, a shelving wall or a display cabinet is a sideboard: say so in its words ("tall oak bookcase", "open shelving for records"). Rugs and art are made to size at a fixed rate. Prefer pieces that can be bought: real catalogue items, or the workshop's.
-Surfaces: search words for floor/walls/ceiling ("honed travertine", "limewash plaster", "moulding scheme", "oak herringbone"). paint: the walls' colour as hex when it matters. soft: cushion colours left to right, curtain colour.
-Styling: floor_plant (h ≥ 1.7 is an olive tree), table_plant, vase, bowl, books, flowers, table_lamp (the room's evening light — on a side table or sideboard), throw (on the sofa). Say on: the role it sits on.
-Keep the room breathing: one clear focal point, a group that holds together, a small family of colours, styling on some surfaces and not all.
-
-THE ROOM: ${describeRoom(world)}
-Its focal wall is ${a.focal}, the windows are on ${a.window}, the way in is on ${a.entry}.${a.long ? ' It is long enough for a seating zone and a separate dining zone.' : ''}
-
-THE CLIENT'S BRIEF (${client.name}): ${client.brief}
-${requirements}${REF ? `
+// The designer is told what the app's designer is told (engine/src/agent/designer.ts), plus the reference.
+const DESIGNER = designerPrompt(world, { ...client, budget: client.budget ?? 450000 }, REF ? `
 
 THE REFERENCE they matched — recreate its look, adapted to this room and this client (image attached):
 "${REF.title}". What makes it work: ${REF.moves.join('; ')}. Palette by share: ${REF.palette.map((p) => `${p.name} ${p.hex} ${Math.round(p.share * 100)}%`).join(', ')}.
-Its pieces, as a starting point: ${REF.steps.map((s) => `${s.slot}${s.custom ? ` "${s.custom.name}" (${s.custom.material || 'custom'})` : s.query ? ` "${s.query}"` : ''}`).join('; ')}.` : ''}`
+Its pieces, as a starting point: ${REF.steps.map((s) => `${s.slot}${s.custom ? ` "${s.custom.name}" (${s.custom.material || 'custom'})` : s.query ? ` "${s.query}"` : ''}`).join('; ')}.` : '')
 
 const specSchema = z.toJSONSchema(DesignSpec, { io: 'input' })
 const CriticOut = z.object({
@@ -140,23 +125,16 @@ async function contactSheets(rows: { label: string; cells: { code: string; id: s
 async function choose(spec: DesignSpec): Promise<DesignSpec> {
   writeFileSync(join(OUT, 'spec-plan.json'), JSON.stringify(spec, null, 1))
   const s = newSession(worldFor(plan, room), 'super_lux', profile, client.budget, undefined, { seats: client.seats })
-  const found = spec.groups.flatMap((g) => g.pieces.filter((p) => !p.custom?.owned).map((p) => {
-    const words = `${p.query ?? ''} ${p.custom ? `${p.custom.name} ${p.custom.material}` : ''}`.trim()
-    return { group: g.id, role: p.role, words, wanted: p.custom ? `${p.custom.w} × ${p.custom.d} × ${p.custom.h} m` : '', matches: realMatches(s, p.role, words) }
-  }))
+  const found = matchesFor(s, spec)
   trace({ kind: 'search', pieces: found.map((f) => ({ group: f.group, role: f.role, words: f.words, matches: f.matches.map((m) => ({ id: m.entry.id, name: m.entry.name, hits: m.hits })) })), ms: Date.now() - t0 })
   // Each candidate's photograph, under a code the list repeats (--no-photos: words only).
   const offered = found.filter((f) => f.matches.length)
-  const code = (f: (typeof found)[number], i: number) => `${String.fromCharCode(65 + offered.indexOf(f))}${i + 1}`
+  const code = (f: Found, i: number) => candidateCode(found, f, i)
   const sheets = args.includes('--no-photos') ? [] : await contactSheets(offered.map((f) => ({ label: f.role.replace('_', ' '), cells: f.matches.map((m, i) => ({ code: code(f, i), id: m.entry.id, url: m.entry.image ?? undefined })) })))
-  const list = found.map((f) => `${f.group} · ${f.role.replace('_', ' ')} — you wrote: "${f.words}"${f.wanted ? ` (${f.wanted})` : ''}\n${f.matches.length ? f.matches.map((m, i) => `   [${code(f, i)}] ${m.line}`).join('\n') : '   nothing real in the shops for this kind of piece'}`).join('\n')
-  const prompt = `${DESIGNER}\n\nYOUR SPEC (written before seeing what the shops have):\n${JSON.stringify(spec)}\n\nWHAT THE SHOPS HAVE — real products, each shown in the room as itself (its own shape, colour and size), best match to your words first:\n${list}\n${sheets.length ? `\nTheir photographs are attached (the last ${sheets.length} image${sheets.length > 1 ? 's' : ''}): a row per piece, each photograph under its code in [brackets]. Look before you choose — the photograph is what will stand in the room; a product's name says little about its material or character.\n` : ''}\nNow choose, piece by piece:\n- Where a real product is right for this client and your concept — its colour, material, form and size — set "product" to its id (the text before the dash). The room is then built from things they can actually buy.\n- Where none is right, change nothing: keep your made-to-measure piece or your search words — the workshop makes it as you described, and no shop product is put in its place. A wrong colour, the wrong material or the wrong character is not right; don't bend the concept to fit a product.\n- A product must do the job the brief gives it: a dining table has to seat everyone the brief asks for (each table says how many it seats) — a shorter one is not right, however good it looks.
-- Real products come in real sizes, often larger than you pictured. If what you choose makes the room fuller, take something out or choose smaller: the room must still breathe.
-- You may adjust a group to suit a product you choose (a smaller rug under a smaller table).\nKeep everything else as it is. Write the whole spec.`
+  const prompt = choosePrompt(DESIGNER, spec, found, sheets.length)
   const out = await askSpec(prompt, sheets)
   const pieces = out.groups.flatMap((g) => g.pieces)
-  // Passed over is passed over: the solver must not put the best-ranked shop product there after all.
-  for (const p of pieces) if (!p.product && !p.custom && offered.some((f) => f.role === p.role)) p.workshop = true
+  markPassedOver(out, found)
   console.log(`  chose a real product for ${pieces.filter((p) => p.product).length} of ${pieces.length} pieces`)
   return out
 }

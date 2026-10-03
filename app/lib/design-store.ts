@@ -8,6 +8,7 @@ import {
   compile, defaultDesign, fitBudget, setGrade, setLayout, setLook, setTaste, swap,
   type Compiled, type Design, type Grade, type Profile, type Slot, type Surface,
 } from '@wright/engine'
+import type { DesignStep } from '@wright/engine/agent'
 import { create } from 'zustand'
 
 const STORAGE_KEY = 'wright.design.v1'
@@ -52,6 +53,10 @@ interface DesignState {
   setView: (view: CameraView) => void
   select: (s: Selection) => void
   clearError: () => void
+  /** The room the designer is working on, and how far it has got. */
+  designing: { roomId: string; step: DesignStep } | null
+  /** Have the designer design (or redesign) one room; the result becomes the design, undoable. */
+  designRoom: (roomId: string) => Promise<void>
 }
 
 function persist(d: Design | null) {
@@ -85,6 +90,7 @@ export const useDesign = create<DesignState>((set, get) => {
     view: { kind: 'overview' },
     selection: null,
     error: null,
+    designing: null,
 
     start: (planId, lookId, grade) => {
       const d = defaultDesign(planId, lookId, grade)
@@ -146,6 +152,20 @@ export const useDesign = create<DesignState>((set, get) => {
     setView: (view) => set({ view, selection: null }),
     select: (selection) => set({ selection }),
     clearError: () => set({ error: null }),
+    designRoom: async (roomId) => {
+      const d = get().design
+      if (!d || get().designing) return
+      set({ designing: { roomId, step: 'planning' }, selection: null, error: null })
+      try {
+        const { designRoomInApp } = await import('./room-designer')
+        const r = await designRoomInApp({ ...d, designer: true }, roomId, (step) => set({ designing: { roomId, step } }))
+        commit(r.design)
+      } catch (err) {
+        set({ error: `The designer couldn't finish this room: ${(err as Error).message}` })
+      } finally {
+        set({ designing: null })
+      }
+    },
   }
 })
 
