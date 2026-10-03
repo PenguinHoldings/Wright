@@ -74,7 +74,8 @@ Detail in docs/designer-agent.md §Real sizes, and choosing from photographs.
     (`.eval/mesh-jobs-pool3.json`, logs `batch-3.log` / `texture-3.log`).
   - *Batch 2 is in:* 151 of 154 generated and textured, 24 turned down on the contact sheets (ten
     recliners photographed with the footrest out, pendants whose shades came out solid, three crumpled
-    TV units; reasons in `scripts/mesh/review.json`). **Open pool 773** (was 551 this morning): sofas 78,
+    TV units; reasons in `scripts/mesh/review.json`). Batch 3 too: 47 of 49 made, 18 turned down (more open recliners,
+    children's wall shelves); 25 corner / L-shaped sofas and 4 shelving units in. **Open pool 802**, from 773 (was 551 this morning): sofas 78,
     coffee tables 55, sideboards 58, media units 41, dining tables 43, dining chairs 40, rugs 76.
   - `mesh-jobs.ts manifest` now waits for a texture, so a batch in progress doesn't leak half-made models.
 - **Measured (the six v4 plans, choose step re-run twice: `.eval/spec-v4b`, `.eval/spec-v4c`):** real

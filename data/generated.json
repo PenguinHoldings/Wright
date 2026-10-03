@@ -223,6 +223,23 @@
    0.178
   ]
  },
+ "gen_ariika_7568981983463": {
+  "dims": {
+   "w": 2.221,
+   "d": 1.235,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Untitled-7_540x_e64df375-9b08-436d-ac0d-95c6bd4e5436.webp?v=1767867435",
+  "colours": [
+   "#64594d",
+   "#d3c9bb"
+  ],
+  "shares": [
+   0.664,
+   0.336
+  ]
+ },
  "gen_ariika_7568982016231": {
   "dims": {
    "w": 1.062,
@@ -293,6 +310,25 @@
    0.506,
    0.267,
    0.227
+  ]
+ },
+ "gen_ariika_7568982606055": {
+  "dims": {
+   "w": 2.299,
+   "d": 1.574,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/plush_beige_left.jpg?v=1781170793",
+  "colours": [
+   "#988d80",
+   "#d1ccc1",
+   "#5c4d40"
+  ],
+  "shares": [
+   0.411,
+   0.332,
+   0.256
   ]
  },
  "gen_ariika_7568982802663": {
@@ -597,6 +633,40 @@
    0.244
   ]
  },
+ "gen_ariika_8226506834151": {
+  "dims": {
+   "w": 2.747,
+   "d": 1.8,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/1copy2_371413c1-64cf-403a-a3b5-38d6ac13306f.jpg?v=1756846157",
+  "colours": [
+   "#dccfbe",
+   "#978370"
+  ],
+  "shares": [
+   0.935,
+   0.065
+  ]
+ },
+ "gen_ariika_8226506899687": {
+  "dims": {
+   "w": 2.711,
+   "d": 1.753,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/products/2copy_0e687838-a766-4fa0-bc58-840a1f6898cb.jpg?v=1756846153",
+  "colours": [
+   "#323621",
+   "#0d0e08"
+  ],
+  "shares": [
+   0.879,
+   0.121
+  ]
+ },
  "gen_ariika_8226646556903": {
   "dims": {
    "w": 1.833,
@@ -760,6 +830,44 @@
    0.327
   ]
  },
+ "gen_ariika_8466681626855": {
+  "dims": {
+   "w": 2.323,
+   "d": 1.318,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Textured_fabric_beigee.webp?v=1781168463",
+  "colours": [
+   "#d2c7b5",
+   "#1b0f0a",
+   "#6d5138"
+  ],
+  "shares": [
+   0.709,
+   0.152,
+   0.139
+  ]
+ },
+ "gen_ariika_8466681659623": {
+  "dims": {
+   "w": 2.575,
+   "d": 1.8,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Tulita_Flatweave_beige.webp?v=1780836539",
+  "colours": [
+   "#cabcab",
+   "#171615",
+   "#8e7a6a"
+  ],
+  "shares": [
+   0.679,
+   0.188,
+   0.134
+  ]
+ },
  "gen_ariika_8466683166951": {
   "dims": {
    "w": 0.651,
@@ -873,6 +981,25 @@
   "shares": [
    0.675,
    0.325
+  ]
+ },
+ "gen_ariika_8466689491175": {
+  "dims": {
+   "w": 2.953,
+   "d": 1.908,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Fra_L-Shape_grey_flatweave.webp?v=1781169075",
+  "colours": [
+   "#bbbcbe",
+   "#78797d",
+   "#272728"
+  ],
+  "shares": [
+   0.466,
+   0.458,
+   0.075
   ]
  },
  "gen_ariika_8466702893287": {
@@ -994,6 +1121,38 @@
    0.251
   ]
  },
+ "gen_ariika_8602291044583": {
+  "dims": {
+   "w": 2.955,
+   "d": 1.932,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Textured_grey.webp?v=1781169541",
+  "colours": [
+   "#424243",
+   "#7a7a7a"
+  ],
+  "shares": [
+   0.817,
+   0.183
+  ]
+ },
+ "gen_ariika_8602291077351": {
+  "dims": {
+   "w": 3.625,
+   "d": 1.8,
+   "h": 0.764
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/vienne_large_textured_beige.webp?v=1781169942",
+  "colours": [
+   "#c0b19c"
+  ],
+  "shares": [
+   1
+  ]
+ },
  "gen_ariika_8614118588647": {
   "dims": {
    "w": 2.107,
@@ -1021,6 +1180,38 @@
   "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/boucle_4_267dedaf-d3ca-47ba-8be9-2f284453d333_540x_1.webp?v=1767886153",
   "colours": [
    "#b0ada5"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_8614128910567": {
+  "dims": {
+   "w": 3.035,
+   "d": 1.77,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/4_copy.webp?v=1781174056",
+  "colours": [
+   "#acadb1",
+   "#57585c"
+  ],
+  "shares": [
+   0.686,
+   0.314
+  ]
+ },
+ "gen_ariika_8614133661927": {
+  "dims": {
+   "w": 3.625,
+   "d": 1.88,
+   "h": 0.763
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/aldea_rasta_beige.webp?v=1780912462",
+  "colours": [
+   "#bbab94"
   ],
   "shares": [
    1
@@ -1254,6 +1445,40 @@
    0.203
   ]
  },
+ "gen_ariika_8918384017639": {
+  "dims": {
+   "w": 2.206,
+   "d": 1.502,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Sink-in_flatweave_beige.webp?v=1781176122",
+  "colours": [
+   "#c9bbac",
+   "#020000"
+  ],
+  "shares": [
+   0.77,
+   0.23
+  ]
+ },
+ "gen_ariika_8918419308775": {
+  "dims": {
+   "w": 2.668,
+   "d": 1.8,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Sink_in_flatweave_grey.webp?v=1780913540",
+  "colours": [
+   "#8f9095",
+   "#434446"
+  ],
+  "shares": [
+   0.901,
+   0.099
+  ]
+ },
  "gen_ariika_8951858757863": {
   "dims": {
    "w": 0.562,
@@ -1386,6 +1611,55 @@
    1
   ]
  },
+ "gen_ariika_9003396071655": {
+  "dims": {
+   "w": 1.737,
+   "d": 1.477,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Rio_beige_left.webp?v=1781170308",
+  "colours": [
+   "#dacbb8",
+   "#b99e7b",
+   "#2c1c15"
+  ],
+  "shares": [
+   0.77,
+   0.149,
+   0.082
+  ]
+ },
+ "gen_ariika_9003396333799": {
+  "dims": {
+   "w": 2.024,
+   "d": 1.509,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/beige_left.webp?v=1781170434",
+  "colours": [
+   "#d1c0ab"
+  ],
+  "shares": [
+   1
+  ]
+ },
+ "gen_ariika_9003398955239": {
+  "dims": {
+   "w": 1.758,
+   "d": 1.314,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Elan_beige_left.png?v=1781170604",
+  "colours": [
+   "#d5c6b3"
+  ],
+  "shares": [
+   1
+  ]
+ },
  "gen_ariika_9004197183719": {
   "dims": {
    "w": 1.97,
@@ -1399,6 +1673,25 @@
   ],
   "shares": [
    1
+  ]
+ },
+ "gen_ariika_9004208750823": {
+  "dims": {
+   "w": 2.046,
+   "d": 1.8,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Sierra_grey.webp?v=1780913924",
+  "colours": [
+   "#afb0b4",
+   "#76777b",
+   "#131416"
+  ],
+  "shares": [
+   0.838,
+   0.1,
+   0.062
   ]
  },
  "gen_ariika_9004214911207": {
@@ -1652,6 +1945,78 @@
   "shares": [
    0.789,
    0.211
+  ]
+ },
+ "gen_ariika_9011662160103": {
+  "dims": {
+   "w": 0.904,
+   "d": 0.339,
+   "h": 1.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2_copy_1_2_60652ffe-36e1-4a2d-9107-ac3e5cfdb317.jpg?v=1765397273",
+  "colours": [
+   "#6f3f21",
+   "#1d1512",
+   "#e6e2de"
+  ],
+  "shares": [
+   0.548,
+   0.324,
+   0.129
+  ]
+ },
+ "gen_ariika_9011662749927": {
+  "dims": {
+   "w": 0.599,
+   "d": 0.356,
+   "h": 1.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2copy_51.jpg?v=1755802394",
+  "colours": [
+   "#421506",
+   "#0a0200"
+  ],
+  "shares": [
+   0.597,
+   0.403
+  ]
+ },
+ "gen_ariika_9011663208679": {
+  "dims": {
+   "w": 0.652,
+   "d": 0.38,
+   "h": 1.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2copy_49.jpg?v=1755802392",
+  "colours": [
+   "#dbac76",
+   "#723010",
+   "#ab6d38"
+  ],
+  "shares": [
+   0.54,
+   0.239,
+   0.221
+  ]
+ },
+ "gen_ariika_9011663339751": {
+  "dims": {
+   "w": 1.122,
+   "d": 0.38,
+   "h": 1.8
+  },
+  "slot": "sideboard",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/2copy_53.jpg?v=1755802390",
+  "colours": [
+   "#daaf80",
+   "#a8774b"
+  ],
+  "shares": [
+   0.886,
+   0.114
   ]
  },
  "gen_ariika_9011663864039": {
@@ -1929,6 +2294,42 @@
    0.085
   ]
  },
+ "gen_ariika_9047878402279": {
+  "dims": {
+   "w": 3.022,
+   "d": 1.8,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1copy-2024-10-30T225515.266.jpg?v=1756846013",
+  "colours": [
+   "#e1d8cd",
+   "#907258"
+  ],
+  "shares": [
+   0.773,
+   0.227
+  ]
+ },
+ "gen_ariika_9047883645159": {
+  "dims": {
+   "w": 3.146,
+   "d": 1.8,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1copy-2024-10-30T232104.357_540x_5ad2ff87-82a2-4037-8244-ffd056ec82da.jpg?v=1768124592",
+  "colours": [
+   "#d8c8b7",
+   "#030000",
+   "#a18470"
+  ],
+  "shares": [
+   0.763,
+   0.177,
+   0.061
+  ]
+ },
  "gen_ariika_9053913088231": {
   "dims": {
    "w": 2.188,
@@ -1963,6 +2364,59 @@
    0.677,
    0.22,
    0.103
+  ]
+ },
+ "gen_ariika_9053915676903": {
+  "dims": {
+   "w": 3.015,
+   "d": 1.8,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Laze_textured_fabric_beige.webp?v=1780914398",
+  "colours": [
+   "#d8cdba",
+   "#0c0603",
+   "#4e3a2c"
+  ],
+  "shares": [
+   0.755,
+   0.162,
+   0.083
+  ]
+ },
+ "gen_ariika_9053916823783": {
+  "dims": {
+   "w": 2.961,
+   "d": 1.65,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/textured_beige_left_59566900-66d6-42f6-b4dc-c7a23b42ab21.jpg?v=1781171497",
+  "colours": [
+   "#d3c6b5",
+   "#1d0301"
+  ],
+  "shares": [
+   0.749,
+   0.251
+  ]
+ },
+ "gen_ariika_9053917085927": {
+  "dims": {
+   "w": 3.257,
+   "d": 1.81,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Textured_fabric_beige_left.jpg?v=1781171233",
+  "colours": [
+   "#d9cab9",
+   "#0e0100"
+  ],
+  "shares": [
+   0.788,
+   0.212
   ]
  },
  "gen_ariika_9053929210087": {
@@ -2148,6 +2602,44 @@
    0.701,
    0.204,
    0.096
+  ]
+ },
+ "gen_ariika_9065202745575": {
+  "dims": {
+   "w": 2.892,
+   "d": 1.907,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/CLOUD_HAVEN_flatweave_beige_d0677d8b-495b-4f4f-94ba-09fe0d1c4f07.webp?v=1781174748",
+  "colours": [
+   "#eadfd2",
+   "#331e15",
+   "#ab9c91"
+  ],
+  "shares": [
+   0.666,
+   0.242,
+   0.092
+  ]
+ },
+ "gen_ariika_9065215131879": {
+  "dims": {
+   "w": 2.9,
+   "d": 1.8,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/cloud_haven_flatweave_beige.webp?v=1780914591",
+  "colours": [
+   "#e1d4c6",
+   "#020000",
+   "#9f8c7e"
+  ],
+  "shares": [
+   0.723,
+   0.17,
+   0.107
   ]
  },
  "gen_ariika_9067214110951": {
@@ -4785,6 +5277,23 @@
    0.679,
    0.162,
    0.159
+  ]
+ },
+ "gen_ariika_9543308378343": {
+  "dims": {
+   "w": 2.148,
+   "d": 0.95,
+   "h": 0.8
+  },
+  "slot": "sofa",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Blaisestonegreigehalfopen.png?v=1782737097",
+  "colours": [
+   "#91847a",
+   "#d0c5b9"
+  ],
+  "shares": [
+   0.717,
+   0.283
   ]
  },
  "gen_ariika_9543791313127": {
