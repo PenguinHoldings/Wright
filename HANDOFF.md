@@ -6,11 +6,41 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 
 - **Branch:** `rework` — **local commits not pushed** (a push auto-deploys the live services; ask
   the owner first). **Plan:** `REWORK.md` v3.1 — **every step in §2 is built** (see §7 there).
-- **Next:** put it in front of 5–10 real buyers (REWORK §1), then the two-contractor test of the
-  package (§5 gate). Waiting on the testing budget: reading reference photos (taste T5) and
-  showcase renders. Later: floor-plan upload (§4), mirror reflections, a second furniture source.
+- **Where it stands (2026-10-03):** the product is now **designer-led, room by room** — the owner
+  decided the style compiler no longer makes the design (entry below). Slices 1 and 2 are built and
+  checked in the browser: "Design this room" on an empty room, and swapping a piece from a photo
+  shortlist. Everything is committed locally; last commit `218bb67` plus this handoff.
+- **Next, in this order** (the owner has seen this list and not reordered it):
+  1. **Change a room in words** through the designer ("no rug", "seat ten"): a revise call on the
+     stored spec (`roomSpec` → model → `layOut`), from the room card or the composer. The existing
+     composer (`components/configurator/Composer.tsx`, `/api/designer`) is the old look-based agent.
+  2. **The 3D goes blank for 20–30 s** ("Building your apartment…") after every design or swap while
+     every model reloads — the worst thing in the flow. Look at `app/viewer/Stage` `onReady`.
+  3. **Look language is still on screen:** the header and bottom bar say "Sand & Linen · Super Lux ·
+     Change"; the desktop aside says "alternatives in Sand & Linen". Replace with the designer's terms.
+  4. **Bedrooms:** `designable` covers master and bedroom, and `fakeSpec` lays them, but the real
+     designer has only been run on receptions.
+  5. **The budget step** (`components/flow/BudgetPicker.tsx`) still prices the compiler's home.
+  6. Package: shop pieces and made-to-measure pieces as separate lists (owner agreed).
+- **Open with the owner:** kitchens and bathrooms through the designer or not (default: not yet);
+  undesigned rooms shown empty (default: yes); a classic furniture source (he said "maybe, that's
+  more data work"); Ariika rug prices are the smallest size's and must be fixed before a bill shows one.
+- **To run the real designer locally, no spend:** start the API with `DEV_LLM=claude`
+  (`CLAUDE_MODEL=sonnet`), i.e. the same command as `wright-api` in `.claude/launch.json` plus those two
+  env vars — the local entry is `wright-api-designer`, but launch.json is not in git, so recreate it if
+  missing. The plain `wright-api` (blank keys) gives the stand-in room in ~1 s, which is what to use
+  for UI work. A real room takes about 3 minutes.
+- **To try it:** a design needs `designer: true`. The real route is /start → taste → budget (sets it and
+  opens on the empty reception). Shortcut in the browser console on any saved design:
+  `d=JSON.parse(localStorage['wright.design.v1']); d.designer=true; d.rooms={}; localStorage['wright.design.v1']=JSON.stringify(d)`
+  then load `/design` and open Reception.
 - **Owner constraints:** no paid spend for now; English only (bilingual contractor pack later);
-  IKEA is the one added retailer; business model TBD (likely subscription + commission).
+  IKEA is the one added retailer; business model TBD (likely subscription + commission). Don't push
+  or redeploy without asking. Stay out of the workshop-orders work (`/api/orders`, `app/app/buy`,
+  `engine/src/buy.ts`). Ask before multi-GB downloads; check C: free space first.
+- **Generated meshes** live outside the repo and OneDrive in `C:\Users\omarl\wright-3d` (venv, Hunyuan
+  code, weights) and in `backend/data/generated` (git-ignored: 323 models incl. 47 photo rugs). Nothing
+  is running on the GPU. They must be hosted (R2) before any deploy that uses them.
 - **Live:** web https://wright-web.onrender.com (service `srv-das22f60tbcc73dh28v0`), API
   https://wright-api.onrender.com (`srv-da73tdvavr4c73armnn0`), both free plan, both
   auto-deploy on push to `rework`. The Render blueprint still tracks `deepseek` — point it at
@@ -51,9 +81,18 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 - **Run it with the real designer locally:** start the API with `DEV_LLM=claude` (the local launch
   config `wright-api-designer`; `.claude/launch.json` is not in git). A room takes 2–3 minutes. The
   candidates' photos are sent as URLs (OpenRouter sees them; the `claude -p` dev path is text only).
-- **Next:** swap a piece from the photo shortlist (`realMatches`) in the option sheet; the header and
-  bottom bar still name a look ("Sand & Linen · Change") — replace with the designer's language; change
-  by words through the designer; bedrooms checked; the budget step still prices with the compiler.
+- **Built (slice 2), swap from the photo shortlist:** the room keeps the designer's spec
+  (`arrangement.spec`, `roomSpec`). Tapping a piece of a designed room opens `DesignedOptions` in
+  `OptionSheet.tsx`: `shortlistFor` (twelve real products for the designer's own words for that piece,
+  the one standing in the room first) and "Have it made to measure". `swapPiece` pins the product in the
+  spec and `layOut` solves the room again, so a bigger piece never overlaps its neighbours. A room
+  designed before this (no spec) falls back to the old look options.
+- **Verified in the browser:** stand-in path and the real path (Sonnet through `claude -p`): empty
+  reception → designed in ~3 min → concept card → swap a sofa → room re-laid, total updated, undo works.
+  Tests: engine 185, app 53, backend designer 17, all passing; taste gates unchanged (mean 0.757).
+- **Known rough edges:** see "Next" in Start here. Also: `/api/designer/spec` retries once on unreadable
+  JSON and forgives trailing commas (the first real call failed on one); a 404 from an older backend is
+  treated as "no model"; the dev `claude -p` path gets no product photos.
 
 ## 2026-10-02 (later) — Rendered rooms looked at; real sizes; the designer chooses from photographs
 
