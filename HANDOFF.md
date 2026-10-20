@@ -89,9 +89,14 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   real one adds about 3 minutes, and production asks for sign-in on the first "Design this room").
 - **Fixed:** share links dropped `designer`, so the friend saw the compiler's furnished home at a
   different total (EGP 2.67M against 2.27M). Test in `app/lib/share.test.ts`.
-- **Still to do for the app:** the shared page shows a plan and numbers, no picture of the room; share
-  links are 9–15 kB long; the path to the first room; sign-in placement; the look language on screen;
-  WebKit (Safari) not yet run — Playwright needs its WebKit build downloaded.
+- **Then built (same day), all in `DEPLOY.md`:** swipe six rooms → the designer starts on the
+  reception (9 taps from the landing page); a guest's first room before sign-in; Share this room
+  (picture + 40-character link, a year); Make it real (leads, `scripts/leads.py`); the security pass
+  (metering, upload checks, share pictures pinned to our storage, headers, Next 16.4.2); /privacy.
+  Checks: engine 189, app 57, backend 180; the phone walk passes on the production build.
+  **Engine timing tests fail when a dev server is running beside them** — stop it before `npm run check`.
+- **Left:** the owner's keys and the branch switch (DEPLOY.md §1–2); WebKit (Safari) not yet run —
+  Playwright needs its WebKit build downloaded; payments.
 
 ## 2026-10-05 (late) — One path: designer-led in every label (review step 1)
 

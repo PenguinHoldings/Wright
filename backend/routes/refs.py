@@ -69,6 +69,16 @@ FETCH_HEADERS = {
 }
 
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+
+
+def _looks_like(data: bytes, content_type: str) -> bool:
+    """The bytes are the format the upload claims (its magic number), not just its label."""
+    if content_type == "image/jpeg":
+        return data[:3] == bytes([0xFF, 0xD8, 0xFF])
+    if content_type == "image/png":
+        return data[:8] == bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+    return data[:4] == b"RIFF" and data[8:12] == b"WEBP"
 
 
 class RefIndex(BaseModel):
@@ -81,15 +91,21 @@ class RefIndex(BaseModel):
 
 
 @router.post("/upload")
-async def upload(file: UploadFile) -> dict:
-    data = await file.read()
+async def upload(
+    file: UploadFile,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_actor),
+) -> dict:
+    enforce_quota(db, user.id, "upload")
+    data = await file.read(MAX_IMAGE_BYTES + 1)
     if not data:
         raise HTTPException(400, "empty file")
     if len(data) > MAX_IMAGE_BYTES:
         raise HTTPException(413, "image too large (15 MB max)")
     content_type = file.content_type or "image/jpeg"
-    if not content_type.startswith("image/"):
-        raise HTTPException(415, "only images can be added to the library")
+    # Photographs only: an SVG (or anything else labelled image/) could carry script once served.
+    if content_type not in ALLOWED_IMAGE_TYPES or not _looks_like(data, content_type):
+        raise HTTPException(415, "only JPEG, PNG or WebP pictures can be uploaded")
     try:
         url = _host_image(data, content_type)
     except StorageUnavailable as exc:
@@ -97,6 +113,7 @@ async def upload(file: UploadFile) -> dict:
     except Exception as exc:  # noqa: BLE001 — surface as a clean 502, not a stack trace
         log.warning("refs upload failed: %s", exc)
         raise HTTPException(502, "upload failed") from exc
+    record_usage(db, user.id, "upload")
     return {"url": url}
 
 
@@ -112,11 +129,17 @@ _OG_IMAGE = re.compile(
 
 
 @router.post("/fetch")
-def fetch(req: FetchRequest) -> dict:
+def fetch(
+    req: FetchRequest,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_actor),
+) -> dict:
     """Turn a pasted page URL into a hosted reference image URL. Every outbound request goes
     through the SSRF guard (scheme allowlist + no private/link-local/loopback hosts, redirects
     re-validated) — a user-pasted URL is attacker-controlled, so the page fetch AND the
     extracted og:image fetch are both guarded."""
+    enforce_quota(db, user.id, "fetch")
+    record_usage(db, user.id, "fetch")
     target = req.url.strip()
     try:
         page, ctype, _ = safe_get(target, headers=FETCH_HEADERS, timeout=20, max_bytes=MAX_IMAGE_BYTES)

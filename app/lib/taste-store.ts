@@ -128,7 +128,8 @@ export const useTaste = create<TasteState>((set, get) => {
     ...(typeof window === 'undefined' ? empty : load()),
     begin: (planId) => {
       // A different apartment keeps the taste (it is about the person), but restarts the steps.
-      if (get().planId !== planId) save({ planId, step: get().profile ? 'card' : 'who' })
+      // The app (branch `app`) always opens on the swipe deck: the shortest way to a designed room.
+      if (get().planId !== planId || get().step !== 'swipe') save({ planId, step: 'swipe', talked: true })
     },
     go: (step) => save({ step }),
     setHousehold: (household) => save({ household }),

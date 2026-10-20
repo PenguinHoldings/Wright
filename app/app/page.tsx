@@ -15,11 +15,11 @@ export default function Home() {
       <Header right={<><Link href="/designs" className="text-[13px] text-ink-soft hover:text-ink">Your designs</Link><Link href="/start" className="rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-panel">Start</Link></>} />
       <section className="mx-auto max-w-6xl px-5 pb-10 pt-14 md:pt-20">
         <h1 className="max-w-3xl text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] md:text-[56px]">Your own designer for the apartment you’re finishing.</h1>
-        <p className="mt-4 max-w-xl text-[16px] leading-7 text-ink-soft md:text-[18px]">Tell them how you live. They design each room with pieces you can buy, and you leave with a priced bill your contractor can build from.</p>
+        <p className="mt-4 max-w-xl text-[16px] leading-7 text-ink-soft md:text-[18px]">Swipe a few rooms you like and your designer furnishes your apartment, room by room, with pieces you can buy. Free to try.</p>
         <Link href="/start" data-testid="cta-start" className="mt-8 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-medium text-panel">Start with your apartment</Link>
       </section>
       <ol aria-label="How it works" className="mx-auto grid max-w-6xl gap-3 px-5 pb-12 sm:grid-cols-3">
-        {[['Your apartment', 'Pick your layout or draw it in five minutes.'], ['Your taste', 'A few minutes of questions, as a designer would ask.'], ['Room by room', 'Your designer does each room; you swap pieces or just say what to change.']].map(([title, line], i) => (
+        {[['Your apartment', 'Pick your layout or draw it in five minutes.'], ['Your taste', 'Swipe a few rooms: keep what you like, pass on the rest.'], ['Room by room', 'Your designer does the room; swap pieces, say what to change, share it.']].map(([title, line], i) => (
           <li key={title} className="rounded-2xl bg-panel p-4 shadow-[inset_0_0_0_1px_var(--color-hairline)]">
             <p className="tabular text-[12px] text-mute">{i + 1}</p>
             <p className="mt-1 text-[15px] font-semibold">{title}</p>
@@ -38,6 +38,7 @@ export default function Home() {
           </Link>
         ))}
       </section>
+      <footer className="mx-auto max-w-6xl px-5 pb-10 text-[12.5px] text-mute"><Link href="/privacy" className="underline">Privacy</Link></footer>
     </main>
   )
 }

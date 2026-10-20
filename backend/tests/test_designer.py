@@ -252,15 +252,37 @@ def test_the_days_budget_turns_the_designer_off_and_cost_is_recorded(client, mon
     assert _ask(client, "plan", who).status_code == 503
 
 
-def test_guests_are_asked_to_sign_in_for_the_real_designer(monkeypatch):
+def test_a_guest_gets_one_real_room_then_is_asked_to_sign_in(monkeypatch):
     import config
     import models
     from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+    from db import Base
     from services.allowance import enforce_allowance
 
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    db = sessionmaker(bind=engine, expire_on_commit=False)()
     guest = models.User(email="g@anon.wright.local", auth_provider="anonymous")
+    db.add(guest)
+    db.commit()
+    monkeypatch.setattr(config, "FREE_GUEST_ROOM_DESIGNS", 1)
+    monkeypatch.setattr(config, "FREE_GUEST_ROOM_CHANGES", 1)
+
+    enforce_allowance(db, guest, "plan")  # the first room: no sign-in
+    db.add(models.UsageEvent(user_id=guest.id, kind="room_design"))
+    db.commit()
+    enforce_allowance(db, guest, "choose")  # its own follow-up call
     with pytest.raises(HTTPException) as err:
-        enforce_allowance(None, guest, "plan")
+        enforce_allowance(db, guest, "plan")
     assert err.value.status_code == 401 and err.value.detail["code"] == "signin"
+    enforce_allowance(db, guest, "revise")  # a change to the first room
+    db.add(models.UsageEvent(user_id=guest.id, kind="room_change"))
+    db.commit()
+    with pytest.raises(HTTPException) as err:
+        enforce_allowance(db, guest, "revise")
+    assert err.value.status_code == 401
     monkeypatch.setattr(config, "QUOTAS_ENABLED", False)
-    enforce_allowance(None, guest, "plan")  # quotas off: no gate
+    enforce_allowance(db, guest, "plan")  # quotas off: no gate

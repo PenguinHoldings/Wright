@@ -2,9 +2,11 @@
 
 import { plan as getPlan, type Design } from '@wright/engine'
 import { designable, type DesignStep } from '@wright/engine/agent'
-import { Loader2, Sparkles } from 'lucide-react'
+import { Loader2, Share2, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useDesign } from '@/lib/design-store'
+import { shareRoom } from '@/lib/share-room'
+import LeadSheet from './LeadSheet'
 import { STEP_LABEL } from '@/lib/room-designer'
 
 /**
@@ -14,10 +16,20 @@ import { STEP_LABEL } from '@/lib/room-designer'
 /** What a room's design goes through, in order (a change in words has its own single step). */
 const DESIGN_STEPS: DesignStep[] = ['planning', 'searching', 'choosing', 'laying out']
 
-export default function RoomDesigner({ design, roomId }: { design: Design; roomId: string }) {
+export default function RoomDesigner({ design, roomId, capture }: { design: Design; roomId: string; capture?: () => Promise<Blob> }) {
   const designing = useDesign((s) => s.designing)
   const designRoom = useDesign((s) => s.designRoom)
   const [asking, setAsking] = useState(false)
+  const [lead, setLead] = useState(false)
+  const [sharing, setSharing] = useState<'idle' | 'busy' | 'shared' | 'copied' | 'failed'>('idle')
+  const share = async () => {
+    if (!capture) return
+    setSharing('busy')
+    try {
+      const r = await shareRoom(design, roomId, capture)
+      setSharing(r.how === 'copied' ? 'copied' : r.how === 'shared' ? 'shared' : 'idle')
+    } catch { setSharing('failed') }
+  }
   const room = getPlan(design.plan).rooms.find((r) => r.id === roomId)
   if (!room || !designable(room.type)) return null
   const arrangement = design.rooms[roomId]?.arrangement
@@ -64,6 +76,18 @@ export default function RoomDesigner({ design, roomId }: { design: Design; roomI
     <div data-testid="room-designed" className={card}>
       <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-mute">Your designer’s idea</p>
       <p data-testid="room-concept" className="mt-1 line-clamp-3 text-[13px] leading-5 text-ink-soft">{arrangement.note ?? 'Designed for you.'}</p>
+      <div className="mt-2.5 flex gap-2">
+        {capture && (
+          <button data-testid="share-room" disabled={sharing === 'busy' || !!designing} onClick={() => void share()}
+            className="flex h-10 flex-[1.4] items-center justify-center gap-2 rounded-full bg-ink px-3 text-[13.5px] font-medium text-panel disabled:opacity-40">
+            {sharing === 'busy' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
+            {sharing === 'copied' ? 'Link copied' : sharing === 'shared' ? 'Share again' : sharing === 'failed' ? 'Try again' : 'Share this room'}
+          </button>
+        )}
+        <button data-testid="make-real" onClick={() => setLead(true)} className="flex h-10 flex-1 items-center justify-center rounded-full bg-inset px-3 text-[13.5px] font-medium">Make it real</button>
+      </div>
+      {sharing === 'copied' && <p className="mt-1.5 text-[12px] text-mute">Paste the link anywhere: WhatsApp, Instagram, TikTok.</p>}
+      {lead && <LeadSheet design={design} onClose={() => setLead(false)} />}
       {asking ? (
         // A redesign replaces the room (and, on the free allowance, uses one of its designs): asked once.
         <div data-testid="redesign-confirm" className="mt-2 flex items-center gap-2">

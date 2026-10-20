@@ -3,6 +3,7 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   output: 'standalone',
   // npm workspace: trace from the repo root so the standalone bundle carries engine + hoisted deps.
   outputFileTracingRoot: path.join(__dirname, '..'),
@@ -23,10 +24,23 @@ const config: NextConfig = {
   },
   // What the 3D loads from /public never changes under its name: let browsers keep it.
   async headers() {
-    return ['textures', 'backplates', 'art', 'posters', 'taste'].map((dir) => ({
+    const cached = ['textures', 'backplates', 'art', 'posters', 'taste'].map((dir) => ({
       source: `/${dir}/:path*`,
       headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
     }))
+    // Every page: no framing by other sites, no MIME sniffing, no full URLs (share tokens) leaked
+    // to other sites, and no camera, microphone or location unless a page is changed to ask.
+    const security = {
+      source: '/:path*',
+      headers: [
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+      ],
+    }
+    return [security, ...cached]
   },
   async rewrites() {
     const backend = process.env.WRIGHT_API_ORIGIN ?? 'http://127.0.0.1:8000'

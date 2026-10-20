@@ -53,9 +53,11 @@ def enforce_allowance(db: Session, user: models.User, purpose: str) -> None:
     """401 for a guest, 402 when the free allowance for this kind of call is used up."""
     if not config.QUOTAS_ENABLED:
         return
-    if config.DESIGNER_REQUIRES_SIGNIN and user.auth_provider == "anonymous":
-        raise HTTPException(status_code=401, detail={"code": "signin", "message": "Sign in and your designer will do this room."})
     a = allowance(db, user)
+    if config.DESIGNER_REQUIRES_SIGNIN and user.auth_provider == "anonymous":
+        # A guest's first room (and a few changes to it) are free; then sign in to keep going.
+        if (purpose == "plan" and a["rooms"]["used"] >= config.FREE_GUEST_ROOM_DESIGNS) or (purpose == "revise" and a["changes"]["used"] >= config.FREE_GUEST_ROOM_CHANGES):
+            raise HTTPException(status_code=401, detail={"code": "signin", "message": "Sign in to keep your design and have your designer do the next room."})
     if purpose == "plan" and a["rooms"]["used"] >= a["rooms"]["limit"]:
         raise HTTPException(status_code=402, detail={"code": "rooms", **a["rooms"], "message": f"Your {a['rooms']['limit']} free room designs are used."})
     if purpose == "revise" and a["changes"]["used"] >= a["changes"]["limit"]:

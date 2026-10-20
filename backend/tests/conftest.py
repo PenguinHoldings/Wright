@@ -25,3 +25,13 @@ _TEST_ENV = {
 os.environ.update(_TEST_ENV)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# Routes that meter visitors (uploads, shares, page fetches) need the users and usage tables even
+# in tests that don't swap in their own database: give the default one a fresh schema each run, so
+# counts never carry over from an earlier run.
+_default_db = Path(tempfile.gettempdir()) / "wright-tests.db"
+_default_db.unlink(missing_ok=True)
+import models  # noqa: E402,F401
+from db import Base, engine  # noqa: E402
+
+Base.metadata.create_all(engine)

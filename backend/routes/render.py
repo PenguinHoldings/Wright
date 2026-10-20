@@ -7,8 +7,15 @@ was actually specified; without it, it draws a plausible different apartment. So
 path is preferred whenever a capture arrives, and the text path is only the fallback."""
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+import models
+from auth import get_actor
+from db import get_session
+from services.quota import enforce_global, enforce_quota
+from services.usage import record_usage
 
 from config import get_profile
 from render.fal import render_from_viewport, render_scene
@@ -28,7 +35,11 @@ class RenderRequest(BaseModel):
 
 
 @router.post("/render")
-def render(req: RenderRequest) -> dict:
+def render(req: RenderRequest, db: Session = Depends(get_session), user: models.User = Depends(get_actor)) -> dict:
+    # A paid model call: metered like the render jobs (per visitor, and for the whole service).
+    enforce_quota(db, user.id, "render")
+    enforce_global(db, "render")
+    record_usage(db, user.id, "render")
     profile = get_profile(req.profile_id)
     try:
         if req.viewport_image_url:

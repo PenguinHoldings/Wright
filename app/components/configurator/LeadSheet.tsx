@@ -1,0 +1,85 @@
+'use client'
+
+import type { Design } from '@wright/engine'
+import { Loader2, X } from 'lucide-react'
+import { useState } from 'react'
+import { track } from '@/lib/analytics'
+import { apiFetch } from '@/lib/auth'
+
+/**
+ * "Make it real" (branch `app`): a name, a phone and what they want done, sent with the design.
+ * Wright passes it to a designer, workshop or contractor by hand; nothing is charged here.
+ */
+const WANTS = [['everything', 'All of it'], ['furniture', 'The furniture'], ['finishing', 'The finishing'], ['design', 'More design help']] as const
+const WHEN = ['This month', 'In 1–3 months', 'Later this year', 'Just exploring'] as const
+
+export default function LeadSheet({ design, onClose }: { design: Design; onClose: () => void }) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [area, setArea] = useState('')
+  const [wants, setWants] = useState<(typeof WANTS)[number][0]>('everything')
+  const [timing, setTiming] = useState<string>(WHEN[1])
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle')
+  const valid = name.trim().length > 0 && /^\+?[0-9][0-9 -]{6,18}[0-9]$/.test(phone.trim())
+
+  const send = async () => {
+    setState('busy')
+    try {
+      const r = await apiFetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone: phone.trim(), area, wants, timing, design }),
+      })
+      if (!r.ok) throw new Error(String(r.status))
+      track('lead_sent', { wants, timing })
+      setState('done')
+    } catch {
+      setState('failed')
+    }
+  }
+
+  const field = 'mt-1 h-11 w-full rounded-xl bg-inset px-3 text-[15px] outline-none focus:ring-2 focus:ring-ink/20'
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 md:items-center" onClick={onClose}>
+      <div data-testid="lead-sheet" role="dialog" aria-label="Make it real" className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-panel p-5 pb-8 md:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Make it real</h2>
+          <button aria-label="Close" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-inset"><X className="h-4 w-4" /></button>
+        </div>
+        {state === 'done' ? (
+          <div data-testid="lead-done">
+            <p className="mt-3 text-[15px] leading-6 text-ink-soft">Thank you, {name.split(' ')[0]}. We&apos;ll call you on {phone} to talk through your home and who can make it.</p>
+            <button onClick={onClose} className="mt-6 h-12 w-full rounded-full bg-ink text-[15px] font-medium text-panel">Back to my design</button>
+          </div>
+        ) : (
+          <>
+            <p className="mt-2 text-[14px] leading-6 text-ink-soft">Leave your number and we&apos;ll put you in touch with people who can build and furnish this design. Free, no commitment.</p>
+            <label className="mt-4 block text-[13px] text-mute">Your name<input data-testid="lead-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={field} /></label>
+            <label className="mt-3 block text-[13px] text-mute">Mobile number<input data-testid="lead-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} placeholder="01x xxxx xxxx" className={field} /></label>
+            <label className="mt-3 block text-[13px] text-mute">Area or compound<input data-testid="lead-area" value={area} onChange={(e) => setArea(e.target.value)} maxLength={120} placeholder="New Cairo, Sheikh Zayed…" className={field} /></label>
+            <p className="mt-4 text-[13px] text-mute">What do you want done?</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {WANTS.map(([id, label]) => (
+                <button key={id} data-testid={`lead-wants-${id}`} onClick={() => setWants(id)} aria-pressed={wants === id}
+                  className={`h-9 rounded-full px-3.5 text-[13.5px] ${wants === id ? 'bg-ink text-panel' : 'bg-inset'}`}>{label}</button>
+              ))}
+            </div>
+            <p className="mt-4 text-[13px] text-mute">When?</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {WHEN.map((w) => (
+                <button key={w} onClick={() => setTiming(w)} aria-pressed={timing === w}
+                  className={`h-9 rounded-full px-3.5 text-[13.5px] ${timing === w ? 'bg-ink text-panel' : 'bg-inset'}`}>{w}</button>
+              ))}
+            </div>
+            {state === 'failed' && <p role="alert" className="mt-4 text-[13px] text-ink">That didn&apos;t send. Check your connection and try again.</p>}
+            <button data-testid="lead-send" disabled={!valid || state === 'busy'} onClick={() => void send()}
+              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-medium text-panel disabled:opacity-40">
+              {state === 'busy' && <Loader2 className="h-4 w-4 animate-spin" />}Send
+            </button>
+            <p className="mt-3 text-center text-[12px] text-mute">We only use your number to contact you about this home. <a href="/privacy" target="_blank" className="underline">Privacy</a></p>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

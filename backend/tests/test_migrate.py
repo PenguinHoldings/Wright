@@ -8,7 +8,7 @@ import sqlalchemy as sa
 
 BACKEND = Path(__file__).resolve().parent.parent
 # The newest revision (scripts/migrate.py CHAIN).
-HEAD = "e6a1c9b3f412"
+HEAD = "a8c4e6f0b2d9"
 
 
 def _run(url: str, code: str) -> subprocess.CompletedProcess:
@@ -63,6 +63,7 @@ def test_untracked_partial_schema_upgrades_the_rest(tmp_path):
                   "    if name in Base.metadata.tables: Base.metadata.tables[name].to_metadata(md)\n"
                   "sl = Base.metadata.tables['share_links'].to_metadata(md)\n"
                   "sl._columns.remove(sl.c.expires_at)\n"
+                  "sl._columns.remove(sl.c.design)\n"
                   "for ix in list(sl.indexes):\n"
                   "    if 'expires_at' in ix.name: sl.indexes.remove(ix)\n"
                   "md.create_all(engine)")

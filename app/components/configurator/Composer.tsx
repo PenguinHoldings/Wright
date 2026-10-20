@@ -66,7 +66,7 @@ export default function Composer({ focus, variant }: { focus?: string; variant: 
     const c = compiled(design)
     // A home the designer does room by room: nothing here changes a whole look, so the asks are about the bill.
     if (design.designer) {
-      return { line: `${egp(c.bom.total)} so far. Open a room and your designer will do it — or ask what anything costs.`, chips: suggestions(design, c.resolved).filter((x) => /cost|how much/i.test(x)) }
+      return { line: 'Your designer does one room at a time. When a room is done, say what to change here.', chips: [] }
     }
     const name = design.taste ? styleSummary(design).name : c.resolved.look.name
     return { line: `${name}, ${egp(c.bom.total)}. What would you like to change — or ask what anything costs.`, chips: suggestions(design, c.resolved) }
@@ -84,7 +84,7 @@ export default function Composer({ focus, variant }: { focus?: string; variant: 
         data-testid="composer-input"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={spec ? 'Say what to change in this room…' : design?.designer ? 'Ask what anything costs…' : 'Ask for any change…'}
+        placeholder={spec ? 'Say what to change in this room…' : design?.designer ? 'Once this room is designed, say what to change…' : 'Ask for any change…'}
         aria-label="Ask for any change"
         className="h-8 min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-mute"
       />

@@ -1,6 +1,6 @@
 'use client'
 
-import { GRADE_LABEL, look as getLook, plan as getPlan, styleSummary } from '@wright/engine'
+import { look as getLook, plan as getPlan, styleSummary } from '@wright/engine'
 import { Camera, ChevronLeft, FileText, Images, Loader2, ShoppingBag, Undo2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -90,7 +90,6 @@ export default function Configurator() {
 
   if (!shown || !c || !plan || !look) return null
   const designRenders = renders.filter((r) => r.planId === shown.plan && r.lookId === shown.look)
-  const mixed = Object.values(shown.rooms).some((r) => r.grade)
   const styleName = style?.name ?? look.name
   const styleColors = style ? style.palette.map((p) => p.hex) : look.palette.slice(0, 5).map((p) => p.hex)
 
@@ -109,7 +108,7 @@ export default function Configurator() {
         </Link>
         <div className="pointer-events-auto min-w-0 rounded-full bg-panel/90 px-3.5 py-1.5 shadow-sm backdrop-blur">
           <p className="truncate text-[13px] font-medium leading-4">{plan.name}</p>
-          <p className="truncate text-[11.5px] leading-4 text-mute">{styleName} · {mixed ? 'Mixed grades' : GRADE_LABEL[shown.grade]}</p>
+          <p className="truncate text-[11.5px] leading-4 text-mute">{styleName}</p>
         </div>
         <div className="flex-1" />
         <SaveButton />
@@ -118,9 +117,6 @@ export default function Configurator() {
             <Undo2 className="h-4 w-4" />
           </button>
         )}
-        <Link prefetch={false} href="/buy" aria-label="Buy this home" className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-panel/90 shadow-sm backdrop-blur md:hidden">
-          <ShoppingBag className="h-4 w-4" />
-        </Link>
         <Link prefetch={false} href="/book" data-testid="total" data-value={Math.round(c.bom.total)} className="pointer-events-auto flex h-10 flex-none items-center gap-2 rounded-full bg-ink px-3.5 text-panel shadow-sm md:hidden">
           <span className="tabular whitespace-nowrap text-[13px] font-medium">{egp(c.bom.total)}</span>
           <FileText className="h-4 w-4 opacity-70" />
@@ -129,7 +125,7 @@ export default function Configurator() {
 
       {view.kind === 'room' && (
         <div className="pointer-events-none absolute inset-x-3 top-16 z-20 md:right-[432px]">
-          <RoomDesigner design={shown} roomId={view.roomId} />
+          <RoomDesigner design={shown} roomId={view.roomId} capture={capturer?.fn} />
           <RoomLayouts design={shown} roomId={view.roomId} />
         </div>
       )}
@@ -183,7 +179,7 @@ export default function Configurator() {
             className="flex h-12 w-full items-center gap-3 rounded-2xl bg-panel px-3.5 text-left shadow-[0_2px_16px_rgba(28,27,25,0.08)]"
           >
             <Swatches colors={styleColors} className="h-6 w-6 flex-none" />
-            <span data-testid="style-bar-name" className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{styleName}<span className="font-normal text-mute"> · {mixed ? 'Mixed' : GRADE_LABEL[shown.grade]}</span></span>
+            <span data-testid="style-bar-name" className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{styleName}</span>
             <span className="text-[12.5px] text-mute">{shown.designer ? 'Your taste' : 'Change'}</span>
           </button>
         </div>

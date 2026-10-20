@@ -1,32 +1,54 @@
 """Share links (Stage E) — the public, read-only render page that drives the funnel.
 
-Create is owner-authed; read is PUBLIC (no auth) by an unguessable, finite-lived token. The
+Create is by the visitor (signed in, or a guest's own anonymous account: the app lets people share
+before they sign up); read is PUBLIC (no auth) by an unguessable, finite-lived token. The
 public response model exposes only the render + room label — the owner id, project, references
 and bill never cross this boundary. Revocable.
 """
 import hashlib
+import json
+import os
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+import config
 import models
-from auth import get_current_user
+from auth import get_actor, get_current_user
 from config import SHARE_LINK_TTL_SECONDS
 from db import get_session
 from routes.events import record_event
+from services.quota import enforce_quota
+from services.usage import record_usage
 
 router = APIRouter(prefix="/api/share")
 
 
+# A design is a few hundred bytes to ~20 kB of choices; anything far bigger is not a design.
+MAX_DESIGN_CHARS = 200_000
+# Where a shared picture may live in production: our own bucket, or fal's media host (uploads go
+# there when R2 isn't configured). A share page must never be pointed at any image on the web.
+_FAL_MEDIA = re.compile(r"^https://([a-z0-9-]+\.)*fal\.media/")
+
+
+def _hosted_by_us(url: str) -> bool:
+    if config.APP_ENV != "production":
+        return True
+    base = (os.environ.get("R2_PUBLIC_BASE_URL") or "").rstrip("/")
+    return (bool(base) and url.startswith(base + "/")) or bool(_FAL_MEDIA.match(url))
+
+
 class ShareIn(BaseModel):
-    image_url: str
-    title: str = "A room in Wright"
-    subtitle: str | None = None
+    image_url: str = Field(max_length=1000)
+    title: str = Field(default="A room in Wright", max_length=200)
+    subtitle: str | None = Field(default=None, max_length=200)
     project_id: str | None = None
+    design: dict | None = None
 
 
 class ShareCreated(BaseModel):
@@ -36,10 +58,12 @@ class ShareCreated(BaseModel):
 
 
 class SharePublic(BaseModel):
-    """The ONLY fields a stranger sees. No owner, no project, no bill."""
+    """The ONLY fields a stranger sees. No owner, no project, no bill (a shared design's prices
+    are computed by whoever opens it, from the public catalogue)."""
     title: str
     subtitle: str | None
     image_url: str
+    design: dict | None = None
     created_at: datetime
 
 
@@ -47,11 +71,16 @@ class SharePublic(BaseModel):
 def create_share(
     body: ShareIn,
     db: Session = Depends(get_session),
-    user: models.User = Depends(get_current_user),
+    user: models.User = Depends(get_actor),
 ) -> ShareCreated:
     # A share is allowed to point only at a project owned by the issuer.  Without this check a
     # caller who learns another project id could create a link whose owner/project relationship
     # is inconsistent, even though the public response currently omits those fields.
+    enforce_quota(db, user.id, "share")
+    if not _hosted_by_us(body.image_url):
+        raise HTTPException(status_code=422, detail="the picture must be uploaded to Wright first")
+    if body.design is not None and len(json.dumps(body.design)) > MAX_DESIGN_CHARS:
+        raise HTTPException(status_code=413, detail="design too large")
     if body.project_id is not None:
         project = db.get(models.Project, body.project_id)
         if project is None or project.user_id != user.id:
@@ -67,10 +96,12 @@ def create_share(
             image_url=body.image_url,
             title=body.title,
             subtitle=body.subtitle,
+            design=body.design,
             expires_at=expires_at,
         )
     )
     db.commit()
+    record_usage(db, user.id, "share")
     return ShareCreated(token=token, path=f"/s/{token}", expires_at=expires_at)
 
 

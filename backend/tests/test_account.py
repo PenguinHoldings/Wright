@@ -82,3 +82,13 @@ def test_account_deletion_is_scoped_to_authenticated_account(client):
     assert result.status_code == 200
     assert result.json()["projects_deleted"] == 0
     assert client.get(f"/api/projects/{project['id']}", headers=ALICE).status_code == 200
+
+
+def test_account_deletion_removes_their_leads(client):
+    r = client.post("/api/leads", json={"name": "Alice", "phone": "01001234567"}, headers=ALICE)
+    assert r.status_code == 201
+    client.post("/api/leads", json={"name": "Bob", "phone": "01009876543"}, headers=BOB)
+    out = client.delete("/api/account", headers=ALICE).json()
+    assert out["leads_deleted"] == 1
+    names = [lead["name"] for lead in client.get("/api/leads", headers=BOB).json()]
+    assert names == ["Bob"]

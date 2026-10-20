@@ -50,84 +50,61 @@ try {
   await step('pick-unit')
 
   await tap('[data-testid=unit-compound-3br-165]')
-  await page.waitForSelector('[data-testid=who-solo]', { timeout: 60000 })
-  await step('who')
-  await tap('[data-testid=who-solo]')
-  await page.waitForSelector('[data-testid=live-next]', { timeout: 30000 })
-  await step('how-you-live')
-  await tap('[data-testid=live-next]')
-
-  await page.waitForSelector('[data-testid=talk-designer]', { timeout: 60000 })
-  await step('interview')
-  await tap('[data-testid=talk-skip]')
-
-  await page.waitForSelector('[data-testid=swipe-card] img', { timeout: 60000 })
+  await page.waitForSelector('[data-testid=swipe-card] img', { timeout: 90000 })
   await step('swipe-deck')
-  for (let i = 0; i < 12; i++) {
-    if (await page.$('[data-testid=swipe-enough]') && i >= 8) break
+  for (let i = 0; i < 12 && !(await page.$('[data-testid=swipe-enough]')); i++) {
     const id = await page.getAttribute('[data-testid=swipe-card]', 'data-card')
     await tap(i % 3 === 2 ? '[data-testid=swipe-pass]' : '[data-testid=swipe-keep]')
     await page.waitForFunction((prev) => document.querySelector('[data-testid=swipe-card]')?.getAttribute('data-card') !== prev, id, { timeout: 15000 }).catch(() => {})
   }
-  await step('swipe-done')
+  await step('swipes-done')
   await tap('[data-testid=swipe-enough]')
 
-  await page.waitForSelector('[data-testid=pair-round]', { timeout: 90000 })
-  await page.waitForFunction(() => !!document.querySelector('[data-testid=pair-stage] canvas'), null, { timeout: 90000 })
-  await page.waitForTimeout(5000)
-  await step('this-or-that-3d')
-  for (const c of ['a', 'b', 'a', 'a', 'b', 'a']) {
-    if (!(await page.$('[data-testid=pair-round]'))) break
-    const before = await page.textContent('[data-testid=pair-round]')
-    await tap(`[data-testid=pair-${c}]`)
-    await page.waitForFunction((b) => document.querySelector('[data-testid=pair-round]')?.textContent !== b, before, { timeout: 30000 }).catch(() => {})
-  }
-  if (await page.$('[data-testid=pair-stop]')) await tap('[data-testid=pair-stop]')
-
-  await page.waitForSelector('[data-testid=never-next]', { timeout: 60000 })
-  await step('never')
-  await tap('[data-testid=never-next]')
-
-  await page.waitForSelector('[data-testid=style-card]', { timeout: 90000 })
-  await page.waitForSelector('[data-testid=brief]', { timeout: 120000 }).catch(() => {})
-  await step('style-card-and-brief')
-
-  await tap('[data-testid=taste-concepts]')
-  await page.waitForSelector('[data-testid=concepts]', { timeout: 180000 })
-  await page.waitForTimeout(4000)
-  await step('three-concepts')
-  await tap('[data-testid=taste-build]')
-
-  await page.waitForSelector('[data-testid=build]', { timeout: 60000 })
-  await step('budget')
-  await tap('[data-testid=build]')
   await page.waitForURL(/\/design/, { timeout: 60000 })
-  await page.waitForSelector('[data-testid=design-room]', { timeout: 180000 })
-  await page.waitForTimeout(3000)
-  await step('empty-reception')
-
-  await tap('[data-testid=design-room]')
-  await page.waitForSelector('[data-testid=room-designing], [data-testid=gate-buy], [data-testid=room-designed]', { timeout: 30000 })
-  if (await page.$('[data-testid=gate-buy]')) { await step('gate'); await finish('a gate appeared before the first room') }
+  await page.waitForSelector('[data-testid=room-designing], [data-testid=room-designed], [data-testid=gate-buy]', { timeout: 120000 })
+  await step('designer-at-work')
+  if (await page.$('[data-testid=gate-buy]')) await finish('a gate appeared before the first room')
   await page.waitForSelector('[data-testid=room-designed]', { timeout: 420000 })
-  await page.waitForTimeout(4000)
+  await page.waitForFunction(() => document.querySelector('[data-testid=status]')?.textContent === 'ready', null, { timeout: 180000 }).catch(() => {})
+  await page.waitForTimeout(3000)
   await step('designed-room')
 
-  await page.goto(`${base}/book`, { waitUntil: 'networkidle', timeout: 120000 })
-  await step('design-book')
-  await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); navigator.clipboard.writeText = async (s) => { window.__shared = s } })
-  await tap('[data-testid=share]')
-  await page.waitForFunction(() => !!window.__shared, null, { timeout: 10000 })
-  const link = await page.evaluate(() => window.__shared)
-  console.log(`share link length: ${link.length} characters`)
-  steps.push({ step: 'share-link', length: link.length })
+  // Share: the picture and a short link (the share sheet is replaced by the clipboard here).
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (s) => { window.__shared = s } }, configurable: true })
+  })
+  await tap('[data-testid=share-room]')
+  await page.waitForFunction(() => !!window.__shared || /didn’t work/.test(document.querySelector('[data-testid=share-room]')?.textContent ?? ''), null, { timeout: 60000 })
+  const link = await page.evaluate(() => window.__shared ?? null)
+  await step('shared')
+  if (!link) await finish('sharing failed')
+  console.log(`share link: ${link} (${link.length} characters)`)
+  steps.push({ step: 'share-link', link, length: link.length })
 
   // What the person they send it to sees.
   const friend = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
-  const res = await friend.goto(link, { waitUntil: 'networkidle', timeout: 120000 }).catch((e) => ({ status: () => `failed: ${e.message.split('\n')[0]}` }))
-  steps.push({ step: 'friend-opens', status: res?.status?.() })
-  console.log(`friend opens the link: ${res?.status?.()}`)
-  await friend.screenshot({ path: `${out}/${engine}-${String(++n).padStart(2, '0')}-friend-view.png` }).catch(() => {})
+  const res = await friend.goto(link, { waitUntil: 'domcontentloaded', timeout: 120000 })
+  await friend.waitForSelector('[data-testid=shared-image]', { timeout: 60000 })
+  const loaded = await friend.$eval('[data-testid=shared-image]', (img) => img.complete && img.naturalWidth > 0)
+  const og = await friend.$eval('meta[property="og:image"]', (m) => m.getAttribute('content')).catch(() => null)
+  steps.push({ step: 'friend-opens', status: res?.status(), pictureLoaded: loaded, ogImage: og })
+  console.log(`friend opens the link: ${res?.status()} · picture loaded: ${loaded} · preview image: ${og}`)
+  await friend.waitForTimeout(1500)
+  await friend.screenshot({ path: `${out}/${engine}-${String(++n).padStart(2, '0')}-friend-view.png`, fullPage: true }).catch(() => {})
+  await friend.close()
+
+  // Make it real: the lead form.
+  await tap('[data-testid=make-real]')
+  await page.waitForSelector('[data-testid=lead-sheet]')
+  await page.fill('[data-testid=lead-name]', 'Nour Test'); taps++
+  await page.fill('[data-testid=lead-phone]', '01001234567'); taps++
+  await page.fill('[data-testid=lead-area]', 'New Cairo'); taps++
+  await step('lead-form')
+  await tap('[data-testid=lead-send]')
+  await page.waitForSelector('[data-testid=lead-done]', { timeout: 30000 })
+  await step('lead-sent')
   await finish()
 } catch (e) {
   await finish(e.message.split('\n')[0])

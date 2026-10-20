@@ -169,6 +169,9 @@ class ShareLink(Base):
     image_url: Mapped[str] = mapped_column(String(1000))
     title: Mapped[str] = mapped_column(String(200), default="A room in Wright")
     subtitle: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # The shared design itself (a small JSON list of choices, never a scene), so a short link can
+    # open the room in 3D. A design carries no account data: the owner and project stay private.
+    design: Mapped[dict | None] = mapped_column(SceneJSON, nullable=True)
     revoked: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     # Share links are intentionally finite-lived.  Expiry is stored rather than calculated
@@ -228,4 +231,24 @@ class OrderRequest(Base):
     note: Mapped[str] = mapped_column(String(2000), default="")
     # requested → confirmed | declined
     status: Mapped[str] = mapped_column(String(16), default="requested", index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+
+class Lead(Base):
+    """Someone who asked to have their designed home made real (branch `app`): who they are, how to
+    reach them and what they designed. A lead is passed to a designer, contractor or showroom by
+    hand for now; nothing is charged or promised here."""
+
+    __tablename__ = "leads"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str] = mapped_column(String(40))
+    area: Mapped[str] = mapped_column(String(120), default="")
+    # What they want done: design | furniture | finishing | everything
+    wants: Mapped[str] = mapped_column(String(16), default="everything")
+    timing: Mapped[str] = mapped_column(String(32), default="")
+    design: Mapped[dict | None] = mapped_column(SceneJSON, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="new", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)

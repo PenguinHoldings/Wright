@@ -7,9 +7,13 @@
 # API: Supabase Postgres (DATABASE_URL, pooler URL) + Supabase Auth (SUPABASE_URL → JWKS).
 # Without OPENROUTER_API_KEY the designer runs its deterministic fallback; without FAL_KEY a
 # render returns the exact 3D capture. Global daily caps bound spend across all visitors.
+#
+# Branch `app` (the phone app that stops at the shared design): both services follow `app`.
+# Applying this blueprint moves the live services off `rework` — the owner's call. See DEPLOY.md.
 services:
   - type: web
     name: wright-web
+    branch: app
     runtime: docker
     dockerfilePath: ./app/Dockerfile
     dockerContext: .
@@ -26,9 +30,12 @@ services:
         sync: false
       - key: NEXT_PUBLIC_TEXTURE_BASE_URL   # optional CDN for /textures; defaults to the app's own
         sync: false
+      - key: NEXT_PUBLIC_CONTACT_EMAIL  # shown on /privacy for removal requests (required before launch)
+        sync: false
 
   - type: web
     name: wright-api
+    branch: app
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
@@ -57,8 +64,22 @@ services:
         value: 20
       - key: QUOTA_RESOLVER_PER_DAY
         value: 150
-      - key: SHARE_LINK_TTL_SECONDS
-        value: 604800
+      - key: SHARE_LINK_TTL_SECONDS     # shared rooms are posted where they stay up: a year
+        value: 31536000
+      - key: REVIEWER_EMAILS            # who may read /api/leads and the review desk (comma-separated)
+        sync: false
+      - key: DESIGNER_BUDGET_USD_PER_DAY  # the designer's spend across everyone; past it, the stand-in room
+        value: 10
+      - key: FREE_GUEST_ROOM_DESIGNS    # real rooms before sign-in
+        value: 1
+      - key: FREE_ROOM_DESIGNS          # real rooms for a signed-in account, for life
+        value: 3
+      - key: QUOTA_LEAD_PER_DAY
+        value: 5
+      - key: QUOTA_UPLOAD_PER_DAY
+        value: 60
+      - key: QUOTA_SHARE_PER_DAY
+        value: 40
       - key: R2_BUCKET                  # durable render storage (optional; else FAL URLs pass through)
         sync: false
       - key: R2_ENDPOINT

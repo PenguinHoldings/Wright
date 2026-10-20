@@ -27,6 +27,7 @@ class AccountDeletionResult(BaseModel):
     jobs_deleted: int
     usage_events_deleted: int
     analytics_anonymized: int
+    leads_deleted: int = 0
 
 
 @router.delete("", response_model=AccountDeletionResult)
@@ -66,6 +67,9 @@ def delete_account(
         .select_from(models.UsageEvent)
         .where(models.UsageEvent.user_id == user.id)
     ) or 0
+    leads = db.scalar(
+        select(func.count()).select_from(models.Lead).where(models.Lead.user_id == user.id)
+    ) or 0
     analytics = db.scalar(
         select(func.count())
         .select_from(models.AnalyticsEvent)
@@ -82,6 +86,7 @@ def delete_account(
             "share_links_deleted": share_links,
             "jobs_deleted": jobs,
             "usage_events_deleted": usage_events,
+            "leads_deleted": leads,
             "analytics_anonymized": analytics + 1,
         },
     )
@@ -102,6 +107,8 @@ def delete_account(
         db.execute(delete(models.Project).where(models.Project.id.in_(project_ids)))
     db.execute(delete(models.Job).where(models.Job.user_id == user.id))
     db.execute(delete(models.UsageEvent).where(models.UsageEvent.user_id == user.id))
+    # A lead holds a name and phone number: it goes with the account, not left behind unowned.
+    db.execute(delete(models.Lead).where(models.Lead.user_id == user.id))
 
     # Historical analytics are retained only in anonymized form.  This also anonymizes the
     # account_deleted row, leaving a durable deletion record without a retained identity link.
@@ -122,4 +129,5 @@ def delete_account(
         jobs_deleted=jobs,
         usage_events_deleted=usage_events,
         analytics_anonymized=analytics + 1,
+        leads_deleted=leads,
     )

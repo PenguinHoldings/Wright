@@ -7,7 +7,7 @@
  * answer, and the designer's notes in the margin show what it has understood.
  */
 import {
-  briefInput, deckCard, deckImage, DECK_RUN, LIFESTYLE_LABEL, nextCard, profileFromEvidence, styleSummary, tasteDesign, templateBrief, traits, whyToken, Brief, type Evidence, type Profile,
+  briefInput, deckCard, deckImage, LIFESTYLE_LABEL, nextCard, profileFromEvidence, styleSummary, tasteDesign, templateBrief, traits, whyToken, Brief, type Evidence, type Profile,
 } from '@wright/engine'
 import { ArrowUp } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
@@ -15,6 +15,8 @@ import { Action, HandChip, SheetTitle } from '@/components/folio/Folio'
 import { Stamp } from '@/components/folio/Desk'
 import { Arrow, Circle, Note, Strike, Tape, tilt, Underline } from '@/components/folio/Pen'
 import { track } from '@/lib/analytics'
+import { QUICK_SWIPES, startDesigning } from '@/lib/quick-start'
+import { useRouter } from 'next/navigation'
 import { apiFetch } from '@/lib/auth'
 import { useTaste, type InterviewTurn, type Turn } from '@/lib/taste-store'
 
@@ -199,8 +201,11 @@ export function Swipe() {
   const profile = useTaste((s) => s.profile)
   const swiped = useTaste((s) => s.swiped)
   const undo = useTaste((s) => s.undoSwipe)
-  const go = useTaste((s) => s.go)
+  const planId = useTaste((s) => s.planId)
+  const router = useRouter()
   const card = useMemo(() => nextCard(evidence), [evidence])
+  // The app's short path: a few rooms, then the designer starts on the reception.
+  const design = () => { const p = useTaste.getState().profile; if (!planId || !p) return; track('taste_done', { swipes: count, quick: true }); startDesigning(planId, p); router.push('/design') }
   const swipes = evidence.filter((e): e is Extract<Evidence, { kind: 'swipe' }> => e.kind === 'swipe')
   const count = swipes.length
   const board = swipes.filter((e) => e.verdict !== 'pass').slice(-9)
@@ -209,7 +214,8 @@ export function Swipe() {
   const [marks, setMarks] = useState<{ card: string; m: Record<number, Mark> }>({ card: '', m: {} })
   const m = card && marks.card === card.id ? marks.m : {}
   const [drag, setDrag] = useState<{ x: number; y: number; from?: [number, number] }>({ x: 0, y: 0 })
-  useEffect(() => { if (!card) go('pairs') }, [card, go])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!card) design() }, [card])
   if (!card) return <p className="px-5 py-16 text-center"><Note>Laying out your board…</Note></p>
 
   const decide = (verdict: 'keep' | 'pass' | 'love') => {
@@ -239,7 +245,7 @@ export function Swipe() {
       <div className="min-w-0">
         <div className="flex items-end justify-between gap-4">
           <SheetTitle eyebrow="References · the table">Could you live here?</SheetTitle>
-          <span data-testid="swipe-count" className="flex-none font-[family-name:var(--font-mono)] text-[12px] text-pencil">{String(count + 1).padStart(2, '0')} / up to {DECK_RUN.max}</span>
+          <span data-testid="swipe-count" className="flex-none font-[family-name:var(--font-mono)] text-[12px] text-pencil">{count < QUICK_SWIPES ? `${count + 1} of ${QUICK_SWIPES}` : `${count + 1} · more if you like`}</span>
         </div>
         <div className="relative mt-7">
           <div
@@ -280,7 +286,7 @@ export function Swipe() {
         </div>
         <div className="mt-5 flex items-center justify-between text-[13px] text-pencil">
           {count > 0 ? <button data-testid="swipe-undo" onClick={undo} className="underline decoration-graphite/30 underline-offset-4 hover:text-graphite">Undo last</button> : <span />}
-          {count >= 8 && <button data-testid="swipe-enough" onClick={() => go('pairs')} className="underline decoration-graphite/30 underline-offset-4 hover:text-graphite">That&apos;s enough — next</button>}
+          {count >= QUICK_SWIPES ? <button data-testid="swipe-enough" onClick={design} className="rounded-full bg-sepia px-4 py-2 text-[13.5px] font-medium text-sheet">Design my reception →</button> : <span data-testid="swipe-left">{QUICK_SWIPES - count} more to go</span>}
         </div>
       </div>
 

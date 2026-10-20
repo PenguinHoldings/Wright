@@ -87,7 +87,11 @@ def test_expired_token_is_404_and_has_same_response_as_unknown(client):
     assert expired.json() == unknown.json()
 
 
-def test_tokens_are_unique_and_unguessable_shaped(client):
+def test_tokens_are_unique_and_unguessable_shaped(client, monkeypatch):
+    import config
+
+    monkeypatch.setitem(config.QUOTA_PER_DAY, "share", 100)
+    monkeypatch.setattr(config, "RATE_PER_MIN", 0)
     tokens = {
         client.post("/api/share", json={"image_url": "x"}, headers=ALICE).json()["token"]
         for _ in range(50)
@@ -140,3 +144,38 @@ def test_share_open_does_not_record_bearer_token(client):
         assert event is not None
         assert token not in event.session_id
         assert token not in str(event.props)
+
+
+def test_a_shared_design_travels_with_its_picture_and_a_guest_can_share(client):
+    design = {"version": 1, "plan": "compound-3br-165", "look": "sand-linen", "grade": "super_lux", "designer": True, "rooms": {}}
+    r = client.post("/api/share", json={"image_url": "https://cdn/room.webp", "title": "My reception", "design": design}, headers=ALICE)
+    assert r.status_code == 201
+    pub = client.get(f"/api/share/{r.json()['token']}").json()
+    assert pub["design"] == design and pub["image_url"] == "https://cdn/room.webp"
+    # Links are posted where they stay up: they last about a year, not a week.
+    expires = datetime.fromisoformat(r.json()["expires_at"].replace("Z", "+00:00"))
+    assert expires > datetime.now(timezone.utc) + timedelta(days=300)
+    too_big = {"blob": "x" * 250_000}
+    assert client.post("/api/share", json={"image_url": "https://cdn/r.jpg", "design": too_big}, headers=ALICE).status_code == 413
+
+
+def test_shares_are_limited_per_visitor(client, monkeypatch):
+    import config
+
+    monkeypatch.setitem(config.QUOTA_PER_DAY, "share", 2)
+    monkeypatch.setattr(config, "RATE_PER_MIN", 0)
+    codes = [client.post("/api/share", json={"image_url": "https://cdn/r.jpg"}, headers=BOB).status_code for _ in range(3)]
+    assert codes == [201, 201, 429]
+
+
+def test_in_production_a_share_picture_must_be_ours(client, monkeypatch):
+    import config
+    from routes.share import _hosted_by_us
+
+    monkeypatch.setattr(config, "APP_ENV", "production")
+    monkeypatch.setenv("R2_PUBLIC_BASE_URL", "https://cdn.wright.app")
+    assert _hosted_by_us("https://cdn.wright.app/user-content/abc.webp")
+    assert _hosted_by_us("https://v3.fal.media/files/x.webp")
+    assert not _hosted_by_us("https://cdn.wright.app.evil.com/x.webp")
+    assert not _hosted_by_us("https://example.com/anything.jpg")
+    assert not _hosted_by_us("javascript:alert(1)")

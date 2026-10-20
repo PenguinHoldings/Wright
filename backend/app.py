@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import ALLOWED_ORIGINS, APP_ENV
 import os
 import job_handlers  # noqa: F401 — registers the job handlers on import
-from routes import account, catalog, designer, events, jobs, models, orders, projects, refs, render, reviews, share, sourcing, taste, uploads
+from routes import account, catalog, designer, events, jobs, leads, models, orders, projects, refs, render, reviews, share, sourcing, taste, uploads
 
 
 @asynccontextmanager
@@ -49,7 +49,7 @@ app.add_middleware(
     # Explicit surface, not "*", per §04 hygiene — only the verbs and headers the app actually
     # uses. Authorization carries the Supabase bearer; X-Dev-User is the dev/test identity seam.
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization", "X-Dev-User"],
+    allow_headers=["Content-Type", "Authorization", "X-Dev-User", "X-Wright-Anon"],
 )
 
 app.include_router(account.router)
@@ -65,6 +65,7 @@ app.include_router(sourcing.router)
 app.include_router(taste.router)
 app.include_router(reviews.router)
 app.include_router(orders.router)
+app.include_router(leads.router)
 app.include_router(uploads.router)
 app.include_router(models.router)
 

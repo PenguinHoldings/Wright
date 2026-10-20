@@ -28,6 +28,8 @@ CHAIN: list[tuple[str, str]] = [
     ("c7f3a6d1e20b", "column:share_links.expires_at"),
     ("d4b8e1f27a90", "table:design_reviews"),
     ("e6a1c9b3f412", "table:order_requests"),
+    ("f3b7d2c91a05", "column:share_links.design"),
+    ("a8c4e6f0b2d9", "table:leads"),
 ]
 
 

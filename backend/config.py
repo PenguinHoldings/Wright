@@ -92,6 +92,12 @@ QUOTA_PER_DAY = {
     "render": _env_int("QUOTA_RENDER_PER_DAY", 50),
     "index": _env_int("QUOTA_INDEX_PER_DAY", 150),
     "sam3d": _env_int("QUOTA_SAM3D_PER_DAY", 30),
+    # "Make this real" requests from one visitor in a day (branch `app`).
+    "lead": _env_int("QUOTA_LEAD_PER_DAY", 5),
+    # Pictures uploaded (a shared room's picture, a capture for a render), links shared, pages fetched.
+    "upload": _env_int("QUOTA_UPLOAD_PER_DAY", 60),
+    "share": _env_int("QUOTA_SHARE_PER_DAY", 40),
+    "fetch": _env_int("QUOTA_FETCH_PER_DAY", 40),
 }
 # Burst limit across all metered actions, per rolling minute (0 disables).
 RATE_PER_MIN = _env_int("RATE_PER_MIN", 30)
@@ -103,7 +109,12 @@ RATE_PER_MIN = _env_int("RATE_PER_MIN", 30)
 # There is no paid entitlement yet — raise these per environment for buyer tests.
 FREE_ROOM_DESIGNS = _env_int("FREE_ROOM_DESIGNS", 2)
 FREE_ROOM_CHANGES = _env_int("FREE_ROOM_CHANGES", 15)
-# Guests get the stand-in room; the real designer starts at sign-in (a guest id can be rotated).
+# A guest's first room is the real designer's (the app asks for sign-in only after it has shown
+# what it does); past these, a guest is asked to sign in. A guest id can be rotated, so these stay
+# small and the day's budget below is the backstop.
+FREE_GUEST_ROOM_DESIGNS = _env_int("FREE_GUEST_ROOM_DESIGNS", 1)
+FREE_GUEST_ROOM_CHANGES = _env_int("FREE_GUEST_ROOM_CHANGES", 3)
+# With this off, guests count against the account allowance above like anyone else.
 DESIGNER_REQUIRES_SIGNIN = _env_flag("DESIGNER_REQUIRES_SIGNIN", True)
 # The most the designer may spend across all users in a rolling day, in US dollars. Past it the
 # route answers "no model" and the app lays out its plain stand-in room.
@@ -115,7 +126,8 @@ DESIGNER_USD_PER_M_OUT = float(os.environ.get("DESIGNER_USD_PER_M_OUT") or 15)
 # Public share links are bearer capabilities, so every link gets a finite lifetime at issue
 # time.  The value is copied into `share_links.expires_at`; changing this setting affects only
 # future links and never revives or shortens an existing one.
-SHARE_LINK_TTL_SECONDS = max(60, _env_int("SHARE_LINK_TTL_SECONDS", 7 * 24 * 60 * 60))
+# A shared room is posted where it stays up (TikTok, Instagram): links last a year.
+SHARE_LINK_TTL_SECONDS = max(60, _env_int("SHARE_LINK_TTL_SECONDS", 365 * 24 * 60 * 60))
 
 # Private-object delivery is deliberately short-lived.  Callers should persist an object key
 # (not this URL) and ask the storage layer for a fresh URL when they need to display it.

@@ -25,7 +25,7 @@
     "@supabase/supabase-js": "^2.117.2",
     "@wright/engine": "*",
     "lucide-react": "^1.7.0",
-    "next": "16.3.0",
+    "next": "16.4.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "three": "0.186.1",
