@@ -46,6 +46,25 @@
       }
     },
     {
+      "name": "wright-api-standin",
+      "runtimeExecutable": ".venv/Scripts/python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app:app",
+        "--port",
+        "8000"
+      ],
+      "port": 8000,
+      "cwd": "backend",
+      "env": {
+        "DATABASE_URL": "sqlite:///./.dev.db",
+        "OPENROUTER_API_KEY": "",
+        "FAL_KEY": "",
+        "GEMINI_API_KEY": ""
+      }
+    },
+    {
       "name": "wright-api-designer",
       "runtimeExecutable": ".venv/Scripts/python",
       "runtimeArgs": [

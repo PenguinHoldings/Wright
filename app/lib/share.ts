@@ -25,6 +25,7 @@ function compact(d: Design) {
     t: d.taste ? { ...d.taste, answers: undefined } : undefined,
     c: d.customPlan,
     x: d.custom?.length ? d.custom : undefined,
+    d: d.designer || undefined,
     h: d.household ? { ...d.household, members: d.household.members.map((m) => ({ ...m, taste: { ...m.taste, answers: undefined } })) } : undefined,
   }
 }
@@ -35,8 +36,8 @@ export function encodeDesign(d: Design): string {
 
 export function decodeDesign(token: string): Design | null {
   try {
-    const c = JSON.parse(fromBase64Url(token)) as { p: string; l: string; g: string; b?: number; f?: object; r?: object; t?: object; h?: object; c?: object; x?: object[] }
-    const parsed = Design.safeParse({ version: 1, plan: c.p, look: c.l, grade: c.g, budget_egp: c.b ?? null, finishes: c.f ?? {}, rooms: c.r ?? {}, ...(c.t ? { taste: c.t } : {}), ...(c.h ? { household: c.h } : {}), ...(c.c ? { customPlan: c.c } : {}), ...(c.x ? { custom: c.x } : {}) })
+    const c = JSON.parse(fromBase64Url(token)) as { p: string; l: string; g: string; b?: number; f?: object; r?: object; t?: object; h?: object; c?: object; x?: object[]; d?: boolean }
+    const parsed = Design.safeParse({ version: 1, plan: c.p, look: c.l, grade: c.g, budget_egp: c.b ?? null, finishes: c.f ?? {}, rooms: c.r ?? {}, ...(c.t ? { taste: c.t } : {}), ...(c.h ? { household: c.h } : {}), ...(c.c ? { customPlan: c.c } : {}), ...(c.x ? { custom: c.x } : {}), ...(c.d ? { designer: true } : {}) })
     return parsed.success ? parsed.data : null
   } catch {
     return null
