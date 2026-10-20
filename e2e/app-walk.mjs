@@ -2,7 +2,9 @@
  * A stranger's walk on a phone, timed and photographed: landing → unit → taste → budget → the empty
  * reception → "Design this room" → the designed room → the Design Book → Share. Counts taps and
  * seconds per step, and the share link's length. For judging the app version (branch `app`), not a pass/fail suite.
- * Usage: node e2e/app-walk.mjs <outDir> [baseUrl] [chromium|webkit]   (app on :3000, API on :8000)
+ * Usage: node e2e/app-walk.mjs <outDir> [baseUrl] [chromium|webkit] [--phone]   (app on :3000, API on :8000)
+ *   --phone  (Chromium) a mid-range phone: CPU slowed 4x, 4G network (9 Mbit/s down, 150 ms latency);
+ *            each step also reports the bytes it downloaded.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium, webkit } from 'playwright'
@@ -15,19 +17,32 @@ mkdirSync(out, { recursive: true })
 
 const browser = engine === 'webkit'
   ? await webkit.launch()
-  : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  // --phone renders on this machine's GPU (a window opens), as a phone would on its own; else software.
+  : process.argv.includes('--phone')
+    ? await chromium.launch({ headless: false, executablePath: process.env.CHROMIUM_PATH, args: ['--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
+    : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: engine !== 'webkit', hasTouch: true, deviceScaleFactor: 2 })
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
+const phone = process.argv.includes('--phone') && engine === 'chromium'
+if (phone) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Network.enable')
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (9 * 1024 * 1024) / 8, uploadThroughput: (1.5 * 1024 * 1024) / 8 })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+}
+let bytes = 0
+page.on('response', async (res) => { try { bytes += (await res.request().sizes()).responseBodySize } catch { /* aborted */ } })
 page.on('dialog', (d) => d.accept())
 
 const steps = []
 let taps = 0, t = Date.now(), n = 0
 const tap = async (sel, opts) => { await page.click(sel, opts); taps++ }
 const step = async (name) => {
-  const s = { step: name, seconds: Math.round((Date.now() - t) / 100) / 10, taps }
+  const s = { step: name, seconds: Math.round((Date.now() - t) / 100) / 10, taps, kB: Math.round(bytes / 1024) }
   steps.push(s)
-  console.log(`${String(++n).padStart(2)} ${name.padEnd(28)} ${String(s.seconds).padStart(6)} s  ${String(taps).padStart(3)} taps so far`)
+  console.log(`${String(++n).padStart(2)} ${name.padEnd(28)} ${String(s.seconds).padStart(6)} s  ${String(taps).padStart(3)} taps so far  ${String(s.kB).padStart(6)} kB`)
+  bytes = 0
   await page.screenshot({ path: `${out}/${engine}-${String(n).padStart(2, '0')}-${name}.png` }).catch(() => {})
   t = Date.now()
 }
@@ -63,6 +78,8 @@ try {
   await page.waitForURL(/\/design/, { timeout: 60000 })
   await page.waitForSelector('[data-testid=room-designing], [data-testid=room-designed], [data-testid=gate-buy]', { timeout: 120000 })
   await step('designer-at-work')
+  await page.waitForSelector('[data-testid=stage-loading][data-hidden="true"]', { timeout: 240000 }).catch(() => {})
+  await step('apartment-shown-3d')
   if (await page.$('[data-testid=gate-buy]')) await finish('a gate appeared before the first room')
   await page.waitForSelector('[data-testid=room-designed]', { timeout: 420000 })
   await page.waitForFunction(() => document.querySelector('[data-testid=status]')?.textContent === 'ready', null, { timeout: 180000 }).catch(() => {})

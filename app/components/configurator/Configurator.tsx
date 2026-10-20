@@ -1,6 +1,6 @@
 'use client'
 
-import { look as getLook, plan as getPlan, styleSummary } from '@wright/engine'
+import { focusScene, look as getLook, plan as getPlan, styleSummary } from '@wright/engine'
 import { Camera, ChevronLeft, FileText, Images, Loader2, ShoppingBag, Undo2 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -59,6 +59,9 @@ export default function Configurator() {
 
   const shown = shownDesign({ design, preview, showBefore })
   const c = useMemo(() => (shown ? compiled(shown) : null), [shown])
+  // In a room, the 3D builds that room's furniture only (the shell stays whole): the phone's build time.
+  const roomInView = view.kind === 'room' ? view.roomId : null
+  const stageScene = useMemo(() => (c && roomInView ? focusScene(c.scene, roomInView) : c?.scene), [c, roomInView])
   const plan = shown ? getPlan(shown.plan) : null
   const look = shown ? getLook(shown.look) : null
   const rooms = useMemo(() => (shown && plan ? roomOrder(shown, plan) : []), [shown, plan])
@@ -96,7 +99,7 @@ export default function Configurator() {
   return (
     <main className="fixed inset-0 overflow-hidden bg-ground">
       <div className="absolute inset-0 md:right-[420px]">
-        <Stage model={c.scene} view={view} onTap={onTap} onReady={setReady} onShell={onShell} onStart={onStart} onArriving={onArriving} progressive selectedNodeIds={selectedNodeIds} onCapturer={onCapturer} />
+        <Stage model={stageScene!} view={view} onTap={onTap} onReady={setReady} onShell={onShell} onStart={onStart} onArriving={onArriving} progressive selectedNodeIds={selectedNodeIds} onCapturer={onCapturer} />
         <span data-testid="status" className="sr-only">{ready ? 'ready' : 'loading'}</span>
         <StageLoading plan={plan} label={started ? 'Building your apartment…' : 'Opening the studio…'} hidden={shell} />
       </div>

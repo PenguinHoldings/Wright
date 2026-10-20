@@ -231,3 +231,14 @@ export function compileScene(r: ResolvedDesign): SceneModel {
     ],
   }
 }
+
+/**
+ * The scene as seen from inside one room: the whole shell (walls, openings, floors, so doorways
+ * still look onto something) but only that room's furniture, fixtures, styling and lights. On a
+ * phone the rest is most of the build time and none of what is on screen; it arrives when the
+ * visitor moves to its room.
+ */
+export function focusScene(scene: SceneModel, roomId: string): SceneModel {
+  const here = <T extends { roomId: string }>(xs: T[]) => xs.filter((x) => x.roomId === roomId)
+  return { ...scene, items: here(scene.items), fixtures: here(scene.fixtures), decor: here(scene.decor), lights: here(scene.lights) }
+}
