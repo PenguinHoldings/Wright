@@ -33,7 +33,7 @@ dependencies audit clean. What is left needs the owner's accounts or decisions.
 - **Generated furniture models** (`backend/data/generated-web`, 55 MB) are not in git, so the
   deployed API shows those products as plain shapes. Upload them to R2 to show them.
 - **Payments** are not built: "unlock" and the designer pass still record intent only.
-- Python dependencies were not scanned for vulnerabilities (pip-audit isn't installed).
+- Python dependencies: checked against OSV on 2026-10-20 (PyJWT, python-multipart and Pillow raised to fixed versions); re-check before each deploy.
 
 ## What the app version changed
 
