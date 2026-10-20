@@ -79,6 +79,21 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-10-20 (late) — Light 3D and the A3 design, live on `app`
+
+- **Local branch is `app-clean`** (tracks `origin/app`; same files as the old local `app`, without
+  textures, art or backplates in history). Render follows `app`: a push deploys. Textures, art and
+  backplates live on R2 only (`backend/scripts/upload_assets.py`; `NEXT_PUBLIC_TEXTURE_BASE_URL`).
+- **Light 3D** (`app/viewer/lite/`): plain three.js, one room, drawn on demand, brass-dot callouts that
+  follow the camera. Phone profile (`node e2e/app-walk.mjs <dir> http://localhost:3000 chromium --phone`):
+  tap to room 27 s → 5 s. The Pascal studio (`viewer/Stage.tsx`) remains for bake and the review desk.
+- **A3 design** (owner's pick): full-bleed photo/3D over a paper panel, IBM Plex Mono plan labels, brass.
+  Screens: `components/app/SwipeScreen.tsx`, `components/app/RoomScreen.tsx` (/design), share view,
+  landing, apartment picker, lead sheet. The old configurator and folio sheets are unused on this path.
+- **Designer photos:** a choose step refused by OpenRouter (400) is retried without photographs.
+- **Gotchas:** stop the dev server before `npm run check` (engine timing tests); if a style is missing
+  from a production build, `rm -rf app/.next` (Turbopack served a stale stylesheet once).
+
 ## 2026-10-20 — Branch `app`: Wright as a phone app that stops at the shared design
 
 - **Why:** the owner's test of distribution before the full vision — a free app people share through
