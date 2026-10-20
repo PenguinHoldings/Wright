@@ -286,3 +286,33 @@ def test_a_guest_gets_one_real_room_then_is_asked_to_sign_in(monkeypatch):
     assert err.value.status_code == 401
     monkeypatch.setattr(config, "QUOTAS_ENABLED", False)
     enforce_allowance(db, guest, "plan")  # quotas off: no gate
+
+
+def test_a_refused_request_with_photographs_is_retried_without_them(monkeypatch):
+    from designer import spec
+    from resolver.errors import ResolverFailure
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    calls = []
+
+    def fake(prompt, schema, images):
+        calls.append(len(images))
+        if images:
+            raise ResolverFailure("provider_request", "refused", status_code=400)
+        return {"json": {"concept": "calm"}, "model": "m", "usage": None}
+
+    monkeypatch.setattr(spec, "_openrouter", fake)
+    assert spec.ask("p", {}, ["https://a/1.jpg", "https://a/2.jpg"])["json"] == {"concept": "calm"}
+    assert calls == [2, 0]
+    # A refusal that isn't about the request (credit, auth) is not retried.
+    monkeypatch.setattr(spec, "_openrouter", lambda *a: (_ for _ in ()).throw(ResolverFailure("provider_credits", "no credit", status_code=402)))
+    with pytest.raises(ResolverFailure):
+        spec.ask("p", {}, ["https://a/1.jpg"])
+
+
+def test_photograph_addresses_are_made_valid():
+    from designer.spec import _clean_url
+
+    assert _clean_url("https://shop.store/up/ONIX 60.5×121-Large.jpg") == "https://shop.store/up/ONIX%2060.5%C3%97121-Large.jpg"
+    assert _clean_url("https://cdn.shopify.com/a/b.jpg?v=12&w=800") == "https://cdn.shopify.com/a/b.jpg?v=12&w=800"
+    assert _clean_url("https://x.com/already%20encoded.jpg") == "https://x.com/already%20encoded.jpg"

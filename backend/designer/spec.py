@@ -9,16 +9,29 @@ catalogue and lays the room out; this only reaches a model. Providers, in order:
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
 import subprocess
+from urllib.parse import quote, urlsplit, urlunsplit
 
 import httpx
 
 from resolver.errors import ResolverFailure, classify_resolver_error, provider_status_failure
 
+log = logging.getLogger("wright.designer")
+
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
+# Statuses that mean "this request" (not the key, credit or rate): with photographs attached, the
+# commonest cause is one photograph the provider can't fetch or read.
+REQUEST_REFUSED = {400, 413, 415, 422}
+
+
+def _clean_url(url: str) -> str:
+    """A photograph's address as a valid URL: shops publish names with spaces and "×" in them."""
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@-._~!$&'()*+,;="), quote(parts.query, safe="=&%:@-._~!$'()*+,;/?"), ""))
 DEFAULT_MODEL = "anthropic/claude-sonnet-4.5"
 
 
@@ -53,7 +66,7 @@ def _parse(text: str) -> dict:
 
 def _openrouter(prompt: str, schema: dict, images: list[str]) -> dict:
     model = os.environ.get("DESIGNER_SPEC_MODEL") or DEFAULT_MODEL
-    content = [{"type": "image_url", "image_url": {"url": url}} for url in images[:60]]
+    content = [{"type": "image_url", "image_url": {"url": _clean_url(url)}} for url in images[:60]]
     content.append({"type": "text", "text": _instructions(prompt, schema)})
     # usage.include asks OpenRouter for the call's cost in dollars beside the token counts.
     payload = {"model": model, "messages": [{"role": "user", "content": content}], "temperature": 0.4, "max_tokens": 8000, "usage": {"include": True}}
@@ -62,6 +75,9 @@ def _openrouter(prompt: str, schema: dict, images: list[str]) -> dict:
         with httpx.Client(timeout=240) as client:
             resp = client.post(f"{OPENROUTER_BASE}/chat/completions", json=payload, headers=headers)
         if not resp.is_success:
+            # The provider's own words go to the server log (never to the visitor): without them a
+            # refusal can't be diagnosed from the deployment.
+            log.warning("openrouter %s for %s (%d images): %s", resp.status_code, model, len(images), resp.text[:800])
             raise provider_status_failure(resp.status_code, body=resp.text)
         data = resp.json()
     except ResolverFailure:
@@ -95,6 +111,13 @@ def ask(prompt: str, schema: dict, images: list[str]) -> dict | None:
     call = _openrouter if p == "openrouter" else _claude_cli
     try:
         return call(prompt, schema, images)
+    except ResolverFailure as failure:
+        # A request refused with photographs attached is tried once without them: the designer then
+        # chooses from the products' names and descriptions, and the room still gets designed.
+        if images and failure.status_code in REQUEST_REFUSED:
+            log.warning("designer: retrying without %d photographs after a %s", len(images), failure.status_code)
+            return ask(prompt, schema, [])
+        raise
     except (ValueError, json.JSONDecodeError):
         # An answer that isn't readable JSON: ask once more, saying so.
         return call(f"{prompt}\n\nYour last answer was not valid JSON. Answer again with one valid JSON object.", schema, images)
