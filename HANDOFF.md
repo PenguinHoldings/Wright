@@ -79,6 +79,20 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
 
+## 2026-10-20 — Branch `app`: Wright as a phone app that stops at the shared design
+
+- **Why:** the owner's test of distribution before the full vision — a free app people share through
+  TikTok and Instagram, paid for by an upgrade and by "make this real" leads. `rework` keeps the web
+  version (all its work was committed there as `e0926e4`, local only). Nothing pushed.
+- **Measured** (`node e2e/app-walk.mjs <dir> http://localhost:3000 chromium`, API `wright-api-standin`):
+  a stranger takes **23 taps over 13 screens** before seeing a designed room (stand-in designer; the
+  real one adds about 3 minutes, and production asks for sign-in on the first "Design this room").
+- **Fixed:** share links dropped `designer`, so the friend saw the compiler's furnished home at a
+  different total (EGP 2.67M against 2.27M). Test in `app/lib/share.test.ts`.
+- **Still to do for the app:** the shared page shows a plan and numbers, no picture of the room; share
+  links are 9–15 kB long; the path to the first room; sign-in placement; the look language on screen;
+  WebKit (Safari) not yet run — Playwright needs its WebKit build downloaded.
+
 ## 2026-10-05 (late) — One path: designer-led in every label (review step 1)
 
 After a review of product, readiness and UI (the gaps are in this session's notes to the owner: two
