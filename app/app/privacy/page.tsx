@@ -32,9 +32,6 @@ export default function Privacy() {
         <h2 className={h}>How we use it</h2>
         <p className={p}>To design your rooms, to show the people you share with what you made, and, only when you ask us to make your home real, to call you and introduce you to designers, workshops, contractors or showrooms who can do the work. We share your name, number and design with them only for that request. We do not sell your information.</p>
 
-        <h2 className={h}>Who helps us run Wright</h2>
-        <p className={p}>Our servers and storage are hosted by Render, Supabase and Cloudflare. To design a room, a description of your taste and the room’s plan are sent to an AI model provider (through OpenRouter); your name and number are never sent there.</p>
-
         <h2 className={h}>Removing your information</h2>
         <p className={p}>Signed in, you can delete your account; that removes your saved designs, shared links, “make it real” requests and usage records, and anonymises the rest. {CONTACT ? <>You can also write to <a className="underline" href={`mailto:${CONTACT}`}>{CONTACT}</a> and we will remove anything we hold about you.</> : 'You can also ask us to remove anything we hold about you.'}</p>
       </article>
