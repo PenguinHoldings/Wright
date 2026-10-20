@@ -59,8 +59,13 @@ export function planKitchen(fixtures: SceneFixture[]) {
     if (i === 0) fixed.push({ kind: 'sink', width: 0.8 }, { kind: 'dishwasher', width: 0.6 })
     if (f === hobRun) fixed.push({ kind: 'cooktop', width: 0.75 })
     const rest = Math.max(0, usable - fixed.reduce((s, m) => s + m.width, 0))
-    const left = fill(rest / 2, 'drawers')
-    const right = fill(rest - rest / 2, 'doors')
+    // What's left goes either side of the fixed modules; a remainder too narrow to split goes to
+    // one side, and one too narrow for a module widens the first fixed one — the run always fills
+    // its fixture, so two runs on one wall meet.
+    const split = rest / 2 >= 0.2
+    const left = split ? fill(rest / 2, 'drawers') : []
+    const right = fill(split ? rest - rest / 2 : rest, 'doors')
+    if (!left.length && !right.length && rest > 0 && fixed.length) fixed[0] = { ...fixed[0]!, width: fixed[0]!.width + rest }
     plans.set(f.id, { modules: [...left, ...fixed, ...right], fridge })
   })
   for (const f of uppers) plans.set(f.id, { modules: fill(f.w, 'wall-doors'), fridge: false })

@@ -3,18 +3,20 @@
 import { buildPackage, styleSummary } from '@wright/engine'
 import { Printer } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import Header from '@/components/flow/Header'
 import WrightPackage, { type PackageTab } from '@/components/package/WrightPackage'
 import { track } from '@/lib/analytics'
 import { compiled, useDesign } from '@/lib/design-store'
+import { UNLOCK_EGP, unlockPackage, useUnlocked } from '@/lib/pricing'
+import PageSkeleton from '@/components/PageSkeleton'
 
 const subscribe = () => () => {}
 const TABS: [PackageTab, string][] = [['boq', 'Bill of quantities'], ['drawings', 'Drawings'], ['buying', 'Buying plan'], ['checklists', 'Checklists']]
 
 export default function PackagePage() {
   const client = useSyncExternalStore(subscribe, () => true, () => false)
-  return client ? <Package /> : null
+  return client ? <Package /> : <PageSkeleton step="The Wright package" />
 }
 
 function Package() {
@@ -24,12 +26,17 @@ function Package() {
   const c = useMemo(() => (d ? compiled(d) : null), [d])
   const pkg = useMemo(() => (c ? buildPackage(c.resolved) : null), [c])
   const [tab, setTab] = useState<PackageTab>('boq')
+  const unlocked = useUnlocked()
+  const [justUnlocked, setJustUnlocked] = useState(false)
+  useEffect(() => { track('package_opened', { unlocked }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (!c || !d || !pkg) {
     return <main className="min-h-dvh bg-ground"><Header /><p className="px-5 py-16 text-center text-[14px] text-mute">No design yet. <Link href="/start" className="text-ink underline">Start one</Link>.</p></main>
   }
   const style = d.taste ? styleSummary(d).name : c.resolved.look.name
   const project = `${style} · ${c.resolved.plan.name}`
+  const unlock = () => { unlockPackage('package'); setJustUnlocked(true) }
   const print = () => {
+    if (!unlocked) return unlock()
     track('package_printed', { tab })
     window.print() // every section prints, whatever tab is open
   }
@@ -52,8 +59,17 @@ function Package() {
             <button key={t} data-testid={`pkg-tab-${t}`} onClick={() => setTab(t)} className={`h-9 flex-none rounded-full px-4 ${tab === t ? 'bg-panel text-ink shadow-sm' : 'text-mute'}`}>{label}</button>
           ))}
         </nav>
+        {!unlocked && (
+          <div data-testid="pkg-locked" className="mt-4 flex flex-col gap-3 rounded-2xl bg-panel p-4 shadow-[inset_0_0_0_1px_var(--color-hairline)] sm:flex-row sm:items-center">
+            <p className="tabular min-w-0 flex-1 text-[13px] leading-5 text-ink-soft">
+              <span className="font-medium text-ink">This is a sample of your package.</span> The full one has {pkg.boq.lines.length} priced lines, {pkg.sheets.length} drawings, {pkg.buying.length} things to buy and {pkg.checklists.length} checklists.
+            </p>
+            <button data-testid="pkg-unlock" onClick={unlock} className="tabular h-11 flex-none rounded-full bg-ink px-5 text-[13.5px] font-medium text-panel">Unlock the package — EGP {UNLOCK_EGP.toLocaleString('en-US')}</button>
+          </div>
+        )}
+        {justUnlocked && <p data-testid="pkg-thanks" className="mt-4 rounded-2xl bg-inset px-4 py-3 text-[13px] leading-5 text-ink-soft">Payments aren’t open yet, so the package is yours free as an early user.</p>}
       </div>
-      <WrightPackage c={c} pkg={pkg} project={project} tab={tab} />
+      <WrightPackage c={c} pkg={pkg} project={project} tab={tab} locked={!unlocked} />
     </main>
   )
 }

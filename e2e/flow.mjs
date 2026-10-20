@@ -37,8 +37,9 @@ for (const size of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phon
   await page.click('[data-testid=cta-start]')
   await page.waitForURL(/\/start$/)
   await shot('2-unit')
-  // The ready-made-look path (the unit cards now lead to the taste flow — e2e/taste.mjs).
-  await page.click('[data-testid=skip-to-looks]')
+  // The ready-made looks are no longer offered from the unit step (the product is designer-led: the unit
+  // cards lead to the taste flow, e2e/taste.mjs). The route still answers, and this suite still walks it.
+  await page.goto(`${base}/start/look?plan=compound-3br-165`)
   await page.waitForURL(/\/start\/look/)
   await page.waitForTimeout(500)
   await shot('3-look')

@@ -79,7 +79,7 @@ Each group has a kind — an arrangement pattern the solver knows how to lay (so
 ${patternGuide(world.room.type)}
 A group takes any pieces: what its pattern has no place for stays with the group, by its natural spot. When you want a piece somewhere the pattern wouldn't put it, give it place: relations to try in order — against a wall ({"wall": "window", "along": "any"}), close by another piece of the group by its role ({"by": "sofa"}), beside, facing or flanking one ({"flank": "coffee_table", "side": "left"}), above one on the wall, under a window, in a corner. Give seats on a group with a table.
 
-Pieces: give each a role (its slot) and EITHER query (catalogue search words: material, colour, form — "curved boucle cream sofa") OR custom (made to measure by a Cairo workshop: name, w/d/h in metres, colours by part, material). Choose each piece for this client and this room — its form, material and colour are yours to decide; search the catalogue first and go made-to-measure when nothing there is right. A bookcase, a shelving wall or a display cabinet is a sideboard: say so in its words ("tall oak bookcase", "open shelving for records"). Rugs and art are made to size at a fixed rate. Prefer pieces that can be bought: real catalogue items, or the workshop's.
+Pieces: give each a role (its slot) and EITHER query (catalogue search words: material, colour, form — "curved boucle cream sofa") OR custom (made to measure by a Cairo workshop: name, w/d/h in metres, colours by part, material). Choose each piece for this client and this room — its form, material and colour are yours to decide; search the catalogue first and go made-to-measure when nothing there is right. A bookcase, a shelving wall or a display cabinet is a sideboard: say so in its words ("tall oak bookcase", "open shelving for records"). Rugs and art are made to size at a fixed rate. A media unit gets its television on the wall above it, sized to the unit: specify the unit, never the television. Prefer pieces that can be bought: real catalogue items, or the workshop's.
 Surfaces: search words for floor/walls/ceiling ("honed travertine", "limewash plaster", "moulding scheme", "oak herringbone"). paint: the walls' colour as hex when it matters. soft: cushion colours left to right, curtain colour.
 Styling: floor_plant (h ≥ 1.7 is an olive tree), table_plant, vase, bowl, books, flowers, table_lamp (the room's evening light — on a side table or sideboard), throw (on the sofa). Say on: the role it sits on.
 Keep the room breathing: one clear focal point, a group that holds together, a small family of colours, styling on some surfaces and not all.
@@ -156,13 +156,16 @@ export function fakeSpec(world: RoomWorld, client: Client): DesignSpec {
     ] })
     groups.push({ id: 'focal', kind: 'focal_wall', intent: 'Something to look at.', pieces: [{ role: 'sideboard', query: 'low oak sideboard', count: 1, optional: true }] })
   }
-  return DesignSpec.parse({ concept: 'A plain, calm room (made without the designer — no model was available).', rationale: [], groups, styling: [{ kind: 'floor_plant', h: 1.8 }] })
+  return DesignSpec.parse({ concept: 'A plain, calm room to start from: your designer couldn’t be reached just now. Redesign it when they are back.', rationale: [], groups, styling: [{ kind: 'floor_plant', h: 1.8 }] })
 }
 
 /** A model reached by the caller: a prompt (and images) in, a JSON object out — or undefined when there is none. */
-export type AskModel = (prompt: string, images: string[]) => Promise<unknown | undefined>
+export type AskModel = (prompt: string, images: string[], purpose: AskPurpose) => Promise<unknown | undefined>
 
-export type DesignStep = 'planning' | 'searching' | 'choosing' | 'laying out' | 'done'
+/** What a call is for (the backend counts rooms designed and changes in words): a design's plan, its choice from the shops, a change in words, a retry of a badly formed answer. */
+export type AskPurpose = 'plan' | 'choose' | 'revise' | 'retry'
+
+export type DesignStep = 'planning' | 'searching' | 'choosing' | 'revising' | 'laying out' | 'done'
 
 export interface DesignedRoom {
   design: Design
@@ -180,7 +183,9 @@ export interface DesignedRoom {
 export function layOut(design: Design, roomId: string, spec: DesignSpec, client = clientFor(design, roomId)): { design: Design; report: SolveReport } {
   const plan = getPlan(design.plan)
   const room = plan.rooms.find((r) => r.id === roomId)!
-  const s = newSession(worldFor(plan, room), design.grade, tasteFor(design, roomId), client.budget, undefined, { seats: client.seats })
+  // The spec's own dining group says how many sit (the brief's number at first; the client may ask for another since).
+  const seats = spec.groups.find((g) => g.kind === 'dining')?.seats ?? client.seats
+  const s = newSession(worldFor(plan, room), design.grade, tasteFor(design, roomId), client.budget, undefined, { seats })
   // Made-to-measure pieces of an earlier solve of this room are made again from the spec, not kept.
   const old = new Set((design.rooms[roomId]?.arrangement?.placements ?? []).map((p) => p.entry).filter((e): e is string => !!e?.startsWith('custom.')))
   const base = { ...design, custom: (design.custom ?? []).filter((c) => !old.has(c.id)) }
@@ -231,12 +236,12 @@ export function swapPiece(design: Design, roomId: string, slot: string, productI
   return layOut(design, roomId, next)
 }
 
-async function askSpec(ask: AskModel, prompt: string, images: string[]): Promise<DesignSpec | undefined> {
-  const raw = await ask(prompt, images)
+async function askSpec(ask: AskModel, prompt: string, images: string[], purpose: AskPurpose): Promise<DesignSpec | undefined> {
+  const raw = await ask(prompt, images, purpose)
   if (raw === undefined) return undefined
   const first = DesignSpec.safeParse(raw)
   if (first.success) return first.data
-  const again = await ask(`${prompt}\n\nYour last answer didn't match the format: ${first.error.issues.slice(0, 6).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}. Answer again.`, images)
+  const again = await ask(`${prompt}\n\nYour last answer didn't match the format: ${first.error.issues.slice(0, 6).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}. Answer again.`, images, 'retry')
   return again === undefined ? undefined : DesignSpec.parse(again)
 }
 
@@ -261,7 +266,7 @@ export async function designRoom(design: Design, roomId: string, ask: AskModel, 
   const session = () => newSession(worldFor(plan, room), design.grade, profile, client.budget, undefined, { seats: client.seats })
   const designer = designerPrompt(world, client)
   opts.onStep?.('planning')
-  const planned = await askSpec(ask, `${designer}\n\nWrite the design spec for this room.`, opts.images ?? [])
+  const planned = await askSpec(ask, `${designer}\n\nWrite the design spec for this room.`, opts.images ?? [], 'plan')
   let spec = planned ?? fakeSpec(world, client)
   const fake = !planned
   if (planned) {
@@ -269,12 +274,117 @@ export async function designRoom(design: Design, roomId: string, ask: AskModel, 
     const found = matchesFor(session(), planned)
     const photos = opts.photos ? await opts.photos(found) : { images: [] }
     opts.onStep?.('choosing')
-    const chosen = await askSpec(ask, choosePrompt(designer, planned, found, photos.codes ?? photos.images.length), [...(opts.images ?? []), ...photos.images])
+    const chosen = await askSpec(ask, choosePrompt(designer, planned, found, photos.codes ?? photos.images.length), [...(opts.images ?? []), ...photos.images], 'choose')
     spec = markPassedOver(chosen ?? planned, found)
+    // The brief's seats are a requirement of the first design: written into the spec, which the room is laid from.
+    if (client.seats) for (const g of spec.groups) if (g.kind === 'dining') g.seats = Math.max(g.seats ?? 0, client.seats)
   }
   opts.onStep?.('laying out')
   const { design: out, report } = layOut(design, roomId, spec, client)
   opts.onStep?.('done')
   const pieces = spec.groups.flatMap((g) => g.pieces)
   return { design: out, plan: planned ?? spec, spec, report, real: { chosen: pieces.filter((p) => p.product).length, of: pieces.length }, fake }
+}
+
+/** The revise step: the room as it stands, what the client now asks, and how far a change may reach. */
+export function revisePrompt(designer: string, spec: DesignSpec, request: string): string {
+  return `${designer}
+
+THE ROOM AS IT STANDS — your spec, as built (a piece with "product" is a real shop product standing in the room; "workshop": true is being made to measure from its words):
+${JSON.stringify(spec)}
+
+THE CLIENT HAS SEEN THE ROOM AND ASKS: ${JSON.stringify(request.slice(0, 600))}
+
+Revise the spec to do what they ask, as their designer:
+- Change what the request touches and what must follow from it (a table for ten needs ten chairs and a longer rug). Keep everything else exactly as it is, every "product" and "workshop" value included.
+- You cannot see the shops now. For a piece you add or change, write its query words (or a custom piece) and leave "product" out: the solver finds the nearest real product and the client can swap it from photographs. Never write a product id that isn't already in the spec.
+- What they ask now outranks the earlier brief where the two disagree (if they ask for eight seats, the dining group seats eight).
+- If they ask a question, or for nothing you can change in this room, return the spec unchanged.
+- Keep the concept, rewording it only if the idea changed; add one line to rationale: what you changed and why.
+Write the whole spec.`
+}
+
+const NUMBER_WORDS: Record<string, number> = { two: 2, four: 4, six: 6, eight: 8, ten: 10, twelve: 12, fourteen: 14 }
+
+/**
+ * With no model, the two plainest requests are still done by hand: taking a kind of piece out
+ * ("no rug", "remove the armchairs") and the seats at the table ("seat ten"). Anything else needs the designer.
+ */
+export function plainRevise(spec: DesignSpec, request: string): DesignSpec | undefined {
+  const text = request.toLowerCase()
+  const roles = [...new Set(spec.groups.flatMap((g) => g.pieces.map((p) => p.role as string)))]
+  const out = roles.filter((r) => new RegExp(String.raw`\b(no|without|remove|lose|drop|take (out|away)|get rid of)\s+(the\s+|an?\s+|any\s+|all\s+)?(\w+\s+){0,2}?${r.replace(/_/g, '[ _-]?')}s?\b`).test(text))
+  const n = text.match(/\bseats?\s+(?:for\s+)?(\w+)|\b(?:table|dinner|dining)\s+for\s+(\w+)|\b(\w+)\s+(?:seats|people|guests)\b/)
+  const word = n?.[1] ?? n?.[2] ?? n?.[3]
+  const seats = word ? NUMBER_WORDS[word] ?? (/^\d+$/.test(word) ? Number(word) : undefined) : undefined
+  const dines = seats !== undefined && seats >= 2 && seats <= 14 && spec.groups.some((g) => g.kind === 'dining')
+  if (!out.length && !dines) return undefined
+  return { ...spec, groups: spec.groups
+    .map((g) => ({ ...g, ...(dines && g.kind === 'dining' ? { seats } : {}), pieces: g.pieces.filter((p) => !out.includes(p.role)).map((p) => (dines && g.kind === 'dining' && p.role === 'dining_chair' ? { ...p, count: seats! } : p)) }))
+    .filter((g) => g.pieces.length) }
+}
+
+/** What a revision changed, in lines the client can read. */
+export function specChanges(before: DesignSpec, after: DesignSpec): string[] {
+  const byRole = (s: DesignSpec) => {
+    const m = new Map<string, { n: number; what: string }>()
+    for (const p of s.groups.flatMap((g) => g.pieces)) {
+      const x = m.get(p.role) ?? { n: 0, what: '' }
+      m.set(p.role, { n: x.n + p.count, what: x.what + JSON.stringify([p.query, p.custom, p.product]) })
+    }
+    return m
+  }
+  const a = byRole(before), b = byRole(after)
+  const name = (r: string) => r.replace(/_/g, ' ')
+  const lines: string[] = []
+  for (const [r] of a) if (!b.has(r)) lines.push(`Took out the ${name(r)}.`)
+  for (const [r, x] of b) {
+    const was = a.get(r)
+    if (!was) lines.push(`Added a ${name(r)}.`)
+    else if (was.n !== x.n) lines.push(`${name(r)[0]!.toUpperCase()}${name(r).slice(1)}s: ${was.n} → ${x.n}.`)
+    else if (was.what !== x.what) lines.push(`Changed the ${name(r)}.`)
+  }
+  const j = (v: unknown) => JSON.stringify(v ?? null)
+  if (j(before.surfaces) !== j(after.surfaces) || j(before.paint) !== j(after.paint) || j(before.soft) !== j(after.soft)) lines.push('New colours and finishes.')
+  if (j(before.styling) !== j(after.styling)) lines.push('Restyled.')
+  if (!lines.length && j(before.groups) !== j(after.groups)) lines.push('Rearranged.')
+  return lines
+}
+
+export interface RevisedRoom {
+  design: Design
+  spec: DesignSpec
+  /** The solver's report of the new layout (none when nothing changed). */
+  report?: SolveReport
+  /** What changed, a line each; empty when the designer found nothing to change. */
+  changes: string[]
+  /** True when no model answered and the change was made by hand (`plainRevise`). */
+  fake: boolean
+}
+
+/**
+ * Change a designed room in the client's words ("no rug", "seat ten"): the designer revises the spec
+ * the room was laid from, and the room is laid out again. One model call; a product the designer
+ * hadn't already chosen is never taken from its answer (it can't see the shops here).
+ */
+export async function reviseRoom(design: Design, roomId: string, request: string, ask: AskModel, opts: { onStep?: (step: DesignStep) => void; client?: Client } = {}): Promise<RevisedRoom> {
+  const spec = roomSpec(design, roomId)
+  const plan = getPlan(design.plan)
+  const room = plan.rooms.find((r) => r.id === roomId)
+  if (!room || !spec) throw new Error('This room has no designer’s spec to change.')
+  // The designer is told the seats the room has now, not the first brief's (the client may have changed them since).
+  const brief = opts.client ?? clientFor(design, roomId)
+  const client = { ...brief, seats: spec.groups.find((g) => g.kind === 'dining')?.seats ?? brief.seats }
+  opts.onStep?.('revising')
+  const revised = await askSpec(ask, revisePrompt(designerPrompt(worldFor(plan, room), client), spec, request), [], 'revise')
+  const next = revised ?? plainRevise(spec, request)
+  if (!next) throw new Error('Your designer can’t be reached to change the room in words just now. Tap a piece to swap it instead.')
+  const known = new Set(spec.groups.flatMap((g) => g.pieces.map((p) => p.product)))
+  for (const p of next.groups.flatMap((g) => g.pieces)) if (p.product && !known.has(p.product)) p.product = undefined
+  const changes = specChanges(spec, next)
+  if (!changes.length) return { design, spec, changes, fake: !revised }
+  opts.onStep?.('laying out')
+  const { design: out, report } = layOut(design, roomId, next, client)
+  opts.onStep?.('done')
+  return { design: out, spec: next, report, changes, fake: !revised }
 }

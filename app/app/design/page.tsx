@@ -22,7 +22,7 @@ const subscribe = () => () => {}
 export default function DesignPage() {
   // Client-only: the design lives in the browser until the user saves or shares it.
   const client = useSyncExternalStore(subscribe, () => true, () => false)
-  if (!client) return null
+  if (!client) return <main className="fixed inset-0 grid place-items-center bg-ground"><p className="text-[13.5px] font-medium text-ink">Opening your design…</p></main>
   boot()
   return <Configurator />
 }

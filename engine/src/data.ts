@@ -2,6 +2,7 @@
  * The shipped data (built by `npm run data` from src/authoring), validated on load.
  */
 import { z } from 'zod'
+import { withRoomChoices } from './layout/auto'
 import catalogJson from '../../data/catalog.json'
 import looksJson from '../../data/looks.json'
 import sizesJson from '../../data/ikea-sizes.json'
@@ -17,7 +18,7 @@ const catalogFile = CatalogFile.parse(catalogJson)
 export const PRICE_SNAPSHOT = catalogFile.snapshot
 export const CATALOG: readonly CatalogEntry[] = catalogFile.entries
 export const LOOKS: readonly Look[] = z.array(Look).parse(looksJson)
-export const PLANS: readonly Plan[] = z.array(Plan).parse(plansJson)
+export const PLANS: readonly Plan[] = z.array(Plan).parse(plansJson).map(withRoomChoices)
 
 /**
  * The open pool: every other IKEA product with a 3D model and a size. The designer chooses from it

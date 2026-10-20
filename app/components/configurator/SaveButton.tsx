@@ -56,7 +56,7 @@ export default function SaveButton() {
   )
 }
 
-function SignInSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SignInSheet({ open, onClose, title = 'Save your design', after = 'tap Save again once you’re back' }: { open: boolean; onClose: () => void; title?: string; after?: string }) {
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -67,10 +67,10 @@ function SignInSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
     try { await sendMagicLink(email.trim()); setSent(true) } catch (err) { setError((err as Error).message) } finally { setBusy(false) }
   }
   return (
-    <Sheet open={open} onClose={onClose} title="Save your design" subtitle="We’ll email you a sign-in link. No password." testId="signin-sheet">
+    <Sheet open={open} onClose={onClose} title={title} subtitle="We’ll email you a sign-in link. No password." testId="signin-sheet">
       <div className="px-5 pb-6">
         {sent ? (
-          <p className="text-[13.5px] leading-5 text-ink-soft">Check <span className="font-medium text-ink">{email}</span> for the link. Your design stays here while you do — tap Save again once you’re back.</p>
+          <p className="text-[13.5px] leading-5 text-ink-soft">Check <span className="font-medium text-ink">{email}</span> for the link. Your design stays here while you do — {after}.</p>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); void submit() }} className="space-y-3">
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-label="Email" className="h-11 w-full rounded-xl bg-inset px-3.5 text-[14px] outline-none focus:ring-1 focus:ring-ink/30" />

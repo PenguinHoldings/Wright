@@ -55,7 +55,8 @@ def _openrouter(prompt: str, schema: dict, images: list[str]) -> dict:
     model = os.environ.get("DESIGNER_SPEC_MODEL") or DEFAULT_MODEL
     content = [{"type": "image_url", "image_url": {"url": url}} for url in images[:60]]
     content.append({"type": "text", "text": _instructions(prompt, schema)})
-    payload = {"model": model, "messages": [{"role": "user", "content": content}], "temperature": 0.4, "max_tokens": 8000}
+    # usage.include asks OpenRouter for the call's cost in dollars beside the token counts.
+    payload = {"model": model, "messages": [{"role": "user", "content": content}], "temperature": 0.4, "max_tokens": 8000, "usage": {"include": True}}
     headers = {"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}", "Content-Type": "application/json", "X-Title": "Wright"}
     try:
         with httpx.Client(timeout=240) as client:

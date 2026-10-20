@@ -283,8 +283,44 @@ export const mouldingRecipe: Recipe = {
   constraints: [],
 }
 
+/**
+ * A built-in bathtub along a wall: a floor and four walls (so it is hollow, not a block), a deck
+ * mixer at the head. Its back (−z) long side sits against the wall.
+ */
+export const bathtubRecipe: Recipe = {
+  version: 1, name: 'Bathtub', description: 'A built-in bathtub with a mixer.',
+  parameters: [p('width', 'Length', 1.7, 1.4, 1.9, { axis: 'x' }), p('depth', 'Width', 0.75, 0.65, 0.9, { axis: 'z' }), p('height', 'Height', 0.56, 0.45, 0.65, { axis: 'y' }), p('wall', 'Wall', 0.07, 0.04, 0.1)],
+  slots: [{ id: 'ceramic', label: 'Tub', color: '#f4f2ee' }, { id: 'metal', label: 'Fittings', color: '#bfbfbd', finish: 'metal' }],
+  parts: [
+    { id: 'shell', label: 'Shell', count: 1, shapes: [
+      { id: 'floor', primitive: 'roundedBox', slot: 'ceramic', radius: 0.01, size: ['width', 0.14, 'depth'], position: [0, 0.07, 0] },
+      { id: 'back', primitive: 'roundedBox', slot: 'ceramic', radius: 0.02, size: ['width', 'height', 'wall'], position: [0, half('height'), sub(half('wall'), half('depth'))] },
+      { id: 'front', primitive: 'roundedBox', slot: 'ceramic', radius: 0.02, size: ['width', 'height', 'wall'], position: [0, half('height'), sub(half('depth'), half('wall'))] },
+      { id: 'head', primitive: 'roundedBox', slot: 'ceramic', radius: 0.02, size: ['wall', 'height', 'depth'], position: [sub(half('wall'), half('width')), half('height'), 0] },
+      { id: 'foot', primitive: 'roundedBox', slot: 'ceramic', radius: 0.02, size: ['wall', 'height', 'depth'], position: [sub(half('width'), half('wall')), half('height'), 0] },
+    ] },
+    { id: 'fittings', label: 'Fittings', count: 1, shapes: [
+      { id: 'mixer', primitive: 'cylinder', slot: 'metal', size: [0.035, 0.2, 0.035], position: [add(mul(-0.5, 'width'), 0.035), add('height', 0.1), 0] },
+      { id: 'spout', primitive: 'box', slot: 'metal', size: [0.16, 0.025, 0.03], position: [add(mul(-0.5, 'width'), 0.11), add('height', 0.19), 0] },
+    ] },
+  ],
+  constraints: [],
+}
+
+/** A television on the wall: a slim dark case and a glossy screen, hung by its lower edge. */
+export const tvRecipe: Recipe = {
+  version: 1, name: 'Television', description: 'A wall-mounted flat screen.',
+  parameters: [p('width', 'Width', 1.23, 0.7, 2.0, { axis: 'x' }), p('depth', 'Depth', 0.05, 0.03, 0.1, { axis: 'z' }), p('height', 'Height', 0.71, 0.4, 1.2, { axis: 'y' })],
+  slots: [{ id: 'frame', label: 'Case', color: '#141416' }, { id: 'screen', label: 'Screen', color: '#07080a' }],
+  parts: [{ id: 'set', label: 'Set', count: 1, shapes: [
+    { id: 'case', primitive: 'roundedBox', slot: 'frame', radius: 0.008, size: ['width', 'height', 'depth'], position: [0, half('height'), half('depth')] },
+    { id: 'screen', primitive: 'box', slot: 'screen', size: [sub('width', 0.02), sub('height', 0.02), 0.004], position: [0, half('height'), add('depth', 0.002)] },
+  ] }],
+  constraints: [],
+}
+
 export const DECOR_RECIPES = {
   block: blockRecipe, palm: palmRecipe, ground: groundRecipe, backplate: backplateRecipe, wc: wcRecipe, shower: showerRecipe, bedding: beddingRecipe,
-  curtain: curtainRecipe, cushion: cushionRecipe, plant: plantRecipe, table_lamp: tableLampRecipe, vase: vaseRecipe, throw: throwRecipe, moulding: mouldingRecipe,
+  curtain: curtainRecipe, cushion: cushionRecipe, plant: plantRecipe, table_lamp: tableLampRecipe, vase: vaseRecipe, throw: throwRecipe, moulding: mouldingRecipe, tv: tvRecipe, bathtub: bathtubRecipe,
 } as const
 export type DecorRecipeId = keyof typeof DECOR_RECIPES

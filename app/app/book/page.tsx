@@ -11,12 +11,13 @@ import { useRenders } from '@/lib/renders'
 import { coverFor } from '@/lib/cover'
 import { track } from '@/lib/analytics'
 import { useEffect } from 'react'
+import PageSkeleton from '@/components/PageSkeleton'
 
 const subscribe = () => () => {}
 
 export default function BookPage() {
   const client = useSyncExternalStore(subscribe, () => true, () => false)
-  if (!client) return null
+  if (!client) return <PageSkeleton />
   return <Book />
 }
 

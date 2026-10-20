@@ -14,6 +14,7 @@ from db import get_session
 from designer import fake, llm, spec
 from designer.prompt import build_prompt
 from resolver.errors import ResolverFailure
+from services.allowance import KIND, allowance, cost_usd, enforce_allowance, over_budget
 from services.quota import enforce_global, enforce_quota
 from services.usage import record_usage
 
@@ -31,6 +32,8 @@ class SpecRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=120_000)
     schema_: dict = Field(alias="schema")
     images: list[str] = Field(default_factory=list, max_length=80)
+    # What the call is for: a new design's plan, its choice from the shops, a change in words, a format retry.
+    purpose: str = Field(default="plan", pattern="^(plan|choose|revise|retry)$")
 
 
 @router.post("/designer/spec")
@@ -40,12 +43,14 @@ def designer_spec(
     session: Session = Depends(get_session),
 ):
     """One call of the room designer (engine/src/agent/designer.ts): its prompt in, a JSON spec out.
-    503 when no model is configured — the browser then designs a plain stand-in room itself."""
+    503 when no model is configured or the day's budget is spent — the browser then designs a plain
+    stand-in room itself. 401 for a guest and 402 past the free allowance (services/allowance.py)."""
     if spec.provider() is None:
         raise HTTPException(status_code=503, detail="no designer model configured")
-    if spec.provider() == "openrouter":
-        enforce_quota(session, user.id, "resolver")
-        enforce_global(session, "resolver")
+    enforce_allowance(session, user, req.purpose)
+    enforce_quota(session, user.id, KIND[req.purpose])
+    if over_budget(session):
+        raise HTTPException(status_code=503, detail="the designer's budget for today is spent")
     try:
         out = spec.ask(req.prompt, req.schema_, [u for u in req.images if u.startswith("https://")])
     except ResolverFailure as failure:
@@ -54,8 +59,14 @@ def designer_spec(
         raise HTTPException(status_code=502, detail=str(err)[:300]) from err
     if out is None:
         raise HTTPException(status_code=503, detail="no designer model configured")
-    record_usage(session, user.id, "resolver", meta={"model": out.get("model"), "usage": out.get("usage"), "agent": "room-designer"})
+    record_usage(session, user.id, KIND[req.purpose], cost_usd=cost_usd(out), meta={"model": out.get("model"), "usage": out.get("usage"), "agent": "room-designer", "purpose": req.purpose})
     return {"json": out["json"], "model": out["model"]}
+
+
+@router.get("/designer/allowance")
+def designer_allowance(user: models.User = Depends(get_actor), session: Session = Depends(get_session)):
+    """What this account has used of its free rooms and changes in words."""
+    return allowance(session, user)
 
 
 @router.post("/designer")

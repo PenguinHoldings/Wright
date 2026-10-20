@@ -9,6 +9,8 @@ import {
   type Compiled, type Design, type Grade, type Profile, type Slot, type Surface,
 } from '@wright/engine'
 import type { DesignStep } from '@wright/engine/agent'
+import { track } from './analytics'
+import type { GateCode } from './room-designer'
 import { create } from 'zustand'
 
 const STORAGE_KEY = 'wright.design.v1'
@@ -55,8 +57,13 @@ interface DesignState {
   clearError: () => void
   /** The room the designer is working on, and how far it has got. */
   designing: { roomId: string; step: DesignStep } | null
+  /** Why the designer stopped short of a call (sign in, or the free allowance is used): the app offers the way on. */
+  gate: { code: GateCode; limit?: number } | null
+  closeGate: () => void
   /** Have the designer design (or redesign) one room; the result becomes the design, undoable. */
   designRoom: (roomId: string) => Promise<void>
+  /** Ask the designer to change a designed room in words; the change is previewed (keep or undo). Resolves to what changed. */
+  reviseRoom: (roomId: string, request: string) => Promise<string>
 }
 
 function persist(d: Design | null) {
@@ -91,6 +98,8 @@ export const useDesign = create<DesignState>((set, get) => {
     selection: null,
     error: null,
     designing: null,
+    gate: null,
+    closeGate: () => set({ gate: null }),
 
     start: (planId, lookId, grade) => {
       const d = defaultDesign(planId, lookId, grade)
@@ -160,8 +169,31 @@ export const useDesign = create<DesignState>((set, get) => {
         const { designRoomInApp } = await import('./room-designer')
         const r = await designRoomInApp({ ...d, designer: true }, roomId, (step) => set({ designing: { roomId, step } }))
         commit(r.design)
+        track('room_designed', { room: roomId, standin: r.fake, real: r.real.chosen, pieces: r.real.of })
       } catch (err) {
-        set({ error: `The designer couldn't finish this room: ${(err as Error).message}` })
+        const g = err as { code?: GateCode; limit?: number }
+        if (g.code) { track('designer_gate', { code: g.code, at: 'design' }); set({ gate: { code: g.code, limit: g.limit } }) }
+        else set({ error: `The designer couldn't finish this room: ${(err as Error).message}` })
+      } finally {
+        set({ designing: null })
+      }
+    },
+    reviseRoom: async (roomId, request) => {
+      const d = get().design
+      if (!d) return ''
+      if (get().designing) throw new Error('Your designer is still working — one change at a time.')
+      set({ designing: { roomId, step: 'revising' }, selection: null, error: null })
+      try {
+        const { reviseRoomInApp } = await import('./room-designer')
+        const r = await reviseRoomInApp(d, roomId, request, (step) => set({ designing: { roomId, step } }))
+        if (!r.changes.length) return 'Nothing to change for that. Say what to add, take out or replace.'
+        const summary = r.changes.join(' ')
+        get().propose(r.design, summary)
+        return summary
+      } catch (err) {
+        const g = err as { code?: GateCode; limit?: number }
+        if (g.code) { track('designer_gate', { code: g.code, at: 'change' }); set({ gate: { code: g.code, limit: g.limit } }) }
+        throw err
       } finally {
         set({ designing: null })
       }

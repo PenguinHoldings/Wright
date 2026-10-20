@@ -7,12 +7,14 @@ import { Vector3 } from 'three'
 
 /**
  * Test-only (`?e2e=1`): exposes `window.__wright.project(itemId)` → CSS pixel position of an
- * item on the canvas, so end-to-end tests can tap real 3D objects.
+ * item on the canvas, so end-to-end tests can tap real 3D objects, and `lookAt(eye, target)`
+ * (plan metres: x, y, height) to stand anywhere and look at anything for a visual check.
  */
 export default function E2EProbe({ model }: { model: SceneModel }) {
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
   const gl = useThree((s) => s.gl)
+  const controls = useThree((s) => s.controls) as { setLookAt?: (...n: (number | boolean)[]) => unknown } | null
   useEffect(() => {
     const w = window as unknown as { __wright?: Record<string, unknown> }
     w.__wright = {
@@ -25,7 +27,8 @@ export default function E2EProbe({ model }: { model: SceneModel }) {
         const rect = (gl.domElement as HTMLCanvasElement).getBoundingClientRect()
         return { x: rect.left + ((v.x + 1) / 2) * size.width, y: rect.top + ((1 - v.y) / 2) * size.height, visible: v.z < 1 }
       },
+      lookAt: (eye: [number, number, number], target: [number, number, number]) => controls?.setLookAt?.(eye[0], eye[2], -eye[1], target[0], target[2], -target[1], false),
     }
-  }, [camera, size, gl, model])
+  }, [camera, size, gl, model, controls])
   return null
 }

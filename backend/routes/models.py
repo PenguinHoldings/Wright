@@ -27,6 +27,30 @@ HEADERS = {"Cache-Control": "public, max-age=2592000, immutable"}
 
 MODELS_FILE = BACKEND / "data" / "prices" / "ikea_eg_models.json"
 
+# Textures are most of a model's download (the shapes arrive Draco-compressed). Furniture keeps
+# 1024 px; decoration — a plant, a vase, a bowl, seen small — 512 px (services/glb_slim.py).
+SLIM_CACHE = BACKEND / ".cache" / "models" / "slim"
+FURNITURE_SIDE = 1024
+DECOR_SIDE = 512
+DECOR = re.compile(r"plant|vase|bowl|book|candle|tray|jug|pot", re.I)
+
+
+def _slimmed(path: Path, max_side: int) -> Path:
+    """The same model with its textures capped at `max_side`, made once and kept beside the cache."""
+    out = SLIM_CACHE / str(max_side) / path.name
+    try:
+        if not out.exists() or out.stat().st_mtime < path.stat().st_mtime:
+            from services.glb_slim import slim
+
+            out.parent.mkdir(parents=True, exist_ok=True)
+            tmp = out.with_suffix(".part")
+            tmp.write_bytes(slim(path.read_bytes(), max_side))
+            tmp.replace(out)
+        return out
+    except Exception as exc:  # noqa: BLE001 — never fail a model over its diet
+        log.warning("slim %s: %s", path.name, exc)
+        return path
+
 
 @lru_cache(maxsize=4)
 def _load(mtime: float) -> dict[str, str]:
@@ -61,7 +85,7 @@ def ikea_model(item: str) -> FileResponse:
         tmp = path.with_suffix(".part")
         tmp.write_bytes(resp.content)
         tmp.replace(path)
-    return FileResponse(path, media_type="model/gltf-binary", headers=HEADERS)
+    return FileResponse(_slimmed(path, FURNITURE_SIDE), media_type="model/gltf-binary", headers=HEADERS)
 
 
 # ─── The model library: CC0 Poly Haven scans (scripts/library.mjs) ──────────────────────────
@@ -128,6 +152,8 @@ def pack_glb(gltf: dict, files: dict[str, bytes]) -> bytes:
 # are in the id, because the same product is shown in each look's colours. Tinted on first use.
 
 GENERATED = BACKEND / "data" / "generated"
+# Web copies of the same meshes (scripts/mesh/web.mjs), served first.
+GENERATED_WEB = BACKEND / "data" / "generated-web"
 GENERATED_CACHE = BACKEND / ".cache" / "models" / "generated"
 GENERATED_ID = re.compile(r"^(gen_[a-z0-9_]{2,48}?)_([0-9a-f]{6})([fwmsl])$")
 SURFACE = {"f": (0.95, 0.0), "w": (0.55, 0.0), "m": (0.35, 1.0), "s": (0.5, 0.0), "l": (0.6, 0.0)}
@@ -164,7 +190,9 @@ def tint_glb(data: bytes, colour: str, roughness: float, metallic: float) -> byt
 
 def generated_model(model: str) -> FileResponse:
     m = GENERATED_ID.match(model)
-    base = GENERATED / f"{m.group(1) if m else model}.glb"
+    name = f"{m.group(1) if m else model}.glb"
+    # The web copy (Draco, WebP: about a quarter of the size) when it has been made, else the mesh as generated.
+    base = GENERATED_WEB / name if (GENERATED_WEB / name).exists() else GENERATED / name
     if not base.exists():
         raise HTTPException(status_code=404, detail="model not found")
     if not m:
@@ -187,7 +215,7 @@ def library_model(model: str) -> FileResponse:
         raise HTTPException(status_code=404, detail="model not found")
     baked = LIBRARY_BAKED / f"{model}.glb"
     if baked.exists():
-        return FileResponse(baked, media_type="model/gltf-binary", headers=HEADERS)
+        return FileResponse(_slimmed(baked, DECOR_SIDE if DECOR.search(model) else FURNITURE_SIDE), media_type="model/gltf-binary", headers=HEADERS)
     if not spec.get("gltf"):  # a model we built ourselves (scripts/sanitary.mjs) exists only baked
         raise HTTPException(status_code=404, detail="model not found")
     path = LIBRARY_CACHE / f"{model}.glb"

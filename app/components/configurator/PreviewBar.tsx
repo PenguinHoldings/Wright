@@ -12,7 +12,7 @@ export default function PreviewBar() {
   const discard = useDesign((s) => s.discardPreview)
   if (!preview) return null
   return (
-    <div data-testid="preview-bar" className="sheet-in absolute inset-x-3 top-16 z-30 mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-panel p-2 shadow-[0_8px_32px_rgba(28,27,25,0.14)]">
+    <div data-testid="preview-bar" className="sheet-in absolute inset-x-3 top-16 z-30 mx-auto md:right-[432px] flex max-w-md items-center gap-2 rounded-2xl bg-panel p-2 shadow-[0_8px_32px_rgba(28,27,25,0.14)]">
       <div className="flex rounded-full bg-inset p-1 text-[12.5px]">
         <button data-testid="preview-before" onClick={() => setShowBefore(true)} className={`h-8 rounded-full px-3 ${showBefore ? 'bg-panel shadow-sm' : 'text-mute'}`}>Before</button>
         <button data-testid="preview-after" onClick={() => setShowBefore(false)} className={`h-8 rounded-full px-3 ${!showBefore ? 'bg-panel shadow-sm' : 'text-mute'}`}>After</button>

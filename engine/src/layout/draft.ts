@@ -7,7 +7,7 @@
 import { buildWalls, placeOpenings, planArea, wallLength } from '../geometry'
 import { PlanDraft, type Opening, type Plan, type RoomType } from '../types'
 import { registerPlan } from '../data'
-import { autoLayout } from './auto'
+import { autoLayout, withRoomChoices } from './auto'
 
 export interface DraftIssue { room?: string; message: string }
 
@@ -171,7 +171,7 @@ export function planFromDraft(input: PlanDraft): Plan {
   const draft = PlanDraft.parse(input)
   const shell = toPlanShell(draft)
   const layouts = Object.fromEntries(draft.rooms.map((r) => [r.id, [autoLayout(shell, r)]]))
-  return { ...shell, layouts }
+  return withRoomChoices({ ...shell, layouts })
 }
 
 const expanded = new Map<string, Plan>()

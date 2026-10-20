@@ -26,7 +26,8 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
   console.log(`\n— ${size.width}×${size.height}`)
   const page = await browser.newPage({ viewport: size, hasTouch: size.width < 800 })
   const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
+  // The message and where it was thrown (the first frames), so a failure says what to look at.
+  page.on('pageerror', (e) => errors.push(`${e.message} @ ${(e.stack ?? '').split('\n').slice(1, 5).map((l) => l.trim().slice(0, 110)).join(' < ')} [on ${page.url().replace(base, '')}]`))
   await page.goto(`${base}/start`)
   await page.evaluate(() => localStorage.clear())
   const t0 = Date.now()

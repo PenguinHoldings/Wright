@@ -13,8 +13,22 @@ during construction, spec changes, weak coordination between trades.**
 
 So Wright is not a 3D toy or a style quiz. It is **a design you are confident in, frozen before
 work starts, that comes with the package a contractor prices and builds from.** Taste and 3D
-are how you get there; the package is what people value, share, and later pay for (likely a
-subscription plus commission — to be decided).
+are how you get there; the package is what people value, share, and pay for.
+
+**What is sold (owner decision, 2026-10-03):**
+- **Free:** taste, the designer doing a first few rooms, swapping pieces, sharing. The designer's
+  model calls are the only thing that costs money per use, so the free tier is an allowance for the
+  life of the account (a few rooms, a number of changes in words), behind sign-in.
+- **Unlock the package — once per apartment:** every room designed, the bill of quantities, the
+  drawings, the buying plan, the checklists. This is the product. It costs nothing to produce (it
+  is compiled in code), so a low conversion is a demand problem, never a runaway bill.
+- **Designer pass — monthly, cancel any time:** changes and redesigns without counting (under fair
+  use), for the few who pass the allowance or work on several apartments. Build it only if people
+  hit the allowance.
+- **Commission on orders:** later; it needs partners. Count buy-link clicks meanwhile.
+Payments are not built. The unlock and pass buttons record intent (`unlock_clicked`,
+`pass_clicked`) and early users get the package free. Prices and allowances are placeholders
+(`app/lib/pricing.ts`, `backend/config.py`).
 
 **The gap nobody fills:** Modsy (3D + human designers) died on designer cost; efreshli and
 Havenly are quiz → human designer → shopping list in ~2 weeks, **furniture only**; IKEA Kreativ

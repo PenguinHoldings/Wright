@@ -78,7 +78,13 @@
       "WebFetch(domain:www.ycombinator.com)",
       "Bash(./.venv/Scripts/python.exe -m uvicorn app:app --port 8000)",
       "Bash(./.venv/Scripts/python.exe -m uvicorn app:app --reload --port 8000)",
-      "Bash(netstat -ano)"
+      "Bash(netstat -ano)",
+      "Bash(npm run data)",
+      "Bash(npm run check)",
+      "Bash(npm run build)",
+      "Bash(python -m sourcing.ikea_models*)",
+      "Bash(node scripts/*)",
+      "Bash(node e2e/*)"
     ]
   }
 }

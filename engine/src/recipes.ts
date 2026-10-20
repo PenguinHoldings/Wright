@@ -502,6 +502,8 @@ export const RECIPES = {
   table_lamp: softened(DECOR_RECIPES.table_lamp),
   vase: softened(DECOR_RECIPES.vase),
   throw: softened(DECOR_RECIPES.throw),
+  tv: softened(DECOR_RECIPES.tv),
+  bathtub: softened(DECOR_RECIPES.bathtub),
   block: softened(DECOR_RECIPES.block),
   palm: softened(DECOR_RECIPES.palm),
   ground: softened(DECOR_RECIPES.ground),

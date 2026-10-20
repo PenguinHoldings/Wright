@@ -7,15 +7,31 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 - **Branch:** `rework` — **local commits not pushed** (a push auto-deploys the live services; ask
   the owner first). **Plan:** `REWORK.md` v3.1 — **every step in §2 is built** (see §7 there).
 - **Where it stands (2026-10-03):** the product is now **designer-led, room by room** — the owner
-  decided the style compiler no longer makes the design (entry below). Slices 1 and 2 are built and
-  checked in the browser: "Design this room" on an empty room, and swapping a piece from a photo
-  shortlist. Everything is committed locally; last commit `218bb67` plus this handoff.
+  decided the style compiler no longer makes the design (entry below). Slices 1–3 are built and
+  checked in the browser: "Design this room" on an empty room, swapping a piece from a photo
+  shortlist, and changing a room in words. Slices 1–2 are committed locally (`218bb67`, `b7b2160`);
+  **slice 3 and the pricing work (entry below) are in the working tree, not committed** (checks
+  green — the owner hadn't asked for a commit).
+- **What is sold was decided (2026-10-03, REWORK.md §0):** free design up to an allowance → unlock the
+  package once per apartment → an optional monthly designer pass → commission later. Payments are not
+  built; the buttons record intent.
+- **Owner's three pushes (2026-10-03):** (1) product vision — settled as above; (2) performance, towards
+  deployment; (3) data gaps — kitchens and bathrooms are still hard-coded, no TVs. 2 and 3 are under way
+  (entry "Performance and data" below): measure with `node e2e/perf.mjs --gpu --net 10`, fix the biggest
+  number, measure again. **Next there:** the data bundled into the app's script (catalogue + open pool +
+  tags: 314 kB of the 1.6 MB); KTX2 textures; hosting the web copies of the generated meshes
+  (`backend/data/generated-web`, 55 MB, R2) before any deploy that shows them; a television and kitchen
+  appliances as priced products (needs a price source); a bathtub point in the plumbing drawings.
 - **Next, in this order** (the owner has seen this list and not reordered it):
-  1. **Change a room in words** through the designer ("no rug", "seat ten"): a revise call on the
-     stored spec (`roomSpec` → model → `layOut`), from the room card or the composer. The existing
-     composer (`components/configurator/Composer.tsx`, `/api/designer`) is the old look-based agent.
-  2. **The 3D goes blank for 20–30 s** ("Building your apartment…") after every design or swap while
-     every model reloads — the worst thing in the flow. Look at `app/viewer/Stage` `onReady`.
+  1. ~~Change a room in words~~ — built (entry below). Left over: a piece the designer adds or changes
+     in a revision is the solver's nearest match for its words (no choose step, no photographs); and
+     outside a designed room the composer is still the old look-based agent (`/api/designer`).
+  2. **The 3D going blank for 20–30 s after a design or swap — not reproduced (2026-10-03).** With the
+     page visible the scene stays `ready` through a design, a swap, a revision and an undo; new models
+     appear in place. Pascal only reports not-ready on a full load (`sceneReadyKey`, i.e. a new plan).
+     What does blank it: the tab or browser pane being hidden (no animation frames, so the first load
+     never finishes — that is what the earlier session most likely saw), and the first load itself
+     (~12 s in dev). Ask the owner whether he sees it on his screen before spending time here.
   3. **Look language is still on screen:** the header and bottom bar say "Sand & Linen · Super Lux ·
      Change"; the desktop aside says "alternatives in Sand & Linen". Replace with the designer's terms.
   4. **Bedrooms:** `designable` covers master and bedroom, and `fakeSpec` lays them, but the real
@@ -62,6 +78,252 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 - **Windows gotchas:** files are CRLF in the working tree — string patches must normalise line
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
+
+## 2026-10-05 (late) — One path: designer-led in every label (review step 1)
+
+After a review of product, readiness and UI (the gaps are in this session's notes to the owner: two
+products in one app, nothing deployed, no payments, no legal or error pages, thin package data):
+- **Landing** (`app/page.tsx`): "Your own designer for the apartment you're finishing", three steps
+  (apartment, taste, room by room); the pictures are examples and lead to `/start`, not to a look.
+- **Unit step:** the "Pick a ready-made look" link is gone. `/start/look` still answers (old links;
+  `e2e/flow.mjs` goes to it by URL) but nothing in the app leads there. **Still offered and not the
+  designer's path:** "Start from a room you love" (`/start/reference`, part of the buy work) — owner to decide.
+- **Budget step, for a taste design:** says the total includes an allowance for furniture the designer
+  will choose, and no longer names a sofa. The figures themselves are still the compiler's home.
+- **Configurator, in a designer-led home:** the side panel is "Your designer" with what to do; the
+  composer opens with the total so far and only bill questions, and its placeholder follows the room
+  ("Say what to change in this room…"); the bottom bar's "Change" is "Your taste"; an undesigned home
+  says "furniture to come, room by room" instead of "2% priced from real products".
+- "Redesign this room" asks once before replacing the room. The stand-in room's note is in the client's
+  words. The kitchen chooser reads "L-shaped · U-shaped · One wall".
+- **Not done from the review's UI list:** the taste flow's separate visual language, the crowded phone
+  header and bottom bars, the bill-first desktop side panel, the designed-room camera, a tap-to-swap hint on phones.
+
+## 2026-10-05 (night) — Performance as a descent: measure the loss, measure each term, step on the largest
+
+**The loop.** Loss = seconds from pressing Build to the apartment shown, and to it whole
+(`FLOW_WAIT=12000 node e2e/perf.mjs --gpu --net 10 --flow`, three runs). Each term's share is measured by
+switching it off (`--knobs nofx,noshadow,notex,nodecor,noitems`, a test-only `?e2e=1&knobs=` switch in
+`Stage`) and reading how far the number moves; the largest term that can be moved gets the next step; the
+step is kept only if the loss falls. Numbers are on this machine's integrated GPU; runs vary by ±0.3 s.
+
+**Shares of the 4.4 s to show the shell** (return visit, nothing to download):
+| switched off | shown | share |
+|---|---|---|
+| nothing | 4.4 s | — |
+| post-processing | 4.3–4.6 s | none |
+| textures | 4.4–4.5 s | none |
+| shadows | 4.1–4.2 s | 0.3 s |
+| styling (decor) | 3.9–4.0 s | 0.45 s |
+| furniture | 3.6–4.0 s | 0.5 s |
+| furniture and styling | 3.55 s | 0.85 s |
+| all of the above | 3.05 s | 1.35 s |
+
+So 3 s is a floor that even an empty shell pays. Its timeline: canvas at 1.0 s, first GPU frame at 1.24 s,
+shown at 3.9 s, with 52 render pipelines created on the way; the main thread is in script for 1.6 s of an
+empty shell's 2.9 s. The first `requestAdapter()` in a tab takes 677 ms, later ones 5–8 ms.
+
+**Steps taken**
+| step | measured | kept |
+|---|---|---|
+| Fetch the 3D scripts on the look and budget steps | canvas 1.6 → 0.7 s after Build | yes |
+| Fetch the chosen design's models and textures on the budget step | whole 7.5–7.9 → 4.5 s | yes |
+| Lift the 45 fps cap while building | no change | no |
+| Ask for the GPU adapter on the step before | saves the 677 ms first request on a first visit | yes |
+| Styling waits for the shell, then arrives with the furniture | shown 4.2 → 3.7 s, whole unchanged (4.3–4.6 s) | yes |
+| Shadows wait for the shell too | shown −0.3 s, whole +1 to 2 s (every material rebuilt) | no |
+
+**Where the next step is.** The floor: 52 pipelines for an empty shell is one per distinct material and
+pass — merging materials that differ only in colour, or a first frame with flat materials, is the
+steepest direction left. After that the furniture's own 0.5 s (recipes built, then replaced by models
+already in the cache: on a return visit the recipes could be skipped).
+
+**The same loop on data.** Loss = the share of a designed room's products drawn as a plain made-up shape
+(`npx tsx engine/scripts/solver-bench.ts --shapes`: 24–40% on the specs never used for tuning), split by
+slot; and how many real products each slot has to choose from (`npx tsx engine/scripts/pool-gaps.ts`).
+- Largest term: **dining tables** (35 plain across the five unseen blocks; sideboards 32, consoles 18,
+  pendants 17, coffee tables 16). Thinnest slots in the pool: wall art, vanity, bath mirror 0 real products;
+  lounge chair 1; dresser 4; console 6.
+- Step: a table is now chosen by how many it really seats (`seatsAt`, with a seat at each end) instead of
+  a length that put nobody at the ends until ten. **Real tables that seat eight: 1 → 16 of 53; ten: 1 → 4;
+  twelve: still 0.** Kept — but the bench's plain dining tables did not move (12 · 8 · 9 · 3 · 3): in those
+  specs the designer wrote a made-to-measure table, so they are its choice, not a failed lookup. The step
+  helps where the table is found by words (the stand-in room, a revision); the corpus number needs either
+  tables the designer would choose (a classic source: the owner's decision) or specs redone with the choose step.
+- Next by this measure: consoles and dressers (6 and 4 products — IKEA sells both; the snapshot's searches
+  don't ask for them), then a real source for wall art and mirrors.
+
+## 2026-10-05 (later) — The waits: warm-up from the step before, a real loading screen, skeletons
+
+- **Arriving from the budget step is now the measured case** (`node e2e/perf.mjs --gpu --net 10 --flow`:
+  sits on the budget step, presses Build, times from the press; `FLOW_WAIT=12000` for how long it sits,
+  `--nowarm` to compare). At 10 Mbit/s: every model in at **about 4.5 s** after Build (7.5–7.9 s without
+  the warm-up, about 9 s from a direct link); the canvas starts at 0.7 s instead of 1.6 s.
+  - `components/Warm3D.tsx` (on the look and budget steps): in an idle moment, fetches the 3D studio's
+    scripts and the model decoder. `BudgetPicker` also fetches the textures and models of the design the
+    chosen grade builds (`viewer/warm.ts` `warmScene`, 1.5 s after a choice). Both skip browsers asking to
+    save data. The models go through the stage's own queue, so they count as arrived when it mounts.
+  - `<link rel="preconnect">` to the two hosts the decoders come from (`app/layout.tsx`).
+- **What is left is not download:** about 3.4 s between the canvas and the first frame, with everything
+  cached — building the scene and the GPU compiling its shaders. Lifting the 45 fps cap during the build
+  changed nothing (tried, reverted). Fewer distinct materials or KTX2 textures are the ways in.
+- **Loading screen** (`configurator/StageLoading.tsx`): the apartment's own plan draws itself room by room
+  over "Opening the studio…" then "Building your apartment…", and fades out over the 3D. While models
+  arrive, a pill above the room chips counts them ("Bringing in the furniture · 5 of 22"; `Stage`
+  `onStart`, `onArriving`). `data-testid=stage-loading` now stays mounted with `data-hidden`.
+- **No blank screens between pages:** `components/PageSkeleton.tsx` as the route fallback
+  (`app/loading.tsx`) and on the book, buy and package pages before they mount; `/design` has its own
+  quiet fallback. "Build my design" shows "Opening your design…" once pressed.
+- **The designing card** shows which of the four steps the designer is on, and says you can keep looking
+  around while it works.
+- `node e2e/tour.mjs <dir>` photographs every page at phone and desktop size with what each downloads
+  (a landing-page visit is about 180 kB of script; the engine's data is prefetched after, not before).
+
+## 2026-10-05 — Performance and data: measured, then the biggest loss first
+
+**How it is measured** (production build: `bash scripts/build-prod.sh`, then `wright-app-prod` + `wright-api`):
+- `node e2e/perf.mjs --gpu --net 10` — a first visit and a return visit at 10 Mbit/s: what is downloaded by
+  kind, when the apartment is **shown** (the loading cover lifts) and when it is **whole** (every real model
+  in), frame rate, heap. `--gpu` opens a window on the machine's GPU; without it Chromium renders in software.
+- `node e2e/profile.mjs` — where the main thread's time goes on a return visit.
+- `node e2e/look.mjs out.png <room> <eye x,y,z> <target x,y,z>` — stand anywhere and photograph (uses the
+  `?e2e=1` probe's new `lookAt`). `python scripts/glb-info.py a.glb` — what a model is made of.
+
+**The configurator's load, 3-bedroom look design, 10 Mbit/s** (Intel integrated GPU; before → after):
+| | before | after |
+|---|---|---|
+| downloaded | 10.6 MB, 251 requests | 7.4 MB, 228 requests |
+| script | 2.56 MB | 1.64 MB |
+| models | 5.3 MB | 3.7 MB |
+| images | 2.6 MB | 1.8 MB |
+| first visit: apartment on screen | 10.5 s (blank until then) | about 6 s |
+| first visit: every model in | 10.5 s | about 9.4 s |
+| return visit: apartment on screen | 8.6 s | about 4 s |
+
+**What changed**
+- **Only the Pascal node kinds Wright emits are registered** (`app/viewer/bootstrap.ts`: 13 of ~55) and
+  `next.config.ts` `optimizePackageImports` drops the rest (roofs, stairs, ducts and their editor tools):
+  script 2.56 → 1.64 MB. A new kind in `to-pascal.ts` must be added to `bootstrap.ts`.
+- **The apartment is shown before its models arrive** (`app/viewer/assets.ts`, `Stage.tsx`): Pascal draws
+  nothing until every model is in, so each piece now stands as its procedural recipe until its real model has
+  been fetched, then swaps. Models download two at a time until the shell stands (its scripts and textures
+  come first), then six; models already in the browser's cache go into the first build. `Stage` has `onShell`
+  (something to look at) beside `onReady` (whole); the configurator lifts its cover on the first and shows
+  "Bringing in the furniture…" until the second. `data-testid=status` still says `ready` only when whole.
+  The Draco decoder is fetched while the shell builds instead of when the first model lands.
+- **Model textures are slimmed on the server** (`backend/services/glb_slim.py`, `routes/models.py`): the
+  shapes arrive Draco-compressed, so the weight is textures; furniture is capped at 1024 px, decoration
+  (plants, vases, bowls) at 512 px, re-encoded in their own format, cached in `.cache/models/slim`. Needs
+  Pillow (now in `requirements.txt`); without it models are served as they came.
+- **Textures, backplates and wall art as WebP** (`scripts/webp.py` writes `.webp` beside each `.jpg`;
+  `viewer/materials.ts` loads them): roughness maps at 512 px, backplates at 1280 px. Re-run after adding one.
+- `/textures`, `/backplates`, `/art`, `/posters`, `/taste` are cached for 30 days (they were revalidated on
+  every visit); the configurator's links no longer prefetch four other pages.
+- **Generated meshes: web copies** (`node scripts/mesh/web.mjs` → `backend/data/generated-web/`, git-ignored,
+  served first by the model route): Draco + WebP. All 388 made: 298 MB → 55 MB. The originals are
+  untouched. These are the files to host. A designer-made home (five rooms by the stand-in,
+  `npx tsx engine/scripts/designed-home.ts out.json`, opened with `perf.mjs --design out.json`): models
+  5.6 → 2.7 MB, the whole download 9.3 → 6.5 MB, every model in at about 10 s instead of 11–14 s.
+
+**Where the time now goes** (return visit, nothing to download): about 3 s of main thread between the canvas
+and the shell — WebGPU start-up, shader building (three's node materials), texture uploads. Not ours to cut
+cheaply; KTX2 textures (Pascal's loader supports them) are the next step there.
+
+**Data**
+- **Televisions** (`engine/src/decor.ts`, `decor-recipes.ts` `tv`): every media unit gets a wall-mounted set
+  above it, as wide as the unit carries (43, 55, 65 or 75 inches), on the face of the wall; when a window is
+  behind the unit the set stands on the unit instead. Styling, so not priced and not in the buying plan — a
+  television line needs a real price source. The designer is told to specify the unit, never the set.
+  *Seen while checking:* the authored 3-bedroom living room has its media unit under the window.
+- **Kitchens are a choice of shape** (`engine/src/layout/auto.ts` `kitchenShape`, `kitchenVariants`,
+  `withKitchenChoices`; applied to the shipped plans in `data.ts` and to drawn plans in `draft.ts`): L-shaped,
+  U-shaped, galley, one wall — whichever the room takes (doors, standing room), the plan's own layout first
+  so saved designs don't move. `RoomLayouts.tsx` shows the choice in the room view (any room with more than
+  one layout); the bill and package follow (3-bedroom: one wall EGP 2.26M, L 2.32M, U 2.38M).
+  Fixed on the way: an L's leg now starts at the main run (it could leave a gap on a long wall), and a short
+  run fills its width (`viewer/kitchen.ts` — two runs on one wall left a gap).
+- **Bathrooms: walk-in shower or bathtub** (`withBathChoices`, `decor.ts`, recipe `bathtub`): a bathroom
+  at least 2.4 m long offers both in the same chooser; the tub (1.7 m, hollow, with a mixer) goes along a
+  wall into a corner, clear of the door and vanity, and falls back to the shower if no wall takes it. The
+  plumbing drawings still show a shower point for it.
+- **Not done:** appliances and the television as priced products; more than one vanity position.
+
+**Checks:** `npm run check` green (engine 189, app 55), backend 168. The engine suite no longer dies on a
+slow machine: the three long arranger tests give the runner the thread between specs (it took a worker
+silent for a minute for dead — the "Timeout calling onTaskUpdate" error).
+**e2e on the final build:** configurator, flow, save, household and package pass. What doesn't, and why —
+each was also run on a build of the last commit (`b7b2160`) with the same result, so none is from this work:
+- **A page error on the taste page:** "Cannot read properties of null (reading 'addEventListener')", thrown
+  inside react-three-fiber's `Canvas` (`onCreated` → `events.connect(divRef.current)`) when a 3D canvas is
+  taken down while it is still starting — the concepts sheet opened and left at once. It fails `draw.mjs`
+  ("no page errors", both sizes) and shows in `taste.mjs`; with a slow taste backend it sometimes doesn't
+  fire. Nothing is visibly wrong on screen (the canvas is already gone). `draw.mjs` and `package.mjs` now
+  print where a page error was thrown.
+- **`taste.mjs`: "a slider in the configurator changes the home" and "tapping the sofa opens options"** fail
+  since `5420b61`: a taste design now opens on an empty reception for the designer, and the suite still
+  expects the compiler's furnished room. It needs rewriting for the designer-led flow, and the slider check
+  needs a decision on what taste sliders do in a designer-led home.
+- **Run the taste-dependent suites against an API without `TASTE_LLM`.** The local `wright-api` launch config
+  sets `TASTE_LLM=opencode` (a live model): with it `package.mjs` fails "the Design Book is titled with the
+  style" (the model names the style differently each run) and `taste.mjs` and `draw.mjs` can time out
+  waiting for the interview or the concepts. With the variable unset, `package.mjs` passes.
+- The built script shipped, all pages together: 3.82 MB gzipped at `b7b2160`, 2.29 MB now.
+- `progressive` (show the shell first) is on for the configurator only; the taste rounds, the concepts
+  sheet, the review desk and the bake page build with their models as before. Turning it on for the taste
+  rounds made their "building" cover return every round.
+
+## 2026-10-03 (evening) — Pricing: the allowance, the day's budget, unlock and pass as intent tests
+
+- **Measured cost** (token counts of real calls, at Sonnet list price $3 / $15 per million): a room
+  designed ≈ $0.33 (65k in, 9k out; the product photos sent on OpenRouter are extra and unmeasured),
+  a change in words ≈ $0.05. Swaps, the bill and the package cost nothing.
+- **Backend** (`services/allowance.py`, `routes/designer.py`, `config.py`): `/api/designer/spec` takes
+  `purpose` (plan | choose | revise | retry) and records `room_design` / `room_step` / `room_change`
+  with `cost_usd` (the provider's figure, else list price × tokens). Before a call: a guest gets 401
+  `signin` (`DESIGNER_REQUIRES_SIGNIN`); past `FREE_ROOM_DESIGNS` (2) or `FREE_ROOM_CHANGES` (15), counted
+  for the life of the account, 402 `rooms` / `changes`; past `DESIGNER_BUDGET_USD_PER_DAY` (20) across
+  all users, 503 → the app's stand-in room. `GET /api/designer/allowance` reads the counts.
+  `QUOTAS_ENABLED=0` turns all of it off. **There is no paid entitlement yet** — for buyer tests raise
+  the two FREE_ limits in the environment. In development the dev user is never a guest, so the
+  sign-in gate is covered by a test only.
+- **App:** `lib/pricing.ts` (placeholder prices: unlock EGP 7,500, pass EGP 750 a month; `unlockPackage`,
+  `wantPass`, `useUnlocked`). `DesignerGateSheet` answers a gate: sign in, "Unlock the package", or
+  "Designer pass" — a press is recorded and answered with "payments aren't open yet". `/package` shows
+  a **sample** until unlocked (all totals, the first trade's lines, the first drawing, first buying
+  stage, first checklist; the rest counted), and unlocking opens it free for now (a localStorage flag).
+  `e2e/package.mjs` sets the flag to see the whole package.
+- **Funnel events added:** `room_designed`, `room_revise`, `designer_gate`, `package_opened`,
+  `unlock_clicked`, `pass_clicked` (beside `plan_drawn`, `taste_done`, `design_built`, `buy_link`).
+- **Checked:** the bill and the package already price the designer's rooms (a designed reception: 9 of
+  9 placed products in the bill, furniture buying lines 4 → 13). Only the budget step, before any room
+  is designed, still shows the compiler's home.
+- **Verified in the browser** (a temporary API config with the allowance at zero): the rooms gate, the
+  changes gate, the package sample and unlock, and the events landing in `analytics_events`.
+- **Not done:** the Design Book (`/book`) still shows the priced bill to everyone; `scripts/funnel.py`
+  doesn't report the new events; no read of the allowance in the UI ("1 of 2 free rooms left").
+
+## 2026-10-03 (later) — Change a room in words (slice 3)
+
+- **Engine** (`engine/src/agent/designer.ts`): `reviseRoom(design, roomId, request, ask)` — one model
+  call with `revisePrompt` (the designer's prompt, the room's spec as built, the client's words), then
+  `layOut`. A product id the spec didn't already hold is dropped (the designer can't see the shops in
+  this call). `specChanges` writes what changed ("Took out the rug. Dining chairs: 6 → 8.") — that line
+  is the reply, computed in code. With no model, `plainRevise` still does "no <piece>" and "seat N";
+  anything else says the designer can't be reached.
+- **Seats now live in the spec:** `layOut` takes the dining group's `seats` (else the brief's), and
+  `designRoom` writes the brief's seats into the spec — so "seat eight" survives a later swap, and
+  `reviseRoom` tells the designer the room's current seats (the first real run put the brief's six back).
+- **App:** store `reviseRoom` (shows the busy card, then a **preview** — Before / After / Undo / Keep,
+  not a direct commit); `Composer` sends the words to the designer when the room in view has a spec,
+  with its own opening line and chips ("No rug", "Seat eight at the table", "Fewer pieces, more air").
+  No backend change: it is the same `/api/designer/spec` call. `PreviewBar` now centres over the stage
+  on desktop (it overlapped the bill column on a narrow window).
+- **Verified in the browser:** stand-in API — "No rug", "seat eight", keep, and the plain refusal; real
+  designer (`DEV_LLM=claude`, Sonnet) — "make it warmer, swap the two armchairs for one big reading
+  chair, and add a bookcase" in 10–25 s: one chair, a bookcase in a new storage group, warmer floor,
+  walls and curtains, eight seats kept. Tests: engine 186, app 53.
+- **Not done:** no e2e suite covers the room designer (design, swap or revise) — `e2e/designer.mjs` is
+  the old composer; the stand-in API makes one cheap to write.
 
 ## 2026-10-03 — The designer in the app, room by room (journey decided with the owner)
 

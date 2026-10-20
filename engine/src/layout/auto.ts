@@ -322,11 +322,20 @@ function entrance(c: RoomCtx) {
   for (const s of [...SIDES].sort((a, b) => solid(c, b) - solid(c, a))) if (placeAgainst(c, s, { slot: 'console', w: 1.35, d: 0.42, minW: 0.9 })) return
 }
 
-function kitchen(c: RoomCtx) {
-  // Base run on the longest wall without a door; an L on an adjacent wall when there's room.
+export type KitchenShape = 'line' | 'l' | 'u' | 'galley'
+
+/**
+ * Lay a kitchen's cabinet runs in one of the shapes kitchens come in. The main run takes the
+ * longest wall without a door; an L adds a leg on an adjacent wall, a U a leg on both, a galley a
+ * second run on the wall opposite. Returns false (and lays nothing) when the room can't take the
+ * shape: a door in the way, or no room left to stand between the runs.
+ */
+function kitchenShape(c: RoomCtx, shape: KitchenShape): boolean {
   const sides = SIDES.filter((s) => !doorsOn(c, s).length).sort((a, b) => c.length[b] - c.length[a])
   const main = sides[0]
-  if (!main) return
+  if (!main) return false
+  const fixtures: Fixture[] = []
+  const floor: RoomCtx['floor'] = []
   // Cabinet runs are built in modules of at most 3 m (the viewer's cabinet limit; real kitchens
   // are made of modules too): a longer wall becomes equal consecutive runs.
   const run = (side: Side, lo: number, hi: number, upper: boolean) => {
@@ -339,25 +348,64 @@ function kitchen(c: RoomCtx) {
     const w = hi - lo
     const t = (lo + hi) / 2
     const at = against(c, side, t, 0.62)
-    c.fixtures.push({ kind: 'kitchen_base', at: [r2(at[0]), r2(at[1])], rot: FACING[side], w: r2(w), d: 0.62, h: 0.9, elevation: 0 })
+    fixtures.push({ kind: 'kitchen_base', at: [r2(at[0]), r2(at[1])], rot: FACING[side], w: r2(w), d: 0.62, h: 0.9, elevation: 0 })
     // Kitchen runs block the floor like furniture (the slot is only a collision label).
-    c.floor.push({ slot: 'console', box: footprint(at, FACING[side], w, 0.62) })
+    floor.push({ slot: 'console', box: footprint(at, FACING[side], w, 0.62) })
     if (upper && !windowsOn(c, side).some((g) => g.hi > lo && g.lo < hi)) {
       const u = against(c, side, t, 0.35)
-      c.fixtures.push({ kind: 'kitchen_upper', at: [r2(u[0]), r2(u[1])], rot: FACING[side], w: r2(w), d: 0.35, h: 0.75, elevation: 1.5 })
+      fixtures.push({ kind: 'kitchen_upper', at: [r2(u[0]), r2(u[1])], rot: FACING[side], w: r2(w), d: 0.35, h: 0.75, elevation: 1.5 })
     }
   }
+  const clear = (side: Side, lo: number, hi: number) => !c.keepOut.some((k) => overlapArea(footprint(against(c, side, (lo + hi) / 2, 0.62), FACING[side], hi - lo, 0.62), k) > 0.005)
   const len = c.length[main]
   run(main, 0.02, len - 0.02, true)
-  const adj = sides.find((s) => s !== main && s !== OPPOSITE[main])
-  if (adj && c.length[adj] >= 2.2) {
-    // The L starts clear of the main run's depth.
+  // A leg on an adjacent wall starts clear of the main run's depth and is at most 2.4 m long.
+  const leg = (adj: Side): boolean => {
+    if (c.length[adj] < 2.2) return false
     const startsAtLow = (main === 'S' && adj !== 'N') || (main === 'W' && adj !== 'E')
-    const lo = startsAtLow ? 0.64 : 0.02
-    const hi = startsAtLow ? c.length[adj] - 0.02 : c.length[adj] - 0.64
-    const clearOfDoor = !c.keepOut.some((k) => overlapArea(footprint(against(c, adj, (lo + hi) / 2, 0.62), FACING[adj], hi - lo, 0.62), k) > 0.005)
-    if (clearOfDoor) run(adj, lo, Math.min(hi, lo + 2.4), false)
+    const lo = startsAtLow ? 0.64 : Math.max(0.02, c.length[adj] - 0.64 - 2.4)
+    const hi = startsAtLow ? Math.min(c.length[adj] - 0.02, 0.64 + 2.4) : c.length[adj] - 0.64
+    if (!clear(adj, lo, hi)) return false
+    run(adj, lo, hi, false)
+    return true
   }
+  const adjacent = sides.filter((s) => s !== main && s !== OPPOSITE[main])
+  if (shape === 'l') {
+    if (!adjacent[0] || !leg(adjacent[0])) return false
+  } else if (shape === 'u') {
+    // Both legs, and at least 1.1 m to stand in between them.
+    if (adjacent.length < 2 || len < 0.62 * 2 + 1.1 || !leg(adjacent[0]!) || !leg(adjacent[1]!)) return false
+  } else if (shape === 'galley') {
+    const opp = OPPOSITE[main]
+    const between = c.length[adjacent[0] ?? (main === 'S' || main === 'N' ? 'W' : 'S')]
+    if (!sides.includes(opp) || between < 0.62 * 2 + 1.0 || !clear(opp, 0.02, len - 0.02)) return false
+    run(opp, 0.02, len - 0.02, true)
+  }
+  c.fixtures.push(...fixtures)
+  c.floor.push(...floor)
+  return true
+}
+
+function kitchen(c: RoomCtx) {
+  // An L when the room takes one, else a single run.
+  if (!kitchenShape(c, 'l')) kitchenShape(c, 'line')
+}
+
+const KITCHEN_SHAPES: [KitchenShape, string, string][] = [['l', 'l-shape', 'L-shaped'], ['u', 'u-shape', 'U-shaped'], ['galley', 'galley', 'Galley'], ['line', 'one-wall', 'One wall']]
+
+/** Every shape a kitchen room can take, each a layout of its own (id, name, cabinet runs, camera). */
+export function kitchenVariants(plan: Plan, room: Room): LayoutVariant[] {
+  const out: LayoutVariant[] = []
+  const seen = new Set<string>()
+  for (const [shape, id, name] of KITCHEN_SHAPES) {
+    const c = context(plan, room)
+    if (!kitchenShape(c, shape)) continue
+    const key = JSON.stringify(c.fixtures)
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push({ id, name, placements: [], fixtures: c.fixtures, cameras: [cameraFor(c, room.id, room.name)] })
+  }
+  return out
 }
 
 // ─── Cameras ───────────────────────────────────────────────────────────────
@@ -377,6 +425,40 @@ function cameraFor(c: RoomCtx, id: string, label: string): CameraPreset {
   const fov = Math.min(w, h) < 2.5 ? 72 : Math.min(w, h) < 4.5 ? 70 : 66
   return { id, label, eye: [r2(far[0]), r2(far[1]), bed ? 1.5 : 1.55], target: [r2(hero[0]), r2(hero[1]), aim], fov }
 }
+
+/**
+ * A plan whose kitchens are a choice of shape: each kitchen keeps the layouts it has (the first
+ * stays the default, so saved designs don't move) and gains every other shape its room takes.
+ */
+export function withKitchenChoices(plan: Plan): Plan {
+  const runs = (v: LayoutVariant) => JSON.stringify(v.fixtures.map((f) => [f.kind, f.at, f.rot, f.w]))
+  const layouts = { ...plan.layouts }
+  for (const room of plan.rooms.filter((r) => r.type === 'kitchen')) {
+    // The authored L is named like the shapes beside it.
+    const own = (layouts[room.id] ?? []).map((v) => (v.id === 'l-shape' ? { ...v, name: 'L-shaped' } : v))
+    const more = kitchenVariants(plan, room).filter((v) => !own.some((o) => o.id === v.id || runs(o) === runs(v)))
+    if (own.length) layouts[room.id] = [...own, ...more]
+  }
+  return { ...plan, layouts }
+}
+
+/**
+ * A plan whose bathrooms are a choice of walk-in shower or bathtub, where a bathroom is long
+ * enough for a tub (1.7 m and room to stand). The furniture is the same; the styling layer draws
+ * the tub for the layout whose id ends "-tub" (decor.ts).
+ */
+export function withBathChoices(plan: Plan): Plan {
+  const layouts = { ...plan.layouts }
+  for (const room of plan.rooms.filter((r) => r.type === 'bath')) {
+    const own = layouts[room.id] ?? []
+    if (own.length !== 1 || Math.max(room.w, room.h) < 2.4 || Math.min(room.w, room.h) < 1.5) continue
+    layouts[room.id] = [{ ...own[0]!, name: 'Walk-in shower' }, { ...own[0]!, id: `${own[0]!.id}-tub`, name: 'Bathtub' }]
+  }
+  return { ...plan, layouts }
+}
+
+/** Every room that can be laid out more than one way, given its choices. */
+export const withRoomChoices = (plan: Plan): Plan => withBathChoices(withKitchenChoices(plan))
 
 /** An auto-furnished layout for one room of a plan. */
 export function autoLayout(plan: Plan, room: Room, program: Program = {}): LayoutVariant {

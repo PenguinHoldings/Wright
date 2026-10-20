@@ -33,6 +33,10 @@ function mix(hex: string, amount: number): string {
 /** Scanned stone sets shown exactly as photographed (scripts/marble.mjs). */
 const PHOTO_TRUE = new Set(['veined-marble', 'dark-marble'])
 
+/** Measurement only: build every material without its texture maps (Stage's `notex` knob). */
+let plain = false
+export function setPlainMaterials(on: boolean) { plain = on }
+
 export function textureBase(): string {
   const configured = process.env.NEXT_PUBLIC_TEXTURE_BASE_URL
   if (configured) return configured.replace(/\/$/, '')
@@ -79,6 +83,8 @@ function slotLook(slot: SlotDef, hint: SlotHint): SlotLook {
   if (FABRIC.has(slot.id)) return { roughness: slot.id === 'linen' || slot.id === 'pillows' ? 0.95 : 0.88, set: 'fabric-weave', tile: slot.id === 'field' || slot.id === 'border' ? 0.5 : 0.3, normal: 0.7 }
   if (slot.finish === 'wood' || slot.id === 'body' || slot.id === 'trunk') return { roughness: 0.52, set: 'wood-grain', tile: 1.2, normal: 0.35 }
   if (slot.id === 'glass') return { roughness: 0.08, metalness: 0.6 }
+  // A television that is off: black and smooth, but not a mirror of the sky.
+  if (slot.id === 'screen') return { roughness: 0.3 }
   if (slot.id === 'glazing') return { roughness: 0.02, opacity: 0.16 }
   if (slot.id === 'ceramic') return { roughness: 0.1 }
   if (slot.id === 'fronts') return { roughness: 0.38 }
@@ -121,7 +127,7 @@ export function materialBundle(): MaterialBundle {
 
   const refFor = (spec: MaterialSpec): string => {
     const color = spec.color.toLowerCase()
-    if (spec.texture) {
+    if (spec.texture && !plain) {
       // Photographed stone is its own colour: tinting a scan of Carrara just greys it.
       const tint = TINTABLE.has(spec.texture) ? color : PHOTO_TRUE.has(spec.texture) ? '#ffffff' : mix(color, 0.45)
       const id = `wright-${spec.texture}-${tint.slice(1)}-${Math.round(spec.roughness * 100)}-${Math.round((spec.tile ?? 1.2) * 100)}`
@@ -135,14 +141,14 @@ export function materialBundle(): MaterialBundle {
           source: 'workspace',
           surfaces: ['floor', 'wall', 'ceiling', 'furniture'],
           description: `Wright ${spec.texture}`,
-          previewThumbnailUrl: `${dir}/diff.jpg`,
+          previewThumbnailUrl: `${dir}/diff.webp`,
           previewColor: tint,
           preset: {
             // Paint-like finishes take their colour from the finish and only borrow surface
             // relief from the photo; multiplying a grey plaster photo would muddy the paint.
             maps: TINTABLE.has(spec.texture)
-              ? { normalMap: `${dir}/nor.jpg`, roughnessMap: `${dir}/rough.jpg` }
-              : { albedoMap: `${dir}/diff.jpg`, normalMap: `${dir}/nor.jpg`, roughnessMap: `${dir}/rough.jpg` },
+              ? { normalMap: `${dir}/nor.webp`, roughnessMap: `${dir}/rough.webp` }
+              : { albedoMap: `${dir}/diff.webp`, normalMap: `${dir}/nor.webp`, roughnessMap: `${dir}/rough.webp` },
             mapProperties: {
               color: tint, roughness: spec.roughness, metalness: spec.metalness ?? 0,
               repeatX: repeat, repeatY: repeat, rotation: 0, wrapS: 'Repeat', wrapT: 'Repeat',
@@ -177,15 +183,15 @@ export function materialBundle(): MaterialBundle {
     const color = look.photo ? mix(hex.toLowerCase(), 0.3) : hex.toLowerCase()
     const id = `wright-slot-${look.set ?? 'plain'}${look.relief ? '-relief' : ''}-${color.slice(1)}-${Math.round(look.roughness * 100)}-${Math.round((look.metalness ?? 0) * 100)}-${Math.round((look.tile ?? 1) * 100)}-${look.glow ? 'glow' : ''}${look.opacity ? 'clear' : ''}`
     if (!library.has(id)) {
-      const dir = look.set ? `${base}/textures/${look.set}` : null
+      const dir = look.set && !plain ? `${base}/textures/${look.set}` : null
       const repeat = 1 / (look.tile ?? 1)
       const n = look.normal ?? 0.5
       library.set(id, {
         id, label: slot.id, category: 'other', source: 'workspace',
         surfaces: ['furniture'], description: `Wright ${slot.id}`, previewColor: color,
-        previewThumbnailUrl: dir ? `${dir}/diff.jpg` : undefined,
+        previewThumbnailUrl: dir ? `${dir}/diff.webp` : undefined,
         preset: {
-          maps: dir ? (look.relief ? { normalMap: `${dir}/nor.jpg`, roughnessMap: `${dir}/rough.jpg` } : { albedoMap: `${dir}/diff.jpg`, normalMap: `${dir}/nor.jpg` }) : {},
+          maps: dir ? (look.relief ? { normalMap: `${dir}/nor.webp`, roughnessMap: `${dir}/rough.webp` } : { albedoMap: `${dir}/diff.webp`, normalMap: `${dir}/nor.webp` }) : {},
           mapProperties: {
             color, roughness: look.roughness, metalness: look.metalness ?? 0,
             repeatX: repeat, repeatY: repeat, rotation: 0, wrapS: 'Repeat', wrapT: 'Repeat',
@@ -205,7 +211,7 @@ export function materialBundle(): MaterialBundle {
     const name = BACKPLATES[plate % BACKPLATES.length]!
     const id = `wright-backplate-${name}-${Math.round(width * 10)}x${Math.round(height * 10)}`
     if (!library.has(id)) {
-      const url = `${base}/backplates/${name}.jpg`
+      const url = `${base}/backplates/${name}.webp`
       library.set(id, {
         id, label: 'view', category: 'other', source: 'workspace', surfaces: ['furniture'],
         description: 'Wright view', previewThumbnailUrl: url, previewColor: '#bcd0e0',
@@ -230,7 +236,7 @@ export function materialBundle(): MaterialBundle {
     const name = `${look}-${width >= height ? 'l' : 'p'}`
     const id = `wright-art-${name}-${Math.round(width * 100)}x${Math.round(height * 100)}`
     if (!library.has(id)) {
-      const url = `${base}/art/${name}.jpg`
+      const url = `${base}/art/${name}.webp`
       library.set(id, {
         id, label: 'art', category: 'other', source: 'workspace', surfaces: ['furniture'],
         description: 'Wright wall art', previewThumbnailUrl: url, previewColor: '#e7e0d4',

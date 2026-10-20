@@ -36,9 +36,6 @@ export default function StartUnit() {
           <span aria-hidden className="text-[20px]">→</span>
         </Link>
         <p className="mt-8 text-[13px] text-mute">Different layout? We&apos;re adding more compounds — for now, pick the closest.</p>
-        <p className="mt-2 text-[13px] text-mute">
-          Already know the look you want? <Link href={`/start/look?plan=${PLANS[0]!.id}`} data-testid="skip-to-looks" className="text-ink underline underline-offset-2">Pick a ready-made look</Link>
-        </p>
       </section>
     </main>
   )

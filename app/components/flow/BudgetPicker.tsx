@@ -4,10 +4,12 @@ import {
   GRADES, GRADE_LABEL, compile, defaultDesign, entry, fitBudget, look as getLook, plan as getPlan, householdDesign, setTaste, styleSummary, tasteDesign,
   type Design, type FitResult, type Grade, type Household, type Member, type Profile,
 } from '@wright/engine'
+import { Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { egp, useDesign } from '@/lib/design-store'
 import { track } from '@/lib/analytics'
+import Warm3D from '@/components/Warm3D'
 import { forgetCurrentProject } from '@/lib/projects'
 import { withDraft } from '@/lib/draft-store'
 
@@ -48,7 +50,19 @@ export default function BudgetPicker({ planId, lookId, taste, household }: { pla
     return () => clearTimeout(t)
   }, [mode, budget, make])
 
+  // The design this choice builds, fetched ahead: its models and textures are in the browser by the
+  // time Build is pressed (skipped for anyone saving data; restarted when the grade changes).
+  useEffect(() => {
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    const t = setTimeout(() => {
+      const d = mode === 'budget' && fit ? fit.design : withDraft(make(grade))
+      void import('@/viewer/warm').then((m) => m.warmScene(compile(d).scene)).catch(() => {})
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [grade, mode, fit, make])
+  const [going, setGoing] = useState(false)
   const build = () => {
+    setGoing(true)
     const s = useDesign.getState()
     let d: Design = build0(grade)
     if (mode === 'budget' && fit) d = withDraft(fit.design)
@@ -67,7 +81,7 @@ export default function BudgetPicker({ planId, lookId, taste, household }: { pla
   return (
     <section className="mx-auto max-w-4xl px-5 py-10">
       <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[34px]">How far do you want to go?</h1>
-      <p className="mt-2 text-[15px] text-ink-soft">{styleName} in {household ? `${household.members[0].name} and ${household.members[1].name}'s` : 'your'} {plan.name.toLowerCase()}. Totals include finishes, furniture, labour and services.</p>
+      <p className="mt-2 text-[15px] text-ink-soft">{styleName} in {household ? `${household.members[0].name} and ${household.members[1].name}'s` : 'your'} {plan.name.toLowerCase()}. {taste || household ? 'Totals include finishes, labour, services and an allowance for the furniture your designer will choose.' : 'Totals include finishes, furniture, labour and services.'}</p>
 
       <div className="mt-6 inline-flex rounded-full bg-inset p-1 text-[13px]">
         {(['grade', 'budget'] as const).map((m) => (
@@ -87,7 +101,7 @@ export default function BudgetPicker({ planId, lookId, taste, household }: { pla
                 <button data-testid={`grade-${g}`} onClick={() => setGrade(g)} className={`h-full w-full rounded-3xl p-5 text-left ${active ? 'bg-ink text-panel' : 'bg-panel shadow-[inset_0_0_0_1px_var(--color-hairline)]'}`}>
                   <p className="text-[15px] font-semibold">{GRADE_LABEL[g]}</p>
                   <p className="tabular mt-1 text-[22px] font-semibold tracking-[-0.02em]">{egp(info.total)}</p>
-                  <p className={`mt-3 text-[12.5px] leading-5 ${active ? 'text-panel/70' : 'text-mute'}`}>Floor: {info.floor}<br />Sofa: {info.sofa}</p>
+                  <p className={`mt-3 text-[12.5px] leading-5 ${active ? 'text-panel/70' : 'text-mute'}`}>Floor: {info.floor}{!(taste || household) && <><br />Sofa: {info.sofa}</>}</p>
                 </button>
               </li>
             )
@@ -106,9 +120,10 @@ export default function BudgetPicker({ planId, lookId, taste, household }: { pla
         </div>
       )}
 
-      <button data-testid="build" onClick={build} disabled={mode === 'budget' && !fit?.fits} className="mt-8 h-12 w-full rounded-full bg-ink text-[15px] font-medium text-panel disabled:opacity-40 md:w-auto md:px-8">
-        Build my design
+      <button data-testid="build" onClick={build} disabled={going || (mode === 'budget' && !fit?.fits)} className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-medium text-panel disabled:opacity-40 md:w-auto md:px-8">
+        {going ? <><Loader2 className="h-4 w-4 animate-spin" />Opening your design…</> : 'Build my design'}
       </button>
+      <Warm3D />
     </section>
   )
 }

@@ -188,3 +188,79 @@ def test_spec_parse_takes_the_object_out_of_a_reply():
     assert _parse('Here it is:\n```json\n{"a": 1}\n```') == {"a": 1}
     assert _parse('{"a": {"b": 2}} trailing') == {"a": {"b": 2}}
     assert _parse('{"a": [1, 2,], "b": {"c": 1,},}') == {"a": [1, 2], "b": {"c": 1}}
+
+
+# ─── The free allowance and the day's budget (services/allowance.py) ─────────
+
+def _model(monkeypatch, usage=None):
+    from designer import spec
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(spec, "ask", lambda prompt, schema, images: {"json": {"concept": "calm"}, "model": "m", "usage": usage})
+
+
+def _ask(client, purpose, who="allow@wright.local"):
+    return client.post("/api/designer/spec", json={"prompt": "p", "schema": {"type": "object"}, "purpose": purpose}, headers={"X-Dev-User": who})
+
+
+def test_free_allowance_counts_rooms_and_changes_for_the_life_of_the_account(client, monkeypatch):
+    import config
+
+    _model(monkeypatch)
+    monkeypatch.setattr(config, "RATE_PER_MIN", 0)
+    monkeypatch.setattr(config, "FREE_ROOM_DESIGNS", 2)
+    monkeypatch.setattr(config, "FREE_ROOM_CHANGES", 1)
+    who = "rooms@wright.local"
+    assert _ask(client, "plan", who).status_code == 200
+    assert _ask(client, "choose", who).status_code == 200  # the same design's second call is not a room
+    assert _ask(client, "plan", who).status_code == 200
+    third = _ask(client, "plan", who)
+    assert third.status_code == 402 and third.json()["detail"]["code"] == "rooms" and third.json()["detail"]["limit"] == 2
+    assert _ask(client, "revise", who).status_code == 200
+    over = _ask(client, "revise", who)
+    assert over.status_code == 402 and over.json()["detail"]["code"] == "changes"
+    a = client.get("/api/designer/allowance", headers={"X-Dev-User": who}).json()
+    assert a["rooms"] == {"used": 2, "limit": 2} and a["changes"] == {"used": 1, "limit": 1}
+    # Another account is untouched.
+    assert _ask(client, "plan", "other@wright.local").status_code == 200
+
+
+def test_follow_up_calls_need_a_design_or_change_before_them(client, monkeypatch):
+    import config
+
+    _model(monkeypatch)
+    monkeypatch.setattr(config, "RATE_PER_MIN", 0)
+    assert _ask(client, "choose", "steps@wright.local").status_code == 429
+
+
+def test_the_days_budget_turns_the_designer_off_and_cost_is_recorded(client, monkeypatch):
+    import config
+    from services.allowance import cost_usd
+
+    monkeypatch.setattr(config, "RATE_PER_MIN", 0)
+    monkeypatch.setattr(config, "FREE_ROOM_DESIGNS", 50)
+    monkeypatch.setattr(config, "DESIGNER_BUDGET_USD_PER_DAY", 0.5)
+    # 100k tokens in and 10k out at list price ($3 / $15 per million) is 45 cents; a provider's own figure wins.
+    assert cost_usd({"usage": {"prompt_tokens": 100_000, "completion_tokens": 10_000}}) == 0.45
+    assert cost_usd({"usage": {"prompt_tokens": 100_000, "completion_tokens": 10_000, "cost": 0.2}}) == 0.2
+    assert cost_usd({"usage": None}) is None
+    _model(monkeypatch, {"prompt_tokens": 100_000, "completion_tokens": 10_000})
+    who = "budget@wright.local"
+    assert _ask(client, "plan", who).status_code == 200
+    assert _ask(client, "plan", who).status_code == 200
+    # 90 cents spent against a 50 cent day: the route says "no model" and the app lays out its stand-in.
+    assert _ask(client, "plan", who).status_code == 503
+
+
+def test_guests_are_asked_to_sign_in_for_the_real_designer(monkeypatch):
+    import config
+    import models
+    from fastapi import HTTPException
+    from services.allowance import enforce_allowance
+
+    guest = models.User(email="g@anon.wright.local", auth_provider="anonymous")
+    with pytest.raises(HTTPException) as err:
+        enforce_allowance(None, guest, "plan")
+    assert err.value.status_code == 401 and err.value.detail["code"] == "signin"
+    monkeypatch.setattr(config, "QUOTAS_ENABLED", False)
+    enforce_allowance(None, guest, "plan")  # quotas off: no gate

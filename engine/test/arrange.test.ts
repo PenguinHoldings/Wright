@@ -13,6 +13,12 @@ const solve = (roomType: string, spec: unknown, seats?: number) => {
   const report = solveSpec(s, DesignSpec.parse(spec), (surface, q) => rankFinishes(s, surface as never, q)[0]?.id)
   return { s, report, errors: problems(s).filter((p) => p.severity === 'error').map((p) => p.message), piece: (id: string) => s.world.pieces.find((p) => p.id === id) }
 }
+/** Run a slow thing per file, giving the test runner the thread between files (a worker silent for a minute is taken for dead). */
+const each = async <T>(files: string[], run: (f: string) => T): Promise<T[]> => {
+  const out: T[] = []
+  for (const f of files) { out.push(run(f)); await new Promise((r) => setImmediate(r)) }
+  return out
+}
 const made = (name: string, w: number, d: number, h: number) => ({ name, w, d, h, colors: [{ part: 'main', hex: '#c9ab7c' }] })
 
 describe('the arranger', () => {
@@ -21,16 +27,16 @@ describe('the arranger', () => {
   // regression guards set just under today's numbers, not targets — the tuned set flatters the solver.
   const tuned = all.filter((f) => !/^v\d+-/.test(f)), fresh = all.filter((f) => /^v\d+-/.test(f))
 
-  it('the specs it was tuned on, in their own room: nearly all placed, every room valid, pieces where the pattern wants them', () => {
-    const s = summary(tuned.map((f) => bench(f)))
+  it('the specs it was tuned on, in their own room: nearly all placed, every room valid, pieces where the pattern wants them', async () => {
+    const s = summary(await each(tuned, (f) => bench(f)))
     expect(s.valid).toBe(s.specs)
     expect(s.placed).toBeGreaterThanOrEqual(0.97)
     expect(s.complete / s.specs).toBeGreaterThanOrEqual(0.85)
     expect(s.firstChoice).toBeGreaterThanOrEqual(0.92)
   }, 120_000)
 
-  it('the same specs in a room it was never tuned on: still valid, still well placed — less fits, and it says so', () => {
-    const rows = tuned.map((f) => bench(f, HELD_OUT))
+  it('the same specs in a room it was never tuned on: still valid, still well placed — less fits, and it says so', async () => {
+    const rows = await each(tuned, (f) => bench(f, HELD_OUT))
     const s = summary(rows)
     expect(s.valid).toBe(s.specs)
     expect(s.placed).toBeGreaterThanOrEqual(0.92)
@@ -39,8 +45,8 @@ describe('the arranger', () => {
     for (const r of rows.filter((x) => x.placed < x.asked)) expect(r.why.length, r.name).toBeGreaterThan(0)
   }, 120_000)
 
-  it('specs it has never seen: every room valid in both rooms; placement does not regress', () => {
-    const own = summary(fresh.map((f) => bench(f))), other = summary(fresh.map((f) => bench(f, HELD_OUT)))
+  it('specs it has never seen: every room valid in both rooms; placement does not regress', async () => {
+    const own = summary(await each(fresh, (f) => bench(f))), other = summary(await each(fresh, (f) => bench(f, HELD_OUT)))
     expect(own.valid).toBe(own.specs)
     expect(other.valid).toBe(other.specs)
     expect(own.placed).toBeGreaterThanOrEqual(0.94)

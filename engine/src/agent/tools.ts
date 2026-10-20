@@ -479,12 +479,16 @@ export function pickEntries(s: Session, step: Pick<KitStep, 'slot' | 'query' | '
   }
   const ranked = rankProducts(s, step.slot, step.query ?? '', step.max_w)
   if (step.slot === 'dining_table' && seats) {
-    // The table the brief needs: long enough to seat everyone (about 60 cm a place, ends for 10+).
-    const need = Math.min(3.6, 0.6 * Math.ceil((seats - (seats >= 10 ? 2 : 0)) / 2) + 0.2)
-    const e = ranked.find((x) => (x.dims?.w ?? 0) >= need - 0.05)
-      // Nothing in the catalogue is long enough: the workshop makes it.
-      ?? made({ slot: 'dining_table', name: `Oak table for ${seats}`, w: Math.round(need * 10) / 10, d: 1.0, h: 0.75, colors: [{ part: 'top', hex: '#d8bf94' }, { part: 'base', hex: '#c9ab7c' }], material: 'solid pale oak' })
-    return e ? [e] : []
+    // The table the brief needs: one that seats everyone as chairs are really set round it (`seatsAt`:
+    // about 60 cm a place along the sides, and one at each end of a table deep enough to sit at). It
+    // used to ask for the length of a table with nobody at the ends until ten: an eight-seater had to
+    // be 2.6 m, and one real table in fifty-three was.
+    const real = ranked.find((x) => !!x.dims && seatsAt(x.dims, 0.5).total >= seats)
+    if (real) return [real]
+    // None does: the workshop makes it, a metre deep, so two of the party sit at its ends from eight up.
+    const need = Math.min(3.6, 0.6 * Math.ceil((seats - (seats >= 8 ? 2 : 0)) / 2) + 0.2)
+    const table = made({ slot: 'dining_table', name: `Oak table for ${seats}`, w: Math.round(need * 10) / 10, d: 1.0, h: 0.75, colors: [{ part: 'top', hex: '#d8bf94' }, { part: 'base', hex: '#c9ab7c' }], material: 'solid pale oak' })
+    return table ? [table] : []
   }
   const out = ranked.slice(0, 1)
   const area = (e: CatalogEntry) => (e.dims?.w ?? 1) * (e.dims?.d ?? 1)

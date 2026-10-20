@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { compileScene, resolveDesign } from '../src'
-import { clientFor, designable, designRoom, fakeSpec, roomSpec, shortlistFor, swapPiece, worldFor } from '../src/agent'
+import { clientFor, designable, designRoom, fakeSpec, reviseRoom, roomSpec, shortlistFor, swapPiece, worldFor } from '../src/agent'
 import { plan as getPlan } from '../src/data'
 import { profileFromEvidence, tasteDesign } from '../src/taste'
 
@@ -55,6 +55,50 @@ describe('designer, room by room', () => {
     const back = swapPiece(swapped.design, reception.id, 'coffee_table', null)
     expect(back.design.rooms[reception.id]?.arrangement?.placements.some((p) => p.entry === pick)).toBe(false)
     expect(compileScene(resolveDesign(back.design)).items.some((i) => i.roomId === reception.id && i.slot === 'coffee_table')).toBe(true)
+  }, 60000)
+
+  it('changes a designed room in words: by hand with no model, through the designer with one', async () => {
+    const d = (await designRoom(base(), reception.id, async () => undefined)).design
+    const roles = (x: typeof d) => (x.rooms[reception.id]?.arrangement?.placements ?? []).map((p) => p.slot)
+    expect(roles(d)).toContain('rug')
+
+    // No model: "no rug" and "seat eight" are done by hand; anything else says the designer is needed.
+    const steps: string[] = []
+    const bare = await reviseRoom(d, reception.id, 'No rug please', async () => undefined, { onStep: (s) => steps.push(s) })
+    expect(bare.fake).toBe(true)
+    expect(steps).toEqual(['revising', 'laying out', 'done'])
+    expect(bare.changes).toEqual(['Took out the rug.'])
+    expect(roles(bare.design)).not.toContain('rug')
+    expect(roles(bare.design)).toContain('sofa')
+    const was = roles(d).filter((s) => s === 'dining_chair').length
+    const eight = await reviseRoom(d, reception.id, 'seat eight', async () => undefined)
+    expect(roles(eight.design).filter((s) => s === 'dining_chair').length).toBe(8)
+    expect(was).not.toBe(8)
+    // The new number holds when a piece is swapped afterwards (the room is laid from its spec).
+    const pick = shortlistFor(eight.design, reception.id, 'coffee_table').find((x) => !x.current)!.entry.id
+    expect(roles(swapPiece(eight.design, reception.id, 'coffee_table', pick).design).filter((s) => s === 'dining_chair').length).toBe(8)
+    await expect(reviseRoom(d, reception.id, 'make it warmer', async () => undefined)).rejects.toThrow(/can’t be reached/)
+
+    // A model: its revised spec is laid out; a product it made up is not taken; an unchanged spec changes nothing.
+    const spec = roomSpec(d, reception.id)!
+    let prompt = ''
+    const ask = async (p: string) => {
+      prompt = p
+      return { ...spec, groups: spec.groups.map((g) => ({ ...g, pieces: g.pieces.filter((x) => x.role !== 'floor_lamp').map((x) => (x.role === 'sofa' ? { ...x, query: 'deep green velvet sofa', product: 'ikea.sofa.made-up' } : x)) })) }
+    }
+    const r = await reviseRoom(d, reception.id, 'a green sofa, and lose the lamp', ask)
+    // The designer is told the seats the room has now, so a later change doesn't put the first brief's back.
+    let told = ''
+    await reviseRoom(eight.design, reception.id, 'anything', async (p) => { told = p; return undefined }).catch(() => {})
+    expect(told).toContain('Seats at the dining table: 8')
+    expect(prompt).toContain('THE CLIENT HAS SEEN THE ROOM AND ASKS: "a green sofa, and lose the lamp"')
+    expect(r.fake).toBe(false)
+    expect(r.changes).toEqual(['Took out the floor lamp.', 'Changed the sofa.'])
+    expect(roomSpec(r.design, reception.id)?.groups.flatMap((g) => g.pieces).find((p) => p.role === 'sofa')?.product).toBeUndefined()
+    expect(roles(r.design)).not.toContain('floor_lamp')
+    const same = await reviseRoom(d, reception.id, 'what does the sofa cost?', async () => spec)
+    expect(same.changes).toEqual([])
+    expect(same.design).toBe(d)
   }, 60000)
 
   it('a fake spec is valid for every designed room type', () => {

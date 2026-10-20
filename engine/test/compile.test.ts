@@ -168,3 +168,64 @@ describe('renderBrief', () => {
     expect(b.description.length).toBeLessThan(4000)
   })
 })
+
+describe('styling', () => {
+  it('hangs a television on the wall above every media unit, no wider than the unit', () => {
+    for (const plan of PLANS) {
+      const scene = compile(defaultDesign(plan.id, 'sand-linen', 'super_lux')).scene
+      const units = scene.items.filter((i) => i.slot === 'media_unit')
+      const tvs = scene.decor.filter((d) => d.kind === 'tv')
+      expect(tvs.length).toBe(units.length)
+      for (const unit of units) {
+        const tv = tvs.find((t) => t.roomId === unit.roomId)!
+        expect(tv.model.params!.width).toBeLessThanOrEqual(Math.max(0.96, unit.dims.w + 0.02))
+        expect(tv.elevation).toBeGreaterThan(unit.dims.h)
+        expect(Math.hypot(tv.at[0] - unit.at[0], tv.at[1] - unit.at[1])).toBeLessThan(unit.dims.d / 2 + 0.01)
+      }
+    }
+    expect(PLANS.some((p) => compile(defaultDesign(p.id, 'sand-linen', 'super_lux')).scene.decor.some((d) => d.kind === 'tv'))).toBe(true)
+  })
+})
+
+describe('rooms with more than one layout', () => {
+  it('a kitchen offers the shapes its room takes, each a valid layout that changes the bill', () => {
+    for (const plan of PLANS) {
+      const kitchen = plan.rooms.find((r) => r.type === 'kitchen')!
+      const variants = plan.layouts[kitchen.id]!
+      expect(variants.length).toBeGreaterThan(1)
+      expect(new Set(variants.map((v) => v.id)).size).toBe(variants.length)
+      const totals = variants.map((v) => totalOf(setLayout(defaultDesign(plan.id, 'sand-linen', 'super_lux'), kitchen.id, v.id)))
+      // More cabinet run costs more: no two shapes price the same.
+      expect(new Set(totals).size).toBe(totals.length)
+      for (const v of variants) {
+        const bases = v.fixtures.filter((f) => f.kind === 'kitchen_base')
+        expect(bases.length).toBeGreaterThan(0)
+        // Every run stands inside the room.
+        for (const f of bases) {
+          expect(f.at[0]).toBeGreaterThan(kitchen.x - 0.01)
+          expect(f.at[0]).toBeLessThan(kitchen.x + kitchen.w + 0.01)
+          expect(f.at[1]).toBeGreaterThan(kitchen.y - 0.01)
+          expect(f.at[1]).toBeLessThan(kitchen.y + kitchen.h + 0.01)
+        }
+      }
+    }
+  })
+
+  it('a bathroom long enough for one offers a bathtub in place of the walk-in shower', () => {
+    const plan = PLANS[0]!
+    const bath = plan.rooms.find((r) => r.type === 'bath' && plan.layouts[r.id]!.length > 1)!
+    expect(plan.layouts[bath.id]!.map((v) => v.name)).toEqual(['Walk-in shower', 'Bathtub'])
+    const kinds = (layout?: string) => {
+      const d = defaultDesign(plan.id, 'sand-linen', 'super_lux')
+      return compile(layout ? setLayout(d, bath.id, layout) : d).scene.decor.filter((x) => x.roomId === bath.id).map((x) => x.kind)
+    }
+    expect(kinds()).toContain('shower')
+    expect(kinds()).not.toContain('bathtub')
+    const tub = kinds(plan.layouts[bath.id]![1]!.id)
+    expect(tub).toContain('bathtub')
+    expect(tub).not.toContain('shower')
+    expect(tub).toContain('wc')
+    // A guest WC is never offered one.
+    for (const r of plan.rooms.filter((x) => x.type === 'guest_wc')) expect(plan.layouts[r.id]!.length).toBe(1)
+  })
+})

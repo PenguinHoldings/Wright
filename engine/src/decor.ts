@@ -37,6 +37,10 @@ const SLATS = 0.22
 const MATTRESS = 0.22
 
 const r2 = (n: number) => Math.round(n * 100) / 100
+/** A bathroom layout whose id ends so has a bathtub where the other has the walk-in shower (layout/auto.ts). */
+export const TUB_LAYOUT = '-tub'
+/** Screen widths of the common sizes, widest first: 75, 65, 55 and 43 inches. */
+const TV_WIDTHS = [1.67, 1.45, 1.23, 0.96]
 const HABITABLE = ['reception', 'living', 'master', 'bedroom']
 
 type Level = 'minimal' | 'normal' | 'layered'
@@ -202,6 +206,25 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       b.asset = libraryAsset('wright_basin')
       b.dims = LIBRARY.wright_basin.dims
     }
+    if (a.slot === 'media_unit') {
+      // The television the unit is there for: on the wall above it, as wide a screen as the unit
+      // carries (43, 55, 65 or 75 inches; a 16:9 picture and a finger of case around it).
+      const w = TV_WIDTHS.find((x) => x <= a.dims.w + 0.02) ?? TV_WIDTHS[TV_WIDTHS.length - 1]!
+      // On the face of the wall behind the unit (walls have thickness, centred on the plan line).
+      const behind = walls.map((wl) => {
+        const horizontal = wl.start[1] === wl.end[1]
+        const [lo, hi] = horizontal ? [Math.min(wl.start[0], wl.end[0]), Math.max(wl.start[0], wl.end[0])] : [Math.min(wl.start[1], wl.end[1]), Math.max(wl.start[1], wl.end[1])]
+        const along = horizontal ? a.at[0] : a.at[1]
+        // How far back from the unit's centre the wall's line is, along the way the unit faces away from.
+        const gap = horizontal ? (a.at[1] - wl.start[1]) * f[1] : (a.at[0] - wl.start[0]) * f[0]
+        return { id: wl.id, horizontal, gap, thickness: wl.thickness, ok: Math.abs(horizontal ? f[1] : f[0]) > 0.9 && along >= lo && along <= hi && gap > 0 && gap < a.dims.d / 2 + 0.6 }
+      }).filter((x) => x.ok).sort((x, y) => x.gap - y.gap)[0]
+      // A window behind the unit: the set stands on the unit instead of hanging across the glass.
+      const glazed = !!behind && openings.some((o) => o.type === 'window' && o.wallId === behind.id && Math.abs((behind.horizontal ? o.at[0] - a.at[0] : o.at[1] - a.at[1])) < (o.width + w) / 2)
+      const out = glazed ? 0.05 : behind ? behind.gap - behind.thickness / 2 - 0.005 : a.dims.d / 2 - 0.02
+      const back: Vec2 = [a.at[0] - f[0] * out, a.at[1] - f[1] * out]
+      add(a.roomId, 'tv', model('tv', { width: w, height: r2(w * 0.5625 + 0.02), depth: 0.05 }, { frame: '#141416', screen: '#07080a' }), back, a.rot, r2(a.dims.h + (glazed ? 0.05 : 0.22)))
+    }
     // Automatic lamps, unless the designer chose this room's lamps themselves.
     const ownLamps = r.design.rooms[a.roomId]?.arrangement?.styling?.some((st) => st.kind === 'table_lamp')
     if ((a.slot === 'nightstand' || a.slot === 'side_table') && !ownLamps) {
@@ -296,7 +319,27 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
       return !boxes.some((b) => Math.min(b.x1, box.x1) - Math.max(b.x0, box.x0) > 0 && Math.min(b.y1, box.y1) - Math.max(b.y0, box.y0) > 0) &&
         !doors.some((o) => Math.hypot(o.at[0] - c[0], o.at[1] - c[1]) < clear)
     }
-    if (room.type === 'bath' && Math.min(room.w, room.h) >= 1.6) {
+    // A bathtub where the client chose one (the room's "-tub" layout) and a wall takes it; else the shower.
+    let tub = false
+    if (room.type === 'bath' && x.layout.id.endsWith(TUB_LAYOUT)) {
+      const runs: [Vec2, Vec2, number][] = [
+        [[room.x, room.y + 0.4], [room.w, 0], 0], [[room.x, room.y + room.h - 0.4], [room.w, 0], 180],
+        [[room.x + 0.4, room.y], [0, room.h], 90], [[room.x + room.w - 0.4, room.y], [0, room.h], 270],
+      ]
+      for (const [start, run, rot] of runs) {
+        const len = run[0] || run[1]
+        // Into a corner first: from either end of the wall.
+        for (const t of [0.87, len - 0.87]) {
+          const c: Vec2 = run[0] ? [start[0] + t, start[1]] : [start[0], start[1] + t]
+          if (tub || len < 1.74 || !free(c, 1.7, 0.76, rot, 1.2)) continue
+          add(room.id, 'bathtub', model('bathtub', { width: 1.7, depth: 0.75, height: 0.56 }, { ceramic: '#f4f2ee', metal: pal.rod }), c, rot, 0)
+          boxes.push(footprint(c, rot, 1.8, 0.9))
+          tub = true
+        }
+        if (tub) break
+      }
+    }
+    if (room.type === 'bath' && !tub && Math.min(room.w, room.h) >= 1.6) {
       // Corners, as (centre offset, rotation): see decor-recipes.ts showerRecipe for the frame.
       const s = 0.45
       const corners: [Vec2, number][] = [

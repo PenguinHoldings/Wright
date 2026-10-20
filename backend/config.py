@@ -96,6 +96,22 @@ QUOTA_PER_DAY = {
 # Burst limit across all metered actions, per rolling minute (0 disables).
 RATE_PER_MIN = _env_int("RATE_PER_MIN", 30)
 
+# --- The room designer's allowance (pricing model: REWORK.md §0) -----------------------
+# The designer's model calls are the one part of Wright that costs money per use, so the free
+# tier is counted for the life of the account (not per day): a few rooms designed and a number
+# of changes in words. Swaps and the package are computed in code and are never counted.
+# There is no paid entitlement yet — raise these per environment for buyer tests.
+FREE_ROOM_DESIGNS = _env_int("FREE_ROOM_DESIGNS", 2)
+FREE_ROOM_CHANGES = _env_int("FREE_ROOM_CHANGES", 15)
+# Guests get the stand-in room; the real designer starts at sign-in (a guest id can be rotated).
+DESIGNER_REQUIRES_SIGNIN = _env_flag("DESIGNER_REQUIRES_SIGNIN", True)
+# The most the designer may spend across all users in a rolling day, in US dollars. Past it the
+# route answers "no model" and the app lays out its plain stand-in room.
+DESIGNER_BUDGET_USD_PER_DAY = float(os.environ.get("DESIGNER_BUDGET_USD_PER_DAY") or 20)
+# List price per million tokens (in, out), used when the provider doesn't report a cost.
+DESIGNER_USD_PER_M_IN = float(os.environ.get("DESIGNER_USD_PER_M_IN") or 3)
+DESIGNER_USD_PER_M_OUT = float(os.environ.get("DESIGNER_USD_PER_M_OUT") or 15)
+
 # Public share links are bearer capabilities, so every link gets a finite lifetime at issue
 # time.  The value is copied into `share_links.expires_at`; changing this setting affects only
 # future links and never revives or shortens an existing one.

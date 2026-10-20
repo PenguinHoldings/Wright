@@ -24,10 +24,13 @@ for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) 
   console.log(`\n— ${size.width}×${size.height}`)
   const page = await browser.newPage({ viewport: size })
   const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
+  // The message and where it was thrown (the first frames), so a failure says what to look at.
+  page.on('pageerror', (e) => errors.push(`${e.message} @ ${(e.stack ?? '').split('\n').slice(1, 4).map((l) => l.trim().slice(0, 90)).join(' < ')}`))
   // A look design, by deep link, then the package.
   await page.goto(`${base}/design?plan=compound-3br-165&look=quiet-luxury&grade=super_lux`)
   await page.waitForFunction(() => !!localStorage.getItem('wright.design.v1'), null, { timeout: 30000 })
+  // The whole package: a visitor sees a sample of it until they unlock.
+  await page.evaluate(() => localStorage.setItem('wright.unlocked', '1'))
   await page.goto(`${base}/package`)
   await page.waitForSelector('[data-testid=pkg-boq]')
   const lines = await page.$$eval('[data-testid=boq-line]', (xs) => xs.length)

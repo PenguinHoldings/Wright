@@ -13,12 +13,13 @@ import Header from '@/components/flow/Header'
 import { apiFetch } from '@/lib/auth'
 import { compiled, egpFull, useDesign } from '@/lib/design-store'
 import { track } from '@/lib/analytics'
+import PageSkeleton from '@/components/PageSkeleton'
 
 const subscribe = () => () => {}
 
 export default function BuyPage() {
   const client = useSyncExternalStore(subscribe, () => true, () => false)
-  if (!client) return null
+  if (!client) return <PageSkeleton />
   return <Buy />
 }
 

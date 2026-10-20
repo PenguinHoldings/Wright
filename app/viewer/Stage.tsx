@@ -5,12 +5,12 @@ import { emitter, useScene, type AnyNode, type AnyNodeId, type SceneMaterialId }
 import { Viewer, useViewer } from '@pascal-app/viewer'
 import { CameraControls, type CameraControlsImpl } from '@react-three/drei'
 import type { SceneModel } from '@wright/engine'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, Vector3 } from 'three'
-import { registerLibrary } from './materials'
+import { registerLibrary, setPlainMaterials } from './materials'
 import Capture, { type Capturer } from './Capture'
 import E2EProbe from './E2EProbe'
-import { failedAssets, withoutFailed } from './assets'
+import { assetProgress, assetsPending, useAssets, withArrived, withoutFailed } from './assets'
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
 import Atmosphere, { EVENING_RIG, OVERVIEW_RIG, PHOTO_RIG, ROOM_RIG } from './Atmosphere'
 import Mirrors from './Mirrors'
@@ -24,7 +24,20 @@ export interface StageProps {
   model: SceneModel
   view: CameraView
   onTap?: (target: NodeTarget, nodeId: string) => void
+  /** True once the apartment is whole: its shell built and every real model in place. */
   onReady?: (ready: boolean) => void
+  /** True as soon as there is an apartment to look at (real models may still be arriving as recipes). */
+  onShell?: (shown: boolean) => void
+  /** The 3D has started building (its scripts are here): the wait is now for walls and floors. */
+  onStart?: () => void
+  /** How many real models are in, of how many — for saying so while they arrive. */
+  onArriving?: (done: number, total: number) => void
+  /**
+   * Show the apartment before its real models arrive: each piece stands as its recipe until its
+   * model is here, and `onReady` waits for the last of them. Without it the scene is built with
+   * its models and `onReady` is Pascal's own (the first build only).
+   */
+  progressive?: boolean
   /** Pascal node ids to outline as selected. */
   selectedNodeIds?: string[]
   maxFps?: number
@@ -120,18 +133,25 @@ function RoomLights({ model, roomId, photo = false }: { model: SceneModel; roomI
   )
 }
 
-export default function Stage({ model, view, onTap, onReady, selectedNodeIds, maxFps = 45, paused = false, postFx, compare = false, onCapturer, photo = false }: StageProps) {
+export default function Stage({ model, view, onTap, onReady, onShell, onStart, onArriving, progressive = false, selectedNodeIds, maxFps = 45, paused = false, postFx, compare = false, onCapturer, photo = false }: StageProps) {
   // A still sets its GI before Pascal builds the pipeline (it reads the params once).
   useState(() => { if (photo) applySsgi('high', true) })
   const overview = view.kind === 'overview'
   const [e2e] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('e2e'))
-  // Pieces whose real model fails to load fall back to their recipe (no red placeholders).
-  const [failed, setFailed] = useState<Set<string>>(() => new Set())
-  useEffect(() => {
-    let live = true
-    void failedAssets(model).then((f) => { if (live && f.size) setFailed((prev) => (f.size === prev.size && [...f].every((k) => prev.has(k)) ? prev : f)) })
-    return () => { live = false }
-  }, [model])
+  // Measurement only (`?e2e=1&knobs=nofx,noitems,nodecor,notex,noshadow`): leave a part of the scene out to
+  // see what it costs to build (e2e/perf.mjs --knobs). Never set in the product.
+  const [knobs] = useState(() => new Set(e2e ? (new URLSearchParams(window.location.search).get('knobs') ?? '').split(',').filter(Boolean) : []))
+  useState(() => { setPlainMaterials(knobs.has('notex')) })
+  // Real models arrive in the background; until each is here (or if it fails) its piece stands as
+  // its recipe, so there is an apartment to look at long before the last download (assets.ts).
+  const [built, setBuilt] = useState(false)
+  const [stood, setStood] = useState(false) // the shell has been on screen at least once
+  const arrivals = useAssets(model, built)
+  // Models the browser already held land within moments and go into the first build; any that
+  // land later wait for the shell to stand (assets.ts).
+  const [mounted] = useState(() => (typeof performance === 'undefined' ? 0 : performance.now()))
+  const cutoff = stood ? Infinity : mounted + 1500
+  const onBuilt = useCallback((b: boolean) => { setBuilt(b); if (b) setStood(true) }, [])
   const [quality, setQuality] = useState<Quality>('low')
   const [known, setKnown] = useState(false)
   useEffect(() => {
@@ -144,39 +164,66 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
   // two versions round after round (taste S4), where every round would load new ones.
   const light = known && quality === 'low'
   const pascal = useMemo(() => {
-    const m = withoutFailed(model, failed)
+    void arrivals
+    const whole = progressive ? withArrived(model, cutoff) : withoutFailed(model)
+    // Styling waits for the shell (measured: 0.45 s of its build); what is seen through the windows doesn't.
+    const dressed = progressive && !stood ? { ...whole, decor: whole.decor.filter((d) => d.roomId === 'outside') } : whole
+    const m = knobs.size ? { ...dressed, items: knobs.has('noitems') ? [] : dressed.items, decor: knobs.has('nodecor') ? [] : dressed.decor } : dressed
     if (!light) return modelToPascal(m, { overview })
     return modelToPascal({
       ...m,
       items: compare ? m.items.map((i) => (i.asset ? { ...i, asset: null } : i)) : m.items,
       decor: m.decor.map((d) => (d.asset ? { ...d, asset: undefined } : d)),
     }, { overview })
-  }, [model, failed, overview, light, compare])
+  }, [model, arrivals, cutoff, progressive, overview, light, compare, knobs, stood])
+  const complete = useMemo(() => { void arrivals; return !progressive || (stood && !assetsPending(model, cutoff)) }, [model, arrivals, cutoff, progressive, stood])
+  const wasComplete = useRef(complete)
   const applied = useRef<PascalScene | null>(null)
   const [controls, setControls] = useState<CameraControlsImpl | null>(null)
   const [aspectKey, setAspectKey] = useState(0)
   const [readyKey, setReadyKey] = useState(0)
-  const fx = postFx ?? quality !== 'low'
+  const [frameKey, setFrameKey] = useState(0)
+  const fx = knobs.has('nofx') ? false : postFx ?? quality !== 'low'
 
   useEffect(() => {
     // Never wait for the device check before building: it asks the GPU for an adapter while the
     // viewer is creating its device, and holding the scene for it cost ~35 s on a real GPU.
     const full = applyGraph(pascal, applied.current)
     applied.current = pascal
-    if (full) setReadyKey((k) => k + 1)
-  }, [pascal])
+    if (full) { setReadyKey((k) => k + 1); setFrameKey((k) => k + 1) }
+    // The last real models have just gone in: have Pascal settle again before the scene is called whole.
+    else if (complete && !wasComplete.current) setReadyKey((k) => k + 1)
+    wasComplete.current = complete
+  }, [pascal, complete])
+
+  useEffect(() => { onStart?.() }, [onStart])
+  const progress = useMemo(() => { void arrivals; return assetProgress(model) }, [model, arrivals])
+  useEffect(() => { onArriving?.(progress.done, progress.total) }, [progress.done, progress.total, onArriving])
+
+  // Shown: Pascal has built what it was given. Whole: that, and nothing is still on its way — said
+  // a moment late, so the settle requested just above gets to take it back first.
+  useEffect(() => { onShell?.(built) }, [built, onShell])
+  useEffect(() => {
+    if (!progressive) { onReady?.(built); return }
+    if (!(built && complete)) { onReady?.(false); return }
+    const t = setTimeout(() => onReady?.(true), 60)
+    return () => clearTimeout(t)
+  }, [built, complete, readyKey, onReady, progressive])
 
   useEffect(() => {
     const v = useViewer.getState()
     v.setShading('rendered')
     v.setTextures(true)
     v.setEdges('off')
-    v.setShadows(true)
     v.setSceneTheme('studio')
     v.setShowGrid(false)
     v.setShowZones(false)
     v.setWallMode('up')
-  }, [])
+  }, [knobs])
+
+  // Shadows are on from the first frame: turning them on once the shell stood saved 0.3 s to the first
+  // sight of it and cost 1–2 s to the whole (measured) — every material is built again to receive them.
+  useEffect(() => { useViewer.getState().setShadows(!knobs.has('noshadow')) }, [knobs])
 
   // The dollhouse reads as an architect's model with fine linework; room views stay photographic.
   useEffect(() => {
@@ -265,7 +312,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
     void c.setLookAt(...toWorld(eye), ...toWorld(target), true)
     // Only re-frame when the requested view changes, not on every design edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomKey, model.planId, controls, aspectKey, readyKey, compare])
+  }, [roomKey, model.planId, controls, aspectKey, frameKey, compare])
 
   return (
     <div className="absolute inset-0 touch-none">
@@ -276,7 +323,7 @@ export default function Stage({ model, view, onTap, onReady, selectedNodeIds, ma
         maxFps={maxFps}
         renderPaused={paused}
         sceneReadyKey={readyKey}
-        onSceneReadyChange={onReady}
+        onSceneReadyChange={onBuilt}
         defaultRender={{ shading: 'rendered', textures: true }}
       >
         <CameraControls
