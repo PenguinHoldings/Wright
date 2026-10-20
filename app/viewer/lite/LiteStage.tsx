@@ -8,7 +8,7 @@
 import type { SceneModel } from '@wright/engine'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
-  Color, DirectionalLight, Group, HemisphereLight, NeutralToneMapping, PerspectiveCamera, PMREMGenerator, PointLight, Raycaster, Scene, SRGBColorSpace, Vector2, WebGLRenderer, type Object3D,
+  Color, DirectionalLight, Group, HemisphereLight, NeutralToneMapping, PerspectiveCamera, PMREMGenerator, PointLight, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -30,7 +30,12 @@ export interface LiteStageProps {
   onStart?: () => void
   onArriving?: (done: number, total: number) => void
   onCapturer?: (capture: Capturer | null) => void
+  /** Plan-style labels pinned to points in the room (plan x, y, height z), kept in place as the camera moves. */
+  callouts?: Callout[]
+  onCallout?: (id: string) => void
 }
+
+export interface Callout { id: string; text: string; at: [number, number, number] }
 
 interface Runtime {
   renderer: WebGLRenderer
@@ -43,7 +48,8 @@ interface Runtime {
   draw: () => void
 }
 
-const DRACO = 'https://www.gstatic.com/draco/versioned/decoders/1.5.7/'
+const NONE: Callout[] = []
+const DRACO ='https://www.gstatic.com/draco/versioned/decoders/1.5.7/'
 // Each product's model is fetched and parsed once per visit, then copied into place.
 const models = new Map<string, Promise<Object3D>>()
 let gltf: GLTFLoader | null = null
@@ -61,11 +67,15 @@ function loadModel(url: string): Promise<Object3D> {
   return p
 }
 
-export default function LiteStage({ model, view, onTap, onReady, onShell, onStart, onArriving, onCapturer }: LiteStageProps) {
+export default function LiteStage({ model, view, onTap, onReady, onShell, onStart, onArriving, onCapturer, callouts = NONE, onCallout }: LiteStageProps) {
   const host = useRef<HTMLDivElement>(null)
+  const labels = useRef(new Map<string, HTMLElement>())
+  const pinned = useRef<Callout[]>(callouts)
   const rt = useRef<Runtime | null>(null)
   const callbacks = useRef({ onTap, onReady, onShell, onStart, onArriving })
   useLayoutEffect(() => { callbacks.current = { onTap, onReady, onShell, onStart, onArriving } })
+  // New or moved labels: place them on the next frame.
+  useLayoutEffect(() => { pinned.current = callouts; rt.current?.draw() }, [callouts])
   const roomId = view.kind === 'room' ? view.roomId : null
 
   // The renderer, camera and controls: made once.
@@ -104,10 +114,30 @@ export default function LiteStage({ model, view, onTap, onReady, onShell, onStar
         frame = 0
         const moving = controls.update()
         renderer.render(scene, camera)
+        place()
         if (moving) draw()
       })
     }
     controls.addEventListener('change', draw)
+
+    // Each label follows its point on screen; one behind the camera or off the frame is hidden.
+    const point = new Vector3()
+    const place = () => {
+      const { clientWidth: w, clientHeight: h } = el
+      for (const c of pinned.current) {
+        const label = labels.current.get(c.id)
+        if (!label) continue
+        point.set(...toWorld(c.at)).project(camera)
+        const x = ((point.x + 1) / 2) * w, y = ((1 - point.y) / 2) * h
+        const shown = point.z < 1 && x > 8 && x < w - 40 && y > 60 && y < h - 8
+        // Near the right edge the label reads to the left of its dot, so it is never cut off.
+        const flip = x > w * 0.55
+        label.style.flexDirection = flip ? 'row-reverse' : 'row'
+        label.style.transform = `translate(${Math.round(flip ? x + 5 - label.offsetWidth : x - 5)}px, ${Math.round(y - 5)}px)`
+        label.style.opacity = shown ? '1' : '0'
+        label.style.pointerEvents = shown ? 'auto' : 'none'
+      }
+    }
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el
@@ -235,5 +265,19 @@ export default function LiteStage({ model, view, onTap, onReady, onShell, onStar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomKey, model.planId])
 
-  return <div ref={host} className="absolute inset-0 touch-none" />
+  return (
+    <div className="absolute inset-0">
+      <div ref={host} className="absolute inset-0 touch-none" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {callouts.map((c) => (
+          <button key={c.id} data-testid={`callout-${c.id}`} onClick={() => onCallout?.(c.id)}
+            ref={(e) => { if (e) labels.current.set(c.id, e); else labels.current.delete(c.id) }}
+            className="absolute left-0 top-0 flex items-center gap-1.5 opacity-0 transition-opacity duration-300">
+            <span className="h-2.5 w-2.5 flex-none rounded-full bg-brass-light shadow-[0_0_0_3px_rgba(250,248,244,0.9)]" />
+            <span className="plan-label whitespace-nowrap rounded-[5px] bg-ground/90 px-2 py-1 text-[10.5px] text-ink">{c.text}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
 }

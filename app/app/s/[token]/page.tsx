@@ -65,12 +65,7 @@ export default async function SharedBook({ params }: Props) {
   if (!d) {
     const s = await sharedRoom(token)
     if (!s) notFound()
-    return (
-      <main className="min-h-dvh bg-ground">
-        <Header right={<Link href="/start" className="rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-panel">Design yours</Link>} />
-        <SharedRoom image={s.image_url} title={s.title} subtitle={s.subtitle} design={s.design} />
-      </main>
-    )
+    return <SharedRoom image={s.image_url} title={s.title} subtitle={s.subtitle} design={s.design} />
   }
   const c = compile(d)
   return (

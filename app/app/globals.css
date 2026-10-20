@@ -2,16 +2,18 @@
 
 @theme {
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --color-ground: #f7f6f3;
+  --color-ground: #faf8f4;
   --color-panel: #ffffff;
   --color-inset: #f1efeb;
-  --color-ink: #1c1b19;
-  --color-ink-soft: #55524b;
+  --color-ink: #1a1916;
+  --color-ink-soft: #57534b;
   --color-mute: #8f8b83;
   --color-hairline: #e7e4de;
   --color-line: #d6d2ca;
   /* The designer's colour: taste and the intake (love, the brief). */
-  --color-brass: #9a7a4c;
+  --color-brass: #9c7a45;
+  /* Brass on dark ground (dots on ink buttons, plan callouts over the room). */
+  --color-brass-light: #c9a56b;
 
   /* The folio (taste intake, concepts): a designer's drawing set, not an app. Drafting paper, graphite,
      the designer's sepia pen for marking up, non-photo-blue construction lines, chipboard for samples. */
@@ -38,6 +40,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webk
 .tabular { font-variant-numeric: tabular-nums; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+/* A plan annotation: "RECEPTION · 6.2 × 4.8 M" (the app's own voice, from the drawing set). */
+.plan-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
 
 @keyframes sheet-in { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
 .sheet-in { animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }

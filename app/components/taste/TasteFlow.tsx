@@ -21,6 +21,7 @@ import { encodeJson } from '@/lib/share'
 import { PARTNER_STEPS, STEPS, useTaste, type Invite, type TasteStep } from '@/lib/taste-store'
 import type { CameraView } from '@/viewer/Stage'
 import { Concepts } from './Concepts'
+import SwipeScreen from '@/components/app/SwipeScreen'
 import { BriefLetter, Swipe, Talk } from './Intake'
 
 const Stage = dynamic(() => import('@/viewer/Stage'), { ssr: false })
@@ -66,6 +67,9 @@ export default function TasteFlow({ planId }: { planId: string }) {
   // Who and how-you-live are one sheet: the client.
   const sheets = [...new Set(steps.map((s) => SHEET[s]))]
   const sheetNo = sheets.indexOf(SHEET[step]) + 1
+
+  // The app (branch `app`) is the swipe alone, full screen, in its own design (A3).
+  if (step === 'swipe' && !partner) return <SwipeScreen />
 
   return (
     <main className="min-h-dvh">

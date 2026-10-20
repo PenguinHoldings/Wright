@@ -2,7 +2,7 @@
 
 import { PLANS, type Grade } from '@wright/engine'
 import { useSyncExternalStore } from 'react'
-import Configurator from '@/components/configurator/Configurator'
+import RoomScreen from '@/components/app/RoomScreen'
 import { useDesign } from '@/lib/design-store'
 
 let booted = false
@@ -24,5 +24,5 @@ export default function DesignPage() {
   const client = useSyncExternalStore(subscribe, () => true, () => false)
   if (!client) return <main className="fixed inset-0 grid place-items-center bg-ground"><p className="text-[13.5px] font-medium text-ink">Opening your design…</p></main>
   boot()
-  return <Configurator />
+  return <RoomScreen />
 }
