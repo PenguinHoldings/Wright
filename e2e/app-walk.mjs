@@ -86,6 +86,16 @@ try {
   await page.waitForTimeout(3000)
   await step('designed-room')
 
+  // A callout opens the swap sheet for its piece.
+  const callout = await page.$('[data-testid^=callout-]')
+  if (callout) {
+    await callout.click({ force: true }); taps++
+    await page.waitForSelector('[data-testid=option-sheet]', { timeout: 15000 })
+    await page.waitForTimeout(600)
+    await step('swap-sheet')
+    await page.click('[data-testid=option-sheet] button[aria-label=Close]')
+  }
+
   // Share: the picture and a short link (the share sheet is replaced by the clipboard here).
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })

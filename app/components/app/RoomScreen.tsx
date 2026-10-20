@@ -29,6 +29,7 @@ const Stage = dynamic(() => import('@/viewer/lite/LiteStage'), { ssr: false })
 /** The pieces a room is about, in the order a designer would name them; at most three are labelled. */
 const HEROES = ['sofa', 'bed', 'dining_table', 'coffee_table', 'lounge_chair', 'sideboard', 'media_unit', 'rug']
 const STEPS = ['planning', 'searching', 'choosing', 'laying out'] as const
+const NO_PINS: Callout[] = []
 
 const dims = (r: Plan['rooms'][number]) => `${r.w.toFixed(1)} × ${r.h.toFixed(1)} m`
 
@@ -115,7 +116,7 @@ export default function RoomScreen() {
   return (
     <main className="fixed inset-0 flex flex-col bg-ground text-ink">
       <div className="relative min-h-0 flex-1">
-        <Stage model={scene} view={view} onTap={onTap} onReady={setReady} onShell={onShell} onStart={onStart} onCapturer={onCapturer} callouts={arrangement ? pins : []} onCallout={onCallout} />
+        <Stage model={scene} view={view} onTap={onTap} onReady={setReady} onShell={onShell} onStart={onStart} onCapturer={onCapturer} callouts={arrangement && !selection && !lead ? pins : NO_PINS} onCallout={onCallout} />
         <span data-testid="status" className="sr-only">{ready ? 'ready' : 'loading'}</span>
         <StageLoading plan={plan} label={started ? 'Building your room…' : 'Opening your room…'} hidden={shell} />
 

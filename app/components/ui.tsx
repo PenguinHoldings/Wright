@@ -26,15 +26,15 @@ export function Sheet({ open, onClose, title, subtitle, children, testId }: {
         data-testid={testId}
         role="dialog"
         aria-label={typeof title === 'string' ? title : undefined}
-        className="sheet-in pointer-events-auto relative max-h-[78dvh] w-full overflow-hidden rounded-t-3xl bg-panel shadow-[0_-12px_40px_rgba(28,27,25,0.12)] md:m-3 md:max-h-none md:w-[400px] md:rounded-3xl md:shadow-[0_12px_48px_rgba(28,27,25,0.14)]"
+        className="sheet-in pointer-events-auto relative max-h-[78dvh] w-full overflow-hidden rounded-t-2xl bg-ground shadow-[0_-12px_40px_rgba(28,27,25,0.12)] md:m-3 md:max-h-none md:w-[400px] md:rounded-2xl md:shadow-[0_12px_48px_rgba(28,27,25,0.14)]"
       >
-        <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-hairline md:hidden" />
+        <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-ink/15 md:hidden" />
         <header className="flex items-start gap-3 px-5 pb-3 pt-3 md:pt-5">
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-            {subtitle && <p className="mt-0.5 truncate text-[12.5px] text-mute">{subtitle}</p>}
+            <h2 className="plan-label truncate text-brass">{title}</h2>
+            {subtitle && <p className="mt-1 truncate text-[15px] text-ink">{subtitle}</p>}
           </div>
-          <button onClick={onClose} aria-label="Close" className="-mr-1 grid h-8 w-8 place-items-center rounded-full text-mute hover:bg-inset hover:text-ink">
+          <button onClick={onClose} aria-label="Close" className="-mr-1 grid h-9 w-9 place-items-center rounded-lg border border-ink/20 text-ink">
             <X className="h-4 w-4" />
           </button>
         </header>

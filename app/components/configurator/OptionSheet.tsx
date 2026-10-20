@@ -15,19 +15,19 @@ import { assetUrl } from '@/lib/assets'
 export function Thumb({ e, size = 'h-20 w-full' }: { e: CatalogEntry; size?: string }) {
   const [broken, setBroken] = useState(false)
   if (e.image && !broken) {
-    return <img src={e.image} alt="" className={`${size} rounded-xl bg-inset object-cover`} loading="lazy" onError={() => setBroken(true)} />
+    return <img src={e.image} alt="" className={`${size} rounded-md bg-inset object-cover`} loading="lazy" onError={() => setBroken(true)} />
   }
   if (e.material) {
     const tex = e.material.texture ? `url(${assetUrl(`/textures/${e.material.texture}/diff.webp`)})` : undefined
     return (
-      <span className={`${size} block overflow-hidden rounded-xl`} style={{ background: e.material.color }}>
+      <span className={`${size} block overflow-hidden rounded-md`} style={{ background: e.material.color }}>
         {tex && <span className="block h-full w-full opacity-45 mix-blend-multiply" style={{ backgroundImage: tex, backgroundSize: '160%' }} />}
       </span>
     )
   }
   const colors = Object.values(e.model?.colors ?? {})
   return (
-    <span className={`${size} flex overflow-hidden rounded-xl`}>
+    <span className={`${size} flex overflow-hidden rounded-md`}>
       {colors.map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}
     </span>
   )
@@ -58,10 +58,10 @@ function DesignedOptions({ design, roomId, slot, onClose }: { design: Design; ro
           return (
             <li key={e.id}>
               <button data-testid="option" data-option-id={e.id} onClick={() => (current ? onClose() : choose(e.id))}
-                className={`w-full rounded-2xl p-2 text-left ${current ? 'shadow-[inset_0_0_0_1.5px_var(--color-ink)]' : 'shadow-[inset_0_0_0_1px_var(--color-hairline)] hover:shadow-[inset_0_0_0_1px_var(--color-mute)]'}`}>
+                className={`w-full rounded-lg border p-2 text-left ${current ? 'border-ink' : 'border-ink/20 hover:border-ink/50'}`}>
                 <div className="relative">
                   <Thumb e={e} size="h-24 w-full" />
-                  {current && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-panel"><Check className="h-3 w-3" /></span>}
+                  {current && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-ground"><Check className="h-3 w-3" /></span>}
                 </div>
                 <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-4 text-ink">{e.name}</p>
                 <p className="mt-1 text-[11.5px] text-mute">{b.status === 'buy' ? `${b.seller} · in stock` : b.status === 'made_to_order' ? 'Made to order' : 'Quote'}</p>
@@ -71,7 +71,7 @@ function DesignedOptions({ design, roomId, slot, onClose }: { design: Design; ro
           )
         })}
       </ul>
-      <button data-testid="option-made" onClick={() => choose(null)} className={`mt-1 w-full rounded-2xl px-3 py-3 text-left text-[13px] ${!piece?.product ? 'shadow-[inset_0_0_0_1.5px_var(--color-ink)]' : 'shadow-[inset_0_0_0_1px_var(--color-hairline)]'}`}>
+      <button data-testid="option-made" onClick={() => choose(null)} className={`mt-1 w-full rounded-lg border px-3 py-3 text-left text-[13px] ${!piece?.product ? 'border-ink' : 'border-ink/20'}`}>
         <span className="font-medium">Have it made to measure</span>
         <span className="block text-[11.5px] text-mute">A Cairo workshop makes the designer’s piece to its size and colours.</span>
       </button>
@@ -121,9 +121,9 @@ function LookOptions({ design, selection, onClose }: { design: Design; selection
       subtitle={target === 'doors' ? 'All interior doors' : `${room?.name ?? ''}${current ? ` · ${current.name}` : ''}`}
     >
       {isSurface && target !== 'doors' && (
-        <div className="mb-3 flex gap-1 rounded-full bg-inset p-1 text-[12.5px]">
+        <div className="plan-label mb-3 flex gap-1 rounded-lg border border-ink/20 p-1">
           {(['room', 'home'] as const).map((s) => (
-            <button key={s} onClick={() => setScope(s)} className={`h-8 flex-1 rounded-full ${scope === s ? 'bg-panel text-ink shadow-sm' : 'text-mute'}`}>
+            <button key={s} onClick={() => setScope(s)} className={`h-8 flex-1 rounded-md ${scope === s ? 'bg-ink text-ground' : 'text-ink-soft'}`}>
               {s === 'room' ? 'This room' : 'Whole home'}
             </button>
           ))}
@@ -140,11 +140,11 @@ function LookOptions({ design, selection, onClose }: { design: Design; selection
                 data-testid="option"
                 data-option-id={o.id}
                 onClick={() => { apply(roomId, target, o.id, scope); track('option_swapped', { target, room: roomId, scope, delta: Math.round(d) }); onClose() }}
-                className={`group w-full rounded-2xl p-2 text-left transition-shadow ${o.current ? 'shadow-[inset_0_0_0_1.5px_var(--color-ink)]' : 'shadow-[inset_0_0_0_1px_var(--color-hairline)] hover:shadow-[inset_0_0_0_1px_var(--color-mute)]'}`}
+                className={`group w-full rounded-lg border p-2 text-left transition-colors ${o.current ? 'border-ink' : 'border-ink/20 hover:border-ink/50'}`}
               >
                 <div className="relative">
                   <Thumb e={e} size="h-24 w-full" />
-                  {o.current && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-panel"><Check className="h-3 w-3" /></span>}
+                  {o.current && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-ground"><Check className="h-3 w-3" /></span>}
                 </div>
                 <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-4 text-ink">{o.name}</p>
                 {(() => {
