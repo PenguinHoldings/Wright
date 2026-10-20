@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react'
 import { Sheet } from '@/components/ui'
 import { egpFull, useDesign, type Selection } from '@/lib/design-store'
 import { track } from '@/lib/analytics'
+import { assetUrl } from '@/lib/assets'
 
 export function Thumb({ e, size = 'h-20 w-full' }: { e: CatalogEntry; size?: string }) {
   const [broken, setBroken] = useState(false)
@@ -17,7 +18,7 @@ export function Thumb({ e, size = 'h-20 w-full' }: { e: CatalogEntry; size?: str
     return <img src={e.image} alt="" className={`${size} rounded-xl bg-inset object-cover`} loading="lazy" onError={() => setBroken(true)} />
   }
   if (e.material) {
-    const tex = e.material.texture ? `url(/textures/${e.material.texture}/diff.jpg)` : undefined
+    const tex = e.material.texture ? `url(${assetUrl(`/textures/${e.material.texture}/diff.webp`)})` : undefined
     return (
       <span className={`${size} block overflow-hidden rounded-xl`} style={{ background: e.material.color }}>
         {tex && <span className="block h-full w-full opacity-45 mix-blend-multiply" style={{ backgroundImage: tex, backgroundSize: '160%' }} />}

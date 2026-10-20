@@ -7,6 +7,7 @@ dependencies audit clean. What is left needs the owner's accounts or decisions.
 
 | What | Where | Why |
 |---|---|---|
+| **`NEXT_PUBLIC_TEXTURE_BASE_URL`** = your `R2_PUBLIC_BASE_URL` | wright-web | **Required.** Textures, art and backplates are on R2 only (uploaded 2026-10-20 with `python -m scripts.upload_assets`); without it the 3D has no textures. Re-run the script after adding any. |
 | **R2 storage** (`R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BASE_URL`) | wright-api | **Required.** A shared room's picture is stored there. Without it (and without `FAL_KEY`) sharing fails in production. |
 | `OPENROUTER_API_KEY` | wright-api | The real designer (~$0.33 a room). Without it every room is the plain stand-in ("your designer couldn't be reached"). |
 | `DESIGNER_BUDGET_USD_PER_DAY` | wright-api | The most the designer spends a day across everyone (blueprint: $10). Past it, visitors get the stand-in. |
@@ -32,6 +33,7 @@ dependencies audit clean. What is left needs the owner's accounts or decisions.
   The API on a paid instance avoids that for a TikTok spike.
 - **Generated furniture models** (`backend/data/generated-web`, 55 MB) are not in git, so the
   deployed API shows those products as plain shapes. Upload them to R2 to show them.
+- **Give R2 a custom domain.** The `r2.dev` address is rate-limited by Cloudflare and not meant for production traffic; set the domain as both `R2_PUBLIC_BASE_URL` and `NEXT_PUBLIC_TEXTURE_BASE_URL`.
 - **Payments** are not built: "unlock" and the designer pass still record intent only.
 - Python dependencies: checked against OSV on 2026-10-20 (PyJWT, python-multipart and Pillow raised to fixed versions); re-check before each deploy.
 

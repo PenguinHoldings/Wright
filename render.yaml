@@ -28,7 +28,7 @@ services:
         sync: false
       - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
         sync: false
-      - key: NEXT_PUBLIC_TEXTURE_BASE_URL   # optional CDN for /textures; defaults to the app's own
+      - key: NEXT_PUBLIC_TEXTURE_BASE_URL   # REQUIRED: the R2 public base; textures, art and backplates are not in git
         sync: false
       - key: NEXT_PUBLIC_CONTACT_EMAIL  # shown on /privacy for removal requests (required before launch)
         sync: false

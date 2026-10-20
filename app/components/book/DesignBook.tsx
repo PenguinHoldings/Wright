@@ -6,6 +6,7 @@ import {
 } from '@wright/engine'
 import PlanDrawing from '@/components/PlanDrawing'
 import { posterFor } from '@/lib/share'
+import { assetUrl } from '@/lib/assets'
 
 const egp = (n: number) => `EGP ${Math.round(n).toLocaleString('en-US')}`
 const egpShort = (n: number) => (n >= 1_000_000 ? `EGP ${(n / 1_000_000).toFixed(2)}M` : egp(n))
@@ -17,7 +18,7 @@ function Swatch({ id, className = 'h-10 w-10' }: { id: string; className?: strin
   return (
     <span className={`relative flex flex-none overflow-hidden rounded-lg ${className}`}>
       {colors.map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}
-      {e.material?.texture && <span className="absolute inset-0 opacity-45 mix-blend-multiply" style={{ backgroundImage: `url(/textures/${e.material.texture}/diff.jpg)`, backgroundSize: '200%' }} />}
+      {e.material?.texture && <span className="absolute inset-0 opacity-45 mix-blend-multiply" style={{ backgroundImage: `url(${assetUrl(`/textures/${e.material.texture}/diff.webp`)})`, backgroundSize: '200%' }} />}
       {e.image && <img src={e.image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
     </span>
   )
