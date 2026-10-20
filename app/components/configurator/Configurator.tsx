@@ -7,7 +7,6 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Chip, Swatches } from '@/components/ui'
 import { compiled, egp, shownDesign, useDesign } from '@/lib/design-store'
-import { itemNodeId } from '@/viewer/ids'
 import type { NodeTarget } from '@/viewer/to-pascal'
 import Composer from './Composer'
 import LookSheet from './LookSheet'
@@ -22,11 +21,12 @@ import StageLoading from './StageLoading'
 import TasteSheet from './TasteSheet'
 import { useRenders } from '@/lib/renders'
 import { saveCover, wantsCover } from '@/lib/cover'
-import { quality } from '@/viewer/quality'
 import type { Capturer } from '@/viewer/Capture'
 import { roomOrder, selectionFor } from './targets'
 
-const Stage = dynamic(() => import('@/viewer/Stage'), { ssr: false })
+// The phone's light 3D (viewer/lite): one room at a time, plain three.js. The full studio stays
+// at viewer/Stage for the bake page and the review desk.
+const Stage = dynamic(() => import('@/viewer/lite/LiteStage'), { ssr: false })
 
 export default function Configurator() {
   const design = useDesign((s) => s.design)
@@ -68,11 +68,6 @@ export default function Configurator() {
   // A taste design is named and coloured by its own style, not by the nearest look.
   const style = useMemo(() => (shown?.taste ? styleSummary(shown) : null), [shown])
 
-  const selectedNodeIds = useMemo(() => {
-    if (!selection || selection.kind !== 'slot' || !c) return []
-    return c.scene.items.filter((i) => i.roomId === selection.roomId && i.slot === selection.slot).map((i) => itemNodeId(c.scene.planId, i))
-  }, [selection, c])
-
   const onTap = useCallback((target: NodeTarget) => {
     if (!plan) return
     const s = selectionFor(target, plan, view)
@@ -86,8 +81,9 @@ export default function Configurator() {
     if (!ready || !capturer || !design || preview || showBefore) return
     const room = view.kind === 'room'
     if (!wantsCover(design, room)) return
-    // Software rendering captures on the CPU and would freeze the page: no cover there.
-    const t = setTimeout(() => { void quality().then((q) => (q === 'low' ? null : capturer.fn().then((blob) => saveCover(design, room, blob)))).catch(() => {}) }, 2500)
+    // Not on a phone: a capture is work the visitor didn't ask for (sharing makes its own picture).
+    if (window.matchMedia('(pointer: coarse)').matches) return
+    const t = setTimeout(() => { void capturer.fn().then((blob) => saveCover(design, room, blob)).catch(() => {}) }, 2500)
     return () => clearTimeout(t)
   }, [ready, capturer, design, preview, showBefore, view])
 
@@ -99,7 +95,7 @@ export default function Configurator() {
   return (
     <main className="fixed inset-0 overflow-hidden bg-ground">
       <div className="absolute inset-0 md:right-[420px]">
-        <Stage model={stageScene!} view={view} onTap={onTap} onReady={setReady} onShell={onShell} onStart={onStart} onArriving={onArriving} progressive selectedNodeIds={selectedNodeIds} onCapturer={onCapturer} />
+        <Stage model={stageScene!} view={view} onTap={onTap} onReady={setReady} onShell={onShell} onStart={onStart} onArriving={onArriving} onCapturer={onCapturer} />
         <span data-testid="status" className="sr-only">{ready ? 'ready' : 'loading'}</span>
         <StageLoading plan={plan} label={started ? 'Building your apartment…' : 'Opening the studio…'} hidden={shell} />
       </div>
@@ -169,7 +165,6 @@ export default function Configurator() {
           </div>
         )}
         <nav aria-label="Rooms" className="no-scrollbar flex gap-2 overflow-x-auto px-3 pb-2.5">
-          <Chip testId="room-chip-overview" active={view.kind === 'overview'} onClick={() => setView({ kind: 'overview' })}>Whole home</Chip>
           {rooms.map((r) => (
             <Chip key={r.id} testId={`room-chip-${r.id}`} active={view.kind === 'room' && view.roomId === r.id} onClick={() => setView({ kind: 'room', roomId: r.id })}>{r.name}</Chip>
           ))}

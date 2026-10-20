@@ -14,11 +14,10 @@ import { assetProgress, assetsPending, useAssets, withArrived, withoutFailed } f
 import { modelToPascal, type NodeTarget, type PascalScene } from './to-pascal'
 import Atmosphere, { EVENING_RIG, OVERVIEW_RIG, PHOTO_RIG, ROOM_RIG } from './Atmosphere'
 import Mirrors from './Mirrors'
+import { heroOf, LEVEL_AIM, roomFov, toWorld, type CameraView } from './framing'
 import { applySsgi, quality as deviceQuality, RenderSettings, type Quality } from './quality'
 
-export type CameraView =
-  | { kind: 'overview' }
-  | { kind: 'room'; roomId: string; cameraId?: string }
+export type { CameraView } from './framing'
 
 export interface StageProps {
   model: SceneModel
@@ -52,22 +51,6 @@ export interface StageProps {
   onCapturer?: (capture: Capturer | null) => void
 }
 
-const HERO_ORDER = ['sofa', 'bed', 'dining_table', 'vanity', 'console']
-
-/** The piece a room is about — what the camera must keep in frame on a phone. */
-function heroOf(model: SceneModel, roomId: string): [number, number] | null {
-  const items = model.items.filter((i) => i.roomId === roomId)
-  for (const slot of HERO_ORDER) {
-    const hit = items.find((i) => i.slot === slot)
-    if (hit) return hit.at
-  }
-  const fixture = model.fixtures.find((f) => f.roomId === roomId && f.kind === 'kitchen_base')
-  return fixture ? fixture.at : null
-}
-
-/** Height the room cameras aim at (eye ≈ 1.5–1.6 m): a slight, photographer's downward tilt. */
-const LEVEL_AIM = 1.15
-
 /**
  * Lens and near clip. Room views clip anything within 0.45 m of the lens, as architectural
  * visualisation does: a curtain or door frame beside the camera would otherwise fill the frame.
@@ -79,8 +62,6 @@ function setLens(camera: unknown, fov: number, near = 0.1) {
   cam.near = near
   cam.updateProjectionMatrix()
 }
-
-const toWorld = ([x, y, z]: [number, number, number]): [number, number, number] => [x, z, -y]
 
 /**
  * Apply a new graph to the live store: a full load when the plan changes, otherwise a node-level
@@ -293,7 +274,7 @@ export default function Stage({ model, view, onTap, onReady, onShell, onStart, o
     // furniture at the frame edges (what makes interiors read as a game), capped at 55° vertical
     // so squarer canvases still take in the room.
     const aspect = (c.camera as { aspect?: number }).aspect ?? 1
-    setLens(c.camera, portrait ? 70 : Math.min(55, Math.max(40, (2 * Math.atan(Math.tan((34 * Math.PI) / 180) / aspect) * 180) / Math.PI)), 0.45)
+    setLens(c.camera, roomFov(aspect), 0.45)
     // In portrait the frame is narrow: aim at the room's hero piece so it is always in view.
     // Aim nearly level (as an architectural photographer would): tilting down converges the
     // verticals and makes 2.9 m rooms read as low.
