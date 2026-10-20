@@ -25,3 +25,9 @@ backend/.cache/
 # Generated models (scripts/mesh/generate.py): meshes stay local until they have a host; data/generated.json lists them
 backend/data/generated/
 backend/data/generated-web/
+
+# Textures, art and backplates are served from R2 (NEXT_PUBLIC_TEXTURE_BASE_URL), never from git.
+# Upload with: python -m scripts.upload_assets (backend/), see DEPLOY.md.
+app/public/textures/
+app/public/art/
+app/public/backplates/
