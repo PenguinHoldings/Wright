@@ -109,29 +109,29 @@ const COLOURS: { id: string; name: string; hex: string; url: string }[] = [
 function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
   const out: Decision[] = []
   const k = (name: string) => `${room.id}.${name}`
-  const push = (key: string, group: Group, trade: Spend, label: string, detail: string, options: Option[], chosen = 0) => {
-    if (options.length) out.push({ key: k(key), group, trade, label, detail, chosen: Math.min(chosen, options.length - 1), options })
+  const push = (key: string, group: Group, trade: Spend, label: string, detail: [string, Record<string, number>], options: Option[], chosen = 0) => {
+    if (options.length) out.push({ key: k(key), kind: key, group, trade, label, detail: { key: detail[0], vars: detail[1] }, chosen: Math.min(chosen, options.length - 1), options })
   }
 
   // Floor, and skirting cut from a tile (10 cm strips, 10% for cuts).
   const tiles = finishOptions('floor', tier)
   const floorQty = s.area * 1.07
-  push('floor', 'shell', 'shell', 'Floor', `${r1(s.area)} m² + 7% for cuts`, tiles.map((f) =>
+  push('floor', 'shell', 'shell', 'Floor', ['floor', { area: r1(s.area) }], tiles.map((f) =>
     option(f.product, f.name, f.image, [line('Floor tiles', fromFinish(f), floorQty, 'm²', f.price!, f.stock === 'showroom' ? SHOWROOM : undefined)])))
   const lm = Math.max(0, s.perimeter - s.doorWidths)
-  push('skirting', 'shell', 'shell', 'Skirting', `${r1(lm)} m, 10 cm high, cut from the floor tile`, tiles.map((f) =>
+  push('skirting', 'shell', 'shell', 'Skirting', ['skirting', { lm: r1(lm) }], tiles.map((f) =>
     option(f.product, `${f.name}, cut 10 cm`, f.image, [line('Skirting strips', fromFinish(f), lm, 'lm', f.price! * 0.1 * 1.1, 'Cut from the same tile as the floor')])))
 
   // Walls: emulsion, two coats (about 10 m² per litre per coat).
   const litres = s.walls / 5
-  push('walls', 'shell', 'shell', 'Wall paint', `${r1(s.walls)} m² of wall, two coats`, finishOptions('walls', tier).map((f) =>
+  push('walls', 'shell', 'shell', 'Wall paint', ['walls', { area: r1(s.walls) }], finishOptions('walls', tier).map((f) =>
     option(f.product, f.name, f.image, [line('Paint', fromFinish(f), litres, 'L', f.price! / f.litres!, `${f.litres} L cans`)])))
-  push('colour', 'shell', 'shell', 'Wall colour', 'Included in the paint', COLOURS.map((c) => option(c.id, c.name, null, [], c.hex)), tier === 'premium' ? 2 : tier === 'comfort' ? 1 : 0)
+  push('colour', 'shell', 'shell', 'Wall colour', ['colour', {}], COLOURS.map((c) => option(c.id, c.name, null, [], c.hex)), tier === 'premium' ? 2 : tier === 'comfort' ? 1 : 0)
 
   if (LIVING.includes(room.type)) {
     const area = s.longestWall
     const features = finishOptions('feature_wall', tier)
-    push('feature', 'shell', 'shell', 'Feature wall', `The longest wall, ${r1(area)} m²`, [
+    push('feature', 'shell', 'shell', 'Feature wall', ['feature', { area: r1(area) }], [
       option('none', 'No feature wall', null, []),
       ...features.map((f) => option(f.product, f.name, f.image, [line('Feature paint', fromFinish(f), area / (f.coverage ?? 5), 'L', f.price! / f.litres!, `${f.litres} L cans`)])),
     ], tier === 'essential' ? 0 : 1)
@@ -147,8 +147,8 @@ function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
     return option(`ceiling-${t}`, label, null, lines)
   }
   const ceilingPaint = finishOptions('walls', tier)[0]!
-  push('ceiling', 'shell', 'shell', 'Ceiling', `${r1(s.area)} m² of gypsum board`, [
-    option('painted', 'No gypsum: the concrete slab, plastered and painted', null, [line('Ceiling paint', fromFinish(ceilingPaint), s.area / 5, 'L', ceilingPaint.price! / ceilingPaint.litres!, `${ceilingPaint.name}; plastering is in the labour`)]),
+  push('ceiling', 'shell', 'shell', 'Ceiling', ['ceiling', { area: r1(s.area) }], [
+    option('painted', 'No gypsum: the concrete slab, plastered and painted', null, [line('Ceiling paint', fromFinish(ceilingPaint), s.area / 5, 'L', ceilingPaint.price! / ceilingPaint.litres!, 'Plastering is in the labour')]),
     ceiling('essential', 'Flat gypsum ceiling', false),
     ceiling('comfort', 'Gypsum drop with a light cove', true),
     ceiling('premium', 'Stepped gypsum ceiling with a light cove', true),
@@ -158,11 +158,11 @@ function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
   const spots = Math.max(2, Math.ceil(s.area / { essential: 4, comfort: 3, premium: 2.5 }[tier]))
   const spotProducts = finishOptions('spots', tier)
   const lamp = spotProducts.find((f) => f.role === 'lamp')
-  push('spots', 'lighting', 'lighting', 'Ceiling lights', `${spots} lights`, [
+  push('spots', 'lighting', 'lighting', 'Ceiling lights', ['spots', { n: spots }], [
     ...spotProducts.filter((f) => !f.role).map((f) => option(f.product, f.name, f.image, [line('Downlights', fromFinish(f), spots, 'piece', f.price!)])),
     ...(lamp ? spotProducts.filter((f) => f.role === 'frame').map((f) => {
       const frames = Math.ceil(spots / (f.pieces ?? 1))
-      return option(`${f.product}+${lamp.product}`, `${f.name} with Philips GU10 lamps`, f.image, [
+      return option(`${f.product}+${lamp.product}`, `${f.name} + ${lamp.brand} GU10`, f.image, [
         line('Spot frames', fromFinish(f), frames, 'piece', f.price!), line('GU10 lamps', fromFinish(lamp), frames * (f.pieces ?? 1), 'piece', lamp.price!),
       ])
     }) : []),
@@ -172,9 +172,9 @@ function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
   const points = { reception: [6, 8], living: [5, 7], master: [4, 6], bedroom: [3, 5], entrance: [2, 1], corridor: [3, 1] }[room.type as 'reception'] ?? [2, 2]
   const switches = finishOptions('switches', tier)
   const sets = [...new Set(switches.map((f) => f.set!))]
-  push('switches', 'shell', 'climate', 'Switches & sockets', `${points[0]} switches, ${points[1]} sockets`, sets.map((set) => {
+  push('switches', 'shell', 'climate', 'Switches & sockets', ['switches', { switches: points[0]!, sockets: points[1]! }], sets.map((set) => {
     const sw = switches.find((f) => f.set === set && f.role === 'switch'), so = switches.find((f) => f.set === set && f.role === 'socket')
-    return sw && so ? option(set, `${set} collection`, sw.image, [
+    return sw && so ? option(set, set, sw.image, [
       line('Switches', fromFinish(sw), points[0]!, 'piece', sw.price!), line('Sockets', fromFinish(so), points[1]!, 'piece', so.price!),
     ]) : null
   }).filter((o): o is Option => !!o))
@@ -190,12 +190,12 @@ function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
       ...(hp < 3 ? finishOptions('ac', tier, (f) => f.hp === sizeUp(hp)).map((f) => ({ f, n: units, note: 'One size up: cools faster, costs more' })) : []),
       ...(hp >= 2.25 ? finishOptions('ac', tier, (f) => f.hp === 1.5).slice(0, 3).map((f) => ({ f, n: units * 2, note: 'Two smaller units instead of one' })) : []),
     ]
-    push('ac', 'shell', 'climate', 'Air-conditioning', `${units} × ${hp} hp split unit${units > 1 ? 's' : ''}`, acs.map(({ f, n, note }) =>
+    push('ac', 'shell', 'climate', 'Air-conditioning', ['ac', { units, hp }], acs.map(({ f, n, note }) =>
       option(`${f.product}x${n}`, n !== units ? `${n} × ${f.name}` : f.name, f.image, [line(`Split AC, ${f.hp} hp`, fromFinish(f), n, 'piece', f.price!, note)])))
 
     if (s.windows.length) {
       const width = s.windows.reduce((a, b) => a + b, 0)
-      push('curtains', 'touches', 'shell', 'Curtains', `${s.windows.length} window${s.windows.length > 1 ? 's' : ''}, ${r1(width)} m wide`, finishOptions('curtains', tier).map((f) => {
+      push('curtains', 'touches', 'shell', 'Curtains', ['curtains', { n: s.windows.length, width: r1(width) }], finishOptions('curtains', tier).map((f) => {
         const panels = s.windows.reduce((n, w) => n + Math.ceil((w * 2) / f.panelWidth!), 0)
         const packs = Math.ceil(panels / (f.pieces ?? 1))
         return option(f.product, f.name, f.image, [line('Curtains', fromFinish(f), packs, f.unit === 'pair' ? 'pair' : 'piece', f.price!, 'Rod not included')])
@@ -204,7 +204,7 @@ function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
   }
 
   if ((room.type === 'bedroom' || room.type === 'master') && s.leaves) {
-    push('door', 'shell', 'shell', 'Door', 'The room door, frame included', finishOptions('doors', tier).map((f) =>
+    push('door', 'shell', 'shell', 'Door', ['door', {}], finishOptions('doors', tier).map((f) =>
       option(f.product, f.name, f.image, [line('Interior door', fromFinish(f), 1, 'piece', f.price!)])))
   }
   return out
@@ -254,7 +254,7 @@ function furnitureDecisions(x: ResolvedRoom, grade: Grade): { decisions: Decisio
     picks.set(slot, first)
     decisions.push({
       key: `${x.room.id}.${slot}`, group: GROUP_OF[slot] ?? 'furniture', trade: TRADE_OF[slot] ?? 'furniture',
-      label: SLOT_LABEL[slot], detail: ps.length > 1 ? `${ps.length} pieces` : `Up to ${Math.round(ps[0]!.envelope.w * 100)} cm wide`, chosen: 0, options,
+      kind: slot, label: SLOT_LABEL[slot], detail: ps.length > 1 ? { key: 'pieces', vars: { n: ps.length } } : { key: 'upto', vars: { cm: Math.round(ps[0]!.envelope.w * 100) } }, chosen: 0, options,
     })
   }
   const ORDER: Group[] = ['furniture', 'lighting', 'touches']
@@ -272,7 +272,7 @@ function labourDecision(room: Room, s: Shape, grade: Grade, acUnits: number): De
     range('Electrical: wiring, points and lights', s.area, 'm²', ...band(RATES.electrical![grade]), LABOUR_BASIS),
   ]
   if (acUnits) lines.push(range('AC installation, copper piping and drain', acUnits, 'piece', 1500, 3000, LABOUR_BASIS))
-  return { key: `${room.id}.labour`, group: 'labour', trade: 'labour', label: 'Labour', detail: 'Market ranges until 3 contractors quote', chosen: 0, options: [option('labour', 'Labour', null, lines)] }
+  return { key: `${room.id}.labour`, kind: 'labour', group: 'labour', trade: 'labour', label: 'Labour', detail: { key: 'labour', vars: {} }, chosen: 0, options: [option('labour', 'Labour', null, lines)] }
 }
 
 // ─── Fit ──────────────────────────────────────────────────────────────────
@@ -294,15 +294,12 @@ function fit(room: Room, fps: Footprint[]): FitNote[] {
   const sofa = boxes.find((x) => x.f.slot === 'sofa'), table = boxes.find((x) => x.f.slot === 'coffee_table')
   if (sofa && table) {
     const g = gap(sofa.b, table.b)
-    notes.push({ level: g < 0.3 ? 'tight' : 'ok', text: `Sofa to coffee table ${Math.round(Math.max(0, g) * 100)} cm${g < 0.3 ? ' — tight; 40–50 cm is comfortable' : ''}` })
+    notes.push({ level: g < 0.3 ? 'tight' : 'ok', kind: 'sofa-table', cm: Math.round(Math.max(0, g) * 100) })
   }
-  if (narrow) {
-    const cm = Math.round(narrow.g * 100)
-    notes.push({ level: narrow.g < 0.6 ? 'tight' : 'ok', text: `Narrowest walkway ${cm} cm, between the ${narrow.a.label.toLowerCase()} and the ${narrow.b.label.toLowerCase()}${narrow.g < 0.6 ? ' — tight; 60 cm lets one person pass' : ''}` })
-  }
+  if (narrow) notes.push({ level: narrow.g < 0.6 ? 'tight' : 'ok', kind: 'walkway', cm: Math.round(narrow.g * 100), a: narrow.a.slot, b: narrow.b.slot })
   const outside = boxes.filter(({ b }) => b.x0 < room.x - 0.02 || b.x1 > room.x + room.w + 0.02 || b.y0 < room.y - 0.02 || b.y1 > room.y + room.h + 0.02)
-  if (outside.length) notes.push({ level: 'blocked', text: `${outside.map((o) => o.f.label).join(', ')} does not fit inside the room` })
-  else if (boxes.length) notes.push({ level: 'ok', text: `All ${boxes.length} pieces fit inside the room at their real sizes` })
+  if (outside.length) notes.push({ level: 'blocked', kind: 'outside', n: outside.length, a: outside[0]!.f.slot })
+  else if (boxes.length) notes.push({ level: 'ok', kind: 'all-fit', n: boxes.length })
   return notes
 }
 

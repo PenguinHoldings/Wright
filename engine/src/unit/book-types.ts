@@ -48,11 +48,13 @@ export interface Option {
 
 export interface Decision {
   key: string
+  /** What is decided: a finish ("floor", "ac"…), a furniture slot ("sofa"…) or "labour" — the page's label. */
+  kind: string
   group: Group
   trade: Spend
   label: string
-  /** "110 m² with 7% waste", "6 pieces", "2 windows". */
-  detail: string
+  /** The quantities behind it, as a phrase key and its numbers (the page words it in either language). */
+  detail: { key: string; vars: Record<string, number> }
   chosen: number
   options: Option[]
 }
@@ -63,7 +65,15 @@ export interface Footprint {
   envelope: { w: number; d: number }
 }
 export interface RoomOpening { type: 'door' | 'window'; x0: number; y0: number; x1: number; y1: number }
-export interface FitNote { level: 'ok' | 'tight' | 'blocked'; text: string }
+export interface FitNote {
+  level: 'ok' | 'tight' | 'blocked'
+  kind: 'sofa-table' | 'walkway' | 'outside' | 'all-fit'
+  /** Centimetres, a count, and the pieces it is about (slot names). */
+  cm?: number
+  n?: number
+  a?: string
+  b?: string
+}
 
 export interface RoomBook {
   id: string
