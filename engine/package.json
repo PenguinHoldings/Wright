@@ -13,7 +13,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "data": "tsx scripts/build-data.ts"
+    "data": "tsx scripts/build-data.ts && tsx scripts/build-finishes.ts"
   },
   "dependencies": {
     "zod": "4.3.6"

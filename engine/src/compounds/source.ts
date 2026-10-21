@@ -13,7 +13,7 @@
  * Collected 2026-10-21 by reading the pages in a browser at a person's pace (owner's decision,
  * docs/goal-unit-page.md §2). Nawy is credited as the source on every unit drawn from it.
  */
-import type { Opening, RoomType } from '../types'
+import type { RoomType } from '../types'
 
 export const RETRIEVED = '2026-10-21'
 
