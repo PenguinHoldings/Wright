@@ -26,22 +26,43 @@ def test_parse_price_handles_retailer_formats():
 
 def test_shopify_parse():
     rows = shopify.parse_products(load("shopify_products.json"), {"id": "ariika", "base_url": "https://ariika.com", "category": "furniture"})
-    assert len(rows) == 2  # gift card without variants is dropped
+    assert len(rows) == 3  # gift card without variants is dropped
     sofa = rows[0]
     assert sofa.retailer == "ariika"
     assert sofa.url == "https://ariika.com/products/capri-3-seater-sofa"
-    assert sofa.price_egp == 24999.0  # cheapest AVAILABLE variant, not the cheaper sold-out one
+    assert sofa.price_egp == 24999.0  # the AVAILABLE variant, not the cheaper sold-out one
     assert sofa.compare_at_egp == 29999.0
     assert sofa.availability == "in_stock"
     assert sofa.image == "https://cdn.shopify.com/s/files/capri.jpg"
     bean_bag = rows[1]
     assert bean_bag.availability == "out_of_stock"
     assert bean_bag.image is None
+    assert bean_bag.variants is None  # one version: nothing to choose between
+
+
+def test_shopify_sized_product_is_never_priced_by_its_smallest_size():
+    rows = shopify.parse_products(load("shopify_products.json"), {"id": "ariika", "base_url": "https://ariika.com", "category": "furniture"})
+    rug = next(r for r in rows if r.title == "Bayaka Wool Rug")
+    # The dearest size in stock (the sold-out 250x350 doesn't count), not the 90x60 sample.
+    assert rug.price_egp == 6366.0
+    sizes = {v["label"]: (v["size"], v["price_egp"], v["available"]) for v in rug.variants}
+    assert sizes["90  x 60 cm"] == ([0.9, 0.6], 606.0, True)
+    assert sizes["200 x 300 cm"] == ([3.0, 2.0], 6366.0, True)
+    assert sizes["250 x 350 cm"][2] is False
+
+
+def test_parse_size_reads_variant_labels():
+    from sourcing.schema import parse_size
+
+    assert parse_size("150  x 200 cm") == (2.0, 1.5)
+    assert parse_size("160×230") == (2.3, 1.6)
+    assert parse_size("Beige") is None
+    assert parse_size(None) is None
 
 
 def test_woocommerce_parse():
     rows = woocommerce.parse_products(load("woocommerce_products.json"), {"id": "cleopatra_store", "category": "tile", "unit": "m2", "brand": "Ceramica Cleopatra"})
-    assert len(rows) == 2
+    assert len(rows) == 3
     amazon = rows[0]
     assert amazon.price_egp == 485.0  # minor units divided out
     assert amazon.compare_at_egp == 520.0
@@ -106,3 +127,10 @@ def test_jsonld_sitemap():
     urls = jsonld.parse_sitemap((FIXTURES / "sitemap.xml").read_text(encoding="utf-8"))
     assert len(urls) == 4
     assert urls[0].endswith("197-palermo-beige.html")
+
+
+def test_woocommerce_variable_product_takes_the_dearest_version_and_unknown_stock():
+    rows = woocommerce.parse_products(load("woocommerce_products.json"), {"id": "cleopatra_store", "category": "tile", "unit": "m2", "brand": "Ceramica Cleopatra"})
+    opal = next(r for r in rows if r.title == "Opal Beige")
+    assert opal.price_egp == 743.0  # First Choice, not the 490 the parent reports nor the 594 Second Choice
+    assert opal.availability is None  # the parent's "out of stock" flag is not the truth for its versions

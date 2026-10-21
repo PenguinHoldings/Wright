@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Refresh retailer price snapshots.")
     parser.add_argument("--retailer", help="one retailer id (default: all enabled)")
     parser.add_argument("--limit", type=int, help="cap rows per retailer (smoke runs)")
-    parser.add_argument("--interval", type=float, default=1.0, help="seconds between requests")
+    parser.add_argument("--interval", type=float, default=2.0, help="seconds between requests (at least 2)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
         retailers = [r for r in retailers if r.get("enabled")]
 
     failures = 0
-    with PoliteClient(min_interval=args.interval) as http:
+    with PoliteClient(min_interval=max(2.0, args.interval)) as http:
         for config in retailers:
             if not config.get("adapter"):
                 log.info("%s: no adapter yet (%s)", config["id"], config.get("notes", ""))

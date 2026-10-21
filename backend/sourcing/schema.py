@@ -18,6 +18,10 @@ class PriceRow:
     image: str | None = None
     availability: str | None = None    # "in_stock" | "out_of_stock" | None (unknown)
     raw_category: str | None = None    # the retailer's own category label, for debugging
+    # Products sold in several versions (a rug in four sizes): each version's label, price, stock
+    # and size in metres when the label carries one. `price_egp` is then the dearest version in
+    # stock, never the cheapest: a 90×60 cm sample must not price a 200×300 cm rug.
+    variants: list[dict] | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -47,3 +51,17 @@ def parse_price(value: object) -> float | None:
         return float(cleaned)
     except ValueError:
         return None
+
+
+def parse_size(label: str | None) -> tuple[float, float] | None:
+    """A size in a variant label ("200 x 300 cm", "160×230", "90  x 60 cm") as (w, d) in metres,
+    larger side first. None when the label carries no size (a colour, "Default")."""
+    if not label:
+        return None
+    import re
+
+    m = re.search(r"(\d{2,3}(?:[.,]\d+)?)\s*[x×X*]\s*(\d{2,3}(?:[.,]\d+)?)\s*(cm)?", label)
+    if not m:
+        return None
+    a, b = (float(g.replace(",", ".")) / 100 for g in m.group(1, 2))
+    return (max(a, b), min(a, b))

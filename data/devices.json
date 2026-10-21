@@ -1,28 +1,28 @@
 {
- "snapshot": "2026-07-15",
+ "snapshot": "2026-10-21",
  "retailer": "Shabana Stores",
  "modules": {
   "socket": {
    "title": "Schneider Hollow Socket – New Unica Collection – 16 Amp – Beige",
-   "price": 201,
+   "price": 206,
    "url": "https://www.shabanastores.com/en/shop/lighting/electricity-accessories/electric-socket/schneider-hollow-socket-new-unica-collection-16-amp-beige/",
    "sku": "201954"
   },
   "switch": {
    "title": "Schneider Electric Switch – New Unica Collection – 10 Amp – Beige",
-   "price": 108,
+   "price": 111,
    "url": "https://www.shabanastores.com/en/shop/lighting/electricity-accessories/electric-socket/schneider-electric-switch-new-unica-collection-10-amp-beige/",
    "sku": "201943"
   },
   "data": {
    "title": "Schneider CAT 6 Data Socket with Protective Cover – New Unica Collection– Beige",
-   "price": 484,
+   "price": 481,
    "url": "https://www.shabanastores.com/en/shop/lighting/electricity-accessories/electric-socket/schneider-cat-6-data-socket-with-protective-cover-new-unica-collection-beige/",
    "sku": "202039"
   },
   "tv": {
    "title": "Schneider Tv Socket – New Unica Collection – Beige",
-   "price": 308,
+   "price": 307,
    "url": "https://www.shabanastores.com/en/shop/lighting/electricity-accessories/electric-socket/schneider-tv-socket-new-unica-collection-beige/",
    "sku": "202560"
   }
@@ -30,19 +30,19 @@
  "frames": {
   "lux": {
    "title": "Schneider Electric 1 Hole Frame – New Unica Collection – White",
-   "price": 52,
+   "price": 53,
    "url": "https://www.shabanastores.com/en/shop/lighting/electricity-accessories/electric-chassis/schneider-new-unica-studio-cover-frame-1-slot-white/",
    "sku": "61988"
   },
   "super_lux": {
    "title": "Schneider Electric 3 Hole Frame – Studio Collection – Off White",
-   "price": 211,
+   "price": 216,
    "url": "https://www.shabanastores.com/en/shop/lighting/electricity-accessories/electric-chassis/schneider-studio-cover-frame-three-slot-white/",
    "sku": "60523"
   },
   "ultra_super_lux": {
    "title": "Schneider Glass Electric Frame – 3 Holes – White",
-   "price": 742,
+   "price": 869,
    "url": "https://www.shabanastores.com/en/shop/lighting/electricity-accessories/electric-chassis/schneider-glass-cover-frame-3-slots-white-black/",
    "sku": "61724"
   }

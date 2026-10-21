@@ -34,12 +34,25 @@ interface PriceRow {
   brand: string | null
   image: string | null
   raw_category: string | null
-  availability?: string
+  availability?: string | null
+  variants?: { label: string; price_egp: number | null; available: boolean; size: [number, number] | null }[] | null
 }
 
+/**
+ * Products a person can buy today: priced, and not marked sold out (unknown stock stays in). The
+ * Cleopatra snapshot predates the adapter learning that a tile's own stock flag reads "out" while
+ * its First and Second Choice versions sell, so its flag is not trusted.
+ */
+const UNTRUSTED_STOCK = new Set(['cleopatra_store'])
 const rows = (file: string): PriceRow[] =>
   (JSON.parse(readFileSync(resolve(pricesDir, file), 'utf8')) as { rows: PriceRow[] }).rows
-    .filter((r) => r.price_egp > 0)
+    .filter((r) => r.price_egp > 0 && (r.availability !== 'out_of_stock' || UNTRUSTED_STOCK.has(r.retailer)))
+
+/** A product's sizes in stock (a rug sold in four), smallest first; none when it comes in one size. */
+const sizesOf = (r: PriceRow) => (r.variants ?? [])
+  .filter((v) => v.available && v.size && v.price_egp)
+  .map((v) => ({ label: v.label.replace(/\s+/g, ' ').trim(), w: v.size![0], d: v.size![1], price: v.price_egp! }))
+  .sort((a, b) => a.w * a.d - b.w * b.d)
 
 const ariika = rows('ariika.json')
 
@@ -540,7 +553,9 @@ for (const src of LOOKS_SRC) {
             description: `${pick.title} by Ariika. Shown in the look's colours.`,
             brand: 'Ariika', retailer: 'Ariika', url: pick.url, image: pick.image, price_egp: pick.price_egp,
             unit: 'piece', grade, unbound: false, source: { retailer: 'ariika', sku: pick.retailer_sku },
-            dims, model, asset: null, material: null,
+            dims: slot === 'rug' && sizesOf(pick).length ? { ...dims, w: sizesOf(pick).at(-1)!.w, d: sizesOf(pick).at(-1)!.d } : dims,
+            model, asset: null, material: null,
+            ...(sizesOf(pick).length > 1 ? { sizes: sizesOf(pick) } : {}),
           }
         } else {
           const bandPrices = band.map((r) => r.price_egp).sort((a, b) => a - b)

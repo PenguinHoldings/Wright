@@ -11,8 +11,16 @@
       "currency_code": "EGP",
       "currency_minor_unit": 2
     },
-    "images": [{"src": "https://www.cleopatraceramics.store/wp-content/uploads/amazon-grey.jpg"}],
-    "categories": [{"name": "Porcelain Floor Tiles"}]
+    "images": [
+      {
+        "src": "https://www.cleopatraceramics.store/wp-content/uploads/amazon-grey.jpg"
+      }
+    ],
+    "categories": [
+      {
+        "name": "Porcelain Floor Tiles"
+      }
+    ]
   },
   {
     "id": 9022,
@@ -27,5 +35,28 @@
     },
     "images": [],
     "categories": []
+  },
+  {
+    "id": 28078,
+    "name": "Opal Beige",
+    "permalink": "https://www.cleopatraceramics.store/product/opal-beige/",
+    "type": "variable",
+    "has_options": true,
+    "is_in_stock": false,
+    "prices": {
+      "price": "49000",
+      "regular_price": "49000",
+      "currency_minor_unit": 2,
+      "price_range": {
+        "min_amount": "59400",
+        "max_amount": "74300"
+      }
+    },
+    "images": [],
+    "categories": [
+      {
+        "name": "Porcelain Floor Tiles"
+      }
+    ]
   }
 ]

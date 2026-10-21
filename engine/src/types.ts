@@ -162,6 +162,11 @@ export const CatalogEntry = z.object({
   /** When set, the viewer shows this model; `model` (a recipe) is the fallback. */
   asset: AssetRef.nullable().default(null),
   material: MaterialSpec.nullable(),
+  /**
+   * The sizes it is sold in, smallest first (a rug in four): each with its own price. A placed piece
+   * is priced by the largest size that fits its place, never by the smallest sample.
+   */
+  sizes: z.array(z.object({ label: z.string(), w: z.number().positive(), d: z.number().positive(), price: z.number().positive() })).optional(),
 })
 export type CatalogEntry = z.infer<typeof CatalogEntry>
 

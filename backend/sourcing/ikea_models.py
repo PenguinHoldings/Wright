@@ -141,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     OUT.write_text(json.dumps(cache, indent=1, sort_keys=True), encoding="utf-8")
     log.info("  %d models with a size", sum(1 for v in items.values() if v.get("model_url") and v.get("dims")))
 
-    with PoliteClient(min_interval=0.8) as http:
+    with PoliteClient(min_interval=2.0) as http:
         for i, sku in enumerate(todo, 1):
             payload = http.get_json(API.format(item=sku), headers={"X-Client-Id": CLIENT_ID})
             items[sku] = parse_model(payload, category[sku]) or {"model_url": None, "dims": None, "raw": {}}

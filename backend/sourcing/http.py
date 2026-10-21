@@ -1,44 +1,38 @@
-"""HTTP client for the scrape pipeline: rate-limited, retrying, presents as a browser.
+"""HTTP client for the scrape pipeline: polite, honest and rate-limited.
 
-Policy: look like an ordinary Chrome visitor, one request per `min_interval` seconds per
-client, back off on 429/5xx (honoring Retry-After). We don't gate on robots.txt — the data
-is public product listings and we need it. Keep the pacing so we don't get IP-banned.
+Policy: say who we are (a named client with a link back), read each host's robots.txt and
+skip anything it disallows, one request per `min_interval` seconds (2 s by default), and back
+off on 429/5xx (honoring Retry-After). Never sign in, never get round a block: a site that
+refuses us is skipped, and the last good snapshot stays.
 """
 from __future__ import annotations
 
 import logging
 import time
+from urllib.parse import urlsplit
+from urllib.robotparser import RobotFileParser
 
 import httpx
 
 log = logging.getLogger("wright.sourcing.http")
 
-# Present as a mainstream desktop Chrome. Retailers behind bot-protection (Ariika, etc.)
-# hard-block a self-identifying UA with 429 regardless of pacing, so we blend in instead.
-USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-)
+BOT_NAME = "WrightPriceCheck"
+USER_AGENT = f"{BOT_NAME}/1.0 (+https://wright-web.onrender.com)"
 BROWSER_HEADERS = {
     "User-Agent": USER_AGENT,
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
-    "Sec-Ch-Ua": '"Chromium";v="126", "Google Chrome";v="126", "Not-A.Brand";v="24"',
-    "Sec-Ch-Ua-Mobile": "?0",
-    "Sec-Ch-Ua-Platform": '"Windows"',
-    "Sec-Fetch-Dest": "document",
-    "Sec-Fetch-Mode": "navigate",
-    "Sec-Fetch-Site": "none",
-    "Upgrade-Insecure-Requests": "1",
 }
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 MAX_BACKOFF = 60.0
 
 
 class PoliteClient:
-    def __init__(self, min_interval: float = 1.0, timeout: float = 30.0, max_retries: int = 3):
+    def __init__(self, min_interval: float = 2.0, timeout: float = 30.0, max_retries: int = 3, respect_robots: bool = True):
         self.min_interval = min_interval
         self.max_retries = max_retries
+        self.respect_robots = respect_robots
+        self._robots: dict[str, RobotFileParser | None] = {}
         self._last_request = 0.0
         self._client = httpx.Client(
             headers=BROWSER_HEADERS,
@@ -49,6 +43,9 @@ class PoliteClient:
     def get(self, url: str, headers: dict[str, str] | None = None) -> httpx.Response | None:
         """GET with rate limit + retries. Returns None (and logs) instead of raising on
         exhausted retries or 4xx — one bad URL must not kill a run."""
+        if not self.allowed(url):
+            log.warning("GET %s: disallowed by robots.txt, skipped", url)
+            return None
         delay = 2.0
         for attempt in range(self.max_retries + 1):
             self._throttle()
@@ -86,6 +83,30 @@ class PoliteClient:
         except ValueError:
             log.warning("GET %s: response is not JSON", url)
             return None
+
+    def allowed(self, url: str) -> bool:
+        """robots.txt says we may fetch this URL. A host with no robots.txt (404) allows all;
+        one we can't read at all (network error, 401/403) is treated as a refusal."""
+        if not self.respect_robots:
+            return True
+        parts = urlsplit(url)
+        host = f"{parts.scheme}://{parts.netloc}"
+        if host not in self._robots:
+            parser: RobotFileParser | None = RobotFileParser()
+            self._throttle()
+            try:
+                resp = self._client.get(f"{host}/robots.txt")
+                if resp.status_code in (401, 403):
+                    parser = None
+                elif resp.status_code >= 400:
+                    parser.parse([])
+                else:
+                    parser.parse(resp.text.splitlines())
+            except httpx.HTTPError:
+                parser = None
+            self._robots[host] = parser
+        parser = self._robots[host]
+        return parser is not None and parser.can_fetch(BOT_NAME, url)
 
     def _throttle(self) -> None:
         wait = self._last_request + self.min_interval - time.monotonic()

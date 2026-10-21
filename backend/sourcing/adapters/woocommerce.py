@@ -29,10 +29,18 @@ def parse_products(payload: list, config: dict, category: str | None = None) -> 
         divisor = 10 ** int(prices.get("currency_minor_unit", 2))
         price = parse_price(prices.get("price"))
         regular = parse_price(prices.get("regular_price"))
+        # A product sold in versions (a tile's First and Second Choice) carries a price range: the
+        # row takes the dearest version, as Shopify rows do, never the cheaper grade or a 0.
+        variable = product.get("type") == "variable" or bool(product.get("has_options"))
+        top = parse_price((prices.get("price_range") or {}).get("max_amount"))
+        if variable and top:
+            price, regular = top, None
         if price is not None:
             price /= divisor
         if regular is not None:
             regular /= divisor
+        if not price:
+            price = None  # a 0 is a hidden price, not a free product
         images = product.get("images") or []
         categories = product.get("categories") or []
         rows.append(
@@ -47,7 +55,9 @@ def parse_products(payload: list, config: dict, category: str | None = None) -> 
                 unit=config.get("unit", "piece"),
                 brand=config.get("brand"),
                 image=images[0].get("src") if images else None,
-                availability="in_stock" if product.get("is_in_stock", True) else "out_of_stock",
+                # A variable product's own stock flag reads "out" even when its versions sell (the
+                # page offers "Add to basket"): unknown, not out of stock.
+                availability=None if variable else ("in_stock" if product.get("is_in_stock", True) else "out_of_stock"),
                 raw_category=categories[0].get("name") if categories else None,
             )
         )

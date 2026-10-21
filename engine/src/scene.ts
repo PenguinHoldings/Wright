@@ -94,6 +94,14 @@ const ref = (e: CatalogEntry, roomId: string): SurfaceRef => ({ catalogId: e.id,
 export function sizedFor(e: CatalogEntry, slot: Slot, envelope: { w: number; d: number }): { dims: { w: number; d: number; h: number }; factor: number } {
   const dims = e.dims!
   if (!SIZED_SLOTS.includes(slot)) return { dims, factor: 1 }
+  // Sold in sizes: the largest that fits (either way round), at that size's own price.
+  if (e.sizes?.length) {
+    const fits = e.sizes.filter((s) => (s.w <= envelope.w + 0.01 && s.d <= envelope.d + 0.01) || (s.d <= envelope.w + 0.01 && s.w <= envelope.d + 0.01))
+    const s = fits.at(-1) ?? e.sizes[0]!
+    const w = s.w <= envelope.w + 0.01 && s.d <= envelope.d + 0.01 ? s.w : s.d
+    const d = w === s.w ? s.d : s.w
+    return { dims: { w, d, h: dims.h }, factor: s.price / e.price_egp }
+  }
   const w = Math.min(dims.w, envelope.w)
   const d = Math.min(dims.d, envelope.d)
   let factor = 1

@@ -7,10 +7,26 @@
       "vendor": "ariika",
       "product_type": "Sofas",
       "variants": [
-        {"id": 1, "title": "Beige", "price": "24999.00", "compare_at_price": "29999.00", "available": true},
-        {"id": 2, "title": "Grey", "price": "23999.00", "compare_at_price": null, "available": false}
+        {
+          "id": 1,
+          "title": "Beige",
+          "price": "24999.00",
+          "compare_at_price": "29999.00",
+          "available": true
+        },
+        {
+          "id": 2,
+          "title": "Grey",
+          "price": "23999.00",
+          "compare_at_price": null,
+          "available": false
+        }
       ],
-      "images": [{"src": "https://cdn.shopify.com/s/files/capri.jpg"}]
+      "images": [
+        {
+          "src": "https://cdn.shopify.com/s/files/capri.jpg"
+        }
+      ]
     },
     {
       "id": 7351002,
@@ -19,9 +35,57 @@
       "vendor": "ariika",
       "product_type": "Bean Bags",
       "variants": [
-        {"id": 3, "title": "Default", "price": "3499.00", "compare_at_price": null, "available": false}
+        {
+          "id": 3,
+          "title": "Default",
+          "price": "3499.00",
+          "compare_at_price": null,
+          "available": false
+        }
       ],
       "images": []
+    },
+    {
+      "id": 7351004,
+      "title": "Bayaka Wool Rug",
+      "handle": "bayaka-rug",
+      "vendor": "ariika accessories",
+      "product_type": "Rugs",
+      "variants": [
+        {
+          "id": 5,
+          "title": "150  x 200 cm",
+          "price": "3182.00",
+          "compare_at_price": null,
+          "available": true
+        },
+        {
+          "id": 6,
+          "title": "200 x 300 cm",
+          "price": "6366.00",
+          "compare_at_price": null,
+          "available": true
+        },
+        {
+          "id": 7,
+          "title": "90  x 60 cm",
+          "price": "606.00",
+          "compare_at_price": null,
+          "available": true
+        },
+        {
+          "id": 8,
+          "title": "250 x 350 cm",
+          "price": "9900.00",
+          "compare_at_price": null,
+          "available": false
+        }
+      ],
+      "images": [
+        {
+          "src": "https://cdn.shopify.com/s/files/bayaka.jpg"
+        }
+      ]
     },
     {
       "id": 7351003,
