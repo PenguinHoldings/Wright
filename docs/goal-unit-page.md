@@ -35,9 +35,11 @@ Done means **every box below is checked and backed by evidence**: a test, a scre
   - Finishing touches: rug, art, mirror, plants.
 
   Each decision shows the chosen item: real product photo, name, store, unit price, quantity, line
-  total and a link. Or, for work with no product, a **quote range** (low to high) with its basis
-  ("contractor quote", "market rate"), clearly labelled. Progress is shown ("22 decisions · all
-  priced").
+  total and a link. **Finishes are real products too (owner, 2026-10-21):** the floor tile, the
+  skirting (cut from that tile), the paint, the gypsum board, the spots, the AC units, the curtains and
+  the doors, each a real product from an Egyptian store. Only labour and installation may be shown as
+  a range, labelled with its basis ("market rate, Oct 2026", later "3 contractor quotes"). Progress is
+  shown ("22 decisions · all priced").
 - [ ] **Swap sheet:** 3 or more alternatives for the same decision, all in stock, fitting the room
       (dimensions checked) and suiting the tier. Swapping updates the room, unit and bar totals at
       once (< 100 ms).
@@ -67,8 +69,9 @@ Done means **every box below is checked and backed by evidence**: a test, a scre
       delivery and handovers in 2025–2027. They include Mountain View iCity and Palm Hills New Cairo if
       their core-and-shell units are confirmed.
 - [ ] **Each unit type is redrawn in our own `Plan` format** from its published floor plan: rooms,
-      doors and windows. The plan's total area is within ±5% of the published area, and every room
-      dimension printed on the source is matched within ±10 cm. Each unit carries its source URL, the
+      doors and windows. Every room dimension printed on the source is matched within ±10 cm, and the
+      net room area is 55–90% of the published built-up area. (Corrected 2026-10-21: the published
+      figure counts walls, terraces and a share of stairs and lobbies, so ±5% could never hold.) Each unit carries its source URL, the
       date it was retrieved, the developer, the compound and the unit code. It shows the note
       "Approximate — check against your contract plan".
 - [ ] **We publish our own drawings, never their images.** The source plan images and brochures are
@@ -106,9 +109,10 @@ Done means **every box below is checked and backed by evidence**: a test, a scre
       the variant that matches what the room needs (rugs by size), otherwise the dearest available
       variant, never the cheapest by default. Tested with fixtures.
 - [ ] **Out-of-stock items** are never picked or offered as alternatives. Tested.
-- [ ] **Every bill line is either product-backed** (store, URL, price, snapshot date) **or a labelled
-      range** with its basis. A test asserts this for every room of both sample units in all 3 tiers.
-      No unmarked estimates anywhere in the UI.
+- [ ] **Every material line is a real product** (store, URL, price, the date it was checked), finishes
+      included. Only labour and installation lines may be ranges, each labelled with its basis. A test
+      asserts this for every room of every real unit in all 3 tiers. No unmarked estimates anywhere in
+      the UI.
 - [ ] **A bill per room:** floor, wall and ceiling quantities come from that room's own area and
       walls, not the whole apartment. A test checks that the rooms add up to the apartment.
 - [ ] **The tiers really differ:** furniture changes between tiers where the catalog allows, not just
@@ -158,4 +162,4 @@ Done means **every box below is checked and backed by evidence**: a test, a scre
 
 Payments, a contractor portal, group buys, the workshop-orders code (`/api/orders`, `app/app/buy`,
 `engine/src/buy.ts`), paid renders, and signing in to any site to collect data. Real contractor
-quotes are the owner's job; until they arrive, shell work is shown as a labelled market-rate range.
+quotes are the owner's job; until they arrive, labour is shown as a labelled market-rate range (materials are always real products).
