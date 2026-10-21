@@ -1,7 +1,15 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  /* The unit pages (Airbnb-like): white page, near-black text, soft grey, hairline rules. */
+  --color-page: #ffffff;
+  --color-text: #222222;
+  --color-sub: #6a6a6a;
+  --color-rule: #ebebeb;
+  --color-wash: #f7f7f7;
+  --color-ok: #2f7d4f;
+  --color-warn: #b25e09;
   --color-ground: #faf8f4;
   --color-panel: #ffffff;
   --color-inset: #f1efeb;

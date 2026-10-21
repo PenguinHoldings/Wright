@@ -156,6 +156,7 @@ const en = {
   'o_ceiling-premium': 'Stepped gypsum ceiling with a light cove',
   notFound: 'We couldn’t find that page.',
   home: 'Home',
+  privacyLink: 'Privacy',
 }
 
 type Keys = keyof typeof en
@@ -166,7 +167,7 @@ const ar: Record<Keys, string> = {
   back: 'رجوع',
   close: 'إغلاق',
   heroTitle: 'خطة تشطيب صادقة لشقتك أنت بالظبط.',
-  heroSub: 'كل أوضة، كل قرار، كل قطعة — بأسعار حقيقية من محلات في مصر. وبعدها ٣ مقاولين يسعّروا نفس القائمة.',
+  heroSub: 'كل أوضة، كل قرار، كل قطعة — بأسعار حقيقية من محلات في مصر. وبعدها 3 مقاولين يسعّروا نفس القائمة.',
   findUnit: 'دوّر على وحدتك',
   heroNote: 'منتجات حقيقية · أسعار حقيقية · مسقط وحدتك في الكمبوند',
   howTitle: 'إزاي بيشتغل',
@@ -174,7 +175,7 @@ const ar: Record<Keys, string> = {
   how1Body: 'رسمنا من جديد مساقط وحدات حقيقية بتتسلم نص تشطيب (كور آند شل).',
   how2Title: 'شوف كل قرار بسعره',
   how2Body: 'الأرضيات والنقاشة والجبس بورد والتكييف والإضاءة والعفش — كل حاجة منتج حقيقي ليه لينك.',
-  how3Title: 'خد ٣ عروض أسعار على نفس القائمة',
+  how3Title: 'خد 3 عروض أسعار على نفس القائمة',
   how3Body: 'المقاولين يسعّروا اللي إنت شفته بالظبط. من غير مفاجآت.',
   featured: 'كمبوندات مساقطها جاهزة',
   unitTypes: '{n} أنواع وحدات',
@@ -212,7 +213,7 @@ const ar: Record<Keys, string> = {
   notIncluded: 'لسه مش في الخطة: {rooms}. اطلب من المقاولين يسعّروها.',
   approxPlan: 'تقريبي — راجعه على مسقط العقد بتاعك.',
   pricesChecked: 'الأسعار متراجعة: {list}',
-  getQuotes: 'اطلب ٣ عروض أسعار لوحدتي',
+  getQuotes: 'اطلب 3 عروض أسعار لوحدتي',
   share: 'مشاركة',
   shared: 'اللينك اتنسخ',
   sharedPlan: 'خطة حد شاركها معاك',
@@ -240,7 +241,7 @@ const ar: Record<Keys, string> = {
   checkedOn: 'السعر متراجع {date}',
   options: '{n} اختيارات',
   qtyLine: '{qty} {unit} × {price}',
-  labourBasis: 'المصنعية نطاق لحد ما ٣ مقاولين يسعّروا القائمة دي بالظبط.',
+  labourBasis: 'المصنعية نطاق لحد ما 3 مقاولين يسعّروا القائمة دي بالظبط.',
   listTitle: 'كل اللي هتشتريه',
   listSub: 'متقسّم حسب المحل، باللينكات. الأسعار زي ما اتراجعت في التواريخ المكتوبة.',
   storeTotal: 'إجمالي المحل',
@@ -248,8 +249,8 @@ const ar: Record<Keys, string> = {
   scopeSub: 'اللي المقاولين هيسعّروا عليه: الكميات والشغل.',
   print: 'اطبع أو احفظ PDF',
   inRoom: 'في {room}',
-  leadTitle: 'اطلب ٣ عروض أسعار لوحدتك',
-  leadSub: '٣ مقاولين متراجعين يسعّروا القائمة دي بالظبط. مجاناً ومن غير أي التزام.',
+  leadTitle: 'اطلب 3 عروض أسعار لوحدتك',
+  leadSub: '3 مقاولين متراجعين يسعّروا القائمة دي بالظبط. مجاناً ومن غير أي التزام.',
   name: 'اسمك',
   phone: 'رقم الموبايل',
   phoneHint: 'موبايل مصري، مثلاً 010 1234 5678',
@@ -261,13 +262,13 @@ const ar: Record<Keys, string> = {
   send: 'ابعت طلبي',
   sending: 'بيتبعت…',
   sent: 'طلبك وصل',
-  sentBody: 'هنبعتلك ٣ عروض أسعار خلال ٤٨ ساعة على واتساب.',
+  sentBody: 'هنبعتلك 3 عروض أسعار خلال 48 ساعة على واتساب.',
   leadError: 'الطلب ماوصلش. راجع رقمك وجرّب تاني.',
-  badPhone: 'اكتب رقم موبايل مصري (١١ رقم، بيبدأ بـ 01).',
+  badPhone: 'اكتب رقم موبايل مصري (11 رقم، بيبدأ بـ 01).',
   privacy: 'هنستخدم رقمك بس عشان نبعتلك العروض.',
   u_m2: 'م²', u_lm: 'م', u_L: 'لتر', u_piece: '', u_pair: 'جوز', u_job: '', u_point: 'نقطة',
-  d_floor: '{area} م² + ٧٪ هالك',
-  d_skirting: '{lm} م، وزرة ١٠ سم مقصوصة من بلاط الأرضية',
+  d_floor: '{area} م² + 7% هالك',
+  d_skirting: '{lm} م، وزرة 10 سم مقصوصة من بلاط الأرضية',
   d_walls: '{area} م² حيطان، وشّين',
   d_colour: 'داخل في سعر الدهان',
   d_feature: 'أطول حيطة، {area} م²',
@@ -279,11 +280,11 @@ const ar: Record<Keys, string> = {
   d_door: 'باب الأوضة بالحلق',
   d_pieces: '{n} قطع',
   d_upto: 'لحد عرض {cm} سم',
-  d_labour: 'نطاق السوق لحد ما ٣ مقاولين يسعّروا',
+  d_labour: 'نطاق السوق لحد ما 3 مقاولين يسعّروا',
   f_sofaTable: 'من الكنبة للترابيزة: {cm} سم',
-  f_sofaTableTight: 'من الكنبة للترابيزة: {cm} سم — ضيقة؛ ٤٠–٥٠ سم مريحة',
+  f_sofaTableTight: 'من الكنبة للترابيزة: {cm} سم — ضيقة؛ 40–50 سم مريحة',
   f_walkway: 'أضيق ممر: {cm} سم، بين {a} و{b}',
-  f_walkwayTight: 'أضيق ممر: {cm} سم، بين {a} و{b} — ضيق؛ ٦٠ سم يعدّي فيها شخص',
+  f_walkwayTight: 'أضيق ممر: {cm} سم، بين {a} و{b} — ضيق؛ 60 سم يعدّي فيها شخص',
   f_outside: '{a} مش هيساع جوه الأوضة',
   f_allFit: 'الـ{n} قطع كلهم بيساعوا بمقاساتهم الحقيقية',
   o_none: 'من غير حيطة مميزة',
@@ -293,13 +294,18 @@ const ar: Record<Keys, string> = {
   'o_ceiling-premium': 'سقف جبس بورد مدرّج بكرانيش إضاءة',
   notFound: 'مش لاقيين الصفحة دي.',
   home: 'الرئيسية',
+  privacyLink: 'الخصوصية',
 }
 
 export const UI: Record<Lang, Record<Keys, string>> = { en, ar }
 export type UIKey = Keys
 
+/** In Arabic, a number (or a price) is isolated left-to-right inside the sentence, so "155 م²" stays in order. */
+const LRI = '⁦', PDI = '⁩'
+export const iso = (lang: Lang, v: string | number) => (lang === 'ar' && /\d/.test(String(v)) && !String(v).startsWith(LRI) ? `${LRI}${v}${PDI}` : String(v))
+
 export function t(lang: Lang, key: UIKey, vars: Record<string, string | number> = {}): string {
-  return (UI[lang][key] ?? UI.en[key]).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`))
+  return (UI[lang][key] ?? UI.en[key]).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? iso(lang, vars[k]!) : `{${k}}`))
 }
 
 /** What each decision is called (finishes by kind, furniture by slot). */
@@ -318,18 +324,18 @@ export const kindLabel = (lang: Lang, kind: string) => (KINDS[kind] ?? [kind, ki
 
 /** Phrases the engine writes, in Arabic (English is the engine's own text). */
 export const PHRASES: Record<string, string> = {
-  'Floor tiles': 'بلاط الأرضية', 'Skirting strips': 'شرايح الوزرة', Paint: 'الدهان', 'Feature paint': 'دهان الحيطة المميزة', 'Ceiling paint': 'دهان السقف',
+  'Floor tiles': 'بلاط الأرضية', 'Media unit': 'وحدة التلفزيون', 'Skirting strips': 'شرايح الوزرة', Paint: 'الدهان', 'Feature paint': 'دهان الحيطة المميزة', 'Ceiling paint': 'دهان السقف',
   'Gypsum ceiling, installed': 'سقف جبس بورد بالتركيب', 'LED strip for the light cove': 'شريط ليد للكرانيش', Downlights: 'سبوتات', 'Spot frames': 'براويز سبوت',
   'GU10 lamps': 'لمبات GU10', Switches: 'مفاتيح', Sockets: 'برايز', Curtains: 'ستاير', 'Interior door': 'باب داخلي',
-  'Split AC, 1.5 hp': 'تكييف سبليت ١.٥ حصان', 'Split AC, 2.25 hp': 'تكييف سبليت ٢.٢٥ حصان', 'Split AC, 3 hp': 'تكييف سبليت ٣ حصان',
+  'Split AC, 1.5 hp': 'تكييف سبليت 1.5 حصان', 'Split AC, 2.25 hp': 'تكييف سبليت 2.25 حصان', 'Split AC, 3 hp': 'تكييف سبليت 3 حصان',
   'Tiling and skirting': 'تركيب البلاط والوزرة', 'Painting, putty and primer': 'نقاشة: معجون وبرايمر ودهان', 'Electrical: wiring, points and lights': 'كهرباء: تأسيس ونقاط وإضاءة',
   'AC installation, copper piping and drain': 'تركيب التكييف: مواسير نحاس وصرف',
   'Order at a Cleopatra showroom: the online shop shows it out of stock for Cairo.': 'اطلبه من معرض كليوباترا: المتجر الأونلاين بيقول إنه مش متوفر للقاهرة.',
   'Cut from the same tile as the floor': 'مقصوصة من نفس بلاط الأرضية', '1 m lengths': 'أطوال متر', 'One size up: cools faster, costs more': 'مقاس أكبر: بيبرّد أسرع وبيتكلف أكتر',
   'Two smaller units instead of one': 'وحدتين أصغر بدل واحدة', 'Rod not included': 'من غير الماسورة', 'Plastering is in the labour': 'المحارة داخلة في المصنعية',
   'Installed per m², market range Oct 2026 (plain board at the low end, stepped ceiling with a light cove at the high end). Gypsum board has no online price in Egypt; replace with 3 contractor quotes.':
-    'بالتركيب للمتر المربع، نطاق السوق أكتوبر ٢٠٢٦ (الجبس المستوي في الأول والمدرّج بالكرانيش في الآخر). ألواح الجبس بورد مالهاش سعر أونلاين في مصر؛ هيتبدل بعروض ٣ مقاولين.',
-  'Market rate, Oct 2026 — to be replaced by 3 contractor quotes for this unit.': 'سعر السوق أكتوبر ٢٠٢٦ — هيتبدل بعروض ٣ مقاولين للوحدة دي.',
+    'بالتركيب للمتر المربع، نطاق السوق أكتوبر 2026 (الجبس المستوي في الأول والمدرّج بالكرانيش في الآخر). ألواح الجبس بورد مالهاش سعر أونلاين في مصر؛ هيتبدل بعروض 3 مقاولين.',
+  'Market rate, Oct 2026 — to be replaced by 3 contractor quotes for this unit.': 'سعر السوق أكتوبر 2026 — هيتبدل بعروض 3 مقاولين للوحدة دي.',
 }
 
 export function phrase(lang: Lang, s: string | undefined): string {
@@ -356,7 +362,17 @@ export function roomName(lang: Lang, name: string, type: string): string {
 
 export const egp = (n: number) => Math.round(n).toLocaleString('en-US')
 export function money(lang: Lang, n: number): string {
-  return lang === 'ar' ? `${egp(n)} ج.م` : `EGP ${egp(n)}`
+  return lang === 'ar' ? `${iso(lang, egp(n))} ج.م` : `EGP ${egp(n)}`
+}
+
+/** Delivery and handover phrases from the compound data. */
+const DELIVERY_AR: [RegExp, string][] = [
+  [/^Ready to move$/, 'جاهزة للسكن'], [/^Delivered$/, 'اتسلمت'], [/^Phases delivered (.+)$/, 'مراحل اتسلمت $1'], [/^Delivered; later phases (.+)$/, 'اتسلمت؛ مراحل تانية $1'],
+]
+export function delivery(lang: Lang, s: string): string {
+  if (lang === 'en') return s
+  for (const [re, ar] of DELIVERY_AR) if (re.test(s)) return iso(lang, s.replace(re, ar))
+  return iso(lang, s)
 }
 export const fmtNum = (n: number) => (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 2 }))
 

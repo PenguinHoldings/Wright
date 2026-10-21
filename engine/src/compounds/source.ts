@@ -84,7 +84,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
     ],
     unitTypes: [
       {
-        id: '3br-155', code: null, name: { en: '3-bedroom, 155 m²', ar: '٣ غرف نوم، ١٥٥ م²' }, bedrooms: 3, baths: 3, bua: 155, delivery: 'Ready to move',
+        id: '3br-155', code: null, name: { en: '3-bedroom, 155 m²', ar: '3 غرف نوم، 155 م²' }, bedrooms: 3, baths: 3, bua: 155, delivery: 'Ready to move',
         source: nawy('/compound/195-mountain-view-icity-new-cairo/property/127550'),
         printed: { 'bedroom-1': [3.98, 3.63], 'bedroom-2': [3.98, 3.63], master: [3.6, 4.47], 'master-bath': [2.18, 1.58], dressing: [2.18, 1.6], kitchen: [3.04, 1.83], reception: [4.75, 5.15], 'guest-wc': [2.18, 1.35], bath: [2.0, 1.83] },
         rooms: [
@@ -103,7 +103,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         add: [door('entrance-kitchen', [2.7, 6.06], 0.9)],
       },
       {
-        id: '2br-140', code: null, name: { en: '2-bedroom, 140 m²', ar: 'غرفتا نوم، ١٤٠ م²' }, bedrooms: 2, baths: 2, bua: 140, delivery: 'Ready to move',
+        id: '2br-140', code: null, name: { en: '2-bedroom, 140 m²', ar: 'غرفتا نوم، 140 م²' }, bedrooms: 2, baths: 2, bua: 140, delivery: 'Ready to move',
         source: nawy('/compound/195-mountain-view-icity-new-cairo/property/135726'),
         rooms: [
           ['bedroom-1', 'Bedroom 1', 'bedroom', 0, 2.14, 4.29, 6.67],
@@ -118,7 +118,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         add: [entry([16.3, 6.67])],
       },
       {
-        id: '3br-140', code: null, name: { en: '3-bedroom, 140 m²', ar: '٣ غرف نوم، ١٤٠ م²' }, bedrooms: 3, baths: 3, bua: 140, delivery: 'Ready to move',
+        id: '3br-140', code: null, name: { en: '3-bedroom, 140 m²', ar: '3 غرف نوم، 140 م²' }, bedrooms: 3, baths: 3, bua: 140, delivery: 'Ready to move',
         source: nawy('/compound/195-mountain-view-icity-new-cairo/property/133521'),
         printed: { reception: [4.25, 6.3], entrance: [1.95, 2.5], 'guest-wc': [1.3, 2.55], kitchen: [3.3, 2.55], corridor: [5.5, 1.2], bath: [1.9, 2.55], 'bedroom-1': [3.7, 3.85], 'bedroom-2': [3.65, 4.45], master: [3.95, 4.0], 'master-bath': [3.5, 1.85], dressing: [1.3, 2.55] },
         rooms: [
@@ -137,7 +137,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         add: [door('entrance-kitchen', [11.75, 3.4], 0.9)],
       },
       {
-        id: '3br-170', code: null, name: { en: '3-bedroom, 170 m²', ar: '٣ غرف نوم، ١٧٠ م²' }, bedrooms: 3, baths: 3, bua: 170, delivery: 'Ready to move',
+        id: '3br-170', code: null, name: { en: '3-bedroom, 170 m²', ar: '3 غرف نوم، 170 م²' }, bedrooms: 3, baths: 3, bua: 170, delivery: 'Ready to move',
         source: nawy('/compound/195-mountain-view-icity-new-cairo/property/131566'),
         rooms: [
           ['bedroom-1', 'Bedroom 1', 'bedroom', 0, 1.35, 4.01, 4.29],
@@ -154,7 +154,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         add: [entry([11.2, 7.08])],
       },
       {
-        id: '2br-120', code: null, name: { en: '2-bedroom, 120 m²', ar: 'غرفتا نوم، ١٢٠ م²' }, bedrooms: 2, baths: 2, bua: 120, delivery: 'Ready to move',
+        id: '2br-120', code: null, name: { en: '2-bedroom, 120 m²', ar: 'غرفتا نوم، 120 م²' }, bedrooms: 2, baths: 2, bua: 120, delivery: 'Ready to move',
         source: nawy('/compound/195-mountain-view-icity-new-cairo/property/115874'),
         rooms: [
           ['master-bath', 'Master bathroom', 'bath', 0.22, 0, 3.6, 1.99],
@@ -186,7 +186,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
     ],
     unitTypes: [
       {
-        id: '3br-140', code: null, name: { en: '3-bedroom, 140 m²', ar: '٣ غرف نوم، ١٤٠ م²' }, bedrooms: 3, baths: 3, bua: 140, delivery: '2027',
+        id: '3br-140', code: null, name: { en: '3-bedroom, 140 m²', ar: '3 غرف نوم، 140 م²' }, bedrooms: 3, baths: 3, bua: 140, delivery: '2027',
         source: nawy('/compound/1889-mv-park-icity-new-october/property/133926'),
         rooms: [
           ['master-bath', 'Master bathroom', 'bath', 0.65, 0, 3.98, 1.63],
@@ -216,7 +216,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
     sources: [{ label: 'Nawy', url: 'https://www.nawy.com/compound/67-botanica' }],
     unitTypes: [
       {
-        id: '05-3br', code: '05-3BR', name: { en: '3-bedroom, 140 m² (05-3BR)', ar: '٣ غرف نوم، ١٤٠ م² (05-3BR)' }, bedrooms: 3, baths: 3, bua: 140, delivery: '2026',
+        id: '05-3br', code: '05-3BR', name: { en: '3-bedroom, 140 m² (05-3BR)', ar: '3 غرف نوم، 140 م² (05-3BR)' }, bedrooms: 3, baths: 3, bua: 140, delivery: '2026',
         source: nawy('/compound/67-botanica/property/123576'),
         printed: { reception: [3.8, 8.05], kitchen: [3.0, 3.45], bath: [2.0, 2.15], 'master-bath': [1.5, 2.6], dressing: [1.6, 2.6], master: [3.3, 3.3], 'bedroom-1': [3.3, 3.3], 'bedroom-2': [3.3, 3.3] },
         rooms: [
@@ -248,7 +248,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
     sources: [{ label: 'Nawy', url: 'https://www.nawy.com/compound/669-aster-residence' }],
     unitTypes: [
       {
-        id: '3br-180', code: null, name: { en: '3-bedroom, 180 m²', ar: '٣ غرف نوم، ١٨٠ م²' }, bedrooms: 3, baths: 3, bua: 180, delivery: 'Delivered',
+        id: '3br-180', code: null, name: { en: '3-bedroom, 180 m²', ar: '3 غرف نوم، 180 م²' }, bedrooms: 3, baths: 3, bua: 180, delivery: 'Delivered',
         source: nawy('/compound/669-aster-residence/property/77394'),
         rooms: [
           ['entrance', 'Entrance hall', 'entrance', 2.07, 3.13, 5.14, 5.75],
@@ -269,7 +269,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         add: [entry([2.07, 4.44])],
       },
       {
-        id: '3br-205', code: null, name: { en: '3-bedroom, 205 m²', ar: '٣ غرف نوم، ٢٠٥ م²' }, bedrooms: 3, baths: 3, bua: 205, delivery: 'Delivered',
+        id: '3br-205', code: null, name: { en: '3-bedroom, 205 m²', ar: '3 غرف نوم، 205 م²' }, bedrooms: 3, baths: 3, bua: 205, delivery: 'Delivered',
         source: nawy('/compound/669-aster-residence/property/62288'),
         printed: { 'bedroom-a': [3.8, 3.9], living: [3.15, 3.7], reception: [4.35, 4.75], 'bedroom-b': [3.9, 3.9], kitchen: [3.1, 2.5], dining: [2.5, 3.6], master: [3.8, 4.1], dressing: [2.65, 2.25], 'master-bath': [2.65, 1.75], bath: [2.25, 1.75] },
         rooms: [
@@ -307,7 +307,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
     ],
     unitTypes: [
       {
-        id: '3br-158', code: null, name: { en: '3-bedroom, 158 m²', ar: '٣ غرف نوم، ١٥٨ م²' }, bedrooms: 3, baths: 3, bua: 158, delivery: 'Delivered',
+        id: '3br-158', code: null, name: { en: '3-bedroom, 158 m²', ar: '3 غرف نوم، 158 م²' }, bedrooms: 3, baths: 3, bua: 158, delivery: 'Delivered',
         source: nawy('/compound/323-azailya/property/124376'),
         printed: { 'bedroom-1': [3.8, 4.1], bath: [2.4, 2.6], kitchen: [3.6, 2.6], 'guest-wc': [1.7, 1.35], foyer: [2.1, 1.6], reception: [6.35, 5.2], 'master-bath': [2.65, 1.5], closet: [2.8, 1.45], master: [3.8, 4.0], 'bedroom-2': [3.6, 4.0] },
         rooms: [
@@ -342,7 +342,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
     sources: [{ label: 'Nawy', url: 'https://www.nawy.com/compound/828-promenade-new-cairo' }],
     unitTypes: [
       {
-        id: 'type-b-225', code: 'Type B', name: { en: '3-bedroom, 225 m² (Type B)', ar: '٣ غرف نوم، ٢٢٥ م² (Type B)' }, bedrooms: 3, baths: 3, bua: 225, delivery: 'Delivered',
+        id: 'type-b-225', code: 'Type B', name: { en: '3-bedroom, 225 m² (Type B)', ar: '3 غرف نوم، 225 م² (Type B)' }, bedrooms: 3, baths: 3, bua: 225, delivery: 'Delivered',
         source: { ...nawy('/compound/828-promenade-new-cairo/property/95381'), publisher: 'Wadi Degla sheet, via Nawy' },
         printed: { reception: [5.6, 7.65], kitchen: [2.9, 3.15], 'guest-wc': [1.55, 1.75], 'bedroom-2': [3.85, 5.35], master: [4.14, 4.45], dressing: [1.4, 1.7], 'master-bath': [1.7, 2.6], bath: [1.7, 2.6], 'bedroom-1': [4.25, 4.25], living: [3.15, 4.85], entrance: [1.35, 6.2] },
         rooms: [
@@ -362,7 +362,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         add: [door('master-dressing', [2.4, 9.95])],
       },
       {
-        id: 'type-a-180', code: null, name: { en: '3-bedroom, 180 m²', ar: '٣ غرف نوم، ١٨٠ م²' }, bedrooms: 3, baths: 2, bua: 180, delivery: 'Delivered',
+        id: 'type-a-180', code: null, name: { en: '3-bedroom, 180 m²', ar: '3 غرف نوم، 180 م²' }, bedrooms: 3, baths: 2, bua: 180, delivery: 'Delivered',
         source: nawy('/compound/828-promenade-new-cairo/property/127516'),
         rooms: [
           ['bedroom-1', 'Bedroom 1', 'bedroom', 1.5, 0, 5.21, 5.21],
