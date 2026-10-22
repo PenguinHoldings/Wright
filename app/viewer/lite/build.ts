@@ -10,6 +10,7 @@ import { evaluateRecipe } from '@pascal-app/core/procedural-items'
 import type { SceneDecor, SceneFixture, SceneItem, SceneModel } from '@wright/engine'
 import { RECIPES } from '@wright/engine/recipes'
 import type { UnitDress } from '@wright/engine/unit-scene'
+import UNIT_MODELS from '@/lib/unit-models.json'
 import { BoxGeometry, BufferGeometry, CylinderGeometry, Euler, Group, Matrix4, Mesh, Quaternion, Shape, ShapeGeometry, Vector2, Vector3, type Material, type Object3D } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -30,6 +31,8 @@ function metreUVs(g: BufferGeometry) {
 /** A real model to fetch and put in place of a piece's recipe once it arrives. */
 export interface AssetJob {
   url: string
+  /** Where else the same model is served (our API), if the first place fails. */
+  fallback: string | null
   /** The recipe standing in until the model arrives (removed then), if any. */
   standIn: Object3D | null
   position: [number, number, number]
@@ -97,7 +100,12 @@ function assetScale(asset: NonNullable<SceneItem['asset']>, dims: SceneItem['dim
   return [dims.w / m.w, dims.h / m.h, dims.d / m.d]
 }
 
-const modelUrl = (asset: NonNullable<SceneItem['asset']>) => `/api/models/${asset.kind}/${asset.id}.glb`
+/** The unit pages' IKEA models are on R2 (backend/scripts/unit_models.py); the rest come through our API. */
+const ON_R2 = new Set<string>(UNIT_MODELS.ikea)
+const apiUrl = (asset: NonNullable<SceneItem['asset']>) => `/api/models/${asset.kind}/${asset.id}.glb`
+const modelUrl = (asset: NonNullable<SceneItem['asset']>) =>
+  asset.kind === 'ikea' && UNIT_MODELS.base && ON_R2.has(asset.id) ? `${UNIT_MODELS.base}/models/ikea/${asset.id}.glb` : apiUrl(asset)
+const fallbackUrl = (asset: NonNullable<SceneItem['asset']>) => (modelUrl(asset) === apiUrl(asset) ? null : apiUrl(asset))
 
 /**
  * Build the apartment's shell (every wall, floor and ceiling, so doorways look onto something) and
@@ -206,14 +214,14 @@ export function buildLite(model: SceneModel, mats: LiteMaterials, roomId: string
       }
       // A rug lies on the floor finish, which stands 2 cm proud.
       const lift = item.slot === 'rug' ? 0.021 : 0
-      assets.push({ url: modelUrl(item.asset), standIn: o, position: [item.at[0], item.elevation + lift, -item.at[1]], rotationY: headingToRotationY(item.rot + turn), scale, target, nodeId: item.id })
+      assets.push({ url: modelUrl(item.asset), fallback: fallbackUrl(item.asset), standIn: o, position: [item.at[0], item.elevation + lift, -item.at[1]], rotationY: headingToRotationY(item.rot + turn), scale, target, nodeId: item.id })
     }
   }
 
   // Styling: shown, never a tap target.
   for (const d of (model.decor ?? []).filter((x) => inRoom(x.roomId) || x.roomId === 'outside')) {
     if (d.asset && d.dims) {
-      assets.push({ url: modelUrl(d.asset), standIn: null, position: [d.at[0], d.elevation, -d.at[1]], rotationY: headingToRotationY(d.rot), scale: assetScale(d.asset, d.dims, d), target: null, nodeId: null })
+      assets.push({ url: modelUrl(d.asset), fallback: fallbackUrl(d.asset), standIn: null, position: [d.at[0], d.elevation, -d.at[1]], rotationY: headingToRotationY(d.rot), scale: assetScale(d.asset, d.dims, d), target: null, nodeId: null })
       continue
     }
     group.add(decorObject(d, mats))

@@ -56,6 +56,7 @@ npm run data                      # rebuild data/*.json from the price snapshots
 cd backend && python -m pytest tests -q --basetemp=<writable dir>
 cd backend && python -m scripts.link_audit <links.json> ../docs/verification/unit-page/link-audit.md [--new] [--apply]
 cd backend && python -m scripts.product_photos   # WebP copies of WordPress store photos on R2
+npx tsx engine/scripts/unit-models.ts && cd backend && python -m scripts.unit_models   # the room 3D's IKEA models on R2
 node e2e/app-walk.mjs <outDir> http://127.0.0.1:3000 chromium --phone   # also: webkit
 ```
 On Windows measure against `127.0.0.1`, not `localhost` (+~200 ms per connection). Backend env: R2 and

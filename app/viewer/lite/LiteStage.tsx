@@ -241,7 +241,11 @@ export default function LiteStage({ model, view, onTap, onReady, onShell, onStar
       if (done === jobs.length) callbacks.current.onReady?.(true)
       r.draw()
     }
-    for (const job of jobs) loadModel(job.url).then((s) => arrive(job, s), () => arrive(job, null))
+    for (const job of jobs) {
+      loadModel(job.url)
+        .catch((e) => (job.fallback ? loadModel(job.fallback) : Promise.reject(e)))
+        .then((s) => arrive(job, s), () => arrive(job, null))
+    }
     return () => { live = false }
   }, [model, roomId])
 

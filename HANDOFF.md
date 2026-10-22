@@ -53,8 +53,12 @@ Latest first. Read `CLAUDE.md` first. Older entries (the configurator, the A3 ap
 - **Accent colour** decision added (every Jotun colour Shabana sells; swatches measured from its photos,
   which also corrected the wall swatches: Twilight 9904 is a pale grey). New decision kinds go last in a
   link (`linkOrder` in `book-types.ts`) so shared links keep their meaning.
-- **Open:** IKEA models via the Render
-  API (R2 copy would be faster, ask first); Ariika pieces are shape recipes; speed walk not run yet.
+- **IKEA models on R2** (owner OK): `npx tsx engine/scripts/unit-models.ts` lists every IKEA model a unit
+  book can show, `python -m scripts.unit_models` copies them (slimmed) to `models/ikea/` on R2 and writes
+  `app/lib/unit-models.json`; the viewer loads from R2 and falls back to the API. Re-run after `npm run data`.
+  79 of 211 are on R2: the rest are disallowed by IKEA's robots.txt for a bulk fetch, so they still load
+  through the API (on a visitor's view, as before); a re-run picks up any the API has cached since.
+- **Open:** Ariika pieces are shape recipes; speed walk not run yet.
 - **Arabic rewritten in Cairene Egyptian** (owner: "the arabic copy is horrible"): tiers are لوكس /
   سوبر لوكس / ألترا سوبر لوكس, القايمة, عايز, ببلاش, اختيار not قرار. Glossary updated.
 
