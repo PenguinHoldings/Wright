@@ -35,6 +35,8 @@ interface PriceRow {
   image: string | null
   raw_category: string | null
   availability?: string | null
+  /** The day this row's price was read again, when later than the snapshot (link audit). */
+  checked?: string
   variants?: { label: string; price_egp: number | null; available: boolean; size: [number, number] | null }[] | null
 }
 
@@ -712,7 +714,6 @@ for (const slot of SLOTS) {
 }
 // Every measured model's real size, for placing a piece whichever entry names it (data.ts `sized`).
 writeFileSync(resolve(root, 'data', 'ikea-sizes.json'), `${JSON.stringify(Object.fromEntries(Object.entries(ikeaModels).filter(([, m]) => m.bounds).map(([sku, m]) => [sku, [m.bounds!.w, m.bounds!.d, m.bounds!.h]])))}\n`)
-writeFileSync(resolve(root, 'data', 'open.json'), `${JSON.stringify({ entries: open })}\n`)
 console.log(`open pool ${open.length}: ${SLOTS.map((s) => [s, open.filter((e) => e.category === s).length] as const).filter(([, n]) => n).map(([s, n]) => `${s} ${n}`).join(' · ')}`)
 
 for (const [id, t] of Object.entries(tags)) {
@@ -723,7 +724,15 @@ for (const [id, t] of Object.entries(tags)) {
 const json = (v: unknown) => `${JSON.stringify(v, null, 1)}\n`
 writeFileSync(resolve(root, 'data', 'looks.json'), json(looks))
 // The catalog is the whole taste pool: every look's options, then the other fitting IKEA products.
-writeFileSync(resolve(root, 'data', 'catalog.json'), json({ snapshot: snapshotDate, entries: [...catalog, ...extra] }))
+// A row re-read after its snapshot (the link audit) carries its own date; the rest have their file's.
+const rowChecked = new Map<string, string>()
+for (const [file, retailer] of [['ikea_eg.json', 'ikea_eg'], ['ariika.json', 'ariika']] as const) {
+  const d = JSON.parse(readFileSync(resolve(pricesDir, file), 'utf8')) as { scraped_at: string; rows: PriceRow[] }
+  for (const r of d.rows) rowChecked.set(`${retailer}:${r.retailer_sku}`, r.checked ?? d.scraped_at.slice(0, 10))
+}
+const dated = (e: CatalogEntry): CatalogEntry => (e.source ? { ...e, source: { ...e.source, checked: rowChecked.get(`${e.source.retailer}:${e.source.sku}`) ?? e.source.checked } } : e)
+writeFileSync(resolve(root, 'data', 'catalog.json'), json({ snapshot: snapshotDate, entries: [...catalog, ...extra].map(dated) }))
+writeFileSync(resolve(root, 'data', 'open.json'), `${JSON.stringify({ entries: open.map(dated) })}\n`)
 writeFileSync(resolve(root, 'data', 'plans.json'), json(plans))
 
 /**

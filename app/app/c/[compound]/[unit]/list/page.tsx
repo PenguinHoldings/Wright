@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Track from '@/components/Track'
 import PrintButton from '@/components/unit/PrintButton'
 import { TopBar } from '@/components/unit/ui'
-import { fmtNum, iso, kindLabel, money, phrase, roomName, t, type UIKey } from '@/lib/i18n'
+import { fmtNum, kindLabel, money, phrase, roomName, t, type UIKey } from '@/lib/i18n'
 import { getLang } from '@/lib/lang-server'
 import { bookFor, findUnit, tierOf } from '@/lib/units'
 import { decodeChoices, shoppingList, unitTotals } from '@wright/engine'
@@ -38,58 +39,80 @@ export default async function ListPage({ params, searchParams }: Props) {
     [kindLabel(lang, 'spots'), sumVar('spots', 'n'), ''], [kindLabel(lang, 'switches'), sumVar('switches', 'switches') + sumVar('switches', 'sockets'), t(lang, 'u_point')],
     [kindLabel(lang, 'ac'), sumVar('ac', 'units'), ''],
   ]
+  const checkedOn = Object.values(book.checked).sort()[0]
+  const items = stores.reduce((n, st) => n + st.lines.length, 0)
+  const room = (name: string) => roomName(lang, name, book.rooms.find((r) => r.name === name)?.type ?? '')
+  const unitName = `${lang === 'ar' ? ref.c.name.ar : ref.c.name.en} · ${lang === 'ar' ? ref.u.name.ar : ref.u.name.en}`
+  // The end of the flow is a receipt (brand, 2026-10-21): itemised by store, mono figures, a stamped total.
   return (
-    <main className="min-h-dvh bg-page pb-16 text-text">
-      <Track name="list_view" props={{ compound, unit, lang }} />
+    <main className="blueprint min-h-dvh pb-16 text-text">
+      <Track name="list_open" props={{ compound, unit, lang }} />
       <div className="no-print"><TopBar lang={lang} back={back} title={t(lang, 'shoppingList')} /></div>
-      <section className="mx-auto max-w-3xl px-4 pt-5">
-        <p className="text-[13.5px] text-sub">{lang === 'ar' ? ref.c.name.ar : ref.c.name.en} · {lang === 'ar' ? ref.u.name.ar : ref.u.name.en} · {t(lang, `tier_${tier}` as UIKey)}</p>
-        <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">{t(lang, 'listTitle')}</h1>
-        <p className="mt-1 text-[14px] text-sub">{t(lang, 'listSub')}</p>
-        <p className="mt-3 text-[15px]">{t(lang, 'total')}: <bdi className="tabular font-semibold">{money(lang, total.total)}</bdi></p>
-        <div className="no-print mt-3"><PrintButton label={t(lang, 'print')} /></div>
-
-        {stores.map((s) => (
-          <div key={s.store} data-testid="store-group" className="book-section mt-7">
-            <div className="flex items-baseline justify-between gap-3 border-b border-text pb-2">
-              <h2 className="text-[18px] font-semibold">{s.store}</h2>
-              <span className="text-[13.5px] text-sub">{t(lang, 'storeTotal')} <bdi className="tabular font-semibold text-text">{money(lang, s.total)}</bdi></span>
-            </div>
-            <ul className="divide-y divide-rule">
-              {s.lines.map((l, i) => (
-                <li key={i} className="flex items-center gap-3 py-2.5">
-                  {l.product?.image ? <img src={l.product.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-wash object-cover" /> : <span className="h-12 w-12 shrink-0 rounded-lg bg-wash" />}
-                  <span className="min-w-0 flex-1">
-                    <a href={l.product!.url} target="_blank" rel="noreferrer" className="line-clamp-2 text-[14px] font-medium leading-snug hover:underline">{l.product!.name}</a>
-                    <span className="block text-[12.5px] text-sub">
-                      {phrase(lang, l.label)} · {t(lang, 'inRoom', { room: roomName(lang, l.room, book.rooms.find((r) => r.name === l.room)?.type ?? '') })} · {t(lang, 'qtyLine', { qty: fmtNum(l.qty), unit: t(lang, UNIT_KEY[l.unit] ?? 'u_piece'), price: money(lang, l.unitPrice) })}
-                    </span>
-                  </span>
-                  <bdi className="tabular shrink-0 text-[14px] font-semibold">{money(lang, l.total)}</bdi>
-                </li>
-              ))}
-            </ul>
+      <section className="mx-auto max-w-xl px-4 pt-6">
+        <div className="receipt rounded-t-xl px-5 pb-8 pt-6">
+          <div className="text-center font-mono">
+            <p className="text-[13px] tracking-[0.3em]">WRIGHT</p>
+            <p className="mt-1 text-[11.5px] uppercase tracking-[0.06em] text-sub">{unitName}</p>
+            <p className="text-[11.5px] uppercase tracking-[0.06em] text-sub">{t(lang, `tier_${tier}` as UIKey)} · {t(lang, 'receiptItems', { n: items })}</p>
           </div>
-        ))}
+          <h1 className="mt-5 text-center text-[20px] font-semibold tracking-[-0.01em]">{t(lang, 'listTitle')}</h1>
+          <p className="mt-1 text-center text-[13px] text-sub">{t(lang, 'listSub')}</p>
 
-        <div className="book-section mt-9 rounded-2xl border border-rule p-4">
-          <h2 className="text-[18px] font-semibold">{t(lang, 'scopeTitle')}</h2>
-          <p className="text-[13.5px] text-sub">{t(lang, 'scopeSub')}</p>
-          <ul data-testid="scope" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[14px]">
+          {stores.map((st) => (
+            <div key={st.store} data-testid="store-group" className="book-section mt-6">
+              <p className="dashed pt-3 font-mono text-[11.5px] uppercase tracking-[0.12em] text-sub">{st.store}</p>
+              <ul className="mt-1">
+                {st.lines.map((l, i) => (
+                  <li key={i} className="flex items-start gap-3 py-1.5">
+                    <span className="min-w-0 flex-1">
+                      <a href={l.product!.url} target="_blank" rel="noreferrer" className="line-clamp-2 text-[13.5px] leading-snug underline-offset-2 hover:underline">{l.product!.name}</a>
+                      <span className="block font-mono text-[11px] text-sub">
+                        <bdi dir="ltr">{fmtNum(l.qty)} {t(lang, UNIT_KEY[l.unit] ?? 'u_piece')} × {fmtNum(Math.round(l.unitPrice))}</bdi> · {room(l.room)} · {phrase(lang, l.label)}
+                      </span>
+                    </span>
+                    <bdi dir="ltr" className="shrink-0 font-mono text-[13.5px]">{fmtNum(l.total)}</bdi>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-1 flex justify-between font-mono text-[12.5px]">
+                <span className="text-sub">{t(lang, 'storeTotal')}</span><bdi className="font-medium">{money(lang, st.total)}</bdi>
+              </div>
+            </div>
+          ))}
+
+          <div className="dashed mt-6 pt-4">
+            <div className="flex items-baseline justify-between font-mono">
+              <span className="text-[14px] uppercase tracking-[0.1em]">{t(lang, 'receiptTotal')}</span>
+              <bdi data-testid="receipt-total" className="text-[22px] font-medium">{money(lang, total.total)}</bdi>
+            </div>
+            <p className="mt-1 text-end font-mono text-[11.5px] text-sub"><bdi>{t(lang, 'receiptLabour')}: {money(lang, total.low)} – {money(lang, total.high)}</bdi></p>
+            {checkedOn && <p className="mt-4 text-center"><span className="stamp text-[11.5px]">{t(lang, 'stampChecked', { date: checkedOn })}</span></p>}
+          </div>
+        </div>
+
+        <div className="receipt book-section mt-8 rounded-t-xl px-5 pb-7 pt-5">
+          <p className="text-center font-mono text-[12px] uppercase tracking-[0.2em]">{t(lang, 'scopeTitle')}</p>
+          <p className="mt-1 text-center text-[13px] text-sub">{t(lang, 'scopeSub')}</p>
+          <ul data-testid="scope" className="dashed mt-4 grid grid-cols-1 gap-y-1 pt-3 font-mono text-[12.5px] sm:grid-cols-2 sm:gap-x-6">
             {quantities.filter(([, n]) => n > 0).map(([label, n, u]) => (
-              <li key={label} className="flex justify-between gap-2"><span className="text-sub">{label}</span><span>{iso(lang, fmtNum(Math.round(n * 10) / 10))} {u}</span></li>
+              <li key={label} className="flex justify-between gap-2"><span className="font-sans text-sub">{label}</span><bdi dir="ltr">{fmtNum(Math.round(n * 10) / 10)} {u}</bdi></li>
             ))}
           </ul>
-          <ul className="mt-4 divide-y divide-rule border-t border-rule">
+          <ul className="dashed mt-4 pt-2">
             {scope.map((l, i) => (
-              <li key={i} className="flex items-start justify-between gap-3 py-2 text-[13.5px]">
-                <span className="min-w-0">{phrase(lang, l.label)} · <span className="text-sub">{roomName(lang, l.room, book.rooms.find((r) => r.name === l.room)?.type ?? '')}</span>
-                  <span className="block text-[12px] text-sub">{iso(lang, fmtNum(l.qty))} {t(lang, UNIT_KEY[l.unit] ?? 'u_piece')}</span></span>
-                <bdi className="tabular shrink-0">{l.range ? `${money(lang, l.range.low)} – ${money(lang, l.range.high)}` : money(lang, l.total)}</bdi>
+              <li key={i} className="flex items-start justify-between gap-3 py-1.5 text-[13px]">
+                <span className="min-w-0">{phrase(lang, l.label)} · <span className="text-sub">{room(l.room)}</span>
+                  <span className="block font-mono text-[11px] text-sub"><bdi dir="ltr">{fmtNum(l.qty)} {t(lang, UNIT_KEY[l.unit] ?? 'u_piece')}</bdi></span></span>
+                <bdi dir="ltr" className="shrink-0 font-mono text-[12.5px]">{l.range ? `${fmtNum(l.range.low)} – ${fmtNum(l.range.high)}` : fmtNum(l.total)}</bdi>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[12.5px] text-sub">{t(lang, 'labourBasis')}</p>
+          <p className="mt-3 text-[12px] text-sub">{t(lang, 'labourBasis')}</p>
+        </div>
+
+        <div className="no-print mt-8 flex flex-col gap-3">
+          <Link href={`${back}&quote=1`} data-testid="list-quotes" className="btn-brand flex h-[52px] items-center justify-center rounded-xl text-[16px] font-semibold">{t(lang, 'quoteThisList')}</Link>
+          <div className="flex justify-center"><PrintButton label={t(lang, 'print')} /></div>
         </div>
       </section>
     </main>

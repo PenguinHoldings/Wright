@@ -1,0 +1,106 @@
+{
+  "engine": "chromium",
+  "phone": true,
+  "base": "http://127.0.0.1:3000",
+  "langs": {
+    "en": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 11963
+      },
+      "landingLcpMs": 860,
+      "pickerMs": 908,
+      "compoundMs": 392,
+      "unitVisibleMs": 839,
+      "unitUsableMs": 973,
+      "roomMs": 953,
+      "roomSlowest": [
+        {
+          "ms": 401,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 356,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 299,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 272,
+          "type": "other",
+          "url": "/icon.svg?icon.41dqwatmlaxne.svg",
+          "host": "127.0.0.1:3000"
+        },
+        {
+          "ms": 262,
+          "type": "image",
+          "url": "/eg/en/images/products/vollerslev-rug-high-pile-beige__1416378_pe975532_s5.jpg?f",
+          "host": "www.ikea.com"
+        }
+      ],
+      "swapMs": 27,
+      "listMs": 864,
+      "shareLinkLength": 71,
+      "leadMs": 319
+    },
+    "ar": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 12833
+      },
+      "landingLcpMs": 776,
+      "pickerMs": 903,
+      "compoundMs": 392,
+      "unitVisibleMs": 851,
+      "unitUsableMs": 1008,
+      "roomMs": 950,
+      "roomSlowest": [
+        {
+          "ms": 334,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 296,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 290,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 284,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-256.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 268,
+          "type": "image",
+          "url": "/catalogs/8/4/0/2/8402ef7abddce3c0972e395749840cfc92a30088_410YuZSGKhL._AC_SL150",
+          "host": "media.btech.com"
+        }
+      ],
+      "swapMs": 29,
+      "listMs": 861,
+      "shareLinkLength": 71,
+      "leadMs": 256
+    }
+  },
+  "errors": [],
+  "problems": [],
+  "ignoredPrefetchAborts": 0
+}

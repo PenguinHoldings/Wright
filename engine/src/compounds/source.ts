@@ -103,7 +103,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         add: [door('entrance-kitchen', [2.7, 6.06], 0.9)],
       },
       {
-        id: '2br-140', code: null, name: { en: '2-bedroom, 140 m²', ar: 'غرفتا نوم، 140 م²' }, bedrooms: 2, baths: 2, bua: 140, delivery: 'Ready to move',
+        id: '2br-140', code: null, name: { en: '2-bedroom, 140 m²', ar: 'غرفتين نوم، 140 م²' }, bedrooms: 2, baths: 2, bua: 140, delivery: 'Ready to move',
         source: nawy('/compound/195-mountain-view-icity-new-cairo/property/135726'),
         rooms: [
           ['bedroom-1', 'Bedroom 1', 'bedroom', 0, 2.14, 4.29, 6.67],
@@ -154,7 +154,7 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         add: [entry([11.2, 7.08])],
       },
       {
-        id: '2br-120', code: null, name: { en: '2-bedroom, 120 m²', ar: 'غرفتا نوم، 120 م²' }, bedrooms: 2, baths: 2, bua: 120, delivery: 'Ready to move',
+        id: '2br-120', code: null, name: { en: '2-bedroom, 120 m²', ar: 'غرفتين نوم، 120 م²' }, bedrooms: 2, baths: 2, bua: 120, delivery: 'Ready to move',
         source: nawy('/compound/195-mountain-view-icity-new-cairo/property/115874'),
         rooms: [
           ['master-bath', 'Master bathroom', 'bath', 0.22, 0, 3.6, 1.99],
@@ -377,6 +377,41 @@ export const COMPOUND_SOURCES: CompoundSource[] = [
         ],
         drop: ['entry'],
         add: [entry([9.5, 13.12])],
+      },
+    ],
+  },
+  {
+    id: 'la-colina',
+    name: { en: 'La Colina', ar: 'لا كولينا' },
+    developer: { en: 'Capital Hills Developments', ar: 'كابيتال هيلز للتطوير' },
+    area: 'sheikh-zayed',
+    district: { en: 'Sheikh Zayed City', ar: 'مدينة الشيخ زايد' },
+    units: null,
+    finishing: 'core_shell',
+    handover: '2027',
+    sources: [{ label: 'Nawy', url: 'https://www.nawy.com/compound/1080-la-colina' }],
+    unitTypes: [
+      {
+        // The listing's plan prints no sizes: scaled from its own proportions (bedrooms ≈ 3.7 m).
+        id: '3br-194', code: null, name: { en: '3-bedroom, 194 m²', ar: '3 غرف نوم، 194 م²' }, bedrooms: 3, baths: 3, bua: 194, delivery: '2027',
+        source: nawy('/compound/1080-la-colina/property/123865'),
+        rooms: [
+          ['dressing', 'Dressing', 'utility', 0.15, 0, 1.95, 1.95],
+          ['master-bath', 'Master bathroom', 'bath', 1.95, 0, 4.1, 1.95],
+          ['master', 'Master bedroom', 'master', 0.1, 1.95, 4.3, 5.6],
+          ['bath', 'Bathroom', 'bath', 4.3, 1.7, 6.0, 4.2],
+          ['lobby', 'Lobby', 'corridor', 4.3, 4.2, 6.0, 5.6],
+          ['kitchen', 'Kitchen', 'kitchen', 6.0, 1.45, 9.0, 3.8],
+          ['living', 'Living room', 'living', 6.0, 3.8, 9.9, 7.3],
+          ['guest-wc', 'Toilet', 'guest_wc', 9.0, 1.2, 11.5, 2.45],
+          ['passage', 'Passage', 'corridor', 9.0, 2.45, 9.9, 3.8],
+          ['entrance', 'Entrance', 'entrance', 11.5, 0.95, 13.9, 2.55],
+          ['reception', 'Reception & dining', 'reception', 9.9, 2.55, 13.9, 11.05],
+          ['bedroom-1', 'Bedroom 01', 'bedroom', 2.05, 5.6, 5.8, 9.3],
+          ['bedroom-2', 'Bedroom 02', 'bedroom', 6.1, 7.3, 9.9, 11.2],
+        ],
+        drop: ['entry'],
+        add: [entry([13.2, 0.95]), door('master-dressing', [1.0, 1.95])],
       },
     ],
   },

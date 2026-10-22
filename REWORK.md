@@ -43,7 +43,8 @@ and AI room apps make pretty pictures you cannot measure or build from. Wright i
   (sockets, lights, plumbing points) are compiled from it.
 - **Models read and pick; code places and prices.** Vision/LLMs read plans, references and
   product photos and choose from lists; positions, quantities and totals are computed.
-- Pascal viewer without editor chrome. English only for now (a bilingual contractor pack later).
+- Pascal viewer without editor chrome. ~~English only for now~~ — overridden 2026-10-21: the unit
+  pages (`docs/goal-unit-page.md`) are English and Arabic.
 - Every step goes in front of 5–10 real buyers before the next is built.
 
 ## 2. The order (owner decisions, 2026-09-26)

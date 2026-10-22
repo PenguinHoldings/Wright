@@ -1,0 +1,42 @@
+{
+  "engine": "chromium",
+  "phone": true,
+  "base": "http://127.0.0.1:3000",
+  "langs": {
+    "en": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 11963
+      },
+      "landingLcpMs": 856,
+      "pickerMs": 906,
+      "compoundMs": 394,
+      "unitVisibleMs": 852,
+      "unitUsableMs": 985,
+      "roomMs": 936,
+      "swapMs": 21,
+      "listMs": 864,
+      "shareLinkLength": 71,
+      "leadMs": 284
+    },
+    "ar": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 12833
+      },
+      "landingLcpMs": 756,
+      "pickerMs": 895,
+      "compoundMs": 849,
+      "unitVisibleMs": 872,
+      "unitUsableMs": 991,
+      "roomMs": 954,
+      "swapMs": 27,
+      "listMs": 863,
+      "shareLinkLength": 71,
+      "leadMs": 296
+    }
+  },
+  "errors": [],
+  "problems": [],
+  "ignoredPrefetchAborts": 0
+}

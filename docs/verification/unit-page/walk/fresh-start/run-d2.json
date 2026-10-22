@@ -1,0 +1,106 @@
+{
+  "engine": "chromium",
+  "phone": true,
+  "base": "http://127.0.0.1:3000",
+  "langs": {
+    "en": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 11963
+      },
+      "landingLcpMs": 872,
+      "pickerMs": 907,
+      "compoundMs": 383,
+      "unitVisibleMs": 882,
+      "unitUsableMs": 982,
+      "roomMs": 953,
+      "roomSlowest": [
+        {
+          "ms": 363,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 362,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 346,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 282,
+          "type": "image",
+          "url": "/catalogs/8/4/0/2/8402ef7abddce3c0972e395749840cfc92a30088_410YuZSGKhL._AC_SL150",
+          "host": "media.btech.com"
+        },
+        {
+          "ms": 252,
+          "type": "image",
+          "url": "/eg/en/images/products/vollerslev-rug-high-pile-beige__1416378_pe975532_s5.jpg?f",
+          "host": "www.ikea.com"
+        }
+      ],
+      "swapMs": 22,
+      "listMs": 870,
+      "shareLinkLength": 71,
+      "leadMs": 296
+    },
+    "ar": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 12833
+      },
+      "landingLcpMs": 776,
+      "pickerMs": 886,
+      "compoundMs": 855,
+      "unitVisibleMs": 864,
+      "unitUsableMs": 974,
+      "roomMs": 954,
+      "roomSlowest": [
+        {
+          "ms": 382,
+          "type": "image",
+          "url": "/eg/en/images/products/borgeby-side-table-birch-veneer__1472146_pe997462_s5.jpg?",
+          "host": "www.ikea.com"
+        },
+        {
+          "ms": 376,
+          "type": "image",
+          "url": "/eg/en/images/products/bjoerksnaes-bed-frame-birch-birch-veneer__1175828_pe89483",
+          "host": "www.ikea.com"
+        },
+        {
+          "ms": 281,
+          "type": "image",
+          "url": "/eg/en/images/products/stockholm-2025-3-seat-sofa-sundhamn-beige__1577934_pe1033",
+          "host": "www.ikea.com"
+        },
+        {
+          "ms": 265,
+          "type": "image",
+          "url": "/eg/en/images/products/majgull-block-out-curtains-1-pair-grey-with-heading-tape_",
+          "host": "www.ikea.com"
+        },
+        {
+          "ms": 246,
+          "type": "image",
+          "url": "/eg/en/images/products/guttane-coffee-table-oak__1369155_pe958055_s5.jpg?f=xs",
+          "host": "www.ikea.com"
+        }
+      ],
+      "swapMs": 27,
+      "listMs": 885,
+      "shareLinkLength": 71,
+      "leadMs": 315
+    }
+  },
+  "errors": [],
+  "problems": [],
+  "ignoredPrefetchAborts": 0
+}

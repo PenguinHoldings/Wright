@@ -2,12 +2,23 @@
 
 @theme {
   --font-sans: 'IBM Plex Sans', var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
-  /* The unit pages (Airbnb-like): white page, near-black text, soft grey, hairline rules. */
+  /* Wright's identity — the blueprint (owner, 2026-10-21): your exact apartment, drawn to scale.
+     Ink navy text on white and blueprint paper, drafting blue for the one main action and the active
+     state; stamps (prices checked) in blue stamp ink, like an official Egyptian ختم. No yellow, no red. */
   --color-page: #ffffff;
-  --color-text: #222222;
-  --color-sub: #6a6a6a;
-  --color-rule: #ebebeb;
-  --color-wash: #f7f7f7;
+  --color-text: #1b2540;
+  --color-sub: #5b6478;
+  --color-rule: #e3e8f2;
+  --color-wash: #f3f6fc;
+  --color-brand: #2b54d9;
+  --color-brand-deep: #1f3fb0;
+  --color-brand-tint: #e8eefd;
+  /* Floor plans coloured by what a room is, in the blueprint's cool family. */
+  --color-plan-living: #e3ebfd;
+  --color-plan-bed: #d3e0fa;
+  --color-plan-wet: #d9f0f3;
+  --color-plan-kitchen: #ebeef6;
+  --color-plan-hall: #f6f8fc;
   --color-ok: #2f7d4f;
   --color-warn: #b25e09;
   --color-ground: #faf8f4;
@@ -35,7 +46,7 @@
   --font-display: 'Libre Caslon Display', 'Libre Caslon Text', Georgia, serif;
   --font-serif: 'Libre Caslon Text', Georgia, serif;
   --font-hand: 'Kalam', 'Segoe Print', cursive;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-mono: 'IBM Plex Mono', var(--font-plex-arabic), ui-monospace, monospace;
 }
 
 /* Paper grain: fractal noise, very faint, tiled. */
@@ -90,6 +101,19 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webk
 .hand-box { border: 1.5px solid currentColor; border-radius: 255px 14px 225px 16px / 16px 225px 14px 255px; }
 .hand-box-soft { border: 1.25px solid color-mix(in srgb, var(--color-graphite) 55%, transparent); border-radius: 18px 225px 14px 255px / 255px 16px 225px 14px; }
 .eyebrow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-pencil); }
+/* The main action on a unit page, in drafting blue. */
+.btn-brand { background: var(--color-brand); color: #fff; }
+/* The end of the flow is a receipt: a white slip on blueprint paper, a torn zigzag foot, dashed rules. */
+.receipt { position: relative; background: #fff; box-shadow: 0 1px 2px rgba(27, 37, 64, 0.08), 0 8px 24px rgba(27, 37, 64, 0.06); }
+.receipt::after { content: ''; position: absolute; inset-inline: 0; bottom: -10px; height: 10px; background: linear-gradient(45deg, transparent 33.33%, #fff 33.33%, #fff 66.66%, transparent 66.66%), linear-gradient(-45deg, transparent 33.33%, #fff 33.33%, #fff 66.66%, transparent 66.66%); background-size: 20px 40px; background-position: 0 -20px; }
+.dashed { border-top: 1px dashed var(--color-text); }
+@media print { .receipt { box-shadow: none; } .receipt::after { display: none; } }
+/* Blueprint paper: a faint drafting grid behind our drawings. */
+.blueprint { background-color: var(--color-wash); background-image: linear-gradient(var(--color-brand-tint) 1px, transparent 1px), linear-gradient(90deg, var(--color-brand-tint) 1px, transparent 1px); background-size: 16px 16px; }
+/* A stamp in blue ink (an official ختم): what was checked, and when. */
+.stamp { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid var(--color-brand-deep); color: var(--color-brand-deep); border-radius: 4px; padding: 1px 6px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(-2deg); }
+.btn-brand:hover { filter: brightness(0.96); }
+.btn-brand:disabled { opacity: 0.6; }
 /* The pen draws itself: paths use pathLength=1. */
 @keyframes pen-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
 .pen-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pen-draw 700ms cubic-bezier(0.6, 0.1, 0.3, 1) forwards; }

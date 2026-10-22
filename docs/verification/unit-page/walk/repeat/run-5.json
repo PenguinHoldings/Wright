@@ -1,0 +1,106 @@
+{
+  "engine": "chromium",
+  "phone": true,
+  "base": "http://127.0.0.1:3000",
+  "langs": {
+    "en": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 11963
+      },
+      "landingLcpMs": 840,
+      "pickerMs": 906,
+      "compoundMs": 382,
+      "unitVisibleMs": 877,
+      "unitUsableMs": 977,
+      "roomMs": 951,
+      "roomSlowest": [
+        {
+          "ms": 363,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 338,
+          "type": "image",
+          "url": "/catalogs/8/4/0/2/8402ef7abddce3c0972e395749840cfc92a30088_410YuZSGKhL._AC_SL150",
+          "host": "media.btech.com"
+        },
+        {
+          "ms": 320,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 318,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 246,
+          "type": "image",
+          "url": "/eg/en/images/products/vollerslev-rug-high-pile-beige__1416378_pe975532_s5.jpg?f",
+          "host": "www.ikea.com"
+        }
+      ],
+      "swapMs": 25,
+      "listMs": 869,
+      "shareLinkLength": 71,
+      "leadMs": 321
+    },
+    "ar": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 12833
+      },
+      "landingLcpMs": 752,
+      "pickerMs": 896,
+      "compoundMs": 866,
+      "unitVisibleMs": 869,
+      "unitUsableMs": 1007,
+      "roomMs": 919,
+      "roomSlowest": [
+        {
+          "ms": 418,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 331,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 298,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 253,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/KHA_3120.jpg?v=1765725769&width=400",
+          "host": "cdn.shopify.com"
+        },
+        {
+          "ms": 251,
+          "type": "image",
+          "url": "/catalogs/8/4/0/2/8402ef7abddce3c0972e395749840cfc92a30088_410YuZSGKhL._AC_SL150",
+          "host": "media.btech.com"
+        }
+      ],
+      "swapMs": 26,
+      "listMs": 862,
+      "shareLinkLength": 71,
+      "leadMs": 281
+    }
+  },
+  "errors": [],
+  "problems": [],
+  "ignoredPrefetchAborts": 0
+}

@@ -4,6 +4,31 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 
 ## ▶ Start here (next session)
 
+- **Branch `app-clean`** (tracks `origin/app`; Render deploys `app` on push — **ask the owner before
+  any push**). No paid spend. Goal file: `docs/goal-unit-page.md`; evidence in `docs/verification/unit-page/`.
+- **The product is now the unit page** (owner, 2026-10-21, entry below): pick your compound and unit
+  type → an honest, fully priced finishing plan for that exact apartment, room by room, every line a
+  real product from an Egyptian store → "Get 3 quotes for my unit" (the lead). English and Arabic.
+  The thesis: own the unit type (compounds repeat them), trust is the product, money from contractor
+  leads, store referrals and workshop margin — no subscription.
+- **Main path:** `/` → `/c` (picker) → `/c/<compound>` → `/c/<compound>/<unit>` → `/c/…/<room>` and
+  `/c/…/list`. Code: `app/app/c/**`, `app/components/unit/**`, `app/lib/{i18n,units,lang-server}.ts`,
+  `app/proxy.ts`; engine `engine/src/compounds/` (real units) and `engine/src/unit/` (the book).
+- **Checks:** `npm run check` (stop the dev server first), `cd backend && python -m pytest tests -q
+  --basetemp=<writable dir>`, the walk `node e2e/app-walk.mjs <dir> <url> chromium --phone` and
+  `… webkit` against the production build, screenshots `node e2e/unit-shots.mjs <url> 390`.
+- **Prices:** `backend/scripts/link_audit.py` re-reads every product link the unit pages show
+  (`--new`; `--apply` writes IKEA's live prices into its snapshot); `npm run data` rebuilds. After a rebuild,
+  `cd backend && python -m scripts.product_photos` puts WebP copies of new Shabana/Cleopatra photos on R2
+  (those stores don't resize) and updates `app/lib/product-photos.json`. The full
+  store refresh (`sourcing.refresh`) is not to be run without asking the owner. Hand-read rows live in
+  `backend/data/prices/manual.json`.
+- **Next:** put the unit pages in front of owners in one compound's residents' group (the owner's
+  job); read `scripts/funnel.py --units --by unit`; add Sheikh Zayed units (Ivoire West, Terrace —
+  `docs/verification/unit-page/compounds.md`); kitchens and baths are still out of the book.
+
+## Start block from the `rework` branch (2026-10-03, superseded)
+
 - **Branch:** `rework` — **local commits not pushed** (a push auto-deploys the live services; ask
   the owner first). **Plan:** `REWORK.md` v3.1 — **every step in §2 is built** (see §7 there).
 - **Where it stands (2026-10-03):** the product is now **designer-led, room by room** — the owner
@@ -50,7 +75,7 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
   opens on the empty reception). Shortcut in the browser console on any saved design:
   `d=JSON.parse(localStorage['wright.design.v1']); d.designer=true; d.rooms={}; localStorage['wright.design.v1']=JSON.stringify(d)`
   then load `/design` and open Reception.
-- **Owner constraints:** no paid spend for now; English only (bilingual contractor pack later);
+- **Owner constraints:** no paid spend for now; English only (superseded 2026-10-21: English and Arabic);
   IKEA is the one added retailer; business model TBD (likely subscription + commission). Don't push
   or redeploy without asking. Stay out of the workshop-orders work (`/api/orders`, `app/app/buy`,
   `engine/src/buy.ts`). Ask before multi-GB downloads; check C: free space first.
@@ -78,6 +103,63 @@ Latest session first. Read `CLAUDE.md`, then `REWORK.md`.
 - **Windows gotchas:** files are CRLF in the working tree — string patches must normalise line
   endings (the Edit tool, or `patch.cjs`-style scripts); shell heredocs mangle `\n`/`\b` inside
   code. The Next dev server once crashed on memory; prefer the production build for e2e.
+
+## 2026-10-21 — The unit page: the honest plan for finishing your exact apartment
+
+- **Why (owner):** the A3 app "still feels like nothing someone would actually pay for": AI-looking
+  images, inspiration → design felt like a gimmick, the drawing tool was the wrong way in. Owners'
+  real pains are not knowing what to decide, fear of being cheated on price and time, and running
+  between stores. Decided with the owner: real compounds and unit types, every decision priced with
+  real products, Arabic, and a lead ("Get 3 quotes") as the test of demand.
+- **What changed**
+  - Real compounds: 7 compounds, 13 unit types (`engine/src/compounds/source.ts`), redrawn by hand
+    from the plans on Nawy listings and developer sheets; research list and method in
+    `docs/verification/unit-page/compounds.md`.
+  - The unit book (`engine/src/unit/book.ts`): unit type × tier (Essential / Comfort / Premium) →
+    every room's decisions — floor, skirting cut from the tile, paint, Jotun colour, feature wall,
+    ceiling, lights, switches, AC, curtains, door, every piece of furniture, rug, art, plants — each
+    a real product (store, link, price, date checked) with at least three alternatives. Only labour
+    and installed gypsum are ranges, labelled with their basis. Kitchens and baths are left out and
+    the page says so.
+  - Pages (`app/app/c/**`): landing (real product photos with prices), picker, compound, unit (plan,
+    tiers, total, per m², split by trade, room cards, sticky quotes bar), room (board, to-scale plan
+    with fit notes, decisions, swap sheet), shopping list by store with the contractor scope, lead
+    with a plan snapshot, share links (read-only, sender's language, OG image), sitemap.
+  - Arabic: `app/lib/i18n.ts`, right to left, IBM Plex Sans Arabic (`next/font/local`), numbers
+    isolated left to right. Glossary: `docs/verification/unit-page/arabic-glossary.md`.
+  - Furnishing: pieces used from the front (bed, wardrobe, dresser, desk, sideboard) keep 60 cm clear
+    (`engine/src/layout/auto.ts`); a bedroom that loses its wardrobe that way is laid out again
+    wardrobe-first; desks under 1.1 m and dressers under 1.2 m are left out (no real product fits).
+    Fit notes measure that clearance. Tested over every real unit and tier.
+  - Prices: the link audit found IKEA up 10–250% on dozens of items since July and 16 no longer sold;
+    IKEA rows now carry their own `checked` date and a page shows the oldest date of what it prices.
+  - Measuring: events `landing_view`, `picker_view`, `compound_view`, `unit_view`, `tier_change`,
+    `room_open`, `swap`, `list_open`, `share`, `share_open`, `lead_submit`, tagged with compound, unit
+    and language; `scripts/funnel.py --units --by all|compound|unit|lang --since --until`; leads with
+    `scripts/leads.py` (its plan link reopens the exact plan).
+- **Moved off the main path:** the swipe deck, the AI designer rooms, the 3D viewers, `/start/draw`,
+  the A3 screens (`components/app/**`) and the mock plans. They still build and open by URL; nothing
+  on the unit pages links to them, and no AI image appears on the main path.
+- **Adding a compound or unit type (data only, no code):**
+  1. Find a listing with a readable floor plan (Nawy's search filtered to core and shell). Read it in
+     a browser; don't save the image into git.
+  2. In `engine/src/compounds/source.ts`, add the compound (names in English and Arabic, Western
+     digits, developer, area, handover, sources) and the unit: rooms as rectangles in metres as they
+     read on the drawing, y running down. Printed sizes go in `printed` (held within 10 cm); without
+     them, scale from the drawing's proportions (bedrooms ≈ 3.5–3.8 m) and say so in a comment.
+  3. Doors and windows come from `suggestOpenings`; use `drop` / `add` where the drawing differs.
+  4. In `engine/`: `npx vitest run test/compounds.test.ts test/unit-book.test.ts` — it validates,
+     holds printed sizes, net area 55–90% of BUA, compiles all tiers, checks prices and fit.
+     `npx tsx scripts/unit-book.ts <compound> <unit>` prints the book. The pages and sitemap pick it up.
+  5. Add it to `docs/verification/unit-page/compounds.md` with its source and method.
+- **Adding or fixing an Arabic string:** add the key to both `UI.en` and `UI.ar` in `app/lib/i18n.ts`
+  (same `{placeholders}`); an engine phrase (a line label, note or range basis) goes in `PHRASES`, a
+  decision kind in `KINDS`, a room in `roomName`. `app/lib/i18n.test.ts` fails on a key in one language
+  only, on Arabic-Indic digits, and on any phrase a real unit's book writes without Arabic. Use the
+  glossary's words.
+- **Price format (decided):** English `EGP 2,440,000`; Arabic `2,440,000 ج.م` — Western digits in both,
+  as Egyptian stores, contracts and phones write them; the number is wrapped left to right inside
+  Arabic text (`money()` and `t()` in `app/lib/i18n.ts`).
 
 ## 2026-10-20 (late) — Light 3D and the A3 design, live on `app`
 

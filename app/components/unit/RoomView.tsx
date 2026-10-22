@@ -9,7 +9,7 @@ import { chosenOption, roomTotals, type Choices, type Decision, type FitNote, ty
 import LeadSheet from './LeadSheet'
 import ShareButton from './ShareButton'
 import Sheet from './Sheet'
-import { photoFit, TopBar } from './ui'
+import { photo, photoFit, TopBar } from './ui'
 
 type Tier = 'essential' | 'comfort' | 'premium'
 const CODE: Record<Tier, string> = { essential: 'e', comfort: 'c', premium: 'p' }
@@ -64,10 +64,13 @@ export default function RoomView(p: RoomViewProps) {
   // The board is the room's look: furniture first, then touches and lamps, then the floor and curtains.
   const rank = (d: Decision) => (d.group === 'furniture' ? 0 : d.group === 'touches' ? 1 : d.group === 'lighting' && d.kind !== 'spots' ? 2 : d.kind === 'floor' ? 3 : d.kind === 'feature' ? 4 : 9)
   const board = room.decisions.filter((d) => rank(d) < 9).sort((a, b) => rank(a) - rank(b)).map((d) => ({ d, o: chosenOption(d, choices) })).filter((x) => x.o.image)
+  // The board sits on the room's own wall colour: the pieces are seen against the paint chosen for them.
+  const colour = room.decisions.find((d) => d.kind === 'colour')
+  const wall = colour ? chosenOption(colour, choices) : undefined
 
   return (
     <main className="min-h-dvh bg-page pb-28 text-text">
-      <Track name="room_view" props={{ compound: p.compound.id, unit: p.unit.id, room: room.type, lang }} />
+      <Track name="room_open" props={{ compound: p.compound.id, unit: p.unit.id, room: room.type, lang }} />
       <TopBar lang={lang} back={backHref} title={name} right={<ShareButton lang={lang} path={`${base}/${room.id}`} query={{ t: CODE[p.tier], s }} props={{ compound: p.compound.id, unit: p.unit.id }} />} />
       <section className="mx-auto max-w-3xl px-4 pt-5">
         <p className="text-[13.5px] text-sub">{p.compound.name} · {p.unit.name}</p>
@@ -77,11 +80,19 @@ export default function RoomView(p: RoomViewProps) {
         </div>
         <p className="text-[13.5px] text-sub">{t(lang, 'bua', { n: room.area })} · {t(lang, 'allPriced', { n: totals.decisions })}</p>
 
-        <h2 className="mt-6 text-[17px] font-semibold">{t(lang, 'board')}</h2>
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <h2 className="text-[17px] font-semibold">{t(lang, 'board')}</h2>
+          {wall?.swatch && (
+            <button onClick={() => setOpen(colour!)} className="flex h-11 min-w-0 items-center gap-2 rounded-full px-1 text-[12.5px] text-sub">
+              <span className="h-4 w-4 shrink-0 rounded-full border border-rule" style={{ background: wall.swatch }} />
+              <span className="truncate">{t(lang, 'wallsIn', { colour: wall.label })}</span>
+            </button>
+          )}
+        </div>
         <div data-testid="room-board" className="mt-3 grid grid-cols-3 gap-1.5 overflow-hidden rounded-2xl sm:grid-cols-4">
           {board.slice(0, 12).map(({ d, o }, i) => (
-            <button key={d.key} onClick={() => setOpen(d)} className={`group relative overflow-hidden bg-wash text-start ${i === 0 ? 'col-span-2 row-span-2' : ''} aspect-square`}>
-              <img src={o.image!} alt={optionLabel(lang, o)} loading={i < 4 ? 'eager' : 'lazy'} className={`absolute inset-0 h-full w-full transition group-hover:scale-[1.03] ${photoFit(o.lines[0]?.product?.store)}`} />
+            <button key={d.key} onClick={() => setOpen(d)} style={{ background: wall?.swatch ?? undefined }} className={`group relative overflow-hidden bg-wash text-start ${i === 0 ? 'col-span-2 row-span-2' : ''} aspect-square`}>
+              <img src={photo(o.image!, i === 0 ? 400 : 200)} alt={optionLabel(lang, o)} loading={i < 4 ? 'eager' : 'lazy'} className={`absolute inset-0 h-full w-full transition group-hover:scale-[1.03] ${photoFit(o.lines[0]?.product?.store)}`} />
               <span className="absolute bottom-1.5 start-1.5 max-w-[92%] truncate rounded-full bg-page/95 px-2 py-0.5 text-[11.5px] font-medium">{kindLabel(lang, d.kind)}</span>
             </button>
           ))}
@@ -119,7 +130,7 @@ export default function RoomView(p: RoomViewProps) {
             <p className="text-[12px] text-sub">{t(lang, 'total')} · {p.tiers.find((x) => x.id === p.tier)?.label}</p>
             <p data-testid="bar-total" className="truncate text-[17px] font-semibold"><bdi className="tabular">{money(lang, unitTotal)}</bdi></p>
           </div>
-          <button data-testid="get-quotes" onClick={() => setLead(true)} className="h-12 rounded-xl bg-text px-5 text-[15px] font-semibold text-page">{t(lang, 'getQuotes')}</button>
+          <button data-testid="get-quotes" onClick={() => setLead(true)} className="btn-brand h-12 rounded-xl px-5 text-[15px] font-semibold">{t(lang, 'getQuotes')}</button>
         </div>
       </div>
 
@@ -137,7 +148,7 @@ function detail(lang: Lang, d: Decision) {
 
 function Thumb({ o, size = 'h-14 w-14' }: { o: Option; size?: string }) {
   if (o.swatch) return <span className={`${size} shrink-0 rounded-xl border border-rule`} style={{ background: o.swatch }} />
-  if (o.image) return <span className={`${size} relative shrink-0 overflow-hidden rounded-xl bg-wash`}><img src={o.image} alt="" loading="lazy" className={`absolute inset-0 h-full w-full ${photoFit(o.lines[0]?.product?.store)}`} /></span>
+  if (o.image) return <span className={`${size} relative shrink-0 overflow-hidden rounded-xl bg-wash`}><img src={photo(o.image, 120)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full ${photoFit(o.lines[0]?.product?.store)}`} /></span>
   return <span className={`${size} grid shrink-0 place-items-center rounded-xl bg-wash`}><Wrench className="h-5 w-5 text-sub" /></span>
 }
 
@@ -202,11 +213,11 @@ function SwapList({ lang, d, current, onChoose }: { lang: Lang; d: Decision; cur
               {swappable && (
                 <div className="mt-3 flex gap-2">
                   {product && (
-                    <a href={product.url} target="_blank" rel="noreferrer" className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-rule text-[13.5px] font-medium hover:bg-wash">
+                    <a href={product.url} target="_blank" rel="noreferrer" className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-rule text-[13.5px] font-medium hover:bg-wash">
                       {t(lang, 'viewAtStore', { store: product.store })}<ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
-                  <button data-testid="swap-choose" disabled={on} onClick={() => onChoose(i)} className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-[13.5px] font-semibold ${on ? 'bg-wash text-sub' : 'bg-text text-page'}`}>
+                  <button data-testid="swap-choose" disabled={on} onClick={() => onChoose(i)} className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl text-[13.5px] font-semibold ${on ? 'bg-wash text-sub' : 'border border-text text-text hover:bg-wash'}`}>
                     {on ? <><Check className="h-4 w-4" />{t(lang, 'chosen')}</> : t(lang, 'choose')}
                   </button>
                 </div>

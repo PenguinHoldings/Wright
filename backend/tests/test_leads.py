@@ -69,3 +69,28 @@ def test_only_reviewers_list_leads_in_production(client, monkeypatch):
         require_reviewer(models.User(email="stranger@x.com"))
     assert err.value.status_code == 403
     assert require_reviewer(models.User(email="owner@wright.local")).email == "owner@wright.local"
+
+
+def test_a_quote_request_keeps_a_snapshot_of_the_unit_plan_and_its_swaps():
+    """The unit page's "Get 3 quotes": compound, unit, tier, every swap and the total travel with the lead."""
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    TestSession = sessionmaker(bind=engine, expire_on_commit=False)
+
+    def _override():
+        s = TestSession()
+        try:
+            yield s
+        finally:
+            s.close()
+
+    app.dependency_overrides[get_session] = _override
+    try:
+        snapshot = {"kind": "unit-quotes", "compound": "mv-icity-new-cairo", "unit": "3br-155", "tier": "comfort", "choices": "3.2-a.1", "total": 755482, "lang": "ar", "url": "/c/mv-icity-new-cairo/3br-155", "handover": "2027-03"}
+        r = TestClient(app).post("/api/leads", json={"name": "Nour", "phone": "01012345678", "area": "Mountain View iCity New Cairo", "wants": "finishing", "timing": "2027-03", "design": snapshot})
+        assert r.status_code == 201
+        with TestSession() as db:
+            lead = db.query(models.Lead).one()
+            assert lead.design == snapshot and lead.timing == "2027-03" and lead.wants == "finishing" and lead.area.startswith("Mountain View")
+    finally:
+        app.dependency_overrides.clear()

@@ -21,7 +21,7 @@ export default function Sheet({ open, onClose, title, closeLabel, children, test
       <button aria-label={closeLabel} onClick={onClose} className="fade-in absolute inset-0 bg-black/40" />
       <div className="sheet-in relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-3xl bg-page shadow-xl sm:rounded-3xl">
         <div className="flex items-center gap-3 border-b border-rule px-5 py-3.5">
-          <button onClick={onClose} aria-label={closeLabel} data-testid="sheet-close" className="grid h-9 w-9 place-items-center rounded-full hover:bg-wash"><X className="h-[18px] w-[18px]" /></button>
+          <button onClick={onClose} aria-label={closeLabel} data-testid="sheet-close" className="grid h-11 w-11 place-items-center rounded-full hover:bg-wash"><X className="h-[18px] w-[18px]" /></button>
           <h2 className="min-w-0 flex-1 truncate text-center text-[16px] font-semibold">{title}</h2>
           <span className="w-9" />
         </div>

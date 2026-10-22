@@ -1,0 +1,106 @@
+{
+  "engine": "chromium",
+  "phone": true,
+  "base": "http://127.0.0.1:3000",
+  "langs": {
+    "en": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 11963
+      },
+      "landingLcpMs": 852,
+      "pickerMs": 890,
+      "compoundMs": 392,
+      "unitVisibleMs": 879,
+      "unitUsableMs": 1012,
+      "roomMs": 919,
+      "roomSlowest": [
+        {
+          "ms": 835,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 611,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 606,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 562,
+          "type": "image",
+          "url": "/eg/en/images/products/pax-forsand-wardrobe-white-white__1080484_pe858058_s5.jpg",
+          "host": "www.ikea.com"
+        },
+        {
+          "ms": 556,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/KHA_3120.jpg?v=1765725769&width=400",
+          "host": "cdn.shopify.com"
+        }
+      ],
+      "swapMs": 25,
+      "listMs": 886,
+      "shareLinkLength": 71,
+      "leadMs": 275
+    },
+    "ar": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 12833
+      },
+      "landingLcpMs": 712,
+      "pickerMs": 917,
+      "compoundMs": 406,
+      "unitVisibleMs": 861,
+      "unitUsableMs": 956,
+      "roomMs": 935,
+      "roomSlowest": [
+        {
+          "ms": 747,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 651,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 586,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 327,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/cloudmotionchairivoryopen.png?v=1780833641&width",
+          "host": "cdn.shopify.com"
+        },
+        {
+          "ms": 309,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_c7b4f20b-9922-4225-ab56-49e9",
+          "host": "cdn.shopify.com"
+        }
+      ],
+      "swapMs": 24,
+      "listMs": 863,
+      "shareLinkLength": 71,
+      "leadMs": 319
+    }
+  },
+  "errors": [],
+  "problems": [],
+  "ignoredPrefetchAborts": 0
+}

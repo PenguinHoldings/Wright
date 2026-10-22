@@ -77,12 +77,32 @@ const windowsOn = (c: RoomCtx, side: Side) => c.gaps[side].filter((g) => g.kind 
 /** Length of wall with no opening. */
 const solid = (c: RoomCtx, side: Side) => c.length[side] - c.gaps[side].reduce((s, g) => s + (g.hi - g.lo), 0)
 
+/** Pieces you stand in front of to use (open a door or drawer, sit, get into bed): 60 cm kept clear. */
+const ACCESS: Partial<Record<Slot, number>> = { bed: 0.6, wardrobe: 0.6, dresser: 0.6, desk: 0.6, sideboard: 0.6 }
+
+/** The strip in front of a piece standing against a side. */
+function frontOf(box: Box, side: Side, depth: number): Box {
+  if (side === 'S') return { x0: box.x0, x1: box.x1, y0: box.y1, y1: box.y1 + depth }
+  if (side === 'N') return { x0: box.x0, x1: box.x1, y0: box.y0 - depth, y1: box.y0 }
+  if (side === 'W') return { x0: box.x1, x1: box.x1 + depth, y0: box.y0, y1: box.y1 }
+  return { x0: box.x0 - depth, x1: box.x0, y0: box.y0, y1: box.y1 }
+}
+
 function free(c: RoomCtx, slot: Slot, box: Box, tall: boolean, side: Side | null, lo: number, hi: number): boolean {
   if (!insideRoom(box, c.room, 0.001)) return false
   if (c.keepOut.some((k) => overlapArea(box, k) > 0.005)) return false
   for (const f of c.floor) {
     const tucked = TUCKS.some(([a, b]) => (a === slot && b === f.slot) || (b === slot && a === f.slot))
     if (!tucked && overlapArea(box, f.box) > 0.005) return false
+  }
+  // Room to use it: nothing already standing in front of it, and the room deep enough.
+  const need = side ? ACCESS[slot] : undefined
+  if (side && need) {
+    const strip = frontOf(box, side, need)
+    // A neighbour blocks it when it covers more than 10 cm of the front (a clipped corner does not).
+    const ox = (b: Box) => Math.min(strip.x1, b.x1) - Math.max(strip.x0, b.x0), oy = (b: Box) => Math.min(strip.y1, b.y1) - Math.max(strip.y0, b.y0)
+    const across = side === 'S' || side === 'N' ? ox : oy, deep = side === 'S' || side === 'N' ? oy : ox
+    if (!insideRoom(strip, c.room, 0.02) || c.floor.some((f) => across(f.box) > 0.1 && deep(f.box) > 0.02)) return false
   }
   // Tall pieces and anything against a wall must not cover an opening on that wall.
   if (side) for (const g of c.gaps[side]) if (hi > g.lo + 0.02 && lo < g.hi - 0.02 && (g.kind === 'door' || tall)) return false
@@ -109,6 +129,9 @@ function placeAgainst(c: RoomCtx, side: Side, want: Want, prefer?: number): Slot
       const rot = FACING[side]
       const box = footprint(at, rot, w, want.d)
       if (!free(c, want.slot, box, !!want.tall, side, t - w / 2, t + w / 2)) continue
+      // Later pieces keep out of the strip in front of it.
+      const need = ACCESS[want.slot]
+      if (need) c.keepOut.push(frontOf(box, side, need))
       return commit(c, { slot: want.slot, at: [r2(at[0]), r2(at[1])], rot, envelope: { w: r2(w), d: r2(want.d) }, elevation: want.elevation ?? 0 })
     }
   }
@@ -170,11 +193,15 @@ function readingCorner(c: RoomCtx) {
   }
 }
 
-function bedroom(c: RoomCtx, master: boolean, program: Program = {}) {
+function bedroom(c: RoomCtx, master: boolean, program: Program = {}, wardrobeFirst = false) {
   const bedW = master ? 1.95 : 1.75
   const bedD = master ? 2.25 : 2.15
   const side = bestWall(c, bedW + (master ? 1.2 : 0.2))
   if (!side) return
+  // Wardrobe: the longest other wall without windows (tall), else any other wall.
+  const others = SIDES.filter((s) => s !== side).sort((a, b) => windowsOn(c, a).length - windowsOn(c, b).length || solid(c, b) - solid(c, a))
+  const wardrobe = () => { for (const s of others) if (placeAgainst(c, s, { slot: 'wardrobe', w: 2.4, d: 0.62, minW: 1.0, tall: true })) break }
+  if (wardrobeFirst) wardrobe()
   const bed = placeAgainst(c, side, { slot: 'bed', w: bedW, d: bedD, minW: master ? 1.6 : 1.2 })
   if (!bed) return
   const t = along(side, bed.at, c.room)
@@ -184,19 +211,17 @@ function bedroom(c: RoomCtx, master: boolean, program: Program = {}) {
       placeAgainst(c, side, { slot: 'nightstand', w: 0.55, d: 0.45, minW: 0.4 }, nt)
     }
   }
-  // Wardrobe: the longest other wall without windows (tall), else any other wall.
-  const others = SIDES.filter((s) => s !== side).sort((a, b) => windowsOn(c, a).length - windowsOn(c, b).length || solid(c, b) - solid(c, a))
-  for (const s of others) if (placeAgainst(c, s, { slot: 'wardrobe', w: 2.4, d: 0.62, minW: 1.0, tall: true })) break
+  if (!wardrobeFirst) wardrobe()
   if (master && program.desk) {
     // A desk or dressing table under the window, in place of the dresser.
     const byWindow = [...others].sort((a, b) => windowsOn(c, b).length - windowsOn(c, a).length)
-    for (const s of byWindow) if (placeAgainst(c, s, { slot: 'desk', w: 1.2, d: 0.55, minW: 0.9 })) break
-  } else if (master) for (const s of others) if (placeAgainst(c, s, { slot: 'dresser', w: 1.4, d: 0.52, minW: 1.0 })) break
+    for (const s of byWindow) if (placeAgainst(c, s, { slot: 'desk', w: 1.2, d: 0.55, minW: 1.1 })) break
+  } else if (master) for (const s of others) if (placeAgainst(c, s, { slot: 'dresser', w: 1.4, d: 0.52, minW: 1.2 })) break
   if (master && program.reading) readingCorner(c)
   if (!master) {
     // A desk under a window reads best; else any free wall.
     const byWindow = others.sort((a, b) => windowsOn(c, b).length - windowsOn(c, a).length)
-    for (const s of byWindow) if (placeAgainst(c, s, { slot: 'desk', w: 1.2, d: 0.62, minW: 0.9 })) break
+    for (const s of byWindow) if (placeAgainst(c, s, { slot: 'desk', w: 1.2, d: 0.62, minW: 1.1 })) break
   }
   // Rug under the lower two-thirds of the bed; pendant over the bed's foot.
   const foot = inward(c, side, t, bedD * 0.62)
@@ -283,7 +308,7 @@ function reception(c: RoomCtx, program: Program = {}) {
     placeAt(c, { slot: 'pendant', w: 1.0, d: 1.0, minW: 0.5 }, centre, tableRot)
     // Sideboard on the dining half's end wall or the long wall opposite the sofa.
     for (const s of [seatHalf === halves[0] ? halves[1] : halves[0], OPPOSITE[sofaSide]]) {
-      if (placeAgainst(c, s, { slot: 'sideboard', w: 2.2, d: 0.5, minW: 1.0 }, s === halves[0] || s === halves[1] ? undefined : dineT)) break
+      if (placeAgainst(c, s, { slot: 'sideboard', w: 2.2, d: 0.5, minW: 1.2 }, s === halves[0] || s === halves[1] ? undefined : dineT)) break
     }
   }
 }
@@ -296,7 +321,7 @@ function living(c: RoomCtx, program: Program = {}) {
   if (!sofa) return
   const t = along(side, sofa.at, c.room)
   // A TV wall, or none: a sideboard where the screen would be.
-  if (program.tv === false) placeAgainst(c, OPPOSITE[side], { slot: 'sideboard', w: 2.0, d: 0.48, minW: 1.0 }, t)
+  if (program.tv === false) placeAgainst(c, OPPOSITE[side], { slot: 'sideboard', w: 2.0, d: 0.48, minW: 1.2 }, t)
   else placeAgainst(c, OPPOSITE[side], { slot: 'media_unit', w: 2.4, d: 0.46, minW: 1.2 }, t)
   for (const s of SIDES.filter((x) => x !== side && x !== OPPOSITE[side])) if (placeAgainst(c, s, { slot: 'armchair', w: 0.9, d: 0.92, minW: 0.8 })) break
   if (program.reading) readingCorner(c)
@@ -462,10 +487,19 @@ export const withRoomChoices = (plan: Plan): Plan => withBathChoices(withKitchen
 
 /** An auto-furnished layout for one room of a plan. */
 export function autoLayout(plan: Plan, room: Room, program: Program = {}): LayoutVariant {
-  const c = context(plan, room)
+  let c = context(plan, room)
   switch (room.type) {
-    case 'master': bedroom(c, true, program); break
-    case 'bedroom': bedroom(c, false, program); break
+    case 'master': case 'bedroom': {
+      const master = room.type === 'master'
+      bedroom(c, master, program)
+      // No wardrobe beside the bed: try again with the wardrobe placed first and the bed sliding clear of it.
+      if (!c.placements.some((p) => p.slot === 'wardrobe')) {
+        const again = context(plan, room)
+        bedroom(again, master, program, true)
+        if (['bed', 'wardrobe'].every((s) => again.placements.some((p) => p.slot === s))) c = again
+      }
+      break
+    }
     case 'reception': reception(c, program); break
     case 'living': living(c, program); break
     case 'bath': case 'guest_wc': wet(c); break

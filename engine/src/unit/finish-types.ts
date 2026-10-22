@@ -8,7 +8,7 @@ export const TIERS = ['essential', 'comfort', 'premium'] as const
 export const Tier = z.enum(TIERS)
 export type Tier = z.infer<typeof Tier>
 
-export const FINISH_DECISIONS = ['floor', 'walls', 'feature_wall', 'ceiling', 'cove', 'spots', 'switches', 'ac', 'curtains', 'doors'] as const
+export const FINISH_DECISIONS = ['floor', 'walls', 'feature_wall', 'ceiling', 'cove', 'spots', 'switches', 'ac', 'curtains', 'doors', 'plants'] as const
 export const FinishDecision = z.enum(FINISH_DECISIONS)
 export type FinishDecision = z.infer<typeof FinishDecision>
 

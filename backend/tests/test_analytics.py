@@ -56,3 +56,30 @@ def test_empty_log_is_safe(db):
     s = funnel_summary(db)
     assert s["total_sessions"] == 0
     assert s["steps"][0]["pct_of_top"] is None  # no divide-by-zero
+
+
+def test_the_unit_page_funnel_by_compound_unit_and_language_over_a_date_range(db):
+    from datetime import datetime, timezone
+
+    from scripts.funnel import UNIT_STEPS, unit_funnel
+
+    oct20, oct22 = datetime(2026, 10, 20, 12, tzinfo=timezone.utc), datetime(2026, 10, 22, 12, tzinfo=timezone.utc)
+
+    def ev(sid, name, at, **props):
+        return models.AnalyticsEvent(session_id=sid, name=name, props={"lang": "ar", **props}, created_at=at)
+
+    icity = {"compound": "mv-icity-new-cairo", "unit": "3br-155"}
+    db.add_all([
+        ev("a", "unit_view", oct20, **icity), ev("a", "room_open", oct20, **icity), ev("a", "room_open", oct20, **icity), ev("a", "lead_submit", oct20, **icity),
+        ev("b", "unit_view", oct20, compound="botanica", unit="05-3br", lang="en"),
+        ev("c", "unit_view", oct22, **icity),
+    ])
+    db.commit()
+    assert "room_open" in UNIT_STEPS and "list_open" in UNIT_STEPS
+
+    by_unit = unit_funnel(db, None, None, "unit")
+    assert by_unit["mv-icity-new-cairo/3br-155"]["unit_view"] == 2 and by_unit["mv-icity-new-cairo/3br-155"]["room_open"] == 1
+    assert by_unit["botanica/05-3br"]["lead_submit"] == 0
+    assert unit_funnel(db, None, None, "lang")["en"]["unit_view"] == 1
+    day = unit_funnel(db, datetime(2026, 10, 20, tzinfo=timezone.utc), datetime(2026, 10, 21, tzinfo=timezone.utc), "compound")
+    assert day["mv-icity-new-cairo"]["unit_view"] == 1 and day["mv-icity-new-cairo"]["lead_submit"] == 1

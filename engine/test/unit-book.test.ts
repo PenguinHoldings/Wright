@@ -6,6 +6,7 @@ import { chosenOption, decodeChoices, encodeChoices, roomTotals, shoppingList, u
 import { FINISHES, unitBook } from '../src/unit/book'
 import { TIERS } from '../src/unit/finish-types'
 import { fitsEnvelope } from '../src/validate'
+import { footprint, overlapArea } from '../src/geometry'
 
 const units = COMPOUNDS.flatMap((c) => c.unitTypes.map((u) => unitPlan(c.id, u.id).id))
 const books = units.flatMap((id) => TIERS.map((t) => [`${id} ${t}`, unitBook(id, t)] as const))
@@ -86,6 +87,18 @@ describe('unit book: tiers and swaps', () => {
         const e = maybeEntry(o.id)!
         expect(e, o.id).toBeDefined()
         for (const p of places) expect(fitsEnvelope(sized(e), { slot: e.category as never, envelope: p.envelope }), `${d.key} ${o.id}`).toBe(true)
+      }
+    }
+  })
+
+  it.each(books)('%s: the furnished rooms fit — nothing overlaps, nothing pokes out, 60 cm clear in front of every piece you use', (_, b) => {
+    for (const r of b.rooms) {
+      for (const f of r.fit) expect(f.level, `${r.name}: ${f.kind} ${f.cm ?? ''} ${f.a ?? ''}→${f.b ?? ''}`).toBe('ok')
+      const solid = r.footprints.filter((f) => !['rug', 'wall_art', 'pendant'].includes(f.slot)).map((f) => ({ f, b: footprint([f.x, f.y], f.rot, f.w, f.d) }))
+      for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
+        const [A, B] = [solid[i]!, solid[j]!]
+        if ([A.f.slot, B.f.slot].sort().join('|') === 'dining_chair|dining_table') continue // chairs tuck under
+        expect(overlapArea(A.b, B.b), `${r.name}: ${A.f.slot} overlaps ${B.f.slot}`).toBeLessThan(0.01)
       }
     }
   })

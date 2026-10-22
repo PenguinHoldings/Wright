@@ -23,19 +23,19 @@ export default function Picker({ lang, items, areas }: { lang: Lang; items: Pick
     <>
       <label className="mt-5 flex h-14 items-center gap-3 rounded-full border border-rule px-5 shadow-[0_3px_12px_rgba(0,0,0,0.06)] focus-within:border-text">
         <Search className="h-[18px] w-[18px] shrink-0" />
-        <input data-testid="compound-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(lang, 'search')} className="min-w-0 flex-1 bg-transparent text-[15.5px] outline-none placeholder:text-sub" />
+        <input data-testid="compound-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(lang, 'search')} className="h-full min-w-0 flex-1 bg-transparent text-[15.5px] outline-none placeholder:text-sub" />
       </label>
       <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
         {[{ id: null as string | null, label: t(lang, 'allAreas') }, ...areas].map((a) => (
           <button key={a.id ?? 'all'} data-testid={`area-${a.id ?? 'all'}`} onClick={() => setArea(a.id)}
-            className={`h-10 shrink-0 rounded-full border px-4 text-[14px] font-medium ${area === a.id ? 'border-text bg-text text-page' : 'border-rule hover:border-text'}`}>{a.label}</button>
+            className={`h-11 shrink-0 rounded-full border px-4 text-[14px] font-medium ${area === a.id ? 'border-brand bg-brand text-page' : 'border-rule hover:border-text'}`}>{a.label}</button>
         ))}
       </div>
       <ul className="mt-6 grid gap-6 sm:grid-cols-2">
         {shown.map((i) => (
           <li key={i.id}>
             <Link href={`/c/${i.id}`} data-testid={`compound-${i.id}`} className="block">
-              <div className="grid aspect-[4/3] place-items-center rounded-2xl bg-wash p-5"><PlanSvg rooms={i.plan} className="h-full w-full" /></div>
+              <div className="blueprint grid aspect-[4/3] place-items-center rounded-2xl p-5"><PlanSvg rooms={i.plan} className="h-full w-full" /></div>
               <div className="mt-2.5 flex items-start justify-between gap-3">
                 <p className="min-w-0 text-[15.5px] font-semibold leading-snug">{i.name}</p>
                 <span className="shrink-0 rounded-full bg-wash px-2 py-0.5 text-[12px] font-medium">{t(lang, 'coreShell')}</span>

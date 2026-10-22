@@ -35,11 +35,17 @@ export function roomCard(r: RoomBook, choices: Choices): RoomCard {
   const t = roomTotals(r, choices)
   // What the room is: its furniture and touches first, then the floor; never the paint can or a switch.
   const rank = (k: string, g: string) => (g === 'furniture' ? 0 : g === 'touches' ? 1 : g === 'lighting' && k !== 'spots' ? 2 : k === 'floor' ? 3 : 9)
-  const photos = r.decisions
+  let photos = r.decisions
     .filter((d) => rank(d.kind, d.group) < 9)
     .sort((a, b) => rank(a.kind, a.group) - rank(b.kind, b.group))
     .map((d) => chosenOption(d, choices).image)
     .filter((x): x is string => !!x)
+  // A hall with no furniture shows what is bought for it: the light, the switch, the paint, then the
+  // tile (whose store photo is a staged room, so it never leads).
+  if (photos.length < 2) {
+    const shell = ['spots', 'switches', 'walls', 'floor']
+    photos = [...r.decisions.filter((d) => shell.includes(d.kind)).sort((a, b) => shell.indexOf(a.kind) - shell.indexOf(b.kind)).map((d) => chosenOption(d, choices).image).filter((x): x is string => !!x)]
+  }
   return { id: r.id, name: r.name, type: r.type, area: r.area, total: t.total, decisions: t.decisions, photos: [...new Set(photos)].slice(0, 6) }
 }
 

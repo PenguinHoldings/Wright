@@ -31,3 +31,7 @@ backend/data/generated-web/
 app/public/textures/
 app/public/art/
 app/public/backplates/
+
+# Verification screenshots stay local (lean pushes); the evidence README and walk JSONs are committed.
+docs/verification/unit-page/**/*.jpg
+docs/verification/unit-page/**/*.png

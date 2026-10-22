@@ -156,7 +156,8 @@ export const CatalogEntry = z.object({
   grade: Grade,
   /** True when no real SKU backs this option yet — the price is an estimate. */
   unbound: z.boolean(),
-  source: z.object({ retailer: z.string(), sku: z.string() }).nullable(),
+  /** Where the price came from; `checked` is the day it was read (YYYY-MM-DD). */
+  source: z.object({ retailer: z.string(), sku: z.string(), checked: z.string().optional() }).nullable(),
   dims: Dims.nullable(),
   model: ModelSpec.nullable(),
   /** When set, the viewer shows this model; `model` (a recipe) is the fallback. */

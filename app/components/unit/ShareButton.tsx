@@ -18,7 +18,7 @@ export default function ShareButton({ lang, path, query, props }: { lang: Lang; 
     try { await navigator.clipboard.writeText(url); setDone(true); setTimeout(() => setDone(false), 2200) } catch { window.prompt('', url) }
   }
   return (
-    <button data-testid="share" onClick={share} className="flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-medium hover:bg-wash">
+    <button data-testid="share" onClick={share} className="flex h-11 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-medium hover:bg-wash">
       <Share className="h-4 w-4" />{done ? t(lang, 'shared') : t(lang, 'share')}
     </button>
   )

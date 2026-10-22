@@ -49,6 +49,7 @@ export default async function UnitPage({ params, searchParams }: Props) {
       checked={Object.entries(book.checked).filter(([k]) => k !== 'Ceramica Cleopatra')}
       source={ref.u.source}
       area={book.area}
+      openLead={q.quote === '1'}
     />
   )
 }

@@ -16,7 +16,7 @@ import { applyMoves, roomMove } from './taste/concept'
 import type { Profile } from './taste/profile'
 import { fitsEnvelope } from './validate'
 import { DESIGNED_ROOMS,
-  BEDROOMS, CIRCULATION, ROOM_SLOTS, SIZED_SLOTS, WET_ROOMS,
+  BEDROOMS, CIRCULATION, GRADES, ROOM_SLOTS, SIZED_SLOTS, WET_ROOMS,
   type CatalogEntry, type Design, type Grade, type LayoutVariant, type Look, type Plan, type Room,
   type RoomType, type Slot, type SlotPlacement, type Surface,
 } from './types'
@@ -213,7 +213,14 @@ export function resolveDesign(design: Design): ResolvedDesign {
         const own = layout.placements.find((p) => p.slot === slot && p.entry)?.entry
         if (own && maybeEntry(own)) { furniture[slot] = maybeEntry(own)!; continue }
         const styled = style?.rooms[room.id]?.[slot]
-        const fallback = (styled ? entry(styled) : undefined) ?? options[0] ?? (SIZED_SLOTS.includes(slot) && all[0] ? entry(all[0]) : undefined)
+        // Nothing at this grade fits the space: the nearest grade that does, then any real product that
+        // fits (the open pool), so a room never loses a piece to a price band.
+        const near = [...GRADES].filter((g) => g !== grade)
+          .sort((x, y) => Math.abs(GRADES.indexOf(x) - GRADES.indexOf(grade)) - Math.abs(GRADES.indexOf(y) - GRADES.indexOf(grade)) || GRADES.indexOf(x) - GRADES.indexOf(y))
+        const nearest = options.length ? undefined
+          : near.flatMap((g) => (taste ? poolFurniture(slot, g, layout) : furnitureOptions(look, slot, g, layout)))[0]
+            ?? [grade, ...near].flatMap((g) => poolFurniture(slot, g, layout))[0]
+        const fallback = (styled ? entry(styled) : undefined) ?? options[0] ?? nearest ?? (SIZED_SLOTS.includes(slot) && all[0] ? entry(all[0]) : undefined)
         const chosen = picked ?? fallback
         if (chosen) furniture[slot] = chosen
         else warnings.push(`${room.id}.${slot}: no option fits`)

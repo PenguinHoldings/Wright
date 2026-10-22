@@ -26,7 +26,8 @@ describe('designer agent tools', () => {
     expect(sofa.at[1]).toBeCloseTo(room.y + 0.03 + sofa.d / 2, 2)
     run(s, act({ tool: 'place', entry: first('coffee_table'), id: 'table', in_front_of: 'sofa1', distance: 0.45 }))
     const t = s.world.pieces[1]!
-    expect(t.at[1] - t.d / 2 - (sofa.at[1] + sofa.d / 2)).toBeCloseTo(0.45, 2)
+    // Centres sit on a 1 cm grid, so a piece of odd depth lands up to half a centimetre off.
+    expect(Math.abs(t.at[1] - t.d / 2 - (sofa.at[1] + sofa.d / 2) - 0.45)).toBeLessThanOrEqual(0.0051)
     run(s, act({ tool: 'place', entry: first('lounge_chair'), id: 'chair', facing: 'sofa1', distance: 1.6 }))
     expect(s.world.pieces[2]!.rot).toBe(180)
   })

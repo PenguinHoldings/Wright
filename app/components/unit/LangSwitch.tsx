@@ -14,7 +14,7 @@ export default function LangSwitch({ lang }: { lang: Lang }) {
         url.searchParams.delete('lang')
         window.location.replace(url.toString())
       }}
-      className="h-9 rounded-full border border-rule px-3.5 text-[13.5px] font-medium text-text hover:bg-wash"
+      className="h-11 rounded-full border border-rule px-3.5 text-[13.5px] font-medium text-text hover:bg-wash"
       lang={other}
     >
       {t(lang, 'switchLang')}

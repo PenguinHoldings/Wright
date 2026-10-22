@@ -38,7 +38,7 @@ const fromFinish = (f: FinishProduct): Product => ({
 const STORE_OF: Record<string, string> = { IKEA: 'IKEA', Ariika: 'Ariika' }
 const fromEntry = (e: CatalogEntry): Product => ({
   id: e.id, name: e.name, brand: e.brand, store: STORE_OF[e.retailer ?? ''] ?? e.retailer ?? 'Store', url: e.url!, image: e.image,
-  price: e.price_egp, stock: 'in', checked: FINISHES.checked[e.retailer ?? ''] ?? FINISHES.checked.IKEA!,
+  price: e.price_egp, stock: 'in', checked: e.source?.checked ?? FINISHES.checked[e.retailer ?? ''] ?? FINISHES.checked.IKEA!,
 })
 
 /** A decision's products: the tier's own first (its order is the default), then the other tiers'. */
@@ -203,6 +203,12 @@ function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
     }
   }
 
+  if (LIVING.includes(room.type)) {
+    const n = room.type === 'reception' || room.type === 'living' ? 2 : 1
+    push('plants', 'touches', 'furniture', 'Plants', ['plants', { n }], finishOptions('plants', tier).map((f) =>
+      option(f.product, f.name, f.image, [line('Plants', fromFinish(f), n, 'piece', f.price!, 'Artificial: no watering, no light needed')])))
+  }
+
   if ((room.type === 'bedroom' || room.type === 'master') && s.leaves) {
     push('door', 'shell', 'shell', 'Door', ['door', {}], finishOptions('doors', tier).map((f) =>
       option(f.product, f.name, f.image, [line('Interior door', fromFinish(f), 1, 'piece', f.price!)])))
@@ -280,27 +286,53 @@ function labourDecision(room: Room, s: Shape, grade: Grade, acUnits: number): De
 const gap = (a: Box, b: Box) => Math.max(a.x0 - b.x1, b.x0 - a.x1, a.y0 - b.y1, b.y0 - a.y1)
 const PAIRS_OK = new Set(['sofa|coffee_table', 'coffee_table|sofa', 'dining_chair|dining_table', 'dining_table|dining_chair', 'bed|nightstand', 'nightstand|bed', 'armchair|side_table', 'side_table|armchair', 'lounge_chair|side_table', 'side_table|lounge_chair', 'sofa|side_table', 'side_table|sofa', 'dining_chair|dining_chair', 'armchair|coffee_table', 'coffee_table|armchair', 'lounge_chair|coffee_table', 'coffee_table|lounge_chair', 'desk|dining_chair'])
 
+const USED_FROM_FRONT = new Set(['bed', 'wardrobe', 'dresser', 'desk', 'sideboard', 'media_unit', 'console'])
+
 function fit(room: Room, fps: Footprint[]): FitNote[] {
   const solid = fps.filter((f) => !['rug', 'wall_art', 'pendant'].includes(f.slot))
   const boxes = solid.map((f) => ({ f, b: footprint([f.x, f.y], f.rot, f.w, f.d) }))
   const notes: FitNote[] = []
-  let narrow: { g: number; a: Footprint; b: Footprint } | null = null
-  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-    const A = boxes[i]!, B = boxes[j]!
-    if (PAIRS_OK.has(`${A.f.slot}|${B.f.slot}`)) continue
-    const g = gap(A.b, B.b)
-    if (g >= 0 && (!narrow || g < narrow.g)) narrow = { g, a: A.f, b: B.f }
-  }
   const sofa = boxes.find((x) => x.f.slot === 'sofa'), table = boxes.find((x) => x.f.slot === 'coffee_table')
   if (sofa && table) {
     const g = gap(sofa.b, table.b)
     notes.push({ level: g < 0.3 ? 'tight' : 'ok', kind: 'sofa-table', cm: Math.round(Math.max(0, g) * 100) })
   }
-  if (narrow) notes.push({ level: narrow.g < 0.6 ? 'tight' : 'ok', kind: 'walkway', cm: Math.round(narrow.g * 100), a: narrow.a.slot, b: narrow.b.slot })
+  // The walkway that matters: the clear space in front of each piece you stand at to use (the bed's
+  // foot, a wardrobe's doors, a desk), up to the next piece or the wall. 60 cm is the comfortable least.
+  let front: { g: number; a: string; b: string } | null = null
+  for (const A of boxes) {
+    if (!USED_FROM_FRONT.has(A.f.slot)) continue
+    const k = ((Math.round(A.f.rot) % 360) + 360) % 360
+    const ax = k === 90 || k === 270 // faces along x
+    const sign = k === 0 || k === 90 ? 1 : -1
+    const face = ax ? (sign > 0 ? A.b.x1 : A.b.x0) : (sign > 0 ? A.b.y1 : A.b.y0)
+    const wall = ax ? (sign > 0 ? room.x + room.w : room.x) : (sign > 0 ? room.y + room.h : room.y)
+    let best = { g: Math.abs(wall - face), b: 'wall' }
+    for (const B of boxes) {
+      if (B === A || PAIRS_OK.has(`${A.f.slot}|${B.f.slot}`)) continue
+      const across = ax ? Math.min(A.b.y1, B.b.y1) - Math.max(A.b.y0, B.b.y0) : Math.min(A.b.x1, B.b.x1) - Math.max(A.b.x0, B.b.x0)
+      if (across <= 0.1) continue // a corner clipping the edge does not block it
+      const near = ax ? (sign > 0 ? B.b.x0 : B.b.x1) : (sign > 0 ? B.b.y0 : B.b.y1)
+      const g = (near - face) * sign
+      if (g > -0.02 && g < best.g) best = { g: Math.max(0, g), b: B.f.slot }
+    }
+    if (!front || best.g < front.g) front = { g: best.g, a: A.f.slot, b: best.b }
+  }
+  if (front) notes.push({ level: front.g < 0.6 ? 'tight' : 'ok', kind: 'walkway', cm: Math.round(front.g * 100), a: front.a, b: front.b })
   const outside = boxes.filter(({ b }) => b.x0 < room.x - 0.02 || b.x1 > room.x + room.w + 0.02 || b.y0 < room.y - 0.02 || b.y1 > room.y + room.h + 0.02)
   if (outside.length) notes.push({ level: 'blocked', kind: 'outside', n: outside.length, a: outside[0]!.f.slot })
   else if (boxes.length) notes.push({ level: 'ok', kind: 'all-fit', n: boxes.length })
   return notes
+}
+
+/** Per store, the oldest date any product in the book was checked: what "Prices checked" may claim. */
+function checkedByStore(rooms: RoomBook[]): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const r of rooms) for (const d of r.decisions) for (const o of d.options) for (const l of o.lines) {
+    const p = l.product
+    if (p && (!out[p.store] || p.checked < out[p.store]!)) out[p.store] = p.checked
+  }
+  return out
 }
 
 // ─── The book ─────────────────────────────────────────────────────────────
@@ -336,6 +368,6 @@ export function unitBook(planId: string, tier: Tier): UnitBook {
     planId, tier, area: r1(plan.rooms.reduce((n, r) => n + roomArea(r), 0)), rooms,
     excluded: plan.rooms.filter((r) => !BOOKED.includes(r.type) && r.type !== 'utility').map((r) => ({ id: r.id, name: r.name, type: r.type })),
     outline: plan.rooms.map((r) => ({ id: r.id, name: r.name, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h })),
-    checked: FINISHES.checked,
+    checked: checkedByStore(rooms),
   }
 }

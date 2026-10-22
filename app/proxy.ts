@@ -16,4 +16,4 @@ export function proxy(req: NextRequest) {
   return res
 }
 
-export const config = { matcher: ['/((?!api|_next|.*\..*).*)'] }
+export const config = { matcher: ['/((?!api|_next|.*[.].*).*)'] }

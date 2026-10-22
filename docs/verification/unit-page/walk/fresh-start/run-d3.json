@@ -1,0 +1,106 @@
+{
+  "engine": "chromium",
+  "phone": true,
+  "base": "http://127.0.0.1:3000",
+  "langs": {
+    "en": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 11963
+      },
+      "landingLcpMs": 828,
+      "pickerMs": 893,
+      "compoundMs": 869,
+      "unitVisibleMs": 872,
+      "unitUsableMs": 982,
+      "roomMs": 897,
+      "roomSlowest": [
+        {
+          "ms": 1416,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/3.VRayWireColorcopy_7_fc79b3c6-9068-43a7-84d0-bc",
+          "host": "cdn.shopify.com"
+        },
+        {
+          "ms": 1333,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/Ariika-10_a7fa7c74-2b39-4a2e-a638-3c4ac482ee8f.j",
+          "host": "cdn.shopify.com"
+        },
+        {
+          "ms": 1329,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/Verdan.png?v=1785930993&width=400",
+          "host": "cdn.shopify.com"
+        },
+        {
+          "ms": 1019,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/cloudmotionchairivoryopen.png?v=1780833641&width",
+          "host": "cdn.shopify.com"
+        },
+        {
+          "ms": 646,
+          "type": "image",
+          "url": "/eg/en/images/products/pax-forsand-wardrobe-white-white__1080484_pe858058_s5.jpg",
+          "host": "www.ikea.com"
+        }
+      ],
+      "swapMs": 27,
+      "listMs": 908,
+      "shareLinkLength": 71,
+      "leadMs": 309
+    },
+    "ar": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 12833
+      },
+      "landingLcpMs": 772,
+      "pickerMs": 875,
+      "compoundMs": 862,
+      "unitVisibleMs": 866,
+      "unitUsableMs": 991,
+      "roomMs": 959,
+      "roomSlowest": [
+        {
+          "ms": 358,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 317,
+          "type": "image",
+          "url": "/catalogs/8/4/0/2/8402ef7abddce3c0972e395749840cfc92a30088_410YuZSGKhL._AC_SL150",
+          "host": "media.btech.com"
+        },
+        {
+          "ms": 315,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 313,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 266,
+          "type": "image",
+          "url": "/s/files/1/0015/5094/2267/files/1.VRayWireColorcopy_c7b4f20b-9922-4225-ab56-49e9",
+          "host": "cdn.shopify.com"
+        }
+      ],
+      "swapMs": 20,
+      "listMs": 849,
+      "shareLinkLength": 71,
+      "leadMs": 270
+    }
+  },
+  "errors": [],
+  "problems": [],
+  "ignoredPrefetchAborts": 0
+}

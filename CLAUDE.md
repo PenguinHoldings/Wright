@@ -4,7 +4,13 @@ Guidance for Claude Code working in this repo.
 
 # Wright v2
 
-An English-only, mobile-first web app for upper-class Egyptian buyers finishing a core-and-shell
+**Now (2026-10-21): the unit page** — an honest, fully priced finishing plan for a real compound
+unit type, every line a real product from an Egyptian store, in English and Arabic, ending in "Get 3
+quotes for my unit" (`docs/goal-unit-page.md`, HANDOFF.md ▶ Start here). Main path: `/` → `/c/**`
+(`app/components/unit/`, `engine/src/compounds/`, `engine/src/unit/`). What follows describes the
+earlier configurator, now off the main path:
+
+A mobile-first web app for upper-class Egyptian buyers finishing a core-and-shell
 apartment: pick the unit → pick a look → set a grade/budget → a live **3D configurator** of the
 apartment where every furniture piece and surface swaps between vetted options → a shareable
 **Design Book** (renders, finish schedule, priced bill, sequence of works, contractor quote sheet).
@@ -30,7 +36,9 @@ apartment where every furniture piece and surface swaps between vetted options �
   `nodes` and must never be imported. ESLint enforces both.
 - **No editor UI** in the 3D configurator: no toolbars, gizmos, move/rotate/delete, tab bars, dev chrome in
   production. The 2D plan editor at `/start/draw` is the deliberate exception (REWORK.md §4).
-- **English only.** No RTL.
+- **English and Arabic** (owner, 2026-10-21; overrides the old English-only rule). Every UI string in
+  both (`app/lib/i18n.ts`, tested); right to left in Arabic with logical CSS (start/end); Western
+  digits, numbers isolated left to right; plan drawings never mirrored.
 
 ## Layout
 ```
@@ -56,6 +64,6 @@ Backend env: `OPENROUTER_API_KEY` (+ `LLM_PROVIDER=openrouter`), `FAL_KEY`, R2 +
 
 ## Conventions
 - Design tokens in `app/app/globals.css` `@theme`; use the semantic utilities, not raw hex.
-- IBM Plex Sans everywhere; `.tabular` figures for EGP / m² / dimensions.
+- IBM Plex Sans (Latin) and IBM Plex Sans Arabic; `.tabular` figures for EGP / m² / dimensions.
 - One screen, one decision. Copy ≤ one line per block. Images carry meaning.
 - Commits: no `Co-Authored-By` trailer in this repo.

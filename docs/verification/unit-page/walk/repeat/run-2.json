@@ -1,0 +1,106 @@
+{
+  "engine": "chromium",
+  "phone": true,
+  "base": "http://127.0.0.1:3000",
+  "langs": {
+    "en": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 11963
+      },
+      "landingLcpMs": 848,
+      "pickerMs": 898,
+      "compoundMs": 390,
+      "unitVisibleMs": 864,
+      "unitUsableMs": 976,
+      "roomMs": 956,
+      "roomSlowest": [
+        {
+          "ms": 354,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 311,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 310,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 276,
+          "type": "image",
+          "url": "/catalogs/8/4/0/2/8402ef7abddce3c0972e395749840cfc92a30088_410YuZSGKhL._AC_SL150",
+          "host": "media.btech.com"
+        },
+        {
+          "ms": 247,
+          "type": "image",
+          "url": "/eg/en/images/products/vollerslev-rug-high-pile-beige__1416378_pe975532_s5.jpg?f",
+          "host": "www.ikea.com"
+        }
+      ],
+      "swapMs": 28,
+      "listMs": 867,
+      "shareLinkLength": 71,
+      "leadMs": 277
+    },
+    "ar": {
+      "freshStart": {
+        "cookiesBefore": 0,
+        "landingBytesOverNetwork": 12833
+      },
+      "landingLcpMs": 756,
+      "pickerMs": 879,
+      "compoundMs": 404,
+      "unitVisibleMs": 856,
+      "unitUsableMs": 963,
+      "roomMs": 966,
+      "roomSlowest": [
+        {
+          "ms": 345,
+          "type": "image",
+          "url": "/products/1bd088722b702b54-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 302,
+          "type": "image",
+          "url": "/products/1307e956b18a5f45-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 300,
+          "type": "image",
+          "url": "/products/1d6ab11b5068fdb6-640.webp",
+          "host": "pub-6a5ec0626cef487fb5c92d8b78813df3.r2.dev"
+        },
+        {
+          "ms": 287,
+          "type": "other",
+          "url": "/icon.svg?icon.41dqwatmlaxne.svg",
+          "host": "127.0.0.1:3000"
+        },
+        {
+          "ms": 259,
+          "type": "image",
+          "url": "/eg/en/images/products/vollerslev-rug-high-pile-beige__1416378_pe975532_s5.jpg?f",
+          "host": "www.ikea.com"
+        }
+      ],
+      "swapMs": 25,
+      "listMs": 875,
+      "shareLinkLength": 71,
+      "leadMs": 301
+    }
+  },
+  "errors": [],
+  "problems": [],
+  "ignoredPrefetchAborts": 0
+}

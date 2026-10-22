@@ -46,7 +46,7 @@ export default async function CompoundPage({ params }: Params) {
             return (
               <li key={u.id}>
                 <Link href={`/c/${c.id}/${u.id}`} data-testid={`unit-${u.id}`} className="block">
-                  <div className="grid aspect-[4/3] place-items-center rounded-2xl bg-wash p-5"><PlanSvg rooms={bookFor(ref.planId, 'essential').outline} className="h-full w-full" /></div>
+                  <div className="blueprint grid aspect-[4/3] place-items-center rounded-2xl p-5"><PlanSvg rooms={bookFor(ref.planId, 'essential').outline} className="h-full w-full" /></div>
                   <p className="mt-2.5 text-[15.5px] font-semibold">{L(u.name)}</p>
                   <p className="text-[14px] text-sub">
                     {t(lang, 'bedrooms', { n: u.bedrooms })} · {t(lang, 'baths', { n: u.baths })} · {t(lang, 'bua', { n: u.bua })} · {delivery(lang, u.delivery)}

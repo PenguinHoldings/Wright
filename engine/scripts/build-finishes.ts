@@ -15,12 +15,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const prices = resolve(root, 'backend', 'data', 'prices')
 const json = (f: string) => JSON.parse(readFileSync(resolve(prices, f), 'utf8'))
 
-interface Row { retailer_sku: string; title: string; url: string; price_egp: number; image: string | null; availability?: string | null }
+interface Row { retailer_sku: string; title: string; url: string; price_egp: number; image: string | null; availability?: string | null; checked?: string }
 const snap = (f: string) => {
   const d = json(f) as { scraped_at: string; rows: Row[] }
   return { checked: d.scraped_at.slice(0, 10), rows: d.rows.filter((r) => r.price_egp > 0 && r.availability !== 'out_of_stock') }
 }
 const shabana = snap('shabana.json')
+const ariika = snap('ariika.json')
 const ikea = snap('ikea_eg.json')
 const manual = json('manual.json') as { checked: string; rows: (Record<string, unknown> & { id: string; decision: string })[] }
 
@@ -58,7 +59,7 @@ function fromSnap(s: typeof shabana, sku: string, decision: FinishProduct['decis
   for (const tier of tiers) {
     out.push({
       id: `${decision}.${store === 'IKEA' ? 'ikea' : 'shabana'}.${sku}@${tier}`, product: `${decision}.${sku}`, decision, tier, name: tidy(r.title), brand, store, url: r.url, image: r.image,
-      price: r.price_egp, unit: 'piece', stock: 'in', checked: s.checked, method: 'store catalogue snapshot', ...extra,
+      price: r.price_egp, unit: 'piece', stock: 'in', checked: r.checked ?? s.checked, method: r.checked ? 'store search API, re-read by the link audit' : 'store catalogue snapshot', ...extra,
     })
   }
 }
@@ -97,8 +98,16 @@ for (const [sku, tiers, width, pieces] of CURTAINS) fromSnap(ikea, sku, 'curtain
 // A warm LED strip, by the metre, for the premium ceiling's light cove.
 fromSnap(shabana, '159776', 'cove', ['premium'], 'Shabana Stores', 'Shabana', { unit: 'piece' })
 
-const ariika = snap('ariika.json')
 const cleopatra = snap('cleopatra_store.json')
+// Plants: Ariika's artificial trees and plants, the tiers by price.
+const plants = (json('ariika.json') as { rows: (Row & { raw_category: string | null })[] }).rows
+  .filter((r) => r.raw_category === 'Artificial Plants' && r.price_egp > 0 && r.availability !== 'out_of_stock' && r.image)
+  .sort((a, b) => a.price_egp - b.price_egp || a.retailer_sku.localeCompare(b.retailer_sku))
+plants.forEach((r, i) => {
+  const tier = (['essential', 'comfort', 'premium'] as const)[Math.min(2, Math.floor((i * 3) / plants.length))]
+  fromSnap(ariika, r.retailer_sku, 'plants', [tier], 'Ariika', 'Ariika')
+})
+
 const file = FinishFile.parse({
   products: out,
   checked: { IKEA: ikea.checked, Ariika: ariika.checked, 'Shabana Stores': shabana.checked, 'Ceramica Cleopatra': cleopatra.checked, 'Cleopatra Ceramics': manual.checked, 'B.TECH': manual.checked, 'Carrefour Egypt': manual.checked },
