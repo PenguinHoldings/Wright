@@ -17,7 +17,7 @@ const units = COMPOUNDS.flatMap((c) => c.unitTypes.map((u) => unitPlan(c.id, u.i
 const books = units.flatMap((id) => TIERS.map((t) => [`${id} ${t}`, unitBook(id, t)] as const))
 const SHOWN_DECOR = new Set(['curtain', 'plant', 'bedding'])
 const ITEM_KINDS = (g: string) => g === 'furniture' || g === 'lighting' || g === 'touches'
-const SHELL: Record<string, string> = { floor: 'floor', skirting: 'none', walls: 'paint', colour: 'colour', feature: 'feature', ceiling: 'ceiling', spots: 'spots', ac: 'ac', curtains: 'curtains', door: 'door', plants: 'plants', switches: 'none', labour: 'none' }
+const SHELL: Record<string, string> = { floor: 'floor', skirting: 'none', walls: 'paint', colour: 'colour', feature: 'feature', accent: 'accent', ceiling: 'ceiling', spots: 'spots', ac: 'ac', curtains: 'curtains', door: 'door', plants: 'plants', switches: 'none', labour: 'none' }
 
 describe('unit 3D: the plan, the 2D and the 3D agree', () => {
   it.each(books)('%s: every room\'s 3D has the 2D\'s pieces, at the same places and sizes', (_, b) => {
@@ -102,10 +102,13 @@ describe('unit 3D: the plan, the 2D and the 3D agree', () => {
       expect(colours.size, `${room.id}: floor options look alike`).toBeGreaterThan(1)
       if (room.decisions.some((d) => d.kind === 'feature')) {
         expect(rs.feature.length, `${room.id} feature wall`).toBeGreaterThan(0)
-        const none = at('feature', 0)!, some = at('feature', 1)!
+        const none = at('feature', 0)!
         const f = rs.feature[0]!
         const face = (m: typeof none) => { const w = m.walls.find((x) => x.id === f.wallId)!; return (f.side === 'left' ? w.left : w.right)!.material.color }
-        expect(face(none)).not.toBe(face(some))
+        expect(face(none), `${room.id}: no feature wall shows the wall colour`).toBe(chosenOption(colour).swatch)
+        // With the feature wall on, it takes the accent chosen, whichever it is.
+        const feature = room.decisions.find((d) => d.kind === 'feature')!, accent = room.decisions.find((d) => d.kind === 'accent')!
+        accent.options.forEach((o, i) => expect(face(applyChoices(rs, { [feature.key]: 1, [accent.key]: i }))).toBe(o.swatch))
       }
       expect(at('ceiling', 0)!.unit!.ceiling).toBe('slab')
       expect(at('ceiling', 2)!.unit!.ceiling).toBe('cove')

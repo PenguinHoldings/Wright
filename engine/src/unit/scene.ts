@@ -17,8 +17,6 @@ import type { CeilingStyle, OptionLook, RoomScene, SpotStyle, WallFace } from '.
 
 /** Colours measured from the store photos (engine/scripts/unit-looks.ts). */
 const MEASURED = looksJson as Record<string, string>
-/** The feature wall's accent until the book names a colour (goal §5): Jotun Twilight 9904. */
-export const ACCENT = '#B9B1A4'
 /** What core and shell looks like: grey plaster walls and ceiling, a screed floor. */
 const BARE_WALL: MaterialSpec = { color: '#B7B2A9', roughness: 0.95, metalness: 0 }
 const BARE_FLOOR: MaterialSpec = { color: '#8F8B84', roughness: 0.95, metalness: 0 }
@@ -100,7 +98,8 @@ function lookFor(d: Decision, o: Option, c: Ctx): OptionLook {
     case 'floor': return { kind: 'floor', ...floorLook(o) }
     case 'walls': return { kind: 'paint', roughness: paintRoughness(o) }
     case 'colour': return { kind: 'colour', color: o.swatch! }
-    case 'feature': return { kind: 'feature', color: o.id === 'none' ? null : ACCENT }
+    case 'feature': return { kind: 'feature', on: o.id !== 'none' }
+    case 'accent': return { kind: 'accent', color: o.swatch! }
     case 'ceiling': return { kind: 'ceiling', style: CEILINGS[o.id] ?? 'slab' }
     case 'spots': {
       const frame = o.id.includes('+') ? finish(o.id.split('+')[0]!) : undefined

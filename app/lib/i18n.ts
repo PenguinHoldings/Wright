@@ -152,6 +152,7 @@ const en = {
   d_walls: '{area} m² of wall, two coats',
   d_colour: 'The shop mixes your paint to this Jotun shade · included in the paint',
   d_feature: 'The longest wall, {area} m²',
+  d_accent: 'For the feature wall · tinted in the paint price',
   d_ceiling: '{area} m² of ceiling',
   d_spots: '{n} lights',
   d_switches: '{switches} switches, {sockets} sockets',
@@ -313,6 +314,7 @@ const ar: Record<Keys, string> = {
   d_walls: '{area} م² حيطان، وشّين دهان',
   d_colour: 'المحل بيظبط الدهان على لون جوتن ده · من غير زيادة في السعر',
   d_feature: 'أطول حيطة، {area} م²',
+  d_accent: 'للحيطة المميزة · اللون داخل في سعر الدهان',
   d_ceiling: '{area} م² سقف',
   d_spots: '{n} سبوت',
   d_switches: '{switches} مفتاح و{sockets} بريزة',
@@ -353,7 +355,7 @@ export function t(lang: Lang, key: UIKey, vars: Record<string, string | number> 
 /** What each decision is called (finishes by kind, furniture by slot). */
 const KINDS: Record<string, [string, string]> = {
   floor: ['Floor', 'الأرضية'], skirting: ['Skirting', 'الوزرة'], walls: ['Wall paint', 'دهان الحيطان'], colour: ['Wall colour', 'لون الحيطان'],
-  feature: ['Feature wall', 'الحيطة المميزة'], ceiling: ['Ceiling', 'السقف'], spots: ['Ceiling lights', 'نور السقف'], switches: ['Switches & sockets', 'المفاتيح والبرايز'],
+  feature: ['Feature wall', 'الحيطة المميزة'], accent: ['Accent colour', 'لون الحيطة المميزة'], ceiling: ['Ceiling', 'السقف'], spots: ['Ceiling lights', 'نور السقف'], switches: ['Switches & sockets', 'المفاتيح والبرايز'],
   ac: ['Air-conditioning', 'التكييف'], plants: ['Plants', 'الزرع'], curtains: ['Curtains', 'الستاير'], door: ['Door', 'الباب'], labour: ['Labour', 'المصنعية'],
   sofa: ['Sofa', 'الكنبة'], lounge_chair: ['Lounge chair', 'كرسي ريلاكس'], armchair: ['Armchair', 'فوتيه'], coffee_table: ['Coffee table', 'ترابيزة الوسط'],
   side_table: ['Side table', 'ترابيزة جنب'], rug: ['Rug', 'السجادة'], dining_table: ['Dining table', 'ترابيزة السفرة'], dining_chair: ['Dining chair', 'كراسي السفرة'],

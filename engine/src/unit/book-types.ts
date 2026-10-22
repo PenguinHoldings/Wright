@@ -175,14 +175,23 @@ export function shoppingList(b: UnitBook, choices: Choices = {}) {
   return { stores: [...stores.values()].sort((a, b) => b.total - a.total), scope }
 }
 
+/** Decision kinds added after links were first shared: they go last in a link, so older links keep their meaning. */
+const LATER_KINDS: readonly string[] = ['accent']
+
+/** The decisions in the order a link numbers them: the book's order, with later kinds at the end. */
+export function linkOrder(b: UnitBook): Decision[] {
+  const all = b.rooms.flatMap((r) => r.decisions)
+  return [...all.filter((d) => !LATER_KINDS.includes(d.kind)), ...all.filter((d) => LATER_KINDS.includes(d.kind))]
+}
+
 /** Swaps as a short string for a link: "<decision index>.<option index>" joined by "-", base 36. */
 export function encodeChoices(b: UnitBook, choices: Choices): string {
-  const keys = b.rooms.flatMap((r) => r.decisions.map((d) => d))
+  const keys = linkOrder(b)
   return keys.map((d, i) => (choices[d.key] !== undefined && choices[d.key] !== d.chosen ? `${i.toString(36)}.${choices[d.key]!.toString(36)}` : null)).filter(Boolean).join('-')
 }
 
 export function decodeChoices(b: UnitBook, s: string | null | undefined): Choices {
-  const keys = b.rooms.flatMap((r) => r.decisions)
+  const keys = linkOrder(b)
   const out: Choices = {}
   for (const part of (s ?? '').split('-')) {
     const [i, o] = part.split('.').map((x) => parseInt(x, 36))

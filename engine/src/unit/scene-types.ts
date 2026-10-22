@@ -17,7 +17,8 @@ export type OptionLook =
   | { kind: 'floor'; material: MaterialSpec; tile: { w: number; h: number } }
   | { kind: 'paint'; roughness: number }
   | { kind: 'colour'; color: string }
-  | { kind: 'feature'; color: string | null }
+  | { kind: 'feature'; on: boolean }
+  | { kind: 'accent'; color: string }
   | { kind: 'ceiling'; style: CeilingStyle }
   | { kind: 'spots'; style: SpotStyle; at: Vec2[] }
   | { kind: 'ac'; units: { at: Vec2; rot: number; w: number }[] }
@@ -74,7 +75,7 @@ export function applyChoices(rs: RoomScene, choices: Choices = {}): SceneModel {
   const floor = one('floor')
   const colour = one('colour')?.color
   const roughness = one('paint')?.roughness
-  const feature = one('feature')?.color ?? null
+  const feature = one('feature')?.on ? one('accent')?.color ?? null : null
   const featureKey = new Set(rs.feature.map((f) => `${f.wallId}|${f.side}`))
   const faceKey = new Set(rs.faces.map((f) => `${f.wallId}|${f.side}`))
   const paint = (ref: SceneModel['walls'][number]['left'], key: string) => {

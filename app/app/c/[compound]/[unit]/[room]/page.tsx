@@ -4,7 +4,7 @@ import RoomView from '@/components/unit/RoomView'
 import { roomName, t, type UIKey } from '@/lib/i18n'
 import { getLang } from '@/lib/lang-server'
 import { bookFor, findUnit, tierOf, TIERS } from '@/lib/units'
-import { decodeChoices, roomTotals, type Choices } from '@wright/engine'
+import { decodeChoices, linkOrder, roomTotals, type Choices } from '@wright/engine'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ compound: string; unit: string; room: string }>; searchParams: Promise<Record<string, string | undefined>> }
@@ -27,7 +27,7 @@ export default async function RoomPage({ params, searchParams }: Props) {
   const room = book.rooms.find((r) => r.id === roomId)
   if (!room) notFound()
   const choices = decodeChoices(book, q.s)
-  const keys = book.rooms.flatMap((r) => r.decisions.map((d) => d.key))
+  const keys = linkOrder(book).map((d) => d.key)
   const index = Object.fromEntries(room.decisions.map((d) => [d.key, keys.indexOf(d.key)]))
   const own = new Set(room.decisions.map((d) => d.key))
   const initial: Choices = Object.fromEntries(Object.entries(choices).filter(([k]) => own.has(k)))

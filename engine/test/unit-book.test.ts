@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { COMPOUNDS, unitPlan } from '../src/compounds'
 import { CATALOG, maybeEntry, sized } from '../src/data'
 import { sizedFor } from '../src/scene'
-import { chosenOption, decodeChoices, encodeChoices, roomTotals, shoppingList, unitTotals } from '../src/unit/book-types'
+import { chosenOption, decodeChoices, encodeChoices, linkOrder, roomTotals, shoppingList, unitTotals } from '../src/unit/book-types'
 import { FINISHES, unitBook } from '../src/unit/book'
 import { TIERS } from '../src/unit/finish-types'
 import { fitsEnvelope } from '../src/validate'
@@ -130,3 +130,14 @@ describe('unit book: tiers and swaps', () => {
     expect(Object.keys(FINISHES.checked)).toEqual(expect.arrayContaining(['IKEA', 'Ariika', 'Shabana Stores', 'B.TECH']))
   })
 })
+
+describe('unit book: links', () => {
+  it.each(books)('%s: decisions added later come last in a link, so links already shared keep their meaning', (_, b) => {
+    const order = linkOrder(b).map((d) => d.kind)
+    const first = order.indexOf('accent')
+    if (first >= 0) expect(order.slice(first).every((k) => k === 'accent')).toBe(true)
+    const all = Object.fromEntries(linkOrder(b).map((d) => [d.key, d.options.length - 1]))
+    expect(decodeChoices(b, encodeChoices(b, all))).toEqual(Object.fromEntries(Object.entries(all).filter(([k, v]) => v !== b.rooms.flatMap((r) => r.decisions).find((d) => d.key === k)!.chosen)))
+  })
+})
+

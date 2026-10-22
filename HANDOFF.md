@@ -50,7 +50,10 @@ Latest first. Read `CLAUDE.md` first. Older entries (the configurator, the A3 ap
   (`/c/…/<room>/scene`); event `view_3d`. Tests: `engine/test/unit-scene.test.ts` (2D = 3D for every
   unit, tier and option). Finish colours measured from store photos: `engine/scripts/unit-looks.ts`
   → `data/unit-looks.json`. The 2D plan now draws a swapped piece at its own size (`Option.size`).
-- **Open:** accent colour for the feature wall (shown as Twilight 9904); IKEA models via the Render
+- **Accent colour** decision added (every Jotun colour Shabana sells; swatches measured from its photos,
+  which also corrected the wall swatches: Twilight 9904 is a pale grey). New decision kinds go last in a
+  link (`linkOrder` in `book-types.ts`) so shared links keep their meaning.
+- **Open:** IKEA models via the Render
   API (R2 copy would be faster, ask first); Ariika pieces are shape recipes; speed walk not run yet.
 - **Arabic rewritten in Cairene Egyptian** (owner: "the arabic copy is horrible"): tiers are لوكس /
   سوبر لوكس / ألترا سوبر لوكس, القايمة, عايز, ببلاش, اختيار not قرار. Glossary updated.

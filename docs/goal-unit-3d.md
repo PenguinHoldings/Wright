@@ -39,7 +39,8 @@ no catalogue in the browser). A swap is a lookup, not a fetch.
 | `skirting` | A 10 cm strip of the same tile along the walls, broken at doors | Follows the floor (the page already ties them) |
 | `walls` | The paint's sheen on the room's walls (matt / silk) | Product name |
 | `colour` | The room's wall faces in the Jotun colour | The option's swatch |
-| `feature` | One long wall (behind the sofa or bed when that wall is a long side; else the longest solid wall) in the accent paint | The book prices the long side's area. The book doesn't yet name an accent colour (see §5) |
+| `feature` | One long wall (behind the sofa or bed when that wall is a long side; else the longest solid wall) in the accent colour | The book prices the long side's area |
+| `accent` | The feature wall's colour (only when there is one) | Every Jotun colour Shabana sells; swatches measured from Shabana's photos |
 | `ceiling` | Plastered slab at 2.90 m · flat gypsum at 2.80 m · a 60 cm drop band at 2.60 m with a warm cove line · two steps with a cove | The option id |
 | `spots` | The line's count of fittings, evenly spaced: white downlights, or black spot frames (single or double); lights the room | Line quantity, option id |
 | `ac` | The line's count of split-unit indoor heads, 2.35 m up on the longest solid wall away from the door, width by horsepower | Line quantity, `hp` |
@@ -73,8 +74,9 @@ no catalogue in the browser). A swap is a lookup, not a fetch.
 
 ## 5. Open (owner)
 
-- **Accent colour:** the feature-wall decision prices an accent paint but no colour. Until there's a
-  colour decision, the 3D shows it in Jotun Twilight 9904 and says so.
+- ~~Accent colour~~ — done (owner OK, 2026-10-22): an *Accent colour* decision in living rooms and
+  bedrooms, Bamboo 0274 first. New decision kinds go last in a link (`linkOrder`), so links already
+  shared keep their meaning; a test holds it.
 - **Models on R2:** IKEA's models are fetched through our free Render API (it sleeps; its cache is
   wiped on restart). Copying the models the unit books use onto R2 makes the 3D fast and reliable.
   It's free storage, but it's an upload. Ask first.

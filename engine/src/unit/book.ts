@@ -97,14 +97,23 @@ function shape(planId: string, room: Room): Shape {
 
 // ─── Shell decisions ──────────────────────────────────────────────────────
 
-/** Real Jotun colours (Fenomastic, sold at Shabana), with an approximate swatch. */
-const COLOURS: { id: string; name: string; hex: string; url: string }[] = [
-  { id: 'milkyway-1832', name: 'Jotun Milkyway 1832', hex: '#EEEAE0', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-milkyway-1832-matte/' },
-  { id: 'limestone-10341', name: 'Jotun Limestone 10341', hex: '#E2D9CA', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-limestone-10341-matte/' },
-  { id: 'vanilla-latte-1519', name: 'Jotun Vanilla Latte 1519', hex: '#E5D5BE', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-vanilla-latte-1519-matte/' },
-  { id: 'breeze-0552', name: 'Jotun Breeze 0552', hex: '#D7D8D0', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-breeze-0552-matte/' },
-  { id: 'twilight-9904', name: 'Jotun Twilight 9904', hex: '#B9B1A4', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-twilight-9904-matte/' },
-]
+/**
+ * Real Jotun colours (Fenomastic, every one Shabana sells, checked 2026-10-22). The swatch is the median
+ * of the colour square on Shabana's own product photo. Shabana's links use 552 for Breeze.
+ */
+const JOTUN = {
+  milkyway: { id: 'milkyway-1832', name: 'Jotun Milkyway 1832', hex: '#E7DFCD', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-milkyway-1832-matte/' },
+  limestone: { id: 'limestone-10341', name: 'Jotun Limestone 10341', hex: '#DAD2C7', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-limestone-10341-matte/' },
+  vanilla: { id: 'vanilla-latte-1519', name: 'Jotun Vanilla Latte 1519', hex: '#E5DAC8', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-vanilla-latte-1519-matte/' },
+  breeze: { id: 'breeze-0552', name: 'Jotun Breeze 0552', hex: '#E2DBD1', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-breeze-552-matte/' },
+  twilight: { id: 'twilight-9904', name: 'Jotun Twilight 9904', hex: '#E1E1DD', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-twilight-9904-matte/' },
+  soul: { id: 'soul-1625', name: 'Jotun Soul 1625', hex: '#ECE8D7', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-soul-1625-silk/' },
+  bamboo: { id: 'bamboo-0274', name: 'Jotun Bamboo 0274', hex: '#D7C088', url: 'https://www.shabanastores.com/en/shop/paints/jotun-fenomastic-bamboo-0274-matte/' },
+}
+/** Wall colours: the light ones, in the order links have always numbered them (new ones go last). */
+const COLOURS = [JOTUN.milkyway, JOTUN.limestone, JOTUN.vanilla, JOTUN.breeze, JOTUN.twilight, JOTUN.soul]
+/** The feature wall's colour: the one deep colour first, then the light ones as a quieter contrast. */
+const ACCENTS = [JOTUN.bamboo, JOTUN.twilight, JOTUN.breeze, JOTUN.limestone, JOTUN.vanilla, JOTUN.milkyway, JOTUN.soul]
 
 function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
   const out: Decision[] = []
@@ -135,6 +144,7 @@ function shellDecisions(room: Room, s: Shape, tier: Tier): Decision[] {
       option('none', 'No feature wall', null, []),
       ...features.map((f) => option(f.product, f.name, f.image, [line('Feature paint', fromFinish(f), area / (f.coverage ?? 5), 'L', f.price! / f.litres!, `${f.litres} L cans`)])),
     ], tier === 'essential' ? 0 : 1)
+    push('accent', 'shell', 'shell', 'Accent colour', ['accent', {}], ACCENTS.map((c) => option(c.id, c.name, null, [], c.hex)))
   }
 
   // Gypsum ceiling: a specified board, priced installed (no online price exists), plus a cove strip.
