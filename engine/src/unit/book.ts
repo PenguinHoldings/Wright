@@ -255,7 +255,8 @@ function furnitureDecisions(x: ResolvedRoom, grade: Grade): { decisions: Decisio
     for (const e of others) if (!unique.some((u) => u.source?.sku === e.source?.sku) && unique.length < 5) unique.push(e)
     const options = [first, ...unique].map((e) => {
       const { unit, size } = priced(e, slot, ps)
-      return option(e.id, `${e.name}${size}`, e.image, [line(SLOT_LABEL[slot], fromEntry(e), ps.length, 'piece', unit)])
+      const { dims } = sizedFor(sized(e), slot, ps[0]!.envelope)
+      return { ...option(e.id, `${e.name}${size}`, e.image, [line(SLOT_LABEL[slot], fromEntry(e), ps.length, 'piece', unit)]), size: { w: r2(dims.w), d: r2(dims.d) } }
     })
     picks.set(slot, first)
     decisions.push({
@@ -337,11 +338,14 @@ function checkedByStore(rooms: RoomBook[]): Record<string, string> {
 
 // ─── The book ─────────────────────────────────────────────────────────────
 
+/** The design a unit's book is compiled from: the room layouts and look picks its 3D shares (unit/scene.ts). */
+export const bookDesign = (planId: string, tier: Tier): Design =>
+  ({ version: 1, plan: planId, look: LOOK, grade: TIER_GRADE[tier], budget_egp: null, finishes: {}, rooms: {} })
+
 export function unitBook(planId: string, tier: Tier): UnitBook {
   const plan = getPlan(planId)
   const grade = TIER_GRADE[tier]
-  const design: Design = { version: 1, plan: planId, look: LOOK, grade, budget_egp: null, finishes: {}, rooms: {} }
-  const resolved = resolveDesign(design)
+  const resolved = resolveDesign(bookDesign(planId, tier))
   const rooms: RoomBook[] = []
   for (const x of resolved.rooms) {
     const room = x.room

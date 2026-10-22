@@ -25,6 +25,11 @@ export interface SceneDecor {
   /** A real scan to show instead of the recipe (engine/src/library.ts), at this size. */
   asset?: AssetRef
   dims?: { w: number; d: number; h: number }
+  /** The scan's own size and whether it stretches (scene.ts assetFit): how a viewer scales it to `dims`. */
+  assetBox?: { w: number; d: number; h: number }
+  stretch?: boolean
+  /** Sheer fabric: light comes through (curtains). */
+  sheer?: boolean
   /** The item this styling belongs to (bedding on a real frame): dropped if that model fails. */
   forItem?: string
 }

@@ -6,12 +6,13 @@ import { pieceFor } from './resolve'
 import { planGeometry, type PlacedOpening, type WallSegment } from './geometry'
 import { RECIPES } from './recipes'
 import { styleRooms, type SceneDecor } from './decor'
-import { standIn } from './library'
+import { libraryModel, standIn } from './library'
 import { servicePoints } from './package/services'
 import { recolour } from './taste/palette'
 import type { Profile } from './taste/profile'
+import type { UnitDress } from './unit/scene-types'
 import type { ResolvedDesign, ResolvedRoom } from './resolve'
-import { SIZED_SLOTS, WET_ROOMS, type AssetRef, type CatalogEntry, type MaterialSpec, type ModelSpec, type Slot, type Vec2 } from './types'
+import { SIZED_SLOTS, WET_ROOMS, type AssetRef, type CatalogEntry, type MaterialSpec, type ModelSpec, type Slot, type SlotPlacement, type Vec2 } from './types'
 
 export interface SceneWall extends WallSegment {
   height: number
@@ -54,6 +55,9 @@ export interface SceneItem {
   at: Vec2
   rot: number
   elevation: number
+  /** The real model's own size, and whether it may stretch per axis: how a viewer scales it to `dims`. */
+  assetBox?: { w: number; d: number; h: number }
+  stretch?: boolean
 }
 
 export interface SceneFixture {
@@ -84,6 +88,8 @@ export interface SceneModel {
   decor: SceneDecor[]
   /** Where light comes from (services layer + lamps): the viewer lights the room in view. */
   lights: SceneLight[]
+  /** The unit page's room extras: ceiling, spots, AC, door leaf, skirting (unit/scene-types.ts). */
+  unit?: UnitDress
 }
 
 export interface SceneLight { roomId: string; at: Vec2; height: number; kind: 'ceiling' | 'pendant' | 'lamp' }
@@ -175,27 +181,7 @@ export function compileScene(r: ResolvedDesign): SceneModel {
   const cameras: SceneModel['cameras'] = []
 
   for (const x of r.rooms) {
-    const counts = new Map<Slot, number>()
-    for (const p of x.layout.placements) {
-      const e = pieceFor(x, p)
-      // A piece with nothing to show (no model, no asset) is skipped, never allowed to break the room.
-      if (!e || (!e.model && !e.asset)) continue
-      const n = counts.get(p.slot) ?? 0
-      counts.set(p.slot, n + 1)
-      const { dims } = sizedFor(e, p.slot, p.envelope)
-      const model = modelFor(e, dims, r.design.taste)
-      // A real model has no cord: hang its shade ~0.75 m below the ceiling.
-      const elevation = p.slot !== 'pendant' ? p.elevation
-        : e.asset || standIn(e) ? Math.max(2.0, plan.wallHeight - 0.75 - dims.h)
-        : plan.wallHeight - (model.params.height ?? 0.9)
-      // No real model: a look-matched library scan stands in, unless taste recoloured the piece
-      // (the scan would then show the wrong colours).
-      const stand = e.asset ? null : JSON.stringify(model.colors) === JSON.stringify(e.model?.colors) ? standIn(e) : null
-      items.push({
-        id: `${x.room.id}.${p.slot}.${n}`, roomId: x.room.id, slot: p.slot, catalogId: e.id, name: e.name, material: `${e.name} ${e.description}`,
-        model, asset: e.asset ?? stand, ...(stand ? { illustrative: true } : {}), dims, at: p.at, rot: p.rot, elevation,
-      })
-    }
+    items.push(...roomItems(r, x))
     x.layout.fixtures.forEach((f, i) => {
       const fronts = x.finishes.kitchen_fronts
       const counter = x.finishes.kitchen_counter
@@ -221,7 +207,7 @@ export function compileScene(r: ResolvedDesign): SceneModel {
   }
 
   const doorRef = ref(r.doors, 'home')
-  const decor = styleRooms(r, items.filter((i) => i.elevation === 0))
+  const decor = styleRooms(r, items.filter((i) => i.elevation === 0)).map((d) => (d.asset && d.dims ? { ...d, ...assetFit(d.asset, d.dims) } : d))
   return {
     planId: plan.id,
     lookId: r.look.id,
@@ -238,6 +224,47 @@ export function compileScene(r: ResolvedDesign): SceneModel {
       ...decor.filter((d) => d.kind === 'table_lamp').map((d): SceneLight => ({ roomId: d.roomId, at: d.at, height: d.elevation + 0.4, kind: 'lamp' })),
     ],
   }
+}
+
+/**
+ * A room's furniture as scene items: every layout placement as the piece `pick` gives it (the room's
+ * own picks by default), sized as ordered. A placement with no piece, or nothing to show, is left out.
+ */
+export function roomItems(r: ResolvedDesign, x: ResolvedRoom, pick: (p: SlotPlacement) => CatalogEntry | undefined = (p) => pieceFor(x, p)): SceneItem[] {
+  const items: SceneItem[] = []
+  const counts = new Map<Slot, number>()
+  for (const p of x.layout.placements) {
+    const e = pick(p)
+    // A piece with nothing to show (no model, no asset) is skipped, never allowed to break the room.
+    if (!e || (!e.model && !e.asset)) continue
+    const n = counts.get(p.slot) ?? 0
+    counts.set(p.slot, n + 1)
+    const { dims } = sizedFor(e, p.slot, p.envelope)
+    const model = modelFor(e, dims, r.design.taste)
+    // A real model has no cord: hang its shade ~0.75 m below the ceiling.
+    const elevation = p.slot !== 'pendant' ? p.elevation
+      : e.asset || standIn(e) ? Math.max(2.0, r.plan.wallHeight - 0.75 - dims.h)
+      : r.plan.wallHeight - (model.params.height ?? 0.9)
+    // No real model: a look-matched library scan stands in, unless taste recoloured the piece
+    // (the scan would then show the wrong colours).
+    const stand = e.asset ? null : JSON.stringify(model.colors) === JSON.stringify(e.model?.colors) ? standIn(e) : null
+    const asset = e.asset ?? stand
+    items.push({
+      id: `${x.room.id}.${p.slot}.${n}`, roomId: x.room.id, slot: p.slot, catalogId: e.id, name: e.name, material: `${e.name} ${e.description}`,
+      model, asset, ...(stand ? { illustrative: true } : {}), dims, at: p.at, rot: p.rot, elevation, ...assetFit(asset, e.dims ?? dims),
+    })
+  }
+  return items
+}
+
+/** How a viewer scales a real model to the size ordered: the model's own size (a product's catalogue size, a scan's measured size). */
+export function assetFit(asset: AssetRef | null | undefined, real: { w: number; d: number; h: number }): { assetBox?: { w: number; d: number; h: number }; stretch?: boolean } {
+  if (!asset) return {}
+  if (asset.kind === 'library') {
+    const lib = libraryModel(asset.id)
+    return lib ? { assetBox: lib.dims, ...(lib.stretch ? { stretch: true } : {}) } : {}
+  }
+  return { assetBox: real }
 }
 
 /**

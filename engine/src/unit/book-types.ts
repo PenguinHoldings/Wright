@@ -44,6 +44,8 @@ export interface Option {
   total: number
   /** A plain colour swatch (wall colours). */
   swatch?: string
+  /** A piece of furniture's size as ordered for its place (m): the 2D plan and the 3D draw it so. */
+  size?: { w: number; d: number }
 }
 
 export interface Decision {

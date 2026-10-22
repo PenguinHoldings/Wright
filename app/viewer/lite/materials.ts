@@ -5,7 +5,7 @@
  * fraction of the start-up.
  */
 import type { MaterialSpec } from '@wright/engine'
-import { Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, type Material, type Texture } from 'three'
+import { CanvasTexture, Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, type Material, type Texture } from 'three'
 import { ART_LOOKS, BACKPLATES, mix, PHOTO_TRUE, slotLook, TINTABLE, textureBase, type SlotDef, type SlotHint } from '../looks'
 
 export interface LiteMaterials {
@@ -13,6 +13,12 @@ export interface LiteMaterials {
   forSlot: (slot: SlotDef, hex: string, hint?: SlotHint) => Material
   art: (look: string, width: number, height: number) => Material | null
   backplate: (plate: number, width: number, height: number) => Material
+  /** A tiled floor: the tile's colour with its grout lines, at the tile's real size. */
+  tiled: (spec: MaterialSpec, tile: { w: number; h: number }) => Material
+  /** Sheer fabric: light comes through. */
+  sheer: (hex: string) => Material
+  /** A lit surface (a downlight's lens, a cove's LED line). */
+  glow: (hex: string) => Material
   facade: Material
   dispose: () => void
 }
@@ -101,10 +107,36 @@ export function liteMaterials(onLoad: () => void): LiteMaterials {
     })
   }
 
+  // One tile drawn white with a grout line on two edges; the material's colour tints it.
+  let grout: HTMLCanvasElement | null = null
+  const tiled = (spec: MaterialSpec, tile: { w: number; h: number }): Material =>
+    once(`tiled:${spec.color}:${spec.roughness}:${tile.w}x${tile.h}`, () => {
+      if (!grout) {
+        grout = document.createElement('canvas')
+        grout.width = grout.height = 256
+        const c = grout.getContext('2d')!
+        c.fillStyle = '#ffffff'
+        c.fillRect(0, 0, 256, 256)
+        c.fillStyle = '#b9b3aa'
+        c.fillRect(0, 0, 256, 2)
+        c.fillRect(0, 0, 2, 256)
+      }
+      const t = new CanvasTexture(grout)
+      t.colorSpace = SRGBColorSpace
+      t.wrapS = t.wrapT = RepeatWrapping
+      t.repeat.set(1 / tile.w, 1 / tile.h)
+      t.anisotropy = 4
+      textures.push(t)
+      return new MeshStandardMaterial({ color: new Color(spec.color.toLowerCase()), roughness: spec.roughness, metalness: 0, map: t })
+    })
+  const sheer = (hex: string): Material =>
+    once(`sheer:${hex}`, () => new MeshStandardMaterial({ color: new Color(hex.toLowerCase()), roughness: 0.9, transparent: true, opacity: 0.55, side: DoubleSide, depthWrite: false }))
+  const glow = (hex: string): Material => once(`glow:${hex}`, () => new MeshBasicMaterial({ color: new Color(hex) }))
+
   const facade = new MeshStandardMaterial({ color: '#e6e1d8', roughness: 0.9 })
 
   return {
-    forSpec, forSlot, art, backplate, facade,
+    forSpec, forSlot, art, backplate, tiled, sheer, glow, facade,
     dispose: () => {
       for (const m of made.values()) m.dispose()
       facade.dispose()

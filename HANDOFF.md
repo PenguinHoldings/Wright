@@ -39,6 +39,22 @@ Latest first. Read `CLAUDE.md` first. Older entries (the configurator, the A3 ap
   `docs/verification/unit-page/` (evidence, compounds, Arabic glossary, link audit). Everything about the
   earlier configurator, taste, designer agent and A3 app is in `docs/archive/` — not the current product.
 
+## 2026-10-22 — The room in 3D, drawn from the plan; Egyptian Arabic
+
+- **Room 3D** (spec and mapping table: `docs/goal-unit-3d.md`): the room page's plan card has
+  *Plan · 3D* tabs. The 3D is the light viewer (`app/viewer/lite/`) drawing `unitRoomScene`
+  (`engine/src/unit/scene.ts`): the book's own placements and sizes, one look per option of every
+  decision, applied in the browser by `applyChoices` (`engine/src/unit/scene-types.ts`,
+  `@wright/engine/unit-scene`). Swaps redraw at once; a tap opens that decision. Shows only what the
+  receipt prices; rooms out of the book stand bare. Scene fetched on opening the tab
+  (`/c/…/<room>/scene`); event `view_3d`. Tests: `engine/test/unit-scene.test.ts` (2D = 3D for every
+  unit, tier and option). Finish colours measured from store photos: `engine/scripts/unit-looks.ts`
+  → `data/unit-looks.json`. The 2D plan now draws a swapped piece at its own size (`Option.size`).
+- **Open:** accent colour for the feature wall (shown as Twilight 9904); IKEA models via the Render
+  API (R2 copy would be faster, ask first); Ariika pieces are shape recipes; speed walk not run yet.
+- **Arabic rewritten in Cairene Egyptian** (owner: "the arabic copy is horrible"): tiers are لوكس /
+  سوبر لوكس / ألترا سوبر لوكس, القايمة, عايز, ببلاش, اختيار not قرار. Glossary updated.
+
 ## 2026-10-21 — The unit page: the honest plan for finishing your exact apartment
 
 - **Why (owner):** the A3 app "still feels like nothing someone would actually pay for": AI-looking

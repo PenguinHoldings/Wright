@@ -22,7 +22,7 @@ from db import SessionLocal  # noqa: E402
 from services.analytics import funnel_summary  # noqa: E402
 
 # The unit-page experiment (docs/goal-unit-page.md §7), top to bottom.
-UNIT_STEPS = ["landing_view", "picker_view", "compound_view", "unit_view", "tier_change", "room_open", "swap", "list_open", "share", "share_open", "lead_submit"]
+UNIT_STEPS = ["landing_view", "picker_view", "compound_view", "unit_view", "tier_change", "room_open", "view_3d", "swap", "list_open", "share", "share_open", "lead_submit"]
 
 
 def unit_funnel(db, since: datetime | None, until: datetime | None, by: str) -> dict[str, dict[str, int]]:

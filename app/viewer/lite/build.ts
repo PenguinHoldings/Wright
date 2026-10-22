@@ -7,7 +7,9 @@
  * (x, -y). Headings: 0 = front faces north; rotation.y = 180° − heading (as in to-pascal.ts).
  */
 import { evaluateRecipe } from '@pascal-app/core/procedural-items'
-import { libraryModel, RECIPES, entry, type SceneDecor, type SceneFixture, type SceneItem, type SceneModel } from '@wright/engine'
+import type { SceneDecor, SceneFixture, SceneItem, SceneModel } from '@wright/engine'
+import { RECIPES } from '@wright/engine/recipes'
+import type { UnitDress } from '@wright/engine/unit-scene'
 import { BoxGeometry, BufferGeometry, CylinderGeometry, Euler, Group, Matrix4, Mesh, Quaternion, Shape, ShapeGeometry, Vector2, Vector3, type Material, type Object3D } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -81,16 +83,18 @@ function place(o: Object3D, at: [number, number], elevation: number, heading: nu
   o.rotation.y = headingToRotationY(heading)
 }
 
-/** How a real model is scaled to the size the design needs (to-pascal.ts assetScale). */
-function assetScale(asset: NonNullable<SceneItem['asset']>, dims: SceneItem['dims'], real: SceneItem['dims']): [number, number, number] {
-  if (asset.kind === 'library') {
-    const lib = libraryModel(asset.id)
-    const m = lib?.dims ?? dims
-    if (lib?.stretch) return [dims.w / m.w, dims.h / m.h, dims.d / m.d]
+/**
+ * How a real model is scaled to the size the design needs (to-pascal.ts assetScale), from the model's
+ * own size the scene carries (scene.ts assetFit): a product stretches to the size ordered, a scan
+ * keeps its proportions unless it was made to stretch.
+ */
+function assetScale(asset: NonNullable<SceneItem['asset']>, dims: SceneItem['dims'], fit: { assetBox?: SceneItem['dims']; stretch?: boolean }): [number, number, number] {
+  const m = fit.assetBox ?? dims
+  if (asset.kind === 'library' && !fit.stretch) {
     const s = Math.min(dims.w / m.w, dims.d / m.d, dims.h / m.h)
     return [s, s, s]
   }
-  return [dims.w / real.w, dims.h / real.h, dims.d / real.d]
+  return [dims.w / m.w, dims.h / m.h, dims.d / m.d]
 }
 
 const modelUrl = (asset: NonNullable<SceneItem['asset']>) => `/api/models/${asset.kind}/${asset.id}.glb`
@@ -116,6 +120,9 @@ export function buildLite(model: SceneModel, mats: LiteMaterials, roomId: string
     // Box faces: +x, −x, +y, −y, +z (plan right of start→end), −z (plan left).
     const faces = [left, left, left, left, right, left]
     const wall = new Group()
+    // On the unit page a tap on the room's own walls opens its paint colour.
+    const room = model.unit?.roomId
+    if (room && (w.left?.roomId === room || w.right?.roomId === room)) wall.userData.target = { kind: 'wall', wallId: w.id, front: w.left?.roomId ?? null, back: w.right?.roomId ?? null } satisfies NodeTarget
     wall.position.set(sx, 0, -sy)
     wall.rotation.y = Math.atan2(ey - sy, ex - sx)
     const piece = (x0: number, x1: number, y0: number, y1: number) => {
@@ -150,7 +157,8 @@ export function buildLite(model: SceneModel, mats: LiteMaterials, roomId: string
     const shape = new Shape(z.polygon.map(([px, py]) => new Vector2(px, py)))
     const floor = track(new ShapeGeometry(shape))
     floor.rotateX(-Math.PI / 2)
-    const f = new Mesh(floor, mats.forSpec(z.floor.material))
+    const tiled = model.unit && model.unit.roomId === z.roomId ? model.unit.floor : null
+    const f = new Mesh(floor, tiled ? mats.tiled(tiled.material, tiled.tile) : mats.forSpec(z.floor.material))
     f.position.y = 0.02
     f.userData.target = { kind: 'floor', roomId: z.roomId } satisfies NodeTarget
     group.add(f)
@@ -159,8 +167,12 @@ export function buildLite(model: SceneModel, mats: LiteMaterials, roomId: string
     ceiling.scale(1, -1, 1)
     const c = new Mesh(ceiling, mats.forSpec(z.ceiling.material))
     c.position.y = z.ceilingHeight
+    if (model.unit?.roomId === z.roomId) c.userData.target = { kind: 'ceiling', roomId: z.roomId } satisfies NodeTarget
     group.add(c)
   }
+
+  // The unit page's room: its gypsum, fittings, AC, door leaf and skirting (unit/scene-types.ts).
+  if (model.unit && inRoom(model.unit.roomId)) group.add(unitObject(model.unit, model.wallHeight, mats))
 
   // Furniture: the recipe stands in until the product's own model arrives.
   for (const item of model.items.filter((i) => inRoom(i.roomId))) {
@@ -184,10 +196,10 @@ export function buildLite(model: SceneModel, mats: LiteMaterials, roomId: string
     o.userData.target = target
     group.add(o)
     if (item.asset) {
-      let scale = assetScale(item.asset, item.dims, entry(item.catalogId).dims ?? item.dims)
+      let scale = assetScale(item.asset, item.dims, item)
       let turn = 0
       // A rug made from its photograph is woven to the size ordered, the long way along its place.
-      const made = item.slot === 'rug' && item.asset.kind === 'library' ? libraryModel(item.asset.id)?.dims : undefined
+      const made = item.slot === 'rug' && item.asset.kind === 'library' ? item.assetBox : undefined
       if (made) {
         turn = (item.dims.w >= item.dims.d) === (made.w >= made.d) ? 0 : 90
         scale = turn ? [item.dims.d / made.w, 1, item.dims.w / made.d] : [item.dims.w / made.w, 1, item.dims.d / made.d]
@@ -201,7 +213,7 @@ export function buildLite(model: SceneModel, mats: LiteMaterials, roomId: string
   // Styling: shown, never a tap target.
   for (const d of (model.decor ?? []).filter((x) => inRoom(x.roomId) || x.roomId === 'outside')) {
     if (d.asset && d.dims) {
-      assets.push({ url: modelUrl(d.asset), standIn: null, position: [d.at[0], d.elevation, -d.at[1]], rotationY: headingToRotationY(d.rot), scale: assetScale(d.asset, d.dims, d.dims), target: null, nodeId: null })
+      assets.push({ url: modelUrl(d.asset), standIn: null, position: [d.at[0], d.elevation, -d.at[1]], rotationY: headingToRotationY(d.rot), scale: assetScale(d.asset, d.dims, d), target: null, nodeId: null })
       continue
     }
     group.add(decorObject(d, mats))
@@ -225,6 +237,7 @@ function decorObject(d: SceneDecor, mats: LiteMaterials): Object3D {
       return mats.backplate(plate, width, height)
     }
     const hex = d.model.colors[slot] ?? recipe?.slots.find((s) => s.id === slot)?.color ?? '#cccccc'
+    if (d.sheer && slot === 'fabric') return mats.sheer(hex)
     return mats.forSlot(recipe?.slots.find((s) => s.id === slot) ?? { id: slot }, hex)
   })
   place(o, d.at, d.elevation, d.rot)
@@ -243,4 +256,82 @@ function fixtureObject(f: SceneFixture, mats: LiteMaterials): Object3D {
   place(o, f.at, f.elevation, f.rot)
   o.userData.target = target
   return o
+}
+
+/** A box of the given size whose base sits at `y`, centred on plan (x, y-north), turned to `heading`. */
+function box(w: number, h: number, d: number, at: [number, number], y: number, heading: number, mat: Material): Mesh {
+  const g = track(new BoxGeometry(w, h, d))
+  g.translate(0, h / 2, 0)
+  const m = new Mesh(g, mat)
+  place(m, at, y, heading)
+  return m
+}
+
+/**
+ * What the unit page prices that the shell doesn't show: the gypsum ceiling (a flat board, or a drop
+ * band with a warm cove, or two steps), the spots, the split units, the bedroom door and the skirting.
+ */
+function unitObject(u: UnitDress, wallHeight: number, mats: LiteMaterials): Group {
+  const g = new Group()
+  const { x, y, w, h } = u.box
+  const gypsum = mats.forSpec({ color: '#f3f1ec', roughness: 0.9, metalness: 0 })
+  const ceilingTarget: NodeTarget = { kind: 'ceiling', roomId: u.roomId }
+  // A band `width` wide all round, `inset` from the walls, its underside at `bottom`, up to the slab.
+  const band = (inset: number, width: number, bottom: number) => {
+    const th = wallHeight - 0.01 - bottom
+    const x0 = x + inset, x1 = x + w - inset, y0 = y + inset, y1 = y + h - inset
+    const parts: [number, number, number, number][] = [
+      [x0, y0, x1 - x0, width], [x0, y1 - width, x1 - x0, width],
+      [x0, y0 + width, width, y1 - y0 - 2 * width], [x1 - width, y0 + width, width, y1 - y0 - 2 * width],
+    ]
+    for (const [px, py, pw, pd] of parts) {
+      if (pw <= 0.01 || pd <= 0.01) continue
+      const m = box(pw, th, pd, [px + pw / 2, py + pd / 2], bottom, 0, gypsum)
+      m.userData.target = ceilingTarget
+      g.add(m)
+    }
+    // The cove: a warm line of light along the band's inner edge.
+    const glow = mats.glow('#ffd9a0')
+    const ix0 = x0 + width, ix1 = x1 - width, iy0 = y0 + width, iy1 = y1 - width
+    if (ix1 - ix0 > 0.1 && iy1 - iy0 > 0.1) {
+      g.add(box(ix1 - ix0, 0.015, 0.015, [(ix0 + ix1) / 2, iy0 + 0.01], bottom + 0.02, 0, glow))
+      g.add(box(ix1 - ix0, 0.015, 0.015, [(ix0 + ix1) / 2, iy1 - 0.01], bottom + 0.02, 0, glow))
+      g.add(box(0.015, 0.015, iy1 - iy0, [ix0 + 0.01, (iy0 + iy1) / 2], bottom + 0.02, 0, glow))
+      g.add(box(0.015, 0.015, iy1 - iy0, [ix1 - 0.01, (iy0 + iy1) / 2], bottom + 0.02, 0, glow))
+    }
+  }
+  if (u.ceiling === 'cove') band(0, Math.min(0.6, w / 4, h / 4), wallHeight - 0.3)
+  if (u.ceiling === 'stepped') {
+    const a = Math.min(0.5, w / 5, h / 5)
+    band(0, a, wallHeight - 0.35)
+    band(a, Math.min(0.35, w / 6, h / 6), wallHeight - 0.22)
+  }
+  // Spots: white downlights, or black frames holding one or two lamps.
+  const below = u.ceiling === 'slab' ? wallHeight : u.ceilingHeight
+  const frame = mats.forSpec({ color: '#1d1d1d', roughness: 0.5, metalness: 0.2 })
+  for (const s of u.spots) {
+    if (s.style === 'down') g.add(box(0.15, 0.012, 0.15, s.at, below - 0.012, 0, mats.glow('#fff4e2')))
+    else {
+      const n = s.style === 'frame2' ? 2 : 1
+      g.add(box(0.11 * n + 0.02, 0.03, 0.12, s.at, below - 0.03, 0, frame))
+      for (let i = 0; i < n; i++) g.add(box(0.07, 0.005, 0.07, [s.at[0] + (i - (n - 1) / 2) * 0.11, s.at[1]], below - 0.035, 0, mats.glow('#fff1d6')))
+    }
+  }
+  // Split units: the indoor head, high on the wall.
+  for (const a of u.ac) g.add(box(a.w, 0.29, 0.21, a.at, 2.2, a.rot, mats.forSpec({ color: '#f4f4f2', roughness: 0.35, metalness: 0 })))
+  // The bedroom door, closed in its opening.
+  if (u.door) {
+    const d = u.door
+    const leaf = box(d.w, d.h, 0.04, d.at, 0, d.rot, mats.forSpec({ color: d.color, roughness: 0.5, metalness: 0 }))
+    leaf.userData.target = { kind: 'door' } satisfies NodeTarget
+    g.add(leaf)
+  }
+  // Skirting: 10 cm of the floor tile along the walls.
+  const skirt = mats.forSpec(u.floor.material)
+  for (const r of u.skirting) {
+    const len = Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1])
+    const horizontal = Math.abs(r.b[1] - r.a[1]) < 0.001
+    g.add(box(len, 0.1, 0.012, [(r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2], 0.02, horizontal ? 0 : 90, skirt))
+  }
+  return g
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { AlertTriangle, Check, CheckCircle2, ChevronRight, ExternalLink, Wrench } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useState } from 'react'
 import Track from '@/components/Track'
 import { track } from '@/lib/analytics'
@@ -10,6 +11,10 @@ import LeadSheet from './LeadSheet'
 import ShareButton from './ShareButton'
 import Sheet from './Sheet'
 import { photo, photoFit, TopBar } from './ui'
+import type { RoomScene } from '@wright/engine/unit-scene'
+
+// The 3D's code (three.js, the viewer) loads only when its tab is opened.
+const Room3D = dynamic(() => import('./Room3D'), { ssr: false })
 
 type Tier = 'essential' | 'comfort' | 'premium'
 const CODE: Record<Tier, string> = { essential: 'e', comfort: 'c', premium: 'p' }
@@ -67,6 +72,18 @@ export default function RoomView(p: RoomViewProps) {
   // The board sits on the room's own wall colour: the pieces are seen against the paint chosen for them.
   const colour = room.decisions.find((d) => d.kind === 'colour')
   const wall = colour ? chosenOption(colour, choices) : undefined
+  // Plan or 3D. The scene is fetched the first time the 3D is opened (the other rooms as chosen).
+  const [view, setView] = useState<'plan' | '3d'>('plan')
+  const [scene, setScene] = useState<RoomScene | 'loading' | 'error' | null>(null)
+  const open3d = () => {
+    setView('3d')
+    track('view_3d', { compound: p.compound.id, unit: p.unit.id, room: room.type, lang })
+    if (scene && scene !== 'error') return
+    setScene('loading')
+    const q = new URLSearchParams({ t: CODE[p.tier], ...(p.othersS ? { s: p.othersS } : {}) })
+    fetch(`${base}/${room.id}/scene?${q}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x: RoomScene) => setScene(x), () => setScene('error'))
+  }
+  const pick = (key: string) => { const d = room.decisions.find((x) => x.key === key); if (d) setOpen(d) }
 
   return (
     <main className="min-h-dvh bg-page pb-28 text-text">
@@ -99,14 +116,31 @@ export default function RoomView(p: RoomViewProps) {
         </div>
 
         <div className="mt-4 rounded-2xl border border-rule p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <h3 className="text-[15px] font-semibold">{t(lang, 'fit')}</h3>
-            <span className="text-[12.5px] text-sub">{t(lang, 'toScale')}</span>
+            <div role="tablist" className="flex rounded-full bg-wash p-0.5 text-[13px] font-medium">
+              {(['plan', '3d'] as const).map((v) => (
+                <button key={v} role="tab" aria-selected={view === v} data-testid={`view-${v}`} onClick={() => (v === '3d' ? open3d() : setView('plan'))}
+                  className={`h-9 min-w-14 rounded-full px-3.5 ${view === v ? 'bg-page text-text shadow-sm' : 'text-sub'}`}>
+                  {t(lang, v === 'plan' ? 'tabPlan' : 'tab3d')}
+                </button>
+              ))}
+            </div>
           </div>
-          <RoomPlan room={room} lang={lang} />
-          <ul className="mt-3 flex flex-col gap-1.5">
-            {room.fit.map((f, i) => <FitRow key={i} lang={lang} f={f} />)}
-          </ul>
+          {view === 'plan' && <>
+            <p className="mt-1 text-[12.5px] text-sub">{t(lang, 'toScale')}</p>
+            <RoomPlan room={room} lang={lang} choices={choices} />
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {room.fit.map((f, i) => <FitRow key={i} lang={lang} f={f} />)}
+            </ul>
+          </>}
+          {view === '3d' && (scene && typeof scene === 'object'
+            ? <Room3D lang={lang} scene={scene} choices={choices} onPick={pick} />
+            : (
+              <div className="mt-3 grid aspect-[4/5] w-full place-items-center rounded-xl bg-wash text-[13px] text-sub sm:aspect-[16/10]">
+                {scene === 'error' ? <button onClick={open3d} className="h-11 px-4 underline">{t(lang, 'view3dError')}</button> : t(lang, 'view3dLoading')}
+              </div>
+            ))}
         </div>
 
         {GROUPS.map((g) => {
@@ -244,8 +278,8 @@ function FitRow({ lang, f }: { lang: Lang; f: FitNote }) {
   )
 }
 
-/** The room to scale: walls, doors and windows, every piece at its real size. Never mirrored. */
-function RoomPlan({ room, lang }: { room: RoomBook; lang: Lang }) {
+/** The room to scale: walls, doors and windows, every piece at its real size (as chosen). Never mirrored. */
+function RoomPlan({ room, lang, choices }: { room: RoomBook; lang: Lang; choices: Choices }) {
   const pad = 0.25
   const W = room.w + pad * 2, H = room.h + pad * 2
   const X = (x: number) => x - room.x + pad, Y = (y: number) => room.y + room.h - y + pad
@@ -255,7 +289,11 @@ function RoomPlan({ room, lang }: { room: RoomBook; lang: Lang }) {
       {room.openings.map((o, i) => (
         <line key={i} x1={X(o.x0)} y1={Y(o.y0)} x2={X(o.x1)} y2={Y(o.y1)} stroke={o.type === 'window' ? 'var(--color-blueline)' : 'var(--color-page)'} strokeWidth={o.type === 'window' ? 0.14 : 0.16} />
       ))}
-      {room.footprints.map((f, i) => {
+      {room.footprints.map((f0, i) => {
+        // A swapped piece is drawn at its own ordered size (the same size the 3D draws).
+        const d0 = room.decisions.find((x) => x.key === `${room.id}.${f0.slot}`)
+        const size = d0 ? chosenOption(d0, choices).size : undefined
+        const f = size ? { ...f0, w: size.w, d: size.d } : f0
         const turned = Math.round(((f.rot % 180) + 180) % 180) === 90
         const w = turned ? f.d : f.w, d = turned ? f.w : f.d
         const rug = f.slot === 'rug'

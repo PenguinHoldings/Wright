@@ -11,7 +11,9 @@ not the other (`app/lib/i18n.test.ts`).
 - Prices read `2,440,000 ج.م` (number first, then ج.م). English reads `EGP 2,440,000`.
 - Store product names stay as the store writes them (usually English: "Fenomastic My Home Matt",
   "LINANÄS 3-seat sofa"). Compound and developer names are written the way they're marketed in Arabic.
-- Egyptian forms over formal ones: إنت، دي، اللي، لحد، مش، كده.
+- Egyptian forms over formal ones: إنت، دي، اللي، لحد، مش، كده، عايز، ببلاش، قايمة.
+- Write it the way a broker or a friend would say it on WhatsApp (owner, 2026-10-22: the first pass read
+  as translated). If a line sounds like a form or a bank, rewrite it.
 
 ## Delivery state and the job
 
@@ -23,9 +25,11 @@ not the other (`app/lib/i18n.test.ts`).
 | Handover | الاستلام | "Handover: 2027" → الاستلام: 2027 |
 | Contractor | مقاول / المقاولين | |
 | Labour | المصنعية | The trade word for workmanship cost; never "عمالة" |
-| Quote | عرض سعر / يسعّروا | "3 contractors price this exact list" → 3 مقاولين يسعّروا القائمة دي بالظبط |
+| Quote | عرض سعر / يسعّروا | "3 contractors price this exact list" → 3 مقاولين يسعّروا القايمة دي بالظبط |
 | Contractor scope | بنود المقاول | The list of work and quantities a contractor quotes against |
-| Market range | نطاق السوق | Labelled with its basis: نطاق السوق أكتوبر 2026 |
+| Market range | سعر السوق التقريبي | Labelled with its basis: سعر السوق أكتوبر 2026 |
+| List (what you'll buy) | القايمة | The spoken form; قايمة المشتريات for the shopping list |
+| Finishing grade | لوكس / سوبر لوكس / ألترا سوبر لوكس | How Egyptians name finishing levels; our Essential / Comfort / Premium |
 
 ## Shell work
 
@@ -36,13 +40,13 @@ not the other (`app/lib/i18n.test.ts`).
 | Ceramic | سيراميك | For ceramic products; the stores' own names are kept |
 | Skirting | وزرة | "10 cm skirting cut from the floor tile" → وزرة 10 سم مقصوصة من بلاط الأرضية |
 | Plaster (render) | محارة | Included in labour: المحارة داخلة في المصنعية |
-| Painting (the trade) | نقاشة | نقاشة: معجون وبرايمر ودهان |
-| Putty / primer / paint | معجون / برايمر / دهان | |
+| Painting (the trade) | نقاشة | النقاشة: معجون وسيلر ودهان |
+| Putty / sealer / paint | معجون / سيلر / دهان | سيلر is what painters call the primer coat |
 | Wall paint | دهان الحيطان | |
-| Feature wall | حيطة مميزة | حيطة, the spoken form, not حائط |
-| Gypsum board ceiling | سقف جبس بورد | Flat: مستوي · dropped edge with cove: بنزلة وكرانيش إضاءة · stepped: مدرّج |
-| Cove lighting | كرانيش إضاءة | LED strip for the cove: شريط ليد للكرانيش |
-| Ceiling lights / spots | سبوتات / إضاءة السقف | Frames for spots: براويز سبوت |
+| Feature wall | الحيطة المميزة | حيطة, the spoken form, not حائط |
+| Gypsum board ceiling | سقف جبس بورد | Flat: سادة · dropped edge with cove: بنزلة وإضاءة مخفية · stepped: على درجتين |
+| Cove lighting | إضاءة مخفية | LED strip for the cove: شريط ليد للإضاءة المخفية |
+| Ceiling lights / spots | سبوتات / نور السقف | Frames for spots: براويز سبوت |
 | Switches and sockets | المفاتيح والبرايز | برايز, not مقابس |
 | Electrical | الكهربا | |
 | Air-conditioning | التكييف | "1.5 hp split AC" → تكييف سبليت 1.5 حصان (horsepower is how ACs are sold in Egypt) |
@@ -74,12 +78,13 @@ the two living spaces.
 | Sofa | الكنبة | Bed | السرير |
 | Armchair | فوتيه | Nightstand | الكومودينو |
 | Coffee table | ترابيزة الوسط | Wardrobe | الدولاب |
-| Side table | ترابيزة جانبية | Dresser | التسريحة |
+| Side table | ترابيزة جنب | Dresser | التسريحة |
 | Dining table / chairs | ترابيزة السفرة / كراسي السفرة | Desk | المكتب |
 | Sideboard | البوفيه | Console | الكونسول |
-| TV unit | وحدة التلفزيون | Rug | السجادة |
-| Pendant | النجفة | Floor lamp | أباجورة أرضية |
-| Mirror or art | مراية أو لوحة | Plants | النباتات |
+| TV unit | ترابيزة التليفزيون | Rug | السجادة |
+| Pendant | النجفة | Floor lamp | أباجورة ستاند |
+| Mirror or art | مراية ولا لوحة | Plants | الزرع (شجر صناعي) |
+| Lounge chair | كرسي ريلاكس | Finishing touches | الإكسسوارات |
 
 ## Words we avoid
 
@@ -91,3 +96,5 @@ the two living spaces.
 | مقابس كهربائية | برايز | Store and electrician word |
 | تكييف هواء بقدرة | تكييف سبليت … حصان | ACs are sold by horsepower |
 | Arabic-Indic digits (٢٬٤٤٠) | 2,440 | Stores, contracts and phones use Western digits |
+| القائمة، النباتات، إغلاق، مجاناً، أريد | القايمة، الزرع، قفل، ببلاش، عايز | Formal words read as a translation |
+| قرار (for a choice on the page) | اختيار | People say they chose, not that they decided |

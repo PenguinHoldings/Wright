@@ -9,7 +9,9 @@
     ".": "./src/index.ts",
     "./taste": "./src/taste/index.ts",
     "./agent": "./src/agent/index.ts",
-    "./unit-types": "./src/unit/book-types.ts"
+    "./unit-types": "./src/unit/book-types.ts",
+    "./unit-scene": "./src/unit/scene-types.ts",
+    "./recipes": "./src/recipes.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
