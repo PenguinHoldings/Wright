@@ -38,3 +38,7 @@ docs/verification/unit-page/**/*.png
 
 # Untracked notes moved out of the way (kept on disk, never committed).
 docs/archive/local/
+
+# Test temp folders
+backend/.pytest-tmp/
+backend/.test-tmp/
