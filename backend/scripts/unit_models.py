@@ -1,4 +1,4 @@
-"""IKEA's 3D models of the products the unit pages show, on R2 (owner approved, 2026-10-22), so the
+"""The 3D models of the products the unit pages show, on R2 (owner approved, 2026-10-22), so the
 room's 3D loads them from storage instead of waking the free API.
 
     npx tsx engine/scripts/unit-models.ts            (from the repo root: the ids → .eval/unit-models.json)
@@ -6,7 +6,9 @@ room's 3D loads them from storage instead of waking the free API.
 
 Fetches each model once from IKEA with the polite client (the same URL the API proxies), slims its
 textures as the API does (1024 px, services/glb_slim.py), uploads it to models/ikea/<id>.glb and
-writes app/lib/unit-models.json (the base URL and the ids on R2), which the light viewer reads.
+uploads the meshes generated from product photos (their web copies in backend/data/generated-web,
+scripts/mesh/web.mjs) to models/gen/<id>.glb, and writes app/lib/unit-models.json (the base URL and
+the ids on R2), which the light viewer reads.
 Models already on R2 are skipped. Run again after `npm run data`.
 """
 import argparse
@@ -19,7 +21,7 @@ from dotenv import load_dotenv
 load_dotenv()
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from routes.models import CACHE, FURNITURE_SIDE, MAX_BYTES, _known, _slimmed  # noqa: E402
+from routes.models import CACHE, FURNITURE_SIDE, GENERATED_WEB, MAX_BYTES, _known, _slimmed  # noqa: E402
 from sourcing.http import PoliteClient  # noqa: E402
 from storage import _client, _config  # noqa: E402
 
@@ -39,9 +41,12 @@ def main() -> None:
     if not IDS.exists():
         raise SystemExit(f"{IDS} is missing: run `npx tsx engine/scripts/unit-models.ts` first")
     s3 = _client(cfg)
-    ids: list[str] = json.loads(IDS.read_text(encoding="utf-8"))
+    wanted = json.loads(IDS.read_text(encoding="utf-8"))
+    ids: list[str] = wanted["ikea"]
     known = _known()
-    on_r2: set[str] = set(json.loads(OUT.read_text(encoding="utf-8"))["ikea"]) if OUT.exists() else set()
+    before = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    on_r2: set[str] = set(before.get("ikea", []))
+    gen_on_r2: set[str] = set(before.get("gen", []))
     sent = kept = failed = 0
     size = 0
     with PoliteClient(min_interval=2.0) as http:
@@ -66,9 +71,29 @@ def main() -> None:
                 s3.put_object(Bucket=cfg["bucket"], Key=key, Body=body, ContentType="model/gltf-binary", CacheControl=IMMUTABLE)
             on_r2.add(item)
             sent += 1
+    print(f"{len(ids)} IKEA models: {sent} uploaded ({size / 1e6:.1f} MB), {kept} already on R2, {failed} could not be fetched")
+
+    sent = kept = failed = 0
+    size = 0
+    for item in wanted["gen"]:
+        key = f"models/gen/{item}.glb"
+        path = GENERATED_WEB / f"{item}.glb"
+        if not path.exists():
+            print(f"no web copy of {item}: run node scripts/mesh/web.mjs")
+            failed += 1
+            continue
+        if item in gen_on_r2 and _exists(s3, cfg["bucket"], key):
+            kept += 1
+            continue
+        body = path.read_bytes()
+        size += len(body)
+        if not args.dry_run:
+            s3.put_object(Bucket=cfg["bucket"], Key=key, Body=body, ContentType="model/gltf-binary", CacheControl=IMMUTABLE)
+        gen_on_r2.add(item)
+        sent += 1
     if not args.dry_run:
-        OUT.write_text(json.dumps({"base": cfg["public_base"], "ikea": sorted(on_r2)}, indent=1) + "\n", encoding="utf-8")
-    print(f"{len(ids)} models: {sent} uploaded ({size / 1e6:.1f} MB), {kept} already on R2, {failed} could not be fetched")
+        OUT.write_text(json.dumps({"base": cfg["public_base"], "ikea": sorted(on_r2), "gen": sorted(gen_on_r2)}, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(wanted['gen'])} generated meshes: {sent} uploaded ({size / 1e6:.1f} MB), {kept} already on R2, {failed} without a web copy")
 
 
 def _exists(s3, bucket: str, key: str) -> bool:

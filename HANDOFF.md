@@ -58,7 +58,14 @@ Latest first. Read `CLAUDE.md` first. Older entries (the configurator, the A3 ap
   `app/lib/unit-models.json`; the viewer loads from R2 and falls back to the API. Re-run after `npm run data`.
   79 of 211 are on R2: the rest are disallowed by IKEA's robots.txt for a bulk fetch, so they still load
   through the API (on a visitor's view, as before); a re-run picks up any the API has cached since.
-- **Open:** Ariika pieces are shape recipes; speed walk not run yet.
+- **Meshes made from product photos in the unit 3D** (owner: use the local model): a product with no
+  store model takes its generated mesh (`meshed` in `engine/src/unit/scene.ts`; only meshes passed on
+  review are in `data/generated.json`). 117 on R2 (`models/gen/`). New this session with Hunyuan3D on the
+  laptop (`generate.py --seed 2026`, then `texture.py`): Fresco TV unit, Touc marble table, Fluted console
+  (flat colours); five turned down again (reasons in `scripts/mesh/review.json`) and stay plain shapes,
+  as do the 18 wall-art pieces. **Don't run `mesh-jobs.ts manifest`**: the old batch job files are gone,
+  so it blanks slots; add a new mesh to `data/generated.json` by hand from its `.json` record.
+- **Open:** speed walk not run yet.
 - **Arabic rewritten in Cairene Egyptian** (owner: "the arabic copy is horrible"): tiers are لوكس /
   سوبر لوكس / ألترا سوبر لوكس, القايمة, عايز, ببلاش, اختيار not قرار. Glossary updated.
 

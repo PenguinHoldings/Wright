@@ -100,11 +100,16 @@ function assetScale(asset: NonNullable<SceneItem['asset']>, dims: SceneItem['dim
   return [dims.w / m.w, dims.h / m.h, dims.d / m.d]
 }
 
-/** The unit pages' IKEA models are on R2 (backend/scripts/unit_models.py); the rest come through our API. */
-const ON_R2 = new Set<string>(UNIT_MODELS.ikea)
+/** The unit pages' models are on R2 (backend/scripts/unit_models.py); the rest come through our API. */
+const ON_R2 = { ikea: new Set<string>(UNIT_MODELS.ikea), gen: new Set<string>((UNIT_MODELS as { gen?: string[] }).gen ?? []) }
 const apiUrl = (asset: NonNullable<SceneItem['asset']>) => `/api/models/${asset.kind}/${asset.id}.glb`
-const modelUrl = (asset: NonNullable<SceneItem['asset']>) =>
-  asset.kind === 'ikea' && UNIT_MODELS.base && ON_R2.has(asset.id) ? `${UNIT_MODELS.base}/models/ikea/${asset.id}.glb` : apiUrl(asset)
+const modelUrl = (asset: NonNullable<SceneItem['asset']>) => {
+  if (!UNIT_MODELS.base) return apiUrl(asset)
+  if (asset.kind === 'ikea' && ON_R2.ikea.has(asset.id)) return `${UNIT_MODELS.base}/models/ikea/${asset.id}.glb`
+  // A mesh made from the product's photo, in its own colours (no tint suffix).
+  if (asset.kind === 'library' && ON_R2.gen.has(asset.id)) return `${UNIT_MODELS.base}/models/gen/${asset.id}.glb`
+  return apiUrl(asset)
+}
 const fallbackUrl = (asset: NonNullable<SceneItem['asset']>) => (modelUrl(asset) === apiUrl(asset) ? null : apiUrl(asset))
 
 /**

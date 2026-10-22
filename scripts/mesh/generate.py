@@ -141,6 +141,7 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=30)
     ap.add_argument("--octree", type=int, default=256)
+    ap.add_argument("--seed", type=int, default=12345, help="another seed gives another try at a product turned down on review")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--keep", help="folder for the cut-out photos and raw meshes: to look at, and to refit from")
@@ -191,7 +192,7 @@ def main() -> int:
                     image.save(keep / f"{j['id']}.png")
                 torch.cuda.reset_peak_memory_stats()
                 mesh = pipe(image=image, num_inference_steps=args.steps, octree_resolution=args.octree, num_chunks=20000,
-                            generator=torch.manual_seed(12345), output_type="trimesh")[0]
+                            generator=torch.manual_seed(args.seed), output_type="trimesh")[0]
                 mesh = FloaterRemover()(mesh)
                 mesh = DegenerateFaceRemover()(mesh)
                 if keep:

@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { COMPOUNDS, unitPlan } from '../src/compounds'
 import { maybeEntry, sized } from '../src/data'
+import { GENERATED, generatedKey } from '../src/library'
 import { sizedFor } from '../src/scene'
 import { chosenOption } from '../src/unit/book-types'
 import { unitBook } from '../src/unit/book'
@@ -54,6 +55,9 @@ describe('unit 3D: the plan, the 2D and the 3D agree', () => {
           const e = sized(maybeEntry(o.id)!)
           for (const it of items) {
             expect(it.catalogId).toBe(o.id)
+            // No store model: the mesh made from its own photo, when one passed review.
+            const k = generatedKey(e)
+            if (!e.asset && k && GENERATED[k]) expect(it.asset, `${d.key} #${i} mesh`).toEqual({ kind: 'library', id: k })
             const envelope = room.footprints.find((f) => f.slot === d.kind && Math.abs(f.x - it.at[0]) < 0.011 && Math.abs(f.y - it.at[1]) < 0.011)!.envelope
             const { dims } = sizedFor(e, d.kind as never, envelope)
             expect(Math.abs(it.dims.w - dims.w) + Math.abs(it.dims.d - dims.d), `${d.key} #${i}`).toBeLessThan(0.02)

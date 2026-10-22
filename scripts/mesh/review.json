@@ -23,11 +23,7 @@
   },
   "gen_ariika_9379141812455": {
    "name": "Smarty Desk",
-   "reason": "shape and surface wrong"
-  },
-  "gen_ariika_9067218993383": {
-   "name": "Fluted Console",
-   "reason": "the top is painted wrong"
+   "reason": "shape and surface wrong (again with seed 2026)"
   },
   "gen_ariika_9011661144295": {
    "name": "Plume Side Table",
@@ -35,19 +31,15 @@
   },
   "gen_ariika_9531500265703": {
    "name": "Palma Drawer Dresser",
-   "reason": "a lamp and ornaments on top became part of the model"
+   "reason": "a lamp and ornaments on top became part of the model (again with seed 2026)"
   },
   "gen_ariika_9433049202919": {
    "name": "Lane Dresser",
    "reason": "surface is blotchy"
   },
-  "gen_ariika_9004230934759": {
-   "name": "Fresco TV Unit",
-   "reason": "surface is wrong (a black patch)"
-  },
   "gen_ariika_8869218877671": {
    "name": "Hippie Nightstand",
-   "reason": "surface is wrong"
+   "reason": "surface is wrong: textured and flat both patchy inside (seed 2026)"
   },
   "gen_ariika_9011664158951": {
    "name": "Bluff Wardrobe",
@@ -67,7 +59,7 @@
   },
   "gen_ariika_9433049235687": {
    "name": "Drowz Dresser",
-   "reason": "a mirror was invented that the product does not have"
+   "reason": "a mirror was invented that the product does not have (again with seed 2026, 2026-10-22)"
   },
   "gen_ariika_9531505508583": {
    "name": "Norma Nightstand",
@@ -75,7 +67,7 @@
   },
   "gen_ariika_9379131523303": {
    "name": "Auro Wardrobe",
-   "reason": "shape and surface wrong"
+   "reason": "surface wrong: chrome smear textured, brown top half flat (seed 2026)"
   },
   "gen_ariika_9462750675175": {
    "name": "Sunny Pop Rug",

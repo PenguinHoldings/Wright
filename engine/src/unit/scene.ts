@@ -7,9 +7,10 @@ import looksJson from '../../../data/unit-looks.json'
 import { ARCHWAY_WIDTH, footprint, planGeometry, type PlacedOpening, type WallSegment } from '../geometry'
 import { maybeEntry, sized } from '../data'
 import { styleRooms } from '../decor'
+import { GENERATED, generatedKey } from '../library'
 import { resolveDesign, type ResolvedDesign, type ResolvedRoom } from '../resolve'
 import { compileScene, roomItems, type SceneModel } from '../scene'
-import { WET_ROOMS, type MaterialSpec, type Room, type Vec2 } from '../types'
+import { WET_ROOMS, type CatalogEntry, type MaterialSpec, type Room, type Vec2 } from '../types'
 import { chosenOption, type Choices, type Decision, type Option, type RoomBook, type UnitBook } from './book-types'
 import { bookDesign, FINISHES } from './book'
 import type { Tier } from './finish-types'
@@ -117,12 +118,23 @@ function lookFor(d: Decision, o: Option, c: Ctx): OptionLook {
   if (d.group === 'furniture' || d.group === 'lighting' || d.group === 'touches') {
     const e = maybeEntry(o.id)
     if (!e) return { kind: 'none' }
-    const items = roomItems(c.r, c.x, (p) => (p.slot === d.kind ? sized(e) : undefined))
+    const piece = meshed(sized(e))
+    const items = roomItems(c.r, c.x, (p) => (p.slot === d.kind ? piece : undefined))
     // A real bed frame comes bare: the bedding the scene makes for it (styling, but part of how a bed reads).
     const decor = d.kind === 'bed' ? styleRooms(c.r, items).filter((s) => s.kind === 'bedding') : []
     return { kind: 'items', slot: d.kind, items, decor }
   }
   return { kind: 'none' }
+}
+
+/**
+ * A product with no store model takes the mesh made from its own photo (scripts/mesh/generate.py, only
+ * those passed on review are in data/generated.json): its shape and colours rather than a plain shape.
+ */
+function meshed(e: CatalogEntry): CatalogEntry {
+  if (e.asset) return e
+  const k = generatedKey(e)
+  return k && GENERATED[k] ? { ...e, asset: { kind: 'library', id: k } } : e
 }
 
 function floorLook(o: Option): { material: MaterialSpec; tile: { w: number; h: number } } {

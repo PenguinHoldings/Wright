@@ -1832,6 +1832,15 @@
    0.208
   ]
  },
+ "gen_ariika_9004230934759": {
+  "dims": {
+   "w": 1.885,
+   "d": 0.42,
+   "h": 0.5
+  },
+  "slot": "media_unit",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/1_copy_79.jpg?v=1755802416"
+ },
  "gen_ariika_9005114818791": {
   "dims": {
    "w": 2.25,
@@ -2672,6 +2681,18 @@
   ],
   "shares": [
    1
+  ]
+ },
+ "gen_ariika_9067218993383": {
+  "dims": {
+   "w": 1.302,
+   "d": 0.391,
+   "h": 0.8
+  },
+  "slot": "console",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/Flutedmahogany.png?v=1783331504",
+  "colours": [
+   "#5e3c29"
   ]
  },
  "gen_ariika_9067241046247": {
@@ -5473,5 +5494,14 @@
    0.664,
    0.336
   ]
+ },
+ "gen_ariika_9654952657127": {
+  "dims": {
+   "w": 0.574,
+   "d": 0.411,
+   "h": 0.52
+  },
+  "slot": "side_table",
+  "source": "https://cdn.shopify.com/s/files/1/0015/5094/2267/files/MarbleTables_Egypt_18.jpg?v=1785404559"
  }
 }
