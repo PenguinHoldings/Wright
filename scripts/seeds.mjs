@@ -1,5 +1,5 @@
 /**
- * Generate the S3 starting-point images (docs/taste-design.md §11, owner decision): GPT Image
+ * Generate the S3 starting-point images (docs/archive/taste-design.md §11, owner decision): GPT Image
  * through the owner's Codex CLI login (ChatGPT plan — no API spend). Each image is prompted
  * from its seed's target profile (engine/src/taste/learn.ts SEEDS), so its tags are known.
  *   app/public/taste/seeds/<id>.png  (original)  →  <id>.jpg (900 px, what the app loads)

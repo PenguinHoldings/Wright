@@ -9,7 +9,7 @@
 # render returns the exact 3D capture. Global daily caps bound spend across all visitors.
 #
 # Branch `app` (the phone app that stops at the shared design): both services follow `app`.
-# Applying this blueprint moves the live services off `rework` — the owner's call. See DEPLOY.md.
+# Applying this blueprint moves the live services off `rework` — the owner's call. See docs/archive/DEPLOY.md.
 services:
   - type: web
     name: wright-web

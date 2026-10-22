@@ -1,5 +1,5 @@
 /**
- * Wall art for the framed wall panels (REWORK.md §6 — a blank canvas reads as a toy): one
+ * Wall art for the framed wall panels (docs/archive/REWORK.md §6 — a blank canvas reads as a toy): one
  * portrait and one landscape print per look, generated with GPT Image through the owner's
  * Codex CLI login (ChatGPT plan — no API spend).
  *   app/public/art/<look>-<p|l>.png (original) → <look>-<p|l>.jpg (1024 px, what the app loads)

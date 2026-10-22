@@ -1,7 +1,7 @@
 /**
  * The model library: CC0 3D scans from Poly Haven (polyhaven.com, no account, no spend) used
  * where no retailer model exists — styling (plants, vases, bowls) and, per look, illustrative
- * stand-ins for furniture we price but have no real model of (REWORK.md §6).
+ * stand-ins for furniture we price but have no real model of (docs/archive/REWORK.md §6).
  *
  * Writes engine/src/library-data.json (dimensions in metres, author, licence, source) and
  * backend/data/library_models.json (the whitelist + glTF URLs the model route packs into GLB).

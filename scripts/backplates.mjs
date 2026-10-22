@@ -1,5 +1,5 @@
 /**
- * Window backplates (REWORK.md §6 realism): photographic views out of the apartment, shown on
+ * Window backplates (docs/archive/REWORK.md §6 realism): photographic views out of the apartment, shown on
  * panels outside the windows the way architectural visualisation does it — a flat cut-out
  * block or palm reads as a toy; a photograph at the right height reads as a view.
  * Generated with GPT Image through the owner's Codex CLI login (ChatGPT plan — no API spend).
