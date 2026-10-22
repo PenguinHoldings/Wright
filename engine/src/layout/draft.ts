@@ -1,5 +1,5 @@
 /**
- * Your plan (REWORK.md §4): a drawn apartment is a small draft — rectangles with a type, plus
+ * Your plan (docs/archive/REWORK.md §4): a drawn apartment is a small draft — rectangles with a type, plus
  * doors and windows on their walls. `planFromDraft` turns it into a full Plan with auto-furnished
  * layouts; `suggestOpenings` proposes doors and windows the way Egyptian units are laid out, so
  * drawing rooms is most of the work. Designs carry the draft (compact), never the generated plan.

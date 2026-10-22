@@ -56,7 +56,7 @@ export const SURFACE_LABEL: Record<Surface, string> = {
   doors: 'Doors',
 }
 
-/** Furniture slots per room type (LOOKS.md cross-look rules). */
+/** Furniture slots per room type (docs/archive/LOOKS.md cross-look rules). */
 export const ROOM_SLOTS = {
   reception: ['sofa', 'lounge_chair', 'coffee_table', 'side_table', 'rug', 'dining_table', 'dining_chair', 'sideboard', 'pendant', 'wall_art'],
   living: ['sofa', 'armchair', 'rug', 'media_unit', 'coffee_table', 'floor_lamp'],
@@ -277,7 +277,7 @@ export const Plan = z.object({
 export type Plan = z.infer<typeof Plan>
 
 /**
- * A plan someone drew (REWORK.md §4): rooms and openings only. `layout/draft.planFromDraft`
+ * A plan someone drew (docs/archive/REWORK.md §4): rooms and openings only. `layout/draft.planFromDraft`
  * expands it into a full Plan with auto-furnished layouts.
  */
 export const PlanDraft = z.object({
@@ -350,7 +350,7 @@ export const Design = z.object({
   finishes: z.partialRecord(Surface, z.string()).default({}),
   rooms: z.record(z.string(), RoomChoice).default({}),
   /**
-   * A taste profile (docs/taste-design.md). When set, every slot and surface defaults to the
+   * A taste profile (docs/archive/taste-design.md). When set, every slot and surface defaults to the
    * style compiler's pick from the whole pool instead of the look's first option, and any pool
    * option that fits may be chosen; `look` is then the nearest look (name, render style).
    */

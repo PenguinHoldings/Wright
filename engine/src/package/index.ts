@@ -1,5 +1,5 @@
 /**
- * The Wright package (REWORK.md §5): everything a contractor and the owner need, compiled from
+ * The Wright package (docs/archive/REWORK.md §5): everything a contractor and the owner need, compiled from
  * the design — bill of quantities, trade drawings, buying plan, stage checklists — on top of the
  * services layer.
  */

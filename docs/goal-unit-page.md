@@ -87,7 +87,7 @@ Done means **every box below is checked and backed by evidence**: a test, a scre
 - [x] **Unit pages are findable:** each compound and unit type has its own URL
       (`/c/<compound>/<unit>`), with a title and description in both languages. A sitemap lists them.
 
-## 3. Arabic (this overrides the "English only" rule; CLAUDE.md and REWORK.md are updated to say so)
+## 3. Arabic (this overrides the "English only" rule; CLAUDE.md and docs/archive/REWORK.md are updated to say so)
 
 - [x] **The whole app works in Arabic and English**, with a language switch. The choice is
       remembered, and the default follows the browser. Shared links open in the sender's language,

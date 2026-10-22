@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * The intake (docs/taste-intake.md) as a designer's folio: a conversation the designer marks up
+ * The intake (docs/archive/taste-intake.md) as a designer's folio: a conversation the designer marks up
  * with a pen, a table of references you pin to your own board, and a brief written as a letter.
  * Everything a person says, picks or taps becomes evidence; the profile is re-fitted after every
  * answer, and the designer's notes in the margin show what it has understood.

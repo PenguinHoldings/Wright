@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * What Wright charges for (REWORK.md §0): designing is free up to an allowance, the package is
+ * What Wright charges for (docs/archive/REWORK.md §0): designing is free up to an allowance, the package is
  * unlocked once per apartment, and a monthly designer pass lifts the allowance. Payments are not
  * open yet: the buttons record the intent (the funnel's conversion numbers) and early users get
  * the package free. The prices are placeholders the owner sets.

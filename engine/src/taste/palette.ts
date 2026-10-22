@@ -1,5 +1,5 @@
 /**
- * Recipe colours come from the profile (docs/taste-design.md §2). A procedural piece — shown as
+ * Recipe colours come from the profile (docs/archive/taste-design.md §2). A procedural piece — shown as
  * a recipe because no real product model fits — was authored in one look's palette. In a taste
  * design it takes the profile's palette instead, role for role: the look's walls/textile tones
  * become the profile's base, its wood the profile's wood, its accent the profile's accent.

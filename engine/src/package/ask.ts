@@ -1,5 +1,5 @@
 /**
- * The AI designer on top of a real bill (REWORK.md §2.5): answers about costs, quantities and
+ * The AI designer on top of a real bill (docs/archive/REWORK.md §2.5): answers about costs, quantities and
  * services come from the compiled bill and package — never from model arithmetic. `billAnswer`
  * returns plain text whose first line is a complete answer (the stand-in designer says it as is;
  * a model paraphrases it). `suggestions` gives the composer three useful next asks.

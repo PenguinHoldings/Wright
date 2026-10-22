@@ -1,5 +1,5 @@
 /**
- * Trade drawings (REWORK.md §5.3) as data: the app draws them as A3 sheets (and prints to PDF).
+ * Trade drawings (docs/archive/REWORK.md §5.3) as data: the app draws them as A3 sheets (and prints to PDF).
  * Only what trades use: a dimensioned plan, the electrical points plan (where most disputes
  * happen), the plumbing points plan, the gypsum ceiling plan, tiling layouts for wet rooms (which
  * also make tile waste real) and the kitchen elevation for the carpenter.

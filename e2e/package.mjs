@@ -1,5 +1,5 @@
 /**
- * The Wright package acceptance (REWORK.md §5): bill of quantities, trade drawings, buying plan
+ * The Wright package acceptance (docs/archive/REWORK.md §5): bill of quantities, trade drawings, buying plan
  * and checklists for a design, printable to PDF; and the Design Book of a taste design speaks of
  * its own style (not the nearest look).
  * Usage: node e2e/package.mjs [baseUrl]

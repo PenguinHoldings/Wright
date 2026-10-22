@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Draw your plan (REWORK.md §4): rooms as rectangles — drag to move, drag the corner to resize,
+ * Draw your plan (docs/archive/REWORK.md §4): rooms as rectangles — drag to move, drag the corner to resize,
  * snapping to 10 cm and to neighbouring walls; type exact dimensions; tap a wall to add a door or
  * window (or let Wright suggest them). Phone first: one-handed, big targets, plain issues.
  */

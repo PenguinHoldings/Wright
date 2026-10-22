@@ -1,6 +1,6 @@
 /**
  * Tune the look sharpening and dimension weights so each look's profile compiles back to its
- * own designs (docs/taste-design.md §2 regression guard). Coordinate descent: nudge one
+ * own designs (docs/archive/taste-design.md §2 regression guard). Coordinate descent: nudge one
  * parameter at a time, keep the step if the objective improves, else try the other direction,
  * else halve the step. Prints the best values to paste into looks.ts / profile.ts.
  *

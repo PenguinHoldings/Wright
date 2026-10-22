@@ -1,5 +1,5 @@
 /**
- * A taste profile (docs/taste-design.md §6): for each dimension a best guess and how sure Wright
+ * A taste profile (docs/archive/taste-design.md §6): for each dimension a best guess and how sure Wright
  * is. Scales are [mean, spread] (spread 0 = certain, 1 = no idea); sets and textiles are
  * preference weights per value (−1 avoid … +1 love, 0 indifferent). Vetoes are hard filters;
  * heroes are catalog ids pinned where they fit.

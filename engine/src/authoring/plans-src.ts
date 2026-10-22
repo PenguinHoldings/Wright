@@ -1,5 +1,5 @@
 /**
- * Archetype units — the two most common new-compound layouts in Cairo (REWORK.md §8.2).
+ * Archetype units — the two most common new-compound layouts in Cairo (docs/archive/REWORK.md §8.2).
  *
  * Rooms are axis-aligned rectangles (x east, y north, metres). Openings are points on wall
  * lines. Layout placements are hand-composed per room: every furniture slot a look defines

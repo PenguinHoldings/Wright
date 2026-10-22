@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * The plan someone is drawing (REWORK.md §4), kept in localStorage. Once they design it, the draft
+ * The plan someone is drawing (docs/archive/REWORK.md §4), kept in localStorage. Once they design it, the draft
  * is registered with the engine (`registerDraft`) and travels inside the design as `customPlan`.
  */
 import { PLANS, PlanDraft, registerDraft, suggestOpenings, type Design, type Room } from '@wright/engine'

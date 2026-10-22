@@ -1,4 +1,4 @@
-"""Senior designer sign-off (docs/designer-agent.md §Review).
+"""Senior designer sign-off (docs/archive/designer-agent.md §Review).
 
 POST /api/reviews                 — submit a designed room (the agent's version) for review
 GET  /api/reviews?status=pending  — the review queue (reviewers only)

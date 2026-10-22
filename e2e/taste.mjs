@@ -1,5 +1,5 @@
 /**
- * Taste acceptance (docs/taste-design.md §5, T3): the whole taste flow at desktop and phone sizes.
+ * Taste acceptance (docs/archive/taste-design.md §5, T3): the whole taste flow at desktop and phone sizes.
  * unit → who → how you live → designer interview → swipe deck → A/B rounds on the live 3D → never → brief + style card
  * (sliders move the style) → budget → configurator (style bar, style sheet, "Why this?").
  * Usage: node e2e/taste.mjs [baseUrl]   (app on :3000; backend on :8000 for real models)

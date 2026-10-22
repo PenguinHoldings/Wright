@@ -1,5 +1,5 @@
 /**
- * The Wright package (REWORK.md §5): what contractors price from and the owner buys and checks by.
+ * The Wright package (docs/archive/REWORK.md §5): what contractors price from and the owner buys and checks by.
  * Bill of quantities (trade structure Egyptian contractors use, labour rates blank), the trade
  * drawings (A3), the buying plan (what, from whom, when) and the stage checklists.
  * Server-renderable; prints to PDF (drawings as A3 landscape pages).

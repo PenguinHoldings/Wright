@@ -1,5 +1,5 @@
 /**
- * The taste vocabulary (docs/taste-design.md §3): the dimensions a profile and every pool entry
+ * The taste vocabulary (docs/archive/taste-design.md §3): the dimensions a profile and every pool entry
  * are described on. Scales run −1…+1; sets take one value; multi-sets take several.
  *
  * Contrast, density and symmetry describe a whole room, not a product, so products are never

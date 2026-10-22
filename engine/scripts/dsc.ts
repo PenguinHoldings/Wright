@@ -1,5 +1,5 @@
 /**
- * Designer → solver → critic (docs/designer-agent.md §DSC), end to end.
+ * Designer → solver → critic (docs/archive/designer-agent.md §DSC), end to end.
  *   DEV_LLM=claude npx tsx engine/scripts/dsc.ts --client laila [--plan compound-3br-165] [--room reception] [--reference auto] [--rounds 3] --out dir
  * Round 1: the DESIGNER (a model) reads the brief, the room and the matched reference, and writes a
  * DESIGN SPEC in a designer's words — concept, groups, pieces, surfaces, styling, reasons; never a

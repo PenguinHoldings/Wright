@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * The taste flow as a designer's folio (docs/taste-intake.md): the client · conversation ·
+ * The taste flow as a designer's folio (docs/archive/taste-intake.md): the client · conversation ·
  * references · in your home (live 3D, A/B) · never · the brief. Each stage is a numbered sheet.
  */
 import {

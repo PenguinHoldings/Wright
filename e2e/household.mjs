@@ -1,5 +1,5 @@
 /**
- * Households acceptance (docs/taste-design.md §5 S7, T4): a couple designs one home.
+ * Households acceptance (docs/archive/taste-design.md §5 S7, T4): a couple designs one home.
  * Omar does the taste flow as a couple → sends Sara the link → Sara (a fresh browser) does her own
  * S2–S5 → "Where you agree" → by room (Wright's split, one room flipped) → build → the design
  * carries both tastes and says who leads what. Then the tie-break path on desktop.

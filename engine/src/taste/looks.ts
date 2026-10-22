@@ -1,5 +1,5 @@
 /**
- * Looks become profiles (docs/taste-design.md §2): each look's profile is what its own vetted
+ * Looks become profiles (docs/archive/taste-design.md §2): each look's profile is what its own vetted
  * options imply — the tags of every finish and piece it offers, at every grade — sharpened
  * against the other looks, so what makes a look itself counts most. Looks are starting points
  * and names for regions of taste, not the only destinations.

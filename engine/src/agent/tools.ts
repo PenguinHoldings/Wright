@@ -1,5 +1,5 @@
 /**
- * The designer agent's tools (docs/designer-agent.md). The model acts through these and only these:
+ * The designer agent's tools (docs/archive/designer-agent.md). The model acts through these and only these:
  * it finds real products (or specifies a made-to-measure piece), puts them where it wants in plain
  * spatial words, sets finishes, and is told after every step exactly what is wrong. It never
  * invents a product, a price or a coordinate the engine didn't give it.

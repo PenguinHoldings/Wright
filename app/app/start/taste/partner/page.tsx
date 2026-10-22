@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * The partner's side of a couple's taste flow (docs/taste-design.md §5): opened from the link the
+ * The partner's side of a couple's taste flow (docs/archive/taste-design.md §5): opened from the link the
  * first person sent. The partner does their own S2–S5, then S7 shows where they agree.
  */
 import { PLANS, Profile } from '@wright/engine'

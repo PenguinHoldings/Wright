@@ -1,5 +1,5 @@
 /**
- * Concepts (docs/taste-intake.md §Concepts): the design idea between a person's taste and their
+ * Concepts (docs/archive/taste-intake.md §Concepts): the design idea between a person's taste and their
  * home — what a designer presents as two or three directions before any product is chosen.
  *
  * A concept is small and structured, so a model can write it and code can build it:

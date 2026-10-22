@@ -1,5 +1,5 @@
 /**
- * The style compiler (docs/taste-design.md §7): taste profile → a pick for every finish and
+ * The style compiler (docs/archive/taste-design.md §7): taste profile → a pick for every finish and
  * furniture slot of a plan. Pure and deterministic.
  *
  * Two stages so results can be cached room by room (budget fitting resolves a design many
@@ -253,7 +253,7 @@ export function clearStyleCache() {
 export function whyThis(p: Profile, id: string, roomType?: RoomType): string[] {
   const rp = roomType ? roleProfile(p, roomType) : p
   const top = contributions(rp, shownTags(entry(id), p)).filter((c) => c.score > 0.15).sort((a, b) => b.score - a.score).slice(0, 2)
-  // Trace each reason to the rounds where the person chose it (docs/taste-design.md §5).
+  // Trace each reason to the rounds where the person chose it (docs/archive/taste-design.md §5).
   return top.map((c) => {
     const rounds = (p.answers ?? []).filter((a) => (a.choice === 'a' || a.choice === 'b') && a.axes.some((x) => x === c.dim || x.startsWith(`${c.dim}:`))).map((a) => a.round)
     if (!rounds.length) return c.reason

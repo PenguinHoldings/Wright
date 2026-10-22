@@ -8,7 +8,7 @@ import { evaluate } from '../scripts/eval-learning'
 const plan = PLANS[0]!.id
 
 /**
- * Synthetic buyers (docs/taste-design.md §9): a hidden target profile answers each pair honestly —
+ * Synthetic buyers (docs/archive/taste-design.md §9): a hidden target profile answers each pair honestly —
  * the version whose room scores higher under the target — and says "both" on near-ties.
  */
 function honest(target: Profile) {

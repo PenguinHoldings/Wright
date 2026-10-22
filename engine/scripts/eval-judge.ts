@@ -1,5 +1,5 @@
 /**
- * The pairwise critic (docs/designer-agent.md §Evaluation) — "does it look good", measured without
+ * The pairwise critic (docs/archive/designer-agent.md §Evaluation) — "does it look good", measured without
  * asking anyone for a score:
  * - Two versions of the same room, same cameras, side by side; per rubric criterion the judge says
  *   which is better or tie (data/eval/rubric.json, each with written anchors).

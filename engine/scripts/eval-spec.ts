@@ -1,5 +1,5 @@
 /**
- * Spec-level evaluation of the designer (docs/designer-agent.md §Evaluation): does the brief drive the
+ * Spec-level evaluation of the designer (docs/archive/designer-agent.md §Evaluation): does the brief drive the
  * design, when no reference hands it the answer? Nothing is rendered, so the asset library can't
  * hide or flatter the result.
  *   DEV_LLM=claude npx tsx engine/scripts/eval-spec.ts [--test edits|who|all] [--model sonnet] [--judges claude:opus,claude:sonnet] [--parallel 3] [--out .eval/spec]

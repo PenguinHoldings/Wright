@@ -1,5 +1,5 @@
 /**
- * Styling (REWORK.md §6): the layer that makes a furnished room read as lived-in — curtains at
+ * Styling (docs/archive/REWORK.md §6): the layer that makes a furnished room read as lived-in — curtains at
  * every window of the habitable rooms, cushions on sofas, a throw on beds, lamps on nightstands
  * and side tables, a vase on dining tables and consoles, plants in the living spaces. Placed from
  * the design's own furniture and openings; coloured from the taste profile (or the look).
@@ -380,7 +380,7 @@ export function styleRooms(r: ResolvedDesign, anchors: Anchor[]): SceneDecor[] {
 export const FLOOR_BELOW = 9
 
 /**
- * The view out (REWORK.md §6 — "a grey void outside windows"): a Cairo compound seen from the
+ * The view out (docs/archive/REWORK.md §6 — "a grey void outside windows"): a Cairo compound seen from the
  * third floor — ground below and, across from every glazed facade, a photographic backplate
  * whose horizon sits at eye height (cut-out blocks and palms read as a toy). Deterministic,
  * hidden in the dollhouse view.

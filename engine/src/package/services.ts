@@ -1,5 +1,5 @@
 /**
- * The services layer (REWORK.md §5): electrical, AC, data and plumbing points placed by Egyptian
+ * The services layer (docs/archive/REWORK.md §5): electrical, AC, data and plumbing points placed by Egyptian
  * practice around the actual furniture and fixtures of the design. Schematic — every drawing that
  * uses it is stamped "engineer to certify" — but specific enough to price and to set out on site.
  *

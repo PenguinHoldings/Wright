@@ -1,5 +1,5 @@
 /**
- * Auto-furnish (REWORK.md §4): a layout for any rectangular room, from its walls, doors and
+ * Auto-furnish (docs/archive/REWORK.md §4): a layout for any rectangular room, from its walls, doors and
  * windows — what a designer would do first. Pieces go against walls, facing into the room;
  * nothing blocks a door swing; tall pieces stay off windows; seating faces a focal wall; big rooms
  * split into seating and dining zones. Every layout must pass `validatePlan`.

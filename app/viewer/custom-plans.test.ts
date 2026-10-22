@@ -1,5 +1,5 @@
 /**
- * Drawn plans (REWORK.md §4) must survive the viewer's own schemas (Pascal validates every node:
+ * Drawn plans (docs/archive/REWORK.md §4) must survive the viewer's own schemas (Pascal validates every node:
  * cabinet widths, opening sizes …) — auto layouts are generated, so check real conversions.
  */
 import { PLANS, SEEDS, compile, defaultDesign, registerDraft, suggestOpenings, tasteDesign, type Room } from '@wright/engine'

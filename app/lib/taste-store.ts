@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * The taste flow's state (docs/taste-design.md §5): who is designing, how they live, the
+ * The taste flow's state (docs/archive/taste-design.md §5): who is designing, how they live, the
  * starting points they tapped, the profile learned from their choices and their vetoes — and for
  * couples, the partner invite and how the two tastes are resolved (S7).
  * Kept in localStorage so a refresh never loses answers; the design only carries the result.
@@ -13,7 +13,7 @@ const KEY = 'wright.taste.v1'
 
 export type HouseholdKind = 'solo' | 'couple'
 export type TasteStep = 'who' | 'live' | 'talk' | 'swipe' | 'pairs' | 'never' | 'card' | 'concepts' | 'agree'
-/** docs/taste-intake.md: talk to the designer, swipe rooms, a few rounds in their own home, never, the brief. */
+/** docs/archive/taste-intake.md: talk to the designer, swipe rooms, a few rounds in their own home, never, the brief. */
 export const STEPS: TasteStep[] = ['who', 'live', 'talk', 'swipe', 'pairs', 'never', 'card', 'concepts']
 /** The partner's path: their own interview, deck, pairs and nevers, then S7 where you agree. */
 export const PARTNER_STEPS: TasteStep[] = ['live', 'talk', 'swipe', 'pairs', 'never', 'agree']

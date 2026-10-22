@@ -3,32 +3,28 @@ name: verify
 description: Launch and drive Wright locally to verify a change end-to-end.
 ---
 
-# Verifying Wright
+# Verifying Wright (the unit pages)
 
-## Launch (two background processes)
+## Launch (two background processes, via the preview tools in `.claude/launch.json`)
 
-```bash
-cd backend && .venv/bin/uvicorn app:app --port 8000     # Windows: .venv\Scripts\python -m uvicorn …
-npm run dev                                             # repo root → Next on http://localhost:3000
-```
-
-- `/api/*` is proxied to :8000 by Next (`WRIGHT_API_ORIGIN`). Health: `GET /api/health`.
-- Without keys the designer uses its deterministic fake and renders return the 3D capture.
-  With `backend/.env` keys (OpenRouter, FAL, R2) they are real — and cost money.
-- Production-like: `npm run build`, copy `.next/static` + `public` into
-  `app/.next/standalone/app/`, run `node app/server.js` there (see `app/Dockerfile`).
+- `wright-api-standin` — the API on :8000 with blank paid keys (deterministic fakes, no spend).
+- `wright-app` — `next dev` on :3000, for looking around; or `wright-app-prod` for anything timed:
+  `npm run build`, then copy `app/.next/static` and `app/public` into `app/.next/standalone/app/`
+  (the launch entry runs `node app/server.js` there).
+- Stop every server before `npm run check` (the engine's timing tests fail beside one).
 
 ## Drive
 
-- Headless Chromium: `executablePath` from `PLAYWRIGHT_BROWSERS_PATH` + SwiftShader args
-  (see any `e2e/*.mjs`). Wait for `[data-testid=status]` to read `ready` before judging 3D.
-- Suites: `npm run e2e` (configurator, flow, agent, render, save) — each runs at 1440×900
-  and 390×844. Pass a base URL to test a deployed site; set `E2E_PROXY` behind a proxy.
-- One-off screenshot: `node scripts/shot.mjs <url> <out.png> [w] [h]`.
+- `node e2e/app-walk.mjs <outDir> http://127.0.0.1:3000 chromium --phone` — the whole flow (landing →
+  area → compound → unit → tier → room → swap → list → share → friend view → lead) in English and
+  Arabic, timed, failing on page errors, sideways scroll or tap targets under 44 px. Also `… webkit`.
+- `node e2e/unit-shots.mjs http://127.0.0.1:3000 <width>` — screenshots of every screen in both
+  languages into `docs/verification/unit-page/` (git-ignored, local only).
+- On Windows use `127.0.0.1`, not `localhost` (+~200 ms per connection); set `CHROMIUM_PATH` to
+  Playwright's `chromium-1234/chrome-win64/chrome.exe`.
 
 ## Gotchas
 
-- `/design` boots from `?plan&look&grade` only on that exact path; otherwise from
-  localStorage (`wright.design.v1`).
-- The agent e2e asserts the fake designer's behaviour — run it without `OPENROUTER_API_KEY`.
-- SwiftShader is slow and soft; judge performance on a real device, not in CI.
+- A change to `next.config.ts` or a missed file-watch on OneDrive needs a dev-server restart.
+- Timings mean something only on the production build, on mains power and a normal power plan.
+- The lead step posts to the local API; never to production.

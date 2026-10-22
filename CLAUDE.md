@@ -2,68 +2,67 @@
 
 Guidance for Claude Code working in this repo.
 
-# Wright v2
+# Wright — the unit page
 
-**Now (2026-10-21): the unit page** — an honest, fully priced finishing plan for a real compound
-unit type, every line a real product from an Egyptian store, in English and Arabic, ending in "Get 3
-quotes for my unit" (`docs/goal-unit-page.md`, HANDOFF.md ▶ Start here). Main path: `/` → `/c/**`
-(`app/components/unit/`, `engine/src/compounds/`, `engine/src/unit/`). What follows describes the
-earlier configurator, now off the main path:
+An honest, fully priced finishing plan for a real compound unit type in Egypt (core and shell), in
+English and Arabic: pick your compound and unit → every decision for every room, each a real product from
+an Egyptian store with its price, link and the date it was checked → a shopping list as a receipt →
+"Get 3 quotes for my unit" (the lead). Live at https://wright-web.onrender.com.
 
-A mobile-first web app for upper-class Egyptian buyers finishing a core-and-shell
-apartment: pick the unit → pick a look → set a grade/budget → a live **3D configurator** of the
-apartment where every furniture piece and surface swaps between vetted options → a shareable
-**Design Book** (renders, finish schedule, priced bill, sequence of works, contractor quote sheet).
+- **Spec:** `docs/goal-unit-page.md` (done). **Evidence:** `docs/verification/unit-page/` (README box by
+  box, `compounds.md`, `arabic-glossary.md`, `link-audit.md`).
+- **Engineering log:** `HANDOFF.md` — start with **▶ Start here** (live state, next steps, docs map).
+- **Main path:** `/` → `/c` → `/c/<compound>` → `/c/<compound>/<unit>` → `/c/…/<room>` and `/c/…/list`.
+  Code: `app/app/c/**`, `app/components/unit/**`, `app/lib/{i18n,units,lang-server,product-photos}.*`,
+  `app/proxy.ts`; engine `engine/src/compounds/` (real units, redrawn by hand) and `engine/src/unit/`
+  (the unit book: decisions, prices, fit).
+- **Off the main path:** the 3D configurator, taste quiz, designer agent and A3 app still build and open
+  by URL but are not the product. Their docs are in `docs/archive/`; don't extend them unless asked.
 
-- **Product plan (authority):** `REWORK.md`. **Looks:** `LOOKS.md`.
-- **Engineering log:** `HANDOFF.md` — start with its **▶ Start here** block (next task, live
-  services, env not in git). `research/` and `main.tex` are historical.
-- **Taste** (`engine/src/taste/`, `docs/taste-design.md`): designs may carry a profile; the style
-  compiler picks from the whole tagged pool. **Drawn plans** (`engine/src/layout/`): designs may
-  carry a `customPlan` draft, auto-furnished. **Package** (`engine/src/package/`): services, bill
-  of quantities, drawings, buying plan, checklists — all compiled from the design.
-- **Real furniture:** IKEA's own 3D models, served same-origin by `backend/routes/models.py`;
-  catalog picks IKEA only where on-palette and fitting (`engine/scripts/build-data.ts`).
-  Kitchens, doors/windows and gypsum ceilings are built in `app/viewer/{kitchen,openings,ceiling}.ts`.
-
-## Architecture rules (do not break)
-- **A design is a small JSON list of choices (`Design`), never a 3D scene.** Scene graph, bill,
-  spec and renders are compiled from it by `engine/`.
-- **Taste lives in data** (`data/looks/*.json`). The LLM only picks option ids that `list_options`
-  returned — never SKUs, prices or geometry. Prices and budgets are computed in code.
-- **Pascal:** `@pascal-app/{core,nodes,viewer}` pinned to `1.0.3`. Only `app/viewer/**` (and the
-  bake route) may import `@pascal-app/*`; `@pascal-app/editor` is installed only as a peer of
-  `nodes` and must never be imported. ESLint enforces both.
-- **No editor UI** in the 3D configurator: no toolbars, gizmos, move/rotate/delete, tab bars, dev chrome in
-  production. The 2D plan editor at `/start/draw` is the deliberate exception (REWORK.md §4).
-- **English and Arabic** (owner, 2026-10-21; overrides the old English-only rule). Every UI string in
-  both (`app/lib/i18n.ts`, tested); right to left in Arabic with logical CSS (start/end); Western
-  digits, numbers isolated left to right; plan drawings never mirrored.
+## Rules (do not break)
+- **Prices are real.** Every material line is a real product (store, URL, price, checked date); only
+  labour and installation may be ranges, labelled with their basis. Prices and totals are computed in
+  code, never by a model. Tests in `engine/test/unit-book.test.ts` enforce this.
+- **Our own drawings.** Unit plans are redrawn in `engine/src/compounds/source.ts`; source images are
+  linked, never stored or shown. Adding a compound or unit is data only (steps in HANDOFF).
+- **English and Arabic.** Every UI string in both (`app/lib/i18n.ts`, tested); right to left in Arabic
+  with logical CSS (start/end); Western digits, numbers isolated left to right; plans never mirrored.
+- **Brand (owner, 2026-10-21): the blueprint, ending in a receipt.** Ink navy, drafting blue for the one
+  main action, plans on blueprint paper, blue stamp ink for "checked", no yellow, no red. Tokens in
+  `app/app/globals.css` (`--color-brand*`, `--color-plan-*`, `.blueprint`, `.stamp`, `.receipt`).
+- **Pascal:** only `app/viewer/**` (and the bake route) may import `@pascal-app/*`; never import
+  `@pascal-app/editor`. ESLint enforces it.
+- **Owner's standing rules:** ask before any push (it deploys) and keep pushes lean (screenshots stay
+  local); no paid spend; don't run the full store refresh (`sourcing.refresh`) without asking; collect
+  data by reading pages at a person's pace, never by signing in; stay out of the workshop-orders code
+  (`/api/orders`, `app/app/buy`, `engine/src/buy.ts`).
 
 ## Layout
 ```
-app/      Next.js App Router (port 3000). app/viewer = Pascal adapter. app/app/bake = capture page.
-engine/   pure TS (no React/three): looks, plans, catalog, compile, budget, bom, spec, taste/, layout/ (drawn plans, auto-furnish), package/ (services, BOQ, drawings, buying), decor
-data/     looks/, plans/, catalog/ — the taste + product data the engine validates
-backend/  FastAPI (port 8000): auth, projects, share, account, events, jobs, quota/usage,
-          storage (R2), sourcing/pricebook, render (FAL), chat
+app/      Next.js App Router (port 3000)
+engine/   pure TS: compounds/ (real units), unit/ (the book), catalog, layout/ (auto-furnish), …
+data/     catalog.json, open.json, finishes.json — built by `npm run data` from backend/data/prices/
+backend/  FastAPI (port 8000): leads, events, share, storage (R2), sourcing/ (price adapters), scripts/
+e2e/      app-walk.mjs (timed walk, en + ar), unit-shots.mjs (screenshots)
 ```
 
 ## Commands
 ```bash
 npm install                       # workspaces: engine, app
-npm run check                     # typecheck + lint + tests (keep green on every commit)
+npm run check                     # typecheck + lint + tests (stop dev servers first; keep green on every commit)
 npm run dev                       # app on :3000 (proxies /api → :8000)
-npm run build                     # production build of the app
-cd backend && python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
-cd backend && python -m pytest tests -q
-cd backend && uvicorn app:app --reload
+npm run build                     # production build
+npm run data                      # rebuild data/*.json from the price snapshots
+cd backend && python -m pytest tests -q --basetemp=<writable dir>
+cd backend && python -m scripts.link_audit <links.json> ../docs/verification/unit-page/link-audit.md [--new] [--apply]
+cd backend && python -m scripts.product_photos   # WebP copies of WordPress store photos on R2
+node e2e/app-walk.mjs <outDir> http://127.0.0.1:3000 chromium --phone   # also: webkit
 ```
-Backend env: `OPENROUTER_API_KEY` (+ `LLM_PROVIDER=openrouter`), `FAL_KEY`, R2 + database vars
-(see `backend/.env.example`). Missing keys → deterministic fakes, never crashes.
+On Windows measure against `127.0.0.1`, not `localhost` (+~200 ms per connection). Backend env: R2 and
+database vars (`backend/.env.example`); missing keys → deterministic fakes, never crashes.
 
 ## Conventions
-- Design tokens in `app/app/globals.css` `@theme`; use the semantic utilities, not raw hex.
-- IBM Plex Sans (Latin) and IBM Plex Sans Arabic; `.tabular` figures for EGP / m² / dimensions.
-- One screen, one decision. Copy ≤ one line per block. Images carry meaning.
+- Semantic utilities from the `@theme` tokens, not raw hex. IBM Plex Sans / Plex Sans Arabic; `.tabular`
+  figures for EGP, m² and dimensions; Plex Mono for measurements and the receipt.
+- One screen, one decision. Copy ≤ one line per block. Images are real store photos, never AI.
 - Commits: no `Co-Authored-By` trailer in this repo.

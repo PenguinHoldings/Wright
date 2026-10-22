@@ -1,5 +1,5 @@
 /**
- * Taste designs: a Design carrying a profile (docs/taste-design.md §5–§7). The profile decides
+ * Taste designs: a Design carrying a profile (docs/archive/taste-design.md §5–§7). The profile decides
  * every default; the person refines with three plain sliders and "Why this?" swaps.
  */
 import { LOOKS, plan as getPlan } from '../data'

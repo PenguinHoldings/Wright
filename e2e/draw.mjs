@@ -1,5 +1,5 @@
 /**
- * Your plan acceptance (REWORK.md §4): draw an apartment on a phone and design it.
+ * Your plan acceptance (docs/archive/REWORK.md §4): draw an apartment on a phone and design it.
  * /start → Draw my apartment → (3-bedroom template) add a bedroom → it has no door → suggest doors
  * and windows → type its size → drag a room → Design this plan → taste flow → build → the 3D
  * configurator shows the drawn plan, with every room auto-furnished. Timed against the gate.

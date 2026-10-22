@@ -1,5 +1,5 @@
 /**
- * Learning taste from choices (docs/taste-design.md §5–§6). Free maths, no model calls:
+ * Learning taste from choices (docs/archive/taste-design.md §5–§6). Free maths, no model calls:
  *  - S3 seeds: tapping starting-point images averages their (authored) profiles;
  *  - S4 pairs: two versions of one room differing along the one or two dimensions Wright is
  *    least sure about; a choice moves the profile toward the chosen side and makes it surer.

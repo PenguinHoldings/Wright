@@ -1,5 +1,5 @@
 /**
- * References (docs/designer-agent.md §References): real, curated rooms decomposed into recipes, the
+ * References (docs/archive/designer-agent.md §References): real, curated rooms decomposed into recipes, the
  * way a designer works from a precedent board. A reference is what the photograph IS, not how it
  * looks: its palette in proportions, its surfaces, its pieces (catalogue words or made-to-measure
  * specs) and their relations in spatial words, and its styling. Written in spatial words so it

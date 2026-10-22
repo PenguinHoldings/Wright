@@ -1,5 +1,5 @@
 /**
- * Decompose a curated room photograph into a reference recipe (docs/designer-agent.md §References):
+ * Decompose a curated room photograph into a reference recipe (docs/archive/designer-agent.md §References):
  * a vision model reads the photo the way a designer reads a precedent — palette by share, the moves
  * that make it work, surfaces, each piece (catalogue words or a made-to-measure spec) placed in
  * spatial words, styling and soft goods. The recipe is validated, translated into every room it

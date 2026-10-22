@@ -1,5 +1,5 @@
 /**
- * Decor recipes (REWORK.md §6 — unstyled rooms read as gimmicky): curtains, cushions, a floor
+ * Decor recipes (docs/archive/REWORK.md §6 — unstyled rooms read as gimmicky): curtains, cushions, a floor
  * plant, a table lamp, a vase with branches and a bed throw. Same procedural format as the
  * furniture recipes (x = width, y = up, z = depth, front faces +z, footprint centred on y = 0).
  * Styling only — never priced, never selectable.

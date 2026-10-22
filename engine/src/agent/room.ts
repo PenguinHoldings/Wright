@@ -1,5 +1,5 @@
 /**
- * The designer agent's room (docs/designer-agent.md): the room as walls, openings and pieces, with
+ * The designer agent's room (docs/archive/designer-agent.md): the room as walls, openings and pieces, with
  * spatial verbs so the model says WHAT goes WHERE ("against the north wall, centred", "facing the
  * sofa at 2.2 m") and never does coordinate maths, and a checker that says exactly what is wrong
  * and by how much ("the armchair blocks the door swing by 18 cm", "walkway 52 cm, needs 75").

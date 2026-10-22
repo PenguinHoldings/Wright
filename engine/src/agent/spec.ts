@@ -1,5 +1,5 @@
 /**
- * Designer → solver → critic (docs/designer-agent.md §DSC). The DESIGN SPEC is what the designer
+ * Designer → solver → critic (docs/archive/designer-agent.md §DSC). The DESIGN SPEC is what the designer
  * model writes and edits — the room in a designer's words: the concept, the zones, groups of pieces
  * (a conversation group, a dining set, a focal wall, a reading corner), the surfaces, soft goods and
  * styling, and why. It never holds a coordinate. The SOLVER (here, code) lays each group out the way

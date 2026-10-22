@@ -1,5 +1,5 @@
 /**
- * The buying plan (REWORK.md §5.4) and stage checklists (§5.5).
+ * The buying plan (docs/archive/REWORK.md §5.4) and stage checklists (§5.5).
  *
  * Buying: what to buy, from whom, when in the sequence of works, with dated prices and lead times.
  * Real products for what the owner buys (tiles, sanitaryware, kitchen, lighting, AC, furniture);

@@ -1,5 +1,5 @@
 /**
- * The bill of quantities (REWORK.md §5.2) in the trade structure Egyptian contractors price by:
+ * The bill of quantities (docs/archive/REWORK.md §5.2) in the trade structure Egyptian contractors price by:
  * electrical, plumbing, plastering, waterproofing, floors, paint, gypsum, aluminium, doors,
  * kitchen, bathrooms, AC. Every line has a code, a spec a contractor can price without calling,
  * a quantity from geometry or the services layer, a material price (a real product where bound,

@@ -1,5 +1,5 @@
 /**
- * Households (docs/taste-design.md §5 S7): two people's profiles, where they agree and differ,
+ * Households (docs/archive/taste-design.md §5 S7): two people's profiles, where they agree and differ,
  * and how the design resolves it — blend, by room (Wright proposes the split) or one shared
  * tie-break round. The resolution is recorded on the design, visible to both.
  */

@@ -1,5 +1,5 @@
 /**
- * The designer agent, end to end (docs/designer-agent.md) — the prototype harness.
+ * The designer agent, end to end (docs/archive/designer-agent.md) — the prototype harness.
  * Each turn the model sees the room's state, the checker's problems, a dimensioned plan and a
  * viewport screenshot from the room's fixed camera (the app's own 3D, captured from /bake — no
  * rendering cost), then acts through the tools. Runs on the owner's dev subscriptions.

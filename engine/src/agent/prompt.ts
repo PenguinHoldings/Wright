@@ -1,5 +1,5 @@
 /**
- * The designer agent's instructions (docs/designer-agent.md). Stable across turns so it can be
+ * The designer agent's instructions (docs/archive/designer-agent.md). Stable across turns so it can be
  * cached; each turn adds the brief, the room's state, the last results and two pictures.
  */
 import type { Kit } from './kit'

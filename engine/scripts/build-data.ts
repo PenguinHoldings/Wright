@@ -299,7 +299,7 @@ const round = (n: number, to = 50) => Math.round(n / to) * to
 /**
  * Calibration of unbound finish estimates so a whole-apartment fit-out lands inside the published
  * 2026 Egyptian turnkey ranges per m² (Lux ≈ 6k, Super Lux ≈ 8–11k, Ultra Super Lux ≈ 12–20k+;
- * Art Build, Kaya, Royal Home price guides — see LOOKS.md sources). Bound SKUs keep real prices.
+ * Art Build, Kaya, Royal Home price guides — see docs/archive/LOOKS.md sources). Bound SKUs keep real prices.
  */
 const ESTIMATE_CALIBRATION: Record<Grade, number> = { lux: 1, super_lux: 0.75, ultra_super_lux: 0.6 }
 
@@ -343,7 +343,7 @@ const ikeaFor = (slot: Slot) => ikea.filter((r) => (IKEA_CATEGORIES[slot] ?? [])
   && !!IKEA_TYPE[slot]?.test(r.title) && !IKEA_EXCLUDE.test(`${r.title} ${r.url}`) && !IKEA_SLOT_EXCLUDE[slot]?.test(r.title)
   && fitsEverywhere(slot, r.retailer_sku))
 
-// ─── Taste tags (docs/taste-design.md §4) ──────────────────────────────────
+// ─── Taste tags (docs/archive/taste-design.md §4) ──────────────────────────────────
 
 /**
  * A procedural piece as shown: its main colour, and wood / metal where its slots use the look's
@@ -623,7 +623,7 @@ for (const slot of SLOTS) {
 // ─── The open pool: every sized IKEA model of the right type, for the designer ─
 
 /**
- * The designer (docs/designer-agent.md) places each piece in one real room and the arranger checks
+ * The designer (docs/archive/designer-agent.md) places each piece in one real room and the arranger checks
  * that it fits there — so it can choose from every IKEA product with a 3D model and a size, not only
  * those that fit every layout of every plan: two-seat sofas, long tables, lamps, any colour. These
  * live beside the catalog (data/open.json), out of the looks and the style compiler.

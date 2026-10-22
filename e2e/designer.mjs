@@ -1,5 +1,5 @@
 /**
- * The AI designer as the main surface (REWORK.md §2.5), with the no-key stand-in on :8000:
+ * The AI designer as the main surface (docs/archive/REWORK.md §2.5), with the no-key stand-in on :8000:
  * the composer opens with this home and three useful asks; bill questions are answered from the
  * real bill; in a taste design "a little warmer" moves the taste and previews the whole home.
  * Usage: node e2e/designer.mjs [baseUrl]   (app on :3000, backend on :8000)

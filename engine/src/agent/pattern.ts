@@ -1,5 +1,5 @@
 /**
- * Arrangement patterns (docs/designer-agent.md §Solver): how designers arrange a kind of group — a
+ * Arrangement patterns (docs/archive/designer-agent.md §Solver): how designers arrange a kind of group — a
  * conversation group, a dining set, a bed wall, a games table — written as DATA (data/patterns), in a
  * small vocabulary of spatial relations. The solver (arrange.ts) knows the relations, not the
  * patterns: a new room type or a new way of arranging is a new pattern, never new solver code.

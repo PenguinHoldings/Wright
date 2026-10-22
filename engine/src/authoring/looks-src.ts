@@ -1,5 +1,5 @@
 /**
- * Look authoring source — the four launch looks from LOOKS.md as typed data.
+ * Look authoring source — the four launch looks from docs/archive/LOOKS.md as typed data.
  *
  * This file is the human-editable source of taste. `scripts/build-data.ts` expands it (plus real
  * SKUs bound from the price snapshots) into data/looks.json + data/catalog.json, which is what

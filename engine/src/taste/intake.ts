@@ -1,5 +1,5 @@
 /**
- * The intake (docs/taste-intake.md): the designer interview, the swipe deck and the pairs all
+ * The intake (docs/archive/taste-intake.md): the designer interview, the swipe deck and the pairs all
  * become evidence; this turns evidence into a profile, plain-words traits, reasons, and the
  * input the designer model writes the brief from.
  */

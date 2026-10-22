@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Real mirror reflections (REWORK.md §6): a planar reflector over the glass of each mirror in the
+ * Real mirror reflections (docs/archive/REWORK.md §6): a planar reflector over the glass of each mirror in the
  * room in view. The environment alone makes a mirror read as a blue-grey board; a mirror that
  * shows the room is one of the strongest "this is real" cues. At most two per room, rendered
  * at reduced resolution, and only on devices with post FX.

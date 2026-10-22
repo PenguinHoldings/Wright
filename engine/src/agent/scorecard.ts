@@ -1,5 +1,5 @@
 /**
- * Is the room valid? The hard half of the evaluation (docs/designer-agent.md §Evaluation): numbers
+ * Is the room valid? The hard half of the evaluation (docs/archive/designer-agent.md §Evaluation): numbers
  * computed from the design itself, the same way every time — no model, no taste. Four gates a room
  * must pass (buildable, brief met, vetoes respected, on budget) and the metrics behind them, plus
  * composition facts a designer would check (a focal feature, the rug under the seating's front legs,

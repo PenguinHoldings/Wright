@@ -1,5 +1,5 @@
 /**
- * Signature kits (docs/designer-agent.md §Kits): a real designer's way of doing a home, as data —
+ * Signature kits (docs/archive/designer-agent.md §Kits): a real designer's way of doing a home, as data —
  * the palette and what it allows, the finishes, proven room compositions written in spatial
  * words (so they fit any room), and the designer's rules. The agent works INSIDE a kit: the kit's
  * composition is laid down as a first draft (no model needed), and the agent adapts it to the

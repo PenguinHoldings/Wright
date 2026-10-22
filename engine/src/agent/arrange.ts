@@ -1,5 +1,5 @@
 /**
- * The arranger (docs/designer-agent.md §Solver): places what the designer asked for by SEARCH.
+ * The arranger (docs/archive/designer-agent.md §Solver): places what the designer asked for by SEARCH.
  *
  * Every piece arrives with relations in order of preference (from its group's pattern, the designer's
  * own words, or its slot's default). Each relation stands for many candidate places. The arranger:

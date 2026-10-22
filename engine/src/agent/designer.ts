@@ -1,5 +1,5 @@
 /**
- * The designer, room by room (docs/designer-agent.md §Plan → search → choose): one sequence that the
+ * The designer, room by room (docs/archive/designer-agent.md §Plan → search → choose): one sequence that the
  * app and the scripts both run. The designer (a model) plans the room in its own words with no
  * catalogue in sight; code searches the real products for each piece; the designer chooses from what
  * exists; the solver lays it out; the result is written into the design. The model is reached through

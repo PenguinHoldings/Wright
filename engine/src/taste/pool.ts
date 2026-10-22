@@ -1,5 +1,5 @@
 /**
- * The shared taste pool (docs/taste-design.md §2): the whole catalog — every look's options plus
+ * The shared taste pool (docs/archive/taste-design.md §2): the whole catalog — every look's options plus
  * the IKEA products no look uses — each tagged on the taste vocabulary (data/tags.json, built by
  * `npm run data`).
  */

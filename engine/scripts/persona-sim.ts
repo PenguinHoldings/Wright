@@ -1,5 +1,5 @@
 /**
- * Simulated buyers, end to end and free (dev subscriptions; docs/taste-intake.md §Testing).
+ * Simulated buyers, end to end and free (dev subscriptions; docs/archive/taste-intake.md §Testing).
  * A model plays each persona — a Cairo buyer with a life story — through the real intake:
  *  1. the designer interview, against the running API (/api/taste/interview);
  *  2. the swipe deck, LOOKING at each photograph (vision) and tapping details;

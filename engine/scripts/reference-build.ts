@@ -1,5 +1,5 @@
 /**
- * Translate a reference into a room with no model (docs/designer-agent.md §References) — the
+ * Translate a reference into a room with no model (docs/archive/designer-agent.md §References) — the
  * ceiling test: if even a faithful recreation looks cheap next to the photograph, the ceiling is
  * assets and rendering, not the AI. Writes the design; photograph it with photo-shots.ts.
  *   npx tsx engine/scripts/reference-build.ts --ref salon-cream-travertine [--plan id] [--room reception] --out dir

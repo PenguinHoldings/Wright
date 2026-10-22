@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * The senior designer's queue (docs/designer-agent.md §Review): every room the designer agent has
+ * The senior designer's queue (docs/archive/designer-agent.md §Review): every room the designer agent has
  * finished, newest first. Pending ones wait for a verdict; approved and changed ones are the record.
  */
 import Link from 'next/link'

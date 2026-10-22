@@ -102,7 +102,7 @@ QUOTA_PER_DAY = {
 # Burst limit across all metered actions, per rolling minute (0 disables).
 RATE_PER_MIN = _env_int("RATE_PER_MIN", 30)
 
-# --- The room designer's allowance (pricing model: REWORK.md §0) -----------------------
+# --- The room designer's allowance (pricing model: docs/archive/REWORK.md §0) -----------------------
 # The designer's model calls are the one part of Wright that costs money per use, so the free
 # tier is counted for the life of the account (not per day): a few rooms designed and a number
 # of changes in words. Swaps and the package are computed in code and are never counted.

@@ -1,5 +1,5 @@
 /**
- * Offline evaluation of taste learning with synthetic buyers (docs/taste-design.md §9).
+ * Offline evaluation of taste learning with synthetic buyers (docs/archive/taste-design.md §9).
  *
  * Each buyer is a hidden target profile (the nine seeds, plus blends and jittered variants).
  * They start from the seeds they'd tap (the two nearest), answer up to 10 pairs honestly, then:

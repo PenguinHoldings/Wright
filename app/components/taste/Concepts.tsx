@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Three directions (docs/taste-intake.md §Concepts): what a studio presents after the brief.
+ * Three directions (docs/archive/taste-intake.md §Concepts): what a studio presents after the brief.
  * The designer model writes three concepts from the brief (or the engine's template without a
  * model); each is BUILT into this apartment — its own room programmes, generated layouts and
  * picks — and shown live in 3D. The chosen one becomes the design the configurator opens.
