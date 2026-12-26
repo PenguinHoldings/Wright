@@ -7,11 +7,17 @@ was actually specified; without it, it draws a plausible different apartment. So
 path is preferred whenever a capture arrives, and the text path is only the fallback."""
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
+import models
+from auth import get_current_user
 from config import get_profile
+from db import get_session
 from render.fal import render_from_viewport, render_scene
+from services.quota import enforce_quota
+from services.usage import record_usage
 
 log = logging.getLogger("wright.render")
 
@@ -28,7 +34,13 @@ class RenderRequest(BaseModel):
 
 
 @router.post("/render")
-def render(req: RenderRequest) -> dict:
+def render(
+    req: RenderRequest,
+    db: Session = Depends(get_session),
+    user: models.User = Depends(get_current_user),
+) -> dict:
+    # Same gate and same daily count as /api/jobs/render, which is the path the app uses.
+    enforce_quota(db, user.id, "render")
     profile = get_profile(req.profile_id)
     try:
         if req.viewport_image_url:
@@ -46,4 +58,5 @@ def render(req: RenderRequest) -> dict:
     except Exception as exc:  # fal is the only failure mode worth surfacing here
         log.warning("render failed: %s", exc)
         raise HTTPException(502, "render failed") from exc
+    record_usage(db, user.id, "render", meta={"mode": mode, "path": "sync"})
     return {"image_url": image_url, "profile_id": req.profile_id, "mode": mode}
