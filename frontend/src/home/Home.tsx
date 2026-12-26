@@ -4,15 +4,17 @@
  * Look cards as starting points, and the open project below. The directive typed here
  * fires as the first chat message when the workspace opens.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useView } from '../app-view'
 import { useScene } from '../scene/store'
 import { useLooks } from '../refs/looks'
 import { useStage } from '../workspace/stage'
 import { useProjects } from '../projects/store'
 import { track } from '../analytics/track'
-import RoomBuilder from '../scene/RoomBuilder'
 import Credits from '../workspace/Credits'
+
+const DrawPlan = lazy(() => import('../floorplan/DrawPlan'))
+const ImportPlan = lazy(() => import('../floorplan/ImportPlan'))
 
 export default function Home() {
   const setView = useView((s) => s.setView)
@@ -24,7 +26,7 @@ export default function Home() {
   const projects = useProjects((s) => s.list)
   const currentId = useProjects((s) => s.currentId)
   const [text, setText] = useState('')
-  const [showBuilder, setShowBuilder] = useState(false)
+  const [intake, setIntake] = useState<'draw' | 'import' | null>(null)
   const [showCredits, setShowCredits] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const warmed = useRef(false)
@@ -54,8 +56,8 @@ export default function Home() {
   const canStart = !!text.trim() || hasWork
 
   return (
-    <div className="flex h-screen w-screen flex-col bg-ground text-ink">
-      <header className="flex items-center justify-between px-8 py-5">
+    <div className="flex h-dvh w-full flex-col bg-ground text-ink">
+      <header className="flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
         <span className="text-[21px] font-semibold tracking-tight">Wright</span>
         <button
           onClick={() => openWorkspace()}
@@ -68,7 +70,7 @@ export default function Home() {
 
       <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6">
         <div className="w-full max-w-[760px] pt-[10vh] pb-20">
-          <h1 className="text-center text-[42px] font-medium leading-tight tracking-tight">
+          <h1 className="text-center text-[32px] sm:text-[42px] font-medium leading-tight tracking-tight">
             What are we designing?
           </h1>
 
@@ -82,24 +84,26 @@ export default function Home() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey && canStart) { e.preventDefault(); openWorkspace(text) }
               }}
-              placeholder="Describe your space — or use Build rooms to lay it out"
+              placeholder="Describe what you want, or bring in a floor plan"
               rows={2}
               className="w-full resize-none bg-transparent px-1 py-1 text-[15px] leading-relaxed text-ink placeholder-mute outline-none"
             />
             <div className="mt-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                {/* Build the space by hand — the honest path (no faked plan extraction). */}
+                {/* The two ways a plan comes in: the designer's own CAD file, or drawn on site. */}
                 <button
-                  onClick={() => setShowBuilder(true)}
-                  title="Enter your rooms and their sizes to build the space"
-                  className="flex h-9 items-center gap-1.5 rounded-lg border border-hairline px-3 text-[12px] text-ink-soft transition-colors hover:border-line hover:text-ink"
+                  onClick={() => setIntake('import')}
+                  className="flex h-9 items-center whitespace-nowrap rounded-lg border border-hairline px-3 text-[12px] text-ink-soft transition-colors hover:border-line hover:text-ink"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="1" /><path d="M3 10h6M9 3v18M15 21v-6M15 15h6" />
-                  </svg>
-                  Build rooms
+                  Import AutoCAD
                 </button>
-                <div className="flex h-9 items-center rounded-lg border border-hairline px-3 transition-colors hover:border-line">
+                <button
+                  onClick={() => setIntake('draw')}
+                  className="flex h-9 items-center whitespace-nowrap rounded-lg border border-hairline px-3 text-[12px] text-ink-soft transition-colors hover:border-line hover:text-ink"
+                >
+                  Draw a plan
+                </button>
+                <div className="hidden h-9 items-center rounded-lg border border-hairline px-3 transition-colors hover:border-line sm:flex">
                   <div className="flex flex-col justify-center leading-none">
                     <span className="text-[10px] text-mute">Look</span>
                     <select
@@ -192,7 +196,10 @@ export default function Home() {
         </div>
       </main>
 
-      {showBuilder && <RoomBuilder onClose={() => setShowBuilder(false)} />}
+      <Suspense fallback={null}>
+        {intake === 'draw' && <DrawPlan onClose={() => setIntake(null)} />}
+        {intake === 'import' && <ImportPlan onClose={() => setIntake(null)} />}
+      </Suspense>
       {showCredits && <Credits onClose={() => setShowCredits(false)} />}
     </div>
   )

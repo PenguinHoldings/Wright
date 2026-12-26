@@ -17,6 +17,7 @@ export type EventName =
   | 'project_created'
   | 'example_opened'
   | 'room_built'
+  | 'plan_imported'
   | 'chat_sent'
   | 'render_started'
   | 'render_done'

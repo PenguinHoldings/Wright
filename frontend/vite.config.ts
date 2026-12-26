@@ -7,6 +7,10 @@ export default defineConfig({
   define: {
     'process.env': JSON.stringify({}),
   },
+  // The AutoCAD reader looks its classes up by name. Renamed by the minifier (or by the dev
+  // server's bundling), it drops most of a DXF without an error. cad-read.ts checks for this.
+  esbuild: { keepNames: true },
+  optimizeDeps: { include: ['@node-projects/acad-ts'], esbuildOptions: { keepNames: true } },
   build: {
     // Split the heavy 3D stack out of the app chunk so it caches independently and the
     // browser can fetch chunks in parallel. The path tracer (unused in the edit loop) lands

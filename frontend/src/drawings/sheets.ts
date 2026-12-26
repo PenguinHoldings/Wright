@@ -397,7 +397,7 @@ const NOTES: Record<SheetKind, string[]> = {
   floor: [
     'All dimensions in millimetres, to structural face unless noted otherwise.',
     'Contractor to verify all dimensions on site before ordering or fabrication.',
-    'Room areas are net internal, measured to finished wall face.',
+    'Room areas are measured to wall centrelines.',
   ],
   demolition: [
     'Load-bearing status of all walls to be confirmed by a licensed structural engineer before any demolition begins.',

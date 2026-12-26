@@ -33,3 +33,23 @@ readiness dossier** (Artifact). Memory: `project-path-to-users-2026-08`.
 - **E — Shareable render link** (the funnel payload).
 
 Sourcing strategy, asset-delivery plan, full system design, and cost model are in the dossier.
+
+## 2026-12-26 — Floor plan intake for interior designers
+
+A designer can now start from their own plan, two ways, both ending in the normal workspace.
+Everything is in `frontend/src/floorplan/`.
+
+- **Import AutoCAD** (`ImportPlan.tsx`): DWG or DXF → `cad-read.ts` (flatten blocks to lines, arcs, text) →
+  `detect.ts` (pair wall faces, close door and window gaps, trace rooms, name them from the text) → review
+  screen → scene. Runs in a web worker, on the device; no model and no server cost.
+- **Draw a plan** (`DrawPlan.tsx`, `draw.ts`): rectangular rooms, made for a phone. Replaces `RoomBuilder`.
+- **Reader:** `@node-projects/acad-ts`, MIT. ODA's free tier is non-commercial and LibreDWG is GPL. It looks
+  classes up by name, so `keepNames` in `vite.config.ts` must stay: without it a minified build drops most of
+  a DXF silently. `cad-read.ts` throws if the names are gone.
+- `SceneCanvas` now draws floors and ceilings in the room's true shape, not its bounding box.
+
+**Not done / known limits**
+- Not tested on a floor plan DWG saved by AutoCAD itself: the public samples were DXF, and the DWGs were converted from them.
+- AutoCAD Architecture walls can't be read; the screen says to run EXPORTTOAUTOCAD first.
+- One floor per project. Drawn rooms are rectangles. Areas are to wall centrelines.
+- Scanned or incomplete plans import badly. Services and view waypoints still use a room's bounding box.

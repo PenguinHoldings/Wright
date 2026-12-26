@@ -1,7 +1,7 @@
 /**
  * Manual layout builder (Stage D) — the honest replacement for the faked floor-plan import.
  *
- * The user draws rooms as rectangles on a metric grid (see RoomBuilder). `buildScene` turns
+ * The user draws rooms as rectangles on a metric grid. `buildScene` turns
  * those positioned rectangles into a real Scene: a zone + four walls per room, a connecting
  * door wherever two rooms share an edge, a window on each room's outer (unshared) wall, and
  * an entry door on the front-most room. Deterministic — geometry comes from the drawn

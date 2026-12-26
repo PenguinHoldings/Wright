@@ -15,7 +15,7 @@ Wright → vetted execution with Wright verifying milestones against the spec.
 - **Current direction (2026-08-25)**: pivot from YC/demo focus to getting users. Deploy a lightweight consumer demo on a real infra spine; sequenced plan + system design in the "Path to Users" readiness dossier (Artifact). Older `research/*` docs (incl. `fitout-plan.md`, `final-mvp-plan.md`) predate this pivot — treat as reference, verify against code before trusting.
 - **Engineering log + gotchas**: `HANDOFF.md` (latest session first).
 
-> **Reality check (2026-08-25):** some features the older docs call "shipped" are demo scaffolding. Floor-plan import is a **fake** (`frontend/src/floorplan/extract.ts` returns the demo flat regardless of upload). Every user boots the same `DEMO_SCENE` (`scene/store.ts`). Reference library/index and the render/edit loop are wired but **imperfect and need iteration**. No auth, no persistence beyond `localStorage`, no deploy config, no cost caps yet.
+> **Reality check (2026-08-25):** some features the older docs call "shipped" are demo scaffolding. Floor-plan intake is **real since 2026-12-26**: `frontend/src/floorplan/` reads AutoCAD DWG/DXF in the browser and has a phone-first drawing screen (see `HANDOFF.md`). Importing a photo or PDF of a plan does not exist. Every user boots the same `DEMO_SCENE` (`scene/store.ts`). Reference library/index and the render/edit loop are wired but **imperfect and need iteration**. No auth, no persistence beyond `localStorage`, no deploy config, no cost caps yet.
 
 ## Stack
 - **Frontend**: `frontend/` — React 19 + TypeScript + Tailwind CSS v4 + Vite (port 5173)

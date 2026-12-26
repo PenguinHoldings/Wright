@@ -6,7 +6,6 @@
  */
 import { useState, useCallback, useEffect, lazy, Suspense, type ReactNode } from 'react'
 import SceneCanvas from '../render3d/SceneCanvas'
-import RoomBuilder from '../scene/RoomBuilder'
 import ChatPanel from './ChatPanel'
 import MaterialPicker from './MaterialPicker'
 // Stage tabs are code-split: each is its own chunk that loads on first visit (skeleton while it
@@ -17,6 +16,8 @@ const RendersTab = lazy(() => import('./RendersTab'))
 const DrawingsTab = lazy(() => import('./DrawingsTab'))
 const BuildTab = lazy(() => import('./BuildTab'))
 const CatalogTab = lazy(() => import('../sourcing/CatalogTab'))
+const DrawPlan = lazy(() => import('../floorplan/DrawPlan'))
+const ImportPlan = lazy(() => import('../floorplan/ImportPlan'))
 import { sheetKindsFor } from '../drawings/sheets'
 import AssetPicker from './AssetPicker'
 import { useBuildOrder } from '../sourcing/build-order'
@@ -180,7 +181,9 @@ function TabPanel({ active, keepAlive = false, children }: { active: boolean; ke
 
 export default function Workspace() {
   const [rendering, setRendering] = useState(false)
-  const [showBuilder, setShowBuilder] = useState(false)
+  const [intake, setIntake] = useState<'draw' | 'import' | null>(null)
+  // Phones have room for one side at a time: the design, or the chat about it.
+  const [chatOpen, setChatOpen] = useState(false)
   const zoneCount = useScene((s) => s.scene.zones.length)
   const camMode = useCameraRig((s) => s.mode)
   const setCamMode = useCameraRig((s) => s.setMode)
@@ -274,7 +277,7 @@ export default function Workspace() {
   }, [])
 
   return (
-    <div className="flex h-screen w-screen flex-col bg-ground text-ink print:hidden">
+    <div className="flex h-dvh w-full flex-col bg-ground text-ink print:hidden">
       <header className="relative flex items-center justify-between border-b border-hairline bg-panel px-4 py-2">
         <div className="flex items-center gap-3">
           <button
@@ -286,16 +289,21 @@ export default function Workspace() {
           </button>
         </div>
 
-        <div className="absolute left-1/2 -translate-x-1/2">
+        <div className="absolute left-1/2 hidden -translate-x-1/2 md:block">
           <ProjectTitle />
         </div>
 
         <div className="flex items-center gap-1.5">
           <SaveStatus />
-          <BillTotal />
+          <span className="max-sm:hidden"><BillTotal /></span>
+          <button
+            onClick={() => setChatOpen((v) => !v)}
+            aria-pressed={chatOpen}
+            className="h-9 rounded-md border border-hairline px-3 text-[12.5px] text-ink md:hidden"
+          >{chatOpen ? 'Design' : 'Chat'}</button>
           <button
             onClick={resetScene}
-            className="rounded-md border border-hairline px-2.5 py-1 text-[11.5px] text-mute transition-colors hover:border-line hover:text-ink"
+            className="hidden rounded-md border border-hairline px-2.5 py-1 text-[11.5px] text-mute transition-colors hover:border-line hover:text-ink md:block"
             title="Reset the room to the template and clear the chat (asks first)"
           >Reset</button>
           {/* In orbit the button guides you in instead of sitting dead: one click walks into
@@ -304,27 +312,27 @@ export default function Workspace() {
             onClick={canRender ? manualRender : () => setCamMode('firstperson')}
             disabled={rendering}
             title={canRender ? 'Render the view you’re framing' : 'Walk into the room and frame your shot, then Render'}
-            className="rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-40"
+            className="whitespace-nowrap rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-40"
           >
-            {rendering ? 'Rendering…' : canRender ? 'Render' : 'Walk in to render'}
+            {rendering ? 'Rendering…' : canRender ? 'Render' : <>Walk in<span className="max-sm:hidden"> to render</span></>}
           </button>
         </div>
       </header>
 
       <div className="flex min-h-0 flex-1">
         {/* Left — the session rail */}
-        <aside className="flex w-[380px] shrink-0 flex-col border-r border-hairline">
+        <aside className={`${chatOpen ? 'flex' : 'hidden'} w-full shrink-0 flex-col border-hairline md:flex md:w-[380px] md:border-r`}>
           <ChatPanel />
         </aside>
 
         {/* Right — the stage */}
-        <main className="flex min-w-0 flex-1 flex-col">
-          <nav className="flex items-center justify-center gap-0.5 border-b border-hairline bg-panel px-3">
+        <main className={`${chatOpen ? 'hidden' : 'flex'} min-w-0 flex-1 flex-col md:flex`}>
+          <nav className="flex items-center gap-0.5 overflow-x-auto border-b md:justify-center border-hairline bg-panel px-3">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`relative px-3 py-2 text-[12.5px] transition-colors ${
+                className={`relative shrink-0 px-3 py-2 text-[12.5px] transition-colors ${
                   tab === t.id ? 'text-ink' : 'text-mute hover:text-ink-soft'
                 }`}
               >
@@ -351,14 +359,20 @@ export default function Workspace() {
                   <div className="max-w-[340px] text-center">
                     <div className="text-[19px] font-semibold tracking-tight text-ink">Let’s build your space</div>
                     <p className="mx-auto mt-2 max-w-[300px] text-[13px] leading-relaxed text-mute">
-                      This project is empty. Lay out your rooms to start — then describe changes to Wright in chat.
+                      This project is empty. Bring in a floor plan to start, then describe what you want in chat.
                     </p>
-                    <div className="mt-5 flex items-center justify-center gap-2">
+                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                       <button
-                        onClick={() => setShowBuilder(true)}
+                        onClick={() => setIntake('import')}
                         className="rounded-lg bg-brass px-4 py-2 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90"
                       >
-                        Build rooms
+                        Import AutoCAD
+                      </button>
+                      <button
+                        onClick={() => setIntake('draw')}
+                        className="rounded-lg border border-line px-4 py-2 text-[13.5px] text-ink transition-colors hover:border-brass"
+                      >
+                        Draw a plan
                       </button>
                       <button
                         onClick={() => void useProjects.getState().newExample()}
@@ -418,7 +432,10 @@ export default function Workspace() {
         </main>
       </div>
 
-      {showBuilder && <RoomBuilder onClose={() => setShowBuilder(false)} />}
+      <Suspense fallback={null}>
+        {intake === 'draw' && <DrawPlan onClose={() => setIntake(null)} />}
+        {intake === 'import' && <ImportPlan onClose={() => setIntake(null)} />}
+      </Suspense>
       <SpecSheet renderUrl={latestRender} />
     </div>
   )

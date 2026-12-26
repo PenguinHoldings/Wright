@@ -161,6 +161,24 @@ function useTiledPlane(w: number, h: number, tile: number, segs = 0, ou = 0, ov 
     return g
   }, [w, h, tile, segs, ou, ov])
 }
+/** The surface of a room that is not a rectangle, centred on its bounding box with the same UVs as
+ *  the plane would have, so finishes tile the same. Null for a rectangle: the plane is cheaper and
+ *  can carry displacement. `flip` mirrors it for the ceiling, which is turned the other way up. */
+function useRoomShape(polygon: ZoneNode['polygon'], tile: number, ou = 0, ov = 0, flip = false) {
+  const geo = useMemo(() => {
+    const xs = polygon.map((p) => p[0]), ys = polygon.map((p) => p[1])
+    const x0 = Math.min(...xs), y0 = Math.min(...ys)
+    const w = Math.max(...xs) - x0, h = Math.max(...ys) - y0
+    let twice = 0
+    polygon.forEach(([x, y], i) => { const [nx, ny] = polygon[(i + 1) % polygon.length]; twice += x * ny - nx * y })
+    if (Math.abs(Math.abs(twice) / 2 - w * h) < 0.02) return null
+    const g = new THREE.ShapeGeometry(new THREE.Shape(polygon.map(([x, y]) => new THREE.Vector2(x - x0 - w / 2, (y - y0 - h / 2) * (flip ? -1 : 1)))))
+    const pos = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + w / 2) / tile + ou, (pos.getY(i) + h / 2) / tile + ov)
+    return g
+  }, [polygon, tile, ou, ov, flip])
+  return geo
+}
 function scaleUV(g: THREE.BufferGeometry, sx: number, sy: number, ox = 0, oy = 0) {
   const uv = g.attributes.uv as THREE.BufferAttribute
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx + ox, uv.getY(i) * sy + oy)
@@ -413,8 +431,10 @@ const Floor = memo(function Floor({ zone, label, hovered, selected, onHover, onS
   const kind = materialKind(zone.floorMaterial.name)
   const { maps, tile, dispScale } = useStableMaps(zone.floorMaterial.name, zone.floorMaterial.color, pbr)
   // Subdivide for displacement only when a disp map is active — flat geometry otherwise.
-  const segs = dispScale > 0 ? FLOOR_SEGS_PER_METRE : 0
-  const geo = useTiledPlane(w, h, tile, segs, seed01(zone.id), seed01(zone.id + 'v'))
+  const shape = useRoomShape(zone.polygon, tile, seed01(zone.id), seed01(zone.id + 'v'))
+  const segs = dispScale > 0 && !shape ? FLOOR_SEGS_PER_METRE : 0
+  const plane = useTiledPlane(w, h, tile, segs, seed01(zone.id), seed01(zone.id + 'v'))
+  const geo = shape ?? plane
   // Selection reads as a crisp outline (below); no emissive glow. Hover reads as the callout.
   const glow = 0
   // True room area (shoelace over the polygon, not the bbox) — the datum on the floor callout,
@@ -440,8 +460,8 @@ const Floor = memo(function Floor({ zone, label, hovered, selected, onHover, onS
         roughnessMap={maps.roughnessMap}
         aoMap={maps.aoMap}
         displacementMap={maps.displacementMap}
-        displacementScale={dispScale}
-        displacementBias={-dispScale * 0.5}
+        displacementScale={shape ? 0 : dispScale}
+        displacementBias={shape ? 0 : -dispScale * 0.5}
         normalScale={normalScaleByKind[kind]}
         emissive={HIGHLIGHT}
         emissiveIntensity={glow}
@@ -467,7 +487,9 @@ function CeilingPlane({ zone, height }: { zone: ZoneNode; height: number }) {
   const color = zone.ceiling?.color ?? CEILING_DEFAULT
   const name = zone.ceiling?.name ?? 'white plaster'
   const { maps, tile } = useStableMaps(name, color, pbr)
-  const geo = useTiledPlane(w, h, tile, 0, seed01(zone.id + 'c'), seed01(zone.id + 'cv'))
+  const shape = useRoomShape(zone.polygon, tile, seed01(zone.id + 'c'), seed01(zone.id + 'cv'), true)
+  const plane = useTiledPlane(w, h, tile, 0, seed01(zone.id + 'c'), seed01(zone.id + 'cv'))
+  const geo = shape ?? plane
   return (
     <mesh geometry={geo} position={[(minX + maxX) / 2, height, -(minY + maxY) / 2]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
       <meshPhysicalMaterial
@@ -1008,11 +1030,11 @@ function ViewChips({ reg }: { reg: WaypointRegistry }) {
   const requestFocus = useCameraRig((s) => s.requestFocus)
   const views = Object.entries(reg.views)
   const chip = (active: boolean) =>
-    `rounded-full px-3 py-1.5 text-[11.5px] capitalize transition-colors ${active ? 'bg-ink text-white' : 'text-ink-soft hover:bg-inset hover:text-ink'}`
+    `shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11.5px] capitalize transition-colors ${active ? 'bg-ink text-white' : 'text-ink-soft hover:bg-inset hover:text-ink'}`
   const label = (key: string) => key.replace(/^view:/, '').replace(/_/g, ' ').replace('3q', 'three-quarter')
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-      <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-hairline bg-panel/95 p-1 shadow-md backdrop-blur">
+    <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-3">
+      <div className="pointer-events-auto flex max-w-full items-center overflow-x-auto gap-1 rounded-full border border-hairline bg-panel/95 p-1 shadow-md backdrop-blur">
         <button className={chip(mode === 'orbit')} onClick={() => setMode('orbit')}>Orbit</button>
         <button className={chip(mode === 'firstperson')} onClick={() => setMode('firstperson')}>Walk</button>
         {views.length > 0 && <span className="mx-0.5 h-4 w-px bg-hairline" />}
